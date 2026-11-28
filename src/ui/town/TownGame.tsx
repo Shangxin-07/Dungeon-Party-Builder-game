@@ -37,7 +37,7 @@ import { Results, TripPlayer } from "../Watch";
 import { RestockPanel } from "../Restock";
 import { FallenPanel, LostPanel, TalkPanel } from "../Lost";
 import { Accounts } from "../Accounts";
-import type { Act } from "./shared";
+import { tripKey, type Act } from "./shared";
 import { TripTown } from "./Trip";
 import { DebriefPanel } from "./Debrief";
 import { AwayPanel, awayLine } from "./Away";
@@ -59,6 +59,7 @@ import { FolkPanel } from "./Folk";
 import { NewsStrip } from "./NewsStrip";
 import { NeedsYou } from "./NeedsYou";
 import { OffersPanel } from "./Offers";
+import { LAYOUT_KEYS, useStoredChoice } from "../stored";
 import { foldTab, isCentre, needsByTab, needsYou, TABS, type CentreTab, type TabId } from "./needs";
 import { FoldGroup, onOpenFold } from "../Fold";
 import { Tutorial } from "../tutorial/Tutorial";
@@ -66,51 +67,8 @@ import { idleWarnOn, setIdleWarn } from "../settings";
 import { MenuSaves } from "../Menu";
 import { Saves } from "./Saves";
 
-const TAB_KEY = "dpb-ui-tab";
-const CENTRE_KEY = "dpb-ui-centre";
+const isTab = (t: string): t is TabId => TABS.some((x) => x.id === t);
 
-/** The centre pane's tab this browser was last on (never in the save). */
-function rememberedCentre(): CentreTab {
-  try {
-    const t = localStorage.getItem(CENTRE_KEY);
-    if (t && TABS.some((x) => x.id === t && isCentre(x.id))) return t as CentreTab;
-  } catch {
-    // Blocked storage: start on the town.
-  }
-  return "town";
-}
-
-function rememberCentre(t: CentreTab) {
-  try {
-    localStorage.setItem(CENTRE_KEY, t);
-  } catch {
-    // Private windows: the tab just isn't remembered.
-  }
-}
-
-/** A deserter's account shares its trip's seed: tell them apart. */
-const tripId = (t: TripReport) => `${t.seed}:${t.account?.by ?? ""}`;
-
-/** The tab this browser was last on (never in the save). */
-function rememberedTab(): TabId {
-  try {
-    const t = localStorage.getItem(TAB_KEY);
-    if (TABS.some((x) => x.id === t)) return t as TabId;
-  } catch {
-    // Blocked storage: start on the town.
-  }
-  return "town";
-}
-
-function rememberTab(t: TabId) {
-  try {
-    localStorage.setItem(TAB_KEY, t);
-  } catch {
-    // Private windows: the tab just isn't remembered.
-  }
-}
-
-/** A new game starts at the mining camp (the opening, DESIGN.md §8); it can be skipped on day 1. */
 export const freshTown = () => newTown(ix, heroNames, Date.now() % 2 ** 31, { camp: true });
 
 export type Game = { slot: number; town: TownState };
@@ -221,16 +179,17 @@ export function TownPlay({ initial }: { initial: Game }) {
     if (idle && !(target as HTMLElement).closest?.(".next-day")) setIdle(false);
   };
   // The tab picked on a phone, and the centre pane's tab on a wide screen.
-  const [tab, setTab] = useState<TabId>(rememberedTab);
-  const [centre, setCentre] = useState<CentreTab>(rememberedCentre);
+  // Both remembered in this browser only.
+  const [tab, setTab] = useStoredChoice<TabId>(LAYOUT_KEYS.tab, isTab, "town");
+  const [centre, setCentre] = useStoredChoice<CentreTab>(
+    LAYOUT_KEYS.centre,
+    (t) => isTab(t) && isCentre(t),
+    "town",
+  );
   const centreRef = useRef<HTMLDivElement>(null);
   const pickTab = (t: TabId) => {
     setTab(t);
-    rememberTab(t);
-    if (isCentre(t)) {
-      setCentre(t);
-      rememberCentre(t);
-    }
+    if (isCentre(t)) setCentre(t);
   };
   const needs = needsYou(ix, town);
   // Opening a panel from elsewhere (the map, the needs-you list) goes to its tab.
@@ -243,7 +202,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     [town],
   );
   // A party back from below debriefs in the centre pane (M9.00).
-  const heard = town.trips.length ? tripId(town.trips.at(-1)!) : "";
+  const heard = town.trips.length ? tripKey(town.trips.at(-1)!) : "";
   const lastHeard = useRef({ slot, heard });
   useEffect(() => {
     const was = lastHeard.current;
@@ -616,8 +575,8 @@ export function TownBar({
       </span>
       {town.folk.count || foodGrown(ix, town) ? (
         <span title="Townsfolk, and the food in store (M7.15)">
-          Townsfolk <strong>{town.folk.count ?? 0}</strong>/{housing(ix, town)}, food{" "}
-          <strong>{town.folk.food ?? 0}</strong>
+          Townsfolk <strong>{town.folk.count}</strong>/{housing(ix, town)}, food{" "}
+          <strong>{town.folk.food}</strong>
         </span>
       ) : null}
       {town.camp ? <span>At the mining camp</span> : <RenownBadge town={town} />}

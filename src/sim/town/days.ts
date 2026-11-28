@@ -406,7 +406,7 @@ export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = n
       }
       continue;
     }
-    if (h.level < (h.payLevel ?? 1) + r.everyLevels) continue;
+    if (h.level < h.payLevel + r.everyLevels) continue;
     // Gold heroes want a bigger cut of the haul (M7.12); the rest a bigger retainer.
     if (h.motivation === "gold" && !h.porter) {
       h.raiseAsk = { amount: r.share, day: t.day, waited: 0, kind: "share" };

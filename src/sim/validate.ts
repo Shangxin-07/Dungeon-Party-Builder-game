@@ -348,8 +348,8 @@ export function validateLibrary(lib: Library): string[] {
   }
 
   // Lairs (M7.08): a beast, its floor, and what can be taken from it.
-  ids("lair", lib.lairs ?? []);
-  for (const l of lib.lairs ?? []) {
+  ids("lair", lib.lairs);
+  for (const l of lib.lairs) {
     const w = `lair "${l.id}"`;
     if (!monsterIds.has(l.monster)) err(`${w}: unknown monster "${l.monster}"`);
     if (!lib.floors.some((f) => f.depth === l.floor)) err(`${w}: no floor ${l.floor}`);
@@ -357,10 +357,10 @@ export function validateLibrary(lib: Library): string[] {
     if (l.calms < 0) err(`${w}: calms can't be negative`);
   }
   // The Hearthstone's shards (DESIGN.md §20): a set per floor, every source findable.
-  ids("shard set", lib.shards ?? []);
+  ids("shard set", lib.shards);
   const sources = new Set<string>();
   const setFloors = new Set<number>();
-  for (const s of lib.shards ?? []) {
+  for (const s of lib.shards) {
     const w = `shard set "${s.id}"`;
     if (!lib.floors.some((f) => f.depth === s.floor)) err(`${w}: no floor ${s.floor}`);
     if (s.floor >= Math.max(...lib.floors.map((f) => f.depth)))
@@ -372,11 +372,11 @@ export function validateLibrary(lib: Library): string[] {
     else if (item.slot !== "material" || !item.tags.includes("shard"))
       err(`${w}: "${s.item}" must be a material tagged "shard"`);
     if (!s.shards.length) err(`${w}: needs at least one shard`);
-    for (const m of Object.keys(s.forge?.materials ?? {}))
+    for (const m of Object.keys(s.forge.materials))
       if (!lib.items.some((i) => i.id === m && i.slot === "material"))
         err(`${w}: forge needs unknown material "${m}"`);
-    if (!(s.forge?.work > 0)) err(`${w}: forge work must be positive`);
-    if (!(s.surge?.power > 0)) err(`${w}: surge power must be positive`);
+    if (!(s.forge.work > 0)) err(`${w}: forge work must be positive`);
+    if (!(s.surge.power > 0)) err(`${w}: surge power must be positive`);
     for (const x of s.shards) {
       const v = `${w} shard "${x.id}"`;
       if (!ID.test(x.id)) err(`${v}: id must be kebab-case`);
@@ -399,7 +399,7 @@ export function validateLibrary(lib: Library): string[] {
     }
   }
   // Seal Stones (M8.17): each way forged at a workshop.
-  for (const way of lib.sealing?.ways ?? []) {
+  for (const way of lib.sealing.ways) {
     const b = lib.buildings.find((x) => x.id === way.workshop);
     if (!b) err(`seal way "${way.id}": unknown workshop "${way.workshop}"`);
     else if (!b.levels.some((l) => l.effects.some((e) => e.type === "workshop")))
@@ -407,8 +407,8 @@ export function validateLibrary(lib: Library): string[] {
   }
   // Dig sites (M8.20): real materials, a real way, sensible camps.
   const isMaterial = (id: string) => lib.items.some((x) => x.id === id && x.slot === "material");
-  const ways = new Set((lib.sealing?.ways ?? []).map((w) => w.id));
-  for (const d of lib.digSites ?? []) {
+  const ways = new Set(lib.sealing.ways.map((w) => w.id));
+  for (const d of lib.digSites) {
     const w = `dig site "${d.id}"`;
     if (!d.levels.length) err(`${w}: needs at least one level`);
     if (d.way && !ways.has(d.way)) err(`${w}: unknown way "${d.way}"`);
@@ -431,7 +431,7 @@ export function validateLibrary(lib: Library): string[] {
   const chapterIds = new Set<string>();
   const orders = new Set<number>();
   const depthsKnown = new Set(lib.floors.map((f) => f.depth));
-  for (const c of lib.story ?? []) {
+  for (const c of lib.story) {
     const w = `chapter "${c.id}"`;
     if (chapterIds.has(c.id)) err(`${w}: two chapters with this id`);
     chapterIds.add(c.id);
@@ -445,8 +445,8 @@ export function validateLibrary(lib: Library): string[] {
   }
   // The hearts (M8.22, M8.38): each at the bottom of its act, on a real floor,
   // guarded by a real monster, told of by a real chapter.
-  ids("heart", lib.hearts ?? []);
-  (lib.hearts ?? []).forEach((h, i) => {
+  ids("heart", lib.hearts);
+  lib.hearts.forEach((h, i) => {
     const w = `heart "${h.id}"`;
     if (!depthsKnown.has(h.floor)) err(`${w}: no floor ${h.floor}`);
     if (!monsterIds.has(h.guardian)) err(`${w}: unknown guardian "${h.guardian}"`);
@@ -463,13 +463,13 @@ export function validateLibrary(lib: Library): string[] {
   });
   for (const c of lib.story) {
     const heart = c.when.kind === "core" || c.when.kind === "way" ? c.when.heart : undefined;
-    const h = (lib.hearts ?? []).find((x) => x.id === heart);
+    const h = lib.hearts.find((x) => x.id === heart);
     if (heart && !h) err(`chapter "${c.id}": unknown heart "${heart}"`);
     if (c.when.kind === "way" && h && !h.ways?.some((w) => w.id === (c.when as { way: string }).way))
       err(`chapter "${c.id}": heart "${heart}" has no way "${c.when.way}"`);
   }
   // The last stone's ways (M8.41): a real building does each, with real materials.
-  for (const h of lib.hearts ?? [])
+  for (const h of lib.hearts)
     for (const way of h.ways ?? []) {
       const w = `heart "${h.id}" way "${way.id}"`;
       if (!lib.buildings.some((b) => b.id === way.workshop))
@@ -480,7 +480,7 @@ export function validateLibrary(lib: Library): string[] {
       if (!(way.gold >= 0) || !((way.breeds ?? 0) >= 0)) err(`${w}: gold and breeds can't be negative`);
     }
   // Renown (M8.19): ranks from 0 upwards; building levels that wait for it.
-  const ranks = lib.renown?.ranks ?? [];
+  const ranks = lib.renown.ranks;
   if (lib.renown && ranks[0]?.at !== 0) err("renown: the first rank must be at 0");
   ranks.forEach((r, i) => {
     if (i && r.at <= ranks[i - 1]!.at) err(`renown rank "${r.name}": must be above the one before`);
@@ -490,10 +490,10 @@ export function validateLibrary(lib: Library): string[] {
       if (l.renown !== undefined && !(l.renown > 0))
         err(`building "${b.id}" level ${i + 1}: renown must be above 0`);
     });
-  for (const way of lib.sealing?.ways ?? [])
-    if (!way.blessing?.effects.length) err(`seal way "${way.id}": needs a blessing`);
+  for (const way of lib.sealing.ways)
+    if (!way.blessing.effects.length) err(`seal way "${way.id}": needs a blessing`);
   // Gateways (M8.18): limits that rise with the level, costs in real materials.
-  const gw = lib.sealing?.gateway;
+  const gw = lib.sealing.gateway;
   if (gw) {
     if (!gw.levels.length) err("gateway: needs at least one level");
     if (gw.levels[0]?.gold || Object.keys(gw.levels[0]?.materials ?? {}).length)
@@ -548,12 +548,12 @@ export function validateLibrary(lib: Library): string[] {
     materialCost(`item "${i.id}" salvage`, i.salvage);
     if (i.salvage && i.slot === "material") err(`item "${i.id}": materials can't be salvaged`);
   }
-  for (const [tag, cost] of Object.entries(lib.town.salvage?.byTag ?? {}))
+  for (const [tag, cost] of Object.entries(lib.town.salvage.byTag))
     materialCost(`town: salvage for tag "${tag}"`, cost);
 
   // Posts and the opening (DESIGN.md §8).
-  ids("post", lib.posts ?? []);
-  for (const p of lib.posts ?? []) {
+  ids("post", lib.posts);
+  for (const p of lib.posts) {
     const w = `post "${p.id}"`;
     if (!Number.isInteger(p.slots) || p.slots < 1)
       err(`${w}: slots must be a whole number, 1 or more`);
@@ -786,9 +786,9 @@ export function validateLibrary(lib: Library): string[] {
     passives(w, x.passives ?? []);
   }
   // Leaders (M7.05): traits and the command table.
-  ids("trait", lib.traits ?? []);
+  ids("trait", lib.traits);
   const motivationIds = new Set(lib.motivations.map((m) => m.id));
-  for (const t of lib.traits ?? []) {
+  for (const t of lib.traits) {
     const w = `trait "${t.id}"`;
     if (t.weight <= 0) err(`${w}: weight must be positive`);
     for (const a of Object.keys(t.alignments ?? {}))
@@ -804,8 +804,8 @@ export function validateLibrary(lib: Library): string[] {
     for (const a of Object.keys(lib.leadership.desert.align))
       if (!alignIds.has(a)) err(`leadership: desert weight for unknown alignment "${a}"`);
   }
-  ids("event", lib.events ?? []);
-  for (const e of lib.events ?? []) {
+  ids("event", lib.events);
+  for (const e of lib.events) {
     const w = `event "${e.id}"`;
     if (e.floors[0] < 1 || e.floors[1] < e.floors[0]) err(`${w}: bad floor range`);
     if (e.weight <= 0) err(`${w}: weight must be positive`);
@@ -833,7 +833,7 @@ export function validateLibrary(lib: Library): string[] {
   }
   for (const r of lib.rooms)
     if (r.behaviour === "event") {
-      const any = (lib.events ?? []).some(
+      const any = lib.events.some(
         (e) => e.floors[0] <= r.floors[1] && r.floors[0] <= e.floors[1],
       );
       if (!any) err(`room "${r.id}": no events can happen on its floors`);
@@ -925,8 +925,8 @@ export function validateLibrary(lib: Library): string[] {
   if (t.repairRate < 0) err("town: repairRate can't be negative");
 
   // Workshops and recipes (M7.14).
-  ids("recipe", lib.recipes ?? []);
-  for (const r of lib.recipes ?? []) {
+  ids("recipe", lib.recipes);
+  for (const r of lib.recipes) {
     const w = `recipe "${r.id}"`;
     const shop = lib.buildings.find((b) => b.id === r.workshop);
     const level = r.level ?? 1;
@@ -942,8 +942,8 @@ export function validateLibrary(lib: Library): string[] {
     if (!Object.keys(r.materials).length && !r.gold) err(`${w}: must cost something`);
   }
   // Barricades (M7.16): what they cost, how strong, how long to build.
-  ids("barricade", lib.barricades ?? []);
-  for (const b of lib.barricades ?? []) {
+  ids("barricade", lib.barricades);
+  for (const b of lib.barricades) {
     const w = `barricade "${b.id}"`;
     materialCost(w, b.materials);
     if ((b.gold ?? 0) < 0) err(`${w}: gold can't be negative`);
@@ -951,8 +951,8 @@ export function validateLibrary(lib: Library): string[] {
     if (!(b.hours > 0)) err(`${w}: hours must be above 0`);
   }
   // Town news (M7.17): what each offer names has to exist.
-  ids("offer", lib.offers ?? []);
-  for (const o of lib.offers ?? []) {
+  ids("offer", lib.offers);
+  for (const o of lib.offers) {
     const w = `offer "${o.id}"`;
     if (!(o.weight > 0)) err(`${w}: weight must be above 0`);
     if (!Number.isInteger(o.days) || o.days < 1)

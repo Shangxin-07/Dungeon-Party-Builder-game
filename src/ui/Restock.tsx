@@ -7,8 +7,7 @@ import { Fold } from "./Fold";
 import { useState } from "react";
 import { findHero, restock, restockPlan, type RestockLine, type TownState } from "../sim/town";
 import { ix } from "./game";
-
-type Act = (f: (t: TownState) => TownState) => void;
+import type { Act } from "./town/shared";
 
 const key = (l: RestockLine, i: number) => `${l.heroId}:${l.item}:${i}`;
 

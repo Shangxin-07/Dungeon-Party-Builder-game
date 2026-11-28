@@ -72,7 +72,7 @@ export function launch(
     until: Object.fromEntries(
       site.trapped.map((x) => [x.hero.id, (x.until - startDay + 1) * 24 - start]),
     ),
-    bodies: site.bodies ?? [],
+    bodies: site.bodies,
     items: site.items,
   };
   const gear: Record<number, ScavengedGear[]> = {};

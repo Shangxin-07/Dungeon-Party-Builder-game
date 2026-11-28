@@ -41,12 +41,12 @@ export function sneakChance(ix: Index, stealth: number, monsters: readonly strin
 
 /** Lairs on a floor (content/lairs/). */
 export const lairsOn = (ix: Index, floor: number): LairDef[] =>
-  (ix.lib.lairs ?? []).filter((l) => l.floor === floor);
+  ix.lib.lairs.filter((l) => l.floor === floor);
 
 /** Lairs the guild knows of: scouts found them (M7.08). */
 export function knownLairs(ix: Index, town: TownState): LairDef[] {
   const ids = new Set(Object.values(town.intel).flatMap((i) => i.lairs ?? []));
-  return (ix.lib.lairs ?? []).filter((l) => ids.has(l.id));
+  return ix.lib.lairs.filter((l) => ids.has(l.id));
 }
 
 /** The beast in this lair is dead. */

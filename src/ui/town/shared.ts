@@ -2,9 +2,8 @@
  * Small helpers the town screen's panels share.
  */
 import type { ItemDef } from "../../content/types";
-import { EQUIP_SLOTS, type EquipSlot, type Hero } from "../../sim/hero";
-import type { TownState } from "../../sim/town";
-import { ix } from "../game";
+import type { EquipSlot } from "../../sim/hero";
+import type { TownState, TripReport } from "../../sim/town";
 import { DERIVED_LABELS } from "../Watch";
 
 export const SLOT_NAMES: Record<EquipSlot, string> = {
@@ -43,12 +42,5 @@ export function tally(ids: readonly string[]): [string, number][] {
 
 export type Act = (f: (t: TownState) => TownState) => void;
 
-export function describeKit(h: Hero): string {
-  const gear = EQUIP_SLOTS.map((s) => h.equipment[s])
-    .filter((id): id is string => !!id)
-    .map((id) => ix.item(id).name);
-  const pack = tally(h.pack).map(([id, n]) => `${ix.item(id).name}${n > 1 ? ` ×${n}` : ""}`);
-  return [...gear, ...pack].join(", ") || "empty-handed";
-}
-
-export const STAT_ORDER = ["STR", "DEX", "END", "PER", "INT", "WIL", "CHA"] as const;
+/** A trip report's key. A deserter's account shares its trip's seed: tell them apart. */
+export const tripKey = (t: TripReport) => `${t.seed}:${t.account?.by ?? ""}`;

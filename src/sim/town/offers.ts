@@ -18,7 +18,7 @@ import type { OfferDef, PetitionEffect } from "../../content/types";
 import { baseClasses, createHero } from "../hero";
 import type { Index } from "../library";
 import { applyMorale } from "../morale";
-import { createRng, type Rng } from "../rng";
+import { createRng, pickWeighted, type Rng } from "../rng";
 import { type Offer, type TownState, TownError, newRecord } from "./state";
 import {
   awaySet,
@@ -97,10 +97,9 @@ export function offersDay(ix: Index, t: TownState, names: readonly string[]): vo
   if (keep.length >= rules.max) return;
   const def = offerRoll(t, (rng) => {
     if (!rng.chance(rules.chancePerDay + total(ix, t, "offerChance") / 100)) return undefined;
-    const options = (ix.lib.offers ?? []).filter((d) => canTurnUp(t, d));
+    const options = ix.lib.offers.filter((d) => canTurnUp(t, d));
     if (!options.length) return undefined;
-    let pick = rng.next() * options.reduce((s, d) => s + d.weight, 0);
-    return options.find((d) => (pick -= d.weight) < 0) ?? options.at(-1)!;
+    return pickWeighted(rng, options);
   });
   if (!def) return;
   const hero = visitorHero(ix, t, def, names);

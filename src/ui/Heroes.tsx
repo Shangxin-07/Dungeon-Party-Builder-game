@@ -9,38 +9,14 @@ import { backstoryText } from "../sim/backstory";
 import { epithet } from "../sim/moments";
 import { tieBetween, tieText } from "../sim/ties";
 import { abilitiesAtLevel, abilityCost, knownAbilities, upcomingAbilities } from "../sim/abilities";
-import { classDepth, fatigueTier, type Hero } from "../sim/hero";
-import { classOptions, levelIn, xpProgress, type ClassOption } from "../sim/levels";
-import { lossFactor, mood } from "../sim/morale";
+import { classDepth, type Hero } from "../sim/hero";
+import { classOptions, levelIn, type ClassOption } from "../sim/levels";
+import { lossFactor } from "../sim/morale";
 import { built, chooseLevelClass, chooseLevelUp, standing, type TownState } from "../sim/town";
 import { ix } from "./game";
-
-type Act = (f: (t: TownState) => TownState) => void;
+import type { Act } from "./town/shared";
 
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
-
-/** Morale as a bar with a mood word, and the recent reasons behind it. */
-export function MoraleBar({ hero, log = false }: { hero: Hero; log?: boolean }) {
-  const word = mood(ix, hero);
-  const low = hero.morale < ix.lib.morale.low;
-  return (
-    <div className="morale">
-      <div className="meter" title={`Morale ${hero.morale}/100`}>
-        <span className="meter-label">Morale</span>
-        <span className="pop-track meter-track" aria-hidden="true">
-          <span
-            className={`pop-fill morale-fill${low ? " low" : hero.morale >= 75 ? " high" : ""}`}
-            style={{ width: `${hero.morale}%` }}
-          />
-        </span>
-        <span className={`meter-num${low ? " warn" : ""}`}>
-          {hero.morale} <span className="muted">{word}</span>
-        </span>
-      </div>
-      {log ? <MoraleLog hero={hero} /> : null}
-    </div>
-  );
-}
 
 /** Why morale moved lately, and how much WIL softens each knock (M9.16: its own piece). */
 export function MoraleLog({ hero }: { hero: Hero }) {
@@ -65,26 +41,6 @@ export function MoraleLog({ hero }: { hero: Hero }) {
         ))}
       </ul>
     </details>
-  );
-}
-
-/** XP towards the next level. */
-export function XpBar({ hero }: { hero: Hero }) {
-  const p = xpProgress(ix, hero);
-  return (
-    <div className="meter" title={`${hero.xp} XP in total`}>
-      <span className="meter-label">XP</span>
-      <span className="pop-track meter-track" aria-hidden="true">
-        <span
-          className="pop-fill xp-fill"
-          style={{ width: p.max ? "100%" : `${Math.min(100, (p.into / p.needed) * 100)}%` }}
-        />
-      </span>
-      <span className="meter-num">
-        {p.max ? "max level" : `${p.into}/${p.needed}`}{" "}
-        <span className="muted">to level {hero.level + 1}</span>
-      </span>
-    </div>
   );
 }
 
@@ -420,45 +376,6 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
       >
         Learn it
       </button>
-    </div>
-  );
-}
-
-/** Fatigue as a bar (M6), and any injuries with the days left to heal. */
-export function WearBar({ hero }: { hero: Hero }) {
-  const f = hero.fatigue;
-  const tier = fatigueTier(ix, hero);
-  const next = ix.lib.wear.tiers.find((t) => t.at > f);
-  return (
-    <div className="morale">
-      <div
-        className="meter"
-        title={`Fatigue ${f}/100. Each day in town takes ${ix.lib.wear.restPerDay} off.${next ? ` ${next.name[0]!.toUpperCase()}${next.name.slice(1)} at ${next.at}.` : ""}`}
-      >
-        <span className="meter-label">Fatigue</span>
-        <span className="pop-track meter-track" aria-hidden="true">
-          <span
-            className={`pop-fill fatigue-fill${tier ? " low" : ""}`}
-            style={{ width: `${f}%` }}
-          />
-        </span>
-        <span className={`meter-num${tier ? " warn" : ""}`}>
-          {f} <span className="muted">{tier?.name ?? "rested"}</span>
-        </span>
-      </div>
-      {hero.injuries.length ? (
-        <ul className="injuries small">
-          {hero.injuries.map((inj) => {
-            const def = ix.injury(inj.id);
-            return (
-              <li key={inj.id} className="warn">
-                {def.name} <span className="muted">({def.description})</span>, {inj.days}{" "}
-                {inj.days === 1 ? "day" : "days"} to heal
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
     </div>
   );
 }

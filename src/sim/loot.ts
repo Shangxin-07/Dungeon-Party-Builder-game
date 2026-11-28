@@ -5,7 +5,7 @@
  */
 import type { ItemDef } from "../content/types";
 import type { Index } from "./library";
-import type { Rng } from "./rng";
+import { pickWeighted, type Rng } from "./rng";
 
 /** Something the party is carrying home. */
 export interface HaulItem {
@@ -28,12 +28,10 @@ const WORST_GUESS = 0.9;
 /** Roll a loot table. Returns item ids (rolls that found nothing are left out). */
 export function rollLootTable(ix: Index, tableId: string, rng: Rng): string[] {
   const table = ix.lootTable(tableId);
-  const total = table.entries.reduce((s, e) => s + e.weight, 0);
   const found: string[] = [];
   const rolls = rng.int(table.rolls[0], table.rolls[1]);
   for (let i = 0; i < rolls; i++) {
-    let roll = rng.next() * total;
-    const entry = table.entries.find((e) => (roll -= e.weight) < 0) ?? table.entries.at(-1)!;
+    const entry = pickWeighted(rng, table.entries);
     if (entry.item) found.push(entry.item);
   }
   return found;

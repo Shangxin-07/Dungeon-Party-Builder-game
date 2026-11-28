@@ -11,10 +11,11 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { LAYOUT_KEYS, readStoredJson, writeStoredJson } from "./stored";
 
-const KEY = "dpb-ui-open";
+const KEY = LAYOUT_KEYS.open;
 /** M9.22: the one open panel of each side pane, by pane. */
-const GROUP_KEY = "dpb-ui-pane-open";
+const GROUP_KEY = LAYOUT_KEYS.paneOpen;
 const GROUP_EVENT = "dpb-group-open";
 const OPEN_EVENT = "dpb-open-fold";
 const TARGET_EVENT = "dpb-show-target";
@@ -81,21 +82,10 @@ export function showFold(fold: string, target: string) {
   );
 }
 
-function remembered(): Record<string, boolean> {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-}
+const remembered = () => readStoredJson<Record<string, boolean>>(KEY, {});
 
-function remember(id: string, open: boolean) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ ...remembered(), [id]: open }));
-  } catch {
-    // Private windows and blocked storage: the panel just forgets.
-  }
-}
+const remember = (id: string, open: boolean) =>
+  writeStoredJson(KEY, { ...remembered(), [id]: open });
 
 /**
  * One panel open at a time (M9.22, #122): the side panes are accordions. Each
@@ -108,25 +98,13 @@ export function FoldGroup({ name, children }: { name: string; children: ReactNod
   return <FoldGroupContext.Provider value={name}>{children}</FoldGroupContext.Provider>;
 }
 
-function groupsStored(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(GROUP_KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
-  }
-}
-
 /** The open panel of each group this visit, starting from what was remembered. */
 let groupOpen: Record<string, string> | undefined;
-const groups = () => (groupOpen ??= groupsStored());
+const groups = () => (groupOpen ??= readStoredJson<Record<string, string>>(GROUP_KEY, {}));
 
 function setGroupOpen(group: string, id: string) {
   groups()[group] = id;
-  try {
-    localStorage.setItem(GROUP_KEY, JSON.stringify(groups()));
-  } catch {
-    // Blocked storage: the pane just forgets.
-  }
+  writeStoredJson(GROUP_KEY, groups());
   window.dispatchEvent(new CustomEvent(GROUP_EVENT, { detail: { group, id } }));
 }
 

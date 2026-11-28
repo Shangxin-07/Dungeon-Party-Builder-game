@@ -19,8 +19,7 @@ import { risenName } from "../sim/fallen";
 import { heroTitle } from "../sim/hero";
 import { ix } from "./game";
 import { SearchButtons } from "./town/Away";
-
-type Act = (f: (t: TownState) => TownState) => void;
+import type { Act } from "./town/shared";
 
 /** Where parties fell, who's waiting, and what the monsters walked off with. */
 export function LostPanel({ town, act }: { town: TownState; act: Act }) {

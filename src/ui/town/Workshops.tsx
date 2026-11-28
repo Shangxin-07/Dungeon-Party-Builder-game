@@ -88,14 +88,14 @@ function Shop({
     .sort((a, b) => (front ? workRate(ix, b, front) - workRate(ix, a, front) : 0));
   let total = 0;
   const all = recipesAt(ix, town, id);
-  const isStone = (r: RecipeDef) => ix.item(r.makes).tags?.includes("seal-stone") ?? false;
+  const isStone = (r: RecipeDef) => ix.item(r.makes).tags.includes("seal-stone");
   const plain = all.filter((x) => !isStone(x.recipe));
   // Seal stones by floor, whatever order the shard sets were written in.
   // A floor's stone shows only once one of its shards has been found (M9.02).
   const found = (r: RecipeDef) =>
-    (ix.lib.shards ?? []).some(
+    ix.lib.shards.some(
       (set) =>
-        r.materials?.[set.item] !== undefined && set.shards.some((x) => town.shards[x.id]?.found),
+        r.materials[set.item] !== undefined && set.shards.some((x) => town.shards[x.id]?.found),
     );
   const stones = all
     .filter((x) => isStone(x.recipe) && found(x.recipe))
@@ -227,7 +227,7 @@ function RecipeList({
             <ItemIcon
               id={
                 stones
-                  ? (Object.keys(r.materials ?? {}).find((m) => m.startsWith("shard-")) ?? r.makes)
+                  ? (Object.keys(r.materials).find((m) => m.startsWith("shard-")) ?? r.makes)
                   : r.makes
               }
               size={28}
@@ -244,7 +244,7 @@ function RecipeList({
               {stones ? `Floor ${stoneFloor(r)}` : `Make ${name}`}
             </button>
             <span className="recipe-cost">
-              <MaterialChips cost={r.materials ?? {}} gold={r.gold} short={stones} />
+              <MaterialChips cost={r.materials} gold={r.gold} short={stones} />
               <span className="muted">
                 {r.work} {r.work === 1 ? "day" : "days"} ({r.stat})
                 {ready ? "" : `, needs level ${r.level}`}

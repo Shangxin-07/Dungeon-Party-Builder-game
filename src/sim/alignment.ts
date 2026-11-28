@@ -7,24 +7,15 @@
 import type { AlignmentDef } from "../content/types";
 import type { Hero } from "./hero";
 import type { Index } from "./library";
-import { createRng } from "./rng";
-
-/** A stable number from a string, so alignments don't use up the dice. */
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
+import { createRng, hashText, pickWeighted } from "./rng";
 
 /**
  * A hero's alignment, worked out from their id and name like their
  * personality, so old saves get the same one every time they load.
  */
 export function rollAlignment(ix: Index, id: string, name: string): string {
-  const rng = createRng(hash(`${id}|${name}|alignment`));
-  const list = ix.lib.alignments;
-  let roll = rng.next() * list.reduce((s, a) => s + a.weight, 0);
-  return (list.find((a) => (roll -= a.weight) < 0) ?? list.at(-1)!).id;
+  const rng = createRng(hashText(`${id}|${name}|alignment`));
+  return pickWeighted(rng, ix.lib.alignments).id;
 }
 
 /** Steps between two alignments: 0 the same, 1 next door, 2 Good and Evil. */

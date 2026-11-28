@@ -6,7 +6,7 @@
  */
 import type { EncounterDef } from "../content/types";
 import type { Index } from "./library";
-import type { Rng } from "./rng";
+import { pickWeighted, type Rng } from "./rng";
 
 export const FLOOR_ONE_POWER = 10;
 export const POWER_PER_FLOOR = 1.3;
@@ -58,15 +58,13 @@ export function rollEncounter(
   const most = Math.round(MAX_MONSTERS * Math.min(1.75, scale));
   const cap = Math.min(most, opts.max ?? most);
   const weight = (e: EncounterDef) => encounterWeight(e, floor);
-  const total = options.reduce((s, e) => s + weight(e), 0);
   const monsters: string[] = [];
   let power = 0;
   if (cap <= 0) return monsters;
 
   const groups = Math.ceil(4 * scale);
   for (let picks = 0; picks < groups && power < target * 0.85; picks++) {
-    let roll = rng.next() * total;
-    const enc = options.find((e) => (roll -= weight(e)) < 0) ?? options[options.length - 1]!;
+    const enc = pickWeighted(rng, options, weight);
     for (const g of enc.groups) {
       const n = rng.int(g.count[0], g.count[1]);
       for (let i = 0; i < n; i++) {

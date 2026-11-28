@@ -8,6 +8,7 @@
  */
 import type { Hero } from "../../sim/hero";
 import { mainClass } from "../../sim/levels";
+import { hashText } from "../../sim/rng";
 import { ix } from "../game";
 import beards from "./faces/beards.png";
 import extras from "./faces/extras.png";
@@ -83,21 +84,11 @@ export interface Face {
 export type Sitter = Pick<Hero, "id" | "name" | "classId"> &
   Partial<Pick<Hero, "classes" | "porter" | "injuries" | "alignment">>;
 
-/** FNV-1a: a steady number from a string. */
-function hash(s: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
 /** Everything about a hero's face, worked out from who they are. Pure. */
 export function faceOf(hero: Sitter, risen = false): Face {
   // Risen heroes are named "Bram, Risen": hash the name they were born with.
   const seed = `${hero.id}:${hero.name.replace(/, Risen$/, "")}`;
-  const pick = (what: string, n: number) => hash(`${seed}:${what}`) % n;
+  const pick = (what: string, n: number) => hashText(`${seed}:${what}`) % n;
   const head = pick("head", 8);
   const colours = Object.keys(HAIR) as (keyof typeof HAIR)[];
   // Older-looking heads (2) go grey more often.

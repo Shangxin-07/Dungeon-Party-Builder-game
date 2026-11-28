@@ -3,6 +3,8 @@
  * the other dpb-ui-* settings. A brand new game starts it unless it was
  * turned off; the Tutorial button in the masthead starts it again.
  */
+import { readStored, writeStoredJson } from "../stored";
+
 const KEY = "dpb-ui-tutorial";
 const RESTART = "dpb-tutorial-restart";
 
@@ -18,7 +20,7 @@ export type TutorialProgress = {
 /** What's stored, or nothing if this browser has never seen the tutorial. */
 export function loadProgress(): TutorialProgress | undefined {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = readStored(KEY);
     if (!raw) return undefined;
     const p = JSON.parse(raw) as Partial<TutorialProgress>;
     return {
@@ -31,12 +33,9 @@ export function loadProgress(): TutorialProgress | undefined {
   }
 }
 
+/** Private windows: the tutorial just starts over next visit. */
 export function saveProgress(p: TutorialProgress) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(p));
-  } catch {
-    // Private windows: the tutorial just starts over next visit.
-  }
+  writeStoredJson(KEY, p);
 }
 
 /** Start the tutorial again from the top (the masthead's Tutorial button). */

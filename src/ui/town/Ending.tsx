@@ -9,16 +9,11 @@ import { useState } from "react";
 import { heartWay, renownRank, storySoFar, type TownState } from "../../sim/town";
 import { ix } from "../game";
 import { heartState } from "../../sim/dungeon";
+import { readStoredJson, writeStoredJson } from "../stored";
 
 const KEY = "dpb-ending-closed";
 
-const closedFor = (): string[] => {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "[]") ?? [];
-  } catch {
-    return [];
-  }
-};
+const closedFor = () => readStoredJson<string[]>(KEY, []);
 
 export function EndingPanel({ town }: { town: TownState }) {
   return (
@@ -29,14 +24,8 @@ export function EndingPanel({ town }: { town: TownState }) {
   );
 }
 
-/** Remember that this ending was closed. */
-function closeEnding(id: string) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify([...closedFor(), id]));
-  } catch {
-    // Private windows: it shows again next time, which is fine.
-  }
-}
+/** Remember that this ending was closed (private windows: it shows again next time). */
+const closeEnding = (id: string) => writeStoredJson(KEY, [...closedFor(), id]);
 
 /** The guild's record, for both endings. */
 function Record({ town }: { town: TownState }) {
@@ -106,11 +95,7 @@ function ActOneEnding({ town }: { town: TownState }) {
   const last = storySoFar(ix, town).at(-1)?.chapter;
   const fallen = town.memorial.length;
   const close = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify([...closedFor(), id]));
-    } catch {
-      // Private windows: it shows again next time, which is fine.
-    }
+    closeEnding(id);
     setClosed(true);
   };
   return (

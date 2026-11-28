@@ -164,7 +164,7 @@ export function folkDay(ix: Index, t: TownState): void {
 export function folkScared(ix: Index, t: TownState, raid: RaidReport): void {
   if (raid.outcome !== "overrun" && raid.outcome !== "unopposed") return;
   const folk = t.folk;
-  if (!folk?.count) return;
+  if (!folk.count) return;
   const gone = Math.min(folk.count, Math.ceil(folk.count * ix.lib.townsfolk.fleeOnRaid));
   folk.count -= gone;
   trimJobs(folk);

@@ -71,7 +71,7 @@ export function ruleChoice(ix: Index, town: TownState, it: HaulItem, rule: HaulR
 export function haulPlan(
   ix: Index,
   town: TownState,
-  rule: HaulRule = town.haulRule ?? "sell",
+  rule: HaulRule = town.haulRule,
 ): Record<string, HaulChoice> {
   return Object.fromEntries(town.haul.map((it) => [it.id, ruleChoice(ix, town, it, rule)]));
 }

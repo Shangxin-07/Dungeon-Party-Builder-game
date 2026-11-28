@@ -119,7 +119,7 @@ export const sealWord = (percent: number) =>
 
 /** Every barricade, and why the next party can't take it, if it can't. */
 export function barricadeChoices(ix: Index, town: TownState) {
-  return (ix.lib.barricades ?? []).map((b) => {
+  return ix.lib.barricades.map((b) => {
     const short = Object.entries(b.materials).filter(([id, n]) => (town.materials[id] ?? 0) < n);
     const why = short.length
       ? "Not enough in the store."

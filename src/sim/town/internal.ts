@@ -72,7 +72,7 @@ export function edit(town: TownState): TownState {
   });
   if (trips) out.trips = [...trips];
   if (lastTrip) out.lastTrip = lastTrip;
-  outings?.forEach((o, i) => {
+  outings.forEach((o, i) => {
     const copy = out.outings[i]!;
     copy.result = o.result;
     copy.party = o.party;
