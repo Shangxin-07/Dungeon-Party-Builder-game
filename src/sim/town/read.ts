@@ -509,7 +509,7 @@ export function usualHours(
     const floor = ix.floor(target);
     const tunnels = Math.min(
       ix.lib.dungeon.hunting.maxRooms,
-      Math.ceil(((floor.capacity ?? 0) * pct) / 100 / 2.5),
+      Math.ceil((floor.capacity * pct) / 100 / 2.5),
     );
     hours += tunnels * (time.hunt + time.fight.hours);
   }

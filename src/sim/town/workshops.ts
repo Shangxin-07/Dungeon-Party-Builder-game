@@ -47,7 +47,7 @@ export function recipesAt(
   shopId: string,
 ): { recipe: RecipeDef; ready: boolean }[] {
   const level = town.buildings[shopId] ?? 0;
-  return (ix.lib.recipes ?? [])
+  return ix.lib.recipes
     .filter((r) => r.workshop === shopId)
     .map((recipe) => ({ recipe, ready: level >= (recipe.level ?? 1) }));
 }

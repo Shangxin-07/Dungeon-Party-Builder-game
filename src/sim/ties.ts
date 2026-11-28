@@ -8,15 +8,9 @@
 import type { PassiveEffect, TieDef } from "../content/types";
 import type { Hero } from "./hero";
 import type { Index } from "./library";
-import { createRng } from "./rng";
+import { createRng, hashText } from "./rng";
 
 type Who = Pick<Hero, "id" | "name" | "backstory" | "surname">;
-
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
 
 const fits = (ix: Index, h: Who, tags: readonly string[]) =>
   !tags.length || ix.backstory(h.backstory).tags.some((t) => tags.includes(t));
@@ -32,7 +26,7 @@ export function tieBetween<H extends Who>(
 ): { tie: TieDef; a: H; b: H } | undefined {
   if (x.id === y.id) return undefined;
   const [p, q] = x.id < y.id ? [x, y] : [y, x];
-  const rng = createRng(hash(`${p.id}|${q.id}|tie`));
+  const rng = createRng(hashText(`${p.id}|${q.id}|tie`));
   for (const tie of ix.lib.ties) {
     // Every tie rolls, fitting or not, so adding one doesn't reshuffle the others.
     const roll = rng.next();

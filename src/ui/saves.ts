@@ -6,6 +6,7 @@
 import { exportSave, importSave } from "../sim/save";
 import type { TownState } from "../sim/town";
 import { ix } from "./game";
+import { readStored, writeStored } from "./stored";
 
 export const SLOTS = [1, 2, 3] as const;
 const slotKey = (slot: number) => `dpb-slot-${slot}`;
@@ -18,24 +19,9 @@ export interface SlotInfo {
   savedAt: Date;
 }
 
-function get(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function set(key: string, value: string | null): boolean {
-  try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
-    return true;
-  } catch {
-    // Private windows and full storage: the game still plays, it just won't remember.
-    return false;
-  }
-}
+// Private windows and full storage: the game still plays, it just won't remember.
+const get = readStored;
+const set = writeStored;
 
 /**
  * What's in a slot. A slot that holds something the game can't read

@@ -44,3 +44,26 @@ export function createRng(seed: number): Rng {
     state: () => s,
   };
 }
+
+/**
+ * A 32-bit hash of some text (FNV-1a), for seeds worked out from ids and
+ * names rather than the shared dice (personalities, alignments, faces...).
+ */
+export function hashText(text: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/**
+ * One of `list`, picked by weight with a single roll (the last one if rounding
+ * runs past the end). `list` must not be empty.
+ */
+export function pickWeighted<T>(
+  rng: Rng,
+  list: readonly T[],
+  weight: (t: T) => number = (t) => (t as { weight: number }).weight,
+): T {
+  let roll = rng.next() * list.reduce((s, t) => s + weight(t), 0);
+  return list.find((t) => (roll -= weight(t)) < 0) ?? list.at(-1)!;
+}

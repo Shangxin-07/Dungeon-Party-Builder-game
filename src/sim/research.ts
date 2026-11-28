@@ -41,7 +41,7 @@ export function monsterTier(ix: Index, town: TownState, id: string, known?: Set<
 export function researchTiers(ix: Index, town: TownState): Record<string, number> {
   const out: Record<string, number> = {};
   const known = knownMonsters(town);
-  for (const id of Object.keys(town.research.monsters ?? {})) {
+  for (const id of Object.keys(town.research.monsters)) {
     const tier = monsterTier(ix, town, id, known);
     if (tier >= 2) out[id] = tier;
   }

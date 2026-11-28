@@ -16,7 +16,7 @@ import {
 import { rollAlignment } from "./alignment";
 import { rollBackstory } from "./backstory";
 import type { Index } from "./library";
-import { createRng, type Rng } from "./rng";
+import { createRng, hashText, pickWeighted, type Rng } from "./rng";
 import { computeDerived, effectiveStats, skillValue, type DerivedBlock } from "./stats";
 import {
   applySpend,
@@ -420,18 +420,6 @@ function origins(ix: Index, id: string, name: string) {
   return { alignment, ...rollBackstory(ix, id, name, alignment) };
 }
 
-/** A small, stable number from a string, so personalities don't use up the dice. */
-function hash(text: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-function weighted<T>(rng: Rng, list: readonly T[], weight: (t: T) => number): T {
-  let roll = rng.next() * list.reduce((s, t) => s + weight(t), 0);
-  return list.find((t) => (roll -= weight(t)) < 0) ?? list.at(-1)!;
-}
-
 export type Personality = Pick<Hero, "morale" | "motivation" | "favourite" | "likes" | "dislikes">;
 
 /**
@@ -447,10 +435,10 @@ export function rollPersonality(
   stats: StatBlock,
   classId?: string,
 ): Personality {
-  const rng = createRng(hash(`${id}|${name}|${STATS.map((s) => stats[s]).join(",")}`));
+  const rng = createRng(hashText(`${id}|${name}|${STATS.map((s) => stats[s]).join(",")}`));
   const lib = ix.lib;
-  const motivation = weighted(rng, lib.motivations, (m) => m.weight);
-  const favourite = weighted(rng, motivation.favourites, (f) => f.weight).building;
+  const motivation = pickWeighted(rng, lib.motivations);
+  const favourite = pickWeighted(rng, motivation.favourites).building;
   const morale = rng.int(lib.morale.start[0], lib.morale.start[1]);
   const classLikes = classId ? ix.cls(classId).likes : [];
   const likes = classLikes.length ? rng.pick(classLikes) : undefined;

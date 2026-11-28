@@ -8,7 +8,7 @@ import type { CoreRules } from "../../content/types";
 import { heroSheet, type Hero } from "../hero";
 import type { Index } from "../library";
 import { type HaulItem } from "../loot";
-import { createRng, type Rng } from "../rng";
+import { createRng, pickWeighted, type Rng } from "../rng";
 import { getRoom } from "../rooms";
 import {
   DEFAULT_ORDERS,
@@ -53,12 +53,10 @@ export function planFloor(ix: Index, depth: number, rng: Rng): string[] {
     (r) => depth >= r.floors[0] && depth <= r.floors[1] && !fixed.includes(r.id),
   );
   if (!options.length) throw new Error(`No rooms defined for floor ${depth}`);
-  const total = options.reduce((s, r) => s + r.weight, 0);
   const count = rng.int(floor.rooms[0], floor.rooms[1]);
   const rooms: string[] = [];
   for (let i = 0; i < count; i++) {
-    let roll = rng.next() * total;
-    rooms.push((options.find((r) => (roll -= r.weight) < 0) ?? options.at(-1)!).id);
+    rooms.push(pickWeighted(rng, options).id);
   }
   // Fixed rooms never come first or last: you rest partway through a floor.
   const free = rooms.map((_, i) => i).filter((i) => count <= 2 || (i > 0 && i < count - 1));

@@ -646,17 +646,6 @@ footer {
   color: #f0b0a4;
 }
 
-.last-trip {
-  padding: 8px 12px;
-  border-left: 4px solid var(--accent);
-  background: var(--panel);
-  border-radius: 6px;
-}
-
-.last-wiped {
-  border-left-color: #e48a7a;
-}
-
 .panel {
   margin-top: 36px;
 }
@@ -684,11 +673,6 @@ footer {
   display: flex;
   gap: 10px;
   align-items: center;
-}
-
-.formation-info {
-  flex: 1;
-  min-width: 0;
 }
 
 .formation-hero + .formation-hero {
@@ -1205,24 +1189,6 @@ sup.down {
 }
 
 /* M5: morale, XP, level-ups, rescue runs */
-.meter {
-  display: grid;
-  grid-template-columns: 4.2rem 1fr auto;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  margin-top: 0.2rem;
-}
-
-.meter-label {
-  color: var(--muted);
-}
-
-.meter-track {
-  height: 0.45rem;
-}
-
-.meter-num.warn,
 .warn {
   color: #f0b0a4;
 }
@@ -1239,33 +1205,9 @@ sup.down {
   color: #e48a7a;
 }
 
-.morale-fill {
-  background: #c9a45c;
-}
-
-.morale-fill.low {
-  background: #e48a7a;
-}
-
-.morale-fill.high {
-  background: #8fd49a;
-}
-
-.fatigue-fill {
-  background: #9aa3b5;
-}
-
-.fatigue-fill.low {
-  background: #e4b27a;
-}
-
 .injuries {
   margin: 2px 0 0;
   padding-left: 18px;
-}
-
-.xp-fill {
-  background: #7fa6d9;
 }
 
 .morale-log {
@@ -1466,10 +1408,6 @@ sup.down {
   max-width: 100%;
 }
 
-.leader-mark {
-  color: var(--accent, inherit);
-}
-
 .leader-record ul {
   margin: 0.2rem 0;
   padding-left: 1.1rem;
@@ -1542,18 +1480,6 @@ sup.down {
   font-size: 0.95rem;
 }
 
-.party-card h4 {
-  margin: 0 0 6px;
-}
-
-.party-card p {
-  margin: 0 0 6px;
-}
-
-.party-card.in-party {
-  border-color: var(--accent);
-}
-
 .party-name {
   width: 9rem;
   padding: 2px 4px;
@@ -1580,14 +1506,6 @@ sup.down {
 /* The guild's store of materials (Buildings panel). */
 .store h3 {
   margin: 0 0 0.25rem;
-}
-.store-list {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 0.75rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
 }
 
 /* Watching: Party and Opposition, one line per combatant; click for details. */
@@ -2434,16 +2352,6 @@ sup.down {
   border-color: var(--accent);
 }
 
-.pack-name {
-  font-size: 0.68rem;
-  line-height: 1.15;
-  text-align: center;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
 /* Debrief icon strips (M8.11): what was slain and what came home, at a glance. */
 .icon-strip {
   display: flex;
@@ -2919,15 +2827,6 @@ sup.down {
   margin-left: auto;
 }
 
-/* Kit icons first, then the short bars beside them; they wrap under on a narrow card. */
-.fh-body {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin-top: 2px;
-}
-
 .slim-bars {
   display: grid;
   gap: 1px;
@@ -3166,8 +3065,7 @@ sup.down {
   width: 4px;
 }
 
-.tile-kit .fh-cost,
-.tile-kit .leader-mark {
+.tile-kit .fh-cost {
   margin-left: auto;
   white-space: nowrap;
 }

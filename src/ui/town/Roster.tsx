@@ -48,21 +48,13 @@ import { useFold } from "../Fold";
 import { commandOf, leadershipOf } from "../../sim/leadership";
 import { AbilityList, ClassList, LevelUpPicker, MoraleLog, PerkList, Personality } from "../Heroes";
 import { SLOT_NAMES, describeItem, tally, type Act } from "./shared";
-import { rosterSortSetting, setRosterSortSetting } from "../settings";
+import { ROSTER_SORT_KEY } from "../settings";
+import { LAYOUT_KEYS, useStoredChoice } from "../stored";
 import { ROSTER_SORTS, sortRoster, type RosterSort } from "./rosterSort";
 
 /** The roster's sort, remembered in this browser (M9.26). */
-function useRosterSort(): [RosterSort, (s: RosterSort) => void] {
-  const [sort, setSort] = useState<RosterSort>(() => {
-    const s = rosterSortSetting();
-    return s in ROSTER_SORTS ? (s as RosterSort) : "hired";
-  });
-  const pick = (s: RosterSort) => {
-    setSort(s);
-    setRosterSortSetting(s);
-  };
-  return [sort, pick];
-}
+const useRosterSort = () =>
+  useStoredChoice<RosterSort>(ROSTER_SORT_KEY, (s) => s in ROSTER_SORTS, "hired");
 
 export function Roster({
   town,
@@ -243,29 +235,10 @@ const HERO_TABS = [
   { id: "growth", name: "Growth" },
 ] as const;
 type HeroTab = (typeof HERO_TABS)[number]["id"];
-const HERO_TAB_KEY = "dpb-ui-hero-tab";
 
 /** The subscreen last picked on any hero card, remembered in this browser. */
-function useHeroTab(): [HeroTab, (t: HeroTab) => void] {
-  const [tab, setTab] = useState<HeroTab>(() => {
-    try {
-      const t = localStorage.getItem(HERO_TAB_KEY);
-      if (HERO_TABS.some((x) => x.id === t)) return t as HeroTab;
-    } catch {
-      // Blocked storage: start on the stats.
-    }
-    return "stats";
-  });
-  const pick = (t: HeroTab) => {
-    setTab(t);
-    try {
-      localStorage.setItem(HERO_TAB_KEY, t);
-    } catch {
-      // Private windows: the tab just isn't remembered.
-    }
-  };
-  return [tab, pick];
-}
+const useHeroTab = () =>
+  useStoredChoice<HeroTab>(LAYOUT_KEYS.heroTab, (t) => HERO_TABS.some((x) => x.id === t), "stats");
 
 /**
  * A hero on the roster: a compact card (name, bars, anything that needs an

@@ -178,7 +178,7 @@ export function afterLeading(
 
   const gained: TraitDef[] = [];
   for (const ev of events) {
-    if (!rng.chance(rules.traitChance[ev] ?? 0)) continue;
+    if (!rng.chance(rules.traitChance[ev])) continue;
     const def = rollTrait(ix, leader, ev, rng);
     if (!def) continue;
     lead.traits = lead.traits.filter((t) => t.id !== def.id);

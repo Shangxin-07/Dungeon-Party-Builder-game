@@ -1,7 +1,7 @@
 /**
  * Buildings: upgrades, repairs, works in progress and the helpers on site.
  */
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Fold, onShowTarget } from "../Fold";
 import { library } from "../../content";
 import { BUILDING_GROUPS, type BuildingDef, type BuildingGroup } from "../../content/types";
@@ -21,6 +21,7 @@ import {
 } from "../../sim/town";
 import { ix } from "../game";
 import type { Act } from "./shared";
+import { LAYOUT_KEYS, useStoredChoice } from "../stored";
 import { costWords } from "./Posts";
 import { BuildingPicture } from "./BuildingPicture";
 
@@ -42,18 +43,6 @@ const GROUP_NAMES: Record<BuildingGroup, string> = {
   production: "Production",
 };
 const groupOf = (b: BuildingDef): BuildingGroup => b.group ?? "production";
-const GROUP_KEY = "dpb-ui-build-tab";
-
-function rememberedGroup(): BuildingGroup {
-  try {
-    const g = localStorage.getItem(GROUP_KEY);
-    if (BUILDING_GROUPS.some((x) => x === g)) return g as BuildingGroup;
-  } catch {
-    // Blocked storage: start on the defences.
-  }
-  return "defence";
-}
-
 /** Something to do there now: an upgrade the guild can pay for, or a repair. */
 function canAct(town: TownState, b: BuildingDef): boolean {
   if (underConstruction(town, b.id)) return false;
@@ -68,15 +57,11 @@ function canAct(town: TownState, b: BuildingDef): boolean {
 }
 
 export function Buildings({ town, act }: { town: TownState; act: Act }) {
-  const [group, setGroup] = useState<BuildingGroup>(rememberedGroup);
-  const pick = (g: BuildingGroup) => {
-    setGroup(g);
-    try {
-      localStorage.setItem(GROUP_KEY, g);
-    } catch {
-      // Private windows: the tab just isn't remembered.
-    }
-  };
+  const [group, pick] = useStoredChoice<BuildingGroup>(
+    LAYOUT_KEYS.buildTab,
+    (g) => BUILDING_GROUPS.some((x) => x === g),
+    "defence",
+  );
   // A jump to a building (the map, the needs-you list) opens its tab first.
   useEffect(
     () =>

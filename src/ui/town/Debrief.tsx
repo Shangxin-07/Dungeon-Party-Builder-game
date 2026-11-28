@@ -28,7 +28,7 @@ import {
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
-import type { Act } from "./shared";
+import { tripKey, type Act } from "./shared";
 import { TripTown } from "./Trip";
 
 const WHAT = {
@@ -61,7 +61,6 @@ function lairLine(id: string, outcome: string): string {
 }
 
 /** A deserter's account (M7.05) shares its trip's seed: tell them apart. */
-const tripKey = (t: TripReport) => `${t.seed}:${t.account?.by ?? ""}`;
 
 const hoursWord = (h: number) => {
   const day = Math.floor((ix.lib.time.startHour + h) / 24) + 1;
@@ -314,7 +313,7 @@ function Debrief({
           {trip.coins !== undefined
             ? `The coins went straight into the purse and the materials into the store. ` +
               (trip.held
-                ? `The rest was worth about ${trip.goldEarned - (trip.coins ?? 0)} gold at the Market the day it came home${
+                ? `The rest was worth about ${trip.goldEarned - trip.coins} gold at the Market the day it came home${
                     town.haul.some((h) => h.day === trip.back && h.from === trip.name)
                       ? ": what's still waiting is below."
                       : ", and it's been dealt with."
@@ -499,7 +498,7 @@ function HaulChoices({ town, act }: { town: TownState; act: Act }) {
         <label className="small">
           New hauls start as{" "}
           <select
-            value={town.haulRule ?? "sell"}
+            value={town.haulRule}
             onChange={(e) => {
               act((t) => setHaulRule(ix, t, e.target.value as HaulRule));
               setPicked({});

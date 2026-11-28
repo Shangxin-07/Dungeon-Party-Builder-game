@@ -110,7 +110,7 @@ export function shardProgress(
   town: TownState,
 ): { set: ShardSetDef; held: number; need: number; shards: ShardStatus[] }[] {
   const below = takenBelow(town);
-  const open = (ix.lib.shards ?? []).filter((set) => shardSetOpen(town.dungeon.floors.length, set));
+  const open = ix.lib.shards.filter((set) => shardSetOpen(town.dungeon.floors.length, set));
   return open.map((set) => ({
     set,
     held: shardsHeld(town, set),

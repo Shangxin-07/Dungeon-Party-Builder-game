@@ -1,7 +1,7 @@
 /**
  * Picking the party, standing orders, parties on file and rescue plans.
  */
-import { DEFAULT_ORDERS, type StandingOrders } from "../expedition";
+import type { StandingOrders } from "../expedition";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, type SavedParty, TownError } from "./state";
@@ -77,13 +77,6 @@ export function saveParty(_ix: Index, town: TownState, slot: number, name?: stri
   };
   return t;
 }
-
-export const emptyParty = (slot: number): SavedParty => ({
-  name: partyLetter(slot),
-  heroes: [],
-  porters: [],
-  orders: DEFAULT_ORDERS,
-});
 
 /** Keep the current party on file as a new one (M9.03, the "Add party" button). */
 export const addParty = (ix: Index, town: TownState, name?: string): TownState =>

@@ -459,7 +459,7 @@ export function PartyPanel({
           <label
             title={
               coreWhy ??
-              `Walk the floor, follow ${heart?.guide} down to the heart, fight what guards it, and shut it off for good.`
+              `Walk the floor, follow ${heart.guide} down to the heart, fight what guards it, and shut it off for good.`
             }
           >
             The heart{" "}
@@ -480,8 +480,8 @@ export function PartyPanel({
       </div>
       {coreHere && town.orders.core ? (
         <p className="mission small">
-          Going for the heart: after floor {floor} is walked, {heart?.guide} leads the party down to
-          the heart of the {heart?.stone}. What guards it rises with the floor's own crew round it,
+          Going for the heart: after floor {floor} is walked, {heart.guide} leads the party down to
+          the heart of the {heart.stone}. What guards it rises with the floor's own crew round it,
           and there's no slipping away: send the best the guild has, rested. Win, and they shut it
           off for good; its floor breeds no more.
         </p>

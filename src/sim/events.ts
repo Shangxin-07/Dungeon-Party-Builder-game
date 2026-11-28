@@ -12,7 +12,7 @@
 import type { EventDef, EventEffect } from "../content/types";
 import type { Index } from "./library";
 import type { RoomContext } from "./rooms";
-import type { Rng } from "./rng";
+import { pickWeighted, type Rng } from "./rng";
 
 export type EventEffectHandler = (ctx: RoomContext, effect: EventEffect) => void;
 
@@ -36,8 +36,7 @@ export const eventsOn = (ix: Index, depth: number): EventDef[] =>
 export function pickEvent(ix: Index, depth: number, rng: Rng): EventDef | undefined {
   const options = eventsOn(ix, depth);
   if (!options.length) return undefined;
-  let roll = rng.next() * options.reduce((s, e) => s + e.weight, 0);
-  return options.find((e) => (roll -= e.weight) < 0) ?? options.at(-1)!;
+  return pickWeighted(rng, options);
 }
 
 /** Play an event out for the party as it stands. */

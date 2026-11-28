@@ -164,25 +164,6 @@ function HpBar({ bar, icon }: { bar: Bar; icon?: ReactNode }) {
   );
 }
 
-/** A hero's HP and mana as bars, outside of a trip. */
-export function HeroBars({ hero }: { hero: Hero }) {
-  const d = heroSheet(ix, hero).derived;
-  return (
-    <HpBar
-      icon={<HeroIcon hero={hero} size={20} />}
-      bar={{
-        uid: hero.id,
-        name: hero.name,
-        hp: hero.hp,
-        max: d.maxHp,
-        mana: usesMana(hero) ? hero.mana : undefined,
-        maxMana: usesMana(hero) ? d.mana : undefined,
-        state: hero.condition === "ok" ? "up" : hero.condition,
-      }}
-    />
-  );
-}
-
 /** Only heroes with spells that cost mana get a mana bar. */
 export const usesMana = (hero: Hero) =>
   knownAbilities(ix, hero).some((k) => (k.ability.cost ?? 0) > 0);

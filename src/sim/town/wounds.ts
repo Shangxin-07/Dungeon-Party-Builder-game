@@ -6,6 +6,7 @@ import { heroSheet, type Hero } from "../hero";
 import type { Index } from "../library";
 import type { TownState } from "./state";
 import { roll } from "./internal";
+import { pickWeighted } from "../rng";
 
 /** One day's rest in town: wounds mend, mana comes back, downed heroes get up. */
 export function restHero(ix: Index, h: Hero, days: number): void {
@@ -65,9 +66,7 @@ export function maybeInjure(
     if (!rng.chance(chance)) return undefined;
     const pool = ix.lib.injuries.filter((i) => !h.injuries.some((x) => x.id === i.id));
     if (!pool.length) return undefined;
-    let r = rng.next() * pool.reduce((s, i) => s + i.weight, 0);
-    for (const i of pool) if ((r -= i.weight) < 0) return i.id;
-    return pool.at(-1)!.id;
+    return pickWeighted(rng, pool).id;
   });
   if (!id) return undefined;
   h.injuries = [...h.injuries, { id, days: ix.injury(id).days }];

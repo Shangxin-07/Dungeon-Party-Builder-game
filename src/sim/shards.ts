@@ -18,7 +18,7 @@ export function shardPlaces(ix: Index): Map<string, ShardPlace> {
   let map = places.get(ix.lib);
   if (!map) {
     map = new Map();
-    for (const set of ix.lib.shards ?? [])
+    for (const set of ix.lib.shards)
       for (const source of set.shards) map.set(source.id, { set, source });
     places.set(ix.lib, map);
   }
@@ -44,17 +44,11 @@ export const shardSetOpen = (floorsOpen: number, set: ShardSetDef): boolean =>
 
 /** The shard set that seals this floor, if there is one. */
 export const shardSetFor = (ix: Index, floor: number): ShardSetDef | undefined =>
-  (ix.lib.shards ?? []).find((s) => s.floor === floor);
+  ix.lib.shards.find((s) => s.floor === floor);
 
 /** How many shards it takes to forge this floor's Seal Stone (0: it can't be sealed). */
 export const shardsNeeded = (ix: Index, floor: number): number =>
   shardSetFor(ix, floor)?.shards.length ?? 0;
-
-/** Is this monster a shard-bearer? */
-export const isShardBearer = (ix: Index, monsterId: string): boolean =>
-  [...shardPlaces(ix).values()].some(
-    (p) => p.source.kind === "bearer" && p.source.monster === monsterId,
-  );
 
 /** A Seal Stone (M8.17): the floor it seals and how it was forged. */
 export interface StonePlace {
@@ -69,8 +63,8 @@ export function stoneOf(ix: Index, itemId: string): StonePlace | undefined {
   let map = stones.get(ix.lib);
   if (!map) {
     map = new Map();
-    for (const set of ix.lib.shards ?? [])
-      for (const way of ix.lib.sealing?.ways ?? []) map.set(sealStoneId(set, way.id), { set, way });
+    for (const set of ix.lib.shards)
+      for (const way of ix.lib.sealing.ways) map.set(sealStoneId(set, way.id), { set, way });
     stones.set(ix.lib, map);
   }
   return map.get(itemId);
