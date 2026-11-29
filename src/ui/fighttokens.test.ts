@@ -140,4 +140,29 @@ describe("the latest move in a replay (M8.09)", () => {
     ];
     expect(stateAt(log, 4).blows).toHaveLength(1);
   });
+
+  it("a slime's split-off keeps its own icon, old replays too (M9.29)", () => {
+    const split = (sheet?: CombatEvent["sheet"]) =>
+      at({
+        kind: "summon",
+        round: 1,
+        text: "Little Slime A joins the fight.",
+        actor: "r1",
+        target: "s1",
+        hp: { uid: "s1", hp: 10, max: 10 },
+        name: "Little Slime A",
+        ...(sheet ? { sheet } : {}),
+      });
+    const now = split({
+      uid: "s1",
+      name: "Little Slime A",
+      hp: 10,
+      max: 10,
+      monsterId: "little-slime",
+    });
+    for (const e of [now, split()]) {
+      const slime = stateAt([fight, e], 2).monsters?.find((m) => m.uid === "s1");
+      expect(slime?.sheet?.monsterId).toBe("little-slime");
+    }
+  });
 });
