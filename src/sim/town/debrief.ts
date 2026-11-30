@@ -118,8 +118,10 @@ export function tripTally(ix: Index, trip: TripReport): Tally {
         // Summoned monsters join mid-fight: know them by name.
         if (c?.kind === "summon" && c.target && c.name) {
           const name = c.name;
-          const def = ix.lib.monsters.find((m) => m.name === name.replace(/ [A-Z]$/, ""));
-          foes.set(c.target, { id: def?.id, name });
+          const id =
+            c.sheet?.monsterId ??
+            ix.lib.monsters.find((m) => m.name === name.replace(/ [A-Z]$/, ""))?.id;
+          foes.set(c.target, { id, name });
           break;
         }
         if (c?.kind !== "killed" || !c.target || names.has(c.target)) break;

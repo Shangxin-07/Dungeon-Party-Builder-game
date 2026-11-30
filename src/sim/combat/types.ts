@@ -94,6 +94,8 @@ export interface CombatEvent {
   hp?: { uid: string; hp: number; max: number };
   /** Summon events: the new creature's name. */
   name?: string;
+  /** Summon events: the new creature's sheet, so the watch view can draw and describe it. */
+  sheet?: FoeSheet;
   /** Good or bad news for the party, for colouring the log. Left out when neither. */
   tone?: Tone;
 }

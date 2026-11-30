@@ -100,11 +100,13 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
       else blows = blows.map((b) => (b.target === c.target ? { ...c } : b));
     }
     if (c.kind === "summon" && c.hp && monsters) {
+      const name = c.name ?? "Something";
       monsters.set(c.hp.uid, {
         uid: c.hp.uid,
-        name: c.name ?? "Something",
+        name,
         hp: c.hp.hp,
         max: c.hp.max,
+        sheet: c.sheet ?? summonedSheet(c.hp, name),
         state: "up",
       });
     }
@@ -127,6 +129,17 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     hour,
     blows,
   };
+}
+
+/**
+ * A summon from a fight recorded before summon events carried a sheet (M9.29):
+ * find the monster by its name ("Little Slime A" is a little-slime), so it
+ * still gets its own icon.
+ */
+function summonedSheet(hp: { uid: string; hp: number; max: number }, name: string): FoeSheet {
+  const base = name.replace(/ [A-Z]$/, "");
+  const def = ix.lib.monsters.find((m) => m.name === base);
+  return { uid: hp.uid, name, hp: hp.max, max: hp.max, monsterId: def?.id };
 }
 
 /** "Day 2, 14:00": the trip clock `hours` after setting off (M7.01). */

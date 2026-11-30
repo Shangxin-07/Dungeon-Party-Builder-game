@@ -5,7 +5,7 @@
  */
 import type { ActiveEffect, DamageType } from "../../content/types";
 import { bonusVsTags, resistance } from "../stats";
-import { type Fighter } from "./types";
+import { foeSheet, type Fighter } from "./types";
 import { AMBUSH_BONUS, BattleBase, BLEED_ROUNDS, clamp } from "./base";
 
 /** Effects on fighters. Extended by Battle. */
@@ -308,6 +308,7 @@ export class BattleEffects extends BattleBase {
         text: `${f.name} joins the fight.`,
         hp: this.hp(f),
         name: f.name,
+        sheet: foeSheet(f),
       });
     }
   }

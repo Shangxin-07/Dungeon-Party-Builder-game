@@ -66,6 +66,9 @@ describe("combat", () => {
     const split = fights.find((r) => texts(r.log).includes("Slime splits in two!"));
     expect(split).toBeDefined();
     expect(split!.fighters.some((f) => f.monsterId === "little-slime")).toBe(true);
+    // The summon line carries the new monster's sheet, so the watch view draws its icon (M9.29).
+    const joined = split!.log.find((e) => e.kind === "summon");
+    expect(joined?.sheet?.monsterId).toBe("little-slime");
   });
 
   it("lets skeletons resist arrows", () => {
