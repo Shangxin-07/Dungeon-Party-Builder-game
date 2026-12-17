@@ -1,3 +1,4 @@
+import { departTogether } from "./companions";
 /**
  * Launch: send a party down, and deal with whatever comes back (M7.02,
  * DESIGN.md §17.1-17.3).
@@ -123,6 +124,7 @@ export function launch(
   const called = name?.trim() || onFile?.name || `${(cmd.leader ?? party[0]!).name}'s party`;
   const expected = startDay + usualDays(ix, orders, liftFloors(ix, t), camp);
   if (t.career) t.career.launched++;
+  departTogether(t,id);
   t.outings.push({
     id,
     name: called,

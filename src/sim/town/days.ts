@@ -1,3 +1,4 @@
+import { reconcile } from "./companions";
 /**
  * A day passing in town: the pit at night, morale, quitting, pay (pay.ts) and raises.
  */
@@ -487,6 +488,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   nightfall(ix, t, away);
   endOfDay(ix, t, away);
   arrivals(ix, t);
+  reconcile(t);
   freshRecruits(ix, t, names);
   offersDay(ix, t, names);
   // The story moves on with what the guild did today (M8.21).

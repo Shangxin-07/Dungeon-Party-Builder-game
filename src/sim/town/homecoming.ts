@@ -1,3 +1,4 @@
+import { rememberCrew } from "./companions";
 /**
  * Home again (M7.02): a party climbs out of the pit, and the haul, XP,
  * records, wear and morale of the trip land in town. See launch.ts.
@@ -399,6 +400,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     dayInTown(ix, t, h);
   }
   const quit = quitters(ix, t);
+  rememberCrew(ix,t,o);
   // With nobody picked for the next trip, the party that just came home is.
   if (!t.party.length) {
     const ready = (id: string) => !!findHero(t, id);

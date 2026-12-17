@@ -1,3 +1,4 @@
+import { pending, waitingFor } from "./companions";
 import { DEFAULT_ORDERS } from "../expedition";
 import { fatigueTier, inCampClass } from "../hero";
 import type { Index } from "../library";
@@ -56,6 +57,11 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   if (!heroes.length) return [];
   const floor = t.orders.targetFloor;
   const reasons: string[] = [];
+  for (const q of t.companions.requests) {
+    const speaker=heroes.find(h=>h.id===q.who);
+    if (speaker && pending(q) && q.state==="accepted" && !t.party.includes(q.friend) && !waitingFor(t,q))
+      reasons.push("You promised "+speaker.name+" a trip with "+q.name+". Sending now breaks that promise.");
+  }
   const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id));
   if (heroes.length === 1) reasons.push(reserve.length
     ? "Solo trip. Nobody can help if " + heroes[0]!.name + " falls."

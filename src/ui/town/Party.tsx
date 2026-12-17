@@ -1,3 +1,4 @@
+import { CrewRequests } from "./Companions";
 /**
  * Party, formation and orders, and the saved parties A and B.
  */
@@ -258,6 +259,7 @@ export function PartyPanel({
           </button>
         </p>
       ) : null}
+      <div id="crew-requests"><CrewRequests town={town} act={act}/></div>
       {prep && <div className="guild-plan small" id="party-check">
         <strong>Floor {floor} · {prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
@@ -766,8 +768,10 @@ export function PartiesOnFile({
           <button className="link" onClick={()=>setSuggest(!suggest)}>{suggest?"Close suggestions":"Suggest two parties"}</button>}
         {suggest && !teams && count>=8 && <p>Wait for eight trained heroes at home.</p>}
         {teams && <>
-          {teams.map((team,i)=><p key={i}><strong>{team.map(h=>h.name).join(", ")}</strong><br/>
-            {team.map(h=>ix.cls(h.classId).name).join(" · ")}<br/>{crewLine(ix,town,team)}</p>)}
+          {teams.map((team,i)=><div key={i}><p><strong>{team.map(h=>h.name).join(", ")}</strong><br/>
+            {team.map(h=>ix.cls(h.classId).name).join(" · ")}<br/>{crewLine(ix,town,team)}</p>
+            <CrewRequests town={town} act={act} crew={team.map(h=>h.id)}/>
+          </div>)}
           <p>Balanced for formation, command, morale and rest. New files start on floor 1. Check kit before sending.</p>
           {teams.every(team=>town.parties.some(p=>sameIds(p.heroes,team.map(h=>h.id)))) ?
             <strong>Both crews are on file.</strong> :
@@ -819,6 +823,7 @@ export function PartiesOnFile({
               className={`party-row${current ? " in-party" : ""}${heroes.length ? " party-outlined" : ""}`}
               style={heroes.length ? { borderColor: partyOutline(heroes) } : undefined}
             >
+              <CrewRequests town={town} act={act} crew={p.heroes}/>
               <div className="party-row-head">
                 <input
                   key={p.name}
