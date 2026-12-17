@@ -32,6 +32,7 @@ export function ConfirmHost() {
   const [pending, setPending] = useState<Pending>();
   const [checked, setChecked] = useState(false);
   const okRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const on = (p: Pending) => {
       setChecked(false);
@@ -44,7 +45,7 @@ export function ConfirmHost() {
   }, []);
   useEffect(() => {
     if (!pending) return;
-    okRef.current?.focus();
+    (pending.danger ? cancelRef : okRef).current?.focus();
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") close(false);
     };
@@ -88,7 +89,7 @@ export function ConfirmHost() {
           >
             {pending.ok ?? "OK"}
           </button>
-          <button type="button" className="btn" onClick={() => close(false)}>
+          <button ref={cancelRef} type="button" className="btn" onClick={() => close(false)}>
             {pending.cancel ?? "Cancel"}
           </button>
         </div>

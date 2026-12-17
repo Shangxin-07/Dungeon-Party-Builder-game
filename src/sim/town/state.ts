@@ -237,6 +237,10 @@ export interface TripReport {
 }
 
 export interface TownState {
+  /** Absent on older saves. The replay and raid buffers only cover recent days. */
+  career?: { launched: number; raids: number; repelled: number; firstRaid?: number };
+  volunteersDay?: number;
+  closed?: "defeat" | "retired";
   version: number;
   /** In-game day (DESIGN.md decision 2): advanced by trips and rest. */
   day: number;

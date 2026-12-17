@@ -71,12 +71,23 @@ describe("the opening guide", () => {
     expect(tip(t).todo).toContain("free miner");
     t.materials.timber = 6;
     t.posts = {salvage:t.roster.slice(0,3).map(h=>h.id),seam:[t.roster[3]!.id]};
+    t.gold = 30;
+    expect(tip(t).moveSalvager).toBe(t.roster[0]!.name);
+    t.posts.salvage!.shift();
+    expect(tip(t).target).toBe("#post-seam");
+    t.posts.seam!.push(t.roster[0]!.id);
+    expect(tip(t).moveSalvager).toBeUndefined();
     t.gold = 65;
     expect(tip(t).fold).toBe("recruits");
     t.recruits = [];
     expect(tip(t).building).toBe("guild-hall");
     t = upgrade(ix,t,"guild-hall");
     expect(tip(t).title).toMatch(/Hall underway/);
+  });
+  it("guides the emergency party to orders instead of an empty pit", () => {
+    const t = guild();
+    t.volunteersDay = t.day;
+    expect(tip(t,"away").target).toBe(".party-orders");
   });
   it("never directs an injured roster to a disabled launch", () => {
     const t = guild();

@@ -1,10 +1,11 @@
 import type { Index } from "../../sim/library";
 import { fatigueTier, heroSheet, type Hero } from "../../sim/hero";
+import { readyHeroes } from "../../sim/town/career";
 import { isLow } from "../../sim/morale";
 import { fitDefenders } from "../../sim/raid";
 import { gearCheck, type ScoutingReport } from "../../sim/report";
 import {
-  awaySet, defence, fitForPost, forecast, materialsShort, materialWords, needsRenown, nextCommand,
+  awaySet, defence, forecast, materialsShort, materialWords, needsRenown, nextCommand,
   haggler, hirePrice, rosterSize, sellPrice, nextLevel, outingStatus, repairCost, underConstruction, type TownState, type TripReport,
 } from "../../sim/town";
 
@@ -51,13 +52,13 @@ export function pressure(ix: Index, t: TownState) {
 export function recovery(ix: Index, t: TownState): Action | undefined {
   const away = awaySet(t);
   const home = t.roster.filter(h => !h.porter && !away.has(h.id));
-  const fit = home.filter(h => fitForPost(h, away));
+  const fit = readyHeroes(ix, t);
   const funds = () => {
     const { bonus } = haggler(ix, t);
     return t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus), 0);
   };
   const stores = (text: string): Action => ({ text, label: "Sell spare gear", fold: "market", target: "store-room" });
-  if (!home.length && !away.size && !t.camp) {
+  if (!home.length && !t.outings.length && !t.camp) {
     const cost = t.recruits.length ? Math.min(...t.recruits.map(h => hirePrice(ix, t, h)))
       : t.freeHires ? 0 : ix.lib.town.hireCost;
     if (t.gold < cost) {
@@ -73,11 +74,25 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
       label: "Check recruits", fold: "recruits", target: "recruits-heading" };
   }
   const late = t.outings.find(o => outingStatus(ix, t, o) !== "out");
+  if (late && !fit.length) {
+    const search = t.outings.find(o => o.result.orders.rescue === late.id);
+    if (search) return { text: search.name + " is searching for " + late.name + ". Use Next day to wait for news.",
+      label: "Check search", fold: "away", target: "outing-" + search.id };
+    if (t.haul.length) return { text: "Nobody is ready to search. Check the haul before paying for a hire.",
+      label: "Settle haul", fold: "back", target: "settle-haul" };
+  }
   if (late && !fit.length && t.roster.length < rosterSize(ix, t) && t.recruits.length) {
     const cost = Math.min(...t.recruits.map(h => hirePrice(ix, t, h)));
     if (t.gold >= cost) return { text: "No fit heroes at home. Consider hiring before sending a rescue.",
       label: "Check recruits", fold: "recruits", target: "recruits-heading" };
     if (funds() + t.gold >= cost) return stores("No fit heroes at home. A hire needs " + (cost - t.gold) + " more gold. Save enough kit for them.");
+  }
+  if (late && !fit.length) {
+    const deadline = late.expected + ix.lib.rescue.giveUpDays;
+    const timing = late.givenUp === undefined && deadline > t.day
+      ? " The guild waits until day " + deadline + "." : "";
+    return { text: late.name + " is overdue. Nobody is ready to search." + timing + " Use Next day to wait for news.",
+      label: "Check party", fold: "away", target: "outing-" + late.id };
   }
   if (late) return { text: late.name + (outingStatus(ix, t, late) === "lost" ? " may be lost. " : " is overdue. ") +
       (fit.length < 2 ? "Avoid a solo rescue. Rest or recruit first." : "Check the search options before sending another party."),

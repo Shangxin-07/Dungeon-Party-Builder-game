@@ -20,6 +20,7 @@ import {
 import { freshTown } from "./TownGame";
 
 const about = (t: TownState) =>
+  (t.closed === "defeat" ? "Defeated · " : t.closed ? "Retired · " : "") +
   `Day ${t.day}, ${t.gold} gold, ${t.roster.length} heroes` +
   (t.memorial.length ? `, ${t.memorial.length} fallen` : "");
 
@@ -124,7 +125,7 @@ export function Saves({
                     className="btn"
                     onClick={() => onSwitch(n, info?.town ?? freshTown())}
                   >
-                    {info ? "Play" : "Start a guild here"}
+                    {info ? info.town.closed ? "View record" : "Play" : "Start a guild here"}
                   </button>
                 ) : null}
                 {t && mode === "load" ? (

@@ -93,6 +93,7 @@ export function newTown(
   const opening = opts.camp ? ix.lib.opening : undefined;
   const town: TownState = {
     version: TOWN_VERSION,
+    career: { launched: 0, raids: 0, repelled: 0 },
     day: 1,
     gold: opening?.startingGold ?? rules.startingGold,
     seed,

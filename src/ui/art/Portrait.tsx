@@ -10,6 +10,7 @@ import type { Hero } from "../../sim/hero";
 import { mainClass } from "../../sim/levels";
 import { hashText } from "../../sim/rng";
 import { ix } from "../game";
+import { portraitFit, portraitLayers } from "./portraitFit";
 import beards from "./faces/beards.png";
 import extras from "./faces/extras.png";
 import hair from "./faces/hair.png";
@@ -27,38 +28,6 @@ const ROWS: Record<Layer, number> = {
   injuries: 2,
   hats: 4,
 };
-
-/**
- * Headgear that covers the hair: hoods, helms and hats (M8.10). Hair drawn
- * under them pokes out round the edges, so it's left off. Circlets (9, 11),
- * the porter's headband (14) and the fur collar (15) keep the hair.
- */
-const HIDES_HAIR = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13]);
-
-/**
- * The heads aren't all built alike: wide heads (1, 5) reach further out, ears
- * and mouths and eyes sit a pixel or two apart (M8.34, measured against
- * Mike's marked-up grids). Details that follow one of them move with it, in
- * 96px cell pixels, by head: [dx per head] and [dy per head].
- */
-const WIDE_DX = [0, 2, 0, 0, 0, 2, 0, 0];
-const EAR_DX = [0, 1, 1, 0, -2, 4, -1, -1];
-const NOSE_DY = [0, -2, 2, 0, 1, -1, 2, 1];
-const LIP_DY = [0, -2, 1, -1, 0, -3, 0, 0];
-const EYE_DY = [0, -2, 2, 0, -2, 0, 0, 0];
-const NONE = [0, 0, 0, 0, 0, 0, 0, 0];
-const FOLLOWS: Record<string, [number[], number[]]> = {
-  "extras:1": [WIDE_DX, NONE], // cheek scar
-  "extras:3": [NONE, NOSE_DY], // nose ring
-  "extras:6": [EAR_DX, NONE], // earring
-  "injuries:2": [NONE, EYE_DY], // black eye
-  "injuries:3": [NONE, LIP_DY], // cut lip
-  "injuries:4": [WIDE_DX, NONE], // sling over the shoulder
-};
-function shiftFor(layer: "extras" | "injuries", cell: number, head: number): [number, number] {
-  const f = FOLLOWS[`${layer}:${cell}`];
-  return f ? [f[0][head] ?? 0, f[1][head] ?? 0] : [0, 0];
-}
 
 /** Hair colours, as CSS filters over the mid-brown the parts are drawn in. */
 export const HAIR = {
@@ -109,29 +78,25 @@ export function faceOf(hero: Sitter, risen = false): Face {
   return face;
 }
 
-function Part({
-  layer,
-  cell,
-  size,
-  filter,
-  shift,
-}: {
+function Part({ layer, cell, head, filter, shoulders }: {
   layer: Layer;
   cell: number;
-  size: number;
+  head: number;
   filter?: string;
-  shift?: [number, number];
+  shoulders?: boolean;
 }) {
-  const [dx, dy] = shift ?? [0, 0];
+  const { x, y, width, height, clipPath } = portraitFit(layer, cell, head, shoulders);
+  const percent = (px: number) => (px * 100) / 96 + "%";
+  // Percentages use the frame's inner box, including at small token sizes.
   return (
     <span
       className="face-part"
       style={{
-        backgroundImage: `url(${LAYERS[layer]})`,
-        backgroundSize: `${4 * size}px ${ROWS[layer] * size}px`,
-        backgroundPosition: `-${(cell % 4) * size}px -${Math.floor(cell / 4) * size}px`,
+        clipPath, left: percent(x), top: percent(y), width: percent(width), height: percent(height),
+        backgroundImage: "url(" + LAYERS[layer] + ")",
+        backgroundSize: "400% " + ROWS[layer] * 100 + "%",
+        backgroundPosition: (cell % 4) * 100 / 3 + "% " + Math.floor(cell / 4) * 100 / (ROWS[layer] - 1) + "%",
         filter: filter && filter !== "none" ? filter : undefined,
-        transform: dx || dy ? `translate(${(dx * size) / 96}px, ${(dy * size) / 96}px)` : undefined,
       }}
     />
   );
@@ -159,30 +124,10 @@ export function Portrait({
       aria-label={`${hero.name}'s portrait${frame ? `, ${frame.name}` : ""}`}
       title={frame ? `${hero.name} (${frame.name})` : undefined}
     >
-      <Part layer="heads" cell={f.head} size={size} />
-      {f.extra !== undefined ? (
-        <Part
-          layer="extras"
-          cell={f.extra}
-          size={size}
-          shift={shiftFor("extras", f.extra, f.head)}
-        />
-      ) : null}
-      {f.beard !== undefined ? (
-        <Part layer="beards" cell={f.beard} size={size} filter={tint} />
-      ) : null}
-      {f.hair !== undefined && !(f.hat !== undefined && HIDES_HAIR.has(f.hat)) ? (
-        <Part layer="hair" cell={f.hair} size={size} filter={tint} />
-      ) : null}
-      {f.injury !== undefined ? (
-        <Part
-          layer="injuries"
-          cell={f.injury}
-          size={size}
-          shift={shiftFor("injuries", f.injury, f.head)}
-        />
-      ) : null}
-      {f.hat !== undefined ? <Part layer="hats" cell={f.hat} size={size} /> : null}
+      {portraitLayers(f).map(({ layer, cell, shoulders }) => (
+        <Part key={shoulders ? "shoulders" : layer} shoulders={shoulders} layer={layer} cell={cell} head={f.head}
+          filter={layer === "hair" || layer === "beards" ? tint : undefined} />
+      ))}
     </span>
   );
 }

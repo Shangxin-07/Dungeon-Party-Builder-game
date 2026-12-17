@@ -1,6 +1,8 @@
 /**
  * The town game: load or start a save, then lay out the town's panels.
  */
+import { departureRisks, insolvency } from "../../sim/town/career";
+import { GuildRecord, LastCall } from "./GuildRecord";
 import { askConfirm } from "../Confirm";
 import { useEffect, useRef, useState } from "react";
 import { heroNames, materials } from "../../content";
@@ -195,7 +197,10 @@ export function TownPlay({ initial }: { initial: Game }) {
     if (isCentre(t)) setCentre(t);
   };
   const needs = needsYou(ix, town);
-  const help = recovery(ix, town);
+  const [deferred, setDeferred] = useState(false);
+  const crisis = insolvency(ix, town);
+  useEffect(() => { if (!crisis) setDeferred(false); }, [!!crisis, slot]);
+  const help = crisis ? undefined : recovery(ix, town);
   const risk = pressure(ix, town);
   // Opening a panel from elsewhere (the map, the needs-you list) goes to its tab.
   useEffect(
@@ -299,9 +304,18 @@ export function TownPlay({ initial }: { initial: Game }) {
     </section>
   );
 
-  const launchParty = (prep?: (t: TownState) => TownState) => {
+  const launchParty = async (prep?: (t: TownState) => TownState) => {
     try {
-      setTown(launch(ix, prep ? prep(town) : town, heroNames));
+      const ready = prep ? prep(town) : town;
+      const risks = departureRisks(ix, ready);
+      if (risks.length && !(await askConfirm({
+        message: "Risky departure to floor " + ready.orders.targetFloor + ". " + risks.join(" "),
+        ok: "Send anyway", cancel: "Review party", danger: true,
+      }))) {
+        if (!prep) showFold("party", "party-check");
+        return;
+      }
+      setTown(launch(ix, ready, heroNames));
       setError(undefined);
     } catch (e) {
       if (e instanceof TownError) setError(e.message);
@@ -393,6 +407,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       {centre === "books" ? (
         <>
+          <GuildRecord town={town} act={act} />
           <Accounts town={town} />
           <Memorial town={town} />
         </>
@@ -400,6 +415,34 @@ export function TownPlay({ initial }: { initial: Game }) {
     </>
   );
 
+  const switchGame = (n: number, t: TownState) => {
+    setGame({ slot: n, town: t });
+    setDeferred(false);
+    setMorning("");
+    setIdle(false);
+    setError(undefined);
+    setWatching(false);
+    toTop();
+  };
+  const empty = town.closed ? SLOTS.find(n => n !== slot && inspectSlot(n).state === "empty") : undefined;
+  const menu = <MenuSaves render={(mode, close) => (
+    <>
+      {error && <p className="error" role="alert">{error}</p>}
+      <Saves mode={mode} slot={slot} town={town}
+        onSwitch={(n,t) => { switchGame(n,t); close(); }}
+        onError={m => setError(m || undefined)} />
+    </>
+  )} />;
+  if (town.closed || (crisis && !deferred)) return (
+    <section className="town guild-end" aria-label="Guild record">
+      {menu}
+      {town.closed ? <GuildRecord town={town} act={act} onNew={empty === undefined ? undefined : () => {
+        if (inspectSlot(empty).state === "empty") switchGame(empty, freshTown());
+        else setError("This slot is occupied. Choose another under Menu → Load.");
+      }} /> : <LastCall town={town} act={act} onContinue={() => setDeferred(true)} />}
+      {error && <p className="error" role="alert">{error}</p>}
+    </section>
+  );
   return (
     <section
       className="town town-panes"
@@ -424,7 +467,10 @@ export function TownPlay({ initial }: { initial: Game }) {
         <div role="status" aria-atomic="true" className="morning-report">
           {morning && <span key={town.day}>{morning}</span>}
         </div>
-        {(help || risk) && (
+        {crisis && <button className="btn small" onClick={() => setDeferred(false)}>
+          {crisis.available ? "Review volunteers or close guild" : "Review insolvency"}
+        </button>}
+        {!crisis && (help || risk) && (
           <div className="guild-alert small">
             {risk && help?.label !== "" && (
               <button type="button" className="link" onClick={() => showFold("pit", "wall-plan")}>
@@ -447,34 +493,9 @@ export function TownPlay({ initial }: { initial: Game }) {
       <nav className="tabs town-tabs phone-tabs" aria-label="Town">
         {TABS.map((t) => tabButton(t, !watching && tab === t.id))}
       </nav>
-      {/* M9.23: the menu's Save and Load sections are this guild's slots. */}
-      <MenuSaves
-        render={(mode, close) => (
-          <>
-            {error ? (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <Saves
-              mode={mode}
-              slot={slot}
-              town={town}
-              onSwitch={(n, t) => {
-                setGame({ slot: n, town: t });
-                setMorning("");
-                setIdle(false);
-                setError(undefined);
-                setWatching(false);
-                close();
-              }}
-              onError={(m) => setError(m || undefined)}
-            />
-          </>
-        )}
-      />
+      {menu}
       <EndingPanel town={town} />
-      {watching ? null : <Tutorial town={town} />}
+      {watching || crisis ? null : <Tutorial town={town} />}
       {error ? (
         <p className="error" role="alert">
           {error}

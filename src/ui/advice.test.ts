@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../content";
 import { indexLibrary } from "../sim/library";
 import { scoutingReport } from "../sim/report";
-import { autoStart, defence, newTown, type TripReport } from "../sim/town";
+import { autoStart, defence, launch, newTown, type TripReport } from "../sim/town";
 import { floorAdvice, preparation, pressure, recovery, tripBalance, wallOptions } from "./town/advice";
 
 const ix = indexLibrary(library);
@@ -49,6 +49,24 @@ describe("guild decisions", () => {
     t.roster = [];
     t.stash = [];
     expect(recovery(ix,t)?.text).toContain("Menu → Load");
+  });
+
+  it("guides a penniless guild through the wait using only public dates", () => {
+    const t = launch(ix, guild(), heroNames);
+    const o = t.outings[0]!;
+    t.roster = t.roster.filter(h => o.heroes.includes(h.id));
+    t.gold = t.freeHires = 0;
+    t.stash = [];
+    t.day = o.expected + ix.lib.rescue.overdueDays;
+    const hint = recovery(ix,t)!;
+    expect(hint.text).toContain("Next day");
+    expect(hint.text).toContain("day " + (o.expected + ix.lib.rescue.giveUpDays));
+    expect(hint.text).not.toMatch(/hire|recruit|rest/i);
+    expect(hint.target).toBe("outing-" + o.id);
+    o.givenUp = t.day;
+    expect(recovery(ix,t)?.text).not.toContain("waits until");
+    t.haul = [{} as (typeof t.haul)[number]];
+    expect(recovery(ix,t)?.target).toBe("settle-haul");
   });
 
   it("does not present an unscouted floor as safe", () => {
