@@ -203,6 +203,8 @@ export interface TripReport {
   coins?: number;
   /** Pieces of haul held for the debrief: sell, salvage or keep (M7.03). */
   held?: number;
+  /** Actual receipts, linked by unique haul IDs even when parties return together. */
+  receipts?: { pending: string[]; sales: number };
   /** Each hero's share of the haul in gold, by hero id (M7.12). Missing on older trips. */
   shares?: Record<string, number>;
   /** Who haggled with the Market, and the share of loot value it paid (M6). */

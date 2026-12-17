@@ -41,10 +41,9 @@ export function CampPanel({ town, act }: { town: TownState; act: Act }) {
   return (
     <Fold id="camp" title="The mining camp" className="camp" defaultOpen>
       <p>
-        The miners dug too deep. Something is climbing out of the pit every night, and there are no
-        walls, no Guild Hall, and nobody trained to go down. Put your people on the posts round the
-        pit, gather what you can, and build. Everyone works for their keep here: pay starts once the
-        camp is held.
+        The miners broke into a dungeon. A Pit Gate buys time to gather timber for the Palisade.
+        The guild opens once the Palisade and Guild Hall are standing. Then the seam closes,
+        daily pay begins and your miners can train for expeditions.
       </p>
       <p>
         Nobody goes down until the camp is held. Still to build:{" "}
@@ -74,6 +73,7 @@ export function CampPanel({ town, act }: { town: TownState; act: Act }) {
               key={i}
               type="button"
               className="btn"
+              id={`camp-trade-${i}`}
               disabled={!!materialsShort(ix, town, d.give)}
               title={
                 materialsShort(ix, town, d.give)
@@ -176,7 +176,7 @@ export function PostsPanel({ town, act }: { town: TownState; act: Act }) {
             .filter((h) => !!h);
           const takers = hands.filter((h) => !h.porter || p.porters);
           return (
-            <li key={p.id} className="card">
+            <li key={p.id} id={`post-${p.id}`} className="card">
               <h3>
                 {p.name}{" "}
                 <span className="muted small">

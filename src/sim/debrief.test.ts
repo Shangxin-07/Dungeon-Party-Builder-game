@@ -70,6 +70,9 @@ describe("the haul comes home", () => {
     const t = settleHaul(ix, home, ids);
     expect(t.haul).toEqual([]);
     expect(t.gold).toBe(home.gold + worth);
+    expect(t.lastTrip?.receipts).toEqual({ sales: worth, pending: [] });
+    expect(t.trips.at(-1)?.receipts).toEqual(t.lastTrip?.receipts);
+    expect(home.lastTrip?.receipts?.sales).toBe(0);
     for (const h of home.haul)
       expect(haulSale(ix, home, h)).toBeGreaterThanOrEqual(haulPrice(ix, h.item, h.value));
     expect(t.news.at(-1)!.text).toMatch(/sold/);
@@ -79,6 +82,8 @@ describe("the haul comes home", () => {
     const first = home.haul[0]!;
     const t = settleHaul(ix, home, { [first.id]: "keep" });
     expect(t.haul).toHaveLength(home.haul.length - 1);
+    expect(t.lastTrip?.receipts?.pending).not.toContain(first.id);
+    expect(t.lastTrip?.receipts?.sales).toBe(0);
     expect(t.stash.filter((x) => x === first.item).length).toBe(
       home.stash.filter((x) => x === first.item).length + 1,
     );

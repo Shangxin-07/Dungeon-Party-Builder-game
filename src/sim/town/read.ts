@@ -566,7 +566,7 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
       return `${h.name} is still a miner. Pick a class for them on the roster first.`;
     const inj = h.injuries[0];
     if (inj)
-      return `${h.name} is laid up with a ${ix.injury(inj.id).name.toLowerCase()} for ${inj.days} more ${inj.days === 1 ? "day" : "days"}. Pick someone else.`;
+      return `${h.name} is out with a ${ix.injury(inj.id).name.toLowerCase()} for ${inj.days} more ${inj.days === 1 ? "day" : "days"}. Rest or swap them out.`;
   }
   // Lairs (M7.08): only ones scouts have found, on the floor the party is going to.
   const lair = lairOf(town.orders);

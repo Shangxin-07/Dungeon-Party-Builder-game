@@ -29,6 +29,7 @@ import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
 import { tripKey, type Act } from "./shared";
+import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
 
 const WHAT = {
@@ -150,8 +151,23 @@ function Debrief({
   const t = tripTally(ix, trip);
   const dead = r.party.filter((h) => h.condition === "dead");
   const todo = waitingOn(town, trip);
+  const balance = tripBalance(trip);
   return (
     <div className="tally">
+      {balance && <div className="guild-plan small">
+        <strong>{balance.net === undefined ? "Sale history unavailable" :
+          (balance.net > 0 ? "+" : "") + balance.net + " gold after shares"}</strong>
+        {" · "}{balance.xp} party XP · {dead.length} dead · {trip.trapped?.length ?? 0} trapped
+        <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
+          {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
+        </div>
+        <div className="muted">Excludes town pay, equipment and restocking.</div>
+        {trip.injuries && Object.keys(trip.injuries).length > 0 &&
+          <div className="warn">Injured · {r.party.filter(h => trip.injuries?.[h.id]?.length).map(h => h.name).join(", ")}</div>}
+        {r.intel?.length && (r.outcome === "returned" || r.outcome === "retreated") ?
+          <div>Mapped {r.intel.length === 1 ? "floor" : "floors"} {r.intel.map(i => i.floor).join(", ")} · {r.slipped ?? 0} {r.slipped === 1 ? "group" : "groups"} avoided</div> : null}
+        {r.outcome === "retreated" && <div className="warn">Early retreat. Check supplies, rest tired heroes and try a shorter trip.</div>}
+      </div>}
       <ul className="debrief-faces" aria-label="Who went">
         {r.party.map((h) => (
           <li key={h.id} className={h.condition === "dead" ? "fallen" : ""}>
@@ -388,7 +404,7 @@ function HaulChoices({ town, act }: { town: TownState; act: Act }) {
     studied ? `${studied} to the Library` : "",
   ].filter(Boolean);
   return (
-    <div className="haul-choices">
+    <div id="settle-haul" className="haul-choices">
       <h3>The haul</h3>
       <p className="small muted">
         Sell at the Market (coins already went in the purse), salvage at the Blacksmith into

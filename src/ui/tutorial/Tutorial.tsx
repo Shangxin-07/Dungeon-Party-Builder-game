@@ -7,7 +7,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tutorialSteps, type TutorialStep } from "../../content/tutorial";
 import type { TownState } from "../../sim/town";
-import { openFold } from "../Fold";
+import { guide } from "./guide";
+import { revealFold } from "../Fold";
 import { ix } from "../game";
 import { currentStep, tutorialChecks } from "./checks";
 import {
@@ -126,7 +127,12 @@ export function Tutorial({ town }: { town: TownState }) {
   useEffect(() => onRestartTutorial(() => setStored(loadProgress())), []);
   const progress = progressFor(stored, town);
   const index = progress && !progress.off ? currentStep(ix, town, progress.step) : undefined;
-  const step = index === undefined ? undefined : tutorialSteps[index];
+  const base = index === undefined ? undefined : tutorialSteps[index];
+  // Stay quiet between the first debrief and an actual promotion.
+  const step = base && base.id !== "watch-xp" ? guide(ix, town, base) : undefined;
+  const reveal = () => {
+    if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
+  };
 
   const save = (p: TutorialProgress) => {
     saveProgress(p);
@@ -151,19 +157,23 @@ export function Tutorial({ town }: { town: TownState }) {
   });
 
   const [tucked, setTucked] = useState(false);
+  useEffect(() => setTucked(false), [step?.id]);
   // Each new step: open its panel (switching tab) and bring its target into view.
   useEffect(() => {
     if (!step) return;
-    setTucked(false);
-    if (step.fold) openFold(step.fold);
+    if (tucked) return;
+    reveal();
     let tries = 0;
     let frame = requestAnimationFrame(function look() {
       const el = findTarget(step);
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      else if (tries++ < 20) frame = requestAnimationFrame(look);
+      else if (tries++ < 20) {
+        if (tries === 2) reveal();
+        frame = requestAnimationFrame(look);
+      }
     });
     return () => cancelAnimationFrame(frame);
-  }, [step?.id]);
+  }, [step?.id, step?.fold, step?.target, tucked]);
 
   // Follow the target as the page scrolls, resizes and redraws.
   const [seen, setSeen] = useState<Seen>({});
@@ -182,7 +192,7 @@ export function Tutorial({ town }: { town: TownState }) {
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [step?.id]);
+  }, [step?.id, step?.fold, step?.target]);
 
   const calloutRef = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(180);
@@ -193,10 +203,17 @@ export function Tutorial({ town }: { town: TownState }) {
 
   if (!progress || !step || index === undefined) return null;
   const { box, away } = seen;
-  const bringBack = () => findTarget(step)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const bringBack = () => {
+    reveal();
+    requestAnimationFrame(() => requestAnimationFrame(() =>
+      findTarget(step)?.scrollIntoView({ behavior: "smooth", block: "center" })));
+  };
   const waiting = step.until && !tutorialChecks[step.until](ix, town);
   const last = index === tutorialSteps.length - 1;
-  const next = () => save({ ...progress, step: index + 1 });
+  const next = () => {
+    if (step.id === "build" && town.camp) setTucked(true);
+    else save({ ...progress, step: index + 1 });
+  };
   const off = () => save({ ...progress, off: true });
 
   if (tucked)
@@ -254,19 +271,19 @@ export function Tutorial({ town }: { town: TownState }) {
         </div>
         <p>{step.text}</p>
         {waiting && step.todo ? <p className="tut-todo">{step.todo}</p> : null}
-        {away ? (
+        {away || (!box && step.fold) ? (
           <button type="button" className="btn small tut-back" onClick={bringBack}>
-            {away.dir === "down" ? "↓" : "↑"} Scroll back to it
+            {away ? "Scroll back to it" : "Show me"}
           </button>
         ) : null}
         <div className="tut-buttons">
           {waiting ? (
             <button type="button" className="btn" onClick={next}>
-              Skip step
+              {step.id === "build" ? "Guide me after camp" : "Skip step"}
             </button>
           ) : (
             <button type="button" className="btn btn-main" onClick={next}>
-              {last ? "Finish" : "Next"}
+              {last ? "Finish" : step.id === "again" && !tutorialChecks.promotionReady(ix, town) ? "Guide me at level-up" : "Next"}
             </button>
           )}
           <button type="button" className="link small" onClick={off}>

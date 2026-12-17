@@ -97,7 +97,7 @@ export function Roster({
     >
       {party}
       {!town.camp && town.roster.some((h) => !h.porter && inCampClass(ix, h)) ? (
-        <p className="small">
+        <p className="small" id="miner-training">
           The camp is held, and the miners can train for the dungeon. Pick each one's class on their
           card, or{" "}
           <button type="button" className="link" onClick={() => act((t) => trainMiners(ix, t))}>
@@ -313,9 +313,13 @@ export function HeroCard({
       {open ? null : <KitStrip hero={h} slots={sheet.derived.carrySlots} />}
       {miner && !town.camp ? <MinerTraining town={town} hero={h} act={act} /> : null}
       {trainReady ? <PorterTraining hero={h} act={act} /> : null}
-      <LevelUpPicker key={h.levelUps[0]?.level ?? 0} hero={h} town={town} act={act} />
+      {h.levelUps.length > 0 ? (
+        <div id={pageId ? `level-up-${h.id}` : undefined}>
+          <LevelUpPicker key={h.levelUps[0]?.level ?? 0} hero={h} town={town} act={act} />
+        </div>
+      ) : null}
       {h.raiseAsk ? (
-        <div className="raise">
+        <div id={pageId ? `raise-${h.id}` : undefined} className="raise">
           <p>
             <strong>
               {h.name} wants {raiseWords(h.raiseAsk)}
@@ -509,7 +513,7 @@ function HeroGear({
         <button
           type="button"
           className="link small"
-          title={`Fill in the ${ix.cls(h.classId).name.toLowerCase()}'s usual kit (${ix
+          title={`Replace makeshift gear and fill gaps in the ${ix.cls(h.classId).name.toLowerCase()}'s usual kit (${ix
             .cls(h.classId)
             .startingKit.map((id) => ix.item(id).name)
             .join(

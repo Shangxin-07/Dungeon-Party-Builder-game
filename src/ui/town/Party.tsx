@@ -1,6 +1,7 @@
 /**
  * Party, formation and orders, and the saved parties A and B.
  */
+import { useId, useMemo } from "react";
 import { askConfirm } from "../Confirm";
 import { Fold, nestFold, showFold } from "../Fold";
 import type { Row } from "../../content/types";
@@ -18,6 +19,8 @@ import { heroSheet, heroTitle } from "../../sim/hero";
 import { commandOf, leadershipOf, traitsOf } from "../../sim/leadership";
 import {
   cantLaunch,
+  kitParty,
+  awaySet,
   fmtCommand,
   nextCommand,
   setLeader,
@@ -51,6 +54,7 @@ import { KitStrip } from "./Roster";
 import { SlimBars } from "./SlimBars";
 import { ix } from "../game";
 import type { Hero } from "../../sim/hero";
+import { preparation } from "./advice";
 import { ScoutingReport } from "../Report";
 import { stoneOf } from "../../sim/shards";
 import { heartOn, heartState } from "../../sim/dungeon";
@@ -73,6 +77,7 @@ function retreatShort(r: RetreatRule): string {
 
 // M9.27: the party is a panel inside the Roster, and parties on file inside the party.
 nestFold("party", "roster");
+nestFold("scouting", "party");
 nestFold("parties-on-file", "party");
 
 /** Open that hero's card in the Roster below, and bring it into view. */
@@ -83,6 +88,45 @@ function showHeroCard(id: string) {
 export function partyOutline(heroes: readonly Hero[]): string | undefined {
   if (!heroes.length) return undefined;
   return partyAlignment(ix, [...heroes]).alignment?.frame ?? "#9a6fd0";
+}
+
+function PartyKit({ town, act }: { town: TownState; act: Act }) {
+  const plan = useMemo(() => {
+    const away = awaySet(town);
+    if (town.camp || !town.party.length || town.party.some(id => away.has(id))) return;
+    const next = kitParty(ix, town);
+    const changes: string[] = [];
+    const missing: string[] = [];
+    for (const id of town.party) {
+      const before = town.roster.find(h => h.id === id)!;
+      const after = next.roster.find(h => h.id === id)!;
+      const items = Object.entries(after.equipment)
+        .filter(([slot, item]) => before.equipment[slot as keyof Hero["equipment"]] !== item)
+        .map(([, item]) => ix.item(item).name);
+      if (after.pack.length > before.pack.length)
+        items.push(...after.pack.slice(before.pack.length).map(item => ix.item(item).name));
+      if (items.length) changes.push(before.name + " · " + items.join(", "));
+      const weapon = after.equipment.weapon;
+      if (!weapon || ix.item(weapon).tags.includes("makeshift")) missing.push(after.name);
+    }
+    return { changes, missing, cost: town.gold - next.gold };
+  }, [town]);
+  if (!plan) return null;
+  const { changes, missing, cost } = plan;
+  return (
+    <div className="party-kit small" id="party-kit">
+      {changes.length ? <>
+        <button className="btn" type="button" onClick={() => act(t => kitParty(ix, t))}>
+          Kit out party · {cost ? cost + " gold" : "from stores"}
+        </button>
+        <div className="muted">Replaces makeshift gear and fills empty slots.</div>
+        {changes.map((line, i) => <div key={i}>{line}</div>)}
+      </> : <span>{missing.length ? "No kit upgrades available." : "No further kit upgrades available."}</span>}
+      {missing.length > 0 && <div className="warn">
+        Class weapon unavailable for {missing.join(", ")}. Check stores or the Market.
+      </div>}
+    </div>
+  );
 }
 
 export function PartyPanel({
@@ -96,8 +140,8 @@ export function PartyPanel({
   onLaunch: (prep?: (t: TownState) => TownState) => void;
 }) {
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
-  const why = cantLaunch(ix, town);
   const warnings = launchWarnings(ix, town);
+  const prep = party.length ? preparation(ix, town, party) : undefined;
   const retreatId =
     RETREATS.find((r) => JSON.stringify(r.rule) === JSON.stringify(town.orders.retreat))?.id ??
     "hp-30";
@@ -190,6 +234,16 @@ export function PartyPanel({
           </button>
         </p>
       ) : null}
+      {prep && <div className="guild-plan small" id="party-check">
+        <strong>Floor {floor} · {prep.front} front / {party.length - prep.front} back</strong>
+        {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
+        <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
+        {prep.issues.length ? <div className="warn">{prep.issues.join(" · ")}</div>
+          : <div className="muted">No gear, injury or fatigue flags.</div>}
+        <button type="button" className="link" onClick={() => showFold("scouting", "scouting-heading")}>Check floor {floor}</button>
+        {" · "}<button type="button" className="link" onClick={() => showFold("posts", "post-barricade")}>Review posts</button>
+      </div>}
+      <PartyKit town={town} act={act} />
       <PartiesOnFile town={town} act={act} onLaunch={onLaunch} />
       {/* M9.06: each row a band, its heroes side by side as small tiles. */}
       <div className="formation formation-bands">
@@ -374,6 +428,10 @@ export function PartyPanel({
             ))}
           </select>
         </label>
+      </div>
+      <details className="extra-orders" key={town.trips.length ? "regular" : "first"} open={town.trips.length > 0 || !!target || !!town.orders.lair}>
+        <summary>More orders · loot, hunting and stairs</summary>
+        <div className="controls party-orders">
         <label>
           Loot{" "}
           <select
@@ -477,7 +535,8 @@ export function PartyPanel({
             </select>
           </label>
         ) : null}
-      </div>
+        </div>
+      </details>
       {coreHere && town.orders.core ? (
         <p className="mission small">
           Going for the heart: after floor {floor} is walked, {heart.guide} leads the party down to
@@ -571,8 +630,7 @@ export function PartyPanel({
           ))}
         </ul>
       ) : null}
-      {/* The send button is on the panel's heading (M9.07); here, only why it can't go. */}
-      {why ? <p className="muted small">{why}</p> : null}
+
     </Fold>
   );
 }
@@ -586,16 +644,23 @@ export function SendButton({
   onLaunch: (prep?: (t: TownState) => TownState) => void;
 }) {
   const why = cantLaunch(ix, town);
+  const hint = useId();
   return (
-    <button
-      type="button"
-      className="btn btn-main"
-      disabled={!!why}
-      title={why}
-      onClick={() => onLaunch()}
-    >
-      Send them down
-    </button>
+    <span className="launch-control">
+      <button
+        type="button"
+        className="btn btn-main"
+        disabled={!!why}
+        aria-describedby={why ? hint : undefined}
+        onClick={() => onLaunch()}
+      >
+        Send them down
+      </button>
+      {why ? <span id={hint} className="small launch-reason">{why}</span> :
+        <button type="button" className="link small" onClick={() => showFold("party", "party-check")}>
+          Review readiness
+        </button>}
+    </span>
   );
 }
 

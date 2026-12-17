@@ -3,7 +3,8 @@
  * defences, the watchtower's forecast, recent raids, and the dungeon pressure
  * map (what the town knows of each floor: M7.13 fog). DESIGN.md §4, §8, §18.3.
  */
-import { Fold } from "./Fold";
+import { wallOptions } from "./town/advice";
+import { Fold, showFold } from "./Fold";
 import { library } from "../content";
 import type { GatewaySetting } from "../content/types";
 import { floorPower, levelPower } from "../sim/encounter";
@@ -61,6 +62,7 @@ export function PitPanel({
   const def = defence(ix, town, below);
   const last = town.pit.at(-1);
   const ahead = forecast(ix, town);
+  const options = wallOptions(ix, town);
   const leaving = new Set([...below, ...town.party]);
   const guard = fitDefenders(
     ix,
@@ -105,7 +107,7 @@ export function PitPanel({
         {ahead.map((f, i) => (
           <Gauge
             key={f.day}
-            label={i === 0 ? "Tonight, says the watchtower" : `Night of day ${f.day}`}
+            label={i === 0 ? "Tonight, if no monsters are slain" : `Night of day ${f.day}`}
             value={f.strength}
             defence={def}
             top={top}
@@ -118,7 +120,7 @@ export function PitPanel({
         ))}
       </div>
       {!ahead.length ? (
-        <p className="muted small">Build a Watchtower to see tonight's overflow coming.</p>
+        <p className="muted small">Staff the lookout or build a Watchtower to see tonight's overflow.</p>
       ) : null}
 
       <p className="small">
@@ -134,6 +136,22 @@ export function PitPanel({
         {below.size ? ". Heroes down below don't count" : ""}. Home guard if the party leaves:{" "}
         <strong>{guard.length ? names(guard.map((h) => h.name)) : "nobody fit"}</strong>.
       </p>
+
+      <div className="guild-plan small" id="wall-plan">
+        <strong>Strengthen the town</strong>
+        <div>
+          <button className="link" type="button" onClick={() => showFold("posts", "post-barricade")}>Barricade</button>
+          {" "}+2 per worker ·{" "}
+          <button className="link" type="button" onClick={() => showFold("posts", "post-lookout")}>Lookout</button>
+          {" "}+1 and a forecast. Only fit workers at home count.
+        </div>
+        {options.map(o => <div key={o.id}>
+          <button className="link" type="button" onClick={() => showFold("buildings", "building-" + o.id)}>
+            {o.label}
+          </button>{" "}+{o.gain} defence · {o.cost} gold{o.materials ? ", " + o.materials : ""} · {o.days ? o.days + "d" : "immediate"}
+          {o.reason && <span className="muted"> · {o.reason}</span>}
+        </div>)}
+      </div>
 
       {town.pit.length > 1 ? <PitHistory nights={town.pit.slice(-30)} /> : null}
 

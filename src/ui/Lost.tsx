@@ -243,7 +243,7 @@ export function TalkPanel({ town }: { town: TownState }) {
             .reverse()
             .slice(0, 6)
             .map((n, i) => (
-              <li key={i} className={n.tone ? `news-${n.tone}` : undefined}>
+              <li id={`news-line-${i}`} key={i} className={n.tone ? `news-${n.tone}` : undefined}>
                 <span className="muted">Day {n.day}.</span> {n.text}
               </li>
             ))}

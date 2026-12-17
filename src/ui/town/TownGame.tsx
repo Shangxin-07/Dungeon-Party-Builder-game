@@ -56,12 +56,14 @@ import { CampPanel, PostsPanel } from "./Posts";
 import { ResearchPanel } from "./Research";
 import { WorkshopsPanel } from "./Workshops";
 import { FolkPanel } from "./Folk";
+import { pressure, recovery } from "./advice";
+import { overnight } from "./overnight";
 import { NewsStrip } from "./NewsStrip";
 import { NeedsYou } from "./NeedsYou";
 import { OffersPanel } from "./Offers";
 import { LAYOUT_KEYS, useStoredChoice } from "../stored";
 import { foldTab, isCentre, needsByTab, needsYou, TABS, type CentreTab, type TabId } from "./needs";
-import { FoldGroup, onOpenFold } from "../Fold";
+import { FoldGroup, onOpenFold, showFold } from "../Fold";
 import { Tutorial } from "../tutorial/Tutorial";
 import { idleWarnOn, setIdleWarn } from "../settings";
 import { MenuSaves } from "../Menu";
@@ -173,6 +175,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const [watching, setWatching] = useState<false | { trip: TripReport } | RaidReport>(false);
   const [error, setError] = useState<string>();
   // Nothing clicked since the last Next day (M9.13): the button goes red.
+  const [morning, setMorning] = useState("");
   const [idle, setIdle] = useState(false);
   // Anything clicked or typed but Next day (or its warning) counts as doing something.
   const busy = (target: EventTarget) => {
@@ -192,12 +195,17 @@ export function TownPlay({ initial }: { initial: Game }) {
     if (isCentre(t)) setCentre(t);
   };
   const needs = needsYou(ix, town);
+  const help = recovery(ix, town);
+  const risk = pressure(ix, town);
   // Opening a panel from elsewhere (the map, the needs-you list) goes to its tab.
   useEffect(
     () =>
       onOpenFold((id) => {
         const t = foldTab(town, id);
-        if (t) pickTab(t);
+        if (t) {
+          setWatching(false);
+          pickTab(t);
+        }
       }),
     [town],
   );
@@ -405,10 +413,36 @@ export function TownPlay({ initial }: { initial: Game }) {
           act={act}
           idle={idle}
           onNextDay={() => {
-            act((t) => rest(ix, t, heroNames));
-            setIdle(true);
+            act((t) => {
+              const tomorrow = rest(ix, t, heroNames);
+              setMorning(overnight(ix, t, tomorrow));
+              setIdle(true);
+              return tomorrow;
+            });
           }}
         />
+        <div role="status" aria-atomic="true" className="morning-report">
+          {morning && <span key={town.day}>{morning}</span>}
+        </div>
+        {(help || risk) && (
+          <div className="guild-alert small">
+            {risk && help?.label !== "" && (
+              <button type="button" className="link" onClick={() => showFold("pit", "wall-plan")}>
+                {risk} · Improve defences
+              </button>
+            )}
+            {help && (
+              <div>
+                {help.text}{" "}
+                {help.label && (
+                  <button type="button" className="link" onClick={() => showFold(help.fold, help.target)}>
+                    {help.label}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <nav className="tabs town-tabs phone-tabs" aria-label="Town">
         {TABS.map((t) => tabButton(t, !watching && tab === t.id))}
@@ -428,6 +462,8 @@ export function TownPlay({ initial }: { initial: Game }) {
               town={town}
               onSwitch={(n, t) => {
                 setGame({ slot: n, town: t });
+                setMorning("");
+                setIdle(false);
                 setError(undefined);
                 setWatching(false);
                 close();
@@ -470,7 +506,7 @@ export function TownPlay({ initial }: { initial: Game }) {
             needs={needs}
             onAll={() => {
               if (watching) setWatching(false);
-              pickTab("news");
+              showFold("needs", "needs-heading");
             }}
           />
           <div className={paneClass("centre")} ref={centreRef}>
@@ -580,9 +616,10 @@ export function TownBar({
         </span>
       ) : null}
       {town.camp ? <span>At the mining camp</span> : <RenownBadge town={town} />}
-      <span title="What holds back what climbs out of the pit tonight, with those below away">
+      <button type="button" className="link" title="See the forecast and defence upgrades"
+        onClick={() => showFold("pit", "wall-plan")}>
         Defence <strong>{defence(ix, town, awaySet(town))}</strong>
-      </span>
+      </button>
       {town.construction.length ? (
         <span
           title={town.construction
@@ -629,7 +666,7 @@ function NextDay({ idle, onNextDay }: { idle: boolean; onNextDay: () => void }) 
             idle &&
             idleWarnOn() &&
             !(await askConfirm({
-              message: "You've done nothing for this day, are you sure you want to advance a day?",
+              message: "Another day will pass. Work, recovery and expeditions will continue. Advance again?",
               ok: "Next day",
               check: { label: "Don't warn me again", onChange: (c) => setIdleWarn(!c) },
             }))
