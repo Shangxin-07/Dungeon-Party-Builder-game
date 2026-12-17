@@ -1,0 +1,82 @@
+import { DEFAULT_ORDERS } from "../expedition";
+import { fatigueTier, inCampClass } from "../hero";
+import type { Index } from "../library";
+import { gearCheck } from "../report";
+import { edit, news } from "./internal";
+import { awaySet, defence, fitForPost, forecast, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
+import { makeHero } from "./start";
+import { newRecord, TownError, type TownState } from "./state";
+
+/** A decision for the player, never an automatic end. A party that may
+ * return, even after being written off, is still a reason to wait. */
+export function insolvency(ix: Index, t: TownState) {
+  if (t.closed || t.outings.length || t.freeHires || t.haul.length ||
+      t.roster.some(h => !h.porter) || t.gold >= ix.lib.town.hireCost) return;
+  const bonus = haggler(ix, t).bonus;
+  const stores = t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus), 0);
+  const short = ix.lib.town.hireCost - stores - t.gold;
+  if (short <= 0) return;
+  return { stores, short, available: t.volunteersDay === undefined && rosterSize(ix,t) - t.roster.length >= 2 };
+}
+
+export function acceptVolunteers(ix: Index, town: TownState, names: readonly string[]) {
+  if (!insolvency(ix, town)?.available) throw new TownError("Emergency volunteers are unavailable.");
+  const t = edit(town);
+  const classes = t.camp ? [ix.lib.opening.campClass, ix.lib.opening.campClass] : ["fighter", "cleric"];
+  const joined: string[] = [];
+  t.volunteersDay = t.day;
+  t.party = [];
+  t.porters = [];
+  delete t.leader;
+  t.orders = { ...DEFAULT_ORDERS };
+  for (const cls of classes) {
+    const h = makeHero(ix, t, names, cls);
+    t.roster.push(h);
+    t.records[h.id] = newRecord(t.day);
+    if (!t.camp) t.party.push(h.id);
+    joined.push(h.name);
+  }
+  news(t, joined.join(" and ") + " answered the guild’s last call. They brought their own kit.", "good");
+  return t;
+}
+
+export function closeGuild(ix: Index, t: TownState): TownState {
+  if (t.closed || t.outings.length) throw new TownError("Resolve outstanding expeditions before closing.");
+  return { ...t, closed: insolvency(ix,t) ? "defeat" : "retired" };
+}
+
+export function readyHeroes(ix: Index, town: TownState) {
+  const away = awaySet(town);
+  return town.roster.filter(h => !h.porter && !inCampClass(ix,h) && fitForPost(h,away));
+}
+
+/** Only use knowledge available before departure. This also handles saved parties. */
+export function departureRisks(ix: Index, t: TownState): string[] {
+  const heroes = t.roster.filter(h => t.party.includes(h.id));
+  if (!heroes.length) return [];
+  const floor = t.orders.targetFloor;
+  const reasons: string[] = [];
+  const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id));
+  if (heroes.length === 1) reasons.push(reserve.length
+    ? "Solo trip. Nobody can help if " + heroes[0]!.name + " falls."
+    : "This sends your last fit adventurer alone. Nobody will be able to mount a rescue.");
+  else if (!reserve.length) reasons.push("No fit adventurer will remain for a rescue.");
+  if (t.orders.retreat.kind === "never") reasons.push("Orders forbid retreat even at low health.");
+  const noFront = !heroes.some(h => h.row === "front");
+  const noHealing = !heroes.some(h => h.pack.some(id => ix.item(id).tags.includes("heal")));
+  const weak = new Set(gearCheck(ix, floor, heroes).map(g => g.hero));
+  for (const h of heroes)
+    if (!h.equipment.weapon || ix.item(h.equipment.weapon).tags.includes("makeshift")) weak.add(h.id);
+  if (weak.size && (floor > 1 || noHealing || noFront))
+    reasons.push("Check equipment for " + heroes.filter(h => weak.has(h.id)).map(h => h.name).join(", ") + " on floor " + floor + ".");
+  if (noFront) reasons.push("The back row is exposed.");
+  if (noHealing && (weak.size || floor > 1 || !reserve.length)) reasons.push("Nobody carries healing supplies.");
+  if (nextCommand(ix,t).over > 0) reasons.push("The party exceeds its leader’s command.");
+  const worn = heroes.filter(h => h.hp <= maxHp(ix,h) / 2 || fatigueTier(ix,h));
+  if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
+  const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
+  const tonight = forecast(ix,t)[0];
+  if (tonight && tonight.strength > walls)
+    reasons.push("Tonight’s forecast is " + tonight.strength + " against " + walls + " defence after departure.");
+  return reasons;
+}

@@ -52,6 +52,7 @@ export type TutorialStep = {
   /** Switch the Buildings tab before looking for the target. */
   building?: string;
   target?: string;
+  moveSalvager?: string;
   until?: TutorialCheck;
   only?: TutorialCheck;
   unless?: TutorialCheck;

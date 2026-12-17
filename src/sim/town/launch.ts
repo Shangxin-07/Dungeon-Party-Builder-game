@@ -50,6 +50,7 @@ export function launch(
   _names: readonly string[],
   name?: string,
 ): TownState {
+  if (town.closed) throw new TownError("This guild has closed.");
   const why = cantLaunch(ix, town);
   if (why) throw new TownError(why);
   const t = edit(town);
@@ -121,6 +122,7 @@ export function launch(
   );
   const called = name?.trim() || onFile?.name || `${(cmd.leader ?? party[0]!).name}'s party`;
   const expected = startDay + usualDays(ix, orders, liftFloors(ix, t), camp);
+  if (t.career) t.career.launched++;
   t.outings.push({
     id,
     name: called,

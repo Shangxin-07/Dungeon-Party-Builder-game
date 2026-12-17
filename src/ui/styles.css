@@ -3835,3 +3835,14 @@ sup.down {
 .guild-alert { border-color: #d58a51; max-height: 13vh; overflow-y: auto; }
 .guild-alert button { text-align: left; white-space: normal; }
 .extra-orders summary { cursor: pointer; padding: .4rem 0; }
+
+/* Guild records also appear in the narrow Books pane. */
+.guild-end { max-width: 48rem; margin: 1.2rem auto; padding: 0 .6rem; overflow: auto; max-height: 85dvh; }
+.guild-end .guild-end { margin: 0; padding: 0; max-height: none; }
+.guild-record { line-height: 1.5; overflow-wrap: anywhere; }
+.guild-record h2 { color: var(--accent); }
+.guild-record details { margin: .75rem 0; }
+.guild-record summary { cursor: pointer; }
+.guild-record ul { padding-left: 1.2rem; }
+.career-stats { display: flex; flex-wrap: wrap; gap: .35rem .9rem; padding: .6rem 0; border-block: 1px solid var(--accent); }
+.career-stats strong { color: var(--accent); }

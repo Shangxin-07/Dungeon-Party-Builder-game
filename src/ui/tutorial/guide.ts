@@ -4,11 +4,11 @@ import type { TutorialStep } from "../../content/tutorial";
 import { inCampClass } from "../../sim/hero";
 import type { Index } from "../../sim/library";
 import {
-  awaySet, cantLaunch, fitForPost, hirePrice, outingStatus, postWorkers,
+  awaySet, cantLaunch, fitForPost, hirePrice, postWorkers,
   rosterSize, underConstruction, type TownState,
 } from "../../sim/town";
 
-type Hint = Pick<TutorialStep, "title" | "text" | "todo" | "target" | "fold" | "building">;
+type Hint = Pick<TutorialStep, "title" | "text" | "todo" | "target" | "fold" | "building" | "moveSalvager">;
 
 function campHint(ix: Index, t: TownState): Hint {
   const timber = t.materials.timber ?? 0;
@@ -39,7 +39,7 @@ function campHint(ix: Index, t: TownState): Hint {
   }
   if (wall && t.buildings["guild-hall"]) return wait("Hold the camp", "Check Buildings for damage and repair the camp.");
   if (wall && free > 0 && count("seam") < 2 && (t.posts.seam?.length ?? 0) < 2)
-    return job("seam", "The walls are up. Put a free miner on the seam for gold while you still can.");
+    return job("seam", "Under Work the seam, open Put someone here… and choose the free miner. They’ll earn gold overnight.");
   if (wall && free > 0 && (t.posts.salvage?.length ?? 0) < 3)
     return job("salvage", "Put your spare miner on salvage for more timber and ore.");
   const recruit = t.recruits[0];
@@ -52,8 +52,12 @@ function campHint(ix: Index, t: TownState): Hint {
       todo: "Hire for " + price + " gold or start the Hall in Buildings → Guild.",
     };
     if (!count("seam")) return job("seam", "Work the seam for the next hire or build the Hall under Buildings → Guild.");
-    return wait("Save for a fifth miner",
-      t.gold + " of " + price + " gold. For faster income, stand down one salvager and assign them to the seam. You can also start the Hall early under Buildings → Guild.");
+    const worker = (t.posts.seam?.length ?? 0) < ix.post("seam").slots
+      ? postWorkers(ix,t,"salvage")[0] : undefined;
+    const hint = wait("Save for a fifth miner", t.gold + " of " + price + " gold. " +
+      (worker ? "For faster income, open Posts round the pit and move one salvager to Work the seam. "
+        : "Keep the seam working overnight. ") + "Or start the Hall under Buildings → Guild.");
+    return worker ? { ...hint, moveSalvager: worker.name } : hint;
   }
   if (timber < need && ore >= 2) return {
     title: "Trade for timber", text: "You have " + timber + " of " + need + " timber. The miners trade 2 ore for 1 timber. You can also wait for salvage.",
@@ -84,14 +88,18 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
   if (step.id === "posts" && (t.posts.salvage?.length ?? 0) >= 3)
     return { ...step, target: "#post-seam", todo: "Put the fourth miner on Work the seam." };
   if (step.id === "away") {
+    if (t.volunteersDay === t.day && !t.outings.length && t.party.length && !t.camp)
+      return { ...step, title: "Your volunteers are ready", fold: "party", target: ".party-orders",
+        text: "The volunteers brought their own kit. Try a short trip to floor 1 to rebuild your funds.",
+        todo: "Check the retreat rule before sending them out." };
     const action = recovery(ix, t);
-    if (action && (!action.label || action.fold === "recruits" || action.fold === "market"))
+    if (action?.fold === "away")
+      return { ...step, title: "Overdue", target: "#" + action.target, text: action.text, todo: action.label };
+    if (action && (!action.label || action.fold === "recruits" || action.fold === "market" || action.fold === "back"))
       return { ...step, title: "Regroup", fold: action.fold || undefined,
         target: action.target ? "#" + action.target : ".town-top",
-        text: action.label ? "Keep equipment for the next party. Check the cost before committing your last gold." : "Your guild is still saved. The town bar shows the shortfall.", todo: action.label || "Open Menu and choose Load to switch slots." };
+        text: action.text, todo: action.label || "Open Menu and choose Load to switch slots." };
     const out = t.outings[0];
-    if (out && outingStatus(ix, t, out) !== "out")
-      return { ...step, title: "Overdue", target: "#outing-" + out.id, text: "Check Down below for search options. A late party may still return.", todo: "Review the party, then decide whether to wait." };
     if (!out) return { ...step, title: "Check the pit", fold: "lost", target: "#lost-heading", text: "Check for missing heroes and recovery options.", todo: "Look under The Pit." };
     return { ...step, text: out.name + " is expected on day " + out.expected + ". You can work in town while they’re away." };
   }

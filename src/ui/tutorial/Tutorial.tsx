@@ -129,7 +129,16 @@ export function Tutorial({ town }: { town: TownState }) {
   const index = progress && !progress.off ? currentStep(ix, town, progress.step) : undefined;
   const base = index === undefined ? undefined : tutorialSteps[index];
   // Stay quiet between the first debrief and an actual promotion.
-  const step = base && base.id !== "watch-xp" ? guide(ix, town, base) : undefined;
+  const [moving, setMoving] = useState(false);
+  const hint = base && base.id !== "watch-xp" ? guide(ix, town, base) : undefined;
+  const worker = hint?.moveSalvager;
+  useEffect(() => { if (!worker) setMoving(false); }, [worker]);
+  const step = hint && moving && worker ? {
+    ...hint, fold: "posts", target: "#post-salvage",
+    title: "Move a salvager",
+    text: "Under Salvage crew, click stand down beside " + worker + " or another fit miner. This frees them without dismissing them.",
+    todo: "Then choose them under Work the seam.",
+  } : hint;
   const reveal = () => {
     if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
   };
@@ -271,6 +280,11 @@ export function Tutorial({ town }: { town: TownState }) {
         </div>
         <p>{step.text}</p>
         {waiting && step.todo ? <p className="tut-todo">{step.todo}</p> : null}
+        {worker && (
+          <button type="button" className="btn small tut-back" onClick={() => setMoving(!moving)}>
+            {moving ? "Back to saving" : "Show me how"}
+          </button>
+        )}
         {away || (!box && step.fold) ? (
           <button type="button" className="btn small tut-back" onClick={bringBack}>
             {away ? "Scroll back to it" : "Show me"}

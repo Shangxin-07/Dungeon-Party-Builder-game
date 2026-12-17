@@ -1661,3 +1661,18 @@ Each floor gets its own rooms, traps and events, two or three new monsters, them
 - ✅ **DECIDED: who the Keepers were** (Mike, 2026-11-26): left vague; hints and stories about caring for the stones.
 - ✅ **DECIDED: shards deeper down** (Mike, 2026-11-26): 6 a floor for floors 4-6, 9 for 7-9, 12 for 10-12.
 - ✅ **DECIDED: the end** (Mike, 2026-11-26): keep the Good/Evil choice: mend the stone (morale) or bind it (profit). Mending makes every floor above it safe.
+
+## M9.44–49 · Guild recovery and portraits
+
+### M9.44–48
+
+- The camp guide can open Posts round the pit and show how to stand down a salvager, then assign the free miner to Work the seam.
+- Risky departures offer a chance to review orders, equipment and the defenders staying behind. The player can still send the party.
+- Down below shows how long the guild will wait. Planning a rescue for survivors or a recovery for gear leaves the party in town until the player sends it.
+- When no adventurers remain, resolve outstanding expeditions, free hires and unsettled loot before checking whether gold plus spare gear can fund a hire. If the guild falls short, the player can keep trying, accept defeat or take one pair of equipped volunteers per run if there is room. Volunteers start with fresh orders and follow normal pay rules.
+- Books holds the guild record. Retirement and defeat require confirmation and close the current save. The browser keeps the latest 20 finished records. Older saves without lifetime counters omit those totals.
+
+### M9.49
+
+- The tutorial and town bar share overdue-party advice. With no fit rescuers, check for a search in progress, unsettled loot or an affordable hire. Otherwise show how to advance time and when the guild will stop waiting. Only use information available in town.
+- Portraits fit clothing, facial hair and injuries to eight head shapes. Where a sprite combines a helmet and collar, the renderer positions them separately and draws the collar behind the beard. The original sprite sheets and saved hero identities stay unchanged.

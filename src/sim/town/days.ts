@@ -88,6 +88,11 @@ export function nightfall(
       rng,
     ),
   );
+  if (t.career && raid.outcome !== "held") {
+    t.career.firstRaid ??= t.day;
+    t.career.raids++;
+    if (raid.outcome === "repelled") t.career.repelled++;
+  }
   t.pit = [
     ...t.pit,
     {
@@ -475,6 +480,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
  * morning anyone whose trip is over is home, and new recruits turn up.
  */
 export function rest(ix: Index, town: TownState, names: readonly string[]): TownState {
+  if (town.closed) throw new TownError("This guild has closed.");
   const t = edit(town);
   landKills(ix, t);
   const away = awaySet(t);

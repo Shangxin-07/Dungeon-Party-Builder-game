@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { heroNames } from "../../content";
+import { acceptVolunteers, closeGuild, insolvency } from "../../sim/town/career";
+import type { TownState } from "../../sim/town";
+import { askConfirm } from "../Confirm";
+import { ix } from "../game";
+import { readStoredJson, writeStoredJson } from "../stored";
+import { showFold } from "../Fold";
+import type { Act } from "./shared";
+
+const HISTORY = "dpb-guild-history";
+function record(t: TownState) {
+  const c = t.career;
+  const events = [
+    ...(c?.firstRaid ? [{ day: c.firstRaid, text: "First raid reached town." }] : []),
+    ...(t.volunteersDay ? [{ day: t.volunteersDay, text: "Emergency volunteers joined." }] : []),
+    ...t.news.filter(n => n.tone === "story" || n.tone === "bad" || n.tone === "good").slice(-5)
+      .map(n => ({ day: n.day, text: n.text })),
+  ].sort((a,b) => a.day - b.day);
+  return {
+    day: t.day, gold: t.gold, renown: t.renown, outcome: t.closed,
+    trips: c?.launched, raids: c?.raids, repelled: c?.repelled,
+    heroes: t.roster.length,
+    deepest: Math.max(0, ...Object.values(t.records).map(r => r.deepest),
+      ...t.memorial.map(m => m.record.deepest)),
+    fallen: t.memorial.map(m => m.name + " · " + (m.fate === "lost" ? "lost" : "died") +
+      (m.cause === "raid" ? " defending town" : m.fate === "lost" ? "" : " on floor " + m.floor) + " · day " + m.day),
+    events,
+  };
+}
+type Entry = ReturnType<typeof record>;
+function archive() {
+  const entries = readStoredJson<Entry[]>(HISTORY, []);
+  return Array.isArray(entries) ? entries.filter(e => e && Array.isArray(e.events) && Array.isArray(e.fallen)) : [];
+}
+
+function Summary({ entry: e }: { entry: Entry }) {
+  return <>
+    <div className="career-stats">
+      <span>Day <strong>{e.day}</strong></span>
+      <span>Gold <strong>{e.gold}</strong></span>
+      <span>Roster <strong>{e.heroes}</strong></span>
+      <span>Renown <strong>{e.renown}</strong></span>
+      <span>Deepest recorded floor <strong>{e.deepest}</strong></span>
+      {e.trips !== undefined && <span>Departures <strong>{e.trips}</strong></span>}
+      {e.raids !== undefined && <span>Raids repelled <strong>{e.repelled}/{e.raids}</strong></span>}
+    </div>
+    {!!e.events.length && <><h3>From the ledger</h3>
+      <ul>{e.events.map((n,i) => <li key={i}>Day {n.day} · {n.text}</li>)}</ul></>}
+    <h3>In memory</h3>
+    {e.fallen.length ? <ul>{e.fallen.map((line,i) => <li key={i}>{line}</li>)}</ul> : <p>No names on the memorial.</p>}
+  </>;
+}
+
+export function GuildRecord({ town, act, onNew }: { town: TownState; act: Act; onNew?: () => void }) {
+  const [failed, setFailed] = useState(false);
+  const crisis = insolvency(ix, town);
+  const end = async () => {
+    if (!await askConfirm({
+      message: "Close this guild permanently? Its record stays in this slot. You can save a playable copy in another slot first.",
+      ok: crisis ? "Confirm defeat" : "Confirm retirement", cancel: "Keep playing", danger: true,
+    })) return;
+    const final = closeGuild(ix,town);
+    setFailed(!writeStoredJson(HISTORY, [record(final), ...archive()].slice(0,20)));
+    act(() => final);
+  };
+  const history = archive();
+  return <section className="panel guild-record">
+    <h2>{town.closed === "defeat" ? "Defeat · The guild falls silent" :
+      town.closed ? "Retired · The guild closes its doors" : "Guild record"}</h2>
+    {town.closed && <p>{town.closed === "defeat" ?
+      "No adventurers remained and the treasury and stores could not cover another hire." :
+      "You chose to end the guild’s watch over the pit."}</p>}
+    <Summary entry={record(town)} />
+    {town.closed ? <>
+      {onNew && <button className="btn btn-main" onClick={onNew}>Start a guild in an empty slot</button>}
+      <p className="muted small">Use Menu → Load to change slots. Menu → Save lets you keep a file of this run.</p>
+    </> : town.outings.length ? <p>Resolve outstanding expeditions before retiring.</p> :
+      <button className="btn" onClick={end}>{crisis ? "Accept defeat" : "Retire this guild"}</button>}
+    {failed && <p role="alert">History could not be stored. Download a copy from Menu → Save.</p>}
+    {!!history.length && <details><summary>Guild history · {history.length} in this browser</summary>
+      {history.map((e,i) => <details key={i}>
+        <summary>{e.outcome === "defeat" ? "Defeat" : "Retirement"} · Day {e.day} · {e.gold} gold · {e.fallen.length} remembered</summary>
+        <Summary entry={e} />
+      </details>)}
+    </details>}
+  </section>;
+}
+
+export function LastCall({ town, act, onContinue }: { town: TownState; act: Act; onContinue: () => void }) {
+  const crisis = insolvency(ix,town)!;
+  return <div className="guild-end">
+    <section className="panel guild-record">
+      <h2>The guild can’t afford another hire</h2>
+      <p>No adventurers remain. You have {town.gold} gold. Selling every spare item would raise
+        {" "}{crisis.stores} more, leaving you {crisis.short} short.</p>
+      {crisis.available ? <>
+        <p>{town.camp ? "Two miners" : "A fighter and a cleric"} will join with their own equipment.
+          No signing fee. {town.camp ? "Put them to work at the camp." : "Normal retainers and loot shares apply. Their orders start on floor 1."}
+          {" "}You can take this offer only once per guild.</p>
+        <button className="btn btn-main" onClick={() => {
+          act(t => acceptVolunteers(ix,t,heroNames));
+          showFold(town.camp ? "posts" : "party", town.camp ? "posts-heading" : "party-check");
+        }}>Accept volunteers</button>{" "}
+      </> : <p>{town.volunteersDay !== undefined ? "The volunteers already answered your call on day " + town.volunteersDay + "." :
+        "Two volunteers need two free roster slots."}</p>}
+      <button className="btn" onClick={onContinue}>Keep trying</button>
+    </section>
+    <GuildRecord town={town} act={act} />
+  </div>;
+}

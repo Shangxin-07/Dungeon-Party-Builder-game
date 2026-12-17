@@ -3,7 +3,9 @@
  * has the clock and the day they're expected back: what happens below stays
  * below until someone comes home or finds them.
  */
-import { Fold } from "../Fold";
+import { Fold, showFold } from "../Fold";
+import { askConfirm } from "../Confirm";
+import { readyHeroes } from "../../sim/town/career";
 import { heroTitle } from "../../sim/hero";
 import {
   giveUp,
@@ -46,6 +48,8 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
         {outings.map((o) => {
           const line = awayLine(town, o);
           const late = town.day > o.expected;
+          const days = o.expected + ix.lib.rescue.giveUpDays - town.day;
+          const searchingNow = outings.find(team => team.result.orders.rescue === o.id);
           return (
             <li
               key={o.id}
@@ -74,13 +78,12 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
               </div>
               {late ? (
                 <>
-                  <p className="small muted">
-                    Parties do come home late: long fights, a long hunt. But if something has gone
-                    wrong down there, the sooner someone goes, the better the chance of finding
-                    anyone alive. The guild gives up waiting on day{" "}
-                    {o.expected + ix.lib.rescue.giveUpDays}.
-                  </p>
-                  <SearchButtons town={town} act={act} id={o.id} planned={searching === o.id} />
+                  {o.givenUp === undefined && <p className="small warn">
+                    {days > 0 ? days + (days === 1 ? " day" : " days") + " until the guild stops waiting" : "The search is urgent"}.
+                    {" "}They may still return. Delaying a rescue risks losing survivors.
+                  </p>}
+                  {searchingNow ? <p>{searchingNow.name} is searching.</p> :
+                    <SearchButtons town={town} act={act} id={o.id} planned={searching === o.id} />}
                   {o.givenUp !== undefined ? (
                     <p className="small muted">
                       Given up for lost on day {o.givenUp}. If they ever come home, they'll be
@@ -92,7 +95,11 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
                         type="button"
                         className="link danger"
                         title="Take them off the roster and the payroll, to make room for new hires. If they turn up, they're back."
-                        onClick={() => act((t) => giveUp(ix, t, o.id))}
+                        onClick={async () => {
+                          if (await askConfirm({ message: "Move " + o.name + " to the memorial and free their roster places? You may still search for them.",
+                            ok: "Give up for lost", cancel: "Keep waiting", danger: true }))
+                            act(t => giveUp(ix, t, o.id));
+                        }}
                       >
                         Give them up for lost
                       </button>
@@ -126,6 +133,11 @@ export function SearchButtons({
   planned: boolean;
 }) {
   const mission = town.orders.mission ?? "recover";
+  const fit = readyHeroes(ix,town);
+  const selected = fit.filter(h => town.party.includes(h.id));
+  const site = town.sites.find(s => !s.outing && s.id === id);
+  const floor = site ? (site.unknown ? site.heading ?? site.floor : site.floor)
+    : town.outings.find(o => o.id === id)?.result.orders.targetFloor;
   const button = (m: "rescue" | "recover", label: string, title: string) => (
     <button
       type="button"
@@ -138,18 +150,27 @@ export function SearchButtons({
     </button>
   );
   return (
-    <div className="row-buttons">
+    <div className="guild-plan small">
+      <div>Search to floor {floor} · {fit.length} fit at home · {selected.length} selected</div>
+      {!fit.length && <div className="warn">Nobody can leave yet. Use Next day to wait for news.</div>}
+      {fit.length === 1 && <div className="warn">A lone rescuer can also go missing.</div>}
+      <p>Rescue travels fast for survivors. Recovery brings back bodies and gear. Both risk fights on the way.</p>
+      <div className="row-buttons">
       {button(
         "rescue",
-        "Send a rescue party",
+        "Plan rescue",
         "For the living: travels light and fast, slips past fights where its scout can, and leaves the dead and the gear",
       )}
       {button(
         "recover",
-        "Send a recovery party",
+        "Plan recovery",
         "For the dead and everything they had: walks at the usual pace and carries what it can",
       )}
-      {planned ? <span className="small muted">The next party to go down will go.</span> : null}
+      </div>
+      {planned && <p>Orders set for floor {town.orders.targetFloor}. Nobody has left yet.{" "}
+        <button className="link" onClick={() => showFold("roster", "roster-heading")}>Choose heroes</button>
+        {selected.length > 0 && <> · <button className="link" onClick={() => showFold("party", "party-check")}>Review departure</button></>}
+      </p>}
     </div>
   );
 }
