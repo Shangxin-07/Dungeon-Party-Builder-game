@@ -1,0 +1,170 @@
+import { partyAlignment } from "../../sim/alignment";
+import type { Hero } from "../../sim/hero";
+import type { Index } from "../../sim/library";
+import { isLow } from "../../sim/morale";
+import { gearCheck } from "../../sim/report";
+import { awaySet, defence, forecast, hirePrice, outingStatus, owedTotal, retainerBill, rosterSize,
+  shardProgress, standing, underConstruction, type TownState } from "../../sim/town";
+import { recovery } from "../town/advice";
+import { restDays, trained, coverage, roleOptions } from "../town/rotation";
+import { campHint } from "./guide";
+
+export type Ledger = NonNullable<TownState["advisor"]>;
+export type Line = Ledger["journal"][number];
+export type Speech = {
+  id: string; title: string; text: string; hero?: Hero;
+  priority: "urgent" | "story" | "guide" | "request" | "chatter";
+  action?: { label: string; fold: string; target: string };
+};
+export const clerkNames = ["Edwin", "Mira", "Oswin", "Nessa"];
+export const clerkName = (seed: number) => clerkNames[seed & 3]!;
+export const ledgerFor = (t: TownState): Ledger => t.advisor ??
+  { seed: t.seed, dismissed: {}, journal: [] };
+
+export function note(book: Ledger, line: Line, dismiss = false): Ledger {
+  const previous = book.journal.at(-1);
+  const same = previous && previous.id === line.id && previous.title === line.title && previous.text === line.text;
+  return { ...book,
+    journal: same ? book.journal : [...book.journal,line].slice(-80),
+    dismissed: dismiss ? {...book.dismissed, [line.id]: line.day} : book.dismissed };
+}
+
+const jump = (label: string, fold: string, target = fold + "-heading") => ({label, fold, target});
+const rank = { urgent: 0, story: 1, guide: 2, request: 3, chatter: 4 };
+
+/** Only public knowledge. Future chapters can add their own lines here without
+ * owning a popup, manipulating time, or touching the expedition RNG. */
+export function conversations(ix: Index, t: TownState, chatter = true): Speech[] {
+  const book = ledgerFor(t);
+  const messages: Speech[] = [];
+  function add(s: Speech) {
+    const day = book.dismissed[s.id];
+    if (day !== undefined && (s.priority === "story" || t.day - day <
+      (s.priority === "urgent" ? 1 : s.priority === "guide" ? 3 : 7))) return;
+    if (!chatter && s.priority === "chatter") return;
+    messages.push(s);
+  }
+  const list = () => messages.sort((a,b)=>rank[a.priority]-rank[b.priority]);
+  const away = awaySet(t);
+  const home = t.roster.filter(h=>!away.has(h.id) && !h.porter);
+  const ready = trained(ix,t);
+  const workers = ready.filter(h=>!away.has(h.id));
+  const crew = workers.filter(h=>t.party.includes(h.id));
+  const party = jump("Review party","party");
+  const files = jump("Organise parties","parties-on-file");
+  const danger = forecast(ix,t)[0];
+  const walls = defence(ix,t,away);
+  const late = t.outings.find(o=>outingStatus(ix,t,o)!=="out");
+  const help = recovery(ix,t);
+  if (help && (late || !home.length || t.sites.some(s=>!s.outing && !s.visitor && s.trapped.length)))
+    add({id:"rescue-"+help.target,priority:"urgent",title:late ? "Missing below" : "Regroup",
+      text:help.text,action:help.label ? help : undefined});
+  if (danger && danger.strength > walls)
+    add({id:"raid-"+t.day,priority:"urgent",title:"The wall needs help",
+      text:"I count " + danger.strength + " strength against " + walls + " defence tonight if nothing dies below. Each fit worker on the barricade adds two.",
+      action:jump("Staff barricade","posts","post-barricade")});
+  if (t.camp) {
+    const hint = campHint(ix,t);
+    const gate = !t.buildings.gate && !underConstruction(t,"gate") && t.gold >= ix.building("gate").levels[0]!.cost;
+    add({id:"camp-"+hint.title,priority:"guide",title:gate ? "Secure the pit" : hint.title,
+      text:gate ? "We’ve struck a dungeon. A Pit Gate holds back three strength while the miners gather timber." : hint.text,
+      action:gate ? jump("See Pit Gate","buildings","building-gate") : hint.fold ?
+        jump("Show me",hint.fold,hint.building ? "building-"+hint.building : hint.target?.replace(/^#/,"")) : undefined});
+    return list();
+  }
+
+  const floors = shardProgress(ix,t);
+  const found = floors.flatMap(f=>f.shards).filter(s=>s.state==="found").length;
+  const need = floors.reduce((n,f)=>n+f.need,0);
+  const stones = jump("See shard clues","hearthstone");
+  if (found) {
+    add({id:"first-shard",priority:"story",title:"A piece of the Hearthstone",
+      text:"That fragment fits the break in the old ward! Collect a floor’s shards to forge its Seal Stone. We can decide what climbs those stairs. " + found + " of " + need + " found.",action:stones});
+    const trip = t.trips.at(-1);
+    const depth = trip?.result.orders.targetFloor;
+    const bearer = floors.flatMap(f=>f.set.shards).find(s=>s.kind==="bearer" && s.floor===depth && !t.shards[s.id]?.found);
+    if (trip && !trip.account && trip.result.orders.clearPercent && bearer?.kind==="bearer") {
+      const levels = crew.reduce((s,h)=>s+h.level,0);
+      add({id:"hunt-"+depth, priority:"guide", title:"Hunting a shard-bearer",
+        text:"The bearer may appear only while hunting with at most " + Math.round(bearer.below*100) +
+          "% of the floor’s capacity left. " + (levels < bearer.stand ?
+          "Bring " + bearer.stand + " combined levels of conscious heroes to stand and fight. Selected now: " + levels + "." :
+          "Even a successful hunt can miss them. Try another hunt or follow a different clue."), action:stones});
+    }
+  }
+  const chapters = ix.lib.story.filter(c=>t.story[c.id] !== undefined)
+    .sort((a,b)=>t.story[a.id]!-t.story[b.id]!);
+  for (const chapter of chapters) add({id:"page-"+chapter.id,priority:"story",title:chapter.title,text:chapter.news,
+    action:jump("Read the journal","foremans-pages")});
+  if (t.haul.length) add({id:"loot",priority:"guide",title:"Settle the haul",
+    text:"I’ve counted the coins. What we earn now depends on which finds you sell. Keep anything the next party needs.",
+    action:jump("Review loot","back","settle-haul")});
+  const bill = retainerBill(ix,t);
+  const debt = owedTotal(t);
+  const shortPay = debt + bill > t.gold;
+  if (debt || bill * 2 > t.gold) add({id:shortPay ? "pay" : "reserve",priority:shortPay ? "urgent" : "guide",
+    title:shortPay ? "Short of wages" : debt ? "Set aside the shares" : "Less than two days of pay",
+    text:"We have " + t.gold + " gold. " + (debt ? debt + " in outstanding shares comes out automatically before wages. " : "") +
+      "Retainers cost " + bill + " if everyone here stays home." +
+      (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." : " That leaves " + (t.gold-debt-bill) + " gold."),
+    action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
+  const days = Math.max(0,...crew.map(h=>restDays(ix,h)));
+  const reserves = workers.filter(h=>!t.party.includes(h.id) && !restDays(ix,h));
+  if (days) add({id:"rest",priority:"guide", title:"Give them a breather",
+    text:"Allow " + days + (days===1 ? " day" : " days") + " at home for fatigue and injuries. " +
+      (reserves.length ? reserves.map(h=>h.name).join(", ") + " can rotate in." : "Use Next day to rest."),action:files});
+  if (t.trips.length || t.outings.length) {
+    const short = 8-ready.length;
+    const clerics = coverage(ix,t).clerics;
+    const healer = t.recruits.find(h=>roleOptions(ix,t,h).includes("cleric") && hirePrice(ix,t,h)<=t.gold);
+    const space = rosterSize(ix,t)-t.roster.length;
+    if (t.parties.length < 2 || short>0) {
+      const price = Math.min(...t.recruits.map(h=>hirePrice(ix,t,h)));
+      const hire = short>0 && space>0 && price<=t.gold && ready.length===t.roster.filter(h=>!h.porter).length;
+      add({id:"rotation",priority:"guide",title:"Two companies of four",
+        text:"Send one while the other rests or holds the wall. " + (short>0 ?
+          "We need " + short + " more trained " + (short===1?"hero":"heroes") + ". " +
+          (hire ? healer ? healer.name + (healer.untrained ? " can train as a cleric" : " is a cleric") + " for " + hirePrice(ix,t,healer) + " gold." : "Hiring starts at " + price + " gold." : "Save a crew in Parties on file.") :
+          "I can suggest two crews when eight are home. Check alignment before sending them."),
+        action:hire ? jump("Check recruits","recruits") : files});
+    }
+    if (!clerics) add({id:"cleric",priority:"guide",title:"A healer for the road",
+      text:"A cleric can heal and hold the front row. Check the Cleric option on recruit cards. Potions and bandages can cover the gap.",action:jump("Compare recruits","recruits")});
+    if (!forecast(ix,t).length) add({id:"lookout",priority:"guide",title:"See trouble coming",
+      text:"Put a fit hero on Lookout for a forecast and one more defence. Sending them below leaves the post empty.",action:jump("Open Lookout","posts","post-lookout")});
+    if (found) add({id:"stones",priority:"guide",title:"Hearthstone · "+found+" / "+need,
+      text:"Follow the clues for each floor. Carried shards call for hunts, hidden shards for exploration and Library clues for research.",action:stones});
+    else if (!t.intel?.[2]) add({id:"explore",priority:"guide",title:"Map the Warrens",
+      text:"The richer finds are deeper down. Choose Scout under Mission and set Scout to floor 2. Bring a scout to slip past fights. Check your supplies before leaving.",action:party});
+    else add({id:"delve-warrens",priority:"guide",title:"Into the Warrens",
+      text:"We have a report for floor 2. Check the threats, then choose Delve and The Warrens when your party is ready.",action:jump("Check the report","scouting")});
+  } else add({id:"first",priority:"guide",title:"Your first expedition",
+    text:"Train the miners, pick two or three heroes and kit them out. Try floor 1 with a front row and healing supplies.",action:jump("Open roster","roster")});
+
+  const mood = partyAlignment(ix,crew);
+  if (mood.divided || mood.friction) add({id:"alignment",priority:"guide",title:"A divided company",
+    text:"Three of four sharing an alignment give a party its direction. Good and Evil can clash. Check each recruit against the selected crew.",action:party});
+  const weak = gearCheck(ix,t.orders.targetFloor,crew);
+  for (const h of workers) {
+    const card = jump("See "+h.name,"hero-"+h.id,"hero-card-"+h.id);
+    if (h.raiseAsk || isLow(ix,h)) add({id:"morale-"+h.id,priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
+      text:h.raiseAsk?"Could we settle my pay before the next trip?":"I’m finding it hard to keep going. Could we talk before I go back down?",action:card});
+    if (weak.some(w=>w.hero===h.id)) add({id:"gear-"+h.id,priority:"request",hero:h,title:"Before we leave",
+      text:"Could you check my kit for floor "+t.orders.targetFloor+"? I’d like to come back in one piece.",action:party});
+    const id = "wish-"+h.id+"-"+h.favourite;
+    const name = ix.building(h.favourite).name;
+    const asked = book.journal.find(l=>l.id===id);
+    const building = jump("See "+name,"buildings","building-"+h.favourite);
+    if (standing(t,h.favourite) && asked) add({id:"thanks-"+id,priority:"story",hero:h,title:"You remembered",
+      text:h.favourite==="tavern"?"First round’s on me. Even the clerk’s invited!":"You got the "+name+" open! I thought you’d forgotten I asked. Thank you.",action:building});
+    else if (!standing(t,h.favourite) && !underConstruction(t,h.favourite))
+      add({id,priority:"chatter",hero:h,title:"A place in town",text:h.favourite==="tavern" ?
+        "I’m still drinking my ale on a barrel outside. Any chance of a Tavern?" :
+        (asked && asked.day<t.day ? "I still think we could use a "+name+"." :
+          name==="Library" ? "I’ve been copying runes onto my sleeves. A Library would save me a fortune in shirts." :
+          name==="Training Yard" ? "I’d like to try that parry again somewhere the loser gets back up. Could we build a Training Yard?" :
+          name==="Watchtower" ? "I can hear them before I see them. Give me a Watchtower and I’ll see them coming." :
+          "When there’s gold to spare, I’d love a "+name+"."),action:building});
+  }
+  return list();
+}

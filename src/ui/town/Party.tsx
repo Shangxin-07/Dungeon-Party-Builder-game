@@ -1,7 +1,9 @@
 /**
  * Party, formation and orders, and the saved parties A and B.
  */
-import { useId, useMemo } from "react";
+import { crewLine, rotation, fileRotation, restDays, payrollAfter, coverage } from "./rotation";
+import { gearCheck } from "../../sim/report";
+import { useId, useMemo, useState } from "react";
 import { askConfirm } from "../Confirm";
 import { Fold, nestFold, showFold } from "../Fold";
 import type { Row } from "../../content/types";
@@ -18,7 +20,7 @@ import { knownLairs, lairSlain, partyStealth, sneakChance } from "../../sim/stea
 import { heroSheet, heroTitle } from "../../sim/hero";
 import { commandOf, leadershipOf, traitsOf } from "../../sim/leadership";
 import {
-  cantLaunch,
+  cantLaunch, buyPrice, shopStock, retainerBill, owedTotal,
   kitParty,
   awaySet,
   fmtCommand,
@@ -109,20 +111,42 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
       const weapon = after.equipment.weapon;
       if (!weapon || ix.item(weapon).tags.includes("makeshift")) missing.push(after.name);
     }
-    return { changes, missing, cost: town.gold - next.gold };
+    const gaps = next.roster.filter(h=>town.party.includes(h.id)).flatMap(h =>
+      ix.cls(h.classId).startingKit.flatMap(id=>{
+        const item = ix.item(id);
+        if (item.slot !== "armor" && item.slot !== "weapon") return [];
+        const worn = h.equipment[item.slot];
+        if (worn && !ix.item(worn).tags.includes("makeshift")) return [];
+        const reason = shopStock(ix,next).includes(id) ? buyPrice(item) + " gold · short " +
+          Math.max(0, buyPrice(item)-next.gold) : "not stocked";
+        return [h.name + " needs " + item.name + " · " + reason];
+      }));
+    return { changes, missing, gaps, cost: town.gold - next.gold };
   }, [town]);
   if (!plan) return null;
-  const { changes, missing, cost } = plan;
+  const { changes, missing, gaps, cost } = plan;
+  if (!changes.length && !missing.length && !gaps.length)
+    return <div id="party-kit" className="muted">No further automatic kit changes.</div>;
+  const debt = owedTotal(town);
+  const left = town.gold - cost - debt;
+  const wages = payrollAfter(ix,town);
   return (
     <div className="party-kit small" id="party-kit">
       {changes.length ? <>
         <button className="btn" type="button" onClick={() => act(t => kitParty(ix, t))}>
           Kit out party · {cost ? cost + " gold" : "from stores"}
         </button>
-        <div className="muted">Replaces makeshift gear and fills empty slots.</div>
-        {changes.map((line, i) => <div key={i}>{line}</div>)}
-      </> : <span>{missing.length ? "No kit upgrades available." : "No further kit upgrades available."}</span>}
-      {missing.length > 0 && <div className="warn">
+        {cost > 0 && <div className={left < retainerBill(ix,town) ? "warn" : "muted"}>
+          Leaves {left + debt} gold{debt ? " · " + debt + " already owed in shares" : ""} · pay {retainerBill(ix,town)}/day now, {wages}/day after departure.
+          {left < wages ? " Even after departure, you may miss payroll." : left < retainerBill(ix,town) ? " Short if everyone stays home." : ""}
+        </div>}
+        <details><summary>Kit changes · {changes.length} {changes.length===1?"hero":"heroes"}</summary>
+          {changes.map((line, i) => <div key={i}>{line}</div>)}
+        </details>
+      </> : null}
+      {gaps.map(g=><div className="warn" key={g}>{cost ? "After purchase · " : ""}{g}</div>)}
+      {gaps.length>0 && <button className="link" onClick={()=>showFold("market","market-heading")}>Check Market</button>}
+      {!gaps.length && missing.length > 0 && <div className="warn">
         Class weapon unavailable for {missing.join(", ")}. Check stores or the Market.
       </div>}
     </div>
@@ -156,6 +180,7 @@ export function PartyPanel({
   const lairName = lairDef?.name.replace(/^The /, "the ");
   // Sealing the stairs below the target floor (M7.16): an ordinary delve only.
   const floor = town.orders.targetFloor;
+  const gearWarnings = gearCheck(ix,floor,party);
   const canSeal = !scouting && !sneaking && !target && floor < town.dungeon.floors.length;
   const sealHere = sealsNow(ix, town).find((x) => x.floor === floor);
   // Seal Stones (M8.17): shut for good already, or stones in the store for this floor.
@@ -189,15 +214,14 @@ export function PartyPanel({
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
   const alignTrouble = align && (align.divided || align.mismatched.length || align.friction);
-  // Tired heroes in one line instead of one each.
-  const TIRED = /^(.+) is tired \(fatigue (\d+)\) and will fight worse\.$/;
-  const tired = warnings.flatMap((w) => {
-    const m = TIRED.exec(w);
-    return m ? [`${m[1]} ${m[2]}`] : [];
-  });
+  const daysOff = Math.max(0,...party.map(h=>restDays(ix,h)));
+  const unscouted = !town.intel?.[floor] && floor > 1 && !scouting;
   // The alignment line above already says what's wrong with the mix.
   const alignText = align ? describeParty(ix, party) : "";
-  const otherWarnings = warnings.filter((w) => !TIRED.test(w) && !alignText.includes(w));
+  const promotions = party.filter(h=>h.levelUps.length);
+  const otherWarnings = warnings.filter(w =>
+    !alignText.includes(w) && !w.endsWith(" has a level-up to spend.") &&
+    !(gearWarnings.length && w.startsWith("Gear check:")));
 
   return (
     <Fold
@@ -238,12 +262,23 @@ export function PartyPanel({
         <strong>Floor {floor} · {prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
         <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
-        {prep.issues.length ? <div className="warn">{prep.issues.join(" · ")}</div>
-          : <div className="muted">No gear, injury or fatigue flags.</div>}
+        {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
+        {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
+          <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
+        {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}
+        {promotions.length > 0 && <div>Level up · {promotions.map(h=>
+          <button key={h.id} className="link" style={{marginRight:6}}
+            onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name}</button>)}</div>}
+        <PartyKit town={town} act={act} />
+        {gearWarnings.length>0 && <button className="link" onClick={()=>showFold("market","market-heading")}>Compare gear at Market</button>}
+        {(gearWarnings.length>0 || otherWarnings.length>0) && <details>
+          <summary>Readiness details</summary>
+          {gearWarnings.map((g,i)=><p key={i}>{g.text}</p>)}
+          {otherWarnings.map(w=><p key={w}>{w}</p>)}
+        </details>}
         <button type="button" className="link" onClick={() => showFold("scouting", "scouting-heading")}>Check floor {floor}</button>
         {" · "}<button type="button" className="link" onClick={() => showFold("posts", "post-barricade")}>Review posts</button>
       </div>}
-      <PartyKit town={town} act={act} />
       <PartiesOnFile town={town} act={act} onLaunch={onLaunch} />
       {/* M9.06: each row a band, its heroes side by side as small tiles. */}
       <div className="formation formation-bands">
@@ -618,19 +653,6 @@ export function PartyPanel({
           : ""}
       </p>
       <ScoutingReport town={town} party={party} />
-      {tired.length ? (
-        <p className="small warn" title={warnings.filter((w) => TIRED.test(w)).join(" ")}>
-          Tired, will fight worse: {tired.join(", ")}
-        </p>
-      ) : null}
-      {otherWarnings.length ? (
-        <ul className="warnings">
-          {otherWarnings.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-      ) : null}
-
     </Fold>
   );
 }
@@ -695,6 +717,9 @@ export function PartiesOnFile({
   act: Act;
   onLaunch: (prep?: (t: TownState) => TownState) => void;
 }) {
+  const [suggest,setSuggest] = useState(false);
+  const teams = useMemo(()=>suggest ? rotation(ix,town) : undefined,[suggest,town]);
+  const { count, clerics, scouts } = coverage(ix,town);
   const slots = town.parties.map((_, i) => i);
   // One-click sends, usable with the list folded away.
   const quick = slots.flatMap((slot) => {
@@ -732,19 +757,36 @@ export function PartiesOnFile({
       summary={town.parties.length ? `${town.parties.length} kept` : "none kept yet"}
       actions={quick.length ? quick : undefined}
     >
+      <div className="guild-plan small">
+        <strong>Two parties of four</strong>
+        <div>Clerics {clerics} · Scouts {scouts} · {count} trained</div>
+        <div>Rotate crews while they recover. {clerics<2 ? "Pack extra healing for a crew without a cleric." : "Try one cleric per crew."}</div>
+        {count<8 ? <button className="link" onClick={()=>showFold("recruits","recruits-heading")}>
+          {count}/8 trained · Check recruits</button> :
+          <button className="link" onClick={()=>setSuggest(!suggest)}>{suggest?"Close suggestions":"Suggest two parties"}</button>}
+        {suggest && !teams && count>=8 && <p>Wait for eight trained heroes at home.</p>}
+        {teams && <>
+          {teams.map((team,i)=><p key={i}><strong>{team.map(h=>h.name).join(", ")}</strong><br/>
+            {team.map(h=>ix.cls(h.classId).name).join(" · ")}<br/>{crewLine(ix,town,team)}</p>)}
+          <p>Balanced for formation, command, morale and rest. New files start on floor 1. Check kit before sending.</p>
+          {teams.every(team=>town.parties.some(p=>sameIds(p.heroes,team.map(h=>h.id)))) ?
+            <strong>Both crews are on file.</strong> :
+            <button className="btn small" onClick={()=>{act(t=>fileRotation(ix,t,teams)); setSuggest(false);}}>Save suggested crews</button>}
+        </>}
+      </div>
       <ul className="party-rows">
         {slots.map((slot) => {
           const p = savedParty(town, slot)!;
           const { heroes, porters } = partyOnFile(town, slot);
           let why: string | undefined;
-          let tired: string[] = [];
+          let issues: string[] = [];
           const out = heroes.map((h) => outingOf(town, h.id)).find(Boolean);
           if (out) why = `Away below with ${out.name}.`;
           else if (heroes.length) {
             try {
               const picked = pickParty(ix, town, slot);
               why = cantLaunch(ix, picked);
-              tired = launchWarnings(ix, picked).filter((w) => /fatigue|% HP/.test(w));
+              issues = preparation(ix,picked,heroes).issues;
             } catch (e) {
               why = (e as Error).message;
             }
@@ -762,12 +804,12 @@ export function PartiesOnFile({
           const current = sameCrew && !drifted;
           const status = why ? (
             <span className="warn">{why}</span>
-          ) : tired.length ? (
-            <span className="warn" title={tired.join(" ")}>
-              {tired.length === 1 ? tired[0] : `${tired.length} of them are worn out`}
+          ) : issues.length ? (
+            <span className="warn" title={issues.join(" · ")}>
+              {issues[0]}{issues.length>1 ? " · +" + (issues.length-1) + " more" : ""} · Pick to review
             </span>
           ) : heroes.length ? (
-            <span className="good">Rested and ready.</span>
+            <span className="good">Ready for floor {p.orders.targetFloor}.</span>
           ) : (
             <span className="muted">Nobody from it is left in the guild.</span>
           );
@@ -835,6 +877,7 @@ export function PartiesOnFile({
                   {p.orders.loot === "valuable" ? ", valuables only" : ""}
                 </span>
               </div>
+              {heroes.length>0 && <div className="small">{crewLine(ix,town,heroes)}</div>}
               <div className="party-row-foot small" title={`${describeRetreat(p.orders.retreat)}`}>
                 {drifted ? (
                   <span className="warn">

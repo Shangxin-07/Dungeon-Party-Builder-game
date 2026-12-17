@@ -38,8 +38,14 @@ export function rollLootTable(ix: Index, tableId: string, rng: Rng): string[] {
 }
 
 /** The real value of one find. */
-export function rollValue(def: ItemDef, rng: Rng): number {
-  return def.valueRange ? rng.int(def.valueRange[0], def.valueRange[1]) : def.value;
+export function rollValue(def: ItemDef, rng: Rng, depth?: number): number {
+  if (!def.valueRange) return def.value;
+  const [low, high] = def.valueRange;
+  // Surface workings have been picked over. Scale the jackpot, leaving the
+  // minimum, coins, equipment, deeper finds and number of rolls unchanged.
+  if (depth === 1 && (def.tags.includes("valuable") || def.tags.includes("unidentified")))
+    return rng.int(low, low + Math.round((high - low) / 3));
+  return rng.int(low, high);
 }
 
 /** An appraiser's guess at a value. Always at least 1. */

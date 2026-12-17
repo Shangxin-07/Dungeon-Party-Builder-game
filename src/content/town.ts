@@ -6,7 +6,7 @@ export default defineTownRules({
   // DESIGN.md §12: 4 heroes to start, one more than fits in a party. They turn
   // up untrained: you pick their classes and kit them out from the store room.
   startingRecruits: 4,
-  startingRoster: ["fighter", "scout", "mage", "fighter"],
+  startingRoster: ["fighter", "cleric", "scout", "mage"],
   // Enough basic kit for two fighters, a scout and a mage, or a cleric instead.
   startingStash: [
     "sword",
@@ -31,7 +31,7 @@ export default defineTownRules({
   training: { points: 10, maxPerStat: 4 },
   sellRate: 0.5,
   // M6 balance pass: the Market takes a cut of loot (coins excepted).
-  haulRate: 0.7,
+  haulRate: 0.6,
   // M7.03: what the Blacksmith gets out of an item with no salvage list.
   salvage: {
     byTag: {
@@ -63,7 +63,7 @@ export default defineTownRules({
   // trip costs nothing and an idle guild still slowly goes broke. Days bot
   // (camp, floor 1, two parties): pay was 25% of income on wages, now 17%.
   retainer: { base: 1, levelsPerGold: 3 },
-  shares: { percent: 15, porter: 0.5 },
+  shares: { percent: 20, porter: 0.5 },
   // Every 3 levels a hero asks for 1 more gold a day on their retainer; Gold
   // heroes ask for half a share more of every haul instead.
   raises: { everyLevels: 3, amount: 1, share: 0.5, patienceDays: 3 },

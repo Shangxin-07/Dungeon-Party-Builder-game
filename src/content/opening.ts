@@ -39,6 +39,7 @@ export default defineOpening({
     "leather-armor",
     "leather-armor",
     "wooden-shield",
+    "wooden-shield", // Fighter and cleric can both hold the front.
     "healing-potion",
     "healing-potion",
     "healing-potion",

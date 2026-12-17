@@ -495,7 +495,6 @@ export function TownPlay({ initial }: { initial: Game }) {
       </nav>
       {menu}
       <EndingPanel town={town} />
-      {watching || crisis ? null : <Tutorial town={town} />}
       {error ? (
         <p className="error" role="alert">
           {error}
@@ -503,6 +502,10 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       <div className="town-grid">
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
+        <div className="guild-column">
+          {!watching && !crisis && <Tutorial key={slot} town={town} remember={advisor =>
+            setGame(g => g.town === town ? { ...g, town: { ...town, advisor } } : g)
+          } />}
         <div className={paneClass("left")} aria-label="The guild">
           <FoldGroup name="left">
             <CampPanel town={town} act={act} />
@@ -520,6 +523,7 @@ export function TownPlay({ initial }: { initial: Game }) {
             />
             <Recruits town={town} act={act} />
           </FoldGroup>
+        </div>
         </div>
         <div className="town-middle">
           <NewsStrip

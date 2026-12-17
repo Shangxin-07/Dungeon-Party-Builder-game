@@ -64,7 +64,7 @@ export const tutorialSteps: TutorialStep[] = [
   {
     id: "welcome",
     title: "Welcome to the guild",
-    text: "You run a guild of dungeon delvers. You hire heroes, kit them out and send them into the pit. Once they're down there, you can only watch. This tour covers your first delve and level-up.",
+    text: "I kept the mine’s books until we struck a dungeon. Let’s secure the camp, train a party and get them home. Once they go below, we can only watch.",
   },
   {
     id: "camp",

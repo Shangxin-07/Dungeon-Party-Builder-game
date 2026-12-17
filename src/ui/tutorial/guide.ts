@@ -10,7 +10,7 @@ import {
 
 type Hint = Pick<TutorialStep, "title" | "text" | "todo" | "target" | "fold" | "building" | "moveSalvager">;
 
-function campHint(ix: Index, t: TownState): Hint {
+export function campHint(ix: Index, t: TownState): Hint {
   const timber = t.materials.timber ?? 0;
   const ore = t.materials["iron-ore"] ?? 0;
   const wall = !!t.buildings.palisade;

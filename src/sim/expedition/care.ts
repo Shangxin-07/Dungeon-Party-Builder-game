@@ -142,7 +142,7 @@ export class TripCare extends TripBase {
         this.emit("loot", `${taker.name} finds ${an(def.name)} ${from}.`);
         continue;
       }
-      const value = rollValue(def, this.rng);
+      const value = rollValue(def, this.rng, this.depth);
       const estimate = appraise(value, appraiser?.value ?? 0, this.rng);
       const item: HaulItem = { item: id, value, estimate };
       if (this.searching) item.hidden = true;

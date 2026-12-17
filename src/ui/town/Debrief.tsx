@@ -85,13 +85,15 @@ export function DebriefPanel({
   const trips = [...town.trips].reverse();
   const [pick, setPick] = useState<string>();
   const waiting = town.haul;
+  const [picked, setPicked] = useState<Record<string, HaulChoice>>({});
+  const choices = { ...haulPlan(ix, town), ...picked };
   if (!trips.length && !waiting.length) return null;
   const trip = trips.find((t) => tripKey(t) === pick) ?? trips[0];
   const others = trips.filter((t) => t !== trip);
   const body = (
     <>
-      {trip ? <Debrief town={town} trip={trip} onWatch={onWatch} /> : null}
-      {waiting.length ? <HaulChoices town={town} act={act} /> : null}
+      {trip ? <Debrief town={town} choices={choices} trip={trip} onWatch={onWatch} /> : null}
+      {waiting.length ? <HaulChoices town={town} act={act} choices={choices} setPicked={setPicked} /> : null}
       {others.length ? (
         <>
           <h3>Earlier trips</h3>
@@ -139,12 +141,13 @@ export function DebriefPanel({
 
 /** One trip's tally: each line opens to the detail. */
 function Debrief({
-  town,
+  town, choices,
   trip,
   onWatch,
 }: {
   town: TownState;
   trip: TripReport;
+  choices: Record<string, HaulChoice>;
   onWatch: (trip: TripReport) => void;
 }) {
   const r = trip.result;
@@ -152,11 +155,14 @@ function Debrief({
   const dead = r.party.filter((h) => h.condition === "dead");
   const todo = waitingOn(town, trip);
   const balance = tripBalance(trip);
+  const expected = pendingSales(town,trip,choices);
+  const net = balance?.net === undefined ? undefined : balance.net + expected;
   return (
     <div className="tally">
       {balance && <div className="guild-plan small">
-        <strong>{balance.net === undefined ? "Sale history unavailable" :
-          (balance.net > 0 ? "+" : "") + balance.net + " gold after shares"}</strong>
+        <strong>{net === undefined ? "Sale history unavailable" :
+          (balance.pending ? "Estimated " : "") + (net > 0 ? "+" : "") + net + " gold after shares"}</strong>
+        {balance.pending > 0 && <div>Current trip balance {balance.net} gold · selected sales +{expected} pending</div>}
         {" · "}{balance.xp} party XP · {dead.length} dead · {trip.trapped?.length ?? 0} trapped
         <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
@@ -372,11 +378,18 @@ function waitingOn(town: TownState, trip: TripReport): string[] {
 }
 
 /** The haul waiting in town: each piece sold, salvaged or kept. */
-function HaulChoices({ town, act }: { town: TownState; act: Act }) {
+export function pendingSales(town: TownState, trip: TripReport, choices: Record<string, HaulChoice>) {
+  const ids = new Set(trip.receipts?.pending);
+  return town.haul.reduce((sum,h) => sum +
+    (ids.has(h.id) && (choices[h.id] ?? "sell") === "sell" ? haulSale(ix,town,h) : 0), 0);
+}
+
+function HaulChoices({ town, act, choices, setPicked }: {
+  town: TownState; act: Act; choices: Record<string,HaulChoice>;
+  setPicked: React.Dispatch<React.SetStateAction<Record<string,HaulChoice>>>;
+}) {
   const held = town.haul;
-  const [picked, setPicked] = useState<Record<string, HaulChoice>>({});
-  const plan = haulPlan(ix, town);
-  const choice = (h: HeldItem) => picked[h.id] ?? plan[h.id] ?? "sell";
+  const choice = (h: HeldItem) => choices[h.id] ?? "sell";
   const smith = salvageYield(ix, town);
   const all = (c: HaulChoice) =>
     setPicked(
@@ -384,7 +397,7 @@ function HaulChoices({ town, act }: { town: TownState; act: Act }) {
         held.map((h) => [h.id, c === "salvage" && !salvageOf(ix, town, h.item) ? "sell" : c]),
       ),
     );
-  const choices = Object.fromEntries(held.map((h) => [h.id, choice(h)]));
+
   const gold = held
     .filter((h) => choice(h) === "sell")
     .reduce((s, h) => s + haulSale(ix, town, h), 0);
