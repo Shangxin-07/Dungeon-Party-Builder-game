@@ -4,6 +4,7 @@
  * of the pit, and the raids. For tuning content/dungeon.ts and the defences.
  *
  *   npm run days                               # 40 days, sending a party to floor 1
+ *   npm run days -- --gate-opening --parties --policy 1 --days 40 --runs 200 --seed 1
  *   npm run days -- --policy idle              # never go down: watch it get worse
  *   npm run days -- --policy 2 --build         # floor 2 trips, build defences when affordable
  *   npm run days -- --days 60 --seed 7 --runs 200   # summary over many towns
@@ -155,7 +156,9 @@ const clear = Number(arg("clear") ?? 0);
 const porterCount = Number(arg("porters") ?? 0);
 const multiclass = flag("multiclass");
 const twoParties = flag("parties");
-const camp = flag("camp");
+// --gate-opening uses the three salvagers, fifth miner and Day 13 Hall opening.
+const gateOpening = flag("gate-opening");
+const camp = gateOpening || flag("camp");
 /** Seal the stairs below the target floor (M7.16) when the old seal is nearly gone. */
 const sealStairs = flag("seal");
 const haulRule = (arg("haul") ?? "sell") as HaulRule;
@@ -181,7 +184,11 @@ const FALLEN_BUILDINGS = ["temple", "graveyard"];
 function manPosts(t: TownState): TownState {
   const timber = t.materials.timber ?? 0;
   // Hero i takes order[i] (or the next post along with room).
-  const order = t.camp
+  const order = t.camp && gateOpening
+    ? t.buildings.palisade
+      ? ["salvage","salvage","seam","seam","salvage"]
+      : ["salvage","salvage",t.day >= 5 ? "lookout" : "salvage","seam","seam"]
+    : t.camp
     ? timber < 10
       ? ["salvage", "salvage", "seam", "barricade", "seam", "barricade"]
       : ["seam", "seam", "barricade", "barricade", "barricade", "lookout"]
@@ -294,6 +301,21 @@ function properKit(t: TownState): TownState {
 }
 
 function step(t: TownState): TownState {
+  if (gateOpening && t.camp) {
+    if (t.day === 1) t = upgrade(ix,t,"gate");
+    const wall = t.buildings.palisade || underConstruction(t,"palisade");
+    const candidate = t.recruits[0];
+    if (wall && candidate && t.roster.length < 5 && t.gold >= hirePrice(ix,t,candidate))
+      t = hire(ix,t,candidate.id);
+    const id = wall ? "guild-hall" : "palisade";
+    if (!wall || (t.day >= 13 && t.roster.length >= 5 && !t.buildings[id] && !underConstruction(t,id))) {
+      const level = nextLevel(ix,t,id)!;
+      while (materialsShort(ix,t,level.materials) && (t.materials["iron-ore"] ?? 0) >= 2)
+        t = trade(ix,t,0);
+      if (t.gold >= level.cost && !materialsShort(ix,t,level.materials)) t = upgrade(ix,t,id);
+    }
+    return rest(ix,manPosts(t),heroNames);
+  }
   t = properKit(t);
   // The opening: swap ore for timber when the store is short of it, then
   // build what holds the camp as soon as it can be paid for (--palisade-first
@@ -576,11 +598,13 @@ const tally = {
 /** Days counted as the early game in the pay line. */
 const EARLY = 20;
 /** Gold in the coffers at these days, for the summary. */
-const CHECKPOINTS = [10, 20, 40, 60, 90];
+const CHECKPOINTS = [10, 16, 20, 25, 30, 40, 60, 90];
+const eightAt: Record<number, number> = {};
 const goldAt: Record<number, number[]> = {};
 
 function play(seed: number, print: boolean) {
-  let t = autoStart(ix, newTown(ix, heroNames, seed, { camp }));
+  let t = newTown(ix, heroNames, seed, { camp });
+  if (!gateOpening) t = autoStart(ix,t);
   let printed = 0;
   const seen = new Set<number>();
   const launched = new Set<string>();
@@ -642,6 +666,7 @@ function play(seed: number, print: boolean) {
       if (c <= days && t.day >= c && !seen.has(c)) {
         seen.add(c);
         (goldAt[c] ??= []).push(t.gold);
+        if (t.roster.filter(h=>!h.porter).length >= 8) eightAt[c] = (eightAt[c] ?? 0) + 1;
       }
     if (!print) continue;
     for (const n of t.pit.slice(printed - t.pit.length || t.pit.length)) {
@@ -756,6 +781,11 @@ if (runs === 1) {
   const injuries = tally.injuries / runs;
   firstRaid.sort((a, b) => a - b);
   const median = firstRaid[Math.floor(runs / 2)]!;
+  if (gateOpening) for (const [day, gold] of Object.entries(goldAt)) {
+    const sorted = [...gold].sort((a, b) => a - b);
+    const pct = (p: number) => sorted[Math.floor(sorted.length * p)];
+    console.log(`Day ${day} gold p10/50/90: ${pct(.1)}/${pct(.5)}/${pct(.9)}, 8+ heroes: ${eightAt[Number(day)] ?? 0}/${runs}`);
+  }
   const held = [...tally.campHeld].sort((a, b) => a - b);
   console.log(
     `${runs} towns, ${days} days, policy ${policy}${build ? " + defences" : ""}${camp ? ", starting at the camp" : ""}:\n` +

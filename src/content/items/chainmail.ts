@@ -5,7 +5,7 @@ export default defineItem({
   name: "Chainmail",
   icon: { sheet: "armour", cell: 4 },
   slot: "armor",
-  value: 60,
+  value: 50,
   tags: ["armor", "heavy", "noisy"],
   salvage: { "iron-ore": 4 },
   passives: [

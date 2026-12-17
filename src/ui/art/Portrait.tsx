@@ -78,6 +78,33 @@ export function faceOf(hero: Sitter, risen = false): Face {
   return face;
 }
 
+/** A guild clerk keeps the same face when the camp becomes a guild. */
+export function AdvisorPortrait({ seed, name }: { seed: number; name: string }) {
+  const head = [2, 7, 1, 3][seed >>> 0 & 3]!;
+  return <span className="portrait clerk" role="img" aria-label={name + "’s portrait"}>
+    <Part layer="heads" cell={head} head={head} />
+    <Part layer="hair" cell={head === 7 ? 2 : 0} head={head} filter={head === 2 ? HAIR.grey : HAIR.black} />
+    <svg viewBox="0 0 96 96" aria-hidden="true" shapeRendering="crispEdges">
+      <g stroke="#1b1212" strokeWidth="2" strokeLinejoin="round">
+        <path fill="#174044" d="M0 87L24 74 31 71 48 84 65 71 72 74 96 87V96H0Z"/>
+        <path fill="#28706b" d="M8 17L19 7 37 1H65L79 8 84 18 73 22H19Z"/>
+        <path fill="#459086" stroke="none" d="M14 15L28 6 47 4 32 11 27 17Z"/>
+        <path fill="#163236" d="M18 19L48 14 77 18 76 29 48 24 20 29Z"/>
+        <path fill="#ead4a0" d="M68 21L76 7 92 1 88 10 83 11 84 14Z"/>
+        <path fill="none" stroke="#d8a34b" d="M20 24L48 19 75 23M23 76L48 91 73 76"/>
+        <path fill="#f6c063" d="M48 12L55 19 48 26 41 19ZM48 84L55 91 48 98 41 91Z"/>
+        <path fill="#236764" stroke="none" d="M48 16L51 19 48 22 45 19Z"/>
+      </g>
+      <g transform={"translate(0 " + (head === 2 ? 2 : head === 1 ? -2 : 0) + ")"}>
+        {["#301c13", "#f4c977"].map((stroke,i) => <g key={stroke} stroke={stroke} strokeWidth={i ? 1 : 3} fill="none">
+          <path d="M19 35L28 38M44 38Q48 35 52 38M68 38L76 35"/>
+          <circle cx="36" cy="39" r="8"/><circle cx="60" cy="39" r="8"/>
+        </g>)}
+      </g>
+    </svg>
+  </span>;
+}
+
 function Part({ layer, cell, head, filter, shoulders }: {
   layer: Layer;
   cell: number;

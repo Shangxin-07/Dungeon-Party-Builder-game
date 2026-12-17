@@ -77,11 +77,11 @@ describe("untrained recruits", () => {
   it("'pick for me' gives each starting class to the recruit who suits it best", () => {
     const t0 = newTown(ix, heroNames, 2);
     const t = autoStart(ix, t0);
-    // Seed 2: nobody left can reach the second fighter's gates, so the last
+    // Seed 2: nobody left can reach the mage's gates, so the last
     // recruit takes the class that suits them (M9.10).
-    expect(t.roster.map((h) => h.classId)).toEqual(["fighter", "scout", "mage", "scout"]);
+    expect(t.roster.map((h) => h.classId)).toEqual(["fighter", "cleric", "scout", "scout"]);
     expect(t.freeHires).toBe(0);
-    for (const c of ["fighter", "scout", "mage"]) {
+    for (const c of ["fighter", "cleric", "scout"]) {
       const h = t.roster.find((x) => x.classId === c)!;
       const r = t0.recruits.find((x) => x.id === h.id)!;
       const fits = t0.recruits.filter((x) => openClasses(ix, x.stats).includes(c));

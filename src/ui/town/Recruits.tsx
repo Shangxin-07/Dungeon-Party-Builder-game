@@ -1,6 +1,7 @@
 /**
  * Today's recruits and hiring them.
  */
+import { joining, coverage, roleOptions } from "./rotation";
 import { Fold } from "../Fold";
 import { useState } from "react";
 import { library } from "../../content";
@@ -30,6 +31,7 @@ import { ClassPicker, PointsGrid, useTraining } from "./Training";
 
 export function Recruits({ town, act }: { town: TownState; act: Act }) {
   const full = town.roster.length >= rosterSize(ix, town);
+  const plan = coverage(ix,town);
   const free = town.freeHires > 0;
   const trained = town.recruits.some((h) => !h.untrained);
   return (
@@ -68,6 +70,12 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
           {full ? " The roster is full: upgrade the Guild Hall or dismiss someone." : ""}
         </p>
       )}
+      {!town.camp && !free && plan.count < 8 && <div className="guild-plan small">
+        <strong>Two crews · {plan.count}/8 trained</strong>
+        <div>Front row {plan.fronts} · Clerics {plan.clerics} · Scouts {plan.scouts}</div>
+        {full ? "Check untrained miners and roster space first." :
+          "Aim for a front line and healing in each crew. A cleric can do both."}
+      </div>}
       <ul className="hero-cards">
         {town.recruits.map((h) => (
           <RecruitCard key={h.id} town={town} recruit={h} act={act} full={full} />
@@ -100,6 +108,9 @@ export function RecruitCard({
     : !training || !tr.wrong
       ? trainRecruit(ix, h, classId, training ? tr.spend : undefined)
       : { ...trainRecruit(ix, h, classId), stats: applySpend(h.stats, tr.spend) };
+  const preview = joining(ix,town,hero);
+  const roles = !town.camp && !full && !town.freeHires && coverage(ix,town).count < 8
+    ? roleOptions(ix,town,h) : [];
   const price = hirePrice(ix, town, h);
   const porter = porterPrice(ix, town);
   const canHire = !full && town.gold >= price && !(training && tr.wrong);
@@ -120,6 +131,9 @@ export function RecruitCard({
           </span>
         </span>
       </div>
+      {roles.length > 0 && <div className="small guild-plan">
+        {training ? "Can train for the rotation" : "Fills a gap"} · {roles.map(id=>ix.cls(id).name).join(" or ")}
+      </div>}
       {training ? (
         <ClassPicker
           stats={h.stats}
@@ -136,6 +150,7 @@ export function RecruitCard({
       {training ? <PointsGrid stats={h.stats} training={tr} /> : <PlainStats hero={hero} />}
       <MoreNumbers hero={hero} />
       <RecruitPersonality hero={hero} town={town} />
+      {preview && <div className={preview.issue ? "small warn" : "small muted"}>With your selected party · {preview.text}</div>}
       <p className="small quiet recruit-kit">
         <span className="muted">{h.untrained ? "Comes with nothing. Usual kit" : "Brings"}</span>
         {kit.length

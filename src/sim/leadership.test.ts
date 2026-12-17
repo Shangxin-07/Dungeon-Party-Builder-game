@@ -282,7 +282,8 @@ describe("in town", () => {
   });
 
   it("a leader comes home better at it, and the party they led is ready to go again", () => {
-    let t = fresh();
+    // Keep the same leadership and command fixture across starter roster changes.
+    let t = autoStart(ix,newTown(ix,heroNames,1),["fighter","scout","mage","fighter"]);
     const pick = t.party[1]!;
     t = setLeader(ix, t, pick);
     const out = launch(ix, t, heroNames);

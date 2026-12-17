@@ -919,6 +919,8 @@ Each milestone ends with something you can run.
 | M6 | Balance pass (wages, the Market's cut, morale that settles), monster stats in the watch view, the Cleric (built, see §11 "As built in M6") | Feel gold get tight and see what you're up against |
 | M7 | The choices come back to town (§17): trip clock, background trips, debrief with sell / salvage / research, leadership and bigger parties, losses that sting, research, scout and stealth missions | Spend your time deciding in town, not watching |
 | M8 | Graphical pass (§19): town map with the pit in the middle, icons, pit cross-section, fight tokens, portraits | See the town grow and who you're sending |
+| M9 | Onboarding, recovery, party management and balance | Understand the next decision and recover from a mistake |
+| M10 | [Character relationships and story](#m10--character-relationships-and-story) | See shared history shape who wants to delve together and why |
 | M6+ | Grow content: freeform classes (§9), resurrection, burial and risen heroes (§10), alignment (§7), materials and the "holding the pit" opening (§8, built in M6.15 and M6.16), more buildings, more monsters/floors (floors 4-5 built in M6.21), 2D watch view, multiple parties | Keep growing |
 
 ## 16. Decisions (agreed 2026-11-20)
@@ -1676,3 +1678,39 @@ Each floor gets its own rooms, traps and events, two or three new monsters, them
 
 - The tutorial and town bar share overdue-party advice. With no fit rescuers, check for a search in progress, unsettled loot or an affordable hire. Otherwise show how to advance time and when the guild will stop waiting. Only use information available in town.
 - Portraits fit clothing, facial hair and injuries to eight head shapes. Where a sprite combines a helmet and collar, the renderer positions them separately and draws the collar behind the beard. The original sprite sheets and saved hero identities stay unchanged.
+### M9.50 to M9.59
+
+- M9.50–52 put a speaking portrait above the roster. The camp clerk becomes Guild Advisor when the Hall opens. The save keeps their identity. Clicking the portrait cycles through speakers. Guided mode follows the opening through the first level-up and can reopen the relevant panel.
+- M9.53–55 keep help available after the tour. Advisory mode suggests actions and Silent mode waits until called or danger arises. The browser remembers mode and chatter preferences. The save keeps up to 80 conversations and dismissal dates. Dismissed warnings wait a day, advice three days and personal requests seven days. Acknowledged story messages stay dismissed. Adventurers can ask for a favourite building and respond when it opens.
+- M9.56 lets the player preview two parties of four. Compare all 35 splits of the eight home adventurers with the shortest estimated recovery times. Consider command, front line, alignment, scout and cleric coverage. Saving the suggestions leaves current orders alone. Review gear before dispatch.
+- M9.57 shows kit gaps, retainers and outstanding shares. The debrief counts only the selected sales belonging to that trip. Actual treasury changes can also include wages, other parties and debts.
+- M9.58–59 bring discovered Foreman's pages and the first Hearthstone fragment into conversations. The advisor links to the clues and explains hunting requirements. Future character questlines can use this area. This pass leaves encounter rates, loot, pay and class balance unchanged.
+
+### M9.61–65 · Readiness, recruitment and balance
+
+- M9.61 combines departure checks and equipment costs. Expand kit changes or readiness details to see individual items and risks.
+- M9.62 shows which recruits can train for gaps across two crews. Automatic training aims for Fighter, Cleric, Scout and Mage when eligible. The wagon carries two shields. The player still chooses whether to sign, equip or dispatch anyone.
+- M9.63 adds a reproducible opening to the town simulator. Run `npm run days -- --gate-opening --parties --policy 1 --seed 1 --runs 200 --days 40`. Repeat with `--policy climb`. Start the gate on Day 1, move a salvager to Lookout from Day 5 until the Palisade stands, trade ore as needed, hire a fifth worker and start the Hall on or after Day 13. After opening, the bot rotates fixed crews, sells loot and skips optional construction. These are farming comparisons, not typical player budgets.
+- M9.64 reduces the spread above the minimum value of variable valuable and unidentified finds in the Diggings to one third. The actual floor of discovery determines the roll. Coins and deeper rolls are unchanged. Market haul rate drops from 70% to 60% before bonuses. Returning heroes split 20% instead of 15%. Home retainers stay unchanged. Chainmail costs 50 instead of 60 gold.
+- M9.65 compares the M9.59 rules with the tuned rules on the same 200 seeds per policy. Every climbing run reached the Warrens and none went deeper within 40 days. The level and experience curves are unchanged.
+
+| Policy | Rules | Median gold Day 20 | Day 30 | Day 40 | Eight heroes Day 25 | Day 30 | Mean level Day 40 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Diggings | M9.59 | 168 | 1516 | 3060 | 190/200 | 193/200 | 2.8 |
+| Diggings | M9.65 | 103 | 703 | 1532 | 159/200 | 190/200 | 2.8 |
+| Climb | M9.59 | 152 | 1398 | 2640 | 184/200 | 195/200 | 2.9 |
+| Climb | M9.65 | 91 | 796 | 1790 | 155/200 | 189/200 | 2.9 |
+
+The second party takes longer to fund. Average unpaid days rose from 0.2 to 0.3 for both policies. Keep watching the early cash squeeze. Character interactions, narrative and dialogue pacing remain in M10.
+
+## M10 · Character relationships and story
+
+Design direction, pending playtesting. Give each adventurer reasons to speak, people they care about and a memory of the player's decisions.
+
+- **Voice and needs.** Draw on alignment, class, motivation, backstory, morale and past treatment. An Evil mage might demand a place, a Good cleric ask politely, and a Neutral scout give notice and eventually quit if ignored. Make the stakes and deadline clear before someone leaves. These are examples of individual behaviour, not automatic rules for an alignment.
+- **Trust.** Remember who delved together, who protected whom and who brought someone home. Let heroes ask for a trusted companion by name. Show the request while forming a party and acknowledge what happened after the trip.
+- **Crew continuity.** Track consecutive completed delves with the same adventurers, independent of party name or row order. After a tunable number of trips, grant a morale lift on departure. Let trusted pairs help one another in combat. Keep personal trust across substitutions so resting an injured hero remains viable. Test thresholds, bonus strength and limits against the two-party rotation.
+- **Personal stories.** Tie backstory clues to expedition events. Use the portrait and journal to let a hero explain a discovery, ask to return to a particular floor and react to the outcome. Connect these journeys to the Foreman's pages, floor history and rewards such as a stat gain or a piece of a floor-specific gear set.
+- **Delivery.** Pace conversations, avoid repeated requests and keep urgent advice accessible. Save relationships, outstanding requests and quest progress with the guild.
+
+A first playable example could follow a cleric who recognises a mark in the Warrens and asks to return with the scout who saved her. The player should understand why she chose that scout, see the effect of sending them together and hear what they discovered on their return.

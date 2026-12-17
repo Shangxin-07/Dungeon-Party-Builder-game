@@ -1,6 +1,7 @@
 /**
  * The roster: each hero's card, gear, pack and porter training.
  */
+import { joining } from "./rotation";
 import { askConfirm } from "../Confirm";
 import { ItemIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
@@ -256,6 +257,7 @@ export function HeroCard({
   /** False on a hero's second card (sorted by party), so the page id stays unique. */
   pageId?: boolean;
 }) {
+  const preview = joining(ix,town,h);
   const inParty = town.party.includes(h.id) || town.porters.includes(h.id);
   const rec = town.records[h.id];
   const sheet = heroSheet(ix, h);
@@ -348,6 +350,7 @@ export function HeroCard({
           </button>
         </div>
       ) : null}
+      {preview && !miner && <div className={preview.issue ? "small warn" : "small muted"}>If added · {preview.text}</div>}
       <div className="hero-actions">
         <button
           type="button"

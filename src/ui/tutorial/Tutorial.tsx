@@ -1,10 +1,8 @@
-/**
- * The first-delve tutorial (M9.14): a glowing outline round part of the town
- * screen and a callout beside it, one step at a time (content/tutorial.ts).
- * It never blocks the screen: everything stays clickable, and the callout can
- * be tucked away to a small tab while a long step (like building) plays out.
- */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AdvisorPortrait, Portrait } from "../art/Portrait";
+import { clerkName, conversations, ledgerFor, note, type Ledger, type Speech } from "./conversations";
+import { readStored, writeStored } from "../stored";
+import { showFold } from "../Fold";
 import { tutorialSteps, type TutorialStep } from "../../content/tutorial";
 import type { TownState } from "../../sim/town";
 import { guide } from "./guide";
@@ -22,10 +20,7 @@ import {
 type Box = { top: number; left: number; width: number; height: number };
 
 const PAD = 6;
-const GAP = 12;
-const WIDTH = 340;
-/** Narrower than this, the callout docks to the bottom of the screen. */
-const PHONE = 700;
+
 
 /** The element a step outlines: the first match that's actually on screen. */
 function findTarget(step: TutorialStep): HTMLElement | undefined {
@@ -99,46 +94,86 @@ const sameSeen = (a?: Seen, b?: Seen) =>
     a.away?.dir === b.away?.dir &&
     sameBox(a.away?.edge, b.away?.edge));
 
-/**
- * Where the callout goes: beside a target in a side pane, else below it if it
- * fits, else above, else pinned to the bottom of the screen.
- */
-function placeCallout(box: Box | undefined, height: number): React.CSSProperties {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  if (vw < PHONE) return { left: 8, right: 8, bottom: 8 };
-  if (!box) return { left: Math.max(8, (vw - WIDTH) / 2), top: Math.max(8, vh / 2 - height / 2) };
-  const top = Math.min(Math.max(8, box.top), vh - height - 8);
-  if (box.width < vw / 2) {
-    if (box.left + box.width + PAD + GAP + WIDTH < vw - 8)
-      return { left: box.left + box.width + PAD + GAP, top };
-    if (box.left - PAD - GAP - WIDTH > 8) return { left: box.left - PAD - GAP - WIDTH, top };
-  }
-  const left = Math.min(Math.max(8, box.left), vw - WIDTH - 8);
-  const below = box.top + box.height + PAD + GAP;
-  if (below + height < vh - 8) return { left, top: below };
-  const above = box.top - PAD - GAP - height;
-  if (above > 8) return { left, top: above };
-  return { left, bottom: 8 };
-}
+type Mode = "Guided" | "Advisory" | "Silent";
+const MODE = "dpb-ui-advisor";
+const CHAT = "dpb-ui-chatter";
 
-export function Tutorial({ town }: { town: TownState }) {
+export function Tutorial({ town, remember }: { town: TownState; remember: (book: Ledger) => void }) {
   const [stored, setStored] = useState(loadProgress);
-  useEffect(() => onRestartTutorial(() => setStored(loadProgress())), []);
-  const progress = progressFor(stored, town);
-  const index = progress && !progress.off ? currentStep(ix, town, progress.step) : undefined;
+  const [mode, setMode] = useState<Mode>(() => {
+    const pref = readStored(MODE);
+    return pref === "Silent" || pref === "Advisory" ? pref :
+      stored?.off || (!stored && town.day > 1) ? "Advisory" : "Guided";
+  });
+  const [chatter,setChatter] = useState(readStored(CHAT) !== "off");
+  const [panel,setPanel] = useState<"journal"|"options">();
+  const [selected,select] = useState<string>();
+  const [pinned,pin] = useState<string>();
+  const [hidden,hide] = useState(false);
+  const [open,expand] = useState(false);
+  const book = ledgerFor(town);
+  const progress = progressFor(stored, {day:town.day,seed:book.seed});
+  const changeMode = (m: Mode, restart=false) => {
+    setMode(m);
+    writeStored(MODE,m);
+    setPanel(undefined);
+    select(undefined);
+    pin(undefined);
+    expand(false);
+    hide(false);
+    if (m === "Guided") save({seed:book.seed,step:restart ? 0 : progress?.step ?? 0,off:false});
+  };
+  useEffect(() => onRestartTutorial(() => changeMode("Guided",true)), [book.seed]);
+  const index = mode === "Guided" && progress && !progress.off ? currentStep(ix, town, progress.step) : undefined;
   const base = index === undefined ? undefined : tutorialSteps[index];
   // Stay quiet between the first debrief and an actual promotion.
   const [moving, setMoving] = useState(false);
   const hint = base && base.id !== "watch-xp" ? guide(ix, town, base) : undefined;
   const worker = hint?.moveSalvager;
   useEffect(() => { if (!worker) setMoving(false); }, [worker]);
-  const step = hint && moving && worker ? {
+  const tour = hint && moving && worker ? {
     ...hint, fold: "posts", target: "#post-salvage",
     title: "Move a salvager",
     text: "Under Salvage crew, click stand down beside " + worker + " or another fit miner. This frees them without dismissing them.",
     todo: "Then choose them under Work the seam.",
   } : hint;
+  const messages = useMemo(()=>conversations(ix,town,chatter),[town,chatter]);
+  const queue: Speech[] = tour ? [
+    ...messages.filter(m=>m.priority==="urgent"),
+    {id:"tour",priority:"guide",title:tour.title,text:tour.text},
+    ...messages.filter(m=>m.priority==="story" || m.hero)
+  ] : [...messages];
+  if (!queue.some(m=>!m.hero)) queue.push({id:"quiet",priority:"guide",title:"The ledger is clear",
+    text:"Nothing pressing just now. Check your orders and the lookout before nightfall."});
+  const first = queue[0]!;
+  const urgent = first.priority==="urgent";
+  const chosen = queue.find(m=>m.id===selected);
+  const fixed = queue.find(m=>(m.hero?.id ?? "advisor")===pinned);
+  const current = chosen ?? (urgent ? first : fixed ?? first);
+  const pos = queue.indexOf(current);
+  const hero = current.hero;
+  const name = hero?.name ?? clerkName(book.seed);
+  const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
+    name, title:current.title, text:current.text };
+  const tucked = hidden || (mode==="Silent" && !open && !urgent);
+  const step = current.id==="tour" && !tucked && !panel ? tour : undefined;
+  const browse = (id?: string) => {
+    select(id);
+    expand(true);
+    hide(false);
+    setPanel(undefined);
+  };
+  useEffect(()=>{
+    if (first.priority==="urgent") setPanel(undefined);
+    if (first.priority==="urgent" || (!pinned && first.priority==="story" && mode!=="Silent")) {
+      select(undefined);
+      hide(false);
+    }
+  },[first.id]);
+  useEffect(()=>{ if (!pinned) { select(undefined); expand(false); } },[town.day]);
+  useEffect(()=>{
+    if (!tucked && !panel && current.id!=="quiet") remember(note(book,line));
+  },[line.id,line.title,tucked,panel]);
   const reveal = () => {
     if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
   };
@@ -149,7 +184,8 @@ export function Tutorial({ town }: { town: TownState }) {
   };
   // Keep what's stored in step with what's shown (new game, steps done, the end).
   useEffect(() => {
-    if (!progress) return;
+    if (!progress || mode!=="Guided") return;
+    if (index !== undefined && index>=tutorialSteps.length) changeMode("Advisory");
     const want: TutorialProgress =
       index === undefined
         ? progress
@@ -165,8 +201,7 @@ export function Tutorial({ town }: { town: TownState }) {
       save(want);
   });
 
-  const [tucked, setTucked] = useState(false);
-  useEffect(() => setTucked(false), [step?.id]);
+  useEffect(()=>{ if (tour) hide(false); },[tour?.id]);
   // Each new step: open its panel (switching tab) and bring its target into view.
   useEffect(() => {
     if (!step) return;
@@ -203,41 +238,26 @@ export function Tutorial({ town }: { town: TownState }) {
     return () => cancelAnimationFrame(frame);
   }, [step?.id, step?.fold, step?.target]);
 
-  const calloutRef = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState(180);
-  useLayoutEffect(() => {
-    const h = calloutRef.current?.offsetHeight;
-    if (h && h !== height) setHeight(h);
-  });
-
-  if (!progress || !step || index === undefined) return null;
-  const { box, away } = seen;
+  const { box, away } = step ? seen : {};
   const bringBack = () => {
+    if (!step) return;
     reveal();
     requestAnimationFrame(() => requestAnimationFrame(() =>
       findTarget(step)?.scrollIntoView({ behavior: "smooth", block: "center" })));
   };
-  const waiting = step.until && !tutorialChecks[step.until](ix, town);
+  const waiting = step?.until && !tutorialChecks[step.until](ix, town);
   const last = index === tutorialSteps.length - 1;
   const next = () => {
-    if (step.id === "build" && town.camp) setTucked(true);
-    else save({ ...progress, step: index + 1 });
+    if (step?.id === "build" && town.camp) hide(true);
+    else if (progress && index!==undefined) save({ ...progress, step: index + 1 });
   };
-  const off = () => save({ ...progress, off: true });
-
-  if (tucked)
-    return (
-      <button
-        type="button"
-        className="tut-tab"
-        title="Show the tutorial"
-        onClick={() => setTucked(false)}
-      >
-        Tutorial: <strong>{step.title}</strong>
-        {waiting && step.todo ? <span className="muted"> · {step.todo}</span> : null}
-      </button>
-    );
-
+  const cycle = (delta:number) => {
+    pin(undefined);
+    browse(queue[(pos+delta+queue.length)%queue.length]!.id);
+  };
+  const toggle = (p:typeof panel) => {setPanel(panel===p?undefined:p); hide(false); expand(true);};
+  const advisor = queue.find(m=>!m.hero && m.priority==="guide") ?? queue.find(m=>!m.hero);
+  const speaker = hero?.id ?? "advisor";
   return (
     <>
       {box ? (
@@ -260,51 +280,74 @@ export function Tutorial({ town }: { town: TownState }) {
           {away.dir === "down" ? "↓" : "↑"}
         </div>
       ) : null}
-      <div
-        ref={calloutRef}
-        className="tut-callout"
-        role="dialog"
-        aria-label={`Tutorial: ${step.title}`}
-        style={placeCallout(box ?? away?.edge, height)}
-      >
-        <div className="tut-head">
-          <strong>{step.title}</strong>
-          <button
-            type="button"
-            className="link small"
-            title="Tuck the tutorial away for now"
-            onClick={() => setTucked(true)}
-          >
-            Hide
+      <section className={"speaker" + (tucked ? " compact" : "")} aria-label="Guild conversations">
+        <div className="speaker-head">
+          <button className="speaker-face" title={tucked ? "Listen" : "Next conversation"}
+            aria-label={tucked ? "Listen to "+name : "Next conversation"}
+            onClick={()=>tucked ? browse(current.id) : cycle(1)}>
+            {hero ? <Portrait hero={hero} size={96}/> : <AdvisorPortrait seed={book.seed} name={name}/>}
           </button>
+          <div className="speaker-name">
+            <strong>{name}</strong>
+            <span className="muted">{hero ? ix.cls(hero.classId).name + " · L" + hero.level + " · " + hero.morale + " morale" :
+              town.camp ? "Camp clerk" : "Guild Advisor"}</span>
+            {!tucked && <div className="speaker-nav">
+              <button aria-label="Previous message" disabled={queue.length<2} onClick={()=>cycle(-1)}>‹</button>
+              <span>{pos+1} / {queue.length}</span>
+              <button aria-label="Next message" disabled={queue.length<2} onClick={()=>cycle(1)}>›</button>
+              <button aria-pressed={pinned===speaker} onClick={()=>pin(pinned===speaker ? undefined : speaker)}>
+                {pinned===speaker ? "Unpin" : "Pin"}</button>
+            </div>}
+          </div>
+          <button className="link small" onClick={()=>tucked ? browse(current.id) : hide(true)}>
+            {tucked ? "Listen ("+queue.length+")" : "Hide"}</button>
         </div>
-        <p>{step.text}</p>
-        {waiting && step.todo ? <p className="tut-todo">{step.todo}</p> : null}
-        {worker && (
-          <button type="button" className="btn small tut-back" onClick={() => setMoving(!moving)}>
-            {moving ? "Back to saving" : "Show me how"}
-          </button>
-        )}
-        {away || (!box && step.fold) ? (
-          <button type="button" className="btn small tut-back" onClick={bringBack}>
-            {away ? "Scroll back to it" : "Show me"}
-          </button>
-        ) : null}
-        <div className="tut-buttons">
-          {waiting ? (
-            <button type="button" className="btn" onClick={next}>
-              {step.id === "build" ? "Guide me after camp" : "Skip step"}
-            </button>
-          ) : (
-            <button type="button" className="btn btn-main" onClick={next}>
-              {last ? "Finish" : step.id === "again" && !tutorialChecks.promotionReady(ix, town) ? "Guide me at level-up" : "Next"}
-            </button>
-          )}
-          <button type="button" className="link small" onClick={off}>
-            Turn off tutorial
-          </button>
-        </div>
-      </div>
+        {!tucked && <>
+          <div className="speaker-bubble">
+            {panel==="journal" ? <>
+              <strong>Conversation journal</strong>
+              {!book.journal.length && <p>No conversations yet.</p>}
+              {book.journal.slice().reverse().map((l,i)=><details key={i}>
+                <summary>Day {l.day} · {l.name} · {l.title}</summary><p>{l.text}</p>
+              </details>)}
+            </> : panel==="options" ? <>
+              <strong>How can I help?</strong>
+              <p>Guided walks you through the first delve. Advisory offers suggestions. Silent waits for you, except in danger.</p>
+              <div className="speaker-nav">{(["Guided","Advisory","Silent"] as const).map(m=>
+                <button key={m} aria-pressed={mode===m} onClick={()=>changeMode(m)}>{m}</button>)}</div>
+              <label><input type="checkbox" checked={chatter} onChange={()=>{writeStored(CHAT,chatter?"off":"on");setChatter(!chatter);}}/> Incidental chatter</label>
+            </> : <>
+              <strong className={current.priority==="urgent"?"warn":""}>{current.title}</strong>
+              <p>{current.text}</p>
+              {step ? <>
+                {waiting && step.todo && <p className="tut-todo">{step.todo}</p>}
+                <div className="row-buttons">
+                  {worker && <button className="btn small" onClick={()=>setMoving(!moving)}>{moving?"Back to saving":"Show me how"}</button>}
+                  {(away || (!box && step.fold)) && <button className="link small" onClick={bringBack}>Show me</button>}
+                  <button className="btn small btn-main" onClick={next}>
+                    {waiting ? step.id==="build" ? "Guide me after camp" : "Skip step" :
+                     last ? "Finish" : step.id==="again" && !tutorialChecks.promotionReady(ix,town) ? "Guide me at level-up" : "Next"}
+                  </button>
+                  <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
+                </div>
+              </> : <div className="row-buttons">
+                {current.action && <button className="btn btn-main small" onClick={()=>{
+                  const a=current.action!;
+                  showFold(a.fold,a.target);
+                }}>{current.action.label}</button>}
+                {current.id!=="quiet" && <button className="link small" onClick={()=>{
+                  remember(note(book,line,true)); select(undefined);pin(undefined);
+                }}>{current.priority==="story"?"Got it":"Dismiss"}</button>}
+              </div>}
+            </>}
+          </div>
+          <div className="speaker-tools">
+            <button className="link" onClick={()=>{pin(undefined);browse(advisor?.id);}}>Advisor</button>
+            <button className="link" onClick={()=>toggle("journal")}>{panel==="journal"?"Back":"Journal"}</button>
+            <button className="link" onClick={()=>toggle("options")}>{panel==="options"?"Back":mode+" ⚙"}</button>
+          </div>
+        </>}
+      </section>
     </>
   );
 }

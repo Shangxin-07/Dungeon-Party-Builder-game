@@ -1,0 +1,106 @@
+import { describeParty, partyAlignment } from "../../sim/alignment";
+import { openClasses } from "../../sim/training";
+import { inCampClass, type Hero } from "../../sim/hero";
+import type { Index } from "../../sim/library";
+import { DEFAULT_ORDERS } from "../../sim/expedition";
+import { addParty, awaySet, nextCommand, retainer, type TownState } from "../../sim/town";
+
+export function restDays(ix: Index, h: Hero) {
+  const threshold = ix.lib.wear.tiers[0]!.at;
+  const days = Math.ceil((h.fatigue - threshold + 1) / ix.lib.wear.restPerDay);
+  return Math.max(0, days, ...h.injuries.map(i => i.days));
+}
+
+export function payrollAfter(ix: Index, t: TownState) {
+  const out = new Set([...awaySet(t), ...t.party, ...t.porters]);
+  return t.camp ? 0 : t.roster.reduce((sum,h) => sum + (out.has(h.id) ? 0 : retainer(ix,h)), 0);
+}
+
+export function joining(ix: Index, t: TownState, h: Hero) {
+  const crew = t.roster.filter(m => t.party.includes(m.id));
+  if (!crew.length || h.porter || t.camp || t.party.includes(h.id)) return;
+  const party = [...crew,h];
+  const mood = partyAlignment(ix,party);
+  const issue = mood.divided || mood.friction || !!mood.mismatched.length;
+  const over = nextCommand(ix,{...t, roster:[...t.roster.filter(m => m.id !== h.id), h],
+    party:party.map(m => m.id)}).over;
+  const text = mood.divided ? "Divided · everyone loses morale daily" :
+    mood.clashing.length ? "Daily morale loss for " + mood.clashing.map(m => m.name).join(", ") :
+    describeParty(ix,party) + (mood.friction ? " · Good and Evil friction" : "");
+  return { issue: issue || over > 0, text: text + (over > 0 ? " · over command" : "") };
+}
+
+export function trained(ix: Index, t: TownState) {
+  return t.roster.filter(h => !h.porter && !inCampClass(ix,h));
+}
+
+/** Count trained heroes, including those away. A multiclass hero can cover a
+ * role, but still takes only one place in the roster. */
+const hasClass = (h: Hero, id: string) => h.classId === id || !!h.classes[id];
+export function coverage(ix: Index, t: TownState) {
+  const heroes = trained(ix,t);
+  const fronts = heroes.filter(h=>h.row==="front").length;
+  const clerics = heroes.filter(h=>hasClass(h,"cleric")).length;
+  const scouts = heroes.filter(h=>hasClass(h,"scout")).length;
+  const missing = [
+    ...(fronts<2 ? ["fighter"] : []),
+    ...(clerics<2 ? ["cleric"] : []),
+    ...(scouts<2 ? ["scout"] : []),
+  ];
+  return {count: heroes.length, fronts, clerics, scouts, missing};
+}
+
+export function roleOptions(ix: Index, t: TownState, h: Hero) {
+  const open = h.untrained ? openClasses(ix,h.stats) : [h.classId];
+  return coverage(ix,t).missing.filter(id=>open.includes(id));
+}
+
+function cost(ix: Index, t: TownState, crew: Hero[]) {
+  const a = partyAlignment(ix,crew);
+  const cmd = nextCommand(ix,{...t, party:crew.map(h=>h.id), porters:[], leader:undefined});
+  return (cmd.over ? 200 : 0) + (crew.every(h=>h.row === "back") ? 100 : 0) +
+    a.clashing.length * 10 + (a.divided ? 12 : 0) + (a.friction ? 6 : 0) +
+    (crew.some(h=>hasClass(h,"cleric")) ? 0 : 8) + (crew.some(h=>hasClass(h,"scout")) ? 0 : 3);
+}
+
+/** Try the 35 distinct divisions of eight. Keep extras free for town and rescues. */
+export function rotation(ix: Index, t: TownState) {
+  const away = awaySet(t);
+  const pool = trained(ix,t).filter(h=>!away.has(h.id))
+    .sort((a,b)=>restDays(ix,a)-restDays(ix,b)).slice(0,8);
+  if (pool.length < 8) return;
+  let best: Hero[][] = [], score = Infinity;
+  for (let i=1;i<6;i++) for (let j=i+1;j<7;j++) for (let k=j+1;k<8;k++) {
+    const a = [pool[0]!,pool[i]!,pool[j]!,pool[k]!];
+    const b = pool.filter(h=>!a.includes(h));
+    const value = cost(ix,t,a) + cost(ix,t,b) +
+      Math.abs(a.reduce((s,h)=>s+h.level,0)-b.reduce((s,h)=>s+h.level,0)) +
+      Math.min(...[a,b].map(c=>Math.max(...c.map(h=>restDays(ix,h)))))*3;
+    if (value < score) { score=value; best=[a,b]; }
+  }
+  return best;
+}
+
+/** File only. Leave the active party, orders, leader and all previous files alone. */
+export function fileRotation(ix: Index,t: TownState,teams: Hero[][]) {
+  let next=t;
+  for (const crew of teams) {
+    const party=crew.map(h=>h.id);
+    if (next.parties.some(p=>p.heroes.length===party.length && party.every(id=>p.heroes.includes(id)))) continue;
+    const saved = addParty(ix,{...next, party, leader:undefined, porters:[], orders:{...DEFAULT_ORDERS}});
+    next={...next, parties:saved.parties};
+  }
+  return next;
+}
+
+export function crewLine(ix: Index, t: TownState, heroes: Hero[]) {
+  const away = awaySet(t);
+  const days = Math.max(0,...heroes.map(h=>restDays(ix,h)));
+  const cond = heroes.some(h=>away.has(h.id)) ? "Away" :
+    days ? "Rest " + days + (days === 1 ? " day" : " days") : "Rested";
+  const front = heroes.some(h=>h.row === "front");
+  const over = nextCommand(ix,{...t,party:heroes.map(h=>h.id),leader:undefined,porters:[]}).over;
+  return cond + " · " + describeParty(ix, heroes) + (!front ? " · no front row" : "") +
+    (over ? " · over command" : "") +
+    (heroes.some(h=>hasClass(h,"cleric")) ? "" : " · no cleric, check healing supplies");
+}

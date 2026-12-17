@@ -239,6 +239,12 @@ export interface TripReport {
 export interface TownState {
   /** Absent on older saves. The replay and raid buffers only cover recent days. */
   career?: { launched: number; raids: number; repelled: number; firstRaid?: number };
+  /** The clerk's identity and spoken lines travel with the guild, including file saves. */
+  advisor?: {
+    seed: number;
+    journal: { day: number; id: string; name: string; title: string; text: string }[];
+    dismissed: Record<string, number>;
+  };
   volunteersDay?: number;
   closed?: "defeat" | "retired";
   version: number;

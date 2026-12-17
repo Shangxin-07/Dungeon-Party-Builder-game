@@ -198,7 +198,10 @@ describe("holing up", () => {
   /** A party that can't get home: it holes up instead of fighting to the end. */
   function holed(): { t: TownState; seed: number } {
     for (let seed = 0; seed < 600; seed++) {
-      const t = launch(ix, setOrders(ix, fresh(seed), orders({ targetFloor: 3 })), heroNames);
+      // Use a crew without a dedicated healer to exercise the forced retreat.
+      const crew = autoStart(ix,newTown(ix,heroNames,seed),["fighter","scout","mage","fighter"]);
+      if (crew.roster.some(h=>h.classId==="cleric")) continue;
+      const t = launch(ix, setOrders(ix, crew, orders({ targetFloor: 3 })), heroNames);
       if (t.outings[0]!.result.outcome === "holed") return { t, seed };
     }
     throw new Error("nobody holed up");
