@@ -38,7 +38,7 @@ describe("the first-delve tutorial", () => {
     expect(at(t, 1)).toBe("townbar");
     expect(at(t, indexOf("townbar") + 1)).toBe("first-hires");
     const hired = autoStart(ix, t);
-    expect(at(hired, indexOf("townbar") + 1)).toBe("recruits");
+    expect(at(hired, indexOf("townbar") + 1)).toBe(at(hired, indexOf("party")));
     const sent = { ...hired, trips: [{} as TownState["trips"][number]] };
     expect(at(sent, indexOf("send"))).toBe("debrief");
     expect(currentStep(ix, sent, tutorialSteps.length)).toBe(tutorialSteps.length);
@@ -50,14 +50,14 @@ describe("the first-delve tutorial", () => {
     const step = indexOf("party");
     expect(at({ ...t, party: [] }, step)).toBe("party");
     expect(at({ ...t, party: [a!.id] }, step)).toBe("party");
-    expect(at({ ...t, party: [a!.id, b!.id] }, step)).toBe("orders");
+    expect(at({ ...t, party: [a!.id, b!.id] }, step)).toBe("gear");
     // Only one hero left who can go: one is enough.
     const alone = {
       ...t,
       roster: t.roster.filter((h) => h.id === a!.id || h.porter),
       party: [a!.id],
     };
-    expect(at(alone, step)).toBe("orders");
+    expect(at(alone, step)).toBe("gear");
   });
 
   it("starts on a new game, not an old one, and never once turned off", () => {

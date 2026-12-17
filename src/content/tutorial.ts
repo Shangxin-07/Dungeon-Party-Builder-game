@@ -18,6 +18,7 @@
 
 export type TutorialCheck =
   /** The guild is still holding the mining camp. */
+  | "gateStarted"
   | "camp"
   /** At least three heroes (or everyone at home, if fewer) are on posts. */
   | "posted"
@@ -38,13 +39,18 @@ export type TutorialCheck =
   /** A party has gone down (or come back already). */
   | "sent"
   /** A party has come back and there's a debrief to read. */
-  | "back";
+  | "back"
+  | "settled"
+  | "promotionReady"
+  | "promotionsDone";
 
 export type TutorialStep = {
   id: string;
   title: string;
   text: string;
   fold?: string;
+  /** Switch the Buildings tab before looking for the target. */
+  building?: string;
   target?: string;
   until?: TutorialCheck;
   only?: TutorialCheck;
@@ -57,14 +63,18 @@ export const tutorialSteps: TutorialStep[] = [
   {
     id: "welcome",
     title: "Welcome to the guild",
-    text: "You run a guild of dungeon delvers. You hire heroes, kit them out and send them into the pit. Once they're down there, you can only watch. This short tour gets you to your first delve.",
+    text: "You run a guild of dungeon delvers. You hire heroes, kit them out and send them into the pit. Once they're down there, you can only watch. This tour covers your first delve and level-up.",
   },
   {
     id: "camp",
     only: "camp",
-    fold: "camp",
-    title: "The mining camp",
-    text: "The miners dug too deep, and monsters climb out every night. Nobody can go down until the camp is held: build the Guild Hall and the Palisade listed here.",
+    fold: "buildings",
+    building: "gate",
+    target: "#building-gate button",
+    title: "Secure the pit",
+    text: "A Pit Gate holds back 3 strength each night. Build it now to free your four miners for gathering. You can also use the barricade and skip this step.",
+    until: "gateStarted",
+    todo: "Start the Pit Gate for 60 gold.",
   },
   {
     id: "townbar",
@@ -76,10 +86,11 @@ export const tutorialSteps: TutorialStep[] = [
     id: "posts",
     only: "camp",
     fold: "posts",
-    title: "Man the posts",
-    text: "Put your miners to work. The barricade holds back the night's climb, salvage brings timber, and the seam pays gold.",
+    target: "#post-salvage",
+    title: "Put the miners to work",
+    text: "Try three on Salvage crew for timber and ore, then one on Work the seam for gold. Use Stand down to change a job.",
     until: "posted",
-    todo: "Put three people on posts with the drop-downs.",
+    todo: "Use the drop-downs to assign your miners.",
   },
   {
     id: "next-day",
@@ -93,16 +104,16 @@ export const tutorialSteps: TutorialStep[] = [
   {
     id: "news",
     only: "camp",
-    target: ".news-strip",
-    title: "What happened",
-    text: "The news strip shows what happened overnight and anything waiting on you. Red is bad news, green is good. All news has the full story.",
+    target: ".town-top",
+    title: "Read the morning report",
+    text: "The bar shows what changed overnight. Compare the strength climbing out with your defence. News links to decisions that need you.",
   },
   {
     id: "build",
     only: "camp",
     fold: "buildings",
     title: "Build the camp up",
-    text: "Build the Guild Hall once you have 6 timber, then the Palisade. Keep pressing Next day while the posts gather. Short on timber? The miners swap ore for it in the camp panel.",
+    text: "Raise the Palisade for protection, then build the Guild Hall to begin adventuring.",
     until: "campHeld",
     todo: "Build the Guild Hall and the Palisade.",
   },
@@ -110,11 +121,11 @@ export const tutorialSteps: TutorialStep[] = [
     id: "camp-held",
     only: "minersLeft",
     fold: "roster",
-    target: "#roster-body .train-box",
-    title: "Train your miners",
-    text: "The camp is held! Each miner now picks a class. Spend their training points on stats: a class opens once its main stat is 14 or more and its second is 12 or more.",
+    target: "#miner-training",
+    title: "1 of 4 · Train your miners",
+    text: "Pick for me trains everyone. Or choose classes on the cards and confirm. Try a fighter, a scout and a cleric. Their points are already assigned.",
     until: "trained",
-    todo: "Train at least one miner.",
+    todo: "Train at least two heroes if available.",
   },
   {
     id: "first-hires",
@@ -127,33 +138,33 @@ export const tutorialSteps: TutorialStep[] = [
   },
   {
     id: "recruits",
-    unless: "freeHires",
+    unless: "trained",
     fold: "recruits",
     title: "More heroes",
-    text: "New recruits turn up here most days. They come untrained, so you pick their class and points when you hire.",
-  },
-  {
-    id: "gear",
-    fold: "roster",
-    target: "#roster-body .hero-card",
-    title: "Gear up",
-    text: "Click a hero's name to open their sheet, then press Kit out. It fills in their class's usual kit from the store room first.",
+    text: "Choose a class for a new recruit and confirm to hire them.",
   },
   {
     id: "party",
     fold: "roster",
     target: "#roster-body .hero-card .hero-actions",
-    title: "Pick the party",
-    text: "Add heroes to the party and set each one's row. Fighters go in front, archers and casters at the back. A miner can't go down until they pick a class: use Train as on their card first. Porters carry loot but don't count as heroes.",
+    title: "2 of 4 · Pick the party",
+    text: "Add two or three heroes. Put a fighter up front and keep ranged heroes behind. You can add another hero before you equip them.",
     until: "partyPicked",
-    todo: "Add two or more heroes to the party (or everyone who can go).",
+    todo: "Add two fit heroes if available.",
+  },
+  {
+    id: "gear",
+    fold: "party",
+    target: "#party-kit",
+    title: "3 of 4 · Gear up",
+    text: "Kit out party uses stores first and shows the cost of any purchases. Once equipped, press Next to review orders. You can also change gear on individual cards.",
   },
   {
     id: "orders",
     fold: "party",
     target: ".party-orders",
-    title: "Give orders",
-    text: "Orders are all you can tell them once they're gone: which floor, when to turn back, and what loot to carry. Floor 1 is right for a first trip.",
+    title: "4 of 4 · Give orders",
+    text: "Try a delve on floor 1. Retreat tells the party when to come home. The defaults are fine for now.",
   },
   {
     id: "send",
@@ -177,8 +188,46 @@ export const tutorialSteps: TutorialStep[] = [
   {
     id: "debrief",
     fold: "back",
-    target: ".debrief",
+    target: "#debrief-heading",
     title: "The debrief",
-    text: "They're back! See who was hurt, what they found, and watch the whole trip play out. That's the loop: gear up, send down, learn, repeat. Good luck!",
+    text: "Check the trip report for injuries and XP. Coins are already in the treasury. If there’s loot, you can keep or sell it next.",
+  },
+  {
+    id: "haul",
+    fold: "back",
+    target: "#settle-haul",
+    title: "Settle the haul",
+    text: "Keep gear you want and sell spare pieces for gold. Check the total on Done before confirming.",
+    until: "settled",
+    todo: "Press Done to settle these items.",
+  },
+  {
+    id: "again",
+    fold: "party",
+    target: "[aria-labelledby='party-heading'] .fold-actions",
+    title: "Plan the next trip",
+    text: "Repeat floor 1 for loot and XP. Check supplies and fatigue before sending the party. Rest with Next day if needed. I’ll return for your first level-up.",
+  },
+  {
+    id: "watch-xp",
+    title: "Waiting for a level",
+    text: "Keep adventuring to earn XP.",
+    until: "promotionReady",
+    todo: "Earn a level.",
+  },
+  {
+    id: "promotion",
+    fold: "roster",
+    title: "Spend a level",
+    text: "Choose a class and complete the upgrade.",
+    until: "promotionsDone",
+    todo: "Choose a level-up.",
+  },
+  {
+    id: "future",
+    fold: "party",
+    target: ".party-orders",
+    title: "Where next?",
+    text: "Use Level-ups in News for future promotions. Keep delving for loot or scout the next floor to learn what’s there before committing the party.",
   },
 ];

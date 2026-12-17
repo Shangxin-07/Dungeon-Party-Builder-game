@@ -1,0 +1,41 @@
+import type { Index } from "../../sim/library";
+import type { TownState } from "../../sim/town";
+
+/** Only compare the two snapshots around Rest. Buying or selling later that
+ * morning must not change the numbers, and loading a save isn't a new day. */
+export function overnight(ix: Index, before: TownState, after: TownState): string {
+  const parts = ["Day " + after.day];
+  const night = after.pit.at(-1);
+  if (night && night.day === before.day) {
+    const result = night.outcome === "held" ? "Held" :
+      night.outcome === "repelled" ? "Raid repelled" : "Town overrun";
+    parts.push(night.strength
+      ? result + " (" + night.strength + " vs " + night.defence + " defence)"
+      : "Quiet night");
+  }
+  if (before.camp && !after.camp) parts.push("Guild open");
+  const change = (label: string, value: number) => {
+    if (value) parts.push((value > 0 ? "+" : "−") + Math.abs(value) + " " + label);
+  };
+  change("gold", after.gold - before.gold);
+  const ids = new Set([...Object.keys(after.materials), ...Object.keys(before.materials)]);
+  for (const id of ids) {
+    const delta = (after.materials[id] ?? 0) - (before.materials[id] ?? 0);
+    if (delta) change(ix.item(id).name.toLowerCase(), delta);
+  }
+  for (const job of before.construction) {
+    const remaining = after.construction.find(c => c.building === job.building);
+    parts.push(ix.building(job.building).name + (remaining
+      ? " · " + remaining.daysLeft + (remaining.daysLeft === 1 ? " workday left" : " workdays left")
+      : " ready"));
+  }
+  for (const h of after.roster) {
+    const old = before.roster.find(v => v.id === h.id);
+    if (old?.injuries.length && !h.injuries.length) parts.push(h.name + " recovered");
+  }
+  for (const t of after.trips) {
+    if (!before.trips.some(old => old.seed === t.seed && old.account?.by === t.account?.by))
+      parts.push("News from " + (t.name ?? "below"));
+  }
+  return parts.join("  ·  ");
+}

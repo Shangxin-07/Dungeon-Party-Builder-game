@@ -49,6 +49,7 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
           return (
             <li
               key={o.id}
+              id={`outing-${o.id}`}
               className={`site away-party party-outlined${searching === o.id ? " planned" : ""}`}
               style={{ borderColor: partyOutline(o.party) }}
             >

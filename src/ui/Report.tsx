@@ -3,6 +3,7 @@
  * where this party looks weak against it. Worked out in src/sim/report.ts.
  */
 import type { Hero } from "../sim/hero";
+import { floorAdvice } from "./town/advice";
 import { scoutingReport } from "../sim/report";
 import { TIER_NAMES } from "../sim/research";
 import type { TownState } from "../sim/town";
@@ -18,15 +19,11 @@ export function ScoutingReport({ town, party }: { town: TownState; party: readon
       level={3}
       className="report"
       title={`Scouting report: floor ${floor}, ${ix.floor(floor).name}`}
-      summary={
-        r.warnings.length ? (
-          <span className="warn">
-            {r.warnings.length} {r.warnings.length === 1 ? "worry" : "worries"}
-          </span>
-        ) : party.length ? (
-          <span className="good">looks well suited</span>
-        ) : undefined
-      }
+      summary={party.length ? (
+        <span className={r.warnings.length || r.intel?.stale ? "warn" : "muted"}>
+          {floorAdvice(r, town.orders.mission === "scout")}
+        </span>
+      ) : undefined}
     >
       {r.intel ? (
         <p className={`small report-intel${r.intel.stale ? " warn" : ""}`}>
@@ -85,7 +82,7 @@ export function ScoutingReport({ town, party }: { town: TownState; party: readon
           ))}
         </ul>
       ) : party.length ? (
-        <p className="small good">This party looks well suited to what's down there.</p>
+        <p className="small good">No known matchup issues. Unseen threats are still possible.</p>
       ) : null}
     </Fold>
   );

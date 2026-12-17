@@ -63,23 +63,34 @@ export function onOpenFold(f: (id: string) => void): () => void {
   return () => window.removeEventListener(OPEN_EVENT, on);
 }
 
-/**
- * Open a panel and bring `target` (an element id) into view with a flash.
- * Two frames' wait, so a tab switched to by the open has drawn first.
- */
-export function showFold(fold: string, target: string) {
+/** Switch internal tabs as well as the containing panel. */
+export function revealFold(fold: string, target?: string) {
   openFold(fold);
-  window.dispatchEvent(new CustomEvent<string>(TARGET_EVENT, { detail: target }));
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => {
-      const el = document.getElementById(target);
-      if (!el) return;
-      el.scrollIntoView({ behavior: "smooth", block: "center" });
-      el.classList.remove("flash");
-      void el.getBoundingClientRect();
-      el.classList.add("flash");
-    }),
-  );
+  if (target) window.dispatchEvent(new CustomEvent<string>(TARGET_EVENT, { detail: target }));
+}
+
+let jump = 0;
+/** Some panels only mount after the centre tab changes. Wait for that mount,
+ * then open the new fold. A later click supersedes an outstanding jump. */
+export function showFold(fold: string, target: string) {
+  const request = ++jump;
+  revealFold(fold, target);
+  let tries = 0;
+  requestAnimationFrame(function find() {
+    if (request !== jump) return;
+    const el = document.getElementById(target);
+    const closed = document.getElementById(fold + "-heading")?.querySelector('[aria-expanded="false"]');
+    if (closed || !el?.getClientRects().length) {
+      if (++tries === 1 || tries === 4) revealFold(fold, target);
+      if (tries < 20) requestAnimationFrame(find);
+      return;
+    }
+    const action = el.querySelector<HTMLElement>(".damaged-note + button") ?? el;
+    action.scrollIntoView({ behavior: "smooth", block: action.offsetHeight > 350 ? "start" : "center" });
+    action.classList.remove("flash");
+    void action.getBoundingClientRect();
+    action.classList.add("flash");
+  });
 }
 
 const remembered = () => readStoredJson<Record<string, boolean>>(KEY, {});

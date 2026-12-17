@@ -33,7 +33,7 @@ describe("the town tabs and the needs-you list", () => {
     expect(keys).toContain("damaged");
     const raise = needs.find((n) => n.key === "raises")!;
     expect(raise.text).toContain(hero.name);
-    expect(raise.target).toBe(`hero-card-${hero.id}`);
+    expect(raise.target).toBe(`raise-${hero.id}`);
     const counts = needsByTab(t, needs);
     expect(counts.guild).toBe(2);
     expect(counts.works).toBe(1);

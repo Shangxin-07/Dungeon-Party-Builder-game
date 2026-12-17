@@ -1,0 +1,150 @@
+import { recovery } from "../town/advice";
+import { pendingPromotion } from "./checks";
+import type { TutorialStep } from "../../content/tutorial";
+import { inCampClass } from "../../sim/hero";
+import type { Index } from "../../sim/library";
+import {
+  awaySet, cantLaunch, fitForPost, hirePrice, outingStatus, postWorkers,
+  rosterSize, underConstruction, type TownState,
+} from "../../sim/town";
+
+type Hint = Pick<TutorialStep, "title" | "text" | "todo" | "target" | "fold" | "building">;
+
+function campHint(ix: Index, t: TownState): Hint {
+  const timber = t.materials.timber ?? 0;
+  const ore = t.materials["iron-ore"] ?? 0;
+  const wall = !!t.buildings.palisade;
+  const id = wall ? "guild-hall" : "palisade";
+  const work = underConstruction(t, id);
+  const level = ix.building(id).levels[0]!;
+  const need = level.materials?.timber ?? 0;
+  const wait = (title: string, text: string): Hint => ({
+    title, text, target: ".next-day", todo: "Advance with Next day.",
+  });
+  const job = (post: string, text: string): Hint => ({
+    title: "Posts round the pit", text, fold: "posts", target: "#post-" + post,
+    todo: free > 0 ? "Choose a free miner in the drop-down." : "Use Stand down to free someone from another post.",
+  });
+  const count = (post: string) => postWorkers(ix, t, post).length;
+  const available = t.roster.filter(h => fitForPost(h, new Set())).length;
+  const free = available - ix.lib.posts.reduce((n, p) => n + count(p.id), 0);
+  if (!available && t.roster.length)
+    return wait("Let the miners recover", "Injured miners cannot gather. Pass a day and check their recovery.");
+  if (work) {
+    if (!wall && t.day >= 5 && !count("lookout") && work.daysLeft > 1 && available > 1)
+      return job("lookout", "While the wall goes up, a lookout gives 1 defence and warns of tomorrow’s climb. You can also keep gathering and pass a day.");
+    return wait(ix.building(id).name + " underway",
+      work.daysLeft + (work.daysLeft === 1 ? " day" : " days") + " of work left. Helpers can finish sooner. " +
+      (wall ? "When the guild opens, the seam closes and daily pay starts." : "Keep gathering. If the wall runs late, move one salvager to Lookout."));
+  }
+  if (wall && t.buildings["guild-hall"]) return wait("Hold the camp", "Check Buildings for damage and repair the camp.");
+  if (wall && free > 0 && count("seam") < 2 && (t.posts.seam?.length ?? 0) < 2)
+    return job("seam", "The walls are up. Put a free miner on the seam for gold while you still can.");
+  if (wall && free > 0 && (t.posts.salvage?.length ?? 0) < 3)
+    return job("salvage", "Put your spare miner on salvage for more timber and ore.");
+  const recruit = t.recruits[0];
+  if (wall && t.roster.length < rosterSize(ix, t) && recruit && !t.buildings["guild-hall"]) {
+    const price = hirePrice(ix, t, recruit);
+    if (t.gold >= price) return {
+      title: "An extra pair of hands", fold: "recruits",
+      target: "#recruits-body .recruit-confirm, #recruits-body .recruit-choice",
+      text: "A fifth miner lets you run two on the seam and three on salvage. Hire a miner and confirm, or build the Guild Hall now if you prefer.",
+      todo: "Hire for " + price + " gold or start the Hall in Buildings → Guild.",
+    };
+    if (!count("seam")) return job("seam", "Work the seam for the next hire or build the Hall under Buildings → Guild.");
+    return wait("Save for a fifth miner",
+      t.gold + " of " + price + " gold. For faster income, stand down one salvager and assign them to the seam. You can also start the Hall early under Buildings → Guild.");
+  }
+  if (timber < need && ore >= 2) return {
+    title: "Trade for timber", text: "You have " + timber + " of " + need + " timber. The miners trade 2 ore for 1 timber. You can also wait for salvage.",
+    fold: "camp", target: "#camp-trade-0", todo: "Trade or pass a day.",
+  };
+  if (t.gold < level.cost && !count("seam")) return job("seam", "Work the seam for the gold you need to build.");
+  if (timber < need && !count("salvage")) return job("salvage", "Salvage brings the timber and ore you need to build.");
+  if (timber < need || t.gold < level.cost) {
+    if (!wall && t.day >= 5 && !count("lookout") && count("salvage") > 1)
+      return job("lookout", "Move a salvager to Lookout for an extra point of defence while you gather. Keep advancing days to collect supplies.");
+    return wait("Gather for the " + ix.building(id).name,
+      timber + " of " + need + " timber" + (level.cost ? " · " + t.gold + " gold (" + level.cost + " needed)" : "") +
+      ". Posts keep working each night. The repeat-day warning is safe to confirm while you wait.");
+  }
+  return {
+    title: wall ? "Ready to found the guild?" : "Raise the Palisade",
+    building: id, fold: "buildings", target: "#building-" + id + " button",
+    text: wall ? "The Hall opens expeditions. Daily pay starts and the seam closes once the camp is held. Build now to earn loot and XP, or keep mining for a reserve while the pit grows stronger." :
+      t.buildings.gate ? "The Palisade adds 6 defence. With the gate that’s 9. Keep gathering during construction." : "The Palisade adds 6 defence. Until it is ready, staff the barricade or build a Pit Gate.",
+    todo: wall ? "Build in Guild when ready." : "Start the Palisade in Defences.",
+  };
+}
+
+/** Resolve the current instruction from live town state without moving the
+ * saved cursor. All the alternative camp routes share the same build step. */
+export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep {
+  if (step.id === "build") return { ...step, ...campHint(ix, t) };
+  if (step.id === "posts" && (t.posts.salvage?.length ?? 0) >= 3)
+    return { ...step, target: "#post-seam", todo: "Put the fourth miner on Work the seam." };
+  if (step.id === "away") {
+    const action = recovery(ix, t);
+    if (action && (!action.label || action.fold === "recruits" || action.fold === "market"))
+      return { ...step, title: "Regroup", fold: action.fold || undefined,
+        target: action.target ? "#" + action.target : ".town-top",
+        text: action.label ? "Keep equipment for the next party. Check the cost before committing your last gold." : "Your guild is still saved. The town bar shows the shortfall.", todo: action.label || "Open Menu and choose Load to switch slots." };
+    const out = t.outings[0];
+    if (out && outingStatus(ix, t, out) !== "out")
+      return { ...step, title: "Overdue", target: "#outing-" + out.id, text: "Check Down below for search options. A late party may still return.", todo: "Review the party, then decide whether to wait." };
+    if (!out) return { ...step, title: "Check the pit", fold: "lost", target: "#lost-heading", text: "Check for missing heroes and recovery options.", todo: "Look under The Pit." };
+    return { ...step, text: out.name + " is expected on day " + out.expected + ". You can work in town while they’re away." };
+  }
+  if (step.id === "promotion") {
+    const h = pendingPromotion(t);
+    const up = h?.levelUps[0];
+    if (!h || !up) return step;
+    const target = "#level-up-" + h.id;
+    if (!up.classId) return { ...step, target, title: h.name + " reached level " + up.level,
+      text: "Stay with " + ix.cls(h.classId).name + " to build on existing skills, or start another class at level 1. This choice is permanent.",
+      todo: "Choose which class gets the level." };
+    const choices = [up.offers.length ? "a perk" : "", up.freeStat ? "a stat" : ""].filter(Boolean);
+    return { ...step, target, title: h.name + " · " + ix.cls(up.classId).name,
+      text: choices.length ? "The class gains are in. Choose " + choices.join(" and ") + " to finish this level." : "Review the new class gains.",
+      todo: "Press Learn it to confirm." };
+  }
+  if (step.id === "again") {
+    if (pendingPromotion(t)) return { ...step, title: "Your heroes earned a level", fold: "roster",
+      target: "#level-up-" + pendingPromotion(t)!.id, text: "Spend the new level before the next trip. You can always find these choices under Level-ups in News." };
+    const why = cantLaunch(ix, t);
+    if (why) return { ...step, text: why + " Check supplies before going back. I’ll return for your first level-up." };
+  }
+  if (!["gear", "party", "orders", "send"].includes(step.id)) return step;
+  const away = awaySet(t);
+  const heroes = t.roster.filter(h => !h.porter && !away.has(h.id));
+  const trained = heroes.filter(h => !inCampClass(ix, h));
+  const fit = trained.filter(h => fitForPost(h, away));
+  const miner = heroes.find(h => inCampClass(ix, h) && fitForPost(h, away));
+  const missing = fit.find(h => !t.party.includes(h.id));
+  if (step.id === "gear" && fit.some(h => t.party.includes(h.id))) {
+    const equipped = fit.filter(h => t.party.includes(h.id)).every(h =>
+      h.equipment.weapon && !ix.item(h.equipment.weapon).tags.includes("makeshift"));
+    return equipped ? { ...step, text: "Everyone has a proper weapon. Check any remaining upgrades or press Next to review orders." } : step;
+  }
+  if (fit.length < 2 && miner && !t.party.length)
+    return { ...step, fold: "roster", target: "#miner-training", title: "Train another adventurer", text: "Choose a class for " + miner.name + " or use Pick for me.", todo: "Train a fit miner." };
+  if (!trained.length)
+    return { ...step, fold: "recruits", target: "#recruits-heading", title: "Recruit adventurers", text: "Hire someone who can go below. Porters only carry supplies.", todo: "Check Looking for work." };
+  if (!fit.length) {
+    const days = Math.min(...trained.map(h => Math.max(1, ...h.injuries.map(i => i.days))));
+    return { ...step, fold: "roster", target: ".next-day", title: "Time to recover",
+      text: "No trained hero can leave today. Check again in " + days + (days === 1 ? " day." : " days.") + " You can hire or train others while you wait.",
+      todo: "Use Next day to rest." };
+  }
+  if ((step.id === "party" || step.id === "gear") && missing)
+    return { ...step, fold: "roster", ...(step.id === "gear" ? { title: "Pick the party", text: "Add a fit hero to equip the party." } : {}), target: "#hero-card-" + missing.id + " .hero-actions", todo: "Add " + missing.name + " or another fit hero." };
+  const why = cantLaunch(ix, t);
+  if (why && (step.id === "send" || step.id === "orders")) {
+    const blocked = t.roster.find(h => [...t.party, ...t.porters].includes(h.id) && !fitForPost(h, away));
+    return { ...step, title: "Before you leave", text: why,
+      fold: blocked || !t.party.length ? "roster" : "party",
+      target: blocked || !t.party.length ? "#hero-card-" + (blocked ?? missing)!.id + " .hero-actions" : ".party-orders",
+      todo: blocked ? "Deselect them or wait for recovery." : t.party.length ? "Review the orders." : "Add a fit hero." };
+  }
+  return step;
+}

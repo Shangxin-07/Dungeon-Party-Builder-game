@@ -75,10 +75,13 @@ export const FOLD_TAB: Record<string, TabId> = {
   workshops: "works",
   research: "works",
   pit: "pit",
+  "foremans-pages": "pit",
+  hearthstone: "pit",
   "pit-floors": "pit",
   lost: "pit",
   fallen: "pit",
   back: "debrief",
+  needs: "news",
   offers: "news",
   talk: "news",
   accounts: "books",
@@ -126,7 +129,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       short: `${o.name} ${status === "lost" ? "lost?" : "overdue"}`,
       text: `${o.name} ${status === "lost" ? "may be lost" : "is overdue"} (due back day ${o.expected})`,
       fold: "away",
-      target: "away-heading",
+      target: `outing-${o.id}`,
       go: "Look",
       tone: "warn",
     });
@@ -138,7 +141,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       short: `Haul: ${town.haul.length} to settle`,
       text: `${trip?.name ?? "A party"} is back: ${town.haul.length} ${plural(town.haul.length, "piece", "pieces")} of haul to sell, salvage or study`,
       fold: "back",
-      target: "debrief-heading",
+      target: "settle-haul",
       go: "Debrief",
       tone: "good",
     });
@@ -172,7 +175,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       short: `Level-ups (${ups.length})`,
       text: `${names(ups)} ${plural(ups.length, "has a level", "have levels")} to spend`,
       fold: "roster",
-      target: `hero-card-${ups[0]!.id}`,
+      target: `level-up-${ups[0]!.id}`,
       go: "Roster",
       tone: "good",
     });
@@ -183,7 +186,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       short: `Raise: ${raises[0]!.name}${raises.length > 1 ? ` +${raises.length - 1}` : ""}`,
       text: `${names(raises)} ${plural(raises.length, "wants", "want")} a raise`,
       fold: "roster",
-      target: `hero-card-${raises[0]!.id}`,
+      target: `raise-${raises[0]!.id}`,
       go: "Roster",
     });
   const unhappy = home.filter((h) => isLow(ix, h));

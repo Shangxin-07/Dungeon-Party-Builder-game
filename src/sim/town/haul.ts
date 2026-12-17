@@ -93,6 +93,7 @@ export function settleHaul(
   const t = edit(town);
   const sale = homeHaggler(ix, t);
   const fenced = fence(ix, t);
+  const settled = new Map<string, number>();
   let gold = 0;
   let sold = 0;
   const kept: string[] = [];
@@ -103,8 +104,10 @@ export function settleHaul(
     const i = t.haul.findIndex((x) => x.id === id);
     if (i < 0) throw new TownError("That isn't in the haul any more.");
     const it = t.haul[i]!;
+    const price = choice === "sell" ? haulPrice(ix, it.item, it.value, sale.bonus, fenced) : 0;
+    settled.set(id, price);
     if (choice === "sell") {
-      gold += haulPrice(ix, it.item, it.value, sale.bonus, fenced);
+      gold += price;
       sold++;
     } else if (choice === "salvage") {
       const out = salvageOf(ix, t, it.item);
@@ -124,6 +127,15 @@ export function settleHaul(
     } else throw new TownError("Sell, salvage, keep or research?");
     t.haul.splice(i, 1);
   }
+  // edit() shares previous reports. Replace only those touched by this settlement.
+  t.trips = t.trips.map(trip => {
+    const receipt = trip.receipts;
+    if (!receipt || !receipt.pending.some(id => settled.has(id))) return trip;
+    const pending = receipt.pending.filter(id => !settled.has(id));
+    const sales = receipt.pending.reduce((sum, id) => sum + (settled.get(id) ?? 0), receipt.sales);
+    return { ...trip, receipts: { pending, sales } };
+  });
+  if (t.lastTrip?.receipts && t.trips.length) t.lastTrip = t.trips.at(-1)!;
   book(t, "haul", gold);
   addMaterials(t, got);
   const said: string[] = [];

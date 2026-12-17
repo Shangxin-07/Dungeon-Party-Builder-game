@@ -435,6 +435,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     goldEarned,
     coins: brought.coins,
     held: brought.held,
+    receipts: { pending: t.haul.slice(t.haul.length - brought.held).map(it => it.id), sales: 0 },
     shares,
     kills,
     raids: t.raids.filter((r) => r.day >= startDay && r.day < t.day),

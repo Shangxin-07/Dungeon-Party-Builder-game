@@ -83,7 +83,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
           </table>
         </div>
         <div>
-          <h3>Store room</h3>
+          <h3 id="store-room">Store room</h3>
           {stash.length ? (
             <table className="shop">
               <tbody>

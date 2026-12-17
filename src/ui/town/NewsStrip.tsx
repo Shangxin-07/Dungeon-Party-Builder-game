@@ -44,7 +44,11 @@ export function NewsStrip({
             type="button"
             className={`news-chip news-chip-said${n.tone === "bad" ? " news-chip-warn" : n.tone === "good" ? " news-chip-good" : ""}`}
             title={`Day ${n.day}. ${n.text}`}
-            onClick={onAll}
+            onClick={() => {
+              if (n.tone === "story" && Object.keys(town.story).length > 0 && !town.camp)
+                showFold("foremans-pages", "foremans-pages-body");
+              else showFold("talk", "news-line-" + i);
+            }}
           >
             {n.text}
           </button>
