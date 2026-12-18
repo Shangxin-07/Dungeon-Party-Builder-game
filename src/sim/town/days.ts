@@ -1,3 +1,4 @@
+import { eveningDay } from "./evenings";
 import { farewell } from "./loyalty";
 import { checkPromises, reconcile } from "./companions";
 /**
@@ -496,6 +497,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   offersDay(ix, t, names);
   // The story moves on with what the guild did today (M8.21).
   storyDay(ix, t);
+  eveningDay(ix,t,names);
   return t;
 }
 

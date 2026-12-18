@@ -1750,3 +1750,22 @@ Each adventurer keeps a separate opinion of the player from −10 to +10. Their 
 - Settlement restores one point. The fixed quote starts at 20 gold plus 10 per level beyond the first, 15 per previous breach and 10 per full 100 in the treasury (15 for gold seekers). Heroes motivated by comrades refuse payment. Only gold seekers accept repeat settlements.
 - Adventurers can ask for a trusted friend from another crew or compete for the same companion. Glory and knowledge seekers can request floor two after six shared returns on floor one.
 - After a dismissal or resignation, close companions each lose one point of trust in the guild master. The strongest connection speaks through the portrait, recalling a revival, rescue or shared trips.
+
+### M10.19–24 · Requests and departures
+
+Requests opens the outstanding list, including paused and travelling pairs. The journal also shows relationships, decisions with resulting trust, companion dialogue and all conversations. It keeps the last 80 decisions separately from messages the player actually read.
+
+The party panel offers a one-for-one swap when one requested hero is missing. It considers front line, alignment, clerics, supplies, guard, defence and leadership. It protects other promised pairs and leaves saved crews and orders untouched. Review the preview before applying. Payment takes a second click and shows the remaining treasury.
+
+Routine requests from a speaker pause for eight days after an answer and get lower priority for another four. A fresh rescue or revival can take precedence. Repeated acknowledgements have a single journal entry. Resignation cards retain the outgoing hero’s portrait, reason, last words, service record, equipment, closest companion and affected friends. The journal keeps up to 16 cards.
+
+### M10.25–30 · Town life
+
+Once the Tavern or Library opens, veterans in town can bring a choice to the portrait. Use Town event to return to a choice and Journal → Town life to review the last 40 outcomes. The offer lasts through the second day after it appears. Letting it pass has no cost. A missing participant or damaged venue pauses interaction. Events use a separate deterministic roll and carry their choices, outcomes and follow-ups across saves.
+
+Events are spaced at least four days apart. The least recently used eligible event comes first. A single eligible type waits eight days before repeating. Speakers rotate, with preferences for relevant interests and relationships.
+
+- **Tavern.** A pair recently home together can share a quiet drink, have supper for 12 gold or celebrate freely. Supper adds four morale and builds friendship. A rowdy evening has a 70% chance of a good night, 25% chance of a brawl and 5% chance of a fire. Repairing the Tavern restores it. The friendship bonus from celebrations is capped at one per pair.
+- **Library.** A hidden manuscript offers research on an encountered monster, a two-day fencing lesson or a risky reading. The guard grants one attack and living ink grants one INT, each once per hero. Later successes can raise morale. A curse causes 30 fatigue after two days. Delayed personal consequences wait for a hero to return.
+- **Referrals.** A veteran can recommend a cousin, old friend, former workmate or neighbour. An invited recruit stays through the fourth day after the invitation and costs 20 gold less to sign as an adventurer. Hiring creates a mutual connection and earns the sponsor’s trust.
+- **Loyalty.** Heroes who trust the guild master can offer two bandages immediately or four timber after two days. A recent kept promise can feature in their offer.

@@ -1,3 +1,4 @@
+import { welcomeGuest } from "./evenings";
 import { farewell } from "./loyalty";
 import { reconcile } from "./companions";
 /**
@@ -37,7 +38,7 @@ export function hirePrice(ix: Index, town: TownState, recruit: Hero): number {
     : [...EQUIP_SLOTS.map((s) => recruit.equipment[s]), ...recruit.pack]
         .filter((id): id is string => !!id)
         .reduce((s, id) => s + ix.item(id).value, 0);
-  return ix.lib.town.hireCost + kit;
+  return Math.max(0,ix.lib.town.hireCost + kit - (town.evenings?.visitor?.hero.id===recruit.id?20:0));
 }
 
 /**
@@ -71,6 +72,7 @@ export function hire(
   if (t.freeHires > 0) t.freeHires -= 1;
   else book(t, "hired", -price);
   t.roster.push(h);
+  welcomeGuest(t,h);
   t.records[h.id] = newRecord(t.day);
   if (t.party.length < partySlots(ix, t)) t.party.push(h.id);
   return t;
@@ -98,6 +100,7 @@ export function hirePorter(ix: Index, town: TownState, recruitId: string): TownS
   if (t.freeHires > 0) t.freeHires -= 1;
   else book(t, "hired", -price);
   t.roster.push(p!);
+  welcomeGuest(t,p!);
   t.records[p!.id] = newRecord(t.day);
   if (t.porters.length < rules.slots) t.porters.push(p!.id);
   return t;

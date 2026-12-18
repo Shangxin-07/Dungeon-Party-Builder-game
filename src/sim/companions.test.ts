@@ -7,7 +7,8 @@ import {indexLibrary} from "./library";
 import {autoStart,newTown,launch,rest,type TownState} from "./town";
 import {crewPlan,settlePromise,answer,rememberCrew,waitingFor,trust,reconcile} from "./town/companions";
 import {exportSave,importSave} from "./save";
-import {conversations} from "../ui/tutorial/conversations";
+import {suggestSwap} from "../ui/town/Companions";
+import {conversations,note,ledgerFor} from "../ui/tutorial/conversations";
 import {companionWords} from "../ui/tutorial/voices";
 
 const ix=indexLibrary(library);
@@ -146,6 +147,7 @@ describe("Personal memories",()=>{
     expect(q.price).toBeGreaterThan(0);
     const settled=settlePromise({...t,gold:q.price!},q.id);
     expect(settled.gold).toBe(0);
+    expect(copy(settled).companions.decisions?.at(-1)?.text).toContain("Paid "+q.price+" gold");
     expect(settlePromise(settled,q.id)).toBe(settled);
     const paired={...t,party:[...t.party,q.friend]};
     expect(trip(paired).companions.requests[0]?.state).toBe("apart");
@@ -165,6 +167,11 @@ describe("Personal memories",()=>{
     t=rest(ix,t,heroNames);
     expect(t.roster.some(h=>h.id===q.who)).toBe(false);
     expect(t.companions.requests[0]?.state).toBe("expired");
+    const card=copy(t).companions.exits!.at(-1)!;
+    expect(card.hero.id).toBe(q.who);
+    expect(card.reason).toContain(q.name);
+    expect(card.trips).toBeGreaterThan(0);
+    expect(conversations(ix,t,false).some(x=>x.id.startsWith("crew-exit-"))).toBe(true);
   });
   it("pauses on the last day of recovery, then lets a disappointed hero stay",()=>{
     let t=broken();
@@ -248,6 +255,23 @@ describe("Personal memories",()=>{
     const u=copy(dismiss(ix,t,q.friend));
     expect(opinion(u,h.id).score).toBe(-2);
     expect(conversations(ix,u,false).some(x=>x.hero?.id===h.id && x.text.includes("17 times"))).toBe(true);
+  });
+  it("suggests a swap without removing the requester or splitting another promise",()=>{
+    const t=twice(),q=t.companions.requests[0]!;
+    t.party=t.party.filter(id=>id!==q.friend);
+    const [a,b]=t.party.filter(id=>id!==q.who);
+    const pick=suggestSwap(t,q)!;
+    expect(pick.incoming).toBe(q.friend);
+    expect(pick.out).not.toBe(q.who);
+    expect(t.party).not.toContain(q.friend);
+    t.companions.requests.push({...q,id:"other",who:a!,friend:b!,state:"accepted"});
+    expect(suggestSwap(t,q)).toBeUndefined();
+  });
+  it("keeps one acknowledgement across intervening advice",()=>{
+    const t=guild();
+    const line={day:2,id:"crew-test-reply",title:"Understood",name:"Wat",text:"Fine."};
+    const book=note(note(ledgerFor(t),line),{...line,id:"other"});
+    expect(note(book,{...line,day:3}).journal).toHaveLength(2);
   });
   it("voices the same request differently and names a real companion",()=>{
     const t=twice(),q=t.companions.requests[0]!,h=t.roster.find(x=>x.id===q.who)!;

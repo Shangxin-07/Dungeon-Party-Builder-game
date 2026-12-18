@@ -8,6 +8,10 @@ export type Opinion = {
   overlooked:number;
   history:{day:number; amount:number; reason:string}[];
 };
+export type ExitCard = {
+  day:number; hero:Hero; reason:string; words:string; gear:string[];
+  affected:string[]; closest?:string; joined?:number; trips:number;
+};
 export type Farewell = {day:number; who:string; friend:string; text:string};
 
 export function opinion(t:TownState,id:string):Opinion {
@@ -35,9 +39,11 @@ export function farewell(t:TownState,leaver:Hero,dismissed=false) {
   const notices=t.companions.farewells??=[];
   let voice:Farewell|undefined;
   let strongest=0;
+  const affected:string[]=[];
   for(const h of t.roster) {
     const b=t.companions.bonds[h.id]?.find(x=>x.id===leaver.id);
     if(!b || (b.returns<3 && !b.rescues && !b.revived)) continue;
+    affected.push(h.name);
     const memory=b.revived ? leaver.name+" got me back on my feet on floor "+b.revived.floor+"." :
       b.rescues ? leaver.name+" helped bring me home." :
       "I came back through that gate with "+leaver.name+" "+b.returns+" times.";
@@ -51,6 +57,18 @@ export function farewell(t:TownState,leaver:Hero,dismissed=false) {
       strongest=strength;
       voice={day:t.day,who:h.id,friend:leaver.id,text:memory+" "+response};
     }
+  }
+  if(!dismissed) {
+    const broken=t.companions.requests.find(q=>q.who===leaver.id && q.state==="expired" && q.answered===t.day && q.mayLeave);
+    const service=t.records[leaver.id];
+    const words=broken ? leaver.alignment==="evil"?"Find someone else to take your orders.":
+      leaver.alignment==="good"?"I gave you every chance. I can’t stay.":"We had a deal. I’m done." :
+      "I’ve got nothing left to give this place.";
+    const card:ExitCard={day:t.day,hero:structuredClone(leaver),words,
+      reason:broken?"Broken promise to travel with "+broken.name+(broken.target?" to floor "+broken.target+" or deeper":""):"Morale reached zero",
+      gear:Object.values(leaver.equipment).filter((x):x is string=>!!x),affected,
+      closest:voice && t.roster.find(h=>h.id===voice.who)?.name,joined:service?.joined,trips:service?.trips??0};
+    t.companions.exits=[...(t.companions.exits??[]),card].slice(-16);
   }
   if(voice) t.companions.farewells=[...notices,voice].slice(-16);
 }
