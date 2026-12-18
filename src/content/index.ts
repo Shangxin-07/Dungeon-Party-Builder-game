@@ -1,3 +1,4 @@
+import {relics} from "./heirlooms";
 /**
  * The content library. To add content, create a file in the matching folder
  * (classes/, items/, materials/, monsters/, rooms/, events/, loot/, floors/, buildings/, perks/, secrets/,
@@ -821,6 +822,7 @@ export const items: readonly ItemDef[] = [
   ...materials,
   // Seal Stones (M8.17), made from the shard sets: see sealstones.ts.
   ...stones.items,
+  ...relics,
 ];
 export const abilities: readonly AbilityDef[] = [
   fireboltAbility,

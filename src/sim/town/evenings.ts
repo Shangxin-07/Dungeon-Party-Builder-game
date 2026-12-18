@@ -1,3 +1,5 @@
+import {voice} from "./stories";
+import {applyKills} from "../dungeon";
 import {rollRecruit,type Hero} from "../hero";
 import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
@@ -9,11 +11,14 @@ import {awaySet,standing} from "./read";
 import {learnMonster} from "./research";
 import type {TownState} from "./state";
 
-type Kind="tavern"|"library"|"invite"|"gift";
+type Kind="social"|"tavern"|"library"|"invite"|"gift";
 type Event={day:number;kind:Kind;who:string;other?:string;title:string;text:string;
-  roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
+  social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
+  nextDay?:number;
+  paint?:{until:number;sign:string};
+  wigs?:{until:number;donors:Record<string,{id:string;name:string}>};
   previous?:Partial<Record<Kind,string>>;
   pending?:Event; log:Entry[]; last:number; recent:Kind[]; speakers:string[];
   later?:{day:number;who:string;kind:"nightmare"|"help"|"lesson"};
@@ -59,6 +64,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   const tavern=standing(t,"tavern"),library=standing(t,"library");
   if(!t.evenings&&!tavern&&!library)return;
   const s:Evenings=t.evenings??={last:-10,recent:[],speakers:[],log:[]};
+  if(s.paint && t.day>s.paint.until) delete s.paint;
+  if(s.wigs && t.day>s.wigs.until) delete s.wigs;
   resolveLater(t);
   if(s.visitor){
     const v=s.visitor;
@@ -74,7 +81,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     delete s.pending;
     report(t,e.title,"The opportunity passed without a decision.");
   }
-  if(t.day-s.last<4||s.later)return;
+  if(t.day<(s.nextDay??s.last+4)||s.later)return;
   const rng=createRng(hashText("evening/"+t.seed+"/"+t.day));
   const fit=available(t).filter(h=>!t.companions.requests.some(q=>!q.answered&&q.who===h.id));
   const veteran=fit.filter(h=>(t.records[h.id]?.trips??0)>0);
@@ -88,15 +95,38 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   if(library)kinds.push("library");
   if(!s.visitor&&names.length&&friendly.length&&tavern)kinds.push("invite");
   if(loyal.length)kinds.push("gift");
+  const social=pairs.filter(({b})=>b.returns>=2&&!b.abandoned&&(!b.relationship||b.relationship==="rivals"));
+  if(s.recent.length&&social.length&&(tavern||library))kinds.push("social");
   if(!kinds.length)return;
-  const kind=kinds.sort((a,b)=>s.recent.indexOf(a)-s.recent.indexOf(b))[0]!;
+  const fresh=kinds.filter(k=>!s.recent.includes(k));
+  const poolKinds=fresh.length?fresh:kinds.filter(k=>k!==s.recent.at(-1));
+  const kind=s.recent.length&&poolKinds.length?rng.pick(poolKinds):kinds[0]!;
   if(kind===s.recent.at(-1)&&t.day-s.last<8)return;
-  const pool=kind==="tavern"?pairs.map(x=>x.h):kind==="invite"?friendly:kind==="gift"?loyal:veteran;
+  const pool=kind==="social"?social.map(x=>x.h):kind==="tavern"?pairs.map(x=>x.h):kind==="invite"?friendly:kind==="gift"?loyal:veteran;
   const score=(h:Hero)=>(s.previous?.[kind]===h.id?-16:0)+(s.speakers.includes(h.id)?-10:0)+(kind==="library"&&h.motivation==="knowledge"?2:0)+
     (kind==="invite"?opinion(t,h.id).score:0)+(h.favourite===kind?1:0);
   const h=[...pool].sort((a,b)=>score(b)-score(a))[0]!;
   const e:Event={day:t.day,who:h.id,kind,roll:rng.int(1,100),title:"",text:"",choices:[]};
-  if(kind==="tavern"){
+  s.nextDay=t.day+createRng(hashText("calendar/"+t.seed+"/"+t.day)).int(3,6);
+  if(kind==="social"){
+    const b=rng.pick(social.filter(x=>x.h===h)).b;
+    e.other=b.id;
+    const x=fit.find(x=>x.id===b.id)!;
+    const argument=b.relationship==="rivals"||h.alignment!==x.alignment&&e.roll<=65;
+    if(argument){
+      e.social="argument"; e.title="The last lantern";
+      e.text=b.name+" took the only light and left me in the dark. "+voice(h,"Could we talk it through?","We need a rule about that.","I’ll let them stumble home blind next time.");
+      e.choices=["Hear both sides · become friends","Take my side · rivals lose mutual cover, I gain 1 trust in you"];
+    }else if(h.level!==x.level||e.roll>50){
+      e.social="lesson"; e.title="A spare hour";
+      e.text=voice(h,"May I show ","I’ll teach ","Somebody has to teach ")+b.name+" how to catch a blade on the guard"+(h.alignment==="good"?"?":".");
+      e.choices=["Pair up · mentor and student, both +3 morale","Practise separately · both +1 morale"];
+    }else{
+      e.social="meal"; e.title="Half a loaf";
+      e.text=b.name+" saved half a loaf for me. "+voice(h,"Can we set another place?","I owe them dinner.","Don’t tell anyone I like them.");
+      e.choices=["Share a table · become friends","Leave them be · both +1 morale"];
+    }
+  }else if(kind==="tavern"){
     const b=rng.pick(pairs.filter(x=>x.h===h)).b;
     e.other=b.id;
     e.title=h.morale<35?"One quiet corner":"A round for the survivors";
@@ -107,6 +137,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
         (h.alignment==="evil"?"I sound magnificent. Make sure the fiddler gets paid.":
         h.alignment==="good"?"There’s a verse for everyone who got us out.":"I swear the beast gets bigger every verse.");
     }
+    e.text+=h.alignment==="good"?" Has anyone got a paintbrush?":h.alignment==="neutral"?
+      " How far do you reckon an empty barrel would bounce?":" Does the well water taste odd to you?";
     e.cost=12;
     e.choices=["Buy supper · 12 gold · both +4 morale"+(b.drinks?"":", closer friends"),"Quiet drink · both +1 morale","Let them celebrate · 25% brawl, 5% fire"];
   }else if(kind==="library"){
@@ -120,6 +152,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
         (e.monster?"Someone drew the tracks of a "+ix.monster(e.monster).name+" here. ":"")+
         "The seal is warm. Shall I break it?";
     }
+    e.text+=voice(h," Can we share what we learn?"," I’ll take first watch if it starts talking."," Nobody else touches it.");
     e.choices=[e.monster?"Copy the sketch · +12 research":"Bind the book · +2 morale",
       h.technique?"Teach the guard · +3 morale to those at home":"Practise the guard · +1 attack in two days",
       h.livingInk?"Read aloud · +5 morale or curse (1 in 4)":"Read aloud · +1 INT or a curse (1 in 4)"];
@@ -132,7 +165,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     if(e.relation==="cousin")guest.surname=h.surname;
     e.guest=guest;
     e.title="Someone I know";
-    e.text="My "+e.relation+" "+name+" is looking for work. We used to share a shift. Shall I invite them to the Tavern?";
+    e.text="My "+e.relation+" "+name+" is looking for work. We used to share a shift. "+voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
     e.choices=["Invite · 5 days to decide · 20 gold off signing","Decline without penalty"];
   }else{
     e.title="A favour returned";
@@ -147,6 +180,38 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   s.speakers=[...s.speakers,h.id].slice(-2);
 }
 
+// The low rolls are reserved for fires and fights. Use the remaining roll for the stunt.
+function afterHours(t:TownState,h:Hero,pair:string,roll:number){
+  const state=t.evenings!;
+  if(h.alignment==="good"){
+    const sign=roll%2?"GUILD HALLL":"GUILD HALL ↑";
+    state.paint={until:t.day+2,sign};
+    return pair+" repainted the Guild Hall between fits of giggles. The sign reads “"+sign+"”. They painted the door shut from the inside.";
+  }
+  if(h.alignment==="neutral"){
+    const intro=pair+" rolled an empty barrel into the pit. ";
+    const outing=t.outings.find(o=>o.heroes.length && !o.barrelScare);
+    if(outing && roll<=50){
+      outing.barrelScare=true;
+      return intro+"A shout echoes up the shaft. "+outing.name+" risks a nasty fright on the way home.";
+    }
+    if(roll>=81 && t.dungeon.floors[0]!.population>=1){
+      t.dungeon=applyKills(t.dungeon,{1:1});
+      return intro+"Clonk. One fewer monster in the Diggings.";
+    }
+    return intro+"After the seventh bounce the entire Tavern started counting. Nobody agrees on the final score.";
+  }
+  const away=awaySet(t);
+  const home=t.roster.filter(x=>!away.has(x.id));
+  const donors:NonNullable<Evenings["wigs"]>["donors"]={};
+  home.forEach((x,i)=>{
+    const donor=home[(i+1)%home.length]!;
+    donors[x.id]={id:donor.id,name:donor.name};
+  });
+  state.wigs={until:t.day+1,donors};
+  return pair+" tipped a potion into the well. Everyone at home woke up wearing someone else’s hair. Hats off through day "+(t.day+1)+" while the potion wears off.";
+}
+
 export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
   const e=town.evenings?.pending;
   if(!e||day!==e.day||!Number.isInteger(choice)||!e.choices[choice]||pauseReason(town,e)||
@@ -156,7 +221,19 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
   let result="",bad=false;
   const morale=(x:Hero,n:number)=>nudgeMorale(ix,x,n,e.title,t.day);
   const later=(kind:NonNullable<Evenings["later"]>["kind"])=>s.later={day:t.day+2,kind,who:h.id};
-  if(e.kind==="tavern"){
+  if(e.kind==="social"){
+    const x=t.roster.find(x=>x.id===e.other)!;
+    const rivals=e.social==="argument"&&choice===1;
+    const mentor=e.social==="lesson"&&!choice;
+    for(const [a,b] of [[h,x],[x,h]] as const){
+      const bond=t.companions.bonds[a.id]?.find(y=>y.id===b.id);
+      if(bond&&rivals)bond.truce=0;
+      if(bond&&(rivals||!choice))bond.relationship=rivals?"rivals":mentor?(a===h?"student":"mentor"):"friends";
+      if(!rivals)morale(a,mentor?3:1);
+    }
+    if(rivals)rememberMaster(t,h.id,1,"Took my side against "+x.name);
+    result=h.name+" and "+x.name+(rivals?" are rivals. They won’t cover each other.":mentor?" practise as mentor and student. Both +3 morale.":choice?" both gain 1 morale.":" are friends. Both +1 morale and closer bonds.");
+  }else if(e.kind==="tavern"){
     const friend=t.roster.find(x=>x.id===e.other)!;
     const both=[h,friend];
     const pair=h.name+" and "+friend.name;
@@ -176,7 +253,8 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
         const b=t.companions.bonds[x.id]?.find(y=>y.id===(x===h?friend:h).id);
         if(b&&choice!==1)b.drinks=1;
       }
-      result=pair+(choice===1?" talked until closing.":" sang the roof off the Tavern.")+" Both +"+gain+" morale."+(choice===0?" Supper cost 12 gold.":"");
+      result=choice===2 ? afterHours(t,h,pair,e.roll)+" Both +3 morale." :
+        pair+(choice===1?" talked until closing.":" sang the roof off the Tavern.")+" Both +"+gain+" morale."+(choice===0?" Supper cost 12 gold.":"");
     }
   }else if(e.kind==="library"){
     if(choice===0&&e.monster){

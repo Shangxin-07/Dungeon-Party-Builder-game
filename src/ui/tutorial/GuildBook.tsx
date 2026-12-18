@@ -1,3 +1,6 @@
+import {chapterText} from "../../sim/town/stories";
+import {goalText} from "../../sim/town/legacy";
+import {tales,words,needWords} from "../../sim/town/stories";
 import { useState } from "react";
 import type { TownState } from "../../sim/town";
 import { waitingFor,quote } from "../../sim/town/companions";
@@ -19,7 +22,7 @@ export function Farewell({card}:{card:ExitCard}) {
   </div>;
 }
 
-const tabs=["Outstanding","Relationships","Decisions","Town life","Companions","All"] as const;
+const tabs=["Outstanding","Personal goals","Relationships","Decisions","Town life","Companions","All"] as const;
 export function GuildBook({town,requests,close}:{town:TownState;requests:boolean;close:()=>void}) {
   const [tab,select]=useState<typeof tabs[number]>(requests?"Outstanding":"All");
   const list=town.companions.requests.filter(q=>!q.answered).sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity));
@@ -29,7 +32,21 @@ export function GuildBook({town,requests,close}:{town:TownState;requests:boolean
     <strong>Conversation journal</strong>
     <div className="speaker-nav">{tabs.map(x=><button key={x} aria-pressed={tab===x} onClick={()=>select(x)}>{x}</button>)}</div>
     <div key={tab} className="guild-book">
-    {tab==="Outstanding" ? list.length ? list.map(q=>{
+    {tab==="Personal goals" ? <>
+      {town.stories?.tributes?.map(v=><section key={v.id}><strong>Remembering {v.name}</strong>
+        <p>{v.words}</p>{v.path&&goalText(town,v)}</section>)}
+      {town.stories?.memories?.map((m,i)=><section key={i}><strong>Day {m.day} · {m.name} · {m.title}</strong><p>{m.text}</p></section>)}
+      {!town.stories?.tributes?.length&&!town.stories?.threads.length&&!town.stories?.need&&<p>Bring a crew home from a delve to hear their stories.</p>}
+      {town.stories?.threads.map(q=>{
+        const a=tales[q.key],h=town.roster.find(x=>x.id===q.who);
+        return <section key={q.who}><strong>{q.name} · {a.title}</strong>
+          <p>{a.clue}</p>
+          {q.ending?<p>{q.stage==="done"&&!town.stories?.tributes?.some(v=>v.ending===q.ending)&&a.find} {q.ending} {q.reply?.text} {q.chapter&&chapterText(q)}</p>:!h?"Absent from the guild":q.stage==="offer"?"Awaiting your decision":words(h,q)}
+        </section>;
+      })}
+      {town.stories?.need&&<p>{town.roster.find(h=>h.id===town.stories?.need?.who)?.name} wants {needWords(town.stories.need)}.</p>}
+      {!!town.stories&&<button className="link" onClick={()=>{close();showFold("party","personal-goals");}}>Review party</button>}
+    </> : tab==="Outstanding" ? list.length ? list.map(q=>{
       const pause=waitingFor(town,q);
       const name=town.roster.find(h=>h.id===q.who)?.name??town.memorial.find(h=>h.heroId===q.who)?.name;
       return <section key={q.id}>

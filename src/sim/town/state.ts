@@ -136,6 +136,7 @@ export interface PitNight {
  * the day they climb out, or when someone brings news of them.
  */
 export interface Outing {
+  barrelScare?:boolean;
   id: string;
   /** "Party A", or whoever leads it. */
   name: string;
@@ -237,6 +238,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  stories?: import("./stories").Stories;
   evenings?: import("./evenings").Evenings;
   companions: import("./companions").Companions;
   /** Absent on older saves. The replay and raid buffers only cover recent days. */

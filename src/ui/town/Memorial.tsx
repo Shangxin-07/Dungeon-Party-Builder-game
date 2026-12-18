@@ -25,6 +25,7 @@ export function Memorial({ town }: { town: TownState }) {
               ? "Died defending the town"
               : `${m.fate === "dead" ? "Died" : "Lost"} on floor ${m.floor}`}
             , day {m.day}.{" "}
+            {town.stories?.tributes?.filter(v=>v.fallen===m.heroId).map(v=><span key={v.id}>{v.ending??v.words}{" "}</span>)}
             <span className="muted">
               {m.record.trips} {m.record.trips === 1 ? "trip" : "trips"}, {m.record.kills} kills.
               {m.fate === "lost"

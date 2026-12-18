@@ -1769,3 +1769,39 @@ Events are spaced at least four days apart. The least recently used eligible eve
 - **Library.** A hidden manuscript offers research on an encountered monster, a two-day fencing lesson or a risky reading. The guard grants one attack and living ink grants one INT, each once per hero. Later successes can raise morale. A curse causes 30 fatigue after two days. Delayed personal consequences wait for a hero to return.
 - **Referrals.** A veteran can recommend a cousin, old friend, former workmate or neighbour. An invited recruit stays through the fourth day after the invitation and costs 20 gold less to sign as an adventurer. Hiring creates a mutual connection and earns the sponsor’s trust.
 - **Loyalty.** Heroes who trust the guild master can offer two bandages immediately or four timber after two days. A recent kept promise can feature in their offer.
+
+#### Tavern antics by alignment
+
+The speaker leads the mischief. Choosing the rowdy option still risks fire (5%) or a brawl (25%). On the other 70% both heroes gain three morale and the friendship benefit.
+
+- Good revellers repaint the Guild Hall. Their crooked sign stays visible for three days.
+- Neutral revellers throw an empty barrel down the pit. Rolls 81–100 remove one monster from the Diggings if populated. Rolls 31–50 can scare a returning adventurer when a party is out. One survivor gains 10 fatigue on return. This does not reveal the expedition result early.
+- Evil revellers enchant the well. For two days the people who were home at the time trade hairstyles and hair colours. They take their hats off to show the results. Equipment and original appearances stay intact.
+
+### M10.31–36 · Personal goals and town life
+
+- M10.31 schedules the next evening after 3–6 days on its own seeded calendar. Available heroes, venues, ongoing consequences and the repeat cooldown can delay it. The speaker’s alignment shapes dialogue and the drunken celebration.
+- M10.32 tracks one personal goal at a time. Rest means a full day at home. Equipment means changing weapons. Training means gaining a level. A building must be operational. Meeting a goal at day change gives 3 morale and 1 trust.
+- M10.33 adds shared meals, arguments and mentorship. Friends and teaching pairs get two extra points of bond strength. Rivals lose the bond-based cover bonus until reconciled.
+- M10.34 deep delves (floor 3+) give 2 departure morale at +3 trust. At −3 trust, choose a shallower route or pay a 25 gold advance for one deep delve. Special missions are exempt.
+- M10.35 keeps leads, searches, discoveries and endings in Journal → Personal goals. Accept in The party. The hero must return from a successful normal delve at or beyond the target floor. A retreat leaves the lead open.
+- M10.36 adds Three knocks (Warrens), The last muster (deserter, Bone Halls) and The missing shift (miner’s child, Old Delve). Each grants either a named permanent +2 stat reward or 6 morale to everyone at home. Both choices earn one trust. The existing random backstory moments remain independent.
+
+### M10.37–42 · What the survivors remember
+
+- M10.37 keeps danger and departures first, then last-day evening decisions, tributes and discoveries. The portrait offers an unread story shortcut. Relationship changes get one announcement per day and individual journal entries.
+- M10.38–39 give each of the twelve backgrounds a lead, floor objective, two decisions and distinct correspondence three days later or on the next return home. A private ending grants 4 more morale. Sharing brings two bandages.
+- M10.40 lets an uncommitted Good/Evil pair fall out after four shared returns. Other uncommitted pairs become friends after six. Two successful ordinary delves together reconcile rivals.
+- M10.41 students learn a permanent point of attack, accuracy, initiative or evasion after three successful normal delves with a fighter, scout, mage or cleric mentor respectively. Repeating a known skill grants morale instead.
+- M10.42 waits for confirmation of death. Missing or trapped heroes retain their leads. A surviving companion grieves once and can hold a wake, avenge the death by killing a monster on that floor, or finish the search in a successful ordinary expedition. Revenge for a town death targets the Diggings. A wake is separate from burial. Resurrection closes unresolved tributes. The Memorial and Personal goals preserve the outcome.
+- New rescue and recovery plans replace an inherited never-retreat order with the standard 30% rule. The player can still change it.
+
+### M10.43–48 · Inbox, relationships and heirlooms
+
+- The fifth-miner guide counts personal alignments and recommends a specific recruit. It prefers the most common compatible alignment, with Neutral winning ties. With both Good and Evil already in camp it recommends only Neutral. When nobody fits, it suggests waiting or building the Hall. Hiring remains unrestricted.
+- M10.43 separates live messages into Decisions, Stories and Chatter. The Journal keeps earlier conversations.
+- M10.44 derives a stable temperament from hero identity. Cautious, Driven, Bookish, Sociable and Practical influence requests, dialogue and downtime alongside alignment.
+- M10.45 records revivals and rescue gratitude. A desertion grudge takes four successful ordinary delves together to mend. Everyday rivalries take two.
+- M10.46 records reckless solo orders without medicine while hurt or forbidden to retreat. A confirmed death can cost 2 trust with the mourner, or 3 for a cautious mourner. A fallen healer can leave a survivor with guilt. Companions can offer comfort after three days. A 30-day remembrance reflects burial and the tribute decision.
+- M10.47 each of twelve personal letters can unlock a deeper expedition. Sharing the first discovery sends the hero one floor deeper, keeping it sends them two. Choose a distinct offhand heirloom or +8 morale at home and +2 personal trust.
+- M10.48 fit companions with at least two shared returns can meet without asking permission. Their temperament and available buildings affect what happens. These visits never spend supplies or gold.

@@ -1,0 +1,251 @@
+import {temperament} from "../temperament";
+import {rememberMaster} from "./loyalty";
+import {standing,maxHp} from "./read";
+import {hashText} from "../rng";
+import type {Hero} from "../hero";
+import type {Index} from "../library";
+import {nudgeMorale} from "../morale";
+import {edit,news} from "./internal";
+import {awaySet} from "./read";
+import {tales,voice} from "./stories";
+import type {TownState,Outing} from "./state";
+
+type Path="honour"|"avenge"|"finish";
+export type Tribute={id:string;day:number;fallen:string;name:string;who?:string;floor:number;
+  risk?:string;comforted?:number;anniversary?:number;guilt?:boolean;
+  words:string;path?:Path;ending?:string;done?:number;grieved?:boolean};
+export type Memory={name:string;day:number;who:string;title:string;text:string};
+
+export function memory(t:TownState,h:Hero,title:string,text:string){
+  const s:NonNullable<TownState["stories"]>=t.stories??={threads:[]};
+  s.memories=[{name:h.name,day:t.day,who:h.id,title,text},...s.memories??[]].slice(0,32);
+  news(t,h.name+" · "+text,"story");
+}
+
+export function growTogether(ix:Index,t:TownState,home:Hero[]){
+  for(const h of home){
+    for(const b of t.companions.bonds[h.id]??[]){
+      const friend=home.find(x=>x.id===b.id);
+      if(!friend)continue;
+      const other=t.companions.bonds[b.id]?.find(x=>x.id===h.id);
+      if(!other)continue;
+      if(b.relationship==="mentor"&&!b.learned){
+        b.lessons=(b.lessons??0)+1;
+        if(b.lessons===3){
+          const skill=friend.classId==="mage"?"initiative":friend.classId==="scout"?"accuracy":
+            friend.classId==="cleric"?"evasion":"attack";
+          b.learned=skill;
+          const skills=h.lessons??=[];
+          const learned=skills.includes(skill);
+          if(!learned)skills.push(skill);
+          else nudgeMorale(ix,h,3,"Refresher lesson",t.day);
+          memory(t,h,"The third lesson",friend.name+" let me take the lead today. "+
+            (learned?"I knew the drill. +3 morale.":"I can do it on my own now. +1 "+skill+" permanently."));
+        }
+      }else if(b.relationship==="rivals"&&h.id<friend.id){
+        b.truce=(b.truce??0)+1;
+        other.truce=b.truce;
+        const need=b.abandoned||other.abandoned?4:2;
+        if(b.truce>=need){
+          if(need===4){
+            delete b.abandoned;
+            delete other.abandoned;
+            h.grudges=h.grudges?.filter(id=>id!==friend.id);
+            friend.grudges=friend.grudges?.filter(id=>id!==h.id);
+          }
+          other.relationship=b.relationship="friends";
+          memory(t,h,"A truce",need===4?"Four trips since the desertion. "+friend.name+" stayed beside me every time. I can forgive that.":friend.name+" held the lantern for me all the way out. Twice now. I’m done keeping score. We’ll cover each other again.");
+        }
+      }else if(!b.relationship&&!other.relationship&&b.returns>=4&&h.id<friend.id){
+        if(h.alignment!==friend.alignment&&h.alignment!=="neutral"&&friend.alignment!=="neutral"&&b.returns===4){
+          other.relationship=b.relationship="rivals";
+          memory(t,h,"A falling out",friend.name+" and I can’t agree who deserves saving. We won’t cover each other. Two clean delves together could mend this.");
+        }else if(b.returns>=6){
+          other.relationship=b.relationship="friends";
+          memory(t,h,"Old hands",friend.name+" knows when I need a hand before I do. Six trips together. We’re friends.");
+        }
+      }
+    }
+  }
+}
+const keepsakes:Record<keyof typeof tales,string>={
+  steps:"I found one little mitten in the pack. I know where to look for its twin.",
+  bell:"Somebody ought to answer those three knocks.",
+  farm:"There’s a seed sack here with a letter home folded inside.",
+  badge:"The last page is just a drumbeat, written out over and over.",
+  grave:"I promised we’d go looking for Pell’s shovel.",
+  ink:"I can’t leave a question mark on the last page of that notebook.",
+  coast:"I can still smell salt on the rope.",
+  debt:"The bailiff is still using that name. Even now.",
+  pay:"There’s a list of unpaid soldiers sewn into the lining.",
+  tally:"That shift token is worn smooth around the seven.",
+  kin:"I’ll have to tell the family down in the Warrens.",
+  shrine:"I’d like to put a stone on the steps."
+};
+function heir(t:TownState,id:string){
+  const score=(h:Hero)=>{
+    const b=t.companions.bonds[h.id]?.find(x=>x.id===id);
+    return b?b.returns+3*b.rescues+(b.relationship?5:0)+(b.connection?2:0):0;
+  };
+  return t.roster.filter(h=>!h.porter&&h.condition!=="dead").sort((a,b)=>score(b)-score(a))[0];
+}
+export function tributeDay(ix:Index,t:TownState,previous:TownState){
+  const away=awaySet(t);
+  for(const m of t.memorial){
+    const id=m.heroId;
+    if(!id||m.fate!=="dead"||previous.memorial.some(x=>x.heroId===id&&x.fate==="dead"))continue;
+    const s:NonNullable<TownState["stories"]>=t.stories??={threads:[]};
+    const h=heir(t,id);
+    const q=s.threads.find(x=>x.who===id&&x.stage!=="done");
+    const b=h&&t.companions.bonds[h.id]?.find(x=>x.id===id);
+    const risk=m.cause==="raid"?undefined:s.risks?.[id];
+    const guilt=b?.revived?.day===t.day;
+    const line=!h?"The guild remembers "+m.name+".":(guilt?m.name+" got me back on my feet. I couldn’t do the same for them. ":b?.relationship==="mentor"?"I still turn to "+m.name+" to check my grip. ":
+      b?.relationship==="rivals"?"I thought I wanted the last word with "+m.name+". I didn’t. ":
+      q?"I’ve been sorting through "+m.name+"’s things. ":
+      b?.returns===2?"Twice I walked home with "+m.name+". I kept looking back on the stairs today. ":
+      b?.returns?"I came home with "+m.name+" "+b.returns+(b.returns===1?" time. ":" times. "):m.name+"’s chair is empty. ")+
+      (q?keepsakes[q.key]+" "+voice(h,"May I finish the search?","Let me see this through.","This is mine to settle."):
+      voice(h,"Can we do something for them?","What do we do with their things?","Somebody’s going to pay."));
+    const words=line+(risk?" You sent "+m.name+" "+risk+". You knew the risk.":"");
+    (s.tributes??=[]).push({risk,guilt,id:id+"-"+t.day,day:t.day,fallen:id,name:m.name,who:h?.id,floor:Math.max(1,m.floor),words});
+    news(t,words,"story");
+  }
+  for(const v of t.stories?.tributes??[]){
+    if(t.roster.some(x=>x.id===v.fallen))continue;
+    const h=t.roster.find(x=>x.id===v.who);
+    if(h&&!away.has(h.id))mourn(ix,t,v,h,away);
+    if(v.ending)continue;
+    if(!h){
+      if(t.memorial.some(m=>m.heroId===v.who&&m.fate==="lost")||t.sites.some(s=>s.trapped.some(x=>x.hero.id===v.who)))continue;
+      const next=heir(t,v.fallen);
+      if(!next)continue;
+      v.who=next.id;
+      v.words="I’ll take up the watch for "+v.name+".";
+    }
+    if(h&&!v.grieved&&!away.has(h.id)){
+      nudgeMorale(ix,h,v.guilt?-5:-3,"Grieving for "+v.name,t.day);
+      if(v.risk){
+        const loss=temperament(h).name==="Cautious"?3:2;
+        rememberMaster(t,h.id,-loss,"Sent "+v.name+" "+v.risk);
+        v.words+=" −"+loss+" trust in you.";
+      }
+      v.grieved=true;
+    }
+  }
+}
+export function unfinished(t:TownState,v:Tribute){
+  return t.stories?.threads.find(q=>q.who===v.fallen&&q.stage!=="done");
+}
+export function goalText(t:TownState,v:Tribute){
+  const q=unfinished(t,v);
+  if(v.ending)return v.ending;
+  if(v.path==="avenge")return  "Kill a monster on floor "+v.floor+" and complete the delve.";
+  if(v.path==="finish"&&q)return "Finish “"+tales[q.key].title+"” on floor "+tales[q.key].floor+" or deeper and complete the delve.";
+  return v.words;
+}
+export function tribute(ix:Index,town:TownState,id:string,path:Path){
+  const t=edit(town),v=t.stories?.tributes?.find(x=>x.id===id);
+  const h=t.roster.find(x=>x.id===v?.who);
+  if(!v||!h||v.ending||v.path||awaySet(t).has(h.id)||path==="finish"&&!unfinished(t,v))return town;
+  v.path=path;
+  if(path==="honour"){
+    v.ending=h.name+" set a place for "+v.name+" at supper. Everyone at home gained 3 morale.";
+    v.done=t.day;
+    const away=awaySet(t);
+    for(const x of t.roster)if(!away.has(x.id))nudgeMorale(ix,x,3,"Remembering "+v.name,t.day);
+  }
+  news(t,goalText(t,v),"story");
+  return t;
+}
+export function fulfilTributes(ix:Index,t:TownState,o:Outing,home:Hero[]){
+  for(const v of t.stories?.tributes??[]){
+    const h=home.find(x=>x.id===v.who);
+    if(!v.path||v.ending||!h||o.left<v.day||o.result.outcome!=="returned"||o.result.orders.mission)continue;
+    const q=unfinished(t,v);
+    if(v.path==="finish"&&q&&o.result.deepestFloor>=tales[q.key].floor){
+      const a=tales[q.key];
+      h.stats={...h.stats,[a.stat]:h.stats[a.stat]+1};
+      v.ending=h.name+" finished "+v.name+"’s search. From the last page · “"+a.find+"” +1 "+a.stat+".";
+      q.stage="done";
+      q.ending=v.ending;
+    }else if(v.path==="avenge"&&o.result.floorKills[v.floor]){
+      nudgeMorale(ix,h,8,"Avenged "+v.name,t.day);
+      v.ending=h.name+" avenged "+v.name+" on floor "+v.floor+". +8 morale.";
+    }else continue;
+    v.done=t.day;
+    news(t,v.ending,"story");
+  }
+}
+
+/** Only the departure order and kit are public. Never inspect a pending result. */
+export function rememberOrders(ix:Index,t:TownState,party:Hero[]){
+  if(t.camp)return;
+  const risk=party.length===1 && !party[0]!.pack.some(id=>ix.item(id).tags.includes("heal")) &&
+    (party[0]!.hp<maxHp(ix,party[0]!)||t.orders.retreat.kind==="never");
+  for(const h of party){
+    if(t.stories?.risks)delete t.stories.risks[h.id];
+    if(risk){
+      const s:NonNullable<TownState["stories"]>=t.stories??={threads:[]};
+      (s.risks??={})[h.id]=h.hp<maxHp(ix,h)?"down hurt, alone and without medicine":"alone without medicine or permission to retreat";
+    }
+  }
+}
+
+function mourn(ix:Index,t:TownState,v:Tribute,h:Hero,away:Set<string>){
+  if(!v.grieved)return;
+  if(!v.comforted&&t.day>=v.day+3){
+    const friends=t.roster.filter(x=>!x.porter&&x.id!==h.id&&!away.has(x.id)&&x.condition==="ok"&&
+      !t.companions.bonds[h.id]?.some(b=>b.id===x.id&&b.relationship==="rivals"));
+    const x=friends.find(x=>t.companions.bonds[h.id]?.some(b=>b.id===x.id&&b.returns))??friends[0];
+    if(x){
+      v.comforted=t.day;
+      nudgeMorale(ix,h,2,"Comforted by "+x.name,t.day);
+      memory(t,h,"Keeping watch",x.name+" sat with me until dawn. "+(v.guilt?"I finally said it out loud. I wish it had been me.":v.risk?"I still think we could have brought "+v.name+" home.":"We told every story we knew about "+v.name+".")+" +2 morale.");
+    }
+  }
+  if(!v.anniversary&&t.day>=v.day+30){
+    v.anniversary=t.day;
+    const buried=t.memorial.some(m=>m.heroId===v.fallen&&m.buried);
+    memory(t,h,"A month without "+v.name,(buried?"I left a lantern by the grave. ":"I lit a lantern by the shaft. ")+
+      (v.ending?"I told "+v.name+" how it all worked out.":"There’s still something I owe "+v.name+"."));
+    if(v.ending)nudgeMorale(ix,h,2,"Remembered "+v.name,t.day);
+  }
+}
+
+/** A quiet day between decisions. Visits never spend the player's gold or goods. */
+export function townVisits(ix:Index,t:TownState){
+  const s=t.stories;
+  if(!s||t.camp||t.closed||t.day<(s.nextVisit??0)||t.evenings?.pending||s.tributes?.some(v=>v.day===t.day))return;
+  const away=awaySet(t);
+  const home=t.roster.filter(h=>!away.has(h.id)&&!h.porter&&h.condition==="ok"&&!h.injuries.length);
+  const pairs=home.flatMap(h=>home.filter(x=>x!==h&&t.companions.bonds[h.id]?.some(b=>
+    b.id===x.id&&b.returns>=2&&b.relationship!=="rivals")).map(x=>({h,x})));
+  if(!pairs.length)return;
+  if(!s.nextVisit){s.nextVisit=t.day+3;return;}
+  const fresh=pairs.filter(p=>p.h.id!==s.lastHost);
+  const pool=fresh.length?fresh:pairs;
+  const roll=hashText("visit/"+t.seed+"/"+t.day);
+  const {h,x}=pool[roll%pool.length]!;
+  s.lastHost=h.id;
+  s.nextVisit=t.day+5+roll%4;
+  const trait=temperament(h).name;
+  const name=x.name;
+  let text:string;
+  if(trait==="Bookish"&&standing(t,"library")){
+    text=name+" and I found the old survey maps in the Library. We’ve marked the safe turns. Both +2 morale.";
+  }else if(trait==="Sociable"&&standing(t,"tavern")){
+    text=voice(h,"I saved a seat for ","I split a pie with ","I let ")+name+
+      (h.alignment==="evil"?" win at cards. Once.":" at the Tavern.")+" Both +2 morale.";
+  }else if(trait==="Practical"){
+    t.stash.push("bandages");
+    text=name+" helped me tear a worn shirt into strips. One roll of bandages stored. Both +2 morale.";
+  }else if(trait==="Driven"){
+    text=name+" took the night watch with me. We practised footwork between bells. Both +2 morale.";
+  }else{
+    x.fatigue=Math.max(0,x.fatigue-5);
+    text="I took the last hour of "+name+"’s watch. They got some sleep. Up to 5 fatigue cleared. Both +2 morale.";
+  }
+  for(const hero of [h,x])nudgeMorale(ix,hero,2,"Time together",t.day);
+  memory(t,h,"Between delves",text);
+}

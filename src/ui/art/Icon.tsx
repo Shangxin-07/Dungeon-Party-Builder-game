@@ -1,3 +1,4 @@
+import heirlooms from "./heirlooms.svg";
 /**
  * Small icons next to names (M8, DESIGN.md §19.4). Content names a cell of an
  * icon sheet (`icon` on classes, items and monsters); the sheets are Mike's
@@ -32,6 +33,7 @@ export const ICON_ART: Partial<Record<IconSheet, { url: string; cell: number }>>
   "monsters-1": { url: monsters1, cell: 64 },
   "monsters-2": { url: monsters2, cell: 64 },
   weapons: { url: weapons, cell: 64 },
+  heirlooms: { url: heirlooms, cell: 16 },
   armour: { url: armour, cell: 64 },
   supplies: { url: supplies, cell: 64 },
   "monsters-3": { url: monsters3, cell: 64 },

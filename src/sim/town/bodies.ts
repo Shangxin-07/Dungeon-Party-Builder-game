@@ -111,6 +111,12 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
   t.roster.push(h);
   t.bodies = t.bodies.filter((x) => x !== b);
   t.memorial = t.memorial.filter((m) => m.heroId !== h.id);
+  for(const v of t.stories?.tributes??[])if(v.fallen===h.id&&!v.ending){
+    v.ending=h.name+" came back. We can ask them ourselves.";
+    v.done=t.day;
+  }
+  const lead=t.stories?.threads.find(q=>q.who===h.id&&q.stage==="left");
+  if(lead)lead.stage="offer";
   t.records[h.id] ??= newRecord(t.day);
   news(
     t,

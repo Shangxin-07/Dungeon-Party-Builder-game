@@ -43,6 +43,7 @@ export const ICON_SHEETS = {
   "monsters-1": { cols: 4, rows: 3 },
   "monsters-2": { cols: 4, rows: 2 },
   weapons: { cols: 4, rows: 4 },
+  heirlooms: { cols: 4, rows: 3 },
   armour: { cols: 4, rows: 4 },
   supplies: { cols: 4, rows: 3 },
   "monsters-3": { cols: 4, rows: 3 },

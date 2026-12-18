@@ -1,3 +1,4 @@
+import { BorrowedHair } from "../art/Portrait";
 /**
  * The town game: load or start a save, then lay out the town's panels.
  */
@@ -500,6 +501,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           {error}
         </p>
       ) : null}
+      <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
       <div className="town-grid">
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
         <div className="guild-column">
@@ -557,6 +559,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           </FoldGroup>
         </div>
       </div>
+      </BorrowedHair.Provider>
     </section>
   );
 }

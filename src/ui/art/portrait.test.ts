@@ -5,10 +5,19 @@ import { heroNames, library } from "../../content";
 import { indexLibrary } from "../../sim/library";
 import { autoStart, newTown } from "../../sim/town";
 import { portraitFit, portraitLayers } from "./portraitFit";
-import { faceOf, Portrait } from "./Portrait";
+import { BorrowedHair, faceOf, Portrait } from "./Portrait";
 
 const ix = indexLibrary(library);
 const heroes = autoStart(ix, newTown(ix, heroNames, 4)).roster;
+it("shows the potion donor on the portrait and restores the ordinary portrait outside town",()=>{
+  const [h,donor]=heroes;
+  const render=()=>renderToStaticMarkup(createElement(Portrait,{hero:h!}));
+  const before=render();
+  const swapped=renderToStaticMarkup(createElement(BorrowedHair.Provider,{value:{[h!.id]:donor!}},
+    createElement(Portrait,{hero:h!})));
+  expect(swapped).toContain("has "+donor!.name+"’s hair");
+  expect(render()).toBe(before);
+});
 
 describe("portraits (M8.06)", () => {
   it("fits every layer to each head and keeps full collars on the frame", () => {

@@ -1,8 +1,9 @@
 import type { Hero } from "../hero";
 import type { TownState } from "./state";
-import { news } from "./internal";
+import { book, edit, news } from "./internal";
 
 export type Opinion = {
+  advance?:boolean;
   score:number;
   breaches:number;
   overlooked:number;
@@ -78,4 +79,17 @@ export function passedOver(t:TownState,h:Hero) {
   if (++m.overlooked!==5) return;
   rememberMaster(t,h.id,-1,"Passed over for five expeditions while fit");
   news(t,h.name+" feels overlooked after five expeditions at home. Trust in you fell by one.","bad");
+}
+
+export function refuses(t:TownState,id:string){
+  const m=opinion(t,id);
+  return t.party.includes(id)&&!t.orders.mission&&t.orders.targetFloor>=3&&m.score<=-3&&!m.advance;
+}
+export function negotiate(town:TownState,id:string){
+  if(!refuses(town,id)||town.gold<25)return town;
+  const t=edit(town);
+  book(t,"bought",-25);
+  opinionOfMaster(t,id).advance=true;
+  news(t,"Paid 25 gold for one deep delve with "+t.roster.find(h=>h.id===id)?.name+".","story");
+  return t;
 }

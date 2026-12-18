@@ -1,3 +1,4 @@
+import {memory} from "./legacy";
 /**
  * Deserters (M7.05, DESIGN.md §17.5): heroes who slipped away from their
  * party and walk home alone, and the grudges they leave. See launch.ts.
@@ -121,6 +122,20 @@ export function holdGrudges(
     const fresh = deserters.filter((d) => d.id !== id && !(h.grudges ?? []).includes(d.id));
     if (!fresh.length) continue;
     h.grudges = [...(h.grudges ?? []), ...fresh.map((d) => d.id)];
+    for(const d of fresh){
+      for(const [who,other] of [[h,d],[d,h]] as const){
+        const bonds=t.companions.bonds[who.id]??=[];
+        let b=bonds.find(x=>x.id===other.id);
+        if(!b){
+          b={id:other.id,name:other.name,returns:0,rescues:0,last:t.day,floor:d.floor};
+          bonds.push(b);
+        }
+        b.relationship="rivals";
+        b.abandoned=true;
+        b.truce=0;
+      }
+      memory(t,h,"Left behind",d.name+" ran on floor "+d.floor+". Someone died. I need four safe trips beside them before I’ll trust them again.");
+    }
     applyMorale(ix, h, { grudge: fresh.length }, t.day);
   }
 }

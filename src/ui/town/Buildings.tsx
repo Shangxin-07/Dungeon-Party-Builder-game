@@ -126,6 +126,9 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   {b.name}{" "}
                   <span className="muted small">{level ? `level ${level}` : "not built"}</span>
                 </h3>
+                {b.id==="guild-hall" && town.evenings?.paint && <div className="guild-plan small">
+                  <strong style={{display:"inline-block",transform:"rotate(-4deg)",color:"#efbb60"}}>{town.evenings.paint.sign}</strong> · Wet paint through day {town.evenings.paint.until}
+                </div>}
                 <p className="small">{b.blurb}</p>
                 {now ? <p className="small">Now: {now.summary}.</p> : null}
                 {b.raidProof ? <p className="small muted">Raids can't damage it.</p> : null}
