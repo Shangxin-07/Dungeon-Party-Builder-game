@@ -44,7 +44,7 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
             (
             {free
               ? `${town.freeHires} will sign for nothing`
-              : `${library.town.hireCost} gold to sign`}
+              : town.evenings?.visitor ? `from ${hirePrice(ix,town,town.evenings.visitor.hero)} gold to sign` : `${library.town.hireCost} gold to sign`}
             )
           </span>
         </>
@@ -119,6 +119,9 @@ export function RecruitCard({
   const gold = (n: number) => (n ? `${n} gold` : "free");
   return (
     <li className="hero-card recruit">
+      {town.evenings?.visitor?.hero.id===h.id && <div className="guild-plan small">
+        {town.evenings.visitor.name}’s {town.evenings.visitor.relation} · here through day {town.evenings.visitor.until} · 20 gold off adventurer training
+      </div>}
       <div className="recruit-head">
         <Portrait hero={hero} size={44} />
         <span className="hero-heading">

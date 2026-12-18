@@ -237,6 +237,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  evenings?: import("./evenings").Evenings;
   companions: import("./companions").Companions;
   /** Absent on older saves. The replay and raid buffers only cover recent days. */
   career?: { launched: number; raids: number; repelled: number; firstRaid?: number };

@@ -1,4 +1,6 @@
 import type { Act } from "../town/shared";
+import { chooseEvening, pauseReason } from "../../sim/town/evenings";
+import { GuildBook, Farewell } from "./GuildBook";
 import { Reply } from "../town/Companions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdvisorPortrait, Portrait } from "../art/Portrait";
@@ -108,8 +110,11 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
       stored?.off || (!stored && town.day > 1) ? "Advisory" : "Guided";
   });
   const [chatter,setChatter] = useState(readStored(CHAT) !== "off");
-  const [companionsOnly,filterCompanions] = useState(false);
-  const [panel,setPanel] = useState<"journal"|"options">();
+  const speakerBox=useRef<HTMLElement>(null);
+  const evening=town.evenings?.pending;
+  const unavailable=evening && pauseReason(town,evening);
+  const outstanding=town.companions.requests.filter(q=>!q.answered).length;
+  const [panel,setPanel] = useState<"journal"|"requests"|"options">();
   const [selected,select] = useState<string>();
   const [pinned,pin] = useState<string>();
   const [hidden,hide] = useState(false);
@@ -152,9 +157,10 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
   const urgent = first.priority==="urgent";
   const chosen = queue.find(m=>m.id===selected);
   const fixed = queue.find(m=>(m.hero?.id ?? "advisor")===pinned);
-  const current = chosen ?? (urgent ? first : fixed ?? first);
+  const current = chosen ?? (urgent || first.id.startsWith("crew-exit-") ? first : fixed ?? first);
   const pos = queue.indexOf(current);
   const hero = current.hero;
+  const exit=town.companions.exits?.find(x=>current.id==="crew-exit-"+x.hero.id+"-"+x.day);
   const name = hero?.name ?? clerkName(book.seed);
   const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
     name, title:current.title, text:current.text };
@@ -167,8 +173,8 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
     setPanel(undefined);
   };
   useEffect(()=>{
-    if (first.priority==="urgent") setPanel(undefined);
-    if (first.priority==="urgent" || (!pinned && first.priority==="story" && mode!=="Silent")) {
+    if (first.priority==="urgent" || first.id.startsWith("crew-exit-")) setPanel(undefined);
+    if (first.priority==="urgent" || (first.id.startsWith("crew-exit-") && mode!=="Silent") || (!pinned && first.priority==="story" && mode!=="Silent")) {
       select(undefined);
       hide(false);
     }
@@ -177,6 +183,10 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
   useEffect(()=>{
     if (!tucked && !panel && current.id!=="quiet") remember(note(book,line));
   },[line.id,line.title,tucked,panel]);
+  useEffect(()=>{
+    if(panel==="requests" && !outstanding) setPanel(undefined);
+  },[outstanding,panel]);
+  useEffect(()=>{if(speakerBox.current) speakerBox.current.scrollTop=0;},[current.id,panel]);
   const reveal = () => {
     if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
   };
@@ -283,7 +293,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
           {away.dir === "down" ? "↓" : "↑"}
         </div>
       ) : null}
-      <section className={"speaker" + (tucked ? " compact" : "")} aria-label="Guild conversations">
+      <section ref={speakerBox} className={"speaker" + (tucked ? " compact" : "")} aria-label="Guild conversations">
         <div className="speaker-head">
           <button className="speaker-face" title={tucked ? "Listen" : "Next conversation"}
             aria-label={tucked ? "Listen to "+name : "Next conversation"}
@@ -307,20 +317,8 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
         </div>
         {!tucked && <>
           <div className="speaker-bubble">
-            {panel==="journal" ? <>
-              <strong>Conversation journal</strong>
-              <div className="speaker-nav">
-                <button aria-pressed={!companionsOnly} onClick={()=>filterCompanions(false)}>All</button>
-                <button aria-pressed={companionsOnly} onClick={()=>filterCompanions(true)}>Companions</button>
-              </div>
-              {town.companions.requests.some(q=>!q.answered && !q.outing) &&
-                <button className="link small" onClick={()=>{setPanel(undefined);showFold("party","crew-requests");}}>Review requests</button>}
-              {(!book.journal.length || (companionsOnly && !book.journal.some(l=>l.id.startsWith("crew-")))) &&
-                <p>{companionsOnly?"No companion conversations yet.":"No conversations yet."}</p>}
-              {book.journal.filter(l=>!companionsOnly||l.id.startsWith("crew-")).reverse().map((l,i)=><details key={l.id+"-"+i}>
-                <summary>Day {l.day} · {l.name} · {l.title}</summary><p>{l.text}</p>
-              </details>)}
-            </> : panel==="options" ? <>
+            {panel==="journal" || panel==="requests" ?
+              <GuildBook key={panel} town={town} requests={panel==="requests"} close={()=>setPanel(undefined)}/> : panel==="options" ? <>
               <strong>How can I help?</strong>
               <p>Guided walks you through the first delve. Advisory offers suggestions. Silent waits for you, except in danger.</p>
               <div className="speaker-nav">{(["Guided","Advisory","Silent"] as const).map(m=>
@@ -329,6 +327,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
             </> : <>
               <strong className={current.priority==="urgent"?"warn":""}>{current.title}</strong>
               <p>{current.text}</p>
+              {exit && <Farewell card={exit}/>}
               {step ? <>
                 {waiting && step.todo && <p className="tut-todo">{step.todo}</p>}
                 <div className="row-buttons">
@@ -340,6 +339,14 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
                   </button>
                   <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
                 </div>
+              </> : current.evening && evening ? <>
+                <div className="muted small">Decide by day {evening.day+2} · No penalty for passing</div>
+                {unavailable?<p>{unavailable}</p>:evening.choices.map((label,i)=>
+                  <button className="btn small" style={{display:"block",whiteSpace:"normal",textAlign:"left",marginTop:5}}
+                    key={i} disabled={i===0 && town.gold<(evening.cost??0)}
+                    onClick={()=>{act(t=>chooseEvening(ix,t,evening.day,i));select(undefined);pin(undefined);}}>
+                    {label}</button>)}
+                <button className="link small" onClick={()=>cycle(1)}>Later</button>
               </> : current.request ? <Reply gold={town.gold} q={current.request} act={act} portrait/> : <div className="row-buttons">
                 {current.action && <button className="btn btn-main small" onClick={()=>{
                   const a=current.action!;
@@ -353,6 +360,8 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
           </div>
           <div className="speaker-tools">
             <button className="link" onClick={()=>{pin(undefined);browse(advisor?.id);}}>Advisor</button>
+            {evening && (!current.evening||panel) && <button className="link" onClick={()=>browse("evening-"+evening.day)}>Town event</button>}
+            {(outstanding>0 || panel==="requests") && <button className="link" onClick={()=>toggle("requests")}>{panel==="requests"?"Back":"Requests ("+outstanding+")"}</button>}
             <button className="link" onClick={()=>toggle("journal")}>{panel==="journal"?"Back":"Journal"}</button>
             <button className="link" onClick={()=>toggle("options")}>{panel==="options"?"Back":mode+" ⚙"}</button>
           </div>

@@ -32,6 +32,8 @@ export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor">;
 export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor"];
 
 export interface Hero {
+  technique?:boolean;
+  livingInk?:boolean;
   id: string;
   name: string;
   /**
@@ -215,6 +217,7 @@ export interface HeroSheet {
 
 export function heroPassives(ix: Index, hero: Hero): PassiveEffect[] {
   const out: PassiveEffect[] = [];
+  if(hero.technique)out.push({type:"modifyStat",stat:"attack",amount:1});
   for (const slot of EQUIP_SLOTS) {
     const id = hero.equipment[slot];
     // A weapon in the off hand (M9.04) only gives its second blow.

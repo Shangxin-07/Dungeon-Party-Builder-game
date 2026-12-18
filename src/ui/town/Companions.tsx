@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { partyAlignment } from "../../sim/alignment";
+import { preparation } from "./advice";
 import { opinion } from "../../sim/town/loyalty";
 import { crewPlan, deadlineText, settlePromise, quote, answer, pending, trust, waitingFor, type Request } from "../../sim/town/companions";
 import { toggleParty, type TownState } from "../../sim/town";
@@ -7,22 +10,48 @@ import { ix } from "../game";
 import type { Act } from "./shared";
 
 export function Reply({q,act,gold,portrait=false}:{q:Request;act:Act;gold:number;portrait?:boolean}) {
+  const [confirm,setConfirm]=useState<string>();
   const settlement=quote(q);
   const choose=(choice:"accepted"|"later"|"declined")=>{
     act(t=>answer(t,q.id,choice));
     if (portrait && choice==="accepted") showFold("party","crew-requests");
   };
   if (q.state==="apart") return <div className="row-buttons">
+    <span className="small">Repair on return +2 trust{settlement!==null?" · Payment +1 trust":""} · {q.mayLeave?"Ignore and lose this hero":"Ignore −1 trust"}</span>
     {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>Apologise & plan</button> : portrait && <button className="btn btn-main small" onClick={()=>showFold("party","crew-requests")}>Plan repair</button>}
-    {settlement!==null && <button className="link small" disabled={gold<settlement} onClick={()=>act(t=>settlePromise(t,q.id))}>Settle for {settlement} gold</button>}
+    {settlement!==null && (confirm===q.id ? <>
+      <button className="btn small" disabled={gold<settlement} onClick={()=>act(t=>settlePromise(t,q.id))}>Pay {settlement} · {gold-settlement} gold left</button>
+      <button className="link small" onClick={()=>setConfirm(undefined)}>Back</button></>:
+      <button className="link small" disabled={gold<settlement} onClick={()=>setConfirm(q.id)}>Settle for {settlement} gold</button>)}
   </div>;
   return <div className="row-buttons">
+    <span className="small">{q.proof?"Show good faith +1 trust · Decline 0":q.state==="accepted"?"Keep +1 trust · Break −2":"Keep +1 trust · Break −2 · Decline 0"}</span>
     {q.proof && <span>Show me you mean it. Send us together.</span>}
     {!q.proof && q.state!=="accepted" && <button className="btn btn-main small" onClick={()=>choose("accepted")}>
       {portrait?"Accept & plan":"Accept"}</button>}
     {q.state==="open" && <button className="link small" onClick={()=>choose("later")}>Later</button>}
     <button className="link small" onClick={()=>choose("declined")}>{q.state==="accepted"?"Cancel promise (−1 trust)":"Decline"}</button>
   </div>;
+}
+
+export function suggestSwap(t:TownState,q:Request) {
+  const missing=[q.who,q.friend].filter(id=>!t.party.includes(id));
+  if(missing.length!==1 || t.party.length<2 || waitingFor(t,q)) return;
+  const incoming=missing[0]!;
+  const candidates=t.party.flatMap(out=>{
+    if(out===q.who || out===q.friend || t.companions.requests.some(r=>!r.answered &&
+        (r.state==="accepted"||r.state==="apart") && (out===r.who||out===r.friend))) return [];
+    const party=t.party.map(id=>id===out?incoming:id);
+    const team=t.roster.filter(h=>party.includes(h.id));
+    const prep=preparation(ix,{...t,party},team);
+    const alignment=partyAlignment(ix,team);
+    const clerk=team.some(h=>h.classId==="cleric");
+    const score=(prep.guard?30:0)+prep.walls*3+(prep.front?18:0)+(clerk?12:0)+
+      (prep.front<party.length?4:0)+(alignment.divided?0:6)-alignment.clashing.length*2+
+      Math.min(3,prep.supplies)-(t.leader===out?3:0);
+    return [{out,incoming,score,prep,clerk,alignment:alignment.alignment?.name??"Divided"}];
+  });
+  return candidates.sort((a,b)=>b.score-a.score)[0];
 }
 
 export function CrewRequests({town,act,crew}:{town:TownState;act:Act;crew?:string[]}) {
@@ -44,6 +73,7 @@ export function CrewRequests({town,act,crew}:{town:TownState;act:Act;crew?:strin
     const others=town.companions.requests.filter(x=>x!==q && !x.answered && x.friend===q.friend);
     const loyalty=opinion(town,q.who);
     const pause=waitingFor(town,q);
+    const swap=crew?undefined:suggestSwap(town,q);
     const together=ids.includes(q.who)&&ids.includes(q.friend);
     if (crew && !ids.includes(q.who) && !ids.includes(q.friend)) return null;
     const status=q.state==="apart"?"Broken promise":q.state==="accepted"?"Promised":q.state==="later"?"Deferred":"Request";
@@ -62,6 +92,10 @@ export function CrewRequests({town,act,crew}:{town:TownState;act:Act;crew?:strin
       {!crew && !pause && <>
         {q.state==="apart" && settlement!==null && town.gold<settlement && <p>Need {settlement-town.gold} more gold to settle.</p>}
         {q.state!=="accepted" && q.state!=="apart" && <div>“{q.reason}”</div>}
+        {q.repair && together && town.orders.targetFloor>=(q.target??1) && <strong>This trip can repair the promise on return.</strong>}
+        {swap && <div><button className="btn small" onClick={()=>act(t=>toggleParty(ix,toggleParty(ix,t,swap.out),swap.incoming))}>
+          Swap {name(swap.out)} for {name(swap.incoming)}</button>
+          <div>Suggested · {swap.alignment} · {swap.prep.front} front · {swap.clerk?"cleric":"no cleric"} · {swap.prep.supplies} heals · {swap.prep.guard} on guard · {swap.prep.walls} defence</div></div>}
         <div className="row-buttons">{[q.who,q.friend].filter(id=>!ids.includes(id)).map(id=>
           <button key={id} className="link small" onClick={()=>act(t=>toggleParty(ix,t,id))}>
             Add {town.roster.find(h=>h.id===id)?.name}</button>)}</div>
@@ -78,16 +112,20 @@ export function Memories({town,h}:{town:TownState;h:Hero}) {
   return <details className="guild-plan small">
     <summary>Trust in you · {m.score>0?"+":""}{m.score} · {bonds.length} companions</summary>
     <strong>Guild master · {m.breaches} broken {m.breaches===1?"promise":"promises"}</strong>
+    {h.livingInk && <div>Library · Living ink (+1 INT)</div>}
+    {h.technique && <div>Library · Fencing guard (+1 attack)</div>}
     {!m.history.length && <p>No history with you yet.</p>}
     {m.history.map((entry,i)=><div key={i}>Day {entry.day} · {entry.reason} ({entry.amount>0?"+":""}{entry.amount})</div>)}
     {sorted.map(b=><p key={b.id}><strong>{b.name}</strong>
       {trust(b)>=2 ? " · trusted" : ""}
+      {b.connection && <><br/>Introduced at the Tavern · {b.connection}</>}
+      {b.drinks && <><br/>Celebrated together · +1 trust</>}
       {b.returns>0 && <><br/>{b.returns} shared {b.returns===1?"return":"returns"}</>}
       {b.savedOn && <><br/>Day {b.savedOn} · helped bring {h.name} home</>}
       {b.revived && <><br/>Day {b.revived.day} · revived {h.name} on floor {b.revived.floor}</>}
 
       {b.lost && <><br/>Day {b.lost} · lost on the expedition</>}
-      <br/><span className="muted">Last trip · floor {b.floor}, day {b.last}</span>
+      {b.floor>0 && <><br/><span className="muted">Last trip · floor {b.floor}, day {b.last}</span></>}
     </p>)}
   </details>;
 }

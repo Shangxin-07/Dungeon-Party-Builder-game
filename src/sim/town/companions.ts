@@ -9,7 +9,7 @@ import type { Outing, TownState } from "./state";
 export type Bond = {
   id: string; name: string; returns: number; rescues: number;
   last: number; floor: number; lost?: number; savedOn?: number; askedOn?: number;
-  doubts?:number;
+  doubts?:number; connection?:string; drinks?:number;
   revived?: { day:number; floor:number };
 };
 export type Request = {
@@ -23,13 +23,15 @@ export type Companions = {
   bonds: Record<string, Bond[]>;
   requests: Request[];
   heard: string[];
+  exits?:import("./loyalty").ExitCard[];
+  decisions?:{day:number;id:string;name:string;text:string}[];
   master?:Record<string,Opinion>;
   farewells?:Farewell[];
   rewarded?: Record<string,number>;
   runs?: Record<string,{key:string; count:number}>;
 };
 export const emptyCompanions = (): Companions => ({bonds:{}, requests:[], heard:[]});
-export const trust = (b: Bond) => b.returns + 3*b.rescues + (b.revived ? 3 : 0);
+export const trust = (b: Bond) => b.returns + (b.connection?2:0) + (b.drinks??0) + 3*b.rescues + (b.revived ? 3 : 0);
 const keyFor = (ids:string[])=>JSON.stringify([...ids].sort());
 export function crewPlan(ix:Index,t:TownState,ids:string[]) {
   const team=t.roster.filter(h=>ids.includes(h.id));
@@ -66,6 +68,12 @@ export function waitingFor(t: TownState, q: Request) {
   }
 }
 
+function decision(t:TownState,q:Request,text:string) {
+  const name=t.roster.find(h=>h.id===q.who)?.name??"Former member";
+  t.companions.decisions=[...(t.companions.decisions??[]),{day:t.day,id:q.id,name,text:text+" · "+q.name+
+    (q.target?" · floor "+q.target+"+":"")+" · trust now "+opinion(t,q.who).score}].slice(-80);
+}
+
 export function answer(t: TownState, id: string, choice: "accepted"|"later"|"declined"): TownState {
   const q = t.companions.requests.find(r=>r.id===id);
   if (!q || !pending(q) || waitingFor(t,q)) return t;
@@ -73,6 +81,7 @@ export function answer(t: TownState, id: string, choice: "accepted"|"later"|"dec
     if(choice!=="accepted" || q.repair) return t;
     const next=edit(t);
     next.companions.requests.find(x=>x.id===id)!.repair=true;
+    decision(next,q,"Apologised · awaiting trip");
     return next;
   }
   if (choice==="accepted" && q.proof) return t;
@@ -83,11 +92,14 @@ export function answer(t: TownState, id: string, choice: "accepted"|"later"|"dec
     cancelled.state="declined";
     cancelled.answered=t.day;
     rememberMaster(next,q.who,-1,"Cancelled the promised trip with "+q.name);
+    decision(next,q,"Cancelled promise");
     return next;
   }
   const updated: Request = {...q, state:choice, day:t.day};
   if (choice==="declined") updated.answered=t.day;
-  return {...t,companions:{...t.companions,requests:t.companions.requests.map(r=>r===q ? updated : r)}};
+  const next={...t,companions:{...t.companions,requests:t.companions.requests.map(r=>r===q ? updated : r)}};
+  decision(next,q,choice==="accepted"?"Promised":choice==="later"?"Deferred":"Declined");
+  return next;
 }
 
 // Older save files retain the price already offered.
@@ -102,6 +114,7 @@ export function settlePromise(t:TownState,id:string) {
   updated.state="settled";
   updated.answered=t.day;
   rememberMaster(next,q.who,1,"Paid the agreed "+settlement+" gold");
+  decision(next,q,"Paid "+settlement+" gold");
   news(next,"The guild paid "+settlement+" gold in place of the promised expedition.","good");
   return next;
 }
@@ -139,9 +152,11 @@ export function checkPromises(t:TownState,previous:TownState,leave:(h:Hero)=>voi
         h.alignment==="good"?"I gave you every chance. I can’t stay.":"We had a deal. I’m done.";
       news(t,h.name+" said “"+words+"”","bad");
       news(t,h.name+" lost faith in the guild over the broken promise to travel with "+q.name+".","bad");
+      decision(t,q,"Resigned over broken promise");
       leave(h);
     } else {
       rememberMaster(t,h.id,-1,"Ignored the deadline for "+q.name);
+      decision(t,q,"Deadline missed");
       news(t,h.name+" lost another point of trust in you.","bad");
     }
   }
@@ -237,12 +252,14 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
       q.price=compensation(speaker,t.gold,m.breaches);
       q.deadline=t.day+Math.max(3,5-q.prior);
       q.mayLeave=m.score<=-4 || m.breaches>=3 || speaker.motivation==="glory" || speaker.backstory==="deserter" || speaker.morale<35;
+      decision(t,q,"Broke promise");
       news(t,speaker.name+" wants the guild to make good on its promise. "+deadlineText(q,t.day),"bad");
     } else {
       if(q.agreed || q.proof) rememberMaster(t,q.who,q.deadline?2:1,
         (q.deadline?"Repaired the promise":q.proof?"Proved dependable":"Kept your word")+" with "+q.name);
       q.state="together";
       q.answered=t.day;
+      decision(t,q,q.deadline?"Repaired promise":q.agreed?"Promise kept":"Returned together");
       if (q.deadline) news(t,"You kept your word to "+q.name+" and "+home.find(h=>h.id===q.who)!.name+".","good");
     }
   }
@@ -251,7 +268,8 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   // Keep a familiar crew from presenting another request on every return.
   if (!rescued.length && book.requests.some(q=>home.some(h=>involved(q,h.id)) &&
     (!q.answered || t.day-q.answered<3))) return;
-  const busy=(id:string)=>book.requests.some(q=>q.who===id && (!q.answered || t.day-q.answered<6));
+  const busy=(id:string)=>book.requests.some(q=>q.who===id && !q.answered);
+  const recent=(id:string)=>book.requests.filter(q=>q.who===id && q.answered && t.day-q.answered<12);
   const choices=[...rescued,...home].flatMap(h=>{
     if (busy(h.id) || h.porter || !t.roster.some(x=>x.id===h.id)) return [];
     return (book.bonds[h.id]??[]).flatMap(b=>{
@@ -264,7 +282,10 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
       if (asked && Math.max(b.savedOn??0,b.revived?.day??0)<=asked) return [];
       const tie=tieBetween(ix,h,friend)?.tie.id;
       if (tie==="bad-blood" || tie==="old-score") return [];
-      const score=Math.min(trust(b),10)+(outside?12:0)+(b.savedOn===t.day || b.revived?.day===t.day?20:0)+(h.motivation==="comrades"?2:0)+(tie?1:0);
+      const incident=b.savedOn===t.day || b.revived?.day===t.day;
+      const previous=recent(h.id);
+      if(!incident && previous.some(q=>t.day-q.answered!<8)) return [];
+      const score=(previous.length?-24:0)+Math.min(trust(b),10)+(outside?12:0)+(b.savedOn===t.day || b.revived?.day===t.day?20:0)+(h.motivation==="comrades"?2:0)+(tie?1:0);
       return [{h,b,score}];
     });
   });
@@ -274,7 +295,8 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   b.askedOn=t.day;
   const reason=b.revived && b.revived.day>=(b.savedOn??0) ?
     b.name+" got me back on my feet on floor "+b.revived.floor+"." : b.savedOn ? b.name+" was on the crew that brought me home on day "+b.savedOn+"." :
-    "We’ve come home together "+(b.returns===2?"twice":b.returns===3?"three times":b.returns+" times")+".";
+    b.connection && b.returns<2 ? b.name+" is my "+b.connection+". We worked together before I joined." :
+    "We’ve come home together "+(b.returns===1?"once":b.returns===2?"twice":b.returns===3?"three times":b.returns+" times")+".";
   const m=opinion(t,h.id);
   const ambitious=h.motivation==="knowledge" || h.motivation==="glory";
   const target=ambitious && b.returns>=3 ? (floor===1 && b.returns>=6 ? 2 : floor>=2 ? floor : undefined) : undefined;

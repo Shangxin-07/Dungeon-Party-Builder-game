@@ -3882,6 +3882,9 @@ sup.down {
 .speaker-tools .link { font-size: inherit; }
 .speaker-bubble { position: relative; margin-top: 10px; padding: 9px 10px; background: #171410; border: 1px solid #775d38; border-radius: 7px; }
 .speaker-bubble:before { content: ""; position: absolute; background: #171410; top: -6px; left: 31px; width: 10px; height: 10px; transform: rotate(45deg); border: solid #775d38; border-width: 1px 0 0 1px; }
+.guild-book { max-height: min(38vh,360px); overflow:auto; margin-top:6px; }
+.guild-book section,.farewell { padding:7px 0; border-top:1px solid #614929; line-height:1.45; }
+.speaker-tools { flex-wrap:wrap; }
 .speaker-bubble strong { color: var(--accent); }
 .speaker-bubble p { margin: 4px 0 6px; }
 .speaker-bubble details, .speaker-bubble label { display: block; margin: 8px 0; }

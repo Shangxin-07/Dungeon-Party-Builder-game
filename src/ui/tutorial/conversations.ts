@@ -16,6 +16,7 @@ export type Line = Ledger["journal"][number];
 export type Speech = {
   id: string; title: string; text: string; hero?: Hero;
   request?: Request;
+  evening?:boolean;
   priority: "urgent" | "story" | "guide" | "request" | "chatter";
   action?: { label: string; fold: string; target: string };
 };
@@ -26,7 +27,7 @@ export const ledgerFor = (t: TownState): Ledger => t.advisor ??
 
 export function note(book: Ledger, line: Line, dismiss = false): Ledger {
   const previous = book.journal.at(-1);
-  const same = previous && previous.id === line.id && previous.title === line.title && previous.text === line.text;
+  const same = (line.id.startsWith("crew-") && book.journal.some(l=>l.id===line.id && l.text===line.text)) || previous && previous.id === line.id && previous.title === line.title && previous.text === line.text;
   return { ...book,
     journal: same ? book.journal : [...book.journal,line].slice(-80),
     dismissed: dismiss ? {...book.dismissed, [line.id]: line.day} : book.dismissed };
@@ -47,7 +48,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if (!chatter && s.priority === "chatter") return;
     messages.push(s);
   }
-  const list = () => messages.sort((a,b)=>rank[a.priority]-rank[b.priority]);
+  const list = () => messages.sort((a,b)=>rank[a.priority]-rank[b.priority] || Number(b.id.startsWith("crew-exit-"))-Number(a.id.startsWith("crew-exit-")));
   const away = awaySet(t);
   const home = t.roster.filter(h=>!away.has(h.id) && !h.porter);
   const ready = trained(ix,t);
@@ -111,6 +112,18 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       "Retainers cost " + bill + " if everyone here stays home." +
       (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." : " That leaves " + (t.gold-debt-bill) + " gold."),
     action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
+  for(const exit of [...(t.companions.exits??[])].reverse()) {
+    if(t.day-exit.day<=3) add({id:"crew-exit-"+exit.hero.id+"-"+exit.day,priority:"story",hero:exit.hero,
+      title:exit.hero.name+" left the guild",text:exit.words});
+  }
+  const event=t.evenings?.pending;
+  if(event) add({id:"evening-"+event.day,priority:"story",hero:home.find(x=>x.id===event.who),
+    title:event.title,text:event.text,evening:true});
+  const outcome=t.evenings?.log[0];
+  if(outcome && t.day-outcome.day<=1 && !event) add({
+    id:"outcome-"+outcome.day+"-"+outcome.title,priority:"story",title:outcome.title,text:outcome.text,
+    ...(t.evenings?.visitor && outcome.title==="Someone I know"?{action:jump("Meet the recruit","recruits")}:{}),
+  });
   for (const f of t.companions.farewells??[]) {
     const hero=workers.find(h=>h.id===f.who);
     if(hero && t.day-f.day<=5) add({id:"crew-goodbye-"+f.friend+"-"+f.who+"-"+f.day,

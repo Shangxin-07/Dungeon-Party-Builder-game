@@ -15,6 +15,8 @@ import { storyDay } from "./story";
 
 export function pickName(town: TownState, names: readonly string[], rng: Rng): string {
   const taken = new Set([...town.roster, ...town.recruits].map((h) => h.name));
+  if(town.evenings?.visitor)taken.add(town.evenings.visitor.hero.name);
+  if(town.evenings?.pending?.guest)taken.add(town.evenings.pending.guest.name);
   const free = names.filter((n) => !taken.has(n));
   if (free.length) return rng.pick(free);
   const base = rng.pick(names);
