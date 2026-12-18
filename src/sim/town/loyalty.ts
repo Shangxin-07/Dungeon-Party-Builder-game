@@ -1,0 +1,63 @@
+import type { Hero } from "../hero";
+import type { TownState } from "./state";
+import { news } from "./internal";
+
+export type Opinion = {
+  score:number;
+  breaches:number;
+  overlooked:number;
+  history:{day:number; amount:number; reason:string}[];
+};
+export type Farewell = {day:number; who:string; friend:string; text:string};
+
+export function opinion(t:TownState,id:string):Opinion {
+  return t.companions.master?.[id] ?? {score:0,breaches:0,overlooked:0,history:[]};
+}
+export function opinionOfMaster(t:TownState,id:string) {
+  const opinions=t.companions.master??={};
+  return opinions[id]??=opinion(t,id);
+}
+export function rememberMaster(t:TownState,id:string,amount:number,reason:string) {
+  const m=opinionOfMaster(t,id);
+  const before=m.score;
+  m.score=Math.max(-10,Math.min(10,before+amount));
+  m.history=[{day:t.day,amount:m.score-before,reason},...m.history].slice(0,6);
+  return m;
+}
+
+export function compensation(h:Hero,gold:number,breaches:number) {
+  if (h.motivation==="comrades" || (breaches>=2 && h.motivation!=="gold")) return null;
+  const base=20+10*(h.level-1)+15*(breaches-1);
+  return base+Math.floor(Math.max(0,gold)/100)*(h.motivation==="gold"?15:10);
+}
+
+export function farewell(t:TownState,leaver:Hero,dismissed=false) {
+  const notices=t.companions.farewells??=[];
+  let voice:Farewell|undefined;
+  let strongest=0;
+  for(const h of t.roster) {
+    const b=t.companions.bonds[h.id]?.find(x=>x.id===leaver.id);
+    if(!b || (b.returns<3 && !b.rescues && !b.revived)) continue;
+    const memory=b.revived ? leaver.name+" got me back on my feet on floor "+b.revived.floor+"." :
+      b.rescues ? leaver.name+" helped bring me home." :
+      "I came back through that gate with "+leaver.name+" "+b.returns+" times.";
+    const response=dismissed ? "You sent them away. Am I next?" :
+      h.alignment==="evil" ? "That was someone I could use. You let them walk." :
+      h.alignment==="good" ? "I wish you’d found a way to keep them here." :
+      "If they can walk away from this guild, so can I.";
+    rememberMaster(t,h.id,-1,leaver.name+(dismissed?" was dismissed":" quit the guild"));
+    const strength=b.returns+3*b.rescues+(b.revived?3:0);
+    if(strength>strongest){
+      strongest=strength;
+      voice={day:t.day,who:h.id,friend:leaver.id,text:memory+" "+response};
+    }
+  }
+  if(voice) t.companions.farewells=[...notices,voice].slice(-16);
+}
+
+export function passedOver(t:TownState,h:Hero) {
+  const m=opinionOfMaster(t,h.id);
+  if (++m.overlooked!==5) return;
+  rememberMaster(t,h.id,-1,"Passed over for five expeditions while fit");
+  news(t,h.name+" feels overlooked after five expeditions at home. Trust in you fell by one.","bad");
+}

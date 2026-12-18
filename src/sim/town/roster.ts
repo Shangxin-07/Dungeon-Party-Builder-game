@@ -1,3 +1,4 @@
+import { farewell } from "./loyalty";
 import { reconcile } from "./companions";
 /**
  * Hiring, training porters, dismissing, and choosing level-ups.
@@ -265,6 +266,7 @@ export function dismiss(_ix: Index, town: TownState, heroId: string): TownState 
   t.roster = t.roster.filter((x) => x.id !== heroId);
   t.party = t.party.filter((id) => id !== heroId);
   t.porters = t.porters.filter((id) => id !== heroId);
+  farewell(t,h,true);
   reconcile(t);
   return t;
 }

@@ -268,6 +268,7 @@ export interface CarriedGear {
 
 /** What the dungeon holds besides monsters: a site to reach, gear being carried about. */
 export interface ExpeditionExtras {
+  cover?: Record<string,string>;
   site?: SiteVisit;
   /** Scavenged gear by floor depth. */
   gear?: Readonly<Record<number, readonly CarriedGear[]>>;

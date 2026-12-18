@@ -323,6 +323,15 @@ export class TripFights extends TripCare {
     if (monsters.length) this.desertions(monsters);
     const lead = this.extras.leader?.id;
     const leaderUp = !!lead && this.conscious().some((h) => h.id === lead);
+    const standing = this.conscious();
+    const bonds = bondsFor(this.ix, standing);
+    const cover: string[] = [];
+    for (const h of standing) {
+      const partner = standing.find(x => x.id === this.extras.cover?.[h.id]);
+      if (!partner || bonds[h.id]?.length) continue;
+      bonds[h.id] = [{type:"modifyStat", stat:"evasion", amount:1}];
+      cover.push(partner.name+" covers "+h.name);
+    }
     const result = runCombat(this.ix, this.party, monsters, {
       seed: this.rng.int(0, 2 ** 31 - 1),
       surprise: opts.surprise,
@@ -332,7 +341,7 @@ export class TripFights extends TripCare {
       ...(lead ? { leader: lead } : {}),
       ...(this.extras.research ? { research: this.extras.research } : {}),
       ...(this.ix.floor(this.depth).ground ? { ground: this.ix.floor(this.depth).ground } : {}),
-      ...(this.ix.lib.ties.length ? { bonds: bondsFor(this.ix, this.conscious()) } : {}),
+      bonds,
     });
     const summoned = new Set(result.log.filter((e) => e.kind === "summon").map((e) => e.target));
     const foes = result.fighters.filter((f) => f.side === "monsters" && !summoned.has(f.uid));
@@ -341,6 +350,7 @@ export class TripFights extends TripCare {
     this.emit("fight", `${heroes} face ${list(foes.map((f) => f.name))}.`, {
       monsters: foes.map(foeSheet),
     });
+    if (cover.length) this.emit("fight", cover.join(". ")+". Trusted cover gives +1 evasion for this fight.");
     for (const r of risen) this.meetRisen(r);
     const carrier = carried && foes[carried.index];
     if (carried && carrier) {

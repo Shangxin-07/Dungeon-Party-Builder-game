@@ -30,7 +30,7 @@ export class BattleEffects extends BattleBase {
           break;
         }
         case "heal":
-          this.heal(target, Math.round(e.amount + (e.scale ?? 0) * this.stat(actor, "spellPower")));
+          this.heal(target, Math.round(e.amount + (e.scale ?? 0) * this.stat(actor, "spellPower")), actor.uid);
           break;
         case "applyStatus":
           this.applyStatus(target, e.status, e.turns, e.chance ?? 1, actor.side === target.side);
@@ -228,7 +228,7 @@ export class BattleEffects extends BattleBase {
     });
   }
 
-  protected heal(target: Fighter, amount: number): void {
+  protected heal(target: Fighter, amount: number, actor: string): void {
     const before = target.hp;
     target.hp = Math.min(target.derived.maxHp, target.hp + amount);
     const gained = target.hp - before;
@@ -236,7 +236,7 @@ export class BattleEffects extends BattleBase {
       target.state = "up";
       target.bleed = BLEED_ROUNDS;
       this.emit({
-        kind: "revived",
+        kind: "revived", actor,
         target: target.uid,
         amount: gained,
         text: `${target.name} is back on their feet (+${gained} HP).`,

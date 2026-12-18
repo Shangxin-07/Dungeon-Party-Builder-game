@@ -1,4 +1,4 @@
-import { pending, waitingFor, type Request } from "../../sim/town/companions";
+import { deadlineText, pending, waitingFor, type Request } from "../../sim/town/companions";
 import { companionWords } from "./voices";
 import { partyAlignment } from "../../sim/alignment";
 import type { Hero } from "../../sim/hero";
@@ -111,12 +111,21 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       "Retainers cost " + bill + " if everyone here stays home." +
       (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." : " That leaves " + (t.gold-debt-bill) + " gold."),
     action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
+  for (const f of t.companions.farewells??[]) {
+    const hero=workers.find(h=>h.id===f.who);
+    if(hero && t.day-f.day<=5) add({id:"crew-goodbye-"+f.friend+"-"+f.who+"-"+f.day,
+      priority:"story",hero,title:"An empty place",text:f.text});
+  }
   for (const q of t.companions.requests) {
     const hero=workers.find(h=>h.id===q.who);
     if (!hero) continue;
-    if (q.answered) {
+    if (q.state==="apart" && pending(q) && !waitingFor(t,q)) {
+      const final=q.deadline!-t.day<=2;
+      add({id:q.id+(final?"-notice":"-repair"),priority:"urgent",hero,request:q,
+        title:final?"Final notice":"A broken promise",text:companionWords(hero,q)+" "+deadlineText(q,t.day)});
+    } else if (q.answered) {
       if (t.day-q.answered<=2) add({id:q.id+"-reply",priority:"story",hero,
-        title:q.state==="together"?"Back together":q.state==="apart"?"An empty place":"Understood",
+        title:q.state==="together"?"Back together":q.state==="expired"?"Still waiting":"Understood",
         text:companionWords(hero,q)});
     } else if (pending(q) && !waitingFor(t,q) && (q.state==="open" || (q.state==="later" && t.day>=q.day+2))) {
       add({id:q.id,priority:"guide",hero,title:"A companion for the next trip",
@@ -161,6 +170,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     text:"Three of four sharing an alignment give a party its direction. Good and Evil can clash. Check each recruit against the selected crew.",action:party});
   const weak = gearCheck(ix,t.orders.targetFloor,crew);
   for (const h of workers) {
+    if (t.companions.requests.some(q=>q.who===h.id && !q.answered)) continue;
     const card = jump("See "+h.name,"hero-"+h.id,"hero-card-"+h.id);
     if (h.raiseAsk || isLow(ix,h)) add({id:"morale-"+h.id,priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
       text:h.raiseAsk?"Could we settle my pay before the next trip?":"I’m finding it hard to keep going. Could we talk before I go back down?",action:card});
