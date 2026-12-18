@@ -1,3 +1,5 @@
+import { pending, waitingFor, type Request } from "../../sim/town/companions";
+import { companionWords } from "./voices";
 import { partyAlignment } from "../../sim/alignment";
 import type { Hero } from "../../sim/hero";
 import type { Index } from "../../sim/library";
@@ -13,6 +15,7 @@ export type Ledger = NonNullable<TownState["advisor"]>;
 export type Line = Ledger["journal"][number];
 export type Speech = {
   id: string; title: string; text: string; hero?: Hero;
+  request?: Request;
   priority: "urgent" | "story" | "guide" | "request" | "chatter";
   action?: { label: string; fold: string; target: string };
 };
@@ -108,6 +111,18 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       "Retainers cost " + bill + " if everyone here stays home." +
       (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." : " That leaves " + (t.gold-debt-bill) + " gold."),
     action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
+  for (const q of t.companions.requests) {
+    const hero=workers.find(h=>h.id===q.who);
+    if (!hero) continue;
+    if (q.answered) {
+      if (t.day-q.answered<=2) add({id:q.id+"-reply",priority:"story",hero,
+        title:q.state==="together"?"Back together":q.state==="apart"?"An empty place":"Understood",
+        text:companionWords(hero,q)});
+    } else if (pending(q) && !waitingFor(t,q) && (q.state==="open" || (q.state==="later" && t.day>=q.day+2))) {
+      add({id:q.id,priority:"guide",hero,title:"A companion for the next trip",
+        text:companionWords(hero,q),request:q});
+    }
+  }
   const days = Math.max(0,...crew.map(h=>restDays(ix,h)));
   const reserves = workers.filter(h=>!t.party.includes(h.id) && !restDays(ix,h));
   if (days) add({id:"rest",priority:"guide", title:"Give them a breather",

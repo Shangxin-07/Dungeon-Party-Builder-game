@@ -1,3 +1,4 @@
+import { Memories } from "./Companions";
 /**
  * The roster: each hero's card, gear, pack and porter training.
  */
@@ -312,6 +313,7 @@ export function HeroCard({
           ].join(" · ")}
         </p>
       ) : null}
+      <Memories town={town} h={h} />
       {open ? null : <KitStrip hero={h} slots={sheet.derived.carrySlots} />}
       {miner && !town.camp ? <MinerTraining town={town} hero={h} act={act} /> : null}
       {trainReady ? <PorterTraining hero={h} act={act} /> : null}

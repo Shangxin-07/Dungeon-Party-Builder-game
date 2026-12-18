@@ -1714,3 +1714,11 @@ Design direction, pending playtesting. Give each adventurer reasons to speak, pe
 - **Delivery.** Pace conversations, avoid repeated requests and keep urgent advice accessible. Save relationships, outstanding requests and quest progress with the guild.
 
 A first playable example could follow a cleric who recognises a mark in the Warrens and asks to return with the scout who saved her. The player should understand why she chose that scout, see the effect of sending them together and hear what they discovered on their return.
+
+### M10.01–06 · Companion requests
+
+Heroes remember shared returns, fallen companions and crews that rescued them. Each shared return adds one point of trust. Each rescue adds three from the rescued hero towards each returning rescuer. Memories appear when news arrives in town. Older saves start with empty histories.
+
+At two points a hero can ask for a companion through the portrait. Existing ties influence the choice. At most two requests can be outstanding. Once either hero asks, the pair needs a new rescue to prompt another request. Use the Companions filter in the conversation journal to revisit exchanges.
+
+Accepting leaves the lineup in the player's hands. The party screen shows the pair in proposed, saved and current crews. Sending the requester without an available promised companion triggers a warning. Unavailable heroes put requests on hold. The returning hero acknowledges the outcome. These choices have no combat or morale effects yet.

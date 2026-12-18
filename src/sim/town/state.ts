@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 28;
+export const TOWN_VERSION = 29;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -237,6 +237,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  companions: import("./companions").Companions;
   /** Absent on older saves. The replay and raid buffers only cover recent days. */
   career?: { launched: number; raids: number; repelled: number; firstRaid?: number };
   /** The clerk's identity and spoken lines travel with the guild, including file saves. */

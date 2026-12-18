@@ -503,7 +503,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       <div className="town-grid">
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
         <div className="guild-column">
-          {!watching && !crisis && <Tutorial key={slot} town={town} remember={advisor =>
+          {!watching && !crisis && <Tutorial key={slot} town={town} act={act} remember={advisor =>
             setGame(g => g.town === town ? { ...g, town: { ...town, advisor } } : g)
           } />}
         <div className={paneClass("left")} aria-label="The guild">

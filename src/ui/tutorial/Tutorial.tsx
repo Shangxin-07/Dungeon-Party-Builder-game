@@ -1,3 +1,5 @@
+import type { Act } from "../town/shared";
+import { Reply } from "../town/Companions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdvisorPortrait, Portrait } from "../art/Portrait";
 import { clerkName, conversations, ledgerFor, note, type Ledger, type Speech } from "./conversations";
@@ -98,7 +100,7 @@ type Mode = "Guided" | "Advisory" | "Silent";
 const MODE = "dpb-ui-advisor";
 const CHAT = "dpb-ui-chatter";
 
-export function Tutorial({ town, remember }: { town: TownState; remember: (book: Ledger) => void }) {
+export function Tutorial({ town, act, remember }: { town: TownState; act: Act; remember: (book: Ledger) => void }) {
   const [stored, setStored] = useState(loadProgress);
   const [mode, setMode] = useState<Mode>(() => {
     const pref = readStored(MODE);
@@ -106,6 +108,7 @@ export function Tutorial({ town, remember }: { town: TownState; remember: (book:
       stored?.off || (!stored && town.day > 1) ? "Advisory" : "Guided";
   });
   const [chatter,setChatter] = useState(readStored(CHAT) !== "off");
+  const [companionsOnly,filterCompanions] = useState(false);
   const [panel,setPanel] = useState<"journal"|"options">();
   const [selected,select] = useState<string>();
   const [pinned,pin] = useState<string>();
@@ -306,8 +309,15 @@ export function Tutorial({ town, remember }: { town: TownState; remember: (book:
           <div className="speaker-bubble">
             {panel==="journal" ? <>
               <strong>Conversation journal</strong>
-              {!book.journal.length && <p>No conversations yet.</p>}
-              {book.journal.slice().reverse().map((l,i)=><details key={i}>
+              <div className="speaker-nav">
+                <button aria-pressed={!companionsOnly} onClick={()=>filterCompanions(false)}>All</button>
+                <button aria-pressed={companionsOnly} onClick={()=>filterCompanions(true)}>Companions</button>
+              </div>
+              {town.companions.requests.some(q=>!q.answered && !q.outing) &&
+                <button className="link small" onClick={()=>{setPanel(undefined);showFold("party","crew-requests");}}>Review requests</button>}
+              {(!book.journal.length || (companionsOnly && !book.journal.some(l=>l.id.startsWith("crew-")))) &&
+                <p>{companionsOnly?"No companion conversations yet.":"No conversations yet."}</p>}
+              {book.journal.filter(l=>!companionsOnly||l.id.startsWith("crew-")).reverse().map((l,i)=><details key={l.id+"-"+i}>
                 <summary>Day {l.day} · {l.name} · {l.title}</summary><p>{l.text}</p>
               </details>)}
             </> : panel==="options" ? <>
@@ -330,7 +340,7 @@ export function Tutorial({ town, remember }: { town: TownState; remember: (book:
                   </button>
                   <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
                 </div>
-              </> : <div className="row-buttons">
+              </> : current.request ? <Reply q={current.request} act={act} portrait/> : <div className="row-buttons">
                 {current.action && <button className="btn btn-main small" onClick={()=>{
                   const a=current.action!;
                   showFold(a.fold,a.target);

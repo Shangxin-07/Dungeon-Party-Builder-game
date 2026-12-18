@@ -105,6 +105,8 @@ export function hearOfLoss(
   placeSeal(ix, t, o, true);
   stoneNews(ix, t, o);
   coreNews(ix, t, o);
+  // An interrupted trip cannot settle a promise. Keep it paused for survivors.
+  for (const q of t.companions.requests) if (q.outing===o.id && !q.answered) delete q.outing;
   const result = o.result;
   // Any shards they found are gone from where they were (DESIGN.md §20).
   noteShards(ix, t, result, false);

@@ -1,3 +1,4 @@
+import { emptyCompanions } from "./companions";
 /**
  * Starting a town, and the daily crop of recruits.
  */
@@ -93,6 +94,7 @@ export function newTown(
   const opening = opts.camp ? ix.lib.opening : undefined;
   const town: TownState = {
     version: TOWN_VERSION,
+    companions: emptyCompanions(),
     advisor: { seed, journal: [], dismissed: {} },
     career: { launched: 0, raids: 0, repelled: 0 },
     day: 1,

@@ -1,3 +1,4 @@
+import { emptyCompanions } from "./town/companions";
 /**
  * Saves (DESIGN.md §13). A save is the TownState as JSON with a version
  * number. Saves store ids, not copies of content, so they keep working as
@@ -289,6 +290,8 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
     forEachCoreVisit(old, (v) => (v.heart = "hearthstone"));
     return { ...old, version: 28, dungeon: { ...dungeon, hearts: { hearthstone: core } } };
   },
+  // Old reports cannot reliably identify who witnessed each rescue.
+  28: (_ix, old) => ({ ...old, version: 29, companions: emptyCompanions() }),
 };
 
 /** Every trip result's visit to a heart (`result.core`), anywhere in a save. */
