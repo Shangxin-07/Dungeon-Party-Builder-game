@@ -4,11 +4,23 @@ import type { Request } from "../../sim/town/companions";
 /** Wording is stable for a given situation. No expedition or town rolls. */
 export function companionWords(h: Hero,q: Request) {
   const n=q.name;
+  const evil=h.alignment==="evil", good=h.alignment==="good";
+  if(q.state==="apart") {
+    if(q.repair) return good?"Thank you for saying that.":evil?"I expect results this time.":"All right. One more chance.";
+    if(q.prior) return evil?"Again? You’re out of excuses.":good?"I believed you again. That hurts.":"Once is a mistake. Twice is a habit.";
+    return evil?"You broke your word. Fix it.":good?"I’d have understood if you’d told me.":"We had a deal. What happened?";
+  }
+  if (q.state==="settled") return h.motivation==="gold"?"Counted it twice. We’re square.":
+    evil?"A pleasure doing business.":good?"I’ll take it. I’d still have preferred the trip.":"That settles the debt.";
+  if (q.state==="expired") return good?"I wanted to believe you.":evil?"Your promises are worthless.":"I’ll make my own plans from now on.";
+  if (q.state==="together" && q.deadline) return evil?"Good. Remember that next time.":
+    good?"Thank you for making it right. I was glad to see "+n+".":"You came through for me and "+n+". We’re square.";
+  if(q.state==="together" && q.proof) return "You actually sent me with "+n+". That counts for something.";
   if (q.state==="together" && !q.agreed) return "It was good to have "+n+" beside me again.";
   if (q.state==="together") return h.alignment==="evil" ?
     "Good. "+n+" knows exactly where to stand. Keep that in mind." :
     "I looked across at the gate and there was "+n+". Thank you for listening.";
-  if (q.state==="apart") return "I kept a place for "+n+" at the gate. I thought we’d agreed.";
+
   if (q.state==="declined") return h.alignment==="good" ?
     "I understand. Please look after "+n+" while I’m away." : "Right. I’ll tell "+n+" myself.";
   const why=h.morale<35 ? "I’m barely holding it together." :
@@ -29,5 +41,9 @@ export function companionWords(h: Hero,q: Request) {
   // The cleric and mage already give a reason in their own words.
   const specific=(h.alignment==="good" && h.classId==="cleric") ||
     (h.alignment==="evil" && h.classId==="mage");
-  return ask+" "+q.reason+(specific && h.morale>=35 ? "" : " "+why);
+  const ambition=q.target ? (h.motivation==="knowledge" ?
+    "I want to finish my notes. " : "I want to make a name for myself. ")+
+    "Aim for floor "+q.target+" or deeper. " : "";
+  const past=q.proof?"Keep your promises. I want to see the orders. ":q.prior?"I remember the last time you let me down. ":"";
+  return past+ask+" "+ambition+q.reason+(specific && h.morale>=35 ? "" : " "+why);
 }

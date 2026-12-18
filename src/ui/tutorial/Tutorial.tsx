@@ -144,7 +144,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
   const queue: Speech[] = tour ? [
     ...messages.filter(m=>m.priority==="urgent"),
     {id:"tour",priority:"guide",title:tour.title,text:tour.text},
-    ...messages.filter(m=>m.priority==="story" || m.hero)
+    ...messages.filter(m=>m.priority==="story" || (m.hero && m.priority!=="urgent"))
   ] : [...messages];
   if (!queue.some(m=>!m.hero)) queue.push({id:"quiet",priority:"guide",title:"The ledger is clear",
     text:"Nothing pressing just now. Check your orders and the lookout before nightfall."});
@@ -340,7 +340,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
                   </button>
                   <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
                 </div>
-              </> : current.request ? <Reply q={current.request} act={act} portrait/> : <div className="row-buttons">
+              </> : current.request ? <Reply gold={town.gold} q={current.request} act={act} portrait/> : <div className="row-buttons">
                 {current.action && <button className="btn btn-main small" onClick={()=>{
                   const a=current.action!;
                   showFold(a.fold,a.target);

@@ -1,25 +1,58 @@
+import { compensation, opinion, rememberMaster, type Farewell, type Opinion } from "./loyalty";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
-import { tieBetween } from "../ties";
+import { bondsFor, tieBetween } from "../ties";
+import { book as record, edit, news } from "./internal";
 import { awaySet } from "./read";
 import type { Outing, TownState } from "./state";
 
 export type Bond = {
   id: string; name: string; returns: number; rescues: number;
   last: number; floor: number; lost?: number; savedOn?: number; askedOn?: number;
+  doubts?:number;
+  revived?: { day:number; floor:number };
 };
 export type Request = {
   id: string; who: string; friend: string; name: string; day: number;
-  reason: string; state: "open" | "later" | "accepted" | "declined" | "together" | "apart";
+  reason: string; state: "open" | "later" | "accepted" | "declined" | "together" | "apart" | "settled" | "expired";
+  skipped?:boolean; price?:number|null; prior?:number; proof?:boolean; repair?:boolean;
+  target?:number; deadline?:number; mayLeave?:boolean; missed?:boolean;
   agreed?: boolean; outing?: string; answered?: number;
 };
 export type Companions = {
   bonds: Record<string, Bond[]>;
   requests: Request[];
   heard: string[];
+  master?:Record<string,Opinion>;
+  farewells?:Farewell[];
+  rewarded?: Record<string,number>;
+  runs?: Record<string,{key:string; count:number}>;
 };
 export const emptyCompanions = (): Companions => ({bonds:{}, requests:[], heard:[]});
-export const trust = (b: Bond) => b.returns + 3*b.rescues;
+export const trust = (b: Bond) => b.returns + 3*b.rescues + (b.revived ? 3 : 0);
+const keyFor = (ids:string[])=>JSON.stringify([...ids].sort());
+export function crewPlan(ix:Index,t:TownState,ids:string[]) {
+  const team=t.roster.filter(h=>ids.includes(h.id));
+  const key=keyFor(ids);
+  const count=ids.length<2 ? 0 : Math.min(...ids.map(id=>{
+    const run=t.companions.runs?.[id];
+    return run?.key===key ? run.count : 0;
+  }));
+  const fit=team.filter(h=>h.condition==="ok" && !h.injuries.length);
+  const due=count>=3 && count%3===0 && fit.length===ids.length && !t.orders.mission;
+  const boost=due ? fit.filter(h=>h.morale<70 && t.companions.rewarded?.[h.id]!==count).map(h=>h.id) : [];
+  const cover:Record<string,string>={};
+  const ties=bondsFor(ix,team);
+  for (const h of fit) {
+    if (ties[h.id]?.length) continue;
+    const partner=(t.companions.bonds[h.id]??[]).filter(b=>{
+      const x=fit.find(p=>p.id===b.id);
+      return x && trust(b)>=3 && tieBetween(ix,h,x)?.tie.id!=="old-score";
+    }).sort((a,b)=>trust(b)-trust(a))[0];
+    if (partner) cover[h.id]=partner.id;
+  }
+  return {count,boost,cover};
+}
 export const pending = (q: Request) => !q.answered && !q.outing;
 export const involved = (q: Request, id: string) => q.who===id || q.friend===id;
 
@@ -36,17 +69,98 @@ export function waitingFor(t: TownState, q: Request) {
 export function answer(t: TownState, id: string, choice: "accepted"|"later"|"declined"): TownState {
   const q = t.companions.requests.find(r=>r.id===id);
   if (!q || !pending(q) || waitingFor(t,q)) return t;
+  if (q.state==="apart") {
+    if(choice!=="accepted" || q.repair) return t;
+    const next=edit(t);
+    next.companions.requests.find(x=>x.id===id)!.repair=true;
+    return next;
+  }
+  if (choice==="accepted" && q.proof) return t;
+  if (q.state==="accepted" && choice!=="accepted") {
+    if(choice!=="declined") return t;
+    const next=edit(t);
+    const cancelled=next.companions.requests.find(x=>x.id===id)!;
+    cancelled.state="declined";
+    cancelled.answered=t.day;
+    rememberMaster(next,q.who,-1,"Cancelled the promised trip with "+q.name);
+    return next;
+  }
   const updated: Request = {...q, state:choice, day:t.day};
   if (choice==="declined") updated.answered=t.day;
   return {...t,companions:{...t.companions,requests:t.companions.requests.map(r=>r===q ? updated : r)}};
 }
 
+// Older save files retain the price already offered.
+export const quote=(q:Request)=>q.price===undefined ? 20 : q.price;
+export function settlePromise(t:TownState,id:string) {
+  const q=t.companions.requests.find(x=>x.id===id);
+  const settlement=q && quote(q);
+  if (!settlement || !q || !pending(q) || q.state!=="apart" || waitingFor(t,q) || t.gold<settlement) return t;
+  const next=edit(t);
+  record(next,"wages",-settlement);
+  const updated=next.companions.requests.find(x=>x.id===id)!;
+  updated.state="settled";
+  updated.answered=t.day;
+  rememberMaster(next,q.who,1,"Paid the agreed "+settlement+" gold");
+  news(next,"The guild paid "+settlement+" gold in place of the promised expedition.","good");
+  return next;
+}
+
+export const meetsGoal=(q:Request,ids:string[],target:number)=>
+  ids.includes(q.friend) && target>=(q.target??1);
+
+export function deadlineText(q:Request,day:number) {
+  const risk=q.mayLeave ? "I’ll leave the guild" : "I’ll lose more trust in you";
+  const settlement=quote(q);
+  return (q.repair?"You’ve apologised. Send me with ":"Apologise and send me with ")+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+
+    " by the end of day "+q.deadline+(settlement?", or pay "+settlement+" gold. ":". I won’t take gold. ")+
+    (q.deadline!-day<=2 ? "Last chance. " : "")+risk+" after that.";
+}
+
+// Count only days on which the player could actually honour the promise.
+export function checkPromises(t:TownState,previous:TownState,leave:(h:Hero)=>void) {
+  for (const q of t.companions.requests) {
+    if (!q.deadline || q.answered || q.state!=="apart") continue;
+    if(!previous.companions.requests.some(x=>x.id===q.id && x.state==="apart")) continue;
+    // A trip ordered while both were available costs one opportunity, however long it took.
+    if (q.outing || waitingFor(t,q) || (!q.skipped && waitingFor(previous,q))) {
+      q.deadline++;
+      continue;
+    }
+    delete q.skipped;
+    const h=t.roster.find(x=>x.id===q.who)!;
+    if (q.deadline===t.day+2)
+      news(t,h.name+" gives final notice. "+deadlineText(q,t.day),"bad");
+    if (t.day<=q.deadline) continue;
+    q.state="expired";
+    q.answered=t.day;
+    if (q.mayLeave) {
+      const words=h.alignment==="evil"?"Find someone else to take your orders.":
+        h.alignment==="good"?"I gave you every chance. I can’t stay.":"We had a deal. I’m done.";
+      news(t,h.name+" said “"+words+"”","bad");
+      news(t,h.name+" lost faith in the guild over the broken promise to travel with "+q.name+".","bad");
+      leave(h);
+    } else {
+      rememberMaster(t,h.id,-1,"Ignored the deadline for "+q.name);
+      news(t,h.name+" lost another point of trust in you.","bad");
+    }
+  }
+}
+
 // Called before the party leaves, while availability is still public information.
 export function departTogether(t: TownState, outing: string) {
   for (const q of t.companions.requests) {
-    if (!pending(q) || !t.party.includes(q.who) || waitingFor(t,q)) continue;
-    if (t.party.includes(q.friend) || q.state==="accepted") {
-      q.agreed=q.state==="accepted";
+    if (!pending(q) || waitingFor(t,q)) continue;
+    const sending=t.party.includes(q.who);
+    const met=sending && meetsGoal(q,t.party,t.orders.targetFloor);
+    if(q.state==="apart" && (!q.repair || !met)) {
+      if(sending || t.party.includes(q.friend)) q.skipped=true;
+      continue;
+    }
+    if(!sending) continue;
+    if (met || q.state==="accepted") {
+      q.missed=!met;
+      q.agreed=q.state==="accepted" || q.state==="apart";
       q.outing=outing;
     }
   }
@@ -85,6 +199,25 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
     for (const friend of home) if (friend.id!==h.id) bond(t,h,friend,floor).returns++;
     for (const friend of fallen) bond(t,h,friend,floor).lost=t.day;
   }
+  // Only complete delves advance a crew. A different lineup resets its participants only.
+  const runs=book.runs??={};
+  const key=keyFor(o.heroes);
+  const complete=o.result.outcome==="returned" && home.length===o.heroes.length &&
+    !o.result.orders.mission && o.result.roomsVisited>0;
+  for (const h of home) {
+    const last=runs[h.id];
+    if (complete || last?.key!==key) delete book.rewarded?.[h.id];
+    if (complete) runs[h.id]={key,count:last?.key===key ? last.count+1 : 1};
+    else if (last?.key!==key) delete runs[h.id];
+  }
+  for (const e of o.result.log) {
+    if (e.combat?.kind!=="revived") continue;
+    const patient=home.find(h=>h.id===e.combat?.target);
+    const healer=home.find(h=>h.id===e.combat?.actor);
+    if (patient && healer && patient!==healer)
+      bond(t,patient,healer,e.floor).revived={day:t.day,floor:e.floor};
+  }
+  for (const h of rescued) rememberMaster(t,h.id,2,"Sent a rescue crew");
   for (const h of rescued) for (const friend of home) {
     const b=bond(t,h,friend,floor);
     b.rescues++;
@@ -95,26 +228,43 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
       delete q.outing;
       continue;
     }
-    q.state=o.heroes.includes(q.friend) ? "together" : "apart";
-    q.answered=t.day;
+    if (q.missed || !o.heroes.includes(q.friend)) {
+      const speaker=home.find(h=>h.id===q.who)!;
+      delete q.outing;
+      q.state="apart";
+      const m=rememberMaster(t,q.who,-2,"Broke the promise to travel with "+q.name);
+      q.prior=m.breaches++;
+      q.price=compensation(speaker,t.gold,m.breaches);
+      q.deadline=t.day+Math.max(3,5-q.prior);
+      q.mayLeave=m.score<=-4 || m.breaches>=3 || speaker.motivation==="glory" || speaker.backstory==="deserter" || speaker.morale<35;
+      news(t,speaker.name+" wants the guild to make good on its promise. "+deadlineText(q,t.day),"bad");
+    } else {
+      if(q.agreed || q.proof) rememberMaster(t,q.who,q.deadline?2:1,
+        (q.deadline?"Repaired the promise":q.proof?"Proved dependable":"Kept your word")+" with "+q.name);
+      q.state="together";
+      q.answered=t.day;
+      if (q.deadline) news(t,"You kept your word to "+q.name+" and "+home.find(h=>h.id===q.who)!.name+".","good");
+    }
   }
   reconcile(t);
   if (fallen.length || book.requests.filter(q=>!q.answered).length>=2) return;
   // Keep a familiar crew from presenting another request on every return.
   if (!rescued.length && book.requests.some(q=>home.some(h=>involved(q,h.id)) &&
     (!q.answered || t.day-q.answered<3))) return;
-  const busy=(id:string)=>book.requests.some(q=>involved(q,id) && (!q.answered || t.day-q.answered<6));
+  const busy=(id:string)=>book.requests.some(q=>q.who===id && (!q.answered || t.day-q.answered<6));
   const choices=[...rescued,...home].flatMap(h=>{
     if (busy(h.id) || h.porter || !t.roster.some(x=>x.id===h.id)) return [];
     return (book.bonds[h.id]??[]).flatMap(b=>{
-      const friend=home.find(x=>x.id===b.id);
-      if (!friend || busy(friend.id) || trust(b)<2 || !t.roster.some(x=>x.id===friend.id)) return [];
+      const friend=t.roster.find(x=>x.id===b.id);
+      const outside=!home.some(x=>x.id===b.id);
+      if(outside && (trust(b)<3 || b.lost || friend?.porter)) return [];
+      if (!friend || busy(friend.id) || trust(b)<2) return [];
       const reverse=book.bonds[b.id]?.find(x=>x.id===h.id);
       const asked=Math.max(b.askedOn??0,reverse?.askedOn??0);
-      if (asked && (b.savedOn??0)<=asked) return [];
+      if (asked && Math.max(b.savedOn??0,b.revived?.day??0)<=asked) return [];
       const tie=tieBetween(ix,h,friend)?.tie.id;
       if (tie==="bad-blood" || tie==="old-score") return [];
-      const score=trust(b)+(b.savedOn===t.day?20:0)+(h.motivation==="comrades"?2:0)+(tie?1:0);
+      const score=Math.min(trust(b),10)+(outside?12:0)+(b.savedOn===t.day || b.revived?.day===t.day?20:0)+(h.motivation==="comrades"?2:0)+(tie?1:0);
       return [{h,b,score}];
     });
   });
@@ -122,7 +272,11 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   if (!choice) return;
   const {h,b}=choice;
   b.askedOn=t.day;
-  const reason=b.savedOn ? b.name+" was on the crew that brought me home on day "+b.savedOn+"." :
+  const reason=b.revived && b.revived.day>=(b.savedOn??0) ?
+    b.name+" got me back on my feet on floor "+b.revived.floor+"." : b.savedOn ? b.name+" was on the crew that brought me home on day "+b.savedOn+"." :
     "We’ve come home together "+(b.returns===2?"twice":b.returns===3?"three times":b.returns+" times")+".";
-  book.requests.push({id:"crew-"+o.id,who:h.id,friend:b.id,name:b.name,day:t.day,reason,state:"open"});
+  const m=opinion(t,h.id);
+  const ambitious=h.motivation==="knowledge" || h.motivation==="glory";
+  const target=ambitious && b.returns>=3 ? (floor===1 && b.returns>=6 ? 2 : floor>=2 ? floor : undefined) : undefined;
+  book.requests.push({id:"crew-"+o.id,prior:m.breaches,proof:m.breaches>=2 && m.score<0,...(target ? {target} : {}),who:h.id,friend:b.id,name:b.name,day:t.day,reason,state:"open"});
 }

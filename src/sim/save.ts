@@ -1,3 +1,4 @@
+import { rememberMaster } from "./town/loyalty";
 import { emptyCompanions } from "./town/companions";
 /**
  * Saves (DESIGN.md §13). A save is the TownState as JSON with a version
@@ -385,6 +386,14 @@ export function importSave(ix: Index, text: string): TownState {
       `That save uses things this version of the game doesn't have: ${missing.slice(0, 5).join(", ")}` +
         `${missing.length > 5 ? ` and ${missing.length - 5} more` : ""}.`,
     );
+  // Early M10 saves charged missed deadlines to the friend instead of the player.
+  for (const [id,bonds] of Object.entries(town.companions?.bonds??{})) {
+    for (const b of bonds) if (b.doubts) {
+      const m=rememberMaster(town,id,-b.doubts,"Earlier broken promises involving "+b.name);
+      m.breaches+=b.doubts;
+      delete b.doubts;
+    }
+  }
   return town;
 }
 

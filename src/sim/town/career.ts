@@ -1,4 +1,4 @@
-import { pending, waitingFor } from "./companions";
+import { meetsGoal, pending, waitingFor } from "./companions";
 import { DEFAULT_ORDERS } from "../expedition";
 import { fatigueTier, inCampClass } from "../hero";
 import type { Index } from "../library";
@@ -59,8 +59,14 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   const reasons: string[] = [];
   for (const q of t.companions.requests) {
     const speaker=heroes.find(h=>h.id===q.who);
-    if (speaker && pending(q) && q.state==="accepted" && !t.party.includes(q.friend) && !waitingFor(t,q))
-      reasons.push("You promised "+speaker.name+" a trip with "+q.name+". Sending now breaks that promise.");
+    if(!speaker && heroes.some(h=>h.id===q.friend) && pending(q) && q.state==="apart" && !waitingFor(t,q))
+      reasons.push("Sending "+q.name+" without "+t.roster.find(h=>h.id===q.who)?.name+" costs a day of the repair window.");
+    if(speaker && pending(q) && q.state==="apart" && !q.repair && !waitingFor(t,q)) {
+      reasons.push("Apologise to "+speaker.name+" before departure or this trip won’t repair the promise.");
+      continue;
+    }
+    if (speaker && pending(q) && (q.state==="accepted" || q.state==="apart") && !meetsGoal(q,t.party,floor) && !waitingFor(t,q))
+      reasons.push("You promised "+speaker.name+" a trip with "+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+(q.state==="apart"?". This trip won’t repair it.":". Sending now breaks that promise."));
   }
   const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id));
   if (heroes.length === 1) reasons.push(reserve.length

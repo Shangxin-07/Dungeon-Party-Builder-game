@@ -1722,3 +1722,31 @@ Heroes remember shared returns, fallen companions and crews that rescued them. E
 At two points a hero can ask for a companion through the portrait. Existing ties influence the choice. At most two requests can be outstanding. Once either hero asks, the pair needs a new rescue to prompt another request. Use the Companions filter in the conversation journal to revisit exchanges.
 
 Accepting leaves the lineup in the player's hands. The party screen shows the pair in proposed, saved and current crews. Sending the requester without an available promised companion triggers a warning. Unavailable heroes put requests on hold. The returning hero acknowledges the outcome. These choices have no combat or morale effects yet.
+
+### M10.07–12 · Familiar crews and promises
+
+A crew earns a lift after every three completed delves with the same members. On its next ordinary delve, if the entire crew is healthy, each member below 70 morale gains one point. Renaming, rearranging rows and alternating intact crews preserve progress. Substitutions change the crew count while personal trust stays with each adventurer.
+
+At three trust, one healthy companion can provide +1 evasion if both start the fight on their feet. An existing combat tie effect takes precedence. The party preview names the pairs and the expedition log describes who provided cover. A hero revived in battle remembers the healer and the floor on returning to town. The first such memory adds three trust towards that healer.
+
+Glory and Knowledge heroes who have returned together at least three times from expeditions may ask to aim for a familiar floor with a trusted companion. The order matters. Retreating for safety still honours the promise.
+
+Breaking an accepted promise opens a five-day window to send the requested pair under the agreed orders or settle for 20 gold, recorded under wages. Unavailability pauses the deadline. The portrait and town news give final notice with two days left. Glory seekers, former deserters and heroes below 35 morale at the time of the breach can walk out. Others lose one trust towards that companion. No additional morale penalty applies.
+
+#### Balance trial
+
+200 seeds per route over 40 days using the gate opening, construction and two parties. Compared with M9.65, granting the lift every trip after three raised floor-one mean morale from 63 to 66 and reduced unhappy heroes from 10% to 5%. The adopted three-delve interval yielded 64 morale and 8% unhappy. The climbing route reached floor two in all 200 towns in both versions, averaging 66 morale and 0.1 lost heroes per town in both at report precision. The automated player does not negotiate promises.
+
+Reproduce with `npm run days -- --runs 200 --days 40 --gate-opening --policy 1 --build --parties` and repeat with `--policy climb`.
+
+### M10.13–18 · Trust in the guild master
+
+Each adventurer keeps a separate opinion of the player from −10 to +10. Their sheet shows the last six reasons. Personal bonds and combat cover survive management mistakes. Older saves transfer historical missed-deadline deductions from the friendship to the guild master.
+
+- A kept promise earns one point. A rescue earns two for the rescued adventurer. Passing over a fit hero for five consecutive departures costs one point once per stretch.
+- Cancelling costs one point. Breaking an accepted promise costs two and adds a permanent breach to the personal history. Ignoring the deadline costs a further point for someone who stays.
+- A repair requires an apology followed by the agreed expedition. It restores two points. Ordinary rotation cannot silently reconcile a grievance. Sending either hero elsewhere when both were available uses one day of the window. Injury and unavoidable absence pause it.
+- The first breach allows five days, the second four and later ones three. Trust at −4 or below or a third breach can trigger a resignation ultimatum, alongside existing personality and morale triggers. After two breaches someone who still distrusts the player wants proof in the form of actual orders.
+- Settlement restores one point. The fixed quote starts at 20 gold plus 10 per level beyond the first, 15 per previous breach and 10 per full 100 in the treasury (15 for gold seekers). Heroes motivated by comrades refuse payment. Only gold seekers accept repeat settlements.
+- Adventurers can ask for a trusted friend from another crew or compete for the same companion. Glory and knowledge seekers can request floor two after six shared returns on floor one.
+- After a dismissal or resignation, close companions each lose one point of trust in the guild master. The strongest connection speaks through the portrait, recalling a revival, rescue or shared trips.

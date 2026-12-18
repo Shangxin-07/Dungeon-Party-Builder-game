@@ -21,7 +21,9 @@ import { researchTiers } from "./research";
 import { applyKills } from "../dungeon";
 import { fatigueTier } from "../hero";
 import type { Index } from "../library";
-import { applyMorale } from "../morale";
+import { passedOver, opinionOfMaster } from "./loyalty";
+import { crewPlan } from "./companions";
+import { applyMorale, nudgeMorale } from "../morale";
 import { type Outing, type ScavengedGear, type TownState, TownError } from "./state";
 import {
   findHero,
@@ -55,6 +57,11 @@ export function launch(
   const why = cantLaunch(ix, town);
   if (why) throw new TownError(why);
   const t = edit(town);
+  const crew = crewPlan(ix,t,t.party);
+  for (const h of t.roster) if (crew.boost.includes(h.id)) {
+    (t.companions.rewarded??={})[h.id]=crew.count;
+    nudgeMorale(ix,h,1,"Setting out with a familiar crew",t.day);
+  }
   const party = structuredClone(t.party.map((id) => findHero(t, id)!));
   const porters = structuredClone(t.porters.map((id) => findHero(t, id)!));
   const seed = roll(t, (rng) => rng.int(0, 2 ** 31 - 1));
@@ -91,6 +98,7 @@ export function launch(
   // Who leads, and how unruly the party is (M7.05, DESIGN.md §17.5).
   const cmd = partyCommand(ix, party, t.leader);
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
+    cover: crew.cover,
     site: visit,
     gear,
     porters,
@@ -115,6 +123,7 @@ export function launch(
   for (const h of t.roster) {
     if (away.has(h.id) || h.porter) continue;
     const fit = h.condition === "ok" && !h.injuries.length && !fatigueTier(ix, h);
+    if (fit && !t.camp) passedOver(t,h);
     if (fit) applyMorale(ix, h, { benched: 1 }, startDay);
   }
 
@@ -124,6 +133,7 @@ export function launch(
   const called = name?.trim() || onFile?.name || `${(cmd.leader ?? party[0]!).name}'s party`;
   const expected = startDay + usualDays(ix, orders, liftFloors(ix, t), camp);
   if (t.career) t.career.launched++;
+  for(const id of t.party) opinionOfMaster(t,id).overlooked=0;
   departTogether(t,id);
   t.outings.push({
     id,

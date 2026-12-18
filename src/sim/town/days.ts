@@ -1,4 +1,5 @@
-import { reconcile } from "./companions";
+import { farewell } from "./loyalty";
+import { checkPromises, reconcile } from "./companions";
 /**
  * A day passing in town: the pit at night, morale, quitting, pay (pay.ts) and raises.
  */
@@ -208,6 +209,7 @@ export function dayInTown(ix: Index, t: TownState, h: Hero): void {
 
 /** A hero quits: they keep what they're wearing, and leave the rest (DESIGN.md decision 4). */
 export function quit(ix: Index, t: TownState, h: Hero): void {
+  farewell(t,h);
   const took = EQUIP_SLOTS.map((s) => h.equipment[s]).filter((id): id is string => !!id);
   t.stash.push(...h.pack);
   t.roster = t.roster.filter((x) => x.id !== h.id);
@@ -488,6 +490,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   nightfall(ix, t, away);
   endOfDay(ix, t, away);
   arrivals(ix, t);
+  checkPromises(t,town,h=>quit(ix,t,h));
   reconcile(t);
   freshRecruits(ix, t, names);
   offersDay(ix, t, names);
