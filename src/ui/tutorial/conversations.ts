@@ -150,7 +150,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       text:m.text+(group.length>1?" More in Journal → Personal goals.":""),action:goals});
   }
   for(const q of t.stories?.threads??[]){
-    const hero=home.find(x=>x.id===q.who);
+    const hero=home.find(x=>x.id===(q.heir??q.who));
     if(hero&&q.chapter==="found")add({id:"tale-"+q.who+"-final-found",hero,priority:"story",title:tales[q.key].title+" · The last choice",text:chapterText(q),action:goals});
     if(hero&&q.reply?.text&&(!q.chapter||q.chapter==="lead"))add({id:"letter-"+q.who,hero,priority:"story",title:"After "+tales[q.key].title,text:q.reply.text+(q.chapter?" "+chapterText(q):""),action:goals});
     if(hero&&(q.stage==="offer"||q.stage==="found"))add({id:"tale-"+q.who+q.stage,

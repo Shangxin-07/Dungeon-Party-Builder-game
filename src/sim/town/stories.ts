@@ -79,15 +79,18 @@ const letters:Record<Tale,[string,string]>={
   coast:["The toll man waved me through. Still got it.","The fever broke in the valley last night."],
   steps:["They fit inside my hand now. Both of them.","The Temple sent us twelve tiny thank-you notes."]
 };
-export type Thread={chapter?:"lead"|"search"|"found"|"closed";finale?:string;who:string;name:string;key:Tale;stage:"offer"|"search"|"found"|"done"|"left";reply?:{day:number;share:boolean;text?:string};miss?:number;ending?:string};
+export type Thread={heir?:string;heirName?:string;chapter?:"lead"|"search"|"found"|"closed";finale?:string;who:string;name:string;key:Tale;stage:"offer"|"search"|"found"|"done"|"left";reply?:{day:number;share:boolean;text?:string};miss?:number;ending?:string};
 type Need={who:string;day:number;kind:"rest"|"equipment"|"training"|"library"|"tavern";level:number;weapon?:string};
 export type Stories={
   risks?:Record<string,string>; nextVisit?:number;lastHost?:string;
   tributes?:import("./legacy").Tribute[];memories?:import("./legacy").Memory[];threads:Thread[];need?:Need;asked?:string[]};
 export const voice=(h:Hero,g:string,n:string,e:string)=>h.alignment==="good"?g:h.alignment==="evil"?e:n;
+export function inheritedWords(q:Thread,text:string){
+  return q.heir ? q.name+" told me, “"+text+"”" : text;
+}
 export function words(h:Hero,q:Thread){
   const a=tales[q.key];
-  if(q.stage==="found")return a.find+" "+voice(h,"May I keep it?","Your call, boss.","It belongs to me.");
+  if(q.stage==="found")return inheritedWords(q,a.find)+" "+voice(h,"May I keep it?","Your call, boss.","It belongs to me.");
   if(q.stage==="search")return (q.miss?"Day "+q.miss+" · We turned back before we could search. ":"")+"Complete a normal delve to floor "+a.floor+" or deeper with "+h.name+" without retreating.";
   return a.clue+" "+voice(h,"Will you help me look?","I’d like to check.","Send me down there.")+" "+temperament(h).line;
 }
@@ -105,11 +108,11 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number){
   if(!home.length||floor<1)return;
   const s:Stories=t.stories??={threads:[]};
   for(const q of s.threads){
-    if(q.chapter==="search"&&home.some(h=>h.id===q.who)&&floor>=nextFloor(q)){
+    if(q.chapter==="search"&&home.some(h=>h.id===(q.heir??q.who))&&floor>=nextFloor(q)){
       q.chapter="found";
       news(t,q.name+" · "+heirlooms[q.key][2],"story");
     }
-    if(q.stage==="search"&&home.some(h=>h.id===q.who)&&floor>=tales[q.key].floor){
+    if(q.stage==="search"&&home.some(h=>h.id===(q.heir??q.who))&&floor>=tales[q.key].floor){
       q.stage="found";
       news(t,q.name+" · "+tales[q.key].find,"story");
     }
@@ -136,13 +139,13 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number){
 export function personalDay(ix:Index,t:TownState,away:Set<string>){
   const s=t.stories;
   if(!s)return;
-  for(const q of s.threads)if(q.stage!=="done"&&!t.roster.some(h=>h.id===q.who)&&
+  for(const q of s.threads)if(!q.heir&&!t.settlement?.retired.some(r=>r.hero.id===q.who)&&q.stage!=="done"&&!t.roster.some(h=>h.id===(q.heir??q.who))&&
     !t.memorial.some(m=>m.heroId===q.who&&m.fate==="lost")&&!t.sites.some(s=>s.trapped.some(x=>x.hero.id===q.who)))q.stage="left";
   for(const q of s.threads){
-    const r=q.reply,h=t.roster.find(x=>x.id===q.who);
+    const r=q.reply,h=t.roster.find(x=>x.id===(q.heir??q.who));
     if(!r||r.text||r.day>t.day||!h||awaySet(t).has(h.id))continue;
     q.chapter="lead";
-    r.text=letters[q.key][r.share?1:0];
+    r.text=inheritedWords(q,letters[q.key][r.share?1:0]);
     r.day=t.day;
     if(r.share)t.stash.push("bandages","bandages");
     else nudgeMorale(ix,h,4,tales[q.key].title,t.day);
@@ -164,8 +167,8 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
   news(t,h.name+" wanted "+needWords(n)+". Goal met. +3 morale and +1 trust in you.","story");
 }
 export function decideStory(ix:Index,town:TownState,id:string,choice:"accept"|"keep"|"share"){
-  const t=edit(town),q=t.stories?.threads.find(x=>x.who===id),h=t.roster.find(x=>x.id===id);
-  if(!q||!h||awaySet(t).has(id))return town;
+  const t=edit(town),q=t.stories?.threads.find(x=>x.who===id),h=t.roster.find(x=>x.id===(q?.heir??id));
+  if(!q||!h||awaySet(t).has(h.id))return town;
   if(choice==="accept"){
     if(q.stage!=="offer")return town;
     q.stage="search";
@@ -183,7 +186,7 @@ export function decideStory(ix:Index,town:TownState,id:string,choice:"accept"|"k
     for(const x of t.roster)if(!awaySet(t).has(x.id))nudgeMorale(ix,x,6,a.title,t.day);
     q.ending=a.share+" · +6 morale at home";
   }
-  rememberMaster(t,id,1,a.title);
+  rememberMaster(t,h.id,1,a.title);
   news(t,h.name+" · "+q.ending+" · +1 trust in you.","story");
   return t;
 }
@@ -195,14 +198,14 @@ export function nextFloor(q:Thread){
 export function chapterText(q:Thread){
   const [name,,find]=heirlooms[q.key];
   if(q.finale)return q.finale;
-  if(q.chapter==="found")return find;
-  if(q.chapter==="search")return "Complete a normal delve with "+q.name+" to floor "+nextFloor(q)+" or deeper for "+name+".";
+  if(q.chapter==="found")return inheritedWords(q,find);
+  if(q.chapter==="search")return "Complete a normal delve with "+(q.heirName??q.name)+" to floor "+nextFloor(q)+" or deeper for "+name+".";
   return (q.reply?.share?"The people we helped sent a map. ":"I traced a mark on the keepsake. ")+
     "It leads to "+name+" on floor "+nextFloor(q)+".";
 }
 export function chapterChoice(ix:Index,town:TownState,id:string,choice:"follow"|"keep"|"give"){
-  const t=edit(town),h=t.roster.find(x=>x.id===id),q=t.stories?.threads.find(x=>x.who===id);
-  if(!h||!q||awaySet(t).has(id))return town;
+  const t=edit(town),q=t.stories?.threads.find(x=>x.who===id),h=t.roster.find(x=>x.id===(q?.heir??id));
+  if(!h||!q||awaySet(t).has(h.id))return town;
   if(choice==="follow"){
     if(q.chapter!=="lead")return town;
     q.chapter="search";
@@ -217,7 +220,7 @@ export function chapterChoice(ix:Index,town:TownState,id:string,choice:"follow"|
       const away=awaySet(t);
       for(const x of t.roster)if(!away.has(x.id))nudgeMorale(ix,x,8,gift,t.day);
       project(t,h,q.key,gift);
-      rememberMaster(t,id,2,gift);
+      rememberMaster(t,h.id,2,gift);
       q.finale=gift+" · +8 morale at home, +2 trust in you.";
     }
   }

@@ -90,3 +90,11 @@ it("highlights a real class picker and lets a partial roster proceed to kit",()=
   expect(at(t,indexOf("camp-held"))).toBe("gear");
   expect(guide(ix,t,tutorialSteps[indexOf("gear")]!).target).toBe("#party-kit");
 });
+
+it("retires first-trip prompts after repeat returns and graduates after promotion",()=>{
+  const t=autoStart(ix,newTown(ix,heroNames,1));
+  t.trips=[{},{}] as TownState["trips"];
+  expect(at(t,indexOf("debrief"))).toBe("watch-xp");
+  t.roster[0]!.level=2;
+  expect(at(t,indexOf("debrief"))).toBeUndefined();
+});

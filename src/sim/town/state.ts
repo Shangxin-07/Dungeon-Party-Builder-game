@@ -462,6 +462,7 @@ export interface Desk {
 
 /** A party on file: who goes, who carries, and their orders. Gear stays on the heroes. */
 export interface SavedParty {
+  former?:{id:string;name:string;classId:string;day:number;replacement?:string}[];
   name: string;
   heroes: string[];
   porters: string[];

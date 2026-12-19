@@ -64,6 +64,11 @@ export function currentStep(
   steps: readonly TutorialStep[] = tutorialSteps,
 ): number {
   let i = Math.max(0, from);
+  // Returning successfully twice demonstrates the expedition loop.
+  if(steps===tutorialSteps && i>0 && t.trips.length>=2){
+    if(!pendingPromotion(t) && t.roster.some(h=>h.level>1))return steps.length;
+    i=Math.max(i,steps.findIndex(s=>s.id==="watch-xp"));
+  }
   // The player may have launched early or used a different route through camp.
   if (steps === tutorialSteps && i > 0 && i < steps.length) {
     if (t.outings.length || t.trips.length) i = Math.max(i, steps.findIndex(s => s.id === "away"));

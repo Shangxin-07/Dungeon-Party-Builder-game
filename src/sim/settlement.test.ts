@@ -1,3 +1,5 @@
+import {storyReturn,chapterChoice,chapterText} from "./town/stories";
+import {succession,retireAt} from "./town/settlement";
 import {dreams} from "./town/settlement";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
@@ -15,7 +17,7 @@ function guild(){
   t.buildings["guild-hall"]=1;
   const h=t.roster[0]!,x=t.roster[1]!;
   for(const [p,q] of [[h,x],[x,h]] as const){
-    t.records[p.id]={...newRecord(t.day),trips:10};
+    t.records[p.id]={...newRecord(t.day),trips:25};
     t.companions.bonds[p.id]=[{id:q.id,name:q.name,last:t.day,floor:1,returns:3,rescues:0}];
   }
   return {t,h,x};
@@ -52,6 +54,7 @@ it("announces a new ambition once, without forcing a retirement",()=>{
   const {t,h}=guild();
   const previous=structuredClone(t);
   previous.records[h.id]!.trips=9;
+  t.records[t.roster[1]!.id]!.trips=9;
   settlementDay(ix,t,previous);
   settlementDay(ix,t,structuredClone(t));
   expect(t.stories?.memories?.filter(m=>m.title==="After the pit")).toHaveLength(1);
@@ -116,4 +119,24 @@ it("spreads early ambitions across roles and remembers them after roster changes
   t.roster.reverse();
   h.favourite="library";
   expect(dreams(t)).toEqual(goals);
+});
+
+it("passes a map separately from the successor's own quest and restores a vacant party",()=>{
+  const {t,h,x}=guild();
+  t.stories={threads:[{who:h.id,name:h.name,key:"farm",stage:"done",chapter:"lead"},
+    {who:x.id,name:x.name,key:"kin",stage:"offer"}]};
+  t.parties=[{heroes:[h.id],name:"First",porters:[],orders:t.orders}];
+  expect(retireAt(t,h)).toBeGreaterThan(10);
+  const u=importSave(ix,exportSave(retire(t,h.id,"Advisor",x.id),new Date()));
+  const v=succession(u,0,x.id);
+  expect(v.parties[0]?.former?.[0]?.replacement).toBe(x.name);
+  storyReturn(v,[v.roster.find(p=>p.id===x.id)!],3);
+  expect(v.stories!.threads[0]!.chapter).toBe("search");
+  storyReturn(v,[v.roster.find(p=>p.id===x.id)!],4);
+  expect(v.stories!.threads[0]!.chapter).toBe("found");
+  expect(chapterText(v.stories!.threads[0]!)).toContain(h.name+" told me");
+  const w=chapterChoice(ix,v,h.id,"keep");
+  expect(w.stash).toContain("legacy-farm");
+  expect(w.stories!.threads[1]!.stage).toBe("offer");
+  expect(succession(w,0).settlement?.archives?.[0]?.name).toBe("First");
 });
