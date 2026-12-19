@@ -451,7 +451,7 @@ export function PartyPanel({
         </p>
       )}
 
-      <div className="controls party-orders">
+      <div className="controls party-orders" id="party-orders">
         {target ? null : (
           <label title="Scouts slip past fights where their best scout can and bring home what they saw. A sneak party creeps to a lair the scouts found and back, as quiet as its loudest member, to fetch what it can without waking the beast.">
             Mission{" "}
@@ -881,7 +881,7 @@ export function PartiesOnFile({
             );
           // Same heroes but other orders, porters or leader (M9.21, #120):
           // launching now would not follow the card.
-          const drift = sameCrew ? fileDrift(town, p) : [];
+          const drift = sameCrew ? fileDrift(ix, town, p) : [];
           const drifted = drift.length > 0;
           const current = sameCrew && !drifted;
           const status = why ? (

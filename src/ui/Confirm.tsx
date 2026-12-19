@@ -14,10 +14,19 @@ export type ConfirmAsk = {
   /** The yes button is a destructive one (delete, dismiss, start over). */
   danger?: boolean;
   /** A tick box under the message, such as "Don't warn me again". */
-  check?: { label: string; onChange: (checked: boolean) => void };
+  check?: ConfirmCheck;
+  /** Several tick boxes, in order (after `check`, if both are given). */
+  checks?: ConfirmCheck[];
+  /** Short lines under the message, such as the risks of a departure. */
+  notes?: string[];
 };
 
+/** A tick box in the dialog; `checked` is how it starts (unticked if left out). */
+export type ConfirmCheck = { label: string; checked?: boolean; onChange: (checked: boolean) => void };
+
 type Pending = ConfirmAsk & { answer: (yes: boolean) => void };
+
+const boxes = (p: ConfirmAsk): ConfirmCheck[] => [...(p.check ? [p.check] : []), ...(p.checks ?? [])];
 
 const listeners = new Set<(p: Pending) => void>();
 
@@ -30,12 +39,12 @@ export function askConfirm(ask: ConfirmAsk): Promise<boolean> {
 /** The dialog itself: over everything, Escape or the backdrop says no. */
 export function ConfirmHost() {
   const [pending, setPending] = useState<Pending>();
-  const [checked, setChecked] = useState(false);
+  const [checked, setChecked] = useState<boolean[]>([]);
   const okRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const on = (p: Pending) => {
-      setChecked(false);
+      setChecked(boxes(p).map((c) => !!c.checked));
       setPending(p);
     };
     listeners.add(on);
@@ -67,19 +76,27 @@ export function ConfirmHost() {
         onClick={(e) => e.stopPropagation()}
       >
         <p>{pending.message}</p>
-        {pending.check ? (
-          <label className="small confirm-check">
+        {pending.notes?.length ? (
+          <ul className="small confirm-notes">
+            {pending.notes.map((n, i) => (
+              <li key={i}>{n}</li>
+            ))}
+          </ul>
+        ) : null}
+        {boxes(pending).map((c, i) => (
+          <label key={i} className="small confirm-check">
             <input
               type="checkbox"
-              checked={checked}
+              checked={!!checked[i]}
               onChange={(e) => {
-                setChecked(e.target.checked);
-                pending.check!.onChange(e.target.checked);
+                const on = e.target.checked;
+                setChecked((all) => all.map((v, j) => (j === i ? on : v)));
+                c.onChange(on);
               }}
             />{" "}
-            {pending.check.label}
+            {c.label}
           </label>
-        ) : null}
+        ))}
         <div className="row-buttons">
           <button
             ref={okRef}

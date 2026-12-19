@@ -3588,7 +3588,7 @@ sup.down {
 }
 
 .confirm-box {
-  width: min(380px, 100%);
+  width: min(420px, 100%);
   padding: 14px 16px;
   border: 1px solid var(--accent);
   border-radius: 10px;
@@ -3603,6 +3603,12 @@ sup.down {
 .confirm-check {
   display: block;
   margin-bottom: 10px;
+}
+
+/* The send dialog's risks (playtest 2026-12-19), one per line. */
+.confirm-notes {
+  margin: 0 0 10px;
+  padding-left: 18px;
 }
 
 .btn.btn-danger {

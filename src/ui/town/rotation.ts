@@ -30,6 +30,44 @@ export function joining(ix: Index, t: TownState, h: Hero) {
   return { issue: issue || over > 0, text: text + (over > 0 ? " · over command" : "") };
 }
 
+/**
+ * How a recruit sits with the whole guild, not just the party being picked
+ * (playtest 2026-12-19): the guild's alignments with them counted in, and
+ * which parties on file they could join and still have two-thirds agree.
+ */
+export function guildFit(ix: Index, t: TownState, h: Hero) {
+  if (t.camp || h.porter || t.roster.some((m) => m.id === h.id)) return;
+  const guild = trained(ix, t);
+  const counts = new Map<string, number>();
+  for (const m of [...guild, h]) counts.set(m.alignment, (counts.get(m.alignment) ?? 0) + 1);
+  const tally = [...counts].sort((a, b) => b[1] - a[1])
+    .map(([id, n]) => n + " " + ix.alignment(id).name).join(", ");
+  const fits: string[] = [];
+  const mends: string[] = [];
+  const splits: string[] = [];
+  const bad = (crew: Hero[]) => { const m = partyAlignment(ix, crew); return m.divided || m.mismatched.length > 0; };
+  for (const p of t.parties) {
+    const crew = guild.filter((m) => p.heroes.includes(m.id));
+    if (!crew.length) continue;
+    const before = bad(crew);
+    const after = bad([...crew, h]);
+    if (!after) (before ? mends : fits).push(p.name);
+    else if (!before) splits.push(p.name);
+  }
+  const same = guild.filter((m) => m.alignment === h.alignment).length;
+  const name = ix.alignment(h.alignment).name;
+  const parts = [
+    fits.length ? "fits " + fits.join(", ") : "",
+    mends.length ? "would settle " + mends.join(", ") : "",
+    splits.length ? "would split " + splits.join(", ") : "",
+  ].filter(Boolean).join("; ");
+  const text = "Guild with " + h.name + ": " + tally + ". " + (parts ? parts[0]!.toUpperCase() + parts.slice(1) + "." :
+    same >= 2 ? "With two other " + name + " heroes, a " + name + " party of four works." :
+    same ? "With one other " + name + " hero, a party of three works: two-thirds must share an alignment." :
+    "No other " + name + " hero yet: two-thirds of a party must share an alignment.");
+  return { text, issue: !fits.length && !mends.length && (splits.length > 0 || !same) };
+}
+
 export function trained(ix: Index, t: TownState) {
   return t.roster.filter(h => !h.porter && !inCampClass(ix,h));
 }

@@ -2,7 +2,7 @@ import {temperament} from "../../sim/temperament";
 /**
  * Today's recruits and hiring them.
  */
-import { joining, coverage, roleOptions } from "./rotation";
+import { joining, guildFit, coverage, roleOptions } from "./rotation";
 import { Fold } from "../Fold";
 import { useState } from "react";
 import { library } from "../../content";
@@ -110,6 +110,7 @@ export function RecruitCard({
       ? trainRecruit(ix, h, classId, training ? tr.spend : undefined)
       : { ...trainRecruit(ix, h, classId), stats: applySpend(h.stats, tr.spend) };
   const preview = joining(ix,town,hero);
+  const fit = guildFit(ix,town,hero);
   const roles = !town.camp && !full && !town.freeHires && coverage(ix,town).count < 8
     ? roleOptions(ix,town,h) : [];
   const price = hirePrice(ix, town, h);
@@ -155,6 +156,7 @@ export function RecruitCard({
       {training ? <PointsGrid stats={h.stats} training={tr} /> : <PlainStats hero={hero} />}
       <MoreNumbers hero={hero} />
       <RecruitPersonality hero={hero} town={town} />
+      {fit && <div className={fit.issue ? "small warn" : "small muted"}>{fit.text}</div>}
       {preview && <div className={preview.issue ? "small warn" : "small muted"}>With your selected party · {preview.text}</div>}
       <p className="small quiet recruit-kit">
         <span className="muted">{h.untrained ? "Comes with nothing. Usual kit" : "Brings"}</span>
