@@ -18,9 +18,9 @@ export type TutorialProgress = {
 };
 
 /** What's stored, or nothing if this browser has never seen the tutorial. */
-export function loadProgress(): TutorialProgress | undefined {
+export function loadProgress(slot?:number): TutorialProgress | undefined {
   try {
-    const raw = readStored(KEY);
+    const raw = (slot && readStored(KEY+"-"+slot)) || readStored(KEY);
     if (!raw) return undefined;
     const p = JSON.parse(raw) as Partial<TutorialProgress>;
     return {
@@ -34,8 +34,8 @@ export function loadProgress(): TutorialProgress | undefined {
 }
 
 /** Private windows: the tutorial just starts over next visit. */
-export function saveProgress(p: TutorialProgress) {
-  writeStoredJson(KEY, p);
+export function saveProgress(p: TutorialProgress,slot?:number) {
+  writeStoredJson(slot?KEY+"-"+slot:KEY, p);
 }
 
 /** Start the tutorial again from the top (the masthead's Tutorial button). */

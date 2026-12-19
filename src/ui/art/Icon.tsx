@@ -10,22 +10,22 @@ import { ICON_SHEETS, type IconRef, type IconSheet } from "../../content/types";
 import type { Hero } from "../../sim/hero";
 import { mainClass } from "../../sim/levels";
 import { ix } from "../game";
-import armour from "./icons/armour.png";
-import classes from "./icons/classes.png";
-import loot2 from "./icons/loot-2.png";
-import monsters1 from "./icons/monsters-1.png";
-import monsters2 from "./icons/monsters-2.png";
-import monsters3 from "./icons/monsters-3.png";
-import monsters4 from "./icons/monsters-4.png";
-import keepers from "./icons/keepers.png";
-import keepers2 from "./icons/keepers-2.png";
-import coalHalls from "./icons/coal-halls.png";
-import glimmering from "./icons/glimmering.png";
-import emberDeeps from "./icons/ember-deeps.png";
-import kiln from "./icons/kiln.png";
-import specimens from "./icons/specimens.png";
-import supplies from "./icons/supplies.png";
-import weapons from "./icons/weapons.png";
+import armour from "./icons/armour.png?inline";
+import classes from "./icons/classes.png?inline";
+import loot2 from "./icons/loot-2.png?inline";
+import monsters1 from "./icons/monsters-1.png?inline";
+import monsters2 from "./icons/monsters-2.png?inline";
+import monsters3 from "./icons/monsters-3.png?inline";
+import monsters4 from "./icons/monsters-4.png?inline";
+import keepers from "./icons/keepers.png?inline";
+import keepers2 from "./icons/keepers-2.png?inline";
+import coalHalls from "./icons/coal-halls.png?inline";
+import glimmering from "./icons/glimmering.png?inline";
+import emberDeeps from "./icons/ember-deeps.png?inline";
+import kiln from "./icons/kiln.png?inline";
+import specimens from "./icons/specimens.png?inline";
+import supplies from "./icons/supplies.png?inline";
+import weapons from "./icons/weapons.png?inline";
 
 /** Cut icon sheets: a PNG of square cells, `cell` pixels each, in the grid ICON_SHEETS gives. */
 export const ICON_ART: Partial<Record<IconSheet, { url: string; cell: number }>> = {

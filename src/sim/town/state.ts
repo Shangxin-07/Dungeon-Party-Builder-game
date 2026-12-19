@@ -238,6 +238,8 @@ export interface TripReport {
 }
 
 export interface TownState {
+  settlement?: import("./settlement").Settlement;
+  leadership?: import("./leadership").Leadership;
   stories?: import("./stories").Stories;
   evenings?: import("./evenings").Evenings;
   companions: import("./companions").Companions;

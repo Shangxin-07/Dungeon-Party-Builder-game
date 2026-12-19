@@ -1,3 +1,5 @@
+import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
+import {trainMiners} from "../../sim/town";
 import {Inbox} from "./Inbox";
 import type { Act } from "../town/shared";
 import { chooseEvening, pauseReason } from "../../sim/town/evenings";
@@ -103,13 +105,14 @@ type Mode = "Guided" | "Advisory" | "Silent";
 const MODE = "dpb-ui-advisor";
 const CHAT = "dpb-ui-chatter";
 
-export function Tutorial({ town, act, remember }: { town: TownState; act: Act; remember: (book: Ledger) => void }) {
-  const [stored, setStored] = useState(loadProgress);
+export function Tutorial({ town, act, remember,slot }: { slot:number; town: TownState; act: Act; remember: (book: Ledger) => void }) {
+  const [stored, setStored] = useState(()=>loadProgress(slot));
   const [mode, setMode] = useState<Mode>(() => {
-    const pref = readStored(MODE);
+    const pref = readStored(MODE+"-"+slot) ?? readStored(MODE);
     return pref === "Silent" || pref === "Advisory" ? pref :
       stored?.off || (!stored && town.day > 1) ? "Advisory" : "Guided";
   });
+  const advanced=useAdvancedTraining();
   const [chatter,setChatter] = useState(readStored(CHAT) !== "off");
   const speakerBox=useRef<HTMLElement>(null);
   const evening=town.evenings?.pending;
@@ -124,7 +127,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
   const progress = progressFor(stored, {day:town.day,seed:book.seed});
   const changeMode = (m: Mode, restart=false) => {
     setMode(m);
-    writeStored(MODE,m);
+    writeStored(MODE+"-"+slot,m);
     setPanel(undefined);
     select(undefined);
     pin(undefined);
@@ -163,7 +166,8 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
   const pos = queue.indexOf(current);
   const hero = current.hero;
   const exit=town.companions.exits?.find(x=>current.id==="crew-exit-"+x.hero.id+"-"+x.day);
-  const name = hero?.name ?? clerkName(book.seed);
+  const retiredAdvisor=town.settlement?.retired.find(r=>r.role==="Advisor")?.hero;
+  const name = hero?.name ?? retiredAdvisor?.name ?? clerkName(book.seed);
   const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
     name, title:current.title, text:current.text };
   const tucked = hidden || (mode==="Silent" && !open && !urgent);
@@ -194,7 +198,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
   };
 
   const save = (p: TutorialProgress) => {
-    saveProgress(p);
+    saveProgress(p,slot);
     setStored(p);
   };
   // Keep what's stored in step with what's shown (new game, steps done, the end).
@@ -300,7 +304,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
           <button className="speaker-face" title={tucked ? "Listen" : "Next conversation"}
             aria-label={tucked ? "Listen to "+name : "Next conversation"}
             onClick={()=>tucked ? browse(current.id) : cycle(1)}>
-            {hero ? <Portrait hero={hero} size={96}/> : <AdvisorPortrait seed={book.seed} name={name}/>}
+            {hero ? <Portrait hero={hero} size={96}/> : retiredAdvisor ? <Portrait hero={retiredAdvisor} size={96}/> : <AdvisorPortrait seed={book.seed} name={name}/>}
           </button>
           <div className="speaker-name">
             <strong>{name}</strong>
@@ -326,10 +330,13 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
               <p>Guided walks you through the first delve. Advisory offers suggestions. Silent waits for you, except in danger.</p>
               <div className="speaker-nav">{(["Guided","Advisory","Silent"] as const).map(m=>
                 <button key={m} aria-pressed={mode===m} onClick={()=>changeMode(m)}>{m}</button>)}</div>
+              <div><label><input type="checkbox" checked={advanced} onChange={e=>setAdvancedTraining(e.target.checked)}/> Advanced training · assign stat points manually</label></div>
               <label><input type="checkbox" checked={chatter} onChange={()=>{writeStored(CHAT,chatter?"off":"on");setChatter(!chatter);}}/> Incidental chatter</label>
             </> : <>
               <strong className={current.priority==="urgent"?"warn":""}>{current.title}</strong>
               <p>{current.text}</p>
+              {(!panel && !hero && tutorialChecks.minersLeft(ix,town) && (step?.target?.includes(".train-box") || current.id==="first" || step?.id==="party")) &&
+                <button className="btn small" onClick={()=>act(t=>trainMiners(ix,t))}>Pick for me · train remaining miners</button>}
               {exit && <Farewell card={exit}/>}
               {step ? <>
                 {waiting && step.todo && <p className="tut-todo">{step.todo}</p>}

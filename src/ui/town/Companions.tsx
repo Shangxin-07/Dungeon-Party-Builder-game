@@ -18,7 +18,7 @@ export function Reply({q,act,gold,portrait=false}:{q:Request;act:Act;gold:number
   };
   if (q.state==="apart") return <div className="row-buttons">
     <span className="small">Repair on return +2 trust{settlement!==null?" · Payment +1 trust":""} · {q.mayLeave?"Ignore and lose this hero":"Ignore −1 trust"}</span>
-    {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>Apologise & plan</button> : portrait && <button className="btn btn-main small" onClick={()=>showFold("party","crew-requests")}>Plan repair</button>}
+    {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>Apologise & review party</button> : portrait && <button className="btn btn-main small" onClick={()=>showFold("party","crew-requests")}>Plan repair</button>}
     {settlement!==null && (confirm===q.id ? <>
       <button className="btn small" disabled={gold<settlement} onClick={()=>act(t=>settlePromise(t,q.id))}>Pay {settlement} · {gold-settlement} gold left</button>
       <button className="link small" onClick={()=>setConfirm(undefined)}>Back</button></>:

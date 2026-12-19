@@ -1,3 +1,4 @@
+import {credit} from "./settlement";
 /**
  * Paying the guild (M7.12, DESIGN.md §18.2): adventurers are paid like
  * adventurers. A hero at home draws a small retainer every day; a party that
@@ -56,6 +57,7 @@ export function payShares(
     if (!due) continue;
     const paid = Math.min(due, Math.max(0, t.gold));
     book(t, "shares", -paid);
+    credit(t,h,paid);
     if (paid < due) h.owed = (h.owed ?? 0) + due - paid;
   }
   return shares;
@@ -77,6 +79,7 @@ export function payDay(ix: Index, t: TownState): void {
     if (!h.owed) continue;
     const paid = Math.min(h.owed, Math.max(0, t.gold));
     book(t, "shares", -paid);
+    credit(t,h,paid);
     h.owed -= paid;
     if (!h.owed) h.owed = undefined;
     else if (!away.has(h.id)) short.add(h);
@@ -84,7 +87,7 @@ export function payDay(ix: Index, t: TownState): void {
   for (const h of t.roster) {
     if (away.has(h.id)) continue;
     const r = retainer(ix, h);
-    if (t.gold >= r) book(t, "wages", -r);
+    if (t.gold >= r) { book(t, "wages", -r); credit(t,h,r); }
     else short.add(h);
   }
   if (!short.size) return;

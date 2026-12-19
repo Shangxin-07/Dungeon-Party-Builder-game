@@ -5,7 +5,7 @@ import type { StandingOrders } from "../expedition";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, type SavedParty, TownError } from "./state";
-import { findHero, searchFloor } from "./read";
+import { awaySet, findHero, searchFloor } from "./read";
 import { edit, hero } from "./internal";
 
 /** Add a hero to the party, or take them out of it. */
@@ -47,6 +47,18 @@ export function setOrders(_ix: Index, town: TownState, orders: StandingOrders): 
 export const savedParty = (town: TownState, slot: number): SavedParty | undefined =>
   town.parties[slot];
 
+export function filedAway(t:TownState,slot:number){
+  const p=t.parties[slot], away=awaySet(t);
+  return !!p && [...p.heroes,...p.porters].some(id=>away.has(id));
+}
+
+export const filedCrew=(t:TownState)=>t.parties.find(p=>
+  p.heroes.length===t.party.length && p.heroes.every(id=>t.party.includes(id)));
+
+function protectAway(t:TownState,slot:number){
+  if(filedAway(t,slot))throw new TownError("This party is away below. Save the current crew as a new party.");
+}
+
 /** Default name for a party slot: Party A, Party B, ... */
 export const partyLetter = (slot: number) => `Party ${String.fromCharCode(65 + slot)}`;
 
@@ -63,6 +75,7 @@ export function freePartyName(town: TownState): string {
  */
 export function saveParty(_ix: Index, town: TownState, slot: number, name?: string): TownState {
   if (slot < 0 || slot > town.parties.length) throw new TownError("No such party on file.");
+  protectAway(town,slot);
   if (!town.party.length) throw new TownError("Pick some heroes first.");
   const t = edit(town);
   // Sealing the stairs (M7.16) is a one-off: it isn't kept on file.
@@ -84,6 +97,7 @@ export const addParty = (ix: Index, town: TownState, name?: string): TownState =
 
 /** Take a party off file. Its heroes stay in the guild. */
 export function removeParty(_ix: Index, town: TownState, slot: number): TownState {
+  protectAway(town,slot);
   if (!savedParty(town, slot)) throw new TownError("Nothing on file there.");
   const t = edit(town);
   t.parties = t.parties.filter((_, i) => i !== slot);
@@ -92,6 +106,7 @@ export function removeParty(_ix: Index, town: TownState, slot: number): TownStat
 
 /** Rename a party on file. */
 export function renameParty(_ix: Index, town: TownState, slot: number, name: string): TownState {
+  protectAway(town,slot);
   if (!savedParty(town, slot)) throw new TownError("Nothing on file there yet.");
   const t = edit(town);
   t.parties[slot]!.name = name.trim() || t.parties[slot]!.name;

@@ -1,3 +1,6 @@
+import {filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
+import {toggleParty} from "../../sim/town";
+import {bargain,objection} from "../../sim/town/leadership";
 import {heirlooms} from "../../content/heirlooms";
 import {chapterText,chapterChoice,nextFloor} from "../../sim/town/stories";
 import {tribute,goalText,unfinished} from "../../sim/town/legacy";
@@ -218,6 +221,7 @@ export function PartyPanel({
   );
 
   // The party's outline (M9.07): its alignment's colour, purple when divided.
+  const protest=objection(ix,town);
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
   const alignTrouble = align && (align.divided || align.mismatched.length || align.friction);
@@ -266,7 +270,14 @@ export function PartyPanel({
         </p>
       ) : null}
       <div id="personal-goals">
-        {town.roster.filter(h=>refuses(town,h.id)).map(h=><p key={h.id} className="bad">
+        {protest&&<section className="small">
+          <strong>{protest.h.name} · {protest.hard?"Refusing orders":"Danger pay"}</strong>
+          <p>{protest.quote} {protest.support}</p>
+          {protest.ally&&<button className="btn small" onClick={()=>act(t=>toggleParty(ix,t,protest.ally!.id))}>Take {protest.ally.name} along</button>}
+          {!protest.hard&&(protest.agreed?<span>Agreed · {protest.price} gold on departure today</span>:
+            <button className="btn small" disabled={town.gold<protest.price} onClick={()=>act(t=>bargain(ix,t))}>Agree to {protest.price} gold on departure</button>)}
+        </section>}
+        {!protest?.hard&&town.roster.filter(h=>refuses(town,h.id)).map(h=><p key={h.id} className="bad">
           {h.name} · {voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
           <button className="btn small" disabled={town.gold<25} onClick={()=>act(t=>negotiate(t,h.id))}>Pay 25 gold for one deep delve</button>
         </p>)}
@@ -298,7 +309,7 @@ export function PartyPanel({
                 {q.chapter==="lead"&&<button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"follow"))}>Follow map · floor {nextFloor(q)}</button>}
                 {q.chapter==="found"&&<>
                   <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"keep"))}>Keep offhand · +2 {stat}, +1 evasion</button>
-                  <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"give"))}>{gift} · +8 morale at home, +2 trust</button>
+                  <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"give"))}>{gift} · +8 morale at home, +2 trust, +3 timber and happier recruits</button>
                 </>}
               </section>}
             </div>;
@@ -337,6 +348,9 @@ export function PartyPanel({
         </details>}
         <button type="button" className="link" onClick={() => showFold("scouting", "scouting-heading")}>Check floor {floor}</button>
         {" · "}<button type="button" className="link" onClick={() => showFold("posts", "post-barricade")}>Review posts</button>
+      </div>}
+      {town.party.length>0 && !filedCrew(town) && <div className="guild-plan small">
+        This crew isn’t saved. <button className="btn small" onClick={()=>act(t=>addParty(ix,t))}>Save as {freePartyName(town)}</button>
       </div>}
       <PartiesOnFile town={town} act={act} onLaunch={onLaunch} />
       {/* M9.06: each row a band, its heroes side by side as small tiles. */}
@@ -852,6 +866,7 @@ export function PartiesOnFile({
               why = (e as Error).message;
             }
           }
+          const locked=filedAway(town,slot);
           const sameCrew =
             heroes.length > 0 &&
             sameIds(
@@ -883,6 +898,7 @@ export function PartiesOnFile({
               <CrewRequests town={town} act={act} crew={p.heroes}/>
               <div className="party-row-head">
                 <input
+                  disabled={locked}
                   key={p.name}
                   className="party-name"
                   aria-label={`Name of party ${slot + 1}`}
@@ -897,7 +913,7 @@ export function PartiesOnFile({
                   }}
                 />
                 {current ? <span className="muted small">picked</span> : null}
-                {drifted ? (
+                {!locked && drifted ? (
                   <span className="muted small">picked, other {drift.join(", ")}</span>
                 ) : null}
                 <span className="row-buttons">
@@ -941,16 +957,15 @@ export function PartiesOnFile({
               </div>
               {heroes.length>0 && <div className="small">{crewLine(ix,town,heroes)}</div>}
               <div className="party-row-foot small" title={`${describeRetreat(p.orders.retreat)}`}>
-                {drifted ? (
+                {locked ? <span className="warn">Away below · saved crew locked</span> : drifted ? (
                   <span className="warn">
-                    These heroes are picked with other {drift.join(", ")}. Pick to use what's on
-                    file, or save the changes.
+                    These heroes are picked with other {drift.join(", ")}. Pick restores the saved version. Update changes it.
                   </span>
                 ) : (
                   status
                 )}
                 <span className="row-links">
-                  {current ? (
+                  {locked ? null : current ? (
                     <span
                       className="muted small"
                       title="The party being picked matches this one. Sealing the stairs is a one-off and is never kept on file."
@@ -963,14 +978,20 @@ export function PartiesOnFile({
                       className="link small"
                       disabled={!town.party.length}
                       title="Keep the party being picked, its porters, leader and orders, here instead. Sealing the stairs is a one-off and isn't kept on file."
-                      onClick={() => act((t) => saveParty(ix, t, slot))}
+                      onClick={async () => {
+                        if(await askConfirm({
+                          message:"Replace "+p.name+" ("+heroes.map(h=>h.name).join(", ")+") with the current crew and orders? To keep both, cancel and use Add party.",
+                          ok:"Update "+p.name, danger:true
+                        }))act(t=>saveParty(ix,t,slot));
+                      }}
                     >
-                      {sameCrew ? "save changes" : "replace with current"}
+                      {sameCrew ? "Update "+p.name : "Replace "+p.name+" with current"}
                     </button>
                   )}
                   <button
                     type="button"
                     className="link danger small"
+                    disabled={locked}
                     onClick={async () => {
                       if (
                         await askConfirm({

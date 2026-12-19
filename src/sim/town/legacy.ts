@@ -1,3 +1,5 @@
+import {venueVisit} from "./settlement";
+import {wordSpreads} from "./leadership";
 import {temperament} from "../temperament";
 import {rememberMaster} from "./loyalty";
 import {standing,maxHp} from "./read";
@@ -128,6 +130,7 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
       if(v.risk){
         const loss=temperament(h).name==="Cautious"?3:2;
         rememberMaster(t,h.id,-loss,"Sent "+v.name+" "+v.risk);
+        wordSpreads(t,h.id,-2,"Reckless orders cost "+v.name+" their life");
         v.words+=" −"+loss+" trust in you.";
       }
       v.grieved=true;
@@ -229,6 +232,7 @@ export function townVisits(ix:Index,t:TownState){
   const {h,x}=pool[roll%pool.length]!;
   s.lastHost=h.id;
   s.nextVisit=t.day+5+roll%4;
+  if(venueVisit(ix,t,h,x,hashText("venue/"+t.seed+"/"+t.day)))return;
   const trait=temperament(h).name;
   const name=x.name;
   let text:string;

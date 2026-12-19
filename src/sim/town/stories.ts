@@ -1,3 +1,4 @@
+import {project} from "./leadership";
 import {heirlooms} from "../../content/heirlooms";
 import {temperament} from "../temperament";
 import type {Hero} from "../hero";
@@ -215,6 +216,7 @@ export function chapterChoice(ix:Index,town:TownState,id:string,choice:"follow"|
     }else{
       const away=awaySet(t);
       for(const x of t.roster)if(!away.has(x.id))nudgeMorale(ix,x,8,gift,t.day);
+      project(t,h,q.key,gift);
       rememberMaster(t,id,2,gift);
       q.finale=gift+" · +8 morale at home, +2 trust in you.";
     }

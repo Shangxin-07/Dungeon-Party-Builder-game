@@ -4,7 +4,7 @@ import type {Speech,Ledger} from "./conversations";
 const sections=["Decisions","Stories","Chatter"] as const;
 export function category(m:Speech){
   if(m.evening||m.request||m.priority==="urgent"||m.priority==="request"||
-    m.id.startsWith("tale-")||(m.id.startsWith("tribute-")&&!m.id.endsWith("-done")))return "Decisions";
+    m.id.startsWith("letter-")||m.id.startsWith("tale-")||(m.id.startsWith("tribute-")&&!m.id.endsWith("-done")))return "Decisions";
   return m.priority==="story"?"Stories":"Chatter";
 }
 export function Inbox({queue,book,open}:{queue:Speech[];book:Ledger;open:(id:string)=>void}){
@@ -21,7 +21,7 @@ export function Inbox({queue,book,open}:{queue:Speech[];book:Ledger;open:(id:str
       {!rows.length&&<p>Nothing waiting here.</p>}
       {rows.map(m=><section key={m.id}>
         <button className="link small" style={{textAlign:"left",whiteSpace:"normal"}} onClick={()=>open(m.id)}>
-          {m.priority==="urgent"?"Urgent · ":!seen(m)?"New · ":""}{m.hero?.name??"Advisor"} · {m.title}
+          {m.evening?"Timed · ":""}{m.priority==="urgent"?"Urgent · ":!seen(m)?"New · ":""}{m.hero?.name??"Advisor"} · {m.title}
         </button>
         <div className="muted small">{m.text.length>86?m.text.slice(0,83)+"…":m.text}</div>
       </section>)}

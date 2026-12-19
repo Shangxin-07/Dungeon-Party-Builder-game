@@ -1,0 +1,229 @@
+import {positionScout} from "./gear";
+import {EQUIP_SLOTS,rollRecruit,type Hero} from "../hero";
+import type {Index} from "../library";
+import {nudgeMorale} from "../morale";
+import {knownMonsters,monsterTier} from "../research";
+import {createRng,hashText} from "../rng";
+import {involved,reconcile} from "./companions";
+import {edit,news} from "./internal";
+import {memory} from "./legacy";
+import {opinion} from "./loyalty";
+import {awaySet,buyPrice,shopStock,standing} from "./read";
+import {learnMonster} from "./research";
+import {TownError,type TownState} from "./state";
+import {voice} from "./stories";
+
+export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
+type Role=typeof roles[number];
+export type Settlement={
+  dreams?:Record<string,Role>;
+  wallets:Record<string,number>;
+  called:string[];
+  retired:{hero:Hero;role:Role;day:number}[];
+  visits:number;
+  careful?:boolean;
+};
+function life(t:TownState):Settlement{
+  return t.settlement??={wallets:{},called:[],retired:[],visits:0};
+}
+export const savings=(t:TownState,h:Hero)=>t.settlement?.wallets[h.id]??0;
+export function credit(t:TownState,h:Hero,paid:number){
+  if(paid)life(t).wallets[h.id]=savings(t,h)+paid;
+}
+export function toggleCare(town:TownState){
+  const t=edit(town);
+  life(t).careful=!life(t).careful;
+  return t;
+}
+
+// One pair per existing quiet evening. Use a separate roll from partner selection.
+export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
+  const sites=["tavern","library","training-yard"].filter(id=>standing(t,id));
+  const a=t.companions.bonds[h.id]?.find(b=>b.id===x.id);
+  const b=t.companions.bonds[x.id]?.find(b=>b.id===h.id);
+  if(!sites.length||!a||!b||a.abandoned||b.abandoned)return false;
+  const s=life(t);
+  const site=sites[s.visits++%sites.length];
+  const both=(n:number,title:string)=>[h,x].forEach(p=>nudgeMorale(ix,p,n,title,t.day));
+  const free=!a.relationship&&!b.relationship;
+  const rival=()=>{a.relationship=b.relationship="rivals";a.truce=b.truce=0;};
+  const say=(title:string,text:string)=>{memory(t,h,title,text);return true;};
+  if(site==="tavern"){
+    if(roll%4===0&&!s.careful&&Math.min(savings(t,h),savings(t,x))>=3){
+      const winner=roll%8===0?h:x,loser=winner===h?x:h;
+      credit(t,loser,-3);credit(t,winner,3);
+      return say("Last throw",winner.name+" won 3 gold from "+loser.name+" at dice. "+voice(h,"We shared the last pie.","Double or nothing next week.","Loaded? Prove it."));
+    }
+    if(roll%4===1&&free){
+      rival();both(-2,"Tavern argument");
+      return say("A disputed score",x.name+" says my dart hit the beam. "+voice(h,"I shouldn’t have shouted.","We’ll settle it below.","That beam was in my way.")+" Rivals · both −2 morale.");
+    }
+    if(roll%4===2){
+      nudgeMorale(ix,x,3,"Tavern champion",t.day);
+      return say("The copper cup",x.name+" beat me at skittles. The cup leaks but nobody cares. "+x.name+" +3 morale.");
+    }
+    if(free)a.relationship=b.relationship="friends";
+    both(2,"A shared table");
+    return say("A shared table",x.name+" kept a seat for me by the fire. "+(free?"We’re friends now. ":"")+"Both +2 morale.");
+  }
+  if(site==="library"){
+    const subjects=[...knownMonsters(t)].filter(id=>monsterTier(ix,t,id)<3);
+    const id=subjects[Math.floor(roll/3)%subjects.length];
+    const forbidden=roll%3===0&&!s.careful;
+    const points=forbidden?15:8;
+    if(id)learnMonster(ix,t,id,points);
+    else t.stash.push("bandages");
+    const discovery=id?" +"+points+" research on "+ix.monster(id).name+".":" We copied a field dressing pattern. +1 bandages.";
+    if(forbidden){
+      nudgeMorale(ix,h,-3,"Forbidden pages",t.day);
+      return say("The chained folio",x.name+" read the cipher. "+voice(h,"I wish we’d left it locked.","That’s my handwriting. How?","I know what it costs now.")+" I lost 3 morale."+discovery);
+    }
+    return say("Two sets of notes",x.name+" traced the drawings while I translated the margins."+discovery);
+  }
+  if(roll%5===0&&!s.careful){
+    h.injuries.push({id:"twisted-ankle",days:1});
+    return say("A bad landing",x.name+" caught my shield in the Training Yard. Twisted ankle · 1 day.");
+  }
+  if(free&&roll%2===0){
+    rival();
+    return say("First blood",x.name+" beat me by a hair. We’re rivals now. Two trips together can settle it.");
+  }
+  if(free){
+    const teacher=(t.records[h.id]?.trips??0)>=(t.records[x.id]?.trips??0)?h:x;
+    a.relationship=teacher===h?"student":"mentor";
+    b.relationship=teacher===h?"mentor":"student";
+    return say("After drills",teacher.name+" will teach "+(teacher===h?x:h).name+" footwork. Return together three times for a permanent lesson.");
+  }
+  both(2,"Sparring");
+  return say("Blunted blades",x.name+" and I practised until the lamps went out. Both +2 morale.");
+}
+
+export function spend(ix:Index,t:TownState,h:Hero){
+  const gold=savings(t,h);
+  if(!gold||h.porter||h.condition!=="ok"||h.owed)return;
+  const stock=shopStock(ix,t);
+  for(const id of ix.cls(h.classId).startingKit){
+    const item=ix.item(id),slot=EQUIP_SLOTS.find(k=>k===item.slot);
+    if(!slot||h.equipment[slot]||!stock.includes(id)||slot==="offhand"||
+       (slot==="weapon"&&h.equipment.offhand)||!buyPrice(item)||buyPrice(item)>gold)continue;
+    credit(t,h,-buyPrice(item));
+    h.equipment[slot]=id;
+    if(slot==="weapon")positionScout(ix,h);
+    memory(t,h,"My own kit","I spent "+buyPrice(item)+" of my own gold on "+item.name+".");
+    return;
+  }
+  const friend=t.companions.bonds[h.id]?.find(b=>b.relationship==="friends"&&!b.abandoned);
+  const x=t.roster.find(p=>p.id===friend?.id);
+  if(x&&gold>=8&&!awaySet(t).has(x.id)&&x.condition==="ok"){
+    credit(t,h,-4);
+    nudgeMorale(ix,x,3,"A gift",t.day);
+    memory(t,h,"A little something","I spent 4 gold on a carved keepsake for "+x.name+". +3 morale for "+x.name+".");
+  }
+}
+
+export const trips=(t:TownState,h:Hero)=>t.records[h.id]?.trips??0;
+export const contact=(h:Hero)=>["cousin","old friend","former companion"][hashText(h.id+"/"+h.name)%3]!;
+export function callBlock(t:TownState,h:Hero){
+  if(t.camp||t.closed||h.porter||trips(t,h)<5||awaySet(t).has(h.id)||h.condition!=="ok")return "Needs five trips and a veteran at home";
+  if(t.settlement?.called.includes(h.id))return "Invitation used";
+  if(opinion(t,h.id).score<0)return "Restore trust first";
+  if(t.evenings?.visitor||t.evenings?.pending?.kind==="invite")return "Resolve the current invitation first";
+}
+export function callFriend(ix:Index,town:TownState,id:string,names:readonly string[]){
+  const t=edit(town),h=t.roster.find(p=>p.id===id);
+  if(!h||callBlock(t,h))throw new TownError("Invitation unavailable.");
+  const rng=createRng(hashText("contact/"+h.id+"/"+h.name));
+  const pool=names.filter(n=>![...t.roster,...t.recruits].some(p=>p.name===n));
+  const guest=rollRecruit(ix,{id:"contact-"+t.day+"-"+id,name:pool.length?rng.pick(pool):"Visitor "+t.day},rng,2);
+  const relation=contact(h);
+  if(relation==="cousin")guest.surname=h.surname;
+  t.evenings??={last:-10,recent:[],speakers:[],log:[]};
+  t.evenings.visitor={hero:guest,from:id,name:h.name,relation,until:t.day+4};
+  t.recruits.unshift(guest);
+  life(t).called.push(id);
+  memory(t,h,"A letter home","My "+relation+" "+guest.name+" is looking for work through day "+(t.day+4)+". 20 gold off signing.");
+  return t;
+}
+
+// Break ties by identity. Prefer a calling that nobody else in the guild has chosen.
+export function dreams(t:TownState){
+  const chosen={...t.settlement?.dreams};
+  const counts={Blacksmith:0,Innkeeper:0,Advisor:0};
+  for(const h of t.roster)if(!h.porter&&chosen[h.id])counts[chosen[h.id]!]++;
+  for(const h of t.roster){
+    if(h.porter||chosen[h.id])continue;
+    const score=(r:Role)=>{
+      const affinity=r==="Blacksmith"?h.stats.STR+h.stats.END:
+        r==="Advisor"?h.stats.INT+h.stats.WIL:h.stats.CHA+h.stats.PER;
+      return counts[r]*-100+affinity+(h.favourite===workplace(r)?5:0)+hashText(h.name+"/"+h.id+"/"+r)%7;
+    };
+    const role=[...roles].sort((a,b)=>score(b)-score(a))[0]!;
+    chosen[h.id]=role;
+    counts[role]++;
+  }
+  return chosen;
+}
+export const workplace=(role:Role)=>role==="Blacksmith"?"blacksmith":role==="Innkeeper"?"tavern":"guild-hall";
+export function retireBlock(t:TownState,h:Hero,role:Role){
+  if(t.camp||t.closed||h.porter||trips(t,h)<10||awaySet(t).has(h.id)||h.condition!=="ok")return "Needs ten trips and a veteran at home";
+  if(t.roster.filter(p=>!p.porter).length<2)return "Keep one adventurer";
+  if(h.owed)return "Pay outstanding shares first";
+  if(t.companions.requests.some(q=>!q.answered&&involved(q,h.id))||
+    t.stories?.tributes?.some(v=>v.who===h.id&&!v.done)||
+    t.stories?.threads.some(v=>v.who===h.id&&(v.stage==="found"||v.stage==="search"||v.chapter==="search"||v.chapter==="found"))||
+    [t.evenings?.pending?.who,t.evenings?.pending?.other,t.evenings?.visitor?.from,t.evenings?.later?.who].includes(h.id))return "Resolve unfinished business first";
+  if(t.settlement?.retired.some(r=>r.role===role))return "Post filled";
+  if(!standing(t,workplace(role)))return "Needs "+workplace(role);
+}
+export function retire(town:TownState,id:string,role:Role){
+  const t=edit(town),h=t.roster.find(p=>p.id===id);
+  if(!h||!roles.includes(role)||retireBlock(t,h,role))throw new TownError("Retirement unavailable.");
+  const callings=life(t).dreams=dreams(t);
+  const without=(ids:string[])=>ids.filter(i=>i!==id);
+  for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
+  t.stash.push(...h.pack);h.equipment={};h.pack=[];
+  t.roster=t.roster.filter(p=>p!==h);
+  t.party=without(t.party);
+  t.research.desks=t.research.desks.filter(d=>d.hero!==id);
+  if(t.leader===id)delete t.leader;
+  for(const p of t.parties){
+    p.heroes=without(p.heroes);
+    if(p.leader===id)delete p.leader;
+  }
+  for(const k of Object.keys(t.posts))t.posts[k]=without(t.posts[k]!);
+  for(const w of Object.values(t.workshops))w.workers=without(w.workers);
+  if(t.stories?.need?.who===id)delete t.stories.need;
+  for(const q of t.stories?.threads??[])if(q.who===id&&q.chapter==="lead")delete q.chapter;
+  for(const q of t.stories?.threads??[])if(q.who===id&&q.stage==="offer")q.stage="left";
+  reconcile(t);
+  life(t).retired.push({hero:h,role,day:t.day});
+  memory(t,h,"A new calling","I’ve hung up my kit. "+(role===callings[id]?"Always wanted this job. ":"")+"I’m your "+role+" now.");
+  return t;
+}
+
+export function settlementDay(ix:Index,t:TownState,previous?:TownState){
+  if(t.camp||t.closed)return;
+  const away=awaySet(t);
+  const home=t.roster.filter(h=>!away.has(h.id));
+  const crew=home.filter(h=>!h.porter);
+  const callings=life(t).dreams=dreams(t);
+  if(previous)for(const h of crew){
+    const before=trips(previous,h),now=trips(t,h);
+    if(before<5&&now>=5)memory(t,h,"A familiar face",
+      voice(h,"Could I write to my ","I know someone. My ","Make room for my ")+contact(h)+
+      (h.alignment==="good"?"?":".")+" Roster → Life in town to invite them.");
+    if(before<10&&now>=10)memory(t,h,"After the pit",
+      voice(h,"I’d love a chance to serve as ","Someday I could be your ","I’ve earned the post of ")+
+      callings[h.id]+". I’ll keep delving until you approve retirement in Roster → Life in town.");
+  }
+  if(t.day%7===0&&crew.length)spend(ix,t,crew[(t.day/7)%crew.length]!);
+  for(const {hero,day,role} of t.settlement?.retired??[]){
+    if(t.day<=day||(t.day-day)%7||!standing(t,workplace(role)))continue;
+    const original=hero.favourite==="tavern"?"Innkeeper":hero.classId==="fighter"?"Blacksmith":
+      ["mage","cleric"].includes(hero.classId)?"Advisor":"Innkeeper";
+    const bonus=(callings[hero.id]??original)===role?2:1;
+    if(role==="Blacksmith")t.materials["iron-bands"]=(t.materials["iron-bands"]??0)+bonus;
+    else for(const h of home)if(role==="Innkeeper"||trips(t,h)<5)nudgeMorale(ix,h,bonus,hero.name+" · "+role,t.day);
+    news(t,hero.name+" · "+(role==="Blacksmith"?bonus+" iron bands forged.":"+"+bonus+" morale for "+(role==="Advisor"?"new hands":"everyone")+" at home."),"good");
+  }
+}

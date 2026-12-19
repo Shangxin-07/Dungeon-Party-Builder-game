@@ -170,7 +170,7 @@ export function RecruitCard({
                 Sign <strong>{h.name}</strong> as a <strong>{cls.name.toLowerCase()}</strong> for{" "}
                 {gold(price)}?
                 {town.camp && " Personal alignment · " + ix.alignment(h.alignment).name}
-                {training ? (
+                {training && tr.advanced ? (
                   <>
                     {" "}
                     Training:{" "}

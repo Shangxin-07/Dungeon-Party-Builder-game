@@ -1,3 +1,4 @@
+import {guide} from "./tutorial/guide";
 import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../content";
 import { tutorialSteps } from "../content/tutorial";
@@ -75,4 +76,17 @@ describe("the first-delve tutorial", () => {
       seed: 5,
     });
   });
+});
+
+it("highlights a real class picker and lets a partial roster proceed to kit",()=>{
+  const t=newTown(ix,heroNames,1,{camp:true});
+  t.camp=false;
+  const step=tutorialSteps[indexOf("camp-held")]!;
+  expect(guide(ix,t,step).target).toBe("#hero-card-"+t.roster[0]!.id+" .train-box");
+  t.roster[0]!.classId="fighter";
+  expect(guide(ix,t,step).target).toBe("#hero-card-"+t.roster[1]!.id+" .train-box");
+  t.roster[1]!.classId="mage";
+  t.party=t.roster.slice(0,2).map(h=>h.id);
+  expect(at(t,indexOf("camp-held"))).toBe("gear");
+  expect(guide(ix,t,tutorialSteps[indexOf("gear")]!).target).toBe("#party-kit");
 });

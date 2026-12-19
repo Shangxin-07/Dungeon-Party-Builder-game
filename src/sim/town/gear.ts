@@ -91,12 +91,20 @@ export function equip(
   return equipFromStash(ix, t, hero(t, heroId), itemId, slot);
 }
 
+/** Follow a scout's main hand until the player chooses a formation. */
+export function positionScout(ix:Index,h:Hero){
+  if(h.classId!=="scout"||h.manualRow)return;
+  const id=h.equipment.weapon;
+  h.row=!id||ix.item(id).ranged?"back":"front";
+}
+
 function equipFromStash(ix: Index, t: TownState, h: Hero, itemId: string, slot: EquipSlot) {
   const item = ix.item(itemId);
   takeFromStash(t, itemId);
   const old = h.equipment[slot];
   if (old) t.stash.push(old);
   h.equipment[slot] = itemId;
+  if(slot==="weapon")positionScout(ix,h);
   // A bow or crossbow takes both hands: the off-hand blade goes back.
   const off = h.equipment.offhand;
   if (slot === "weapon" && item.ranged && off && ix.item(off).slot === "weapon") {
@@ -117,6 +125,7 @@ export function unequip(ix: Index, town: TownState, heroId: string, slot: EquipS
   if (!old) return town;
   t.stash.push(old);
   delete h.equipment[slot];
+  if(slot==="weapon")positionScout(ix,h);
   return keepHpInBounds(ix, t, h);
 }
 
@@ -153,6 +162,8 @@ export function unpackItem(_ix: Index, town: TownState, heroId: string, index: n
 
 export function setRow(_ix: Index, town: TownState, heroId: string, row: Row): TownState {
   const t = edit(town);
-  hero(t, heroId).row = row;
+  const h=hero(t,heroId);
+  h.row=row;
+  h.manualRow=true;
   return t;
 }

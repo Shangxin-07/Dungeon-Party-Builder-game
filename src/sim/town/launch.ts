@@ -1,3 +1,4 @@
+import {sendOff} from "./leadership";
 import {rememberOrders} from "./legacy";
 import {opinion} from "./loyalty";
 import { departTogether } from "./companions";
@@ -64,6 +65,7 @@ export function launch(
     delete m.advance;
     if(m.score>=3)nudgeMorale(ix,findHero(t,id)!,2,"Trust in the guild master",t.day);
   }
+  sendOff(ix,t);
   const crew = crewPlan(ix,t,t.party);
   for (const h of t.roster) if (crew.boost.includes(h.id)) {
     (t.companions.rewarded??={})[h.id]=crew.count;

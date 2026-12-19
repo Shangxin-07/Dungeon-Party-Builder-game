@@ -117,7 +117,8 @@ describe("portraits (M8.06)", () => {
   it("render as stacked layers", () => {
     const html = renderToStaticMarkup(createElement(Portrait, { hero: heroes[0]! }));
     expect(html).toContain("face-part");
-    expect(html).toContain("heads");
+    expect(html).toContain('data-layer="heads"');
+    expect(html).toContain("data:image/png;base64,");
   });
 });
 
@@ -150,7 +151,7 @@ describe("hair under headgear (M8.10)", () => {
         return f.hair !== undefined;
       });
     // Scouts always wear the hood (cell 6): never any hair.
-    for (const i of withHair("scout")) expect(html("scout", i)).not.toContain("faces/hair");
+    for (const i of withHair("scout")) expect(html("scout", i)).not.toContain('data-layer="hair"');
     // A porter's headband (cell 14) shows the hair.
     const porter = (i: number) =>
       renderToStaticMarkup(
@@ -163,6 +164,6 @@ describe("hair under headgear (M8.10)", () => {
           },
         }),
       );
-    expect(withHair("fighter").some((i) => porter(i).includes("faces/hair"))).toBe(true);
+    expect(withHair("fighter").some((i) => porter(i).includes('data-layer="hair"'))).toBe(true);
   });
 });
