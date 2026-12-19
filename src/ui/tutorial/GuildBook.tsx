@@ -43,8 +43,8 @@ export function GuildBook({town,requests,close}:{town:TownState;requests:boolean
       {town.stories?.memories?.map((m,i)=><section key={i}><strong>Day {m.day} · {m.name} · {m.title}</strong><p>{m.text}</p></section>)}
       {!town.stories?.tributes?.length&&!town.stories?.threads.length&&!town.stories?.need&&<p>Bring a crew home from a delve to hear their stories.</p>}
       {town.stories?.threads.map(q=>{
-        const a=tales[q.key],h=town.roster.find(x=>x.id===q.who);
-        return <section key={q.who}><strong>{q.name} · {a.title}</strong>
+        const a=tales[q.key],h=town.roster.find(x=>x.id===(q.heir??q.who));
+        return <section key={q.who}><strong>{q.name}{q.heirName&&" → "+q.heirName} · {a.title}</strong>
           <p>{a.clue}</p>
           {q.ending?<p>{q.stage==="done"&&!town.stories?.tributes?.some(v=>v.ending===q.ending)&&a.find} {q.ending} {q.reply?.text} {q.chapter&&chapterText(q)}</p>:!h?"Absent from the guild":q.stage==="offer"?"Awaiting your decision":words(h,q)}
         </section>;

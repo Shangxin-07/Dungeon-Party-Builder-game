@@ -1,3 +1,6 @@
+import {filedAway} from "./parties";
+import {trust} from "./companions";
+import {tales,nextFloor} from "./stories";
 import {positionScout} from "./gear";
 import {EQUIP_SLOTS,rollRecruit,type Hero} from "../hero";
 import type {Index} from "../library";
@@ -17,9 +20,11 @@ export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
 type Role=typeof roles[number];
 export type Settlement={
   dreams?:Record<string,Role>;
+  archives?:TownState["parties"];
+  announced?:string[];
   wallets:Record<string,number>;
   called:string[];
-  retired:{hero:Hero;role:Role;day:number}[];
+  retired:{farewell?:string;hero:Hero;role:Role;day:number}[];
   visits:number;
   careful?:boolean;
 };
@@ -124,7 +129,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
 export const trips=(t:TownState,h:Hero)=>t.records[h.id]?.trips??0;
 export const contact=(h:Hero)=>["cousin","old friend","former companion"][hashText(h.id+"/"+h.name)%3]!;
 export function callBlock(t:TownState,h:Hero){
-  if(t.camp||t.closed||h.porter||trips(t,h)<5||awaySet(t).has(h.id)||h.condition!=="ok")return "Needs five trips and a veteran at home";
+  if(t.camp||t.closed||h.porter||trips(t,h)<inviteAt(h)||awaySet(t).has(h.id)||h.condition!=="ok")return "Needs a veteran at home";
   if(t.settlement?.called.includes(h.id))return "Invitation used";
   if(opinion(t,h.id).score<0)return "Restore trust first";
   if(t.evenings?.visitor||t.evenings?.pending?.kind==="invite")return "Resolve the current invitation first";
@@ -164,21 +169,74 @@ export function dreams(t:TownState){
   return chosen;
 }
 export const workplace=(role:Role)=>role==="Blacksmith"?"blacksmith":role==="Innkeeper"?"tavern":"guild-hall";
+export const inviteAt=(h:Hero)=>5+hashText(h.name+h.id)%4;
+export function retireAt(t:TownState,h:Hero){
+  const goal=t.stories?.threads.some(q=>q.who===h.id&&q.stage==="done");
+  return Math.max(12,15+hashText(h.id+"/"+h.name)%6+(h.motivation==="glory"?3:0)
+    -(goal?2:0)-Math.min(3,h.injuries.length*2)-(h.morale<40?1:0));
+}
+export const unfinished=(t:TownState,id:string)=>t.stories?.threads.filter(q=>
+  (q.heir??q.who)===id&&q.stage!=="left"&&!q.finale&&q.chapter!=="closed")??[];
+export function obligations(t:TownState,h:Hero){
+  const list:{text:string;fold:string;target?:string}[]=[];
+  const add=(text:string,fold="party",target?:string)=>list.push({text,fold,target});
+  if(awaySet(t).has(h.id)||h.condition!=="ok")add("Wait for a safe return","away");
+  if(t.roster.filter(p=>!p.porter).length<2)add("Recruit another adventurer","recruits");
+  if(h.owed)add("Pay "+h.owed+" gold in outstanding shares","market");
+  for(const q of t.companions.requests)if(!q.answered&&involved(q,h.id)){
+    const other=t.roster.find(p=>p.id===(q.who===h.id?q.friend:q.who));
+    add((q.state==="accepted"?"Keep promise to ":"Review request with ")+(other?.name??q.name)+(q.target?" · floor "+q.target+"+":""));
+  }
+  for(const v of t.stories?.tributes??[])if(v.who===h.id&&!v.done)add("Finish tribute for "+v.name,"party","personal-goals");
+  for(const q of unfinished(t,h.id))if(q.stage==="found"||q.chapter==="found")add("Choose the reward for "+tales[q.key].title,"party","personal-goals");
+  const e=t.evenings;
+  if(e?.pending&&[e.pending.who,e.pending.other].includes(h.id))add("Answer "+e.pending.title,"event");
+  if(e?.visitor?.from===h.id)add("Sign "+e.visitor.hero.name+" or wait until day "+(e.visitor.until+1),"recruits");
+  if(e?.later?.who===h.id)add("Wait for town event on day "+e.later.day,"news");
+  return list;
+}
 export function retireBlock(t:TownState,h:Hero,role:Role){
-  if(t.camp||t.closed||h.porter||trips(t,h)<10||awaySet(t).has(h.id)||h.condition!=="ok")return "Needs ten trips and a veteran at home";
-  if(t.roster.filter(p=>!p.porter).length<2)return "Keep one adventurer";
-  if(h.owed)return "Pay outstanding shares first";
-  if(t.companions.requests.some(q=>!q.answered&&involved(q,h.id))||
-    t.stories?.tributes?.some(v=>v.who===h.id&&!v.done)||
-    t.stories?.threads.some(v=>v.who===h.id&&(v.stage==="found"||v.stage==="search"||v.chapter==="search"||v.chapter==="found"))||
-    [t.evenings?.pending?.who,t.evenings?.pending?.other,t.evenings?.visitor?.from,t.evenings?.later?.who].includes(h.id))return "Resolve unfinished business first";
+  if(t.camp||t.closed||h.porter||trips(t,h)<retireAt(t,h))return "Needs "+retireAt(t,h)+" trips";
+  const first=obligations(t,h)[0];
+  if(first)return first.text;
   if(t.settlement?.retired.some(r=>r.role===role))return "Post filled";
   if(!standing(t,workplace(role)))return "Needs "+workplace(role);
 }
-export function retire(town:TownState,id:string,role:Role){
+export function successors(t:TownState,id:string){
+  const bond=(p:Hero)=>t.companions.bonds[id]?.find(b=>b.id===p.id);
+  const score=(p:Hero)=>{const b=bond(p);return (b?.connection?100:0)+(b?trust(b):0);};
+  return t.roster.filter(p=>p.id!==id&&!p.porter&&!awaySet(t).has(p.id)&&p.condition==="ok").sort((a,b)=>score(b)-score(a));
+}
+export function passOn(town:TownState,owner:string,to:string){
+  const t=edit(town),q=t.stories?.threads.find(q=>q.who===owner);
+  const x=successors(t,owner).find(p=>p.id===to);
+  if(!q||!x||!unfinished(t,q.heir??owner).includes(q)||!t.settlement?.retired.some(r=>r.hero.id===owner)
+    ||(q.heir&&t.roster.some(p=>p.id===q.heir)))throw new TownError("Choose an available successor.");
+  q.heir=x.id;q.heirName=x.name;
+  if(q.stage==="offer")q.stage="search";
+  if(q.chapter==="lead")q.chapter="search";
+  memory(t,x,"A promise to "+q.name,"I’ll carry on "+q.name+"’s search. "+tales[q.key].title+" · floor "+(q.stage==="done"?nextFloor(q):tales[q.key].floor)+".");
+  return t;
+}
+export function succession(town:TownState,slot:number,id?:string){
+  const t=edit(town),p=t.parties[slot];
+  if(!p||filedAway(t,slot))throw new TownError("Wait for the party to return.");
+  if(!id){(life(t).archives??=[]).push(p);t.parties.splice(slot,1);return t;}
+  const gap=p.former?.find(f=>!f.replacement);
+  const x=successors(t,"").find(h=>h.id===id&&!p.heroes.includes(id));
+  if(!gap||!x)throw new TownError("Choose an available replacement.");
+  gap.replacement=x.name;p.heroes.push(id);
+  memory(t,x,"Joining "+p.name,"I’m taking "+gap.name+"’s place in "+p.name+".");
+  return t;
+}
+export function retire(town:TownState,id:string,role:Role,heir?:string){
   const t=edit(town),h=t.roster.find(p=>p.id===id);
   if(!h||!roles.includes(role)||retireBlock(t,h,role))throw new TownError("Retirement unavailable.");
   const callings=life(t).dreams=dreams(t);
+  const friend=successors(t,id)[0];
+  const bond=t.companions.bonds[id]?.find(b=>b.id===friend?.id);
+  const line=role==="Innkeeper"?"I’ll leave a lamp lit until the last of you is home.":role==="Advisor"?"This time I’ll be the one reading the reports. Bring everyone back.":"I know where a blade breaks. I’ll make yours hold.";
+  const farewell=line+(friend&&bond?" "+friend.name+" · "+(bond.connection==="cousin"?"Family looks after family. I’ll make you proud.":bond.connection?"You got me through the door. I’ll take it from here.":"After "+bond.returns+" trips together, who’s going to watch my back?"):"");
   const without=(ids:string[])=>ids.filter(i=>i!==id);
   for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);h.equipment={};h.pack=[];
@@ -187,18 +245,21 @@ export function retire(town:TownState,id:string,role:Role){
   t.research.desks=t.research.desks.filter(d=>d.hero!==id);
   if(t.leader===id)delete t.leader;
   for(const p of t.parties){
+    if(p.heroes.includes(id))(p.former??=[]).push({id,name:h.name,classId:h.classId,day:t.day});
     p.heroes=without(p.heroes);
     if(p.leader===id)delete p.leader;
   }
   for(const k of Object.keys(t.posts))t.posts[k]=without(t.posts[k]!);
   for(const w of Object.values(t.workshops))w.workers=without(w.workers);
   if(t.stories?.need?.who===id)delete t.stories.need;
-  for(const q of t.stories?.threads??[])if(q.who===id&&q.chapter==="lead")delete q.chapter;
-  for(const q of t.stories?.threads??[])if(q.who===id&&q.stage==="offer")q.stage="left";
+
   reconcile(t);
-  life(t).retired.push({hero:h,role,day:t.day});
+  life(t).retired.push({hero:h,role,day:t.day,farewell});
   memory(t,h,"A new calling","I’ve hung up my kit. "+(role===callings[id]?"Always wanted this job. ":"")+"I’m your "+role+" now.");
-  return t;
+  memory(t,h,"Farewell · "+role,farewell);
+  let result=t;
+  if(heir)for(const q of unfinished(t,id))result=passOn(result,q.who,heir);
+  return result;
 }
 
 export function settlementDay(ix:Index,t:TownState,previous?:TownState){
@@ -209,12 +270,15 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   const callings=life(t).dreams=dreams(t);
   if(previous)for(const h of crew){
     const before=trips(previous,h),now=trips(t,h);
-    if(before<5&&now>=5)memory(t,h,"A familiar face",
+    if(before<inviteAt(h)&&now>=inviteAt(h))memory(t,h,"A familiar face",
       voice(h,"Could I write to my ","I know someone. My ","Make room for my ")+contact(h)+
       (h.alignment==="good"?"?":".")+" Roster → Life in town to invite them.");
-    if(before<10&&now>=10)memory(t,h,"After the pit",
+    if(now>=retireAt(t,h)&&!life(t).announced?.includes(h.id)){
+      (life(t).announced??=[]).push(h.id);
+      memory(t,h,"After the pit",
       voice(h,"I’d love a chance to serve as ","Someday I could be your ","I’ve earned the post of ")+
       callings[h.id]+". I’ll keep delving until you approve retirement in Roster → Life in town.");
+    }
   }
   if(t.day%7===0&&crew.length)spend(ix,t,crew[(t.day/7)%crew.length]!);
   for(const {hero,day,role} of t.settlement?.retired??[]){

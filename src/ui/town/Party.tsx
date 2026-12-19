@@ -1,3 +1,4 @@
+import {succession,successors} from "../../sim/town/settlement";
 import {filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
 import {toggleParty} from "../../sim/town";
 import {bargain,objection} from "../../sim/town/leadership";
@@ -297,12 +298,12 @@ export function PartyPanel({
           </section>;
         })}
         {town.stories?.threads.map(q=>{
-          const h=town.roster.find(x=>x.id===q.who),a=tales[q.key];
+          const h=town.roster.find(x=>x.id===(q.heir??q.who)),a=tales[q.key];
           if(!h||q.stage==="left")return null;
           if(q.stage==="done"){
             const [name,stat,,gift]=heirlooms[q.key];
             const away=town.outings.some(o=>o.heroes.includes(h.id));
-            return <div key={q.who} className="small">
+            return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
               <details><summary>✓ {h.name} · {a.title}</summary>{a.find} {q.ending} {q.reply?.text} {q.finale}</details>
               {q.chapter&&!q.finale&&<section>
                 <strong>{h.name} · {name}</strong> {chapterText(q)}{" "}
@@ -314,8 +315,8 @@ export function PartyPanel({
               </section>}
             </div>;
           }
-          const away=town.outings.some(o=>o.heroes.includes(q.who));
-          return <div key={q.who} className="small">
+          const away=town.outings.some(o=>o.heroes.includes(h.id));
+          return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
             <strong>{h.name} · {a.title}</strong> {words(h,q)}{" "}
             {q.stage==="offer"&&<button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"accept"))}>Follow lead · floor {a.floor}</button>}
             {q.stage==="search"&&<span className="muted">{away?"Away":!town.party.includes(h.id)?"Add to party":town.orders.mission||floor<a.floor?"Check orders":"Ready to search"}</span>}
@@ -830,6 +831,7 @@ export function PartiesOnFile({
       summary={town.parties.length ? `${town.parties.length} kept` : "none kept yet"}
       actions={quick.length ? quick : undefined}
     >
+      {town.settlement?.archives?.map((p,i)=><details key={i}><summary>Archived · {p.name}</summary>{[...p.former?.map(f=>f.name+" retired")??[],...p.heroes.map(id=>town.roster.find(h=>h.id===id)?.name??id)].join(", ")}</details>)}
       <div className="guild-plan small">
         <strong>Two parties of four</strong>
         <div>Clerics {clerics} · Scouts {scouts} · {count} trained</div>
@@ -867,6 +869,9 @@ export function PartiesOnFile({
             }
           }
           const locked=filedAway(town,slot);
+          const gap=p.former?.find(f=>!f.replacement);
+          const candidates=successors(town,gap?.id??"").filter(h=>!p.heroes.includes(h.id))
+            .sort((a,b)=>Number(b.classId===gap?.classId)-Number(a.classId===gap?.classId));
           const sameCrew =
             heroes.length > 0 &&
             sameIds(
@@ -885,7 +890,7 @@ export function PartiesOnFile({
               {issues[0]}{issues.length>1 ? " · +" + (issues.length-1) + " more" : ""} · Pick to review
             </span>
           ) : heroes.length ? (
-            <span className="good">Ready for floor {p.orders.targetFloor}.</span>
+            <span className="good">{gap?"Vacancy · review before sending":"Ready for floor "+p.orders.targetFloor+"."}</span>
           ) : (
             <span className="muted">Nobody from it is left in the guild.</span>
           );
@@ -895,6 +900,11 @@ export function PartiesOnFile({
               className={`party-row${current ? " in-party" : ""}${heroes.length ? " party-outlined" : ""}`}
               style={heroes.length ? { borderColor: partyOutline(heroes) } : undefined}
             >
+              {p.former?.map(f=><div key={f.id} className="small">{f.name} retired day {f.day} · {f.replacement?"succeeded by "+f.replacement:"vacant "+ix.cls(f.classId).name+" place"}</div>)}
+              {gap&&!locked&&<div className="small"><div>Rebuild {p.name} · {p.heroes.length} remaining</div>
+                {candidates.map((x,i)=><button className="btn small" key={x.id} onClick={()=>act(t=>succession(t,slot,x.id))}>Add {x.name} · {ix.cls(x.classId).name}{!i?" ★":""}</button>)}
+                {!candidates.length&&<button onClick={()=>showFold("recruits","recruits-heading")}>Check recruits</button>}
+                <button className="link" onClick={async()=>{if(await askConfirm({message:"Archive "+p.name+" and remove its quick send button? The crew history stays on file.",ok:"Archive"}))act(t=>succession(t,slot));}}>Archive {p.name}</button></div>}
               <CrewRequests town={town} act={act} crew={p.heroes}/>
               <div className="party-row-head">
                 <input

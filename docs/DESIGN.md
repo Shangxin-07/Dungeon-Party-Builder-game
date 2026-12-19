@@ -1830,3 +1830,9 @@ Guided progress and advisor mode are saved per slot. The advisor points to a min
 Fighters and clerics begin in front, mages behind. A scout follows the main weapon until the player sets a row manually. A previously unfiled crew can be saved from the party panel or at departure. Updating a saved lineup takes confirmation. While a member or porter is away, that file cannot be replaced, renamed or removed.
 
 Portrait, equipment and monster sheets travel with the UI bundle. Loading another slot remounts the town panels. Career choices are distributed across the three jobs, using stats, favourite buildings and identity to choose between equally represented roles. The choices are remembered on the next day or retirement.
+
+### M10.61–66 · Retirement and succession
+
+The tour skips first-trip instructions after repeat returns and graduates after level-up choices. Veterans invite contacts at 5–8 trips. Individual retirement targets start at 15–20 trips, with extra time for Glory and earlier eligibility for injuries, low morale or a completed personal story. Nothing forces departure. Retirement names outstanding obligations and offers a successor for unresolved stories. A toast in Life in town records the career, job and farewell. Saved crews show vacancies, replacement suggestions and an archive action. The original story owner stays in the journal while a chosen successor can recover the item and make the final choice.
+
+Future discussion only · Consider finishing the Hearthstone as a possible end point for the founding generation. Leave the current gold economy alone until a dedicated balance pass, potentially M11.

@@ -193,6 +193,11 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
     if(panel==="requests" && !outstanding) setPanel(undefined);
   },[outstanding,panel]);
   useEffect(()=>{if(speakerBox.current) speakerBox.current.scrollTop=0;},[current.id,panel]);
+  useEffect(()=>{
+    const review=()=>{if(evening)browse("evening-"+evening.day);};
+    window.addEventListener("dpb-review-evening",review);
+    return ()=>window.removeEventListener("dpb-review-evening",review);
+  },[evening]);
   const reveal = () => {
     if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
   };
