@@ -1,3 +1,4 @@
+import {wordSpreads} from "./leadership";
 import {growTogether,fulfilTributes,memory} from "./legacy";
 import {storyReturn,tales} from "./stories";
 import { compensation, opinion, rememberMaster, type Farewell, type Opinion } from "./loyalty";
@@ -53,8 +54,8 @@ export function crewPlan(ix:Index,t:TownState,ids:string[]) {
     if (ties[h.id]?.length) continue;
     const partner=(t.companions.bonds[h.id]??[]).filter(b=>{
       const x=fit.find(p=>p.id===b.id);
-      return x && trust(b)>=3 && tieBetween(ix,h,x)?.tie.id!=="old-score";
-    }).sort((a,b)=>trust(b)-trust(a))[0];
+      return x && (b.relationship==="mentor"||trust(b)>=3) && tieBetween(ix,h,x)?.tie.id!=="old-score";
+    }).sort((a,b)=>Number(b.relationship==="mentor")-Number(a.relationship==="mentor")||trust(b)-trust(a))[0];
     if (partner) cover[h.id]=partner.id;
   }
   return {count,boost,cover};
@@ -286,6 +287,7 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
       delete q.outing;
       q.state="apart";
       const m=rememberMaster(t,q.who,-2,"Broke the promise to travel with "+q.name);
+      wordSpreads(t,q.who,-2,"Broke a promise to "+t.roster.find(h=>h.id===q.who)?.name);
       q.prior=m.breaches++;
       q.price=compensation(speaker,t.gold,m.breaches);
       q.deadline=t.day+Math.max(3,5-q.prior);
@@ -295,6 +297,7 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
     } else {
       if(q.agreed || q.proof) rememberMaster(t,q.who,q.deadline?2:1,
         (q.deadline?"Repaired the promise":q.proof?"Proved dependable":"Kept your word")+" with "+q.name);
+      if(q.agreed||q.proof)wordSpreads(t,q.who,1,(q.deadline?"Repaired":"Kept")+" a promise to "+home.find(h=>h.id===q.who)!.name);
       q.state="together";
       q.answered=t.day;
       decision(t,q,q.deadline?"Repaired promise":q.agreed?"Promise kept":"Returned together");

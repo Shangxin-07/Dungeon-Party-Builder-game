@@ -1,3 +1,5 @@
+import {toggleParty} from "../../sim/town";
+import {bargain,objection} from "../../sim/town/leadership";
 import {heirlooms} from "../../content/heirlooms";
 import {chapterText,chapterChoice,nextFloor} from "../../sim/town/stories";
 import {tribute,goalText,unfinished} from "../../sim/town/legacy";
@@ -218,6 +220,7 @@ export function PartyPanel({
   );
 
   // The party's outline (M9.07): its alignment's colour, purple when divided.
+  const protest=objection(ix,town);
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
   const alignTrouble = align && (align.divided || align.mismatched.length || align.friction);
@@ -266,7 +269,14 @@ export function PartyPanel({
         </p>
       ) : null}
       <div id="personal-goals">
-        {town.roster.filter(h=>refuses(town,h.id)).map(h=><p key={h.id} className="bad">
+        {protest&&<section className="small">
+          <strong>{protest.h.name} · {protest.hard?"Refusing orders":"Danger pay"}</strong>
+          <p>{protest.quote} {protest.support}</p>
+          {protest.ally&&<button className="btn small" onClick={()=>act(t=>toggleParty(ix,t,protest.ally!.id))}>Take {protest.ally.name} along</button>}
+          {!protest.hard&&(protest.agreed?<span>Agreed · {protest.price} gold on departure today</span>:
+            <button className="btn small" disabled={town.gold<protest.price} onClick={()=>act(t=>bargain(ix,t))}>Agree to {protest.price} gold on departure</button>)}
+        </section>}
+        {!protest?.hard&&town.roster.filter(h=>refuses(town,h.id)).map(h=><p key={h.id} className="bad">
           {h.name} · {voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
           <button className="btn small" disabled={town.gold<25} onClick={()=>act(t=>negotiate(t,h.id))}>Pay 25 gold for one deep delve</button>
         </p>)}
@@ -298,7 +308,7 @@ export function PartyPanel({
                 {q.chapter==="lead"&&<button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"follow"))}>Follow map · floor {nextFloor(q)}</button>}
                 {q.chapter==="found"&&<>
                   <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"keep"))}>Keep offhand · +2 {stat}, +1 evasion</button>
-                  <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"give"))}>{gift} · +8 morale at home, +2 trust</button>
+                  <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"give"))}>{gift} · +8 morale at home, +2 trust, +3 timber and happier recruits</button>
                 </>}
               </section>}
             </div>;

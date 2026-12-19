@@ -16,6 +16,7 @@ type Event={day:number;kind:Kind;who:string;other?:string;title:string;text:stri
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
+  lastText?:string;
   nextDay?:number;
   paint?:{until:number;sign:string};
   wigs?:{until:number;donors:Record<string,{id:string;name:string}>};
@@ -173,6 +174,11 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.text=(kept?"You sent me with "+kept.name+". I owe you one. ":"You’ve kept faith with me. ")+"I can lend a hand or share my supplies.";
     e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
   }
+  if(e.text===s.lastText&&kind==="library"){
+    e.title="A page out of place";
+    e.text="I found a fresh page tucked into my notes. "+(e.monster?"It shows the tracks of a "+ix.monster(e.monster).name+". ":"")+"The ink moves whenever I speak.";
+  }
+  s.lastText=e.text;
   (s.previous??={})[kind]=h.id;
   s.last=t.day;
   s.pending=e;

@@ -22,7 +22,7 @@ export function Farewell({card}:{card:ExitCard}) {
   </div>;
 }
 
-const tabs=["Outstanding","Personal goals","Relationships","Decisions","Town life","Companions","All"] as const;
+const tabs=["Outstanding","Personal goals","Relationships","Reputation","Decisions","Town life","Companions","All"] as const;
 export function GuildBook({town,requests,close}:{town:TownState;requests:boolean;close:()=>void}) {
   const [tab,select]=useState<typeof tabs[number]>(requests?"Outstanding":"All");
   const list=town.companions.requests.filter(q=>!q.answered).sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity));
@@ -32,7 +32,12 @@ export function GuildBook({town,requests,close}:{town:TownState;requests:boolean
     <strong>Conversation journal</strong>
     <div className="speaker-nav">{tabs.map(x=><button key={x} aria-pressed={tab===x} onClick={()=>select(x)}>{x}</button>)}</div>
     <div key={tab} className="guild-book">
-    {tab==="Personal goals" ? <>
+    {tab==="Reputation"?<>
+      <strong>Guild master reputation · {town.leadership?.score??0} / 10</strong>
+      <p>At +2 or −2, new members arrive with +1 or −1 trust. Close companions pass on news of your decisions.</p>
+      <p>Community projects · {town.leadership?.projects?.length??0} · +{Math.min(4,town.leadership?.projects?.length??0)} starting morale</p>
+      {town.leadership?.history.map((x,i)=><section key={i}>Day {x.day} · {x.text} ({x.delta>0?"+":""}{x.delta})</section>)}
+    </>:tab==="Personal goals" ? <>
       {town.stories?.tributes?.map(v=><section key={v.id}><strong>Remembering {v.name}</strong>
         <p>{v.words}</p>{v.path&&goalText(town,v)}</section>)}
       {town.stories?.memories?.map((m,i)=><section key={i}><strong>Day {m.day} · {m.name} · {m.title}</strong><p>{m.text}</p></section>)}

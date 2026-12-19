@@ -1,3 +1,4 @@
+import {firstImpression} from "./leadership";
 import { welcomeGuest } from "./evenings";
 import { farewell } from "./loyalty";
 import { reconcile } from "./companions";
@@ -73,6 +74,7 @@ export function hire(
   else book(t, "hired", -price);
   t.roster.push(h);
   welcomeGuest(t,h);
+  firstImpression(ix,t,h);
   t.records[h.id] = newRecord(t.day);
   if (t.party.length < partySlots(ix, t)) t.party.push(h.id);
   return t;

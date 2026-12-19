@@ -1,3 +1,4 @@
+import {objection} from "../../sim/town/leadership";
 import {chapterText} from "../../sim/town/stories";
 import {temperament} from "../../sim/temperament";
 import {words,tales,needWords,voice} from "../../sim/town/stories";
@@ -30,7 +31,7 @@ export const ledgerFor = (t: TownState): Ledger => t.advisor ??
 
 export function note(book: Ledger, line: Line, dismiss = false): Ledger {
   const previous = book.journal.at(-1);
-  const same = (line.id.startsWith("crew-") && book.journal.some(l=>l.id===line.id && l.text===line.text)) || previous && previous.id === line.id && previous.title === line.title && previous.text === line.text;
+  const same = ((line.id.startsWith("crew-")||line.id.startsWith("bond-")||line.id.startsWith("tribute-")||line.id.startsWith("letter-")||line.id.startsWith("tale-")) && book.journal.some(l=>l.id===line.id && l.text===line.text)) || previous && previous.id === line.id && previous.title === line.title && previous.text === line.text;
   return { ...book,
     journal: same ? book.journal : [...book.journal,line].slice(-80),
     dismissed: dismiss ? {...book.dismissed, [line.id]: line.day} : book.dismissed };
@@ -49,13 +50,17 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if (day !== undefined && (s.priority === "story" || t.day - day <
       (s.priority === "urgent" ? 1 : s.priority === "guide" ? 3 : 7))) return;
     if (!chatter && s.priority === "chatter") return;
+    if(messages.some(x=>x.id===s.id))return;
+    if(s.priority==="chatter"&&book.journal.some(l=>l.id===s.id&&l.text===s.text&&l.day<t.day&&t.day-l.day<5))return;
     messages.push(s);
   }
   const order=(m:Speech)=>m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
     m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
-    m.id.startsWith("letter-")||m.id.startsWith("bond-")?-4:rank[m.priority];
-  const list=()=>messages.sort((a,b)=>order(a)-order(b));
+    m.id.startsWith("letter-")?-4:m.id.startsWith("bond-")?1.5:rank[m.priority];
+  const weight=(s:Speech)=>order(s)+(s.priority==="story"&&!s.evening&&!s.request&&
+    book.journal.some(x=>x.id===s.id&&x.text===s.text&&x.day<t.day)?12:0);
+  const list=()=>messages.sort((a,b)=>weight(a)-weight(b));
   const away = awaySet(t);
   const home = t.roster.filter(h=>!away.has(h.id) && !h.porter);
   const ready = trained(ix,t);
@@ -126,6 +131,9 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const event=t.evenings?.pending;
   if(event) add({id:"evening-"+event.day,priority:"story",hero:home.find(x=>x.id===event.who),
     title:event.title,text:event.text,evening:true});
+  const protest=objection(ix,t);
+  if(protest&&!protest.agreed)add({id:"protest-"+protest.key,hero:protest.h,priority:"urgent",
+    title:protest.hard?"I refuse":"Before we leave",text:protest.quote+" "+protest.reason,action:party});
   const goals=jump("Review personal goals","party","personal-goals");
   for(const v of t.stories?.tributes??[]){
     const hero=home.find(h=>h.id===v.who);

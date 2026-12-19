@@ -1805,3 +1805,9 @@ The speaker leads the mischief. Choosing the rowdy option still risks fire (5%) 
 - M10.46 records reckless solo orders without medicine while hurt or forbidden to retreat. A confirmed death can cost 2 trust with the mourner, or 3 for a cautious mourner. A fallen healer can leave a survivor with guilt. Companions can offer comfort after three days. A 30-day remembrance reflects burial and the tribute decision.
 - M10.47 each of twelve personal letters can unlock a deeper expedition. Sharing the first discovery sends the hero one floor deeper, keeping it sends them two. Choose a distinct offhand heirloom or +8 morale at home and +2 personal trust.
 - M10.48 fit companions with at least two shared returns can meet without asking permission. Their temperament and available buildings affect what happens. These visits never spend supplies or gold.
+
+### M10.49–54 · Orders and accountability
+
+The fresh M10.48 UI campaign reached day 77. Dagny shared the wheat and recovered the Harvest Hook. Kell survived a solo hunt, was rescued, and could immediately be sent alone again at 65% HP without medicine or retreat. Dagny objected only after the second recovery confirmed the death. She avenged Kell on day 51 and lit a lantern on day 77. The Library repeated its hidden letter within nine days.
+
+M10.50–54 move objections before departure. A solo adventurer without medicine can demand danger pay for a risky trip and refuse severe risks. A companion can volunteer. Rescue missions stay available. A signed bargain applies only to the agreed order that day and is paid on departure. Guild master reputation runs from −10 to +10. Friends hear about promises, mentors take priority for cover and rivals compete. Shared final quest rewards earn timber and improve new recruits’ starting morale. Journal → Reputation records the consequences. Read stories yield to fresh ones.

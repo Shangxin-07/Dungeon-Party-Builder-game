@@ -1,0 +1,86 @@
+import type {Index} from "../library";
+import type {Hero} from "../hero";
+import {temperament} from "../temperament";
+import {nudgeMorale} from "../morale";
+import {book,edit,news} from "./internal";
+import {awaySet,maxHp} from "./read";
+import {opinion,rememberMaster} from "./loyalty";
+import type {TownState} from "./state";
+
+export type Leadership={
+  score:number;
+  history:{day:number;delta:number;text:string}[];
+  bargain?:string;
+  projects?:string[];
+};
+function ledger(t:TownState):Leadership{
+  return t.leadership??={score:0,history:[]};
+}
+export function wordSpreads(t:TownState,id:string,delta:number,text:string){
+  const s=ledger(t),before=s.score;
+  s.score=Math.min(10,Math.max(-10,before+delta));
+  const who=t.roster.find(h=>h.id===id);
+  const witness=t.roster.find(h=>h.id!==id&&!awaySet(t).has(h.id)&&
+    t.companions.bonds[h.id]?.some(b=>b.id===id&&(b.relationship==="friends"||b.relationship==="mentor"||b.relationship==="student")));
+  if(witness){
+    rememberMaster(t,witness.id,Math.sign(delta),"Heard about "+(who?.name??"a friend")+" · "+text);
+    text+=" · "+witness.name+" heard about it ("+(delta>0?"+1":"−1")+" trust)";
+  }
+  s.history=[{day:t.day,text,delta:s.score-before},...s.history].slice(0,24);
+}
+export function firstImpression(ix:Index,t:TownState,h:Hero){
+  if(t.camp||!t.leadership)return;
+  const s=t.leadership;
+  if(Math.abs(s.score)>=2)rememberMaster(t,h.id,Math.sign(s.score),"Your reputation preceded you");
+  if(s.projects?.length)nudgeMorale(ix,h,Math.min(4,s.projects.length),"Heard of the guild’s good works",t.day);
+}
+export function project(t:TownState,h:Hero,key:string,title:string){
+  const s=ledger(t);
+  if(s.projects?.includes(key))return;
+  (s.projects??=[]).push(key);
+  t.materials.timber=(t.materials.timber??0)+3;
+  wordSpreads(t,h.id,2,h.name+" · "+title);
+  news(t,"Neighbours sent 3 timber for "+title+". New hires gain 1 starting morale per good work, up to 4.","story");
+}
+
+export function objection(ix:Index,t:TownState){
+  if(t.camp||t.orders.mission||t.party.length!==1)return;
+  const h=t.roster.find(x=>x.id===t.party[0]);
+  if(!h||h.condition!=="ok"||h.injuries.length||awaySet(t).has(h.id))return;
+  const alone=h.pack.every(id=>!ix.item(id).tags.includes("heal"));
+  const hurt=h.hp<maxHp(ix,h);
+  if(!alone||(!hurt&&t.orders.retreat.kind!=="never"))return;
+  const b=t.companions.bonds[h.id]?.filter(b=>b.relationship!=="rivals"&&(b.rescues||b.revived||b.relationship||b.returns>=3))
+    .filter(b=>t.roster.some(x=>x.id===b.id&&!x.porter&&x.condition==="ok"&&!x.injuries.length)&&!awaySet(t).has(b.id))
+    .sort((a,b)=>Number(b.relationship==="mentor")-Number(a.relationship==="mentor")||b.rescues-a.rescues||b.returns-a.returns)[0];
+  const hard=hurt&&(t.orders.retreat.kind==="never"||h.hp*2<maxHp(ix,h)||opinion(t,h.id).score<0);
+  const price=10+5*h.level+(temperament(h).name==="Cautious"?5:0);
+  const key=JSON.stringify([t.day,h.id,h.hp,t.orders.targetFloor,t.orders.retreat,t.orders.clearPercent,price]);
+  const agreed=!hard&&t.leadership?.bargain===key&&t.gold>=price;
+  const quote=hard?(h.alignment==="evil"?"Find another fool.":"I’m hurt. I won’t go alone like this."):
+    h.alignment==="good"?"I’d rather have company. Can we make this safer?":
+    h.alignment==="evil"?"No medicine? Pay for the risk.":"I want danger pay for this one.";
+  const support=b?b.name+" · "+(b.relationship==="mentor"?"My apprentice needs cover.":b.rescues?"I’ve already dragged "+h.name+" out once.":"Send me with "+h.name+".")+" ":"";
+  return {h,ally:b,hard,price,key,agreed,support,quote,reason:h.name+(hard?" refuses. ":" wants danger pay. ")+"Add a companion or pack healing supplies."};
+}
+export function bargain(ix:Index,t:TownState){
+  const r=objection(ix,t);
+  if(!r||r.hard||r.agreed||t.gold<r.price)return t;
+  const u=edit(t);
+  ledger(u).bargain=r.key;
+  return u;
+}
+export function sendOff(ix:Index,t:TownState){
+  const r=objection(ix,t);
+  if(r?.agreed){
+    book(t,"bought",-r.price);
+    news(t,r.h.name+" received "+r.price+" gold in danger pay.","story");
+  }
+  if(t.leadership)delete t.leadership.bargain;
+  if(t.orders.mission)return;
+  for(const id of t.party){
+    const h=t.roster.find(x=>x.id===id)!;
+    const rival=t.companions.bonds[id]?.find(b=>b.relationship==="rivals"&&t.party.includes(b.id));
+    if(rival&&h.morale<70)nudgeMorale(ix,h,1,"Determined to outdo "+rival.name,t.day);
+  }
+}

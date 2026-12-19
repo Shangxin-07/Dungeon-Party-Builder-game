@@ -1,3 +1,4 @@
+import {wordSpreads} from "./leadership";
 import {temperament} from "../temperament";
 import {rememberMaster} from "./loyalty";
 import {standing,maxHp} from "./read";
@@ -128,6 +129,7 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
       if(v.risk){
         const loss=temperament(h).name==="Cautious"?3:2;
         rememberMaster(t,h.id,-loss,"Sent "+v.name+" "+v.risk);
+        wordSpreads(t,h.id,-2,"Reckless orders cost "+v.name+" their life");
         v.words+=" −"+loss+" trust in you.";
       }
       v.grieved=true;
