@@ -1,3 +1,6 @@
+import {chapterText} from "../../sim/town/stories";
+import {temperament} from "../../sim/temperament";
+import {words,tales,needWords,voice} from "../../sim/town/stories";
 import { deadlineText, pending, waitingFor, type Request } from "../../sim/town/companions";
 import { companionWords } from "./voices";
 import { partyAlignment } from "../../sim/alignment";
@@ -48,7 +51,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if (!chatter && s.priority === "chatter") return;
     messages.push(s);
   }
-  const list = () => messages.sort((a,b)=>rank[a.priority]-rank[b.priority] || Number(b.id.startsWith("crew-exit-"))-Number(a.id.startsWith("crew-exit-")));
+  const order=(m:Speech)=>m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
+    m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
+    m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
+    m.id.startsWith("letter-")||m.id.startsWith("bond-")?-4:rank[m.priority];
+  const list=()=>messages.sort((a,b)=>order(a)-order(b));
   const away = awaySet(t);
   const home = t.roster.filter(h=>!away.has(h.id) && !h.porter);
   const ready = trained(ix,t);
@@ -119,6 +126,32 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const event=t.evenings?.pending;
   if(event) add({id:"evening-"+event.day,priority:"story",hero:home.find(x=>x.id===event.who),
     title:event.title,text:event.text,evening:true});
+  const goals=jump("Review personal goals","party","personal-goals");
+  for(const v of t.stories?.tributes??[]){
+    const hero=home.find(h=>h.id===v.who);
+    if(hero&&(!v.path||v.ending))add({id:"tribute-"+v.id+(v.ending?"-done":""),priority:"story",
+      hero,title:"Remembering "+v.name,text:v.ending??v.words,action:goals});
+  }
+  const memories=t.stories?.memories??[];
+  for(const day of new Set(memories.map(m=>m.day))){
+    if(t.day-day>4)continue;
+    const group=memories.filter(m=>m.day===day);
+    const m=group.find(x=>x.title==="The third lesson")??group[0]!;
+    const hero=home.find(h=>h.id===m.who);
+    if(hero)add({id:"bond-"+day,hero,priority:"story",title:m.title,
+      text:m.text+(group.length>1?" More in Journal → Personal goals.":""),action:goals});
+  }
+  for(const q of t.stories?.threads??[]){
+    const hero=home.find(x=>x.id===q.who);
+    if(hero&&q.chapter==="found")add({id:"tale-"+q.who+"-final-found",hero,priority:"story",title:tales[q.key].title+" · The last choice",text:chapterText(q),action:goals});
+    if(hero&&q.reply?.text&&(!q.chapter||q.chapter==="lead"))add({id:"letter-"+q.who,hero,priority:"story",title:"After "+tales[q.key].title,text:q.reply.text+(q.chapter?" "+chapterText(q):""),action:goals});
+    if(hero&&(q.stage==="offer"||q.stage==="found"))add({id:"tale-"+q.who+q.stage,
+      priority:"story",hero,title:tales[q.key].title,text:words(hero,q),action:goals});
+  }
+  const goal=t.stories?.need;
+  const asker=home.find(x=>x.id===goal?.who);
+  if(asker&&goal)add({id:"want-"+asker.id,priority:"chatter",hero:asker,title:"A personal goal",
+    text:temperament(asker).line+" "+voice(asker,"Could you help me? I’d like ","I could use ","I expect ")+needWords(goal)+".",action:goals});
   const outcome=t.evenings?.log[0];
   if(outcome && t.day-outcome.day<=1 && !event) add({
     id:"outcome-"+outcome.day+"-"+outcome.title,priority:"story",title:outcome.title,text:outcome.text,

@@ -1,3 +1,4 @@
+import {temperament} from "../../sim/temperament";
 /**
  * Today's recruits and hiring them.
  */
@@ -130,6 +131,7 @@ export function RecruitCard({
           </h3>
           <span className="muted small">
             {h.untrained ? (town.camp ? "untrained, signs as a miner" : "untrained") : cls.name}
+            {town.camp && " · " + ix.alignment(h.alignment).name}
             {" · "}morale {h.morale} {mood(ix, h)}
           </span>
         </span>
@@ -161,12 +163,13 @@ export function RecruitCard({
           : " nothing"}
       </p>
       {asking ? (
-        <div className="recruit-confirm">
+        <div className="recruit-confirm" id={town.camp ? "camp-hire-" + h.id : undefined}>
           <p className="small">
             {asking === "hire" ? (
               <>
                 Sign <strong>{h.name}</strong> as a <strong>{cls.name.toLowerCase()}</strong> for{" "}
                 {gold(price)}?
+                {town.camp && " Personal alignment · " + ix.alignment(h.alignment).name}
                 {training ? (
                   <>
                     {" "}
@@ -212,7 +215,7 @@ export function RecruitCard({
           </div>
         </div>
       ) : (
-        <div className="recruit-choice">
+        <div className="recruit-choice" id={town.camp ? "camp-hire-" + h.id : undefined}>
           <button
             type="button"
             className="btn"
@@ -287,7 +290,7 @@ function RecruitPersonality({ hero, town }: { hero: Hero; town: TownState }) {
         </span>
       </p>
       <p className="quiet">
-        <strong title={m.blurb}>{m.name}</strong> · <strong title={al.blurb}>{al.name}</strong>
+        <strong title={m.blurb}>{m.name}</strong> · <strong title={al.blurb}>{al.name}</strong> · <span title={temperament(hero).description}>{temperament(hero).name}</span>
         {hero.likes ? <> · likes {plural(hero.likes)}</> : null}
         {hero.dislikes ? <> · hates {plural(hero.dislikes)}</> : null} ·{" "}
         <span title="Favourite building">

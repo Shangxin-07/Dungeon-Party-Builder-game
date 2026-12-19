@@ -1,3 +1,5 @@
+import {rememberOrders} from "./legacy";
+import {opinion} from "./loyalty";
 import { departTogether } from "./companions";
 /**
  * Launch: send a party down, and deal with whatever comes back (M7.02,
@@ -57,6 +59,11 @@ export function launch(
   const why = cantLaunch(ix, town);
   if (why) throw new TownError(why);
   const t = edit(town);
+  if(!t.orders.mission&&t.orders.targetFloor>=3)for(const id of t.party){
+    const m=opinion(t,id);
+    delete m.advance;
+    if(m.score>=3)nudgeMorale(ix,findHero(t,id)!,2,"Trust in the guild master",t.day);
+  }
   const crew = crewPlan(ix,t,t.party);
   for (const h of t.roster) if (crew.boost.includes(h.id)) {
     (t.companions.rewarded??={})[h.id]=crew.count;
@@ -134,6 +141,7 @@ export function launch(
   const expected = startDay + usualDays(ix, orders, liftFloors(ix, t), camp);
   if (t.career) t.career.launched++;
   for(const id of t.party) opinionOfMaster(t,id).overlooked=0;
+  rememberOrders(ix,t,party);
   departTogether(t,id);
   t.outings.push({
     id,

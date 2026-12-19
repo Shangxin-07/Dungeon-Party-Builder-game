@@ -1,3 +1,5 @@
+import {growTogether,fulfilTributes,memory} from "./legacy";
+import {storyReturn,tales} from "./stories";
 import { compensation, opinion, rememberMaster, type Farewell, type Opinion } from "./loyalty";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
@@ -10,6 +12,8 @@ export type Bond = {
   id: string; name: string; returns: number; rescues: number;
   last: number; floor: number; lost?: number; savedOn?: number; askedOn?: number;
   doubts?:number; connection?:string; drinks?:number;
+  abandoned?:boolean;truce?:number;lessons?:number;learned?:string;
+  relationship?:"friends"|"rivals"|"mentor"|"student";
   revived?: { day:number; floor:number };
 };
 export type Request = {
@@ -31,7 +35,7 @@ export type Companions = {
   runs?: Record<string,{key:string; count:number}>;
 };
 export const emptyCompanions = (): Companions => ({bonds:{}, requests:[], heard:[]});
-export const trust = (b: Bond) => b.returns + (b.connection?2:0) + (b.drinks??0) + 3*b.rescues + (b.revived ? 3 : 0);
+export const trust = (b: Bond) => b.relationship==="rivals" ? 0 : (b.relationship?2:0) + b.returns + (b.connection?2:0) + (b.drinks??0) + 3*b.rescues + (b.revived ? 3 : 0);
 const keyFor = (ids:string[])=>JSON.stringify([...ids].sort());
 export function crewPlan(ix:Index,t:TownState,ids:string[]) {
   const team=t.roster.filter(h=>ids.includes(h.id));
@@ -209,6 +213,13 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   book.heard=[...book.heard,o.id].slice(-80);
   const {party,deserters,rescued,deepestFloor:floor}=o.result;
   const home=party.filter(h=>h.condition!=="dead" && !deserters?.some(d=>d.id===h.id));
+  if(o.barrelScare){
+    const victim=t.roster.find(x=>home.some(y=>y.id===x.id));
+    if(victim){
+      victim.fatigue=Math.min(100,victim.fatigue+10);
+      news(t,victim.name+" ducked a falling beer barrel at the pit entrance. +10 fatigue. The hooting above gave away the culprits.","bad");
+    }
+  }
   const fallen=party.filter(h=>h.condition==="dead");
   for (const h of home) {
     for (const friend of home) if (friend.id!==h.id) bond(t,h,friend,floor).returns++;
@@ -219,6 +230,21 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   const key=keyFor(o.heroes);
   const complete=o.result.outcome==="returned" && home.length===o.heroes.length &&
     !o.result.orders.mission && o.result.roomsVisited>0;
+  if(o.result.outcome==="returned"&&!o.result.orders.mission&&o.result.roomsVisited>0)
+  {
+    const crew=t.roster.filter(x=>home.some(y=>x.id===y.id));
+    growTogether(ix,t,crew);
+    fulfilTributes(ix,t,o,crew);
+    storyReturn(t,home,floor);
+  }
+  if(o.result.outcome==="retreated"&&!o.result.orders.mission){
+    for(const q of t.stories?.threads??[]){
+      if(q.stage==="search"&&o.result.orders.targetFloor>=tales[q.key].floor&&home.some(h=>h.id===q.who)){
+        q.miss=t.day;
+        news(t,q.name+" had to turn back. "+tales[q.key].title+" is still open.","story");
+      }
+    }
+  }
   for (const h of home) {
     const last=runs[h.id];
     if (complete || last?.key!==key) delete book.rewarded?.[h.id];
@@ -228,15 +254,27 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   for (const e of o.result.log) {
     if (e.combat?.kind!=="revived") continue;
     const patient=home.find(h=>h.id===e.combat?.target);
-    const healer=home.find(h=>h.id===e.combat?.actor);
-    if (patient && healer && patient!==healer)
-      bond(t,patient,healer,e.floor).revived={day:t.day,floor:e.floor};
+    const healer=party.find(h=>h.id===e.combat?.actor);
+    if(!patient||!healer||patient===healer)continue;
+    const b=bond(t,patient,healer,e.floor);
+    const first=!b.revived;
+    b.revived={day:t.day,floor:e.floor};
+    if(healer.condition==="dead"||!first)continue;
+    const reverse=bond(t,healer,patient,e.floor);
+    const rivals=b.relationship==="rivals";
+    if(!b.abandoned&&(!b.relationship||rivals))b.relationship=reverse.relationship="friends";
+    memory(t,patient,"Back on my feet",healer.name+" pulled me up on floor "+e.floor+". "+
+      (b.abandoned?"I remember who ran. I’ll remember this too.":rivals?"I’m done fighting with them.":"I’ll watch their back."));
   }
   for (const h of rescued) rememberMaster(t,h.id,2,"Sent a rescue crew");
   for (const h of rescued) for (const friend of home) {
     const b=bond(t,h,friend,floor);
     b.rescues++;
     b.savedOn=t.day;
+    // Gratitude belongs to the rescued adventurer. Only mend an existing mutual rivalry.
+    const reverse=t.companions.bonds[friend.id]?.find(x=>x.id===h.id);
+    if(!b.abandoned&&b.relationship==="rivals"&&reverse)b.relationship=reverse.relationship="friends";
+    if(friend===home[0])memory(t,h,"They came back",friend.name+" called my name through the rubble. I thought nobody was coming.");
   }
   for (const q of book.requests) if (q.outing===o.id && !q.answered) {
     if (!home.some(h=>h.id===q.who) || (o.heroes.includes(q.friend) && !home.some(h=>h.id===q.friend))) {

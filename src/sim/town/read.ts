@@ -1,3 +1,4 @@
+import {refuses} from "./loyalty";
 /**
  * Reading the town: building effects, prices, wages, warnings. Nothing here changes state.
  */
@@ -564,6 +565,7 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
     if (h.condition !== "ok" || h.hp <= 0) return `${h.name} can't walk yet. Let them rest.`;
     if (inCampClass(ix, h))
       return `${h.name} is still a miner. Pick a class for them on the roster first.`;
+    if(refuses(town,id))return h.name+" refuses. Choose floor 1 or 2, or negotiate in The party.";
     const inj = h.injuries[0];
     if (inj)
       return `${h.name} is out with a ${ix.injury(inj.id).name.toLowerCase()} for ${inj.days} more ${inj.days === 1 ? "day" : "days"}. Rest or swap them out.`;

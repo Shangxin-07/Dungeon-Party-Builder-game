@@ -47,6 +47,49 @@ describe("Town life",()=>{
     expect(t.evenings?.pending).toBeUndefined();
     expect(t.damaged).not.toContain("tavern");
   });
+  it("keeps the crooked Guild Hall sign for three days",()=>{
+    const t=ready(),e=open(t);
+    t.roster.find(h=>h.id===e.who)!.alignment="good";
+    e.roll=65;
+    const u=copy(chooseEvening(ix,t,e.day,2));
+    expect(u.evenings?.paint?.sign).toBe("GUILD HALLL");
+    u.day+=3;open(u);
+    expect(u.evenings?.paint).toBeUndefined();
+  });
+  it("sends barrels into the Diggings without making population negative",()=>{
+    const t=ready(),e=open(t);
+    t.roster.find(h=>h.id===e.who)!.alignment="neutral";
+    e.roll=90;
+    t.dungeon.floors[0]!.population=1;
+    const u=chooseEvening(ix,t,e.day,2);
+    expect(u.dungeon.floors[0]!.population).toBe(0);
+    expect(t.dungeon.floors[0]!.population).toBe(1);
+    t.dungeon.floors[0]!.population=0;
+    expect(chooseEvening(ix,t,e.day,2).dungeon.floors[0]!.population).toBe(0);
+  });
+  it("queues a barrel scare for an away crew and leaves the expedition intact",()=>{
+    const t=ready(),e=open(t);
+    t.roster.find(h=>h.id===e.who)!.alignment="neutral";
+    e.roll=40;
+    const party=t.party.filter(id=>id!==e.who && id!==e.other);
+    const out=launch(ix,{...t,party},heroNames);
+    let u=copy(chooseEvening(ix,out,e.day,2));
+    expect(u.outings[0]?.barrelScare).toBe(true);
+    expect(u.outings[0]?.result).toEqual(copy(out).outings[0]?.result);
+    for(let i=0;i<5 && u.outings.length;i++)u=rest(ix,u,heroNames);
+    expect(u.news.filter(n=>n.text.includes("ducked a falling"))).toHaveLength(1);
+  });
+  it("cycles everyone's hair without modifying saved identities or equipment",()=>{
+    const t=ready(),e=open(t);
+    t.roster.find(h=>h.id===e.who)!.alignment="evil";
+    e.roll=60;
+    const u=copy(chooseEvening(ix,t,e.day,2));
+    const donors=u.evenings!.wigs!.donors;
+    expect(new Set(Object.values(donors).map(x=>x.id))).toEqual(new Set(t.roster.map(h=>h.id)));
+    for(const h of t.roster)expect(donors[h.id]!.id).not.toBe(h.id);
+    u.day+=2;open(u);
+    expect(u.evenings?.wigs).toBeUndefined();
+  });
   it("records research, delayed lessons and curses without stacking the technique",()=>{
     const t=ready("library");
     const id=library.monsters[0]!.id;

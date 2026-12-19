@@ -1,3 +1,4 @@
+import {createContext,useContext} from "react";
 /**
  * Hero portraits (M8.06, DESIGN.md §19.5): a face stacked from Mike's layers
  * (head, hair, beard, a scar or two, class headgear, injuries), every choice
@@ -129,6 +130,8 @@ function Part({ layer, cell, head, filter, shoulders }: {
   );
 }
 
+export const BorrowedHair=createContext<Record<string,{id:string;name:string}>|undefined>(undefined);
+
 export function Portrait({
   hero,
   size = 48,
@@ -141,6 +144,13 @@ export function Portrait({
   className?: string;
 }) {
   const f = faceOf(hero, risen || /, Risen$/.test(hero.name));
+  const donors=useContext(BorrowedHair);
+  const donor=!f.risen && donors?.[hero.id];
+  const borrowed=donor?faceOf({...donor,classId:hero.classId}):undefined;
+  if(borrowed){
+    f.hair=borrowed.hair;
+    delete f.hat;
+  }
   const tint = HAIR[f.colour];
   const frame = hero.alignment ? ix.lib.alignments.find((a) => a.id === hero.alignment) : undefined;
   return (
@@ -149,11 +159,11 @@ export function Portrait({
       style={{ width: size, height: size, borderColor: frame?.frame }}
       role="img"
       aria-label={`${hero.name}'s portrait${frame ? `, ${frame.name}` : ""}`}
-      title={frame ? `${hero.name} (${frame.name})` : undefined}
+      title={donor ? hero.name+" has "+donor.name+"’s hair" : frame ? `${hero.name} (${frame.name})` : undefined}
     >
       {portraitLayers(f).map(({ layer, cell, shoulders }) => (
         <Part key={shoulders ? "shoulders" : layer} shoulders={shoulders} layer={layer} cell={cell} head={f.head}
-          filter={layer === "hair" || layer === "beards" ? tint : undefined} />
+          filter={layer==="hair" && borrowed ? HAIR[borrowed.colour] : layer === "hair" || layer === "beards" ? tint : undefined} />
       ))}
     </span>
   );

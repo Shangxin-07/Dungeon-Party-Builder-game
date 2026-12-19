@@ -10,6 +10,30 @@ import {
 
 type Hint = Pick<TutorialStep, "title" | "text" | "todo" | "target" | "fold" | "building" | "moveSalvager">;
 
+// Plan around the whole camp. The roster itself has no party alignment.
+function minerAdvice(ix: Index, t: TownState) {
+  const counts = new Map<string, number>();
+  for (const h of t.roster) counts.set(h.alignment, (counts.get(h.alignment) ?? 0) + 1);
+  const count = (id: string) => counts.get(id) ?? 0;
+  const order = ["neutral", "good", "evil"]
+    .filter(id => id === "neutral" || !count(id === "good" ? "evil" : "good"))
+    .sort((a, b) => count(b) - count(a));
+  const pick = order.map(id => t.recruits.find(h => h.alignment === id)).find(Boolean);
+  const roster = [...counts].sort((a,b) => b[1]-a[1])
+    .map(([id,n]) => n + " " + ix.alignment(id).name).join(", ");
+  const first = ix.alignment(order[0]!).name;
+  const avoid = count("good") && !count("evil") ? "Avoid Evil for now." :
+    count("evil") && !count("good") ? "Avoid Good for now." : "Keep Good and Evil apart.";
+  const advice = pick ? "I’d hire " + pick.name + " (" + ix.alignment(pick.alignment).name + ")" +
+    (pick.alignment === order[0] ? "." : " since no " + first + " miner is here.") :
+    "No good fit today. Wait for a " + first + " miner or start the Hall.";
+  return {
+    pick,
+    text: roster + " in camp. " + advice + " " + avoid +
+      " Miners keep their personal alignment. For each future crew, 3 of 4 must match to set the party alignment. A divided crew loses morale.",
+  };
+}
+
 export function campHint(ix: Index, t: TownState): Hint {
   const timber = t.materials.timber ?? 0;
   const ore = t.materials["iron-ore"] ?? 0;
@@ -44,12 +68,14 @@ export function campHint(ix: Index, t: TownState): Hint {
     return job("salvage", "Put your spare miner on salvage for more timber and ore.");
   const recruit = t.recruits[0];
   if (wall && t.roster.length < rosterSize(ix, t) && recruit && !t.buildings["guild-hall"]) {
-    const price = hirePrice(ix, t, recruit);
+    const {pick, text} = minerAdvice(ix, t);
+    const price = hirePrice(ix, t, pick ?? recruit);
     if (t.gold >= price) return {
       title: "An extra pair of hands", fold: "recruits",
-      target: "#recruits-body .recruit-confirm, #recruits-body .recruit-choice",
-      text: "A fifth miner lets you run two on the seam and three on salvage. Hire a miner and confirm, or build the Guild Hall now if you prefer.",
-      todo: "Hire for " + price + " gold or start the Hall in Buildings → Guild.",
+      target: pick ? "#camp-hire-" + pick.id : "#recruits-heading",
+      text,
+      todo: pick ? "Hire for " + price + " gold and confirm, or start the Hall in Buildings → Guild."
+        : "Next day for new faces, or Buildings → Guild.",
     };
     if (!count("seam")) return job("seam", "Work the seam for the next hire or build the Hall under Buildings → Guild.");
     const worker = (t.posts.seam?.length ?? 0) < ix.post("seam").slots

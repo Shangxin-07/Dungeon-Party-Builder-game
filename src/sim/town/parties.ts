@@ -145,6 +145,8 @@ export function planRescue(
   if (outing && town.day <= outing.expected)
     throw new TownError(`${outing.name} isn't due back until day ${outing.expected}.`);
   const t = { ...town, orders: { ...town.orders, rescue: id, mission } };
+  // A desperate last stand should not silently become the rescue crew’s orders.
+  if(t.orders.retreat.kind==="never")t.orders.retreat={kind:"hero-hp-below",percent:30};
   const floor = searchFloor(t) ?? 1;
   t.orders.targetFloor = Math.max(t.orders.targetFloor, floor);
   return t;
