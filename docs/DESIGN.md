@@ -1811,3 +1811,14 @@ The speaker leads the mischief. Choosing the rowdy option still risks fire (5%) 
 The fresh M10.48 UI campaign reached day 77. Dagny shared the wheat and recovered the Harvest Hook. Kell survived a solo hunt, was rescued, and could immediately be sent alone again at 65% HP without medicine or retreat. Dagny objected only after the second recovery confirmed the death. She avenged Kell on day 51 and lit a lantern on day 77. The Library repeated its hidden letter within nine days.
 
 M10.50–54 move objections before departure. A solo adventurer without medicine can demand danger pay for a risky trip and refuse severe risks. A companion can volunteer. Rescue missions stay available. A signed bargain applies only to the agreed order that day and is paid on departure. Guild master reputation runs from −10 to +10. Friends hear about promises, mentors take priority for cover and rivals compete. Shared final quest rewards earn timber and improve new recruits’ starting morale. Journal → Reputation records the consequences. Read stories yield to fresh ones.
+
+### M10.55–60 · Life in town
+
+Routine visits use the existing quiet evenings every five to eight days. Healthy companions with at least two shared returns rotate through buildings in working order. The Quiet outings option in Roster → Life in town skips gambling, forbidden reading and sparring injuries during these visits. Player decisions at the Tavern and Library remain separate.
+
+- M10.55 · Tavern friends, skittles, arguments and dice. Three gold changes hands only when both players can cover the bet.
+- M10.56 · Partners compare notes on a monster the guild has seen. The chained folio trades three morale for faster research. When every known monster is mastered, they learn to make field dressings.
+- M10.57 · Sparring may start a rivalry, twist an ankle for one day or start a mentorship. A student earns the existing permanent lesson after three shared returns.
+- M10.58 · Retainers, shares, arrears and danger pay credit personal purses when paid. Older saves start with empty purses. One adventurer at home each week can fill an empty equipment slot from market stock or spend four gold on a gift. No guild purchases or replacement of issued kit.
+- M10.59 · At five trips, a veteran with nonnegative trust can invite a relative, friend or former companion once. The guild has five days to sign them at a 20 gold discount. Signing records the personal connection.
+- M10.60 · At ten trips a veteran voices a career ambition. Permanent retirement requires confirmation, returns kit and releases work and party assignments. Each job has one seat and works weekly while its building stands. The Blacksmith makes an iron band, the Innkeeper raises morale at home and the Advisor speaks for the guild and raises morale for newer hands at home. A preferred career doubles the weekly effect.

@@ -1,3 +1,4 @@
+import {Settlement} from "./Settlement";
 import { Memories } from "./Companions";
 /**
  * The roster: each hero's card, gear, pack and porter training.
@@ -98,6 +99,7 @@ export function Roster({
       summary={`${town.roster.length} in the guild${away ? `, ${away} away below` : ""}`}
     >
       {party}
+      {!town.camp && <Settlement town={town} act={act}/>}
       {!town.camp && town.roster.some((h) => !h.porter && inCampClass(ix, h)) ? (
         <p className="small" id="miner-training">
           The camp is held, and the miners can train for the dungeon. Pick each one's class on their

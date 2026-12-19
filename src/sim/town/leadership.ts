@@ -1,3 +1,4 @@
+import {credit} from "./settlement";
 import type {Index} from "../library";
 import type {Hero} from "../hero";
 import {temperament} from "../temperament";
@@ -74,6 +75,7 @@ export function sendOff(ix:Index,t:TownState){
   const r=objection(ix,t);
   if(r?.agreed){
     book(t,"bought",-r.price);
+    credit(t,r.h,r.price);
     news(t,r.h.name+" received "+r.price+" gold in danger pay.","story");
   }
   if(t.leadership)delete t.leadership.bargain;

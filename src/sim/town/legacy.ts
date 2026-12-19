@@ -1,3 +1,4 @@
+import {venueVisit} from "./settlement";
 import {wordSpreads} from "./leadership";
 import {temperament} from "../temperament";
 import {rememberMaster} from "./loyalty";
@@ -231,6 +232,7 @@ export function townVisits(ix:Index,t:TownState){
   const {h,x}=pool[roll%pool.length]!;
   s.lastHost=h.id;
   s.nextVisit=t.day+5+roll%4;
+  if(venueVisit(ix,t,h,x,hashText("venue/"+t.seed+"/"+t.day)))return;
   const trait=temperament(h).name;
   const name=x.name;
   let text:string;

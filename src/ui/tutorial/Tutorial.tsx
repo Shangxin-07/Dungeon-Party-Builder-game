@@ -163,7 +163,8 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
   const pos = queue.indexOf(current);
   const hero = current.hero;
   const exit=town.companions.exits?.find(x=>current.id==="crew-exit-"+x.hero.id+"-"+x.day);
-  const name = hero?.name ?? clerkName(book.seed);
+  const retiredAdvisor=town.settlement?.retired.find(r=>r.role==="Advisor")?.hero;
+  const name = hero?.name ?? retiredAdvisor?.name ?? clerkName(book.seed);
   const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
     name, title:current.title, text:current.text };
   const tucked = hidden || (mode==="Silent" && !open && !urgent);
@@ -300,7 +301,7 @@ export function Tutorial({ town, act, remember }: { town: TownState; act: Act; r
           <button className="speaker-face" title={tucked ? "Listen" : "Next conversation"}
             aria-label={tucked ? "Listen to "+name : "Next conversation"}
             onClick={()=>tucked ? browse(current.id) : cycle(1)}>
-            {hero ? <Portrait hero={hero} size={96}/> : <AdvisorPortrait seed={book.seed} name={name}/>}
+            {hero ? <Portrait hero={hero} size={96}/> : retiredAdvisor ? <Portrait hero={retiredAdvisor} size={96}/> : <AdvisorPortrait seed={book.seed} name={name}/>}
           </button>
           <div className="speaker-name">
             <strong>{name}</strong>

@@ -1,0 +1,107 @@
+import {expect,it} from "vitest";
+import {heroNames,library} from "../content";
+import {indexLibrary} from "./library";
+import {autoStart,hire,newTown} from "./town";
+import {callFriend,credit,retire,savings,settlementDay,spend,toggleCare,venueVisit} from "./town/settlement";
+import {payDay} from "./town/pay";
+
+import {newRecord} from "./town/state";
+import {exportSave,importSave} from "./save";
+const ix=indexLibrary(library);
+function guild(){
+  const t=autoStart(ix,newTown(ix,heroNames,1));
+  t.camp=false;t.gold=500;
+  t.buildings["guild-hall"]=1;
+  const h=t.roster[0]!,x=t.roster[1]!;
+  for(const [p,q] of [[h,x],[x,h]] as const){
+    t.records[p.id]={...newRecord(t.day),trips:10};
+    t.companions.bonds[p.id]=[{id:q.id,name:q.name,last:t.day,floor:1,returns:3,rescues:0}];
+  }
+  return {t,h,x};
+}
+it("only credits money actually paid and never takes a bet from the guild",()=>{
+  const {t,h,x}=guild();
+  h.owed=8;t.gold=3;
+  payDay(ix,t);
+  expect(savings(t,h)).toBe(3);
+  expect(h.owed).toBe(5);
+  t.buildings.tavern=1;credit(t,x,4);
+  venueVisit(ix,t,h,x,0);
+  expect([savings(t,h),savings(t,x),t.gold]).toEqual([6,1,0]);
+});
+it("forms friendships and gives personal gifts",()=>{
+  const {t,h,x}=guild();t.buildings.tavern=1;
+  venueVisit(ix,t,h,x,3);
+  expect(t.companions.bonds[x.id]![0]!.relationship).toBe("friends");
+  credit(t,h,8);spend(ix,t,h);
+  expect(savings(t,h)).toBe(4);
+  expect(t.gold).toBe(500);
+});
+it("fills an empty slot without replacing issued gear or charging the treasury",()=>{
+  const {t,h}=guild();
+  h.classId="fighter";h.equipment={weapon:"axe"};
+  credit(t,h,500);
+  spend(ix,t,h);
+  expect(h.equipment.weapon).toBe("axe");
+  expect(Object.values(h.equipment)).toContain("chainmail");
+  expect(savings(t,h)).toBe(500-ix.item("chainmail").value);
+  expect(t.gold).toBe(500);
+});
+it("announces a new ambition once, without forcing a retirement",()=>{
+  const {t,h}=guild();
+  const previous=structuredClone(t);
+  previous.records[h.id]!.trips=9;
+  settlementDay(ix,t,previous);
+  settlementDay(ix,t,structuredClone(t));
+  expect(t.stories?.memories?.filter(m=>m.title==="After the pit")).toHaveLength(1);
+  expect(t.roster).toContain(h);
+});
+it("pairs study a known monster and can avoid the forbidden folio",()=>{
+  const {t,h,x}=guild();t.buildings.library=1;
+  const id=library.monsters[0]!.id;t.records[h.id]!.seen=[id];
+  venueVisit(ix,t,h,x,0);
+  expect(t.research.monsters[id]).toBe(15);
+  const u=toggleCare(t);
+  venueVisit(ix,u,u.roster[0]!,u.roster[1]!,0);
+  expect(u.research.monsters[id]).toBe(23);
+});
+it("sparring leads to teaching, rivalry or a short injury",()=>{
+  for(const roll of [1,2,5]){
+    const {t,h,x}=guild();t.buildings["training-yard"]=1;
+    venueVisit(ix,t,h,x,roll);
+    if(roll===5)expect(h.injuries[0]?.days).toBe(1);
+    else expect(t.companions.bonds[x.id]![0]!.relationship).toBe(roll===1?"mentor":"rivals");
+  }
+});
+it("each veteran can introduce a recruit only once and the tie survives signing",()=>{
+  const {t,h}=guild();
+  const u=callFriend(ix,t,h.id,heroNames);
+  const guest=u.recruits[0]!;
+  expect(u.evenings!.visitor!.until).toBe(t.day+4);
+  u.roster.pop();
+  const hired=hire(ix,u,guest.id);
+  expect(hired.companions.bonds[guest.id]![0]!.id).toBe(h.id);
+  expect(hired.evenings?.visitor).toBeUndefined();
+  expect(()=>callFriend(ix,hired,h.id,heroNames)).toThrow();
+});
+it("retirement releases work and kit, persists, and depends on repairs",()=>{
+  const {t,h}=guild();t.buildings.blacksmith=1;
+  h.pack=["bandages"];t.research.desks=[{hero:h.id}];
+  t.party=[h.id];t.leader=h.id;
+  t.parties=[{name:"First",heroes:[h.id],leader:h.id,porters:[],orders:t.orders}];
+  h.owed=3;
+  expect(()=>retire(t,h.id,"Blacksmith")).toThrow();
+  delete h.owed;
+  const u=importSave(ix,exportSave(retire(t,h.id,"Blacksmith"),new Date()));
+  expect(u.roster).toHaveLength(t.roster.length-1);
+  expect(u.research.desks).toHaveLength(0);
+  expect(u.parties[0]?.heroes).toEqual([]);
+  expect(u.stash).toContain("bandages");
+  expect(u.settlement?.retired[0]?.hero.name).toBe(h.name);
+  u.day+=7;u.damaged.push("blacksmith");
+  const before=u.materials["iron-bands"]??0;
+  settlementDay(ix,u);
+  expect(u.materials["iron-bands"]??0).toBe(before);
+  u.day+=7;u.damaged=[];settlementDay(ix,u);
+  expect(u.materials["iron-bands"]).toBeGreaterThan(before);
+});
