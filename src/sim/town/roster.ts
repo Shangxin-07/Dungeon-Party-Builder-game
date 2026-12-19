@@ -1,5 +1,6 @@
 import {firstImpression} from "./leadership";
 import { welcomeGuest } from "./evenings";
+import { leaveGuild, tidyWork } from "./leaving";
 import { farewell } from "./loyalty";
 import { reconcile } from "./companions";
 /**
@@ -270,9 +271,8 @@ export function dismiss(_ix: Index, town: TownState, heroId: string): TownState 
   const h = hero(t, heroId);
   for (const slot of EQUIP_SLOTS) if (h.equipment[slot]) t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);
-  t.roster = t.roster.filter((x) => x.id !== heroId);
-  t.party = t.party.filter((id) => id !== heroId);
-  t.porters = t.porters.filter((id) => id !== heroId);
+  leaveGuild(t, heroId);
+  tidyWork(t);
   farewell(t,h,true);
   reconcile(t);
   return t;

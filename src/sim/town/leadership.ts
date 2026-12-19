@@ -4,9 +4,10 @@ import type {Hero} from "../hero";
 import {temperament} from "../temperament";
 import {nudgeMorale} from "../morale";
 import {book,edit,news} from "./internal";
-import {awaySet,maxHp} from "./read";
+import {awaySet,maxHp,readyAtHome} from "./read";
 import {opinion,rememberMaster} from "./loyalty";
 import type {TownState} from "./state";
+import {voice} from "./voice";
 
 export type Leadership={
   score:number;
@@ -52,15 +53,14 @@ export function objection(ix:Index,t:TownState){
   const hurt=h.hp<maxHp(ix,h);
   if(!alone||(!hurt&&t.orders.retreat.kind!=="never"))return;
   const b=t.companions.bonds[h.id]?.filter(b=>b.relationship!=="rivals"&&(b.rescues||b.revived||b.relationship||b.returns>=3))
-    .filter(b=>t.roster.some(x=>x.id===b.id&&!x.porter&&x.condition==="ok"&&!x.injuries.length)&&!awaySet(t).has(b.id))
+    .filter(b=>t.roster.some(x=>x.id===b.id&&readyAtHome(x,awaySet(t))))
     .sort((a,b)=>Number(b.relationship==="mentor")-Number(a.relationship==="mentor")||b.rescues-a.rescues||b.returns-a.returns)[0];
   const hard=hurt&&(t.orders.retreat.kind==="never"||h.hp*2<maxHp(ix,h)||opinion(t,h.id).score<0);
   const price=10+5*h.level+(temperament(h).name==="Cautious"?5:0);
   const key=JSON.stringify([t.day,h.id,h.hp,t.orders.targetFloor,t.orders.retreat,t.orders.clearPercent,price]);
   const agreed=!hard&&t.leadership?.bargain===key&&t.gold>=price;
   const quote=hard?(h.alignment==="evil"?"Find another fool.":"I’m hurt. I won’t go alone like this."):
-    h.alignment==="good"?"I’d rather have company. Can we make this safer?":
-    h.alignment==="evil"?"No medicine? Pay for the risk.":"I want danger pay for this one.";
+    voice(h,"I’d rather have company. Can we make this safer?","I want danger pay for this one.","No medicine? Pay for the risk.");
   const support=b?b.name+" · "+(b.relationship==="mentor"?"My apprentice needs cover.":b.rescues?"I’ve already dragged "+h.name+" out once.":"Send me with "+h.name+".")+" ":"";
   return {h,ally:b,hard,price,key,agreed,support,quote,reason:h.name+(hard?" refuses. ":" wants danger pay. ")+"Add a companion or pack healing supplies."};
 }

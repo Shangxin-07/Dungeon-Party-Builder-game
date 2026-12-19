@@ -6,7 +6,8 @@ import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
 import {edit,news} from "./internal";
 import {rememberMaster} from "./loyalty";
-import {awaySet,standing} from "./read";
+import {voice} from "./voice";
+import {awaySet,standing,stillMissing} from "./read";
 import type {TownState} from "./state";
 
 export const tales={
@@ -84,7 +85,6 @@ type Need={who:string;day:number;kind:"rest"|"equipment"|"training"|"library"|"t
 export type Stories={
   risks?:Record<string,string>; nextVisit?:number;lastHost?:string;
   tributes?:import("./legacy").Tribute[];memories?:import("./legacy").Memory[];threads:Thread[];need?:Need;asked?:string[]};
-export const voice=(h:Hero,g:string,n:string,e:string)=>h.alignment==="good"?g:h.alignment==="evil"?e:n;
 export function inheritedWords(q:Thread,text:string){
   return q.heir ? q.name+" told me, “"+text+"”" : text;
 }
@@ -117,8 +117,9 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number){
       news(t,q.name+" · "+tales[q.key].find,"story");
     }
   }
-  // Keep room for a shorter lead while a veteran waits for a deep floor.
-  const open=s.threads.filter(q=>q.stage!=="done"&&q.stage!=="left");
+  // Keep room for a shorter lead while a veteran waits for a deep floor. A quest
+  // nobody can carry (owner retired with no heir yet, heir gone) never blocks new ones.
+  const open=s.threads.filter(q=>q.stage!=="done"&&q.stage!=="left"&&carried(t,q));
   const key=(h:Hero)=>origins[h.backstory]??"bell";
   const candidates=home.filter(h=>!s.threads.some(q=>q.who===h.id||(q.key===key(h)&&(q.stage!=="left"||s.tributes?.some(v=>v.fallen===q.who)))));
   const h=candidates.sort((a,b)=>tales[key(a)].floor-tales[key(b)].floor)[0];
@@ -136,11 +137,16 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number){
     (s.asked??=[]).push(x.id);
   }
 }
+/** Someone on the roster, or missing and maybe coming home, can still carry this quest. */
+export function carried(t:TownState,q:Thread){
+  const id=q.heir??q.who;
+  return t.roster.some(h=>h.id===id)||stillMissing(t,id);
+}
 export function personalDay(ix:Index,t:TownState,away:Set<string>){
   const s=t.stories;
   if(!s)return;
-  for(const q of s.threads)if(!q.heir&&!t.settlement?.retired.some(r=>r.hero.id===q.who)&&q.stage!=="done"&&!t.roster.some(h=>h.id===(q.heir??q.who))&&
-    !t.memorial.some(m=>m.heroId===q.who&&m.fate==="lost")&&!t.sites.some(s=>s.trapped.some(x=>x.hero.id===q.who)))q.stage="left";
+  // A retired owner's quest stays open so it can still be passed on.
+  for(const q of s.threads)if(!q.heir&&!t.settlement?.retired.some(r=>r.hero.id===q.who)&&q.stage!=="done"&&!carried(t,q))q.stage="left";
   for(const q of s.threads){
     const r=q.reply,h=t.roster.find(x=>x.id===(q.heir??q.who));
     if(!r||r.text||r.day>t.day||!h||awaySet(t).has(h.id))continue;

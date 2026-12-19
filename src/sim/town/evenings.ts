@@ -1,4 +1,4 @@
-import {voice} from "./stories";
+import {voice} from "./voice";
 import {applyKills} from "../dungeon";
 import {rollRecruit,type Hero} from "../hero";
 import type {Index} from "../library";
@@ -7,7 +7,7 @@ import {knownMonsters,monsterTier} from "../research";
 import {createRng,hashText} from "../rng";
 import {book,edit,news} from "./internal";
 import {opinion,rememberMaster} from "./loyalty";
-import {awaySet,standing} from "./read";
+import {awaySet,readyAtHome,standing} from "./read";
 import {learnMonster} from "./research";
 import type {TownState} from "./state";
 
@@ -32,7 +32,7 @@ function report(t:TownState,title:string,text:string,bad=false){
 }
 const available=(t:TownState)=> {
   const away=awaySet(t);
-  return t.roster.filter(h=>!away.has(h.id)&&!h.porter&&h.condition==="ok"&&!h.injuries.length);
+  return t.roster.filter(h=>readyAtHome(h,away));
 };
 export function pauseReason(t:TownState,e:Event){
   if((e.kind==="tavern"||e.kind==="library")&&!standing(t,e.kind)) return "Building needs repair";
@@ -131,12 +131,11 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     const b=rng.pick(pairs.filter(x=>x.h===h)).b;
     e.other=b.id;
     e.title=h.morale<35?"One quiet corner":"A round for the survivors";
-    e.text=b.name+" saved us a table after floor "+b.floor+". "+(h.morale<35?"I don’t want to talk about what we saw. I just don’t want to be alone.":h.alignment==="good"?"Could we raise a glass to everyone who made it home?":h.alignment==="evil"?"I won the bet. You’re buying.":"The fiddler wants to know how late we’re staying.");
+    e.text=b.name+" saved us a table after floor "+b.floor+". "+(h.morale<35?"I don’t want to talk about what we saw. I just don’t want to be alone.":voice(h,"Could we raise a glass to everyone who made it home?","The fiddler wants to know how late we’re staying.","I won the bet. You’re buying."));
     if(s.recent.includes(kind)&&h.morale>=35){
       e.title="One more verse";
       e.text=b.name+" has taught the fiddler a song about our last trip. "+
-        (h.alignment==="evil"?"I sound magnificent. Make sure the fiddler gets paid.":
-        h.alignment==="good"?"There’s a verse for everyone who got us out.":"I swear the beast gets bigger every verse.");
+        voice(h,"There’s a verse for everyone who got us out.","I swear the beast gets bigger every verse.","I sound magnificent. Make sure the fiddler gets paid.");
     }
     e.text+=h.alignment==="good"?" Has anyone got a paintbrush?":h.alignment==="neutral"?
       " How far do you reckon an empty barrel would bounce?":" Does the well water taste odd to you?";
