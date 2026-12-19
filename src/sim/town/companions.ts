@@ -1,7 +1,7 @@
 import {wordSpreads} from "./leadership";
 import {growTogether,fulfilTributes,memory} from "./legacy";
 import {storyReturn,tales} from "./stories";
-import { compensation, opinion, rememberMaster, type Farewell, type Opinion } from "./loyalty";
+import { compensation, opinion, ordeals, rememberMaster, resignWords, type Farewell, type Opinion } from "./loyalty";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { bondsFor, tieBetween } from "../ties";
@@ -36,7 +36,7 @@ export type Companions = {
   runs?: Record<string,{key:string; count:number}>;
 };
 export const emptyCompanions = (): Companions => ({bonds:{}, requests:[], heard:[]});
-export const trust = (b: Bond) => b.relationship==="rivals" ? 0 : (b.relationship?2:0) + b.returns + (b.connection?2:0) + (b.drinks??0) + 3*b.rescues + (b.revived ? 3 : 0);
+export const trust = (b: Bond) => b.relationship==="rivals" ? 0 : (b.relationship?2:0) + (b.connection?2:0) + (b.drinks??0) + ordeals(b);
 const keyFor = (ids:string[])=>JSON.stringify([...ids].sort());
 export function crewPlan(ix:Index,t:TownState,ids:string[]) {
   const team=t.roster.filter(h=>ids.includes(h.id));
@@ -153,9 +153,7 @@ export function checkPromises(t:TownState,previous:TownState,leave:(h:Hero)=>voi
     q.state="expired";
     q.answered=t.day;
     if (q.mayLeave) {
-      const words=h.alignment==="evil"?"Find someone else to take your orders.":
-        h.alignment==="good"?"I gave you every chance. I can’t stay.":"We had a deal. I’m done.";
-      news(t,h.name+" said “"+words+"”","bad");
+      news(t,h.name+" said “"+resignWords(h)+"”","bad");
       news(t,h.name+" lost faith in the guild over the broken promise to travel with "+q.name+".","bad");
       decision(t,q,"Resigned over broken promise");
       leave(h);

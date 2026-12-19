@@ -1,6 +1,8 @@
 import type { Hero } from "../hero";
+import type { Bond } from "./companions";
 import type { TownState } from "./state";
 import { book, edit, news } from "./internal";
+import { voice } from "./voice";
 
 export type Opinion = {
   advance?:boolean;
@@ -36,6 +38,13 @@ export function compensation(h:Hero,gold:number,breaches:number) {
   return base+Math.floor(Math.max(0,gold)/100)*(h.motivation==="gold"?15:10);
 }
 
+/** What two heroes have been through together: trips home, rescues, a revival. */
+export const ordeals=(b:Bond)=>b.returns+3*b.rescues+(b.revived?3:0);
+
+/** What a hero says on leaving over a broken promise. */
+export const resignWords=(h:Hero)=>
+  voice(h,"I gave you every chance. I can’t stay.","We had a deal. I’m done.","Find someone else to take your orders.");
+
 export function farewell(t:TownState,leaver:Hero,dismissed=false) {
   const notices=t.companions.farewells??=[];
   let voice:Farewell|undefined;
@@ -53,7 +62,7 @@ export function farewell(t:TownState,leaver:Hero,dismissed=false) {
       h.alignment==="good" ? "I wish you’d found a way to keep them here." :
       "If they can walk away from this guild, so can I.";
     rememberMaster(t,h.id,-1,leaver.name+(dismissed?" was dismissed":" quit the guild"));
-    const strength=b.returns+3*b.rescues+(b.revived?3:0);
+    const strength=ordeals(b);
     if(strength>strongest){
       strongest=strength;
       voice={day:t.day,who:h.id,friend:leaver.id,text:memory+" "+response};
@@ -62,9 +71,7 @@ export function farewell(t:TownState,leaver:Hero,dismissed=false) {
   if(!dismissed) {
     const broken=t.companions.requests.find(q=>q.who===leaver.id && q.state==="expired" && q.answered===t.day && q.mayLeave);
     const service=t.records[leaver.id];
-    const words=broken ? leaver.alignment==="evil"?"Find someone else to take your orders.":
-      leaver.alignment==="good"?"I gave you every chance. I can’t stay.":"We had a deal. I’m done." :
-      "I’ve got nothing left to give this place.";
+    const words=broken ? resignWords(leaver) : "I’ve got nothing left to give this place.";
     const card:ExitCard={day:t.day,hero:structuredClone(leaver),words,
       reason:broken?"Broken promise to travel with "+broken.name+(broken.target?" to floor "+broken.target+" or deeper":""):"Morale reached zero",
       gear:Object.values(leaver.equipment).filter((x):x is string=>!!x),affected,

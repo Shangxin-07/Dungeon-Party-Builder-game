@@ -8,8 +8,9 @@ import type {Hero} from "../hero";
 import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
 import {edit,news} from "./internal";
-import {awaySet} from "./read";
-import {tales,voice} from "./stories";
+import {awaySet,readyAtHome,stillMissing} from "./read";
+import {tales} from "./stories";
+import {voice} from "./voice";
 import type {TownState,Outing} from "./state";
 
 type Path="honour"|"avenge"|"finish";
@@ -119,7 +120,7 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
     if(h&&!away.has(h.id))mourn(ix,t,v,h,away);
     if(v.ending)continue;
     if(!h){
-      if(t.memorial.some(m=>m.heroId===v.who&&m.fate==="lost")||t.sites.some(s=>s.trapped.some(x=>x.hero.id===v.who)))continue;
+      if(stillMissing(t,v.who))continue;
       const next=heir(t,v.fallen);
       if(!next)continue;
       v.who=next.id;
@@ -137,11 +138,12 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
     }
   }
 }
-export function unfinished(t:TownState,v:Tribute){
+/** The fallen hero's personal quest still waiting for someone to finish it. */
+export function tributeQuest(t:TownState,v:Tribute){
   return t.stories?.threads.find(q=>q.who===v.fallen&&q.stage!=="done");
 }
 export function goalText(t:TownState,v:Tribute){
-  const q=unfinished(t,v);
+  const q=tributeQuest(t,v);
   if(v.ending)return v.ending;
   if(v.path==="avenge")return  "Kill a monster on floor "+v.floor+" and complete the delve.";
   if(v.path==="finish"&&q)return "Finish “"+tales[q.key].title+"” on floor "+tales[q.key].floor+" or deeper and complete the delve.";
@@ -150,7 +152,7 @@ export function goalText(t:TownState,v:Tribute){
 export function tribute(ix:Index,town:TownState,id:string,path:Path){
   const t=edit(town),v=t.stories?.tributes?.find(x=>x.id===id);
   const h=t.roster.find(x=>x.id===v?.who);
-  if(!v||!h||v.ending||v.path||awaySet(t).has(h.id)||path==="finish"&&!unfinished(t,v))return town;
+  if(!v||!h||v.ending||v.path||awaySet(t).has(h.id)||path==="finish"&&!tributeQuest(t,v))return town;
   v.path=path;
   if(path==="honour"){
     v.ending=h.name+" set a place for "+v.name+" at supper. Everyone at home gained 3 morale.";
@@ -165,7 +167,7 @@ export function fulfilTributes(ix:Index,t:TownState,o:Outing,home:Hero[]){
   for(const v of t.stories?.tributes??[]){
     const h=home.find(x=>x.id===v.who);
     if(!v.path||v.ending||!h||o.left<v.day||o.result.outcome!=="returned"||o.result.orders.mission)continue;
-    const q=unfinished(t,v);
+    const q=tributeQuest(t,v);
     if(v.path==="finish"&&q&&o.result.deepestFloor>=tales[q.key].floor){
       const a=tales[q.key];
       h.stats={...h.stats,[a.stat]:h.stats[a.stat]+1};
@@ -221,7 +223,7 @@ export function townVisits(ix:Index,t:TownState){
   const s=t.stories;
   if(!s||t.camp||t.closed||t.day<(s.nextVisit??0)||t.evenings?.pending||s.tributes?.some(v=>v.day===t.day))return;
   const away=awaySet(t);
-  const home=t.roster.filter(h=>!away.has(h.id)&&!h.porter&&h.condition==="ok"&&!h.injuries.length);
+  const home=t.roster.filter(h=>readyAtHome(h,away));
   const pairs=home.flatMap(h=>home.filter(x=>x!==h&&t.companions.bonds[h.id]?.some(b=>
     b.id===x.id&&b.returns>=2&&b.relationship!=="rivals")).map(x=>({h,x})));
   if(!pairs.length)return;

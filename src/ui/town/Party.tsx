@@ -4,9 +4,10 @@ import {toggleParty} from "../../sim/town";
 import {bargain,objection} from "../../sim/town/leadership";
 import {heirlooms} from "../../content/heirlooms";
 import {chapterText,chapterChoice,nextFloor} from "../../sim/town/stories";
-import {tribute,goalText,unfinished} from "../../sim/town/legacy";
+import {tribute,goalText,tributeQuest} from "../../sim/town/legacy";
 import {underConstruction} from "../../sim/town/buildings";
-import {words,tales,needWords,decideStory,voice} from "../../sim/town/stories";
+import {words,tales,needWords,decideStory} from "../../sim/town/stories";
+import {voice} from "../../sim/town/voice";
 import {refuses,negotiate,opinion} from "../../sim/town/loyalty";
 import { CrewRequests } from "./Companions";
 /**
@@ -285,7 +286,7 @@ export function PartyPanel({
         {floor>=3&&!town.orders.mission&&party.filter(h=>opinion(town,h.id).score>=3).map(h=>
           <div key={h.id} className="good">{h.name} trusts you · +2 morale on departure</div>)}
         {town.stories?.tributes?.map(v=>{
-          const h=town.roster.find(x=>x.id===v.who),q=unfinished(town,v);
+          const h=town.roster.find(x=>x.id===v.who),q=tributeQuest(town,v);
           if(v.ending||!h)return null;
           const away=town.outings.some(o=>o.heroes.includes(h.id));
           return <section className="small" key={v.id}>

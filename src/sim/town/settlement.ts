@@ -9,12 +9,13 @@ import {knownMonsters,monsterTier} from "../research";
 import {createRng,hashText} from "../rng";
 import {involved,reconcile} from "./companions";
 import {edit,news} from "./internal";
+import {leaveGuild,tidyWork} from "./leaving";
 import {memory} from "./legacy";
 import {opinion} from "./loyalty";
 import {awaySet,buyPrice,shopStock,standing} from "./read";
 import {learnMonster} from "./research";
 import {TownError,type TownState} from "./state";
-import {voice} from "./stories";
+import {voice} from "./voice";
 
 export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
 type Role=typeof roles[number];
@@ -240,17 +241,13 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
   const without=(ids:string[])=>ids.filter(i=>i!==id);
   for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);h.equipment={};h.pack=[];
-  t.roster=t.roster.filter(p=>p!==h);
-  t.party=without(t.party);
-  t.research.desks=t.research.desks.filter(d=>d.hero!==id);
-  if(t.leader===id)delete t.leader;
   for(const p of t.parties){
     if(p.heroes.includes(id))(p.former??=[]).push({id,name:h.name,classId:h.classId,day:t.day});
     p.heroes=without(p.heroes);
     if(p.leader===id)delete p.leader;
   }
-  for(const k of Object.keys(t.posts))t.posts[k]=without(t.posts[k]!);
-  for(const w of Object.values(t.workshops))w.workers=without(w.workers);
+  leaveGuild(t,id);
+  tidyWork(t);
   if(t.stories?.need?.who===id)delete t.stories.need;
 
   reconcile(t);

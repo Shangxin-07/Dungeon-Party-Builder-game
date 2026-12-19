@@ -1,7 +1,8 @@
 import {objection} from "../../sim/town/leadership";
 import {chapterText} from "../../sim/town/stories";
 import {temperament} from "../../sim/temperament";
-import {words,tales,needWords,voice} from "../../sim/town/stories";
+import {words,tales,needWords} from "../../sim/town/stories";
+import {voice} from "../../sim/town/voice";
 import { deadlineText, pending, waitingFor, type Request } from "../../sim/town/companions";
 import { companionWords } from "./voices";
 import { partyAlignment } from "../../sim/alignment";

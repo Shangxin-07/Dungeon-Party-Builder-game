@@ -71,6 +71,15 @@ export const rosterSize = (ix: Index, town: TownState) =>
 export const fitForPost = (h: Hero, away: ReadonlySet<string>) =>
   !away.has(h.id) && h.condition === "ok" && h.hp > 0 && !h.injuries.length;
 
+/** Lost below or trapped at a site: not with the guild, but they may still come home. */
+export const stillMissing = (t: TownState, id: string | undefined) =>
+  t.memorial.some((m) => m.heroId === id && m.fate === "lost") ||
+  t.sites.some((s) => s.trapped.some((x) => x.hero.id === id));
+
+/** Free for town life today: at home, not a porter, unhurt and on their feet. */
+export const readyAtHome = (h: Hero, away: ReadonlySet<string>) =>
+  !away.has(h.id) && !h.porter && h.condition === "ok" && !h.injuries.length;
+
 /** The posts open today: camp-only ones (the seam) close when the opening ends. */
 export const openPosts = (ix: Index, town: TownState) =>
   ix.lib.posts.filter((p) => town.camp || !p.campOnly);

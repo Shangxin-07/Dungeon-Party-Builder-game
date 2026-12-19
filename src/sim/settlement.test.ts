@@ -1,4 +1,4 @@
-import {storyReturn,chapterChoice,chapterText} from "./town/stories";
+import {storyReturn,chapterChoice,chapterText,personalDay} from "./town/stories";
 import {succession,retireAt} from "./town/settlement";
 import {dreams} from "./town/settlement";
 import {expect,it} from "vitest";
@@ -139,4 +139,15 @@ it("passes a map separately from the successor's own quest and restores a vacant
   expect(w.stash).toContain("legacy-farm");
   expect(w.stories!.threads[1]!.stage).toBe("offer");
   expect(succession(w,0).settlement?.archives?.[0]?.name).toBe("First");
+});
+it("a retired hero's open quest doesn't stop others getting quests",()=>{
+  const {t,h}=guild();
+  t.buildings.blacksmith=1;
+  t.stories={threads:[{who:h.id,name:h.name,key:"bell",stage:"offer"}]};
+  const u=retire(t,h.id,"Blacksmith");
+  personalDay(ix,u,new Set());
+  expect(u.stories!.threads[0]!.stage).toBe("offer");
+  storyReturn(u,u.roster.filter(x=>!x.porter),3);
+  expect(u.stories!.threads.length).toBe(2);
+  expect(u.stories!.threads[1]!.who).not.toBe(h.id);
 });

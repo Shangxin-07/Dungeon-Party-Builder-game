@@ -2,6 +2,7 @@ import {settlementDay} from "./settlement";
 import {tributeDay,townVisits} from "./legacy";
 import {personalDay} from "./stories";
 import { eveningDay } from "./evenings";
+import { leaveGuild, tidyWork } from "./leaving";
 import { farewell } from "./loyalty";
 import { checkPromises, reconcile } from "./companions";
 /**
@@ -42,8 +43,8 @@ import { cancelRescue } from "./parties";
 import { buildersWork } from "./buildings";
 import { restHero, healInjuries, wasDowned, maybeInjure } from "./wounds";
 import { newBody, rise, risenClimb } from "./bodies";
-import { checkCamp, raidSpoils, tidyPosts, wallSpoils, workPosts } from "./posts";
-import { researchTiers, studyDay, tidyDesks } from "./research";
+import { checkCamp, raidSpoils, wallSpoils, workPosts } from "./posts";
+import { researchTiers, studyDay } from "./research";
 import { payDay } from "./pay";
 import { sealsBroke } from "./seals";
 import { gatewayNews } from "./gateways";
@@ -53,7 +54,7 @@ import { digDay } from "./digs";
 import { storyDay } from "./story";
 import { offersDay } from "./offers";
 import { folkDay, folkScared } from "./folk";
-import { tidyBenches, workshopDay } from "./workshops";
+import { workshopDay } from "./workshops";
 import { arrivals, landKills, launch } from "./launch";
 import { hearOfLoss } from "./lost";
 import { remember, returnHero } from "./homecoming";
@@ -216,9 +217,7 @@ export function quit(ix: Index, t: TownState, h: Hero): void {
   farewell(t,h);
   const took = EQUIP_SLOTS.map((s) => h.equipment[s]).filter((id): id is string => !!id);
   t.stash.push(...h.pack);
-  t.roster = t.roster.filter((x) => x.id !== h.id);
-  t.party = t.party.filter((id) => id !== h.id);
-  t.porters = t.porters.filter((id) => id !== h.id);
+  leaveGuild(t, h.id);
   t.departed.push({ name: h.name, classId: h.classId, day: t.day, took });
   const gear = took.map((id) => ix.item(id).name.toLowerCase());
   news(
@@ -476,9 +475,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
   // before quitting porters were taken off the porter list).
   t.party = t.party.filter((id) => findHero(t, id));
   t.porters = t.porters.filter((id) => findHero(t, id));
-  tidyPosts(t);
-  tidyDesks(t);
-  tidyBenches(t);
+  tidyWork(t);
 }
 
 /**
