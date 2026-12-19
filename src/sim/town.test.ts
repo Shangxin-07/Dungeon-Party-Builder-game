@@ -39,6 +39,7 @@ import {
   type TownState,
   settleByRule,
 } from "./town";
+import { bestLeader } from "./leadership";
 import { stocked } from "./stocked";
 import { autoSpend, openClasses } from "./training";
 
@@ -361,12 +362,19 @@ describe("parties on file", () => {
   it("says what differs from a party on file: orders, porters, leader (#120)", () => {
     let t = eightHeroes();
     t = saveParty(ix, t, 0);
-    expect(fileDrift(t, t.parties[0]!)).toEqual([]);
+    expect(fileDrift(ix, t, t.parties[0]!)).toEqual([]);
     t = setOrders(ix, t, { ...t.orders, loot: t.orders.loot === "valuable" ? "everything" : "valuable" });
-    t = setLeader(ix, t, t.party[1]!);
-    expect(fileDrift(t, t.parties[0]!)).toEqual(["orders", "leader"]);
+    const crew = t.party.map((id) => t.roster.find((h) => h.id === id)!);
+    const natural = bestLeader(ix, crew)!.id;
+    t = setLeader(ix, t, t.party.find((id) => id !== natural)!);
+    expect(fileDrift(ix, t, t.parties[0]!)).toEqual(["orders", "leader"]);
     t = saveParty(ix, t, 0);
-    expect(fileDrift(t, t.parties[0]!)).toEqual([]);
+    expect(fileDrift(ix, t, t.parties[0]!)).toEqual([]);
+    // Naming the leader who would lead anyway (a party home from a trip keeps
+    // its leader named) is no change (playtest 2026-12-19).
+    t = setLeader(ix, saveParty(ix, setLeader(ix, t, natural), 0), natural);
+    t = { ...t, parties: t.parties.map(({ leader: _, ...p }) => p) };
+    expect(fileDrift(ix, t, t.parties[0]!)).toEqual([]);
   });
 
   it("doesn't hand one party's hunt to the next (Mike's report, M7.10)", () => {

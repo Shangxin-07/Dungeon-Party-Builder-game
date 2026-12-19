@@ -186,3 +186,32 @@ export function tripBalance(trip: TripReport) {
   return { coins, gifts, shares, sales, pending: trip.receipts?.pending.length ?? 0,
     net: unknown ? undefined : coins + gifts + sales - shares, xp: sum(trip.xp) };
 }
+
+/** A floor's last two delves found this few monsters or fewer: it's picked clean. */
+const PICKED_CLEAN = 3;
+
+/**
+ * Push on deeper (playtest 2026-12-19): once the last two delves to a floor
+ * came home with almost nothing slain there, that floor no longer pays its
+ * wages and the next one down should be the target. Only what the guild saw
+ * (kills on its own trips), and only while a crew is still aimed that high.
+ */
+export function pushDeeper(ix: Index, t: TownState) {
+  const delves = t.trips.filter((x) => {
+    const o = x.result.orders;
+    return !x.account && !o.rescue && !o.lair && (o.mission ?? "delve") === "delve" &&
+      (x.result.outcome === "returned" || x.result.outcome === "retreated");
+  });
+  const last = delves.at(-1);
+  if (!last) return;
+  const floor = last.result.orders.targetFloor;
+  if (floor >= t.dungeon.floors.length) return;
+  const recent = delves.filter((x) => x.result.orders.targetFloor === floor).slice(-2);
+  if (recent.length < 2) return;
+  const kills = recent.map((x) => x.result.floorKills[floor] ?? 0);
+  if (kills.some((k) => k > PICKED_CLEAN)) return;
+  const aimed = [t.orders, ...t.parties.map((p) => p.orders)].some((o) => o.targetFloor <= floor);
+  if (!aimed) return;
+  const next = ix.floor(floor + 1);
+  return { floor, next: floor + 1, name: next.name, kills, scouted: !!t.intel[floor + 1] };
+}

@@ -119,7 +119,7 @@ export {
 } from "./roster";
 export { buy, sell, restockPlan, restock } from "./market";
 export type { RestockLine } from "./market";
-export { kitOut, kitParty, equip, unequip, packItem, unpackItem, setRow, offhandChoices } from "./gear";
+export { kitOut, kitParty, packSupplies, equip, unequip, packItem, unpackItem, setRow, offhandChoices } from "./gear";
 export {
   toggleParty,
   setLeader,

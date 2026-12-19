@@ -18,8 +18,18 @@ export function kitOut(ix: Index, town: TownState, heroId: string, buy = true): 
   return fillKit(ix, edit(town), heroId, buy);
 }
 
+/**
+ * Pack the next party's usual supplies (playtest 2026-12-19): only the
+ * potions and bandages in each class's kit that a hero isn't carrying, from
+ * the store room first, then bought while the gold lasts. Gear stays as it is.
+ * The send dialog offers this, so a crew sent from file doesn't go down empty.
+ */
+export function packSupplies(ix: Index, town: TownState): TownState {
+  return town.party.reduce((t, id) => fillKit(ix, t, id, true, true), edit(town));
+}
+
 // Work on a single private copy for the whole party, even for a large save.
-function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean): TownState {
+function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly = false): TownState {
   const h = hero(t, heroId);
   const stock = shopStock(ix, t);
   const pack = [...h.pack];
@@ -27,6 +37,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean): TownSta
     const item = ix.item(id);
     const slot = item.slot as EquipSlot;
     const wearable = (EQUIP_SLOTS as readonly string[]).includes(item.slot);
+    if (packOnly && wearable) continue;
     if (wearable) {
       const old = h.equipment[slot];
       if (old && (t.camp || old === id || !ix.item(old).tags.includes("makeshift"))) continue;
@@ -44,6 +55,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean): TownSta
     if (wearable) equipFromStash(ix, t, h, id, slot);
     else packFromStash(ix, t, h, id);
   }
+  if (packOnly) return t;
   // At the mining camp (DESIGN.md §8) there's no proper kit: whoever is left
   // with empty hands takes something makeshift from the store room, a ranged
   // one for the back row.

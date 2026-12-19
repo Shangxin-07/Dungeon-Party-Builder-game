@@ -1,4 +1,4 @@
-import {addParty,filedCrew,freePartyName} from "../../sim/town/parties";
+import {addParty,fileDrift,filedCrew,freePartyName,saveParty} from "../../sim/town/parties";
 import { BorrowedHair } from "../art/Portrait";
 /**
  * The town game: load or start a save, then lay out the town's panels.
@@ -14,6 +14,7 @@ import {
   defence,
   launch,
   newTown,
+  packSupplies,
   rest,
   rosterSize,
   TownError,
@@ -45,7 +46,7 @@ import { tripKey, type Act } from "./shared";
 import { TripTown } from "./Trip";
 import { DebriefPanel } from "./Debrief";
 import { AwayPanel, awayLine } from "./Away";
-import { PartyPanel, SendButton } from "./Party";
+import { PartyPanel, SendButton, sameIds } from "./Party";
 import { Roster } from "./Roster";
 import { Recruits } from "./Recruits";
 import { Market } from "./Market";
@@ -306,26 +307,84 @@ export function TownPlay({ initial }: { initial: Game }) {
     </section>
   );
 
+  // Crews already offered "save this crew?" this session: it's asked once,
+  // not on every trip (playtest 2026-12-19).
+  const offeredSave = useRef(new Set<string>());
+  /**
+   * Send the next party, or a party on file (`prep` picks it). One dialog
+   * (playtest 2026-12-19) carries everything worth a second look: the risks,
+   * packing the usual supplies, keeping changed orders on file, and saving a
+   * new crew. With nothing to say, they just go.
+   */
   const launchParty = async (prep?: (t: TownState) => TownState) => {
     try {
-      const ready = prep ? prep(town) : town;
-      const risks = departureRisks(ix, ready);
-      if (risks.length && !(await askConfirm({
-        message: "Risky departure to floor " + ready.orders.targetFloor + ". " + risks.join(" "),
-        ok: "Send anyway", cancel: "Review party", danger: true,
-      }))) {
-        if (!prep) showFold("party", "party-check");
-        return;
+      const picked = prep ? prep(town) : town;
+      const slot = town.parties.findIndex((p) => sameIds(p.heroes, picked.party));
+      const file = slot >= 0 ? town.parties[slot]! : undefined;
+      // The same crew is picked with other orders or porters than its card:
+      // a send from file would quietly drop them, a plain send leaves the card behind.
+      const changed = file && !town.orders.rescue && sameIds(town.party, picked.party)
+        ? fileDrift(ix, town, file).filter((d) => d !== "leader") : [];
+      let keep = changed.length > 0;
+      const base = (k: boolean) => (k && file ? saveParty(ix, town, slot) : picked);
+      let pack = true;
+      const packed = packSupplies(ix, base(keep));
+      const added = packed.roster.flatMap((h) => {
+        const before = base(keep).roster.find((x) => x.id === h.id)!;
+        return h.pack.slice(before.pack.length);
+      });
+      const cost = base(keep).gold - packed.gold;
+      const risks = departureRisks(ix, added.length ? packed : base(keep));
+      let save = false;
+      const crewKey = [...picked.party].sort().join(",");
+      const unsaved = !prep && picked.party.length > 0 && !filedCrew(picked) && !picked.orders.mission;
+      const checks = [];
+      if (changed.length)
+        checks.push({
+          label: prep
+            ? `Use the ${changed.join(" and ")} you just set (floor ${town.orders.targetFloor}) and update ${file!.name}`
+            : `Update ${file!.name} with these ${changed.join(" and ")} (floor ${town.orders.targetFloor})`,
+          checked: true,
+          onChange: (v: boolean) => { keep = v; },
+        });
+      if (added.length) {
+        const counts = new Map<string, number>();
+        for (const id of added) counts.set(id, (counts.get(id) ?? 0) + 1);
+        const what = [...counts].map(([id, n]) => ix.item(id).name + (n > 1 ? " ×" + n : "")).join(", ");
+        checks.push({
+          label: `Pack the usual supplies first: ${what} (${cost ? cost + " gold" : "from the store room"})`,
+          checked: true,
+          onChange: (v: boolean) => { pack = v; },
+        });
       }
-      let save=false;
-      if(!prep && ready.party.length && !filedCrew(ready) && !ready.orders.mission){
-        if(!await askConfirm({
-          message:"This crew isn’t on file. Save the lineup and orders for next time?",
-          check:{label:"Save as "+freePartyName(ready)+" before departure",onChange:v=>{save=v;}},
-          ok:"Send party",cancel:"Back to party"
-        }))return;
+      const offerSave = unsaved && (!offeredSave.current.has(crewKey) || risks.length > 0 || checks.length > 0);
+      if (offerSave)
+        checks.push({
+          label: "Save this crew as " + freePartyName(picked) + " before departure",
+          onChange: (v: boolean) => { save = v; },
+        });
+      if (unsaved) offeredSave.current.add(crewKey);
+      const floor = (keep && file ? town : picked).orders.targetFloor;
+      if (risks.length || checks.length) {
+        const yes = await askConfirm({
+          message: risks.length
+            ? "Risky departure to floor " + floor + "."
+            : "Send " + (file?.name ?? "this crew") + " to floor " + floor + "?",
+          notes: risks,
+          checks,
+          ok: risks.length ? "Send anyway" : "Send party",
+          cancel: "Review party",
+          danger: risks.length > 0,
+        });
+        if (!yes) {
+          if (!prep) showFold("party", "party-check");
+          return;
+        }
       }
-      setTown(launch(ix, save?addParty(ix,ready):ready, heroNames));
+      let ready = base(keep);
+      if (pack && added.length) ready = packSupplies(ix, ready);
+      if (save) ready = addParty(ix, ready);
+      setTown(launch(ix, ready, heroNames));
       setError(undefined);
     } catch (e) {
       if (e instanceof TownError) setError(e.message);

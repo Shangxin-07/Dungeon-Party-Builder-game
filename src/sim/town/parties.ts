@@ -7,6 +7,7 @@ import type { Index } from "../library";
 import { type TownState, type SavedParty, TownError } from "./state";
 import { awaySet, findHero, searchFloor } from "./read";
 import { edit, hero } from "./internal";
+import { pickLeader } from "../leadership";
 
 /** Add a hero to the party, or take them out of it. */
 export function toggleParty(ix: Index, town: TownState, heroId: string): TownState {
@@ -188,14 +189,19 @@ export function sameOrders(onFile: StandingOrders, next: StandingOrders): boolea
  * What differs between the party being picked and a party on file with the
  * same heroes (M9.21, #120): orders, porters, leader. Empty when they match.
  */
-export function fileDrift(town: TownState, onFile: SavedParty): string[] {
+export function fileDrift(ix: Index, town: TownState, onFile: SavedParty): string[] {
   const out: string[] = [];
   if (!sameOrders(onFile.orders, town.orders)) out.push("orders");
   const porters = (a: readonly string[], b: readonly string[]) =>
     a.length === b.length && a.every((id) => b.includes(id));
   if (!porters(onFile.porters, town.porters)) out.push("porters");
+  // Who would actually lead (playtest 2026-12-19): a party home from a trip
+  // keeps the leader it had, named, even when the card left it to the best
+  // leader. That's only a difference if someone else would lead.
+  const crew = town.party.map((id) => findHero(town, id)).filter((h): h is Hero => !!h);
   const picked = town.leader && town.party.includes(town.leader) ? town.leader : undefined;
-  if ((onFile.leader ?? undefined) !== picked) out.push("leader");
+  const saved = onFile.leader && town.party.includes(onFile.leader) ? onFile.leader : undefined;
+  if (pickLeader(ix, crew, saved)?.id !== pickLeader(ix, crew, picked)?.id) out.push("leader");
   return out;
 }
 
