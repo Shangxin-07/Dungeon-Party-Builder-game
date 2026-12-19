@@ -3,7 +3,8 @@
  * "M9.10"): shared by recruit cards, porters ready to train and miners once
  * the camp is held. Rules live in src/sim/training.ts.
  */
-import { useState } from "react";
+import {readStored,writeStored} from "../stored";
+import { useState, useSyncExternalStore } from "react";
 import { STATS, type Stat, type StatBlock } from "../../content/types";
 import {
   autoSpend,
@@ -18,6 +19,20 @@ import { bestClass } from "../../sim/hero";
 import { Icon } from "../art/Icon";
 import { ix } from "../game";
 
+const KEY="dpb-advanced-training";
+let advanced=readStored(KEY)==="on";
+const listeners=new Set<()=>void>();
+function subscribe(fn:()=>void){
+  listeners.add(fn);
+  return ()=>{listeners.delete(fn);};
+}
+export const useAdvancedTraining=()=>useSyncExternalStore(subscribe,()=>advanced,()=>false);
+export function setAdvancedTraining(value:boolean){
+  advanced=value;
+  writeStored(KEY,value?"on":"off");
+  listeners.forEach(fn=>fn());
+}
+
 /** The class picked and where the points go; the points reset when the class changes. */
 export function useTraining(stats: StatBlock) {
   const fit = bestClass(ix, stats);
@@ -28,8 +43,10 @@ export function useTraining(stats: StatBlock) {
     setSpend(autoSpend(ix, stats, id));
   };
   const reset = () => setSpend(autoSpend(ix, stats, classId));
-  const wrong = checkSpend(ix, stats, classId, spend);
-  return { fit, classId, pick, spend, setSpend, reset, wrong };
+  const advanced=useAdvancedTraining();
+  const effective=advanced?spend:autoSpend(ix,stats,classId);
+  const wrong = checkSpend(ix, stats, classId, effective);
+  return { advanced, fit, classId, pick, spend:effective, setSpend, reset, wrong };
 }
 
 export type Training = ReturnType<typeof useTraining>;
@@ -85,6 +102,7 @@ export function PointsGrid({
   /** What each stat reads after training, with gear (defaults to own + points). */
   shown?: StatBlock;
 }) {
+  if (!tr.advanced) return null;
   const { points, maxPerStat } = ix.lib.town.training;
   const left = points - spent(tr.spend);
   const gates = ix.cls(tr.classId).gates ?? {};

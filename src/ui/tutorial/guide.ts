@@ -111,6 +111,11 @@ export function campHint(ix: Index, t: TownState): Hint {
  * saved cursor. All the alternative camp routes share the same build step. */
 export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep {
   if (step.id === "build") return { ...step, ...campHint(ix, t) };
+  if(step.id==="camp-held"){
+    const miner=t.roster.find(h=>!h.porter&&inCampClass(ix,h)&&!awaySet(t).has(h.id));
+    if(miner)return {...step,target:"#hero-card-"+miner.id+" .train-box",
+      todo:"Train "+miner.name+" or another miner. Try a fighter and a cleric first."};
+  }
   if (step.id === "posts" && (t.posts.salvage?.length ?? 0) >= 3)
     return { ...step, target: "#post-seam", todo: "Put the fourth miner on Work the seam." };
   if (step.id === "away") {
@@ -155,13 +160,15 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
   const fit = trained.filter(h => fitForPost(h, away));
   const miner = heroes.find(h => inCampClass(ix, h) && fitForPost(h, away));
   const missing = fit.find(h => !t.party.includes(h.id));
+  if(step.id==="orders"&&t.party.length&&!t.parties.length&&!cantLaunch(ix,t))
+    return {...step,text:"Try a delve on floor 1 with the default retreat rule. Save as Party A keeps this lineup and its orders. You can also save when sending."};
   if (step.id === "gear" && fit.some(h => t.party.includes(h.id))) {
     const equipped = fit.filter(h => t.party.includes(h.id)).every(h =>
       h.equipment.weapon && !ix.item(h.equipment.weapon).tags.includes("makeshift"));
     return equipped ? { ...step, text: "Everyone has a proper weapon. Check any remaining upgrades or press Next to review orders." } : step;
   }
-  if (fit.length < 2 && miner && !t.party.length)
-    return { ...step, fold: "roster", target: "#miner-training", title: "Train another adventurer", text: "Choose a class for " + miner.name + " or use Pick for me.", todo: "Train a fit miner." };
+  if (fit.length < 2 && miner && !t.trips.length && !t.outings.length)
+    return { ...step, fold: "roster", target: "#hero-card-"+miner.id+" .train-box", title: "Train another adventurer", text: "Choose a class for " + miner.name + " or use Pick for me.", todo: "Train a fit miner." };
   if (!trained.length)
     return { ...step, fold: "recruits", target: "#recruits-heading", title: "Recruit adventurers", text: "Hire someone who can go below. Porters only carry supplies.", todo: "Check Looking for work." };
   if (!fit.length) {
@@ -170,7 +177,7 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
       text: "No trained hero can leave today. Check again in " + days + (days === 1 ? " day." : " days.") + " You can hire or train others while you wait.",
       todo: "Use Next day to rest." };
   }
-  if ((step.id === "party" || step.id === "gear") && missing)
+  if ((step.id === "party" || (step.id === "gear" && !t.party.length)) && missing)
     return { ...step, fold: "roster", ...(step.id === "gear" ? { title: "Pick the party", text: "Add a fit hero to equip the party." } : {}), target: "#hero-card-" + missing.id + " .hero-actions", todo: "Add " + missing.name + " or another fit hero." };
   const why = cantLaunch(ix, t);
   if (why && (step.id === "send" || step.id === "orders")) {

@@ -24,7 +24,7 @@ import { applyMorale } from "../morale";
 import { type TownState, TownError, newRecord } from "./state";
 import { partySlots, rosterSize, built } from "./read";
 import { news, book, roll, edit, hero } from "./internal";
-import { kitOut, keepHpInBounds } from "./gear";
+import { positionScout, kitOut, keepHpInBounds } from "./gear";
 
 /** Gold to sign a recruit as a porter: free too while the starting heroes are signing up. */
 export function porterPrice(ix: Index, town: TownState): number {
@@ -187,7 +187,9 @@ export function trainMiner(
     if (l.pending?.classId === from.id) l.pending.classId = classId;
   }
   h.classId = classId;
+  delete h.manualRow;
   h.row = cls.row;
+  positionScout(ix,h);
   const p = rollPersonality(ix, h.id, h.name, h.stats, classId);
   h.likes = p.likes;
   h.dislikes = p.dislikes;

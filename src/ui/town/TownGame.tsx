@@ -1,3 +1,4 @@
+import {addParty,filedCrew,freePartyName} from "../../sim/town/parties";
 import { BorrowedHair } from "../art/Portrait";
 /**
  * The town game: load or start a save, then lay out the town's panels.
@@ -316,7 +317,15 @@ export function TownPlay({ initial }: { initial: Game }) {
         if (!prep) showFold("party", "party-check");
         return;
       }
-      setTown(launch(ix, ready, heroNames));
+      let save=false;
+      if(!prep && ready.party.length && !filedCrew(ready) && !ready.orders.mission){
+        if(!await askConfirm({
+          message:"This crew isn’t on file. Save the lineup and orders for next time?",
+          check:{label:"Save as "+freePartyName(ready)+" before departure",onChange:v=>{save=v;}},
+          ok:"Send party",cancel:"Back to party"
+        }))return;
+      }
+      setTown(launch(ix, save?addParty(ix,ready):ready, heroNames));
       setError(undefined);
     } catch (e) {
       if (e instanceof TownError) setError(e.message);
@@ -502,10 +511,10 @@ export function TownPlay({ initial }: { initial: Game }) {
         </p>
       ) : null}
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
-      <div className="town-grid">
+      <div className="town-grid" key={slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
         <div className="guild-column">
-          {!watching && !crisis && <Tutorial key={slot} town={town} act={act} remember={advisor =>
+          {!watching && !crisis && <Tutorial key={slot} slot={slot} town={town} act={act} remember={advisor =>
             setGame(g => g.town === town ? { ...g, town: { ...town, advisor } } : g)
           } />}
         <div className={paneClass("left")} aria-label="The guild">

@@ -217,7 +217,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     else add({id:"delve-warrens",priority:"guide",title:"Into the Warrens",
       text:"We have a report for floor 2. Check the threats, then choose Delve and The Warrens when your party is ready.",action:jump("Check the report","scouting")});
   } else add({id:"first",priority:"guide",title:"Your first expedition",
-    text:"Train the miners, pick two or three heroes and kit them out. Try floor 1 with a front row and healing supplies.",action:jump("Open roster","roster")});
+    text:ready.length<2?"Choose a class on each miner’s card, then Train and confirm. ★ marks their best fit.":crew.length<2?"Add two trained adventurers to the party. A fighter and a cleric can stand up front.":"Kit out the party, save it and check retreat orders. Try floor 1 with healing supplies.",action:jump("Open roster","roster")});
 
   const mood = partyAlignment(ix,crew);
   if (mood.divided || mood.friction) add({id:"alignment",priority:"guide",title:"A divided company",

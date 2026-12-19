@@ -34,7 +34,6 @@ import {
   setRow,
   toggleParty,
   trainMiner,
-  trainMiners,
   trainPorter,
   outingOf,
   unequip,
@@ -100,16 +99,6 @@ export function Roster({
     >
       {party}
       {!town.camp && <Settlement town={town} act={act}/>}
-      {!town.camp && town.roster.some((h) => !h.porter && inCampClass(ix, h)) ? (
-        <p className="small" id="miner-training">
-          The camp is held, and the miners can train for the dungeon. Pick each one's class on their
-          card, or{" "}
-          <button type="button" className="link" onClick={() => act((t) => trainMiners(ix, t))}>
-            pick for me
-          </button>
-          .
-        </p>
-      ) : null}
       {home.length ? (
         <ul className="hero-cards">
           {groups.map((g) => [
@@ -179,7 +168,6 @@ export function MinerTraining({ town, hero: h, act }: { town: TownState; hero: H
     );
   return (
     <div className="small">
-      <p className="quiet muted">The camp is held: pick the class they'll delve as.</p>
       <TrainBox
         hero={h}
         onTrain={(classId, spend) => act((t) => trainMiner(ix, t, h.id, classId, spend))}
@@ -224,7 +212,7 @@ function TrainBox({
         </div>
       ) : (
         <button type="button" className="btn" disabled={!!tr.wrong} onClick={() => setAsking(true)}>
-          Train as {name.toLowerCase()}
+          Train as {name}
         </button>
       )}
     </div>

@@ -1,3 +1,4 @@
+import {dreams} from "./town/settlement";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
 import {indexLibrary} from "./library";
@@ -104,4 +105,15 @@ it("retirement releases work and kit, persists, and depends on repairs",()=>{
   expect(u.materials["iron-bands"]??0).toBe(before);
   u.day+=7;u.damaged=[];settlementDay(ix,u);
   expect(u.materials["iron-bands"]).toBeGreaterThan(before);
+});
+
+it("spreads early ambitions across roles and remembers them after roster changes",()=>{
+  const {t,h}=guild();
+  t.roster.forEach(p=>{p.favourite="tavern";});
+  const goals=dreams(t);
+  expect(new Set(t.roster.slice(0,3).map(p=>goals[p.id])).size).toBe(3);
+  settlementDay(ix,t);
+  t.roster.reverse();
+  h.favourite="library";
+  expect(dreams(t)).toEqual(goals);
 });

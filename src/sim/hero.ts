@@ -57,6 +57,7 @@ export interface Hero {
   /** Carried consumables and loot, by item id. */
   pack: string[];
   row: Row;
+  manualRow?: boolean;
   hp: number;
   mana: number;
   /** "downed" heroes are at 0 HP and need help; "dead" is permanent. */

@@ -1,3 +1,4 @@
+import {positionScout} from "./gear";
 import {EQUIP_SLOTS,rollRecruit,type Hero} from "../hero";
 import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
@@ -15,6 +16,7 @@ import {voice} from "./stories";
 export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
 type Role=typeof roles[number];
 export type Settlement={
+  dreams?:Record<string,Role>;
   wallets:Record<string,number>;
   called:string[];
   retired:{hero:Hero;role:Role;day:number}[];
@@ -106,6 +108,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
        (slot==="weapon"&&h.equipment.offhand)||!buyPrice(item)||buyPrice(item)>gold)continue;
     credit(t,h,-buyPrice(item));
     h.equipment[slot]=id;
+    if(slot==="weapon")positionScout(ix,h);
     memory(t,h,"My own kit","I spent "+buyPrice(item)+" of my own gold on "+item.name+".");
     return;
   }
@@ -142,8 +145,24 @@ export function callFriend(ix:Index,town:TownState,id:string,names:readonly stri
   return t;
 }
 
-export const ambition=(h:Hero):Role=>h.favourite==="tavern"?"Innkeeper":h.classId==="fighter"?"Blacksmith":
-  h.classId==="mage"||h.classId==="cleric"?"Advisor":"Innkeeper";
+// Break ties by identity. Prefer a calling that nobody else in the guild has chosen.
+export function dreams(t:TownState){
+  const chosen={...t.settlement?.dreams};
+  const counts={Blacksmith:0,Innkeeper:0,Advisor:0};
+  for(const h of t.roster)if(!h.porter&&chosen[h.id])counts[chosen[h.id]!]++;
+  for(const h of t.roster){
+    if(h.porter||chosen[h.id])continue;
+    const score=(r:Role)=>{
+      const affinity=r==="Blacksmith"?h.stats.STR+h.stats.END:
+        r==="Advisor"?h.stats.INT+h.stats.WIL:h.stats.CHA+h.stats.PER;
+      return counts[r]*-100+affinity+(h.favourite===workplace(r)?5:0)+hashText(h.name+"/"+h.id+"/"+r)%7;
+    };
+    const role=[...roles].sort((a,b)=>score(b)-score(a))[0]!;
+    chosen[h.id]=role;
+    counts[role]++;
+  }
+  return chosen;
+}
 export const workplace=(role:Role)=>role==="Blacksmith"?"blacksmith":role==="Innkeeper"?"tavern":"guild-hall";
 export function retireBlock(t:TownState,h:Hero,role:Role){
   if(t.camp||t.closed||h.porter||trips(t,h)<10||awaySet(t).has(h.id)||h.condition!=="ok")return "Needs ten trips and a veteran at home";
@@ -159,6 +178,7 @@ export function retireBlock(t:TownState,h:Hero,role:Role){
 export function retire(town:TownState,id:string,role:Role){
   const t=edit(town),h=t.roster.find(p=>p.id===id);
   if(!h||!roles.includes(role)||retireBlock(t,h,role))throw new TownError("Retirement unavailable.");
+  const callings=life(t).dreams=dreams(t);
   const without=(ids:string[])=>ids.filter(i=>i!==id);
   for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);h.equipment={};h.pack=[];
@@ -177,7 +197,7 @@ export function retire(town:TownState,id:string,role:Role){
   for(const q of t.stories?.threads??[])if(q.who===id&&q.stage==="offer")q.stage="left";
   reconcile(t);
   life(t).retired.push({hero:h,role,day:t.day});
-  memory(t,h,"A new calling","I’ve hung up my kit. "+(role===ambition(h)?"Always wanted this job. ":"")+"I’m your "+role+" now.");
+  memory(t,h,"A new calling","I’ve hung up my kit. "+(role===callings[id]?"Always wanted this job. ":"")+"I’m your "+role+" now.");
   return t;
 }
 
@@ -186,6 +206,7 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   const away=awaySet(t);
   const home=t.roster.filter(h=>!away.has(h.id));
   const crew=home.filter(h=>!h.porter);
+  const callings=life(t).dreams=dreams(t);
   if(previous)for(const h of crew){
     const before=trips(previous,h),now=trips(t,h);
     if(before<5&&now>=5)memory(t,h,"A familiar face",
@@ -193,12 +214,14 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
       (h.alignment==="good"?"?":".")+" Roster → Life in town to invite them.");
     if(before<10&&now>=10)memory(t,h,"After the pit",
       voice(h,"I’d love a chance to serve as ","Someday I could be your ","I’ve earned the post of ")+
-      ambition(h)+". I’ll keep delving until you approve retirement in Roster → Life in town.");
+      callings[h.id]+". I’ll keep delving until you approve retirement in Roster → Life in town.");
   }
   if(t.day%7===0&&crew.length)spend(ix,t,crew[(t.day/7)%crew.length]!);
   for(const {hero,day,role} of t.settlement?.retired??[]){
     if(t.day<=day||(t.day-day)%7||!standing(t,workplace(role)))continue;
-    const bonus=ambition(hero)===role?2:1;
+    const original=hero.favourite==="tavern"?"Innkeeper":hero.classId==="fighter"?"Blacksmith":
+      ["mage","cleric"].includes(hero.classId)?"Advisor":"Innkeeper";
+    const bonus=(callings[hero.id]??original)===role?2:1;
     if(role==="Blacksmith")t.materials["iron-bands"]=(t.materials["iron-bands"]??0)+bonus;
     else for(const h of home)if(role==="Innkeeper"||trips(t,h)<5)nudgeMorale(ix,h,bonus,hero.name+" · "+role,t.day);
     news(t,hero.name+" · "+(role==="Blacksmith"?bonus+" iron bands forged.":"+"+bonus+" morale for "+(role==="Advisor"?"new hands":"everyone")+" at home."),"good");

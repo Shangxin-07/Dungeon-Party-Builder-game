@@ -1,3 +1,4 @@
+import {filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
 import {toggleParty} from "../../sim/town";
 import {bargain,objection} from "../../sim/town/leadership";
 import {heirlooms} from "../../content/heirlooms";
@@ -347,6 +348,9 @@ export function PartyPanel({
         </details>}
         <button type="button" className="link" onClick={() => showFold("scouting", "scouting-heading")}>Check floor {floor}</button>
         {" · "}<button type="button" className="link" onClick={() => showFold("posts", "post-barricade")}>Review posts</button>
+      </div>}
+      {town.party.length>0 && !filedCrew(town) && <div className="guild-plan small">
+        This crew isn’t saved. <button className="btn small" onClick={()=>act(t=>addParty(ix,t))}>Save as {freePartyName(town)}</button>
       </div>}
       <PartiesOnFile town={town} act={act} onLaunch={onLaunch} />
       {/* M9.06: each row a band, its heroes side by side as small tiles. */}
@@ -862,6 +866,7 @@ export function PartiesOnFile({
               why = (e as Error).message;
             }
           }
+          const locked=filedAway(town,slot);
           const sameCrew =
             heroes.length > 0 &&
             sameIds(
@@ -893,6 +898,7 @@ export function PartiesOnFile({
               <CrewRequests town={town} act={act} crew={p.heroes}/>
               <div className="party-row-head">
                 <input
+                  disabled={locked}
                   key={p.name}
                   className="party-name"
                   aria-label={`Name of party ${slot + 1}`}
@@ -907,7 +913,7 @@ export function PartiesOnFile({
                   }}
                 />
                 {current ? <span className="muted small">picked</span> : null}
-                {drifted ? (
+                {!locked && drifted ? (
                   <span className="muted small">picked, other {drift.join(", ")}</span>
                 ) : null}
                 <span className="row-buttons">
@@ -951,16 +957,15 @@ export function PartiesOnFile({
               </div>
               {heroes.length>0 && <div className="small">{crewLine(ix,town,heroes)}</div>}
               <div className="party-row-foot small" title={`${describeRetreat(p.orders.retreat)}`}>
-                {drifted ? (
+                {locked ? <span className="warn">Away below · saved crew locked</span> : drifted ? (
                   <span className="warn">
-                    These heroes are picked with other {drift.join(", ")}. Pick to use what's on
-                    file, or save the changes.
+                    These heroes are picked with other {drift.join(", ")}. Pick restores the saved version. Update changes it.
                   </span>
                 ) : (
                   status
                 )}
                 <span className="row-links">
-                  {current ? (
+                  {locked ? null : current ? (
                     <span
                       className="muted small"
                       title="The party being picked matches this one. Sealing the stairs is a one-off and is never kept on file."
@@ -973,14 +978,20 @@ export function PartiesOnFile({
                       className="link small"
                       disabled={!town.party.length}
                       title="Keep the party being picked, its porters, leader and orders, here instead. Sealing the stairs is a one-off and isn't kept on file."
-                      onClick={() => act((t) => saveParty(ix, t, slot))}
+                      onClick={async () => {
+                        if(await askConfirm({
+                          message:"Replace "+p.name+" ("+heroes.map(h=>h.name).join(", ")+") with the current crew and orders? To keep both, cancel and use Add party.",
+                          ok:"Update "+p.name, danger:true
+                        }))act(t=>saveParty(ix,t,slot));
+                      }}
                     >
-                      {sameCrew ? "save changes" : "replace with current"}
+                      {sameCrew ? "Update "+p.name : "Replace "+p.name+" with current"}
                     </button>
                   )}
                   <button
                     type="button"
                     className="link danger small"
+                    disabled={locked}
                     onClick={async () => {
                       if (
                         await askConfirm({

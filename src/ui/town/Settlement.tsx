@@ -1,13 +1,14 @@
 import {useState} from "react";
 import {heroNames} from "../../content";
 import type {TownState} from "../../sim/town";
-import {ambition,callBlock,callFriend,contact,retire,retireBlock,roles,savings,toggleCare,trips,workplace} from "../../sim/town/settlement";
+import {dreams,callBlock,callFriend,contact,retire,retireBlock,roles,savings,toggleCare,trips,workplace} from "../../sim/town/settlement";
 import {standing} from "../../sim/town/read";
 import {ix} from "../game";
 import type {Act} from "./shared";
 
 export function Settlement({town:t,act}:{town:TownState;act:Act}){
   const [confirm,setConfirm]=useState("");
+  const goals=dreams(t);
   const crew=t.roster.filter(h=>!h.porter);
   const ready=crew.filter(h=>!callBlock(t,h)).length;
   return <details className="guild-plan small">
@@ -20,7 +21,7 @@ export function Settlement({town:t,act}:{town:TownState;act:Act}){
     {crew.map(h=>{
       const block=callBlock(t,h);
       return <div key={h.id}>
-        <p><b>{h.name}</b> · {savings(t,h)} gold · {trips(t,h)} trips · dreams of becoming {ambition(h)}</p>
+        <p><b>{h.name}</b> · {savings(t,h)} gold · {trips(t,h)} {trips(t,h)===1?"trip":"trips"} · dreams of becoming {goals[h.id]}</p>
         {trips(t,h)>=5&&(block?<span>{block}</span>:<button onClick={()=>act(u=>callFriend(ix,u,h.id,heroNames))}>Invite {h.name}’s {contact(h)}</button>)}
         {trips(t,h)>=10&&<div className="row-buttons">{roles.map(role=>{
           const reason=retireBlock(t,h,role);

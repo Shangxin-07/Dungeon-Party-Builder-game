@@ -1822,3 +1822,11 @@ Routine visits use the existing quiet evenings every five to eight days. Healthy
 - M10.58 · Retainers, shares, arrears and danger pay credit personal purses when paid. Older saves start with empty purses. One adventurer at home each week can fill an empty equipment slot from market stock or spend four gold on a gift. No guild purchases or replacement of issued kit.
 - M10.59 · At five trips, a veteran with nonnegative trust can invite a relative, friend or former companion once. The guild has five days to sign them at a 20 gold discount. Signing records the personal connection.
 - M10.60 · At ten trips a veteran voices a career ambition. Permanent retirement requires confirmation, returns kit and releases work and party assignments. Each job has one seat and works weekly while its building stands. The Blacksmith makes an iron band, the Innkeeper raises morale at home and the Advisor speaks for the guild and raises morale for newer hands at home. A preferred career doubles the weekly effect.
+
+### M10.60 follow-up · The first party
+
+Guided progress and advisor mode are saved per slot. The advisor points to a miner’s class buttons and can train the rest. Advanced training in advisor settings restores manual point placement across recruitment, miner and porter cards. In the standard view, each class gets its automatic allocation.
+
+Fighters and clerics begin in front, mages behind. A scout follows the main weapon until the player sets a row manually. A previously unfiled crew can be saved from the party panel or at departure. Updating a saved lineup takes confirmation. While a member or porter is away, that file cannot be replaced, renamed or removed.
+
+Portrait, equipment and monster sheets travel with the UI bundle. Loading another slot remounts the town panels. Career choices are distributed across the three jobs, using stats, favourite buildings and identity to choose between equally represented roles. The choices are remembered on the next day or retirement.

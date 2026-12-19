@@ -12,12 +12,12 @@ import { mainClass } from "../../sim/levels";
 import { hashText } from "../../sim/rng";
 import { ix } from "../game";
 import { portraitFit, portraitLayers } from "./portraitFit";
-import beards from "./faces/beards.png";
-import extras from "./faces/extras.png";
-import hair from "./faces/hair.png";
-import hats from "./faces/hats.png";
-import heads from "./faces/heads.png";
-import injuries from "./faces/injuries.png";
+import beards from "./faces/beards.png?inline";
+import extras from "./faces/extras.png?inline";
+import hair from "./faces/hair.png?inline";
+import hats from "./faces/hats.png?inline";
+import heads from "./faces/heads.png?inline";
+import injuries from "./faces/injuries.png?inline";
 
 const LAYERS = { heads, hair, beards, extras, injuries, hats };
 type Layer = keyof typeof LAYERS;
@@ -82,21 +82,26 @@ export function faceOf(hero: Sitter, risen = false): Face {
 /** A guild clerk keeps the same face when the camp becomes a guild. */
 export function AdvisorPortrait({ seed, name }: { seed: number; name: string }) {
   const head = [2, 7, 1, 3][seed >>> 0 & 3]!;
+  const broad=head===1||head===5;
   return <span className="portrait clerk" role="img" aria-label={name + "’s portrait"}>
     <Part layer="heads" cell={head} head={head} />
     <Part layer="hair" cell={head === 7 ? 2 : 0} head={head} filter={head === 2 ? HAIR.grey : HAIR.black} />
     <svg viewBox="0 0 96 96" aria-hidden="true" shapeRendering="crispEdges">
       <g stroke="#1b1212" strokeWidth="2" strokeLinejoin="round">
-        <path fill="#174044" d="M0 87L24 74 31 71 48 84 65 71 72 74 96 87V96H0Z"/>
+        <path transform={broad?"translate(-6 5) scale(1.125 0.95)":undefined} fill="#174044" d="M0 87L24 74 31 71 48 84 65 71 72 74 96 87V96H0Z"/>
+        <g transform={broad?"translate(-4 -1) scale(1.083 0.96)":undefined}>
         <path fill="#28706b" d="M8 17L19 7 37 1H65L79 8 84 18 73 22H19Z"/>
         <path fill="#459086" stroke="none" d="M14 15L28 6 47 4 32 11 27 17Z"/>
         <path fill="#163236" d="M18 19L48 14 77 18 76 29 48 24 20 29Z"/>
         <path fill="#ead4a0" d="M68 21L76 7 92 1 88 10 83 11 84 14Z"/>
-        <path fill="none" stroke="#d8a34b" d="M20 24L48 19 75 23M23 76L48 91 73 76"/>
-        <path fill="#f6c063" d="M48 12L55 19 48 26 41 19ZM48 84L55 91 48 98 41 91Z"/>
+        <path fill="none" stroke="#d8a34b" d="M20 24L48 19 75 23"/>
+        <path fill="#f6c063" d="M48 12L55 19 48 26 41 19Z"/>
         <path fill="#236764" stroke="none" d="M48 16L51 19 48 22 45 19Z"/>
+        </g>
+        <path fill="none" stroke="#d8a34b" d={broad?"M18 79L48 93 78 79":"M23 76L48 91 73 76"}/>
+        <path fill="#f6c063" d="M48 84L55 91 48 98 41 91Z"/>
       </g>
-      <g transform={"translate(0 " + (head === 2 ? 2 : head === 1 ? -2 : 0) + ")"}>
+      <g transform={broad?"translate(-4 -4) scale(1.083 1)": "translate(0 " + (head === 2 ? 2 : 0) + ")"}>
         {["#301c13", "#f4c977"].map((stroke,i) => <g key={stroke} stroke={stroke} strokeWidth={i ? 1 : 3} fill="none">
           <path d="M19 35L28 38M44 38Q48 35 52 38M68 38L76 35"/>
           <circle cx="36" cy="39" r="8"/><circle cx="60" cy="39" r="8"/>
@@ -119,6 +124,7 @@ function Part({ layer, cell, head, filter, shoulders }: {
   return (
     <span
       className="face-part"
+      data-layer={layer}
       style={{
         clipPath, left: percent(x), top: percent(y), width: percent(width), height: percent(height),
         backgroundImage: "url(" + LAYERS[layer] + ")",
