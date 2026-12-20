@@ -3932,3 +3932,7 @@ sup.down {
 .briefing { padding: 3px 10px; max-height: 24vh; overflow: auto; }
 .briefing summary { cursor: pointer; color: var(--accent); }
 .briefing button.link { display: block; white-space: normal; text-align: left; margin: 5px 0; }
+
+.speaker.moment:not(.compact) { border-color: #edbc72; box-shadow: inset 0 0 22px #80461840; }
+.speaker.moment:not(.compact) .speaker-face .portrait { width: 110px; height: 110px; }
+.speaker.moment .speaker-name strong { color: #ffe2ab; }

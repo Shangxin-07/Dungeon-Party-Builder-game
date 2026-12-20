@@ -74,6 +74,7 @@ export function payDay(ix: Index, t: TownState): void {
   // starts when the camp is held and the guild proper opens its books.
   if (t.camp) return;
   const away = awaySet(t);
+  for(const r of t.personal?.away??[])away.delete(r.id);
   const short = new Set<Hero>();
   for (const h of t.roster) {
     if (!h.owed) continue;

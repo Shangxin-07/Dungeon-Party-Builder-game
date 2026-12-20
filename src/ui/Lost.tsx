@@ -183,7 +183,7 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
                 <p className="small muted">Rose once already. They can only be buried.</p>
               ) : q.terms ? (
                 <p className="small">
-                  {!!b.hero.revival && <strong>Return #{b.hero.revival.count + 1} · Allow a night above ground or lose 2 trust. </strong>}
+                  {!!b.hero.revival && <strong>Return #{b.hero.revival.count + 1} · Allow a night above ground or lose at least 5 trust. </strong>}
                   The priests ask {q.terms.gold} gold
                   {Object.keys(q.terms.materials).length
                     ? ` and ${materialWords(ix, q.terms.materials)}`

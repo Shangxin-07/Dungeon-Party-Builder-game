@@ -1,7 +1,7 @@
 import {wordSpreads} from "./leadership";
 import {growTogether,fulfilTributes,memory} from "./legacy";
 import {storyReturn,tales} from "./stories";
-import { compensation, opinion, ordeals, rememberMaster, resignWords, type Farewell, type Opinion } from "./loyalty";
+import { betray, compensation, opinion, ordeals, rememberMaster, resignWords, type Farewell, type Opinion } from "./loyalty";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { bondsFor, tieBetween } from "../ties";
@@ -18,6 +18,7 @@ export type Bond = {
   revived?: { day:number; floor:number };
 };
 export type Request = {
+  advocate?:string; joint?:boolean; extended?:boolean;
   id: string; who: string; friend: string; name: string; day: number;
   reason: string; state: "open" | "later" | "accepted" | "declined" | "together" | "apart" | "settled" | "expired";
   skipped?:boolean; price?:number|null; prior?:number; proof?:boolean; repair?:boolean;
@@ -109,6 +110,16 @@ export function answer(t: TownState, id: string, choice: "accepted"|"later"|"dec
 
 // Older save files retain the price already offered.
 export const quote=(q:Request)=>q.price===undefined ? 20 : q.price;
+export function negotiateTime(t:TownState,id:string) {
+  const q=t.companions.requests.find(x=>x.id===id);
+  if(!q?.advocate||q.extended||!q.deadline||q.answered||q.state!=="apart"||waitingFor(t,q)||t.gold<20)return t;
+  const next=edit(t),deal=next.companions.requests.find(x=>x.id===id)!;
+  record(next,"wages",-20);
+  deal.extended=true;
+  deal.deadline=q.deadline+2;
+  decision(next,deal,"Negotiated two more days");
+  return next;
+}
 export function settlePromise(t:TownState,id:string) {
   const q=t.companions.requests.find(x=>x.id===id);
   const settlement=q && quote(q);
@@ -118,7 +129,7 @@ export function settlePromise(t:TownState,id:string) {
   const updated=next.companions.requests.find(x=>x.id===id)!;
   updated.state="settled";
   updated.answered=t.day;
-  rememberMaster(next,q.who,1,"Paid the agreed "+settlement+" gold");
+  rememberMaster(next,q.who,0,"Paid the agreed "+settlement+" gold");
   decision(next,q,"Paid "+settlement+" gold");
   news(next,"The guild paid "+settlement+" gold in place of the promised expedition.","good");
   return next;
@@ -128,9 +139,9 @@ export const meetsGoal=(q:Request,ids:string[],target:number)=>
   ids.includes(q.friend) && target>=(q.target??1);
 
 export function deadlineText(q:Request,day:number) {
-  const risk=q.mayLeave ? "I’ll leave the guild" : "I’ll lose more trust in you";
+  const risk=q.joint?"We’ll both leave the guild":q.mayLeave ? "I’ll leave the guild" : "I’ll lose more trust in you";
   const settlement=quote(q);
-  return (q.repair?"You’ve apologised. Send me with ":"Apologise and send me with ")+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+
+  return (q.advocate?q.advocate+" spoke up for me. ":"")+(q.repair?"You’ve apologised. Send me with ":"Apologise and send me with ")+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+
     " by the end of day "+q.deadline+(settlement?", or pay "+settlement+" gold. ":". I won’t take gold. ")+
     (q.deadline!-day<=2 ? "Last chance. " : "")+risk+" after that.";
 }
@@ -156,7 +167,17 @@ export function checkPromises(t:TownState,previous:TownState,leave:(h:Hero)=>voi
       news(t,h.name+" said “"+resignWords(h)+"”","bad");
       news(t,h.name+" lost faith in the guild over the broken promise to travel with "+q.name+".","bad");
       decision(t,q,"Resigned over broken promise");
+      const friend=q.joint&&t.roster.find(x=>x.id===q.friend);
       leave(h);
+      if(friend&&t.roster.includes(friend)) {
+        news(t,friend.name+" walked out in solidarity with "+h.name+".","bad");
+        leave(friend);
+        const card=t.companions.exits?.at(-1);
+        if(card?.hero.id===friend.id){
+          card.reason="Left in solidarity with "+h.name;
+          card.words="We came up those stairs together. We leave together.";
+        }
+      }
     } else {
       rememberMaster(t,h.id,-1,"Ignored the deadline for "+q.name);
       decision(t,q,"Deadline missed");
@@ -265,7 +286,12 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
     memory(t,patient,"Back on my feet",healer.name+" pulled me up on floor "+e.floor+". "+
       (b.abandoned?"I remember who ran. I’ll remember this too.":rivals?"I’m done fighting with them.":"I’ll watch their back."));
   }
-  for (const h of rescued) rememberMaster(t,h.id,2,"Sent a rescue crew");
+  for (const h of rescued) {
+    const m=rememberMaster(t,h.id,3,"Sent a rescue crew");
+    // A life saved can soften an old wound without erasing the historical low.
+    for(const key of Object.keys(m.lows??{}) as (keyof NonNullable<Opinion["lows"]>)[])
+      m.lows![key]=Math.min(0,m.lows![key]!+1);
+  }
   for (const h of rescued) for (const friend of home) {
     const b=bond(t,h,friend,floor);
     b.rescues++;
@@ -284,21 +310,28 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
       const speaker=home.find(h=>h.id===q.who)!;
       delete q.outing;
       q.state="apart";
-      const m=rememberMaster(t,q.who,-2,"Broke the promise to travel with "+q.name);
+      const m=betray(t,q.who,"promise",5,"Broke the promise to travel with "+q.name);
       wordSpreads(t,q.who,-2,"Broke a promise to "+t.roster.find(h=>h.id===q.who)?.name);
       q.prior=m.breaches++;
       q.price=compensation(speaker,t.gold,m.breaches);
       q.deadline=t.day+Math.max(3,5-q.prior);
-      q.mayLeave=m.score<=-4 || m.breaches>=3 || speaker.motivation==="glory" || speaker.backstory==="deserter" || speaker.morale<35;
+      q.mayLeave=m.score<=-8 || m.breaches>=3 || speaker.motivation==="glory" || speaker.backstory==="deserter" || speaker.morale<35;
+      const bond=book.bonds[q.friend]?.find(b=>b.id===q.who);
+      if(bond&&trust(bond)>=3&&t.roster.some(x=>x.id===q.friend)) {
+        q.advocate=q.name;
+        q.joint=q.mayLeave&&m.breaches>=2&&opinion(t,q.friend).score<=-3;
+        news(t,q.name+" · "+(q.joint?"If "+speaker.name+" walks, I walk.":"Give "+speaker.name+" a fair chance. I’ll go with them."),"story");
+      }
       decision(t,q,"Broke promise");
       news(t,speaker.name+" wants the guild to make good on its promise. "+deadlineText(q,t.day),"bad");
     } else {
-      if(q.agreed || q.proof) rememberMaster(t,q.who,q.deadline?2:1,
+      if(q.agreed || q.proof) rememberMaster(t,q.who,q.deadline?0:1,
         (q.deadline?"Repaired the promise":q.proof?"Proved dependable":"Kept your word")+" with "+q.name);
       if(q.agreed||q.proof)wordSpreads(t,q.who,1,(q.deadline?"Repaired":"Kept")+" a promise to "+home.find(h=>h.id===q.who)!.name);
       q.state="together";
       q.answered=t.day;
       decision(t,q,q.deadline?"Repaired promise":q.agreed?"Promise kept":"Returned together");
+      if(q.deadline) opinion(t,q.who).heard={day:t.day,title:"A debt settled",words:"You kept your word this time. Give me time to believe it will last."};
       if (q.deadline) news(t,"You kept your word to "+q.name+" and "+home.find(h=>h.id===q.who)!.name+".","good");
     }
   }

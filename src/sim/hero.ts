@@ -32,6 +32,10 @@ export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor">;
 export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor"];
 
 export interface Hero {
+  memories?: {
+    fear: number; orders: number; losses: number; fallen?: string; deathFloor?: number;
+    recent: { day: number; words: string }[];
+  };
   revival?: { count: number; day: number; rushed?: boolean };
   lessons?:("attack"|"accuracy"|"evasion"|"initiative")[];
   technique?:boolean;

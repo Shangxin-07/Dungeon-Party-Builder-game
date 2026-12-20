@@ -85,6 +85,7 @@ export function edit(town: TownState): TownState {
 export function hero(town: TownState, id: string): Hero {
   const h = findHero(town, id);
   if (!h) throw new TownError("No such hero in the guild.");
+  if(town.personal?.away.some(r=>r.id===id))throw new TownError(h.name+" is on leave.");
   const out = outingOf(town, id);
   if (out) throw new TownError(`${h.name} is away with ${out.name}.`);
   return h;

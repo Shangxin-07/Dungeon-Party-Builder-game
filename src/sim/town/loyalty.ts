@@ -4,7 +4,15 @@ import type { TownState } from "./state";
 import { book, edit, news } from "./internal";
 import { voice } from "./voice";
 
+export type Offence="leave"|"promise"|"orders"|"resurrection"|"loss";
 export type Opinion = {
+  minimum?:number;
+  maximum?:number;
+  lastBetrayal?:Partial<Record<Offence,{day:number;reason:string;reconciled?:boolean}>>;
+  lows?:Partial<Record<Offence,number>>;
+  kindness?:Record<string,number>;
+  heard?:{day:number;words:string;title:string};
+  defended?:number;
   advance?:boolean;
   score:number;
   breaches:number;
@@ -12,6 +20,7 @@ export type Opinion = {
   history:{day:number; amount:number; reason:string}[];
 };
 export type ExitCard = {
+  letter?: "rival"|"return"|"rejoined"|"closed";
   day:number; hero:Hero; reason:string; words:string; gear:string[];
   affected:string[]; closest?:string; joined?:number; trips:number;
 };
@@ -24,11 +33,46 @@ export function opinionOfMaster(t:TownState,id:string) {
   const opinions=t.companions.master??={};
   return opinions[id]??=opinion(t,id);
 }
+/** Older saves retain only recent deltas. Reconstruct the known peak once. */
+export function peakTrust(m:Opinion) {
+  if(m.maximum!==undefined)return Math.max(m.score,m.maximum);
+  let score=m.score,peak=Math.max(0,score);
+  for(const e of m.history){score-=e.amount;peak=Math.max(peak,score);}
+  return Math.min(10,peak);
+}
 export function rememberMaster(t:TownState,id:string,amount:number,reason:string) {
   const m=opinionOfMaster(t,id);
-  const before=m.score;
-  m.score=Math.max(-10,Math.min(10,before+amount));
-  m.history=[{day:t.day,amount:m.score-before,reason},...m.history].slice(0,6);
+  const before=m.score,peak=peakTrust(m);
+  m.score=Math.max(-30,Math.min(10,before+amount));
+  m.maximum=Math.max(peak,m.score);
+  m.minimum=Math.min(m.minimum??0,before,m.score);
+  m.history=[{day:t.day,amount:m.score-before,reason},...m.history].slice(0,12);
+  return m;
+}
+
+export function consequence(m:Opinion,kind:Offence,cost:number) {
+  const same=m.lows?.[kind]??(kind==="promise"&&m.breaches?(m.minimum??m.score):undefined);
+  const related=kind==="orders"?m.lows?.resurrection:kind==="resurrection"?m.lows?.orders:undefined;
+  let base=m.score;
+  if(kind==="loss"||kind==="leave"&&cost>=8)base=Math.min(base,m.minimum??base);
+  else if(same!==undefined)base=Math.min(base,same);
+  else if(related!==undefined)base=Math.min(base,Math.floor((base+related)/2));
+  return Math.max(-30,base-cost);
+}
+
+export function betray(t:TownState,id:string,kind:Offence,cost:number,reason:string) {
+  const m=opinionOfMaster(t,id);
+  const again=m.lows?.[kind]!==undefined||kind==="promise"&&m.breaches>0;
+  const score=consequence(m,kind,cost);
+  const reopened=score<m.score-cost;
+  const last=m.lastBetrayal?.[kind];
+  (m.lastBetrayal??={})[kind]={day:t.day,reason};
+  rememberMaster(t,id,score-m.score,reason+(reopened?" · reopened an old wound"+(last?" from day "+last.day:""):""));
+  (m.lows??={})[kind]=score;
+  m.heard={day:t.day,title:again?"You did it again":"A breach of trust",
+    words:(again?"I let myself believe things would change. I should have known better.":
+      kind==="promise"?"You gave me your word. I thought that meant something.":"I was counting on you to look after us.")+
+      " Trust "+score+(reopened&&last?". I remember day "+last.day+".":".")};
   return m;
 }
 

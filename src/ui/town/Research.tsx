@@ -10,7 +10,6 @@ import {
   canStudy,
   deskOf,
   deskTopic,
-  outingOf,
   researchDesks,
   researchTopics,
   studyRate,
@@ -72,14 +71,14 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
               const h = town.roster.find((x) => x.id === d.hero);
               if (!h) return null;
               const now = deskTopic(ix, town, d);
-              const out = outingOf(town, h.id);
+              const out = below.has(h.id);
               return (
                 <li key={d.hero} className="card">
                   <h3>{h.name}</h3>
                   <p className="small">
                     {pts(studyRate(ix, h))} points a day
                     {out ? (
-                      <span className="muted"> (away below, back to it on return)</span>
+                      <span className="muted"> (away, back to it on return)</span>
                     ) : canStudy(h, below) ? null : (
                       <span className="muted"> (laid up)</span>
                     )}

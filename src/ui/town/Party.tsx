@@ -324,7 +324,7 @@ export function PartyPanel({
         {town.stories?.tributes?.map(v=>{
           const h=town.roster.find(x=>x.id===v.who),q=tributeQuest(town,v);
           if(v.ending||!h)return null;
-          const away=town.outings.some(o=>o.heroes.includes(h.id));
+          const away=awaySet(town).has(h.id);
           return <section className="small" key={v.id}>
             <strong>{h.name} · Remembering {v.name}</strong> {goalText(town,v)}{" "}
             {away?"Away":!v.path?<span>
@@ -339,7 +339,7 @@ export function PartyPanel({
           if(!h||q.stage==="left")return null;
           if(q.stage==="done"){
             const [name,stat,,gift]=heirlooms[q.key];
-            const away=town.outings.some(o=>o.heroes.includes(h.id));
+            const away=awaySet(town).has(h.id);
             return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
               <details><summary>✓ {h.name} · {a.title}</summary>{a.find} {q.ending} {q.reply?.text} {q.finale}</details>
               {q.chapter&&!q.finale&&<section>
@@ -352,7 +352,7 @@ export function PartyPanel({
               </section>}
             </div>;
           }
-          const away=town.outings.some(o=>o.heroes.includes(h.id));
+          const away=awaySet(town).has(h.id);
           return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
             <strong>{h.name} · {a.title}</strong> {words(h,q)}{" "}
             {q.stage==="offer"&&<button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"accept"))}>Follow lead · floor {a.floor}</button>}

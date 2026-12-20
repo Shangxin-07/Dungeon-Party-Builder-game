@@ -18,13 +18,19 @@ export type Leadership={
 function ledger(t:TownState):Leadership{
   return t.leadership??={score:0,history:[]};
 }
-export function wordSpreads(t:TownState,id:string,delta:number,text:string){
+export function wordSpreads(t:TownState,id:string,delta:number,text:string,participants:string[]=[]){
   const s=ledger(t),before=s.score;
   s.score=Math.min(10,Math.max(-10,before+delta));
   const who=t.roster.find(h=>h.id===id);
-  const witness=t.roster.find(h=>h.id!==id&&!awaySet(t).has(h.id)&&
+  const witness=t.roster.find(h=>h.id!==id&&!participants.includes(h.id)&&!awaySet(t).has(h.id)&&
     t.companions.bonds[h.id]?.some(b=>b.id===id&&(b.relationship==="friends"||b.relationship==="mentor"||b.relationship==="student")));
-  if(witness){
+  if(witness&&delta<0&&opinion(t,witness.id).score>=3&&opinion(t,witness.id).defended!==t.day){
+    const m=opinion(t,witness.id);
+    m.defended=t.day;
+    m.heard={day:t.day,title:"I spoke up for you",words:"I told them how you looked after me. I hope you’ll do the same for "+(who?.name??"my friend")+"."};
+    text+=" · "+witness.name+" defended you instead of losing trust";
+    news(t,witness.name+" defended you at supper. "+m.heard.words,"story");
+  }else if(witness){
     rememberMaster(t,witness.id,Math.sign(delta),"Heard about "+(who?.name??"a friend")+" · "+text);
     text+=" · "+witness.name+" heard about it ("+(delta>0?"+1":"−1")+" trust)";
   }

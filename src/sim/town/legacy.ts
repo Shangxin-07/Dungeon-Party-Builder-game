@@ -1,7 +1,8 @@
+import {mournFriend} from "./care";
 import {venueVisit} from "./settlement";
 import {wordSpreads} from "./leadership";
 import {temperament} from "../temperament";
-import {rememberMaster} from "./loyalty";
+import {betray,opinion} from "./loyalty";
 import {standing,maxHp} from "./read";
 import {hashText} from "../rng";
 import type {Hero} from "../hero";
@@ -98,6 +99,7 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
     const id=m.heroId;
     if(!id||m.fate!=="dead"||previous.memorial.some(x=>x.heroId===id&&x.fate==="dead"))continue;
     const s:NonNullable<TownState["stories"]>=t.stories??={threads:[]};
+    mournFriend(t,id,m.name);
     const h=heir(t,id);
     const q=s.threads.find(x=>x.who===id&&x.stage!=="done");
     const b=h&&t.companions.bonds[h.id]?.find(x=>x.id===id);
@@ -129,8 +131,9 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
     if(h&&!v.grieved&&!away.has(h.id)){
       nudgeMorale(ix,h,v.guilt?-5:-3,"Grieving for "+v.name,t.day);
       if(v.risk){
-        const loss=temperament(h).name==="Cautious"?3:2;
-        rememberMaster(t,h.id,-loss,"Sent "+v.name+" "+v.risk);
+        const before=opinion(t,h.id).score;
+        const after=betray(t,h.id,"loss",10,"Sent "+v.name+" "+v.risk).score;
+        const loss=before-after;
         wordSpreads(t,h.id,-2,"Reckless orders cost "+v.name+" their life");
         v.words+=" −"+loss+" trust in you.";
       }

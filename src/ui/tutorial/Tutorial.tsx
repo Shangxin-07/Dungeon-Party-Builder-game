@@ -1,6 +1,7 @@
+import {LeaveChoice,LetterChoice} from "../town/TimeOff";
 import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
-import {Inbox,category} from "./Inbox";
+import {Inbox,category,unreadMail} from "./Inbox";
 import type { Act } from "../town/shared";
 import { chooseEvening, pauseReason } from "../../sim/town/evenings";
 import { GuildBook, Farewell } from "./GuildBook";
@@ -162,7 +163,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   const chosen = queue.find(m=>m.id===selected);
   const fixed = queue.find(m=>(m.hero?.id ?? "advisor")===pinned);
   const current = chosen ?? (urgent || first.id.startsWith("crew-exit-") ? first : fixed ?? first);
-  const unread=queue.filter(m=>m.priority==="story"&&m.id!==current.id&&!book.journal.some(x=>x.id===m.id));
+  const unread=queue.filter(m=>m.id!==current.id&&unreadMail(book,m));
   const lane = queue.filter(m => category(m) === category(current) && (m.id !== "quiet" || m === current));
   const pos = lane.indexOf(current);
   const hero = current.hero;
@@ -305,7 +306,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
           {away.dir === "down" ? "↓" : "↑"}
         </div>
       ) : null}
-      <section ref={speakerBox} className={"speaker" + (tucked ? " compact" : "")} aria-label="Guild conversations">
+      <section ref={speakerBox} className={"speaker" + (current.major?" moment":"") + (tucked ? " compact" : "")} aria-label="Guild conversations">
         <div className="speaker-head">
           <button className="speaker-face" title={tucked ? "Listen" : "Next conversation"}
             aria-label={tucked ? "Listen to "+name : "Next conversation"}
@@ -355,7 +356,9 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
                   </button>
                   <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
                 </div>
-              </> : current.evening && evening ? <>
+              </> : current.leave&&hero?<LeaveChoice town={town} h={hero} act={act} q={current.leave}/> :
+              current.letter?<LetterChoice town={town} act={act} card={current.letter}/> :
+              current.evening && evening ? <>
                 <div className="muted small">Decide by day {evening.day+2} · No penalty for passing</div>
                 {unavailable?<p>{unavailable}</p>:evening.choices.map((label,i)=>
                   <button className="btn small" style={{display:"block",whiteSpace:"normal",textAlign:"left",marginTop:5}}
@@ -376,7 +379,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
             </>}
           </div>
           <div className="speaker-tools">
-            <button className="link" onClick={()=>toggle("inbox")}>{panel==="inbox"?"Back":"Inbox ("+queue.filter(m=>m.id!=="quiet").length+")"}</button>
+            <button className="link" onClick={()=>toggle("inbox")}>{panel==="inbox"?"Back":"Inbox ("+queue.filter(m=>unreadMail(book,m)).length+" new)"}</button>
             <button className="link" onClick={()=>{pin(undefined);browse(advisor?.id);}}>Advisor</button>
             {evening && (!current.evening||panel) && <button className="link" onClick={()=>browse("evening-"+evening.day)}>Town event</button>}
             {(outstanding>0 || panel==="requests") && <button className="link" onClick={()=>toggle("requests")}>{panel==="requests"?"Back":"Requests ("+outstanding+")"}</button>}

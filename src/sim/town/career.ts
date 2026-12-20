@@ -1,3 +1,5 @@
+import {consequence,opinion as standing} from "./loyalty";
+import {dangerous,orderWarning} from "./care";
 import { meetsGoal, pending, waitingFor } from "./companions";
 import { DEFAULT_ORDERS } from "../expedition";
 import { fatigueTier, inCampClass } from "../hero";
@@ -66,15 +68,19 @@ export function departureRisks(ix: Index, t: TownState): string[] {
       continue;
     }
     if (speaker && pending(q) && (q.state==="accepted" || q.state==="apart") && !meetsGoal(q,t.party,floor) && !waitingFor(t,q))
-      reasons.push("You promised "+speaker.name+" a trip with "+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+(q.state==="apart"?". This trip won’t repair it.":". Sending now breaks that promise."));
+      reasons.push("You promised "+speaker.name+" a trip with "+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+(q.state==="apart"?". This trip won’t repair it.":". Sending now breaks that promise. Trust drops to "+consequence(standing(t,q.who),"promise",5)+"."));
   }
   const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id));
   if (reasons.length > 1) reasons.splice(0, reasons.length, "Promises · " + reasons.join(" "));
   for (const h of t.roster) {
     const r = h.revival;
     if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id)))
-      reasons.push(h.name + " asked for a night above ground after resurrection. Sending today costs 2 trust.");
+      reasons.push(h.name + " asked for a night above ground after resurrection. Sending today drops trust to "+consequence(standing(t,h.id),"resurrection",5)+" and costs 1 reputation.");
   }
+  const leave=t.personal?.need;
+  const applicant=heroes.find(h=>h.id===leave?.id);
+  if(leave&&applicant)reasons.push(applicant.name+" needs leave by day "+leave.due+
+    (leave.kind==="family"?". Sending them away risks missing their last goodbye.":". This trip could cost them their chance."));
   const levels = heroes.filter(h => h.levelUps.length);
   if (levels.length) reasons.push("Unspent level-ups · " + levels.map(h => h.name).join(", ") + ". Choose upgrades in Roster.");
   if (heroes.length === 1) reasons.push(reserve.length
@@ -82,6 +88,7 @@ export function departureRisks(ix: Index, t: TownState): string[] {
     : "This sends your last fit adventurer alone. Nobody will be able to mount a rescue.");
   else if (!reserve.length) reasons.push("No fit adventurer will remain for a rescue.");
   if (t.orders.retreat.kind === "never") reasons.push("Orders forbid retreat even at low health.");
+  if(dangerous(t)) reasons.push("Trust · "+heroes.map(h=>orderWarning(t,h)).join(", ")+". No more last stands until a safe return (two for Cautious). Reputation −1.");
   const noFront = !heroes.some(h => h.row === "front");
   const noHealing = !heroes.some(h => h.pack.some(id => ix.item(id).tags.includes("heal")));
   reasons.push(...equipmentAdvice(ix, floor, heroes));

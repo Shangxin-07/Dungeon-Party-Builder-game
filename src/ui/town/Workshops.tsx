@@ -15,7 +15,6 @@ import {
   cantQueue,
   canWork,
   openWorkshops,
-  outingOf,
   queueDays,
   queueJob,
   recipesAt,
@@ -123,8 +122,8 @@ function Shop({
                 {i ? ", " : ""}
                 <strong>{h.name}</strong>
                 {front && canWork(h, below) ? ` (${workRate(ix, h, front)} a day)` : ""}
-                {outingOf(town, h.id) ? (
-                  <span className="muted"> away below</span>
+                {below.has(h.id) ? (
+                  <span className="muted"> away</span>
                 ) : canWork(h, below) ? null : (
                   <span className="muted"> laid up</span>
                 )}{" "}

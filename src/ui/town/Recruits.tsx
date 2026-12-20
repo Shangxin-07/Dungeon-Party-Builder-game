@@ -132,6 +132,8 @@ export function RecruitCard({
           </h3>
           <span className="muted small">
             {h.untrained ? (town.camp ? "untrained, signs as a miner" : "untrained") : cls.name}
+            {!town.camp && Math.abs(town.leadership?.score??0)>=2 &&
+              <div>Guild reputation · starts with {town.leadership!.score>0?"+1":"−1"} trust in you</div>}
             {town.camp && " · " + ix.alignment(h.alignment).name}
             {" · "}morale {h.morale} {mood(ix, h)}
           </span>

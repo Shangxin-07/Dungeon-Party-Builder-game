@@ -239,6 +239,7 @@ export interface TripReport {
 
 export interface TownState {
   settlement?: import("./settlement").Settlement;
+  personal?: import("./leave").Personal;
   leadership?: import("./leadership").Leadership;
   stories?: import("./stories").Stories;
   evenings?: import("./evenings").Evenings;
@@ -381,7 +382,7 @@ export interface TownState {
  * or "workshop:<building id>". The rest are just living here.
  */
 export interface Folk {
-  residents?: { hero: Hero; preferred: string; job?: string; joined: number }[];
+  residents?: { hero: Hero; preferred: string; neighbour?:string; shared?:number; rivalry?:boolean; shifts?: number; job?: string; joined: number }[];
   serial?: number;
   count: number;
   food: number;
