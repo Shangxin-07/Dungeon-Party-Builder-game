@@ -1,3 +1,4 @@
+import {chronicle} from "../chronicle";
 import {recover} from "./care";
 import { rememberCrew } from "./companions";
 /**
@@ -277,6 +278,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   for (const left of party) {
     const h = findHero(t, left.id);
     if (!h || !result.party.some((p) => p.id === h.id && p.condition !== "dead")) continue;
+    chronicle(ix,t,h,result,kills[h.id]??0);
     const prevDeepest = before[h.id]?.deepest ?? 0;
     const prevSeen = before[h.id]?.seen ?? [];
     const tags = gearTags(ix, left);

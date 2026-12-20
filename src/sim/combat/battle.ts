@@ -36,6 +36,7 @@ export function runCombat(
     opts.risen ?? [],
     opts.leader,
   )
+    .nameRivals(opts.rivalNames)
     .useResearch(opts.research)
     .onGround(opts.ground)
     .withBonds(opts.bonds)
@@ -47,6 +48,13 @@ export class Battle extends BattleEffects {
   // -------------------------------------------------------------------------
   // Main loop
   // -------------------------------------------------------------------------
+
+  nameRivals(names?:Record<number,string>){
+    if(names)this.fighters.filter(f=>f.side==="monsters").forEach((foe,i)=>{
+      if(names[i])foe.name=names[i];
+    });
+    return this;
+  }
 
   run(maxRounds: number): CombatResult {
     const names = (side: Side) =>

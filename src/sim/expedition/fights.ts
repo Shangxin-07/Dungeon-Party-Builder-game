@@ -332,6 +332,18 @@ export class TripFights extends TripCare {
       bonds[h.id] = [{type:"modifyStat", stat:"evasion", amount:1}];
       cover.push(partner.name+" covers "+h.name);
     }
+    const rivalNames:Record<number,string>={};
+    const rematches=new Map<string,number>();
+    for(const h of standing){
+      const r=h.rival;
+      if(!r||r.defeated||r.floor!==this.depth)continue;
+      const slot=monsters.findIndex((m,i)=>m===r.monster&&!rivalNames[i]);
+      if(slot<0)continue;
+      rivalNames[slot]=r.name;
+      rematches.set(h.id,slot);
+      bonds[h.id]=[...(bonds[h.id]??[]),{type:"modifyStat",stat:"attack",amount:1}];
+      this.emit("fight",h.name+" recognises "+r.name+". +1 attack this fight.");
+    }
     const result = runCombat(this.ix, this.party, monsters, {
       seed: this.rng.int(0, 2 ** 31 - 1),
       surprise: opts.surprise,
@@ -341,7 +353,7 @@ export class TripFights extends TripCare {
       ...(lead ? { leader: lead } : {}),
       ...(this.extras.research ? { research: this.extras.research } : {}),
       ...(this.ix.floor(this.depth).ground ? { ground: this.ix.floor(this.depth).ground } : {}),
-      bonds,
+      bonds, rivalNames,
     });
     const summoned = new Set(result.log.filter((e) => e.kind === "summon").map((e) => e.target));
     const foes = result.fighters.filter((f) => f.side === "monsters" && !summoned.has(f.uid));
@@ -367,6 +379,23 @@ export class TripFights extends TripCare {
     const clock = this.ix.lib.time.fight;
     this.pass(clock.hours + Math.max(0, result.rounds - clock.freeRounds) * clock.perRound);
     this.party = result.party;
+    for(const h of this.party){
+      const slot=rematches.get(h.id);
+      if(slot===undefined||!h.rival)continue;
+      const defeated=foes[slot]?.state==="dead";
+      h.rival={...h.rival,meetings:h.rival.meetings+1,defeated};
+      this.emit("fight",h.rival.name+(defeated?" fell. "+h.name+" can rest easy.":" slipped away again."),{rivalHero:h.id});
+    }
+    // One survivor can follow a hero out of an indecisive fight.
+    if(result.winner==="none"){
+      const foe=foes.find((f,i)=>f.monsterId&&f.state==="up"&&!rivalNames[i]);
+      const h=this.party.find(x=>!x.rival&&x.condition==="ok"&&standing.some(s=>s.id===x.id));
+      if(h&&foe?.monsterId){
+        const name=this.ix.monster(foe.monsterId).name+" the Scarred";
+        h.rival={monster:foe.monsterId,name,floor:this.depth,meetings:1};
+        this.emit("fight",h.name+" will remember "+name+" on floor "+this.depth+".",{rivalHero:h.id});
+      }
+    }
     this.kills.push(...result.kills);
     const real = result.kills.filter((id) => !this.ix.monster(id).summonOnly).length;
     if (real) {

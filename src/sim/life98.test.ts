@@ -12,6 +12,8 @@ const ix=indexLibrary(library);
 function guild(){
   const t=autoStart(ix,newTown(ix,heroNames,4));
   t.gold=1000;
+  t.day=25;
+  t.roster[0]!.backstory="farmhand";
   t.party=t.roster.slice(0,3).map(x=>x.id);
   const id=t.party[0]!;
   t.records[id]!.trips=3;

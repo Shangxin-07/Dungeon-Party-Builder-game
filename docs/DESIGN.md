@@ -1875,3 +1875,13 @@ Future discussion only · Consider finishing the Hearthstone as a possible end p
 - M10.96 · Alignment, bereavement and trust affect what people say in their trust history. Strong opinions can surface in conversation two days after a change. Peak and minimum trust appear together on roster cards.
 - M10.97 · A week after resignation, former guild members can write from a rival guild or ask to return. A returning hero needs a roster slot and retains their original identity, equipment and trust. Supplies already placed in stores stay there.
 - M10.98 · Guild culture combines reputation with care for people. Returning from approved leave adds one care, a missed commitment costs one and a missed goodbye costs three. Care is capped at ±6. At a combined score of −3 or lower, former members sign with rivals. At +3 or higher the guild is known for looking after its own.
+
+### M10.99–105 · Personal histories
+
+- M10.99 · Final visits can be requested from day 25. A temple orphan visits their guardian, a warren child visits a foster parent and the miner’s missing father is excluded. A completed or missed farewell retires that relative. Only missed visits count as bereavements for trust. The Evil response stays intact. Pre-upgrade visits that the save did not record cannot be inferred.
+- M10.100 · Open More → Story → Diary. Dated milestones survive alongside 24 recent routine entries. Old guild records retain their totals. New entries start when play resumes.
+- M10.101 · Each backstory has its own three-step trail. Explore a room on floor 1 and return, then visit the indicated floor on two separate trips. A pass through a gateway without visiting a room does not count.
+- M10.102 · Each of the ten floors has a discovery recorded on the first qualifying return.
+- M10.103 · The final discovery awards a personal named brooch. It gives +1 attack and tracks its origin, acquisition day, subsequent trips and kills. Personal pieces stay with their owner outside the tradeable inventory.
+- M10.104 · Each explored floor awards its clasp, cord and mantle on successive returns. The first completed set is worn automatically. Choose another complete set at home under Story. Only one bonus applies, +1 evasion from odd floors or +1 attack from even floors.
+- M10.105 · After an indecisive battle, a surviving adventurer can recognise one surviving foe. When the same species appears on the same floor with that hero, one enemy takes the name and the hero gets +1 attack in that fight. The diary records rematches and the foe’s death ends the rivalry. Each hero has one lifetime nemesis. This does not roll an extra encounter.

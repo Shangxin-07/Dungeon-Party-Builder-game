@@ -1,3 +1,4 @@
+import {note} from "../chronicle";
 import type { Hero } from "../hero";
 import type { Bond } from "./companions";
 import type { TownState } from "./state";
@@ -46,6 +47,7 @@ export function rememberMaster(t:TownState,id:string,amount:number,reason:string
   m.score=Math.max(-30,Math.min(10,before+amount));
   m.maximum=Math.max(peak,m.score);
   m.minimum=Math.min(m.minimum??0,before,m.score);
+  if(m.score!==before)note(t,id,"Trust "+(m.score>before?"+":"")+(m.score-before)+" · "+reason,false);
   m.history=[{day:t.day,amount:m.score-before,reason},...m.history].slice(0,12);
   return m;
 }

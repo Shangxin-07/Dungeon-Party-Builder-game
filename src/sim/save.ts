@@ -292,6 +292,8 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
     return { ...old, version: 28, dungeon: { ...dungeon, hearts: { hearthstone: core } } };
   },
   // Old reports cannot reliably identify who witnessed each rescue.
+  // Personal histories start on the first relevant event. No invented past trips.
+  29: (_ix, old) => ({ ...old, version: 30 }),
   28: (_ix, old) => ({ ...old, version: 29, companions: emptyCompanions() }),
 };
 

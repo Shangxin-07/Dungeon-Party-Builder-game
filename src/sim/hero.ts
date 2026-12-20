@@ -32,6 +32,8 @@ export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor">;
 export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor"];
 
 export interface Hero {
+  legacy?: import("./chronicle").Legacy;
+  rival?: import("./chronicle").Rival;
   memories?: {
     fear: number; orders: number; losses: number; fallen?: string; deathFloor?: number;
     recent: { day: number; words: string }[];
@@ -225,6 +227,9 @@ export interface HeroSheet {
 export function heroPassives(ix: Index, hero: Hero): PassiveEffect[] {
   const out: PassiveEffect[] = [];
   for(const stat of hero.lessons??[])out.push({type:"modifyStat",stat,amount:1});
+  if (hero.legacy?.relic) out.push({type:"modifyStat",stat:"attack",amount:1});
+  if (hero.legacy?.worn && hero.legacy.sets[hero.legacy.worn] === 3)
+    out.push({type:"modifyStat",stat:hero.legacy.worn % 2 ? "evasion" : "attack",amount:1});
   if(hero.technique)out.push({type:"modifyStat",stat:"attack",amount:1});
   for (const slot of EQUIP_SLOTS) {
     const id = hero.equipment[slot];

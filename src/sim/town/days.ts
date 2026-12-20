@@ -1,3 +1,4 @@
+import {note} from "../chronicle";
 import {leaveDay} from "./leave";
 import {settlementDay} from "./settlement";
 import {tributeDay,townVisits} from "./legacy";
@@ -215,6 +216,7 @@ export function dayInTown(ix: Index, t: TownState, h: Hero): void {
 
 /** A hero quits: they keep what they're wearing, and leave the rest (DESIGN.md decision 4). */
 export function quit(ix: Index, t: TownState, h: Hero): void {
+  note(t,h.id,"I left the guild.");
   farewell(t,h);
   const took = EQUIP_SLOTS.map((s) => h.equipment[s]).filter((id): id is string => !!id);
   t.stash.push(...h.pack);

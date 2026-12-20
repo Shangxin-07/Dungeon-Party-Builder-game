@@ -1,3 +1,4 @@
+import {note} from "../chronicle";
 import type {Hero} from "../hero";
 import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
@@ -21,6 +22,7 @@ export type Leave={id:string;kind:Purpose;back:number;asked:boolean;returns?:boo
 export type Personal={
   away:Leave[];need?:Need;next:number;serial:number;
   visits:Record<string,Partial<Record<Purpose,number>>>;
+  goodbyes?: Record<string,string[]>;
   bereaved:Record<string,string[]>;
   care:number;
   events:{id:string;day:number;title:string;words:string;major:boolean}[];
@@ -30,6 +32,7 @@ function ledger(t:TownState):Personal {
 }
 function speak(t:TownState,h:Hero,title:string,words:string,major=false) {
   const p=ledger(t);
+  note(t,h.id,words,major);
   p.events=[{id:h.id,day:t.day,title,words,major},...p.events].slice(0,32);
   news(t,h.name+" · "+words,major?"bad":"story");
 }
@@ -130,12 +133,20 @@ function leaveWithoutAsking(t:TownState,h:Hero,q:Need) {
     " My "+q.relative+" is dying. · Expect word by day "+back+". Chance of returning · "+returnChance(t,h.id)+"% based on peak trust.",true);
 }
 
+function relatives(p:Personal,h:Hero){
+  const kin=h.backstory==="temple-orphan"?["temple guardian"]:
+    h.backstory==="goblin-raised"?["foster parent"]:
+    ["mother","brother","sister",...(h.backstory==="miners-child"?[]:["father"])];
+  return kin.filter(k=>!p.bereaved[h.id]?.includes(k)&&!p.goodbyes?.[h.id]?.includes(k));
+}
+
 export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   if(t.camp||t.closed)return;
   const p=ledger(t);
   for(const r of p.away.filter(x=>x.back<=t.day)){
     const h=t.roster.find(x=>x.id===r.id);
     if(!h)continue;
+    if(r.relative) ((p.goodbyes??={})[h.id]??=[]).push(r.relative);
     if(r.returns===false){
       quit(h);
       tidyWork(t);
@@ -163,17 +174,23 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     else if(q.due===t.day)news(t,h.name+" · Last day for leave. "+needWords(h,q),"bad");
   }
   if(!p.need&&t.day>=p.next){
-    const kind=(["family","friend","exam"] as const)[p.serial%3]!;
-    const eligible=t.roster.filter(h=>readyAtHome(h,away)&&!h.untrained&&
-      t.day-(p.visits[h.id]?.[kind]??-24)>=24&&(t.records[h.id]?.trips??0)>=3&&
-      (kind!=="family"||(p.bereaved[h.id]?.length??0)<4));
-    const h=eligible.length?eligible[p.serial%eligible.length]:undefined;
-    if(h){
-      const relatives=["mother","brother","sister","father"].filter(x=>!p.bereaved[h.id]?.includes(x));
-      const relative=kind==="family"?relatives[p.serial%relatives.length]:undefined;
-      p.need={id:h.id,kind,relative,due:t.day+4,next:t.day,later:0};
-      p.serial++;
-      if(kind!=="family"||opinion(t,h.id).score> -5)news(t,h.name+" · "+needWords(h,p.need),"story");
+    // Skip unavailable requests so a missing relative cannot block exams or friends.
+    const cycle = ["family","friend","exam"] as const;
+    for(let offset=0;offset<cycle.length;offset++){
+      const kind=cycle[(p.serial+offset)%cycle.length]!;
+      if(kind==="family" && t.day<25)continue;
+      const eligible=t.roster.filter(h=>readyAtHome(h,away)&&!h.untrained&&
+        t.day-(p.visits[h.id]?.[kind]??-24)>=24&&(t.records[h.id]?.trips??0)>=3&&
+        (kind!=="family"||relatives(p,h).length>0));
+      const h=eligible.length?eligible[p.serial%eligible.length]:undefined;
+      if(h){
+        const kin=relatives(p,h);
+        const relative=kind==="family"?kin[p.serial%kin.length]:undefined;
+        p.need={id:h.id,kind,relative,due:t.day+4,next:t.day,later:0};
+        p.serial+=offset+1;
+        if(kind!=="family"||opinion(t,h.id).score> -5)news(t,h.name+" · "+needWords(h,p.need),"story");
+        break;
+      }
     }
   }
   if(p.need?.kind==="family") {
@@ -214,6 +231,7 @@ export function answerLetter(ix:Index,town:TownState,id:string,day:number,invite
   h.morale=Math.max(40,h.morale);
   t.roster.push(h);
   card.letter="rejoined";
+  note(t,h.id,"I came back to the guild.");
   news(t,h.name+" returned to the guild. Their memories and trust remain.","story");
   return t;
 }
