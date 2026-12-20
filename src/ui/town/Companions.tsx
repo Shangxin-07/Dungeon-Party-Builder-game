@@ -111,6 +111,11 @@ export function Memories({town,h}:{town:TownState;h:Hero}) {
   const sorted=[...bonds].sort((a,b)=>b.last-a.last||trust(b)-trust(a));
   return <details className="guild-plan small">
     <summary>Trust in you · {m.score>0?"+":""}{m.score} · {bonds.length} companions</summary>
+    {h.memories&&<>
+      <strong>Last stands · {h.memories.orders} · Friends lost · {h.memories.losses}</strong>
+      {!!h.memories.fear&&<p>Shaken · Allow retreat and bring everyone home safely {h.memories.fear} more {h.memories.fear===1?"time":"times"}.</p>}
+      {h.memories.recent.map((r,i)=><div key={i}>Day {r.day} · {r.words}</div>)}
+    </>}
     <strong>Guild master · {m.breaches} broken {m.breaches===1?"promise":"promises"}</strong>
     {h.livingInk && <div>Library · Living ink (+1 INT)</div>}
     {h.technique && <div>Library · Fencing guard (+1 attack)</div>}

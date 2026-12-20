@@ -52,6 +52,9 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     const day = book.dismissed[s.id];
     if (day !== undefined && (s.priority === "story" || t.day - day <
       (s.priority === "urgent" ? 1 : s.priority === "guide" ? 3 : 7))) return;
+    // Retire read, informational memories on the next morning. Decisions stay live.
+    if((s.id.startsWith("memory-")||s.id.startsWith("raised-"))&&s.priority==="story"&&
+      book.journal.some(l=>l.id===s.id&&l.text===s.text&&l.day<t.day))return;
     if (!chatter && s.priority === "chatter") return;
     if(messages.some(x=>x.id===s.id))return;
     if(s.priority==="chatter"&&book.journal.some(l=>l.id===s.id&&l.text===s.text&&l.day<t.day&&t.day-l.day<5))return;
@@ -99,7 +102,23 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"raised-"+h.id+"-"+r.count+(r.rushed?"-rushed":!again || today?"":"-rest"),
       priority:again && today ? "urgent" : "story", hero:h,
       title:again ? "Back from the dead · "+r.count+" returns" : "Back from the dead",
-      text, action:jump("Review roster","roster")});
+      text:text+(h.memories?.fear?" I need a way out. Allow retreat for "+h.memories.fear+" safe "+(h.memories.fear===1?"trip.":"trips."):""), action:jump("Review roster","roster")});
+  }
+  for(const h of home) {
+    const m=h.memories, last=m?.recent[0];
+    if(!last||!m||t.day-last.day>3||h.revival?.day===last.day)continue;
+    // One spokesperson for identical reactions to the same day's orders.
+    const speakers=home.filter(other=>{
+      const recent=other.memories?.recent[0];
+      return recent?.day===last.day&&recent.words===last.words&&other.memories?.fear===m.fear&&other.revival?.day!==last.day;
+    });
+    if(speakers[0]!==h)continue;
+    const others=speakers.slice(1).map(x=>x.name);
+    const together=others.length?" "+others.join(", ")+(others.length===1?" feels":" feel")+" the same.":"";
+    add({id:"memory-"+h.id+"-"+last.day,hero:h,priority:"story",
+      title:m.fear?"Still shaken":"Finding my feet",
+      text:last.words+together+(m.fear?" Allow retreat and bring us all home safely. Trips left · "+m.fear+".":""),
+      action:party});
   }
   const closing = t.offers.filter(o => o.until === t.day);
   if (closing.length) add({ id:"offers-"+t.day, priority:"urgent", title:"Last chance to decide",

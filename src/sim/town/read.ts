@@ -1,3 +1,4 @@
+import {boundary} from "./care";
 import {objection} from "./leadership";
 import {refuses} from "./loyalty";
 /**
@@ -575,6 +576,8 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
     if (h.condition !== "ok" || h.hp <= 0) return `${h.name} can't walk yet. Let them rest.`;
     if (inCampClass(ix, h))
       return `${h.name} is still a miner. Pick a class for them on the roster first.`;
+    const refusal=boundary(town,h);
+    if(refusal)return refusal;
     if(refuses(town,id)&&!objection(ix,town)?.hard)return h.name+" refuses. Choose floor 1 or 2, or negotiate in The party.";
     const inj = h.injuries[0];
     if (inj)

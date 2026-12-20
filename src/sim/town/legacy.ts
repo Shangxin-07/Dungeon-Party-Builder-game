@@ -1,3 +1,4 @@
+import {mournFriend} from "./care";
 import {venueVisit} from "./settlement";
 import {wordSpreads} from "./leadership";
 import {temperament} from "../temperament";
@@ -98,6 +99,7 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
     const id=m.heroId;
     if(!id||m.fate!=="dead"||previous.memorial.some(x=>x.heroId===id&&x.fate==="dead"))continue;
     const s:NonNullable<TownState["stories"]>=t.stories??={threads:[]};
+    mournFriend(t,id,m.name);
     const h=heir(t,id);
     const q=s.threads.find(x=>x.who===id&&x.stage!=="done");
     const b=h&&t.companions.bonds[h.id]?.find(x=>x.id===id);

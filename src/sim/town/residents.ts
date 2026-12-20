@@ -5,6 +5,31 @@ import { edit, news } from "./internal";
 import { hire } from "./roster";
 import { TownError, type TownState } from "./state";
 
+const trades:Record<string,[string,string]>={
+  "post:salvage":["wreck diver","found a cache of dry boards under the rubble"],
+  "post:lookout":["watch captain","mapped the blind spots and earned the watch captain’s whistle"],
+  "workshop:sawmill":["carpenter","fitted a new rail on the pit stairs"],
+  "workshop:blacksmith":["armourer","forged a first shield boss and stamped it with the guild crest"],
+  "workshop:temple":["healer","sat through the night with a frightened patient"]
+};
+export function ambition(job:string) {
+  return trades[job]?.[0]??"foreman";
+}
+
+export function residentDay(ix:Index,t:TownState) {
+  settleResidents(ix,t);
+  for(const r of t.folk.residents??[]) {
+    if(r.job!==r.preferred||(r.shifts??0)>=5)continue;
+    r.shifts=(r.shifts??0)+1;
+    if(r.shifts!==5)continue;
+    const tale=trades[r.job]?.[1]??"trained a new hand";
+    const bonus=r.job==="post:salvage";
+    if(bonus)t.materials.timber=(t.materials.timber??0)+2;
+    else t.folk.food=Math.min(ix.lib.townsfolk.foodStore,t.folk.food+2);
+    news(t,r.hero.name+" "+tale+". "+(bonus?"Recovered 2 timber.":"Neighbours brought 2 food to celebrate."),"story");
+  }
+}
+
 // Preserve the aggregate job counts used by production and old saves.
 export function residents(ix: Index, t: TownState) {
   const f = t.folk;
@@ -18,7 +43,7 @@ export function residents(ix: Index, t: TownState) {
     let name=base;
     for(let k=2;taken.has(name);k++) name=base+" "+k;
     const hero = rollRecruit(ix,{id:"local-"+n,name},rng);
-    const preferred = hero.classId==="scout" ? "post:lookout" : hero.classId==="fighter" ? "post:salvage" : "workshop:sawmill";
+    const preferred = Object.keys(trades)[n%Object.keys(trades).length]!;
     list.push({hero,preferred,joined:t.day});
   }
   const left = {...f.jobs};

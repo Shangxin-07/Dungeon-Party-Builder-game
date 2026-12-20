@@ -18,11 +18,11 @@ export type Leadership={
 function ledger(t:TownState):Leadership{
   return t.leadership??={score:0,history:[]};
 }
-export function wordSpreads(t:TownState,id:string,delta:number,text:string){
+export function wordSpreads(t:TownState,id:string,delta:number,text:string,participants:string[]=[]){
   const s=ledger(t),before=s.score;
   s.score=Math.min(10,Math.max(-10,before+delta));
   const who=t.roster.find(h=>h.id===id);
-  const witness=t.roster.find(h=>h.id!==id&&!awaySet(t).has(h.id)&&
+  const witness=t.roster.find(h=>h.id!==id&&!participants.includes(h.id)&&!awaySet(t).has(h.id)&&
     t.companions.bonds[h.id]?.some(b=>b.id===id&&(b.relationship==="friends"||b.relationship==="mentor"||b.relationship==="student")));
   if(witness){
     rememberMaster(t,witness.id,Math.sign(delta),"Heard about "+(who?.name??"a friend")+" · "+text);

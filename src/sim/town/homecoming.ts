@@ -1,3 +1,4 @@
+import {recover} from "./care";
 import { rememberCrew } from "./companions";
 /**
  * Home again (M7.02): a party climbs out of the pit, and the haul, XP,
@@ -334,6 +335,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const cameHome = party
     .map((left) => findHero(t, left.id))
     .filter((h): h is Hero => !!h && result.party.some((p) => p.id === h.id && p.condition !== "dead"));
+  if (!result.orders.mission && !result.orders.rescue && result.orders.retreat.kind !== "never" &&
+      cameHome.length===o.heroes.length && result.party.every(h=>h.condition!=="dead"))
+    recover(t,cameHome,startDay);
   for (const { tie, a, b } of tiesAmong(ix, cameHome)) {
     if (!tie.morale) continue;
     for (const [h, other] of [

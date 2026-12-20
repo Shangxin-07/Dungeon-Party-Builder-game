@@ -1,4 +1,5 @@
-import {sendOff} from "./leadership";
+import {recordOrders} from "./care";
+import {sendOff,wordSpreads} from "./leadership";
 import {rememberOrders} from "./legacy";
 import {opinion} from "./loyalty";
 import { departTogether } from "./companions";
@@ -69,9 +70,11 @@ export function launch(
     const r = h.revival;
     if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id))) {
       r.rushed = true;
+      wordSpreads(t,h.id,-1,"Denied "+h.name+" a night to recover after resurrection");
       rememberMaster(t,h.id,-2,"Sent back below on resurrection day");
     }
   }
+  recordOrders(t);
   sendOff(ix,t);
   const crew = crewPlan(ix,t,t.party);
   for (const h of t.roster) if (crew.boost.includes(h.id)) {

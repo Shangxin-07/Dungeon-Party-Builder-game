@@ -1,3 +1,4 @@
+import {rememberDeath} from "./care";
 /**
  * The fallen in town (DESIGN.md §10): bodies, risen heroes, resurrection and burial.
  */
@@ -102,6 +103,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
   const h = structuredClone(b.hero);
   const lost = loseLevels(ix, h, terms.levels);
   h.revival = { count: (b.hero.revival?.count ?? 0) + 1, day: t.day };
+  rememberDeath(t,h);
   h.condition = "ok";
   h.mana = 0;
   h.injuries = [];

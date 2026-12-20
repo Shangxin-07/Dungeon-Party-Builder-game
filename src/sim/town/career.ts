@@ -1,3 +1,4 @@
+import {dangerous} from "./care";
 import { meetsGoal, pending, waitingFor } from "./companions";
 import { DEFAULT_ORDERS } from "../expedition";
 import { fatigueTier, inCampClass } from "../hero";
@@ -73,7 +74,7 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   for (const h of t.roster) {
     const r = h.revival;
     if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id)))
-      reasons.push(h.name + " asked for a night above ground after resurrection. Sending today costs 2 trust.");
+      reasons.push(h.name + " asked for a night above ground after resurrection. Sending today costs 2 trust and 1 reputation.");
   }
   const levels = heroes.filter(h => h.levelUps.length);
   if (levels.length) reasons.push("Unspent level-ups · " + levels.map(h => h.name).join(", ") + ". Choose upgrades in Roster.");
@@ -82,6 +83,7 @@ export function departureRisks(ix: Index, t: TownState): string[] {
     : "This sends your last fit adventurer alone. Nobody will be able to mount a rescue.");
   else if (!reserve.length) reasons.push("No fit adventurer will remain for a rescue.");
   if (t.orders.retreat.kind === "never") reasons.push("Orders forbid retreat even at low health.");
+  if(dangerous(t)) reasons.push("Each adventurer loses 1 trust and will refuse another last stand until a safe return. Reputation −1.");
   const noFront = !heroes.some(h => h.row === "front");
   const noHealing = !heroes.some(h => h.pack.some(id => ix.item(id).tags.includes("heal")));
   reasons.push(...equipmentAdvice(ix, floor, heroes));

@@ -1,4 +1,4 @@
-import { settleResidents } from "./residents";
+import { residentDay, settleResidents } from "./residents";
 /**
  * Townsfolk (M7.15, DESIGN.md §18.1b and §18.2b). Settlers come to a town
  * that is safe (no raid has got through for `safeDays`), has housing to
@@ -142,6 +142,7 @@ export function folkDay(ix: Index, t: TownState): void {
     settleResidents(ix,t);
     news(t, "There isn't enough food: a family of settlers packed up and left.", "bad");
   } else folk.food = Math.min(rules.foodStore, Math.max(0, food));
+  residentDay(ix,t);
   // Taxes, and market days.
   let gold = folk.count * rules.tax;
   const market = (t.buildings.market ?? 0) > 0 && !t.damaged.includes("market");
