@@ -116,6 +116,7 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
         <strong>{al.name}</strong> <span className="muted">· {al.blurb}</span>
       </span>
       <br />
+      {hero.revival && <span>Raised {hero.revival.count}× · last on day {hero.revival.day}. </span>}
       {hero.likes ? <>Likes {plural(hero.likes)}. </> : null}
       {hero.dislikes ? <>Hates {plural(hero.dislikes)}. </> : null}
       Favourite building: {fav}
@@ -125,7 +126,7 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
 }
 
 export const plural = (tag: string) =>
-  ({ fire: "fire magic", staff: "staves", heavy: "heavy gear", axe: "axes" })[tag] ?? `${tag}s`;
+  ({ holy: "holy magic", fire: "fire magic", staff: "staves", heavy: "heavy gear", axe: "axes" })[tag] ?? `${tag}s`;
 
 export function PerkList({ hero }: { hero: Hero }) {
   if (!hero.perks.length) return null;

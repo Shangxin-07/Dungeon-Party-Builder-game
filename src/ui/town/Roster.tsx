@@ -1,3 +1,4 @@
+import { confirmKit } from "./kitPreview";
 import {Settlement} from "./Settlement";
 import { Memories } from "./Companions";
 /**
@@ -514,7 +515,7 @@ function HeroGear({
             .join(
               ", ",
             )}): from the store room first${town.camp ? " (nothing is for sale at the camp)" : ", then the Market"}.`}
-          onClick={() => act((t) => kitOut(ix, t, h.id))}
+          onClick={() => confirmKit(ix, town, act, (t, buy) => kitOut(ix, t, h.id, buy))}
         >
           Kit out
         </button>

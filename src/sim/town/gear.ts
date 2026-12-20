@@ -74,8 +74,8 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly
 }
 
 /** Use the same stock and purse in formation order for the preview and the action. */
-export function kitParty(ix: Index, town: TownState): TownState {
-  return town.party.reduce((t, id) => fillKit(ix, t, id, true), edit(town));
+export function kitParty(ix: Index, town: TownState, buy = true): TownState {
+  return town.party.reduce((t, id) => fillKit(ix, t, id, buy), edit(town));
 }
 
 /**

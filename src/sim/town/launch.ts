@@ -24,7 +24,7 @@ import { researchTiers } from "./research";
 import { applyKills } from "../dungeon";
 import { fatigueTier } from "../hero";
 import type { Index } from "../library";
-import { passedOver, opinionOfMaster } from "./loyalty";
+import { rememberMaster, passedOver, opinionOfMaster } from "./loyalty";
 import { crewPlan } from "./companions";
 import { applyMorale, nudgeMorale } from "../morale";
 import { type Outing, type ScavengedGear, type TownState, TownError } from "./state";
@@ -64,6 +64,13 @@ export function launch(
     const m=opinion(t,id);
     delete m.advance;
     if(m.score>=3)nudgeMorale(ix,findHero(t,id)!,2,"Trust in the guild master",t.day);
+  }
+  for (const h of t.roster) {
+    const r = h.revival;
+    if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id))) {
+      r.rushed = true;
+      rememberMaster(t,h.id,-2,"Sent back below on resurrection day");
+    }
   }
   sendOff(ix,t);
   const crew = crewPlan(ix,t,t.party);
@@ -167,6 +174,7 @@ export function launch(
         ? `${isSneaking(orders) ? "to sneak into" : "to take on what lives in"} ${ix.lair(lairOf(orders)!).name.replace(/^The /, "the ")}`
         : `for floor ${orders.targetFloor}`;
   news(t, `${called} set off ${goal}. Expected back on day ${expected}.`);
+  delete t.editedFor;
   t.party = [];
   t.porters = [];
   delete t.leader;

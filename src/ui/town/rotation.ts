@@ -62,7 +62,7 @@ export function guildFit(ix: Index, t: TownState, h: Hero) {
     splits.length ? "would split " + splits.join(", ") : "",
   ].filter(Boolean).join("; ");
   const text = "Guild with " + h.name + ": " + tally + ". " + (parts ? parts[0]!.toUpperCase() + parts.slice(1) + "." :
-    same >= 2 ? "With two other " + name + " heroes, a " + name + " party of four works." :
+    same >= 2 ? "With two other " + name + " heroes, " + (name === "Evil" ? "an " : "a ") + name + " party of four works." :
     same ? "With one other " + name + " hero, a party of three works: two-thirds must share an alignment." :
     "No other " + name + " hero yet: two-thirds of a party must share an alignment.");
   return { text, issue: !fits.length && !mends.length && (splits.length > 0 || !same) };

@@ -1,3 +1,5 @@
+import { lossesOnFile, replacements, fillLoss } from "../../sim/town/relief";
+import { confirmKit } from "./kitPreview";
 import {succession,successors} from "../../sim/town/settlement";
 import {filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
 import {toggleParty} from "../../sim/town";
@@ -145,7 +147,7 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
   return (
     <div className="party-kit small" id="party-kit">
       {changes.length ? <>
-        <button className="btn" type="button" onClick={() => act(t => kitParty(ix, t))}>
+        <button className="btn" type="button" onClick={() => confirmKit(ix, town, act, (t, buy) => kitParty(ix, t, buy))}>
           Kit out party · {cost ? cost + " gold" : "from stores"}
         </button>
         {cost > 0 && <div className={left < retainerBill(ix,town) ? "warn" : "muted"}>
@@ -173,7 +175,7 @@ export function PartyPanel({
   town: TownState;
   act: Act;
   /** Send the party, after `prep` (e.g. picking a party on file) if given. */
-  onLaunch: (prep?: (t: TownState) => TownState) => void;
+  onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
   const warnings = launchWarnings(ix, town);
@@ -738,7 +740,7 @@ export function SendButton({
   onLaunch,
 }: {
   town: TownState;
-  onLaunch: (prep?: (t: TownState) => TownState) => void;
+  onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const why = cantLaunch(ix, town);
   const hint = useId();
@@ -790,7 +792,7 @@ export function PartiesOnFile({
 }: {
   town: TownState;
   act: Act;
-  onLaunch: (prep?: (t: TownState) => TownState) => void;
+  onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const [suggest,setSuggest] = useState(false);
   const teams = useMemo(()=>suggest ? rotation(ix,town) : undefined,[suggest,town]);
@@ -813,7 +815,7 @@ export function PartiesOnFile({
         className="btn"
         disabled={!!why}
         title={why}
-        onClick={() => onLaunch((t) => pickParty(ix, t, slot))}
+        onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
       >
         Send {p.name}
       </button>,
@@ -901,6 +903,20 @@ export function PartiesOnFile({
               className={`party-row${current ? " in-party" : ""}${heroes.length ? " party-outlined" : ""}`}
               style={heroes.length ? { borderColor: partyOutline(heroes) } : undefined}
             >
+              {lossesOnFile(town,slot).map(m=><details key={m.heroId} className="small">
+                <summary className="warn">{m.name} {m.fate} · replace {ix.cls(m.classId).name}</summary>
+                {locked ? "Wait for the party to return." : <>
+                <p>Leave the place open for a return, or replace them on file. ★ favours the same class and alignment.</p>
+                {replacements(ix,town,slot,m.classId).map((x,i)=><button key={x.id} className="btn small" onClick={async()=>{
+                  const gear=town.bodies.find(b=>b.hero.id===m.heroId)?.gear;
+                  const items=Object.entries(gear??{}).flatMap(([k,id])=>id&&town.stash.includes(id)&&ix.item(id).slot===k&&!x.equipment[k as keyof typeof x.equipment]?[ix.item(id).name]:[]);
+                  let inherit=false;
+                  if(await askConfirm({message:"Replace "+m.name+" with "+x.name+" on "+p.name+"? A return won’t undo this.",
+                    check:items.length?{label:"Inherit from stores · "+items.join(", "),onChange:v=>{inherit=v;}}:undefined,ok:"Replace"}))
+                    act(t=>fillLoss(ix,t,slot,m.heroId!,x.id,inherit));
+                }}>{i===0?"★ ":""}{x.name} · {ix.cls(x.classId).name} · {x.alignment}{town.parties.some(a=>a.heroes.includes(x.id))?" · on file":""}</button>)}
+                <button className="link" onClick={()=>showFold("recruits","recruits-heading")}>Check recruits</button></>}
+              </details>)}
               {p.former?.map(f=><div key={f.id} className="small">{f.name} retired day {f.day} · {f.replacement?"succeeded by "+f.replacement:"vacant "+ix.cls(f.classId).name+" place"}</div>)}
               {gap&&!locked&&<div className="small"><div>Rebuild {p.name} · {p.heroes.length} remaining</div>
                 {candidates.map((x,i)=><button className="btn small" key={x.id} onClick={()=>act(t=>succession(t,slot,x.id))}>Add {x.name} · {ix.cls(x.classId).name}{!i?" ★":""}</button>)}
@@ -941,7 +957,7 @@ export function PartiesOnFile({
                     className="btn btn-main small"
                     disabled={!!why || !heroes.length}
                     title={why}
-                    onClick={() => onLaunch((t) => pickParty(ix, t, slot))}
+                    onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
                   >
                     Send
                   </button>

@@ -1,3 +1,6 @@
+import { enlist, residents } from "../../sim/town/residents";
+import { hirePrice } from "../../sim/town/roster";
+import { askConfirm } from "../Confirm";
 /**
  * Townsfolk (M7.15, DESIGN.md §18.1b): how many, housing and food, what they
  * pay, why no more are coming, and who works where. Worked out in
@@ -34,7 +37,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
       title="Townsfolk"
       summary={
         room || folk.count
-          ? `${folk.count}/${room} settlers, food ${folk.food} (${grown - eaten >= 0 ? "+" : ""}${grown - eaten}/day), ${folk.count * rules.tax} gold a day in tax`
+          ? `${folk.count}/${room} settlers, ${idle} idle, food ${folk.food} (${grown - eaten >= 0 ? "+" : ""}${grown - eaten}/day), ${folk.count * rules.tax} gold a day in tax`
           : "build Cottages and a Farm"
       }
     >
@@ -42,7 +45,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
         Settlers come when the pit has been held for {rules.safeDays} days and there's housing
         (Cottages) and food for one more (the Farm). Each eats {rules.eats} food a day and pays{" "}
         {rules.tax} gold in tax, {rules.marketDay} more on market days (every {rules.marketEvery}{" "}
-        days, with a Market). They can work the salvage crew, the lookout and workshop benches, in
+        days, with a Market). Cover ends when the hero returns or recovers. They can work the salvage crew, the lookout and workshop benches, in
         whatever room the heroes leave, but never the barricade or the dungeon. A raid that gets
         through sends {Math.round(rules.fleeOnRaid * 100)}% of them packing; a town without food
         loses one a day.
@@ -55,6 +58,29 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
       {folk.count ? (
         <>
           <p className="small">{idle ? `${idle} with nothing to do.` : "Everyone has a job."}</p>
+          <details className="small">
+            <summary>Meet the settlers · work and recruitment</summary>
+            {residents(ix,town).map(({hero:h,preferred,job})=>{
+              const price=hirePrice(ix,town,h);
+              const role=ix.cls(h.classId).name;
+              const want=h.alignment==="good"?"I’d like to help at":h.alignment==="evil"?"Put me in charge of":"I know my way around";
+              return <p key={h.id}><strong>{h.name}</strong> · {h.alignment} · {job?jobName(ix,job):"idle"}<br/>
+                “{want} the {jobName(ix,preferred)}. One day I’ll be a {role}.”
+                {!job && jobs.includes(preferred) && folkRoom(ix,town,preferred)>folkAt(town,preferred) &&
+                  <button className="link" onClick={()=>act(t=>{
+                    const locals=residents(ix,t);
+                    const local=locals.find(r=>r.hero.id===h.id)!;
+                    local.job=preferred;
+                    const next=setFolkJob(ix,t,preferred,folkAt(t,preferred)+1);
+                    next.folk.residents=locals;
+                    return next;
+                  })}>Assign {h.name}</button>}{" "}
+                <button className="btn small" onClick={async()=>{
+                  if(await askConfirm({message:"Train "+h.name+" as a "+role+" for "+price+" gold? They leave the Cottages and join the roster without gear."+(job?" This frees a place at the "+jobName(ix,job)+".":""),ok:"Enlist"}))
+                    act(t=>enlist(ix,t,h.id));
+                }}>Train {h.name} · {price} gold</button></p>;
+            })}
+          </details>
           <ul className="small folk-jobs">
             {jobs.map((job) => {
               const n = folkAt(town, job);

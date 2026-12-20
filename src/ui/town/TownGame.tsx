@@ -1,3 +1,4 @@
+import { Briefing } from "./Briefing";
 import {addParty,fileDrift,filedCrew,freePartyName,saveParty} from "../../sim/town/parties";
 import { BorrowedHair } from "../art/Portrait";
 /**
@@ -316,37 +317,44 @@ export function TownPlay({ initial }: { initial: Game }) {
    * packing the usual supplies, keeping changed orders on file, and saving a
    * new crew. With nothing to say, they just go.
    */
-  const launchParty = async (prep?: (t: TownState) => TownState) => {
+  const launchParty = async (prep?: (t: TownState) => TownState, fromSlot?: number) => {
     try {
       const picked = prep ? prep(town) : town;
-      const slot = town.parties.findIndex((p) => sameIds(p.heroes, picked.party));
+      const slot = fromSlot ?? town.parties.findIndex((p) => sameIds(p.heroes, picked.party));
       const file = slot >= 0 ? town.parties[slot]! : undefined;
       // The same crew is picked with other orders or porters than its card:
       // a send from file would quietly drop them, a plain send leaves the card behind.
-      const changed = file && !town.orders.rescue && sameIds(town.party, picked.party)
+      const selected = sameIds(town.party, picked.party);
+      const explicit = !prep || sameIds(town.editedFor ?? [], picked.party);
+      const changed = file && selected && explicit && !town.orders.rescue
         ? fileDrift(ix, town, file).filter((d) => d !== "leader") : [];
-      let keep = changed.length > 0;
-      const base = (k: boolean) => (k && file ? saveParty(ix, town, slot) : picked);
+      let edited = changed.length > 0;
+      let keep = false;
+      const base = () => edited ? town : picked;
       let pack = true;
-      const packed = packSupplies(ix, base(keep));
+      const packed = packSupplies(ix, base());
       const added = packed.roster.flatMap((h) => {
-        const before = base(keep).roster.find((x) => x.id === h.id)!;
+        const before = base().roster.find((x) => x.id === h.id)!;
         return h.pack.slice(before.pack.length);
       });
-      const cost = base(keep).gold - packed.gold;
-      const risks = departureRisks(ix, added.length ? packed : base(keep));
+      const cost = base().gold - packed.gold;
+      const risks = departureRisks(ix, added.length ? packed : base());
       let save = false;
       const crewKey = [...picked.party].sort().join(",");
       const unsaved = !prep && picked.party.length > 0 && !filedCrew(picked) && !picked.orders.mission;
       const checks = [];
-      if (changed.length)
-        checks.push({
-          label: prep
-            ? `Use the ${changed.join(" and ")} you just set (floor ${town.orders.targetFloor}) and update ${file!.name}`
-            : `Update ${file!.name} with these ${changed.join(" and ")} (floor ${town.orders.targetFloor})`,
+      if (changed.length) {
+        if (prep) checks.push({
+          label: "Use edited " + changed.join(" and ") + " (floor " + town.orders.targetFloor + ") instead of saved floor " + picked.orders.targetFloor,
           checked: true,
+          onChange: (v: boolean) => { edited = v; },
+        });
+        checks.push({
+          label: "Save these edits to " + file!.name + " for future trips",
+          disabled: () => !edited,
           onChange: (v: boolean) => { keep = v; },
         });
+      }
       if (added.length) {
         const counts = new Map<string, number>();
         for (const id of added) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -357,32 +365,34 @@ export function TownPlay({ initial }: { initial: Game }) {
           onChange: (v: boolean) => { pack = v; },
         });
       }
-      const offerSave = unsaved && (!offeredSave.current.has(crewKey) || risks.length > 0 || checks.length > 0);
+      const offerSave = unsaved && !offeredSave.current.has(crewKey);
       if (offerSave)
         checks.push({
           label: "Save this crew as " + freePartyName(picked) + " before departure",
           onChange: (v: boolean) => { save = v; },
         });
       if (unsaved) offeredSave.current.add(crewKey);
-      const floor = (keep && file ? town : picked).orders.targetFloor;
+      const prepare = () => {
+        const crew = edited && keep ? saveParty(ix, town, slot) : base();
+        return pack && added.length ? packSupplies(ix, crew) : crew;
+      };
       if (risks.length || checks.length) {
-        const yes = await askConfirm({
-          message: risks.length
-            ? "Risky departure to floor " + floor + "."
-            : "Send " + (file?.name ?? "this crew") + " to floor " + floor + "?",
-          notes: risks,
-          checks,
-          ok: risks.length ? "Send anyway" : "Send party",
-          cancel: "Review party",
-          danger: risks.length > 0,
-        });
+        const preview = () => {
+          const ready = prepare();
+          const notes = departureRisks(ix, ready);
+          const mode = ready.orders.rescue ? " · " + (ready.orders.mission ?? "rescue") : edited ? (keep ? " · update file" : " · this trip only") : "";
+          return {
+            message: "Send " + (file?.name ?? "this crew") + " to floor " + ready.orders.targetFloor + mode + "?",
+            notes, danger: !!notes.length, ok: notes.length ? "Send anyway" : "Send party",
+          };
+        };
+        const yes = await askConfirm({ ...preview(), preview, checks, cancel: "Review party" });
         if (!yes) {
           if (!prep) showFold("party", "party-check");
           return;
         }
       }
-      let ready = base(keep);
-      if (pack && added.length) ready = packSupplies(ix, ready);
+      let ready = prepare();
       if (save) ready = addParty(ix, ready);
       setTown(launch(ix, ready, heroNames));
       setError(undefined);
@@ -536,6 +546,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <div role="status" aria-atomic="true" className="morning-report">
           {morning && <span key={town.day}>{morning}</span>}
         </div>
+        {!town.camp && <Briefing town={town} needs={needs} risk={risk}/>}
         {crisis && <button className="btn small" onClick={() => setDeferred(false)}>
           {crisis.available ? "Review volunteers or close guild" : "Review insolvency"}
         </button>}
@@ -689,6 +700,7 @@ export function TownBar({
 }) {
   return (
     <div className="townbar">
+      <div className="town-resources">
       <span>
         Day <strong>{town.day}</strong>
       </span>
@@ -729,6 +741,8 @@ export function TownBar({
         <span className="damaged-note">{town.damaged.length} damaged</span>
       ) : null}
       <StoreChips town={town} />
+      </div>
+      <NextDay idle={!!idle} onNextDay={onNextDay} />
       {town.outings.map((o) => {
         const line = awayLine(town, o);
         return (
@@ -737,7 +751,6 @@ export function TownBar({
           </span>
         );
       })}
-      <NextDay idle={!!idle} onNextDay={onNextDay} />
     </div>
   );
 }

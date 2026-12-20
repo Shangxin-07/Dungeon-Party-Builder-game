@@ -6,7 +6,7 @@
 import {
   createContext,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -74,6 +74,8 @@ let jump = 0;
  * then open the new fold. A later click supersedes an outstanding jump. */
 export function showFold(fold: string, target: string) {
   const request = ++jump;
+  // The destination tab may mount after this event, including in background tabs.
+  if (fold === "offers") remember(fold, true);
   revealFold(fold, target);
   let tries = 0;
   requestAnimationFrame(function find() {
@@ -128,7 +130,7 @@ export function useFold(id: string, defaultOpen: boolean, group?: string) {
     if (g[group] === undefined && (remembered()[id] ?? defaultOpen)) g[group] = id;
     return g[group] === id;
   });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onOpen = (e: Event) => {
       if ((e as CustomEvent<string>).detail !== id) return;
       if (group) setGroupOpen(group, id);

@@ -53,7 +53,7 @@ import { wayFacts } from "./core";
 import { digDay } from "./digs";
 import { storyDay } from "./story";
 import { offersDay } from "./offers";
-import { folkDay, folkScared } from "./folk";
+import { releaseCover, folkDay, folkScared } from "./folk";
 import { workshopDay } from "./workshops";
 import { arrivals, landKills, launch } from "./launch";
 import { hearOfLoss } from "./lost";
@@ -502,6 +502,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   eveningDay(ix,t,names);
   townVisits(ix,t);
   settlementDay(ix,t,town);
+  releaseCover(ix,t);
   return t;
 }
 

@@ -317,6 +317,8 @@ export interface TownState {
   porters: string[];
   /** Parties kept on file (M6), so the player can swap a rested one in with one click. */
   parties: SavedParty[];
+  /** Only a manual edit for this selection can override a quick send. */
+  editedFor?: string[];
   /** Bodies brought home, waiting for the Temple or the Graveyard (DESIGN.md §10). */
   bodies: Body[];
   /** Guild mates the dungeon kept, risen as the undead. */
@@ -379,6 +381,8 @@ export interface TownState {
  * or "workshop:<building id>". The rest are just living here.
  */
 export interface Folk {
+  residents?: { hero: Hero; preferred: string; job?: string; joined: number }[];
+  serial?: number;
   count: number;
   food: number;
   jobs: Record<string, number>;

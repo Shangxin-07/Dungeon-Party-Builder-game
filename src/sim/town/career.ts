@@ -69,6 +69,14 @@ export function departureRisks(ix: Index, t: TownState): string[] {
       reasons.push("You promised "+speaker.name+" a trip with "+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+(q.state==="apart"?". This trip won’t repair it.":". Sending now breaks that promise."));
   }
   const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id));
+  if (reasons.length > 1) reasons.splice(0, reasons.length, "Promises · " + reasons.join(" "));
+  for (const h of t.roster) {
+    const r = h.revival;
+    if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id)))
+      reasons.push(h.name + " asked for a night above ground after resurrection. Sending today costs 2 trust.");
+  }
+  const levels = heroes.filter(h => h.levelUps.length);
+  if (levels.length) reasons.push("Unspent level-ups · " + levels.map(h => h.name).join(", ") + ". Choose upgrades in Roster.");
   if (heroes.length === 1) reasons.push(reserve.length
     ? "Solo trip. Nobody can help if " + heroes[0]!.name + " falls."
     : "This sends your last fit adventurer alone. Nobody will be able to mount a rescue.");
@@ -76,13 +84,9 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   if (t.orders.retreat.kind === "never") reasons.push("Orders forbid retreat even at low health.");
   const noFront = !heroes.some(h => h.row === "front");
   const noHealing = !heroes.some(h => h.pack.some(id => ix.item(id).tags.includes("heal")));
-  const weak = new Set(gearCheck(ix, floor, heroes).map(g => g.hero));
-  for (const h of heroes)
-    if (!h.equipment.weapon || ix.item(h.equipment.weapon).tags.includes("makeshift")) weak.add(h.id);
-  if (weak.size && (floor > 1 || noHealing || noFront))
-    reasons.push("Check equipment for " + heroes.filter(h => weak.has(h.id)).map(h => h.name).join(", ") + " on floor " + floor + ".");
+  reasons.push(...equipmentAdvice(ix, floor, heroes));
   if (noFront) reasons.push("The back row is exposed.");
-  if (noHealing && (weak.size || floor > 1 || !reserve.length)) reasons.push("Nobody carries healing supplies.");
+  if (noHealing) reasons.push("Nobody carries healing supplies.");
   if (nextCommand(ix,t).over > 0) reasons.push("The party exceeds its leader’s command.");
   const worn = heroes.filter(h => h.hp <= maxHp(ix,h) / 2 || fatigueTier(ix,h));
   if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
@@ -91,4 +95,15 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   if (tonight && tonight.strength > walls)
     reasons.push("Tonight’s forecast is " + tonight.strength + " against " + walls + " defence after departure.");
   return reasons;
+}
+
+export function equipmentAdvice(ix: Index, floor: number, heroes: TownState["roster"]) {
+  const lines = gearCheck(ix, floor, heroes, true).map(g => g.text);
+  for (const h of heroes) {
+    const weapon = h.equipment.weapon;
+    if (!weapon || ix.item(weapon).tags.includes("makeshift"))
+      lines.push(h.name + " · " + (weapon ? ix.item(weapon).name : "empty weapon slot") + " — equip a class weapon.");
+  }
+  if (lines.length) lines.push("Kit out fills basic slots. Swap weak items in Roster or try a shallower floor.");
+  return lines;
 }

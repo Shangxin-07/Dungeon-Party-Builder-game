@@ -12,7 +12,7 @@ import {
   awaySet,
   campNeeds,
   defence,
-  fitForPost,
+  postFolk, fitForPost,
   materialWords,
   materialsShort,
   newTown,
@@ -180,7 +180,7 @@ export function PostsPanel({ town, act }: { town: TownState; act: Act }) {
               <h3>
                 {p.name}{" "}
                 <span className="muted small">
-                  {on.length}/{p.slots}
+                  {on.filter(h => fitForPost(h, below)).length + postFolk(ix, town, p.id, below)}/{p.slots} working
                 </span>
               </h3>
               <p className="small">{p.blurb}</p>

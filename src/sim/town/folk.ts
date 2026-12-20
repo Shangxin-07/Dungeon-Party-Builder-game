@@ -1,3 +1,4 @@
+import { settleResidents } from "./residents";
 /**
  * Townsfolk (M7.15, DESIGN.md §18.1b and §18.2b). Settlers come to a town
  * that is safe (no raid has got through for `safeDays`), has housing to
@@ -17,9 +18,9 @@
 import type { Index } from "../library";
 import type { RaidReport } from "../raid";
 import { type Folk, type TownState, TownError } from "./state";
-import { openPosts, total } from "./read";
+import { awaySet, postWorkers, openPosts, total } from "./read";
 import { book, edit, news, roll } from "./internal";
-import { benches } from "./workshops";
+import { availableBenches, benches } from "./workshops";
 
 /** Room for settlers (Cottages). */
 export const housing = (ix: Index, town: TownState) => total(ix, town, "housing");
@@ -41,11 +42,10 @@ export function folkRoom(ix: Index, town: TownState, job: string): number {
   if (kind === "post") {
     const post = openPosts(ix, town).find((p) => p.id === id);
     if (!post?.settlers) return 0;
-    return Math.max(0, post.slots - (town.posts[id]?.length ?? 0));
+    return Math.max(0, post.slots - postWorkers(ix, town, id, awaySet(town)).length);
   }
   if (kind === "workshop") {
-    const seats = benches(ix, town, id);
-    return Math.max(0, seats - (town.workshops[id]?.workers.length ?? 0));
+    return availableBenches(ix, town, id);
   }
   return 0;
 }
@@ -81,6 +81,7 @@ export function setFolkJob(ix: Index, town: TownState, job: string, n: number): 
   if (n) folk.jobs[job] = n;
   else delete folk.jobs[job];
   t.folk = folk;
+  settleResidents(ix,t);
   return t;
 }
 
@@ -134,6 +135,7 @@ export function folkDay(ix: Index, t: TownState): void {
     folk.count -= 1;
     folk.food = 0;
     trimJobs(folk);
+    settleResidents(ix,t);
     news(t, "There isn't enough food: a family of settlers packed up and left.", "bad");
   } else folk.food = Math.min(rules.foodStore, Math.max(0, food));
   // Taxes, and market days.
@@ -153,6 +155,7 @@ export function folkDay(ix: Index, t: TownState): void {
   const n = Math.max(0, Math.min(come, room));
   if (!n) return;
   folk.count += n;
+  settleResidents(ix,t);
   news(
     t,
     n === 1 ? "A settler moved into the Cottages." : `${n} settlers moved into the Cottages.`,
@@ -168,9 +171,19 @@ export function folkScared(ix: Index, t: TownState, raid: RaidReport): void {
   const gone = Math.min(folk.count, Math.ceil(folk.count * ix.lib.townsfolk.fleeOnRaid));
   folk.count -= gone;
   trimJobs(folk);
+  settleResidents(ix,t);
   news(
     t,
     `After the raid, ${gone === 1 ? "a settler" : `${gone} settlers`} packed up and left.`,
     "bad",
   );
+}
+
+export function releaseCover(ix: Index, town: TownState) {
+  for (const [job, n] of Object.entries(town.folk.jobs)) {
+    const room = folkRoom(ix, town, job);
+    if (!room) delete town.folk.jobs[job];
+    else if (n > room) town.folk.jobs[job] = room;
+  }
+  settleResidents(ix,town);
 }

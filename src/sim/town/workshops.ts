@@ -15,7 +15,7 @@ import type { RecipeDef } from "../../content/types";
 import { heroSheet, type Hero } from "../hero";
 import type { Index } from "../library";
 import { type Job, type TownState, type Workshop, TownError } from "./state";
-import { findHero, materialsShort, materialWords, standing, willDeal } from "./read";
+import { awaySet, findHero, materialsShort, materialWords, standing, willDeal } from "./read";
 import { addMaterials, book, edit, listWords, news, useMaterials } from "./internal";
 
 /** Benches a building has today (0 if it isn't a workshop, isn't built, or is damaged). */
@@ -135,6 +135,8 @@ export function assignBench(
   const t = edit(town);
   leaveBench(t, heroId);
   if (!shopId) return t;
+  const worker = findHero(t, heroId)!;
+  if (!canWork(worker, awaySet(t)) || worker.untrained) throw new TownError("Choose a trained, fit worker at home.");
   const shop = ix.building(shopId);
   const open = benches(ix, t, shopId);
   if (!open) throw new TownError(`The ${shop.name} isn't working.`);
@@ -147,6 +149,8 @@ export function assignBench(
   if (t.research) t.research.desks = t.research.desks.filter((d) => d.hero !== heroId);
   w.workers.push(heroId);
   t.workshops[shopId] = w;
+  const job = "workshop:" + shopId;
+  if (t.folk.jobs[job]) t.folk.jobs[job] = benchFolk(ix, t, shopId);
   return t;
 }
 
@@ -163,8 +167,17 @@ export const canWork = (h: Hero, away: ReadonlySet<string>) =>
   !away.has(h.id) && h.condition === "ok" && h.hp > 0 && !h.injuries.length;
 
 /** Townsfolk at a workshop's benches today (M7.15): in the seats the heroes leave. */
+export function availableBenches(ix: Index, town: TownState, shopId: string) {
+  const away = awaySet(town);
+  const busy = shopOf(town, shopId).workers.filter(id => {
+    const h = findHero(town, id);
+    return h && canWork(h, away);
+  });
+  return Math.max(0, benches(ix, town, shopId) - busy.length);
+}
+
 export function benchFolk(ix: Index, town: TownState, shopId: string): number {
-  const seats = benches(ix, town, shopId) - (town.workshops[shopId]?.workers.length ?? 0);
+  const seats = availableBenches(ix, town, shopId);
   return Math.min(town.folk.jobs[`workshop:${shopId}`] ?? 0, Math.max(0, seats));
 }
 
