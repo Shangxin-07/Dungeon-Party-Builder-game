@@ -1,5 +1,6 @@
 import { Briefing } from "./Briefing";
-import {addParty,fileDrift,filedCrew,freePartyName,saveParty} from "../../sim/town/parties";
+import {addParty,fileDrift,fileGap,filedCrew,freePartyName,saveParty} from "../../sim/town/parties";
+import { kitParty } from "../../sim/town/gear";
 import { BorrowedHair } from "../art/Portrait";
 /**
  * The town game: load or start a save, then lay out the town's panels.
@@ -331,6 +332,21 @@ export function TownPlay({ initial }: { initial: Game }) {
       let edited = changed.length > 0;
       let keep = false;
       const base = () => edited ? town : picked;
+      // A crew that would go with empty or weak slots the store room or the
+      // Market can fill (playtest 2026-12-20: a resurrected cleric went back
+      // down with no armour) gets Kit out as a ticked box, like the supplies.
+      let kit = true;
+      const kitted = kitParty(ix, base());
+      const kitLines = base().party.flatMap((id) => {
+        const before = base().roster.find((h) => h.id === id)!;
+        const after = kitted.roster.find((h) => h.id === id)!;
+        const items = Object.entries(after.equipment)
+          .filter(([slot, item]) => before.equipment[slot as keyof typeof before.equipment] !== item)
+          .map(([, item]) => ix.item(item).name);
+        return items.length ? [before.name + " · " + items.join(", ")] : [];
+      });
+      const kitCost = base().gold - kitted.gold;
+      const gap = file && !town.orders.rescue ? fileGap(ix, town, slot) : undefined;
       let pack = true;
       const packed = packSupplies(ix, base());
       const added = packed.roster.flatMap((h) => {
@@ -355,6 +371,12 @@ export function TownPlay({ initial }: { initial: Game }) {
           onChange: (v: boolean) => { keep = v; },
         });
       }
+      if (kitLines.length)
+        checks.push({
+          label: `Kit out first: ${kitLines.join("; ")} (${kitCost ? kitCost + " gold" : "from the store room"})`,
+          checked: true,
+          onChange: (v: boolean) => { kit = v; },
+        });
       if (added.length) {
         const counts = new Map<string, number>();
         for (const id of added) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -373,13 +395,14 @@ export function TownPlay({ initial }: { initial: Game }) {
         });
       if (unsaved) offeredSave.current.add(crewKey);
       const prepare = () => {
-        const crew = edited && keep ? saveParty(ix, town, slot) : base();
+        let crew = edited && keep ? saveParty(ix, town, slot) : base();
+        if (kit && kitLines.length) crew = kitParty(ix, crew);
         return pack && added.length ? packSupplies(ix, crew) : crew;
       };
-      if (risks.length || checks.length) {
+      if (gap || risks.length || checks.length) {
         const preview = () => {
           const ready = prepare();
-          const notes = departureRisks(ix, ready);
+          const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready)];
           const mode = ready.orders.rescue ? " · " + (ready.orders.mission ?? "rescue") : edited ? (keep ? " · update file" : " · this trip only") : "";
           return {
             message: "Send " + (file?.name ?? "this crew") + " to floor " + ready.orders.targetFloor + mode + "?",
@@ -388,7 +411,10 @@ export function TownPlay({ initial }: { initial: Game }) {
         };
         const yes = await askConfirm({ ...preview(), preview, checks, cancel: "Review party" });
         if (!yes) {
-          if (!prep) showFold("party", "party-check");
+          // "Review party" loads the crew it was about (playtest 2026-12-20:
+          // from a party on file it used to leave the builder empty).
+          if (prep && !sameIds(town.party, picked.party)) setTown(picked);
+          showFold("party", "party-check");
           return;
         }
       }

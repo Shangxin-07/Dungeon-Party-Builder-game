@@ -36,6 +36,8 @@ import { commandOf, leadershipOf, traitsOf } from "../../sim/leadership";
 import {
   cantLaunch, buyPrice, shopStock, retainerBill, owedTotal,
   kitParty,
+  shopUpgrade,
+  buyAndEquip,
   awaySet,
   fmtCommand,
   nextCommand,
@@ -165,6 +167,38 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
       </div>}
     </div>
   );
+}
+
+/**
+ * Who a gear warning is about, and what the Market sells that would help
+ * (playtest 2026-12-20): one button buys it and puts it on them.
+ */
+function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warnings: { hero: string; text: string }[] }) {
+  if (!warnings.length) return null;
+  const offers = [...new Set(warnings.map((w) => w.hero))].flatMap((id) => {
+    const h = town.roster.find((x) => x.id === id);
+    if (!h) return [];
+    const slot = warnings.some((w) => w.hero === id && / won't stop much /.test(w.text)) ? "armor" as const : "weapon" as const;
+    const item = shopUpgrade(ix, town, id, slot);
+    return item ? [{ h, item }] : [];
+  });
+  if (!offers.length)
+    return <button className="link" onClick={()=>showFold("market","market-heading")}>Compare gear at Market</button>;
+  return <div className="small">
+    {offers.map(({ h, item }) => {
+      const price = buyPrice(ix.item(item));
+      const short = price - town.gold;
+      return <div key={h.id + item}>
+        {h.name} · {ix.item(item).name} · {price} gold{" "}
+        <button className="btn small" type="button" disabled={short > 0}
+          title={short > 0 ? "Short of " + short + " gold." : undefined}
+          onClick={() => act((t) => buyAndEquip(ix, t, h.id, item))}>
+          Buy and equip
+        </button>
+        {short > 0 && <span className="muted"> short {short}</span>}
+      </div>;
+    })}
+  </div>;
 }
 
 export function PartyPanel({
@@ -344,7 +378,7 @@ export function PartyPanel({
           <button key={h.id} className="link" style={{marginRight:6}}
             onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name}</button>)}</div>}
         <PartyKit town={town} act={act} />
-        {gearWarnings.length>0 && <button className="link" onClick={()=>showFold("market","market-heading")}>Compare gear at Market</button>}
+        <GearUpgrades town={town} act={act} warnings={gearWarnings} />
         {(gearWarnings.length>0 || otherWarnings.length>0) && <details>
           <summary>Readiness details</summary>
           {gearWarnings.map((g,i)=><p key={i}>{g.text}</p>)}

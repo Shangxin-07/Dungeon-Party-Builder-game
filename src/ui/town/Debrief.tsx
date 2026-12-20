@@ -574,11 +574,17 @@ function summary(trip: TripReport): string {
   const coin = trip.coins ?? trip.goldEarned;
   return (
     `${name} (${when}${time}) reached floor ${r.deepestFloor} and ${WHAT[r.outcome]}.` +
+    // A search says what it found (playtest 2026-12-20).
+    `${r.rescued?.length ? ` Brought ${listNames(r.rescued.map((h) => h.name))} home alive.` : ""}` +
+    `${r.bodies?.length ? ` Carried home ${listNames(r.bodies.map((b) => b.hero.name))}.` : ""}` +
     `${coin ? ` +${coin} gold${trip.coins !== undefined ? " in coin" : ""}.` : ""}` +
     `${trip.held ? ` ${trip.held} ${trip.held === 1 ? "piece" : "pieces"} of haul.` : ""}` +
     `${trip.materials && Object.keys(trip.materials).length ? ` +${materialWords(ix, trip.materials)}.` : ""}`
   );
 }
+
+const listNames = (names: string[]) =>
+  names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names.at(-1);
 
 /** Who took what share of the haul (M7.12). */
 function SharesLine({ town, trip }: { town: TownState; trip: TripReport }) {

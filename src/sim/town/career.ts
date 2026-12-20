@@ -104,6 +104,6 @@ export function equipmentAdvice(ix: Index, floor: number, heroes: TownState["ros
     if (!weapon || ix.item(weapon).tags.includes("makeshift"))
       lines.push(h.name + " · " + (weapon ? ix.item(weapon).name : "empty weapon slot") + " — equip a class weapon.");
   }
-  if (lines.length) lines.push("Kit out fills basic slots. Swap weak items in Roster or try a shallower floor.");
+  if (lines.length) lines.push("Kit out uses the best gear in store. Buy better at the Market, or try a shallower floor.");
   return lines;
 }
