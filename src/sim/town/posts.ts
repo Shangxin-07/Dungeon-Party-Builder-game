@@ -1,3 +1,4 @@
+import { releaseCover } from "./folk";
 /**
  * Posts round the pit and the opening (DESIGN.md §8). Heroes at home can be
  * put on a post (content/posts/): the barricade holds back what climbs out,
@@ -44,6 +45,7 @@ export function assignPost(
   const on = t.posts[postId] ?? [];
   if (on.length >= post.slots) throw new TownError(`${post.name} has no room for anyone else.`);
   t.posts[postId] = [...on, heroId];
+  releaseCover(ix,t);
   return t;
 }
 

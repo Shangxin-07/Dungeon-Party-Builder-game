@@ -48,7 +48,7 @@ export function OffersPanel({ town, act }: { town: TownState; act: Act }) {
         every few days. Each waits a day or two for an answer, then goes.
       </p>
       {offers.length ? (
-        <div className="offers">
+        <div id="offer-decisions" className="offers">
           {offers.map((o) => (
             <OfferCard key={o.id} town={town} act={act} o={o} />
           ))}

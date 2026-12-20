@@ -1,3 +1,4 @@
+import { confirmKit } from "./kitPreview";
 import {succession,successors} from "../../sim/town/settlement";
 import {filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
 import {toggleParty} from "../../sim/town";
@@ -145,7 +146,7 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
   return (
     <div className="party-kit small" id="party-kit">
       {changes.length ? <>
-        <button className="btn" type="button" onClick={() => act(t => kitParty(ix, t))}>
+        <button className="btn" type="button" onClick={() => confirmKit(ix, town, act, (t, buy) => kitParty(ix, t, buy))}>
           Kit out party · {cost ? cost + " gold" : "from stores"}
         </button>
         {cost > 0 && <div className={left < retainerBill(ix,town) ? "warn" : "muted"}>
@@ -173,7 +174,7 @@ export function PartyPanel({
   town: TownState;
   act: Act;
   /** Send the party, after `prep` (e.g. picking a party on file) if given. */
-  onLaunch: (prep?: (t: TownState) => TownState) => void;
+  onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
   const warnings = launchWarnings(ix, town);
@@ -738,7 +739,7 @@ export function SendButton({
   onLaunch,
 }: {
   town: TownState;
-  onLaunch: (prep?: (t: TownState) => TownState) => void;
+  onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const why = cantLaunch(ix, town);
   const hint = useId();
@@ -790,7 +791,7 @@ export function PartiesOnFile({
 }: {
   town: TownState;
   act: Act;
-  onLaunch: (prep?: (t: TownState) => TownState) => void;
+  onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const [suggest,setSuggest] = useState(false);
   const teams = useMemo(()=>suggest ? rotation(ix,town) : undefined,[suggest,town]);
@@ -813,7 +814,7 @@ export function PartiesOnFile({
         className="btn"
         disabled={!!why}
         title={why}
-        onClick={() => onLaunch((t) => pickParty(ix, t, slot))}
+        onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
       >
         Send {p.name}
       </button>,
@@ -941,7 +942,7 @@ export function PartiesOnFile({
                     className="btn btn-main small"
                     disabled={!!why || !heroes.length}
                     title={why}
-                    onClick={() => onLaunch((t) => pickParty(ix, t, slot))}
+                    onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
                   >
                     Send
                   </button>

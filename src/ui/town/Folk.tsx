@@ -34,7 +34,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
       title="Townsfolk"
       summary={
         room || folk.count
-          ? `${folk.count}/${room} settlers, food ${folk.food} (${grown - eaten >= 0 ? "+" : ""}${grown - eaten}/day), ${folk.count * rules.tax} gold a day in tax`
+          ? `${folk.count}/${room} settlers, ${idle} idle, food ${folk.food} (${grown - eaten >= 0 ? "+" : ""}${grown - eaten}/day), ${folk.count * rules.tax} gold a day in tax`
           : "build Cottages and a Farm"
       }
     >
@@ -42,7 +42,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
         Settlers come when the pit has been held for {rules.safeDays} days and there's housing
         (Cottages) and food for one more (the Farm). Each eats {rules.eats} food a day and pays{" "}
         {rules.tax} gold in tax, {rules.marketDay} more on market days (every {rules.marketEvery}{" "}
-        days, with a Market). They can work the salvage crew, the lookout and workshop benches, in
+        days, with a Market). Cover ends when the hero returns or recovers. They can work the salvage crew, the lookout and workshop benches, in
         whatever room the heroes leave, but never the barricade or the dungeon. A raid that gets
         through sends {Math.round(rules.fleeOnRaid * 100)}% of them packing; a town without food
         loses one a day.

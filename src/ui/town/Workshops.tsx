@@ -1,3 +1,5 @@
+import { availableBenches } from "../../sim/town/workshops";
+import { benchFolk } from "../../sim/town";
 /**
  * Workshops (M7.14, DESIGN.md §18.1): who works each bench, what's queued and
  * how long it'll take, and what can be made. Worked out in
@@ -34,6 +36,8 @@ const days = (n: number) =>
 export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   const open = openWorkshops(ix, town);
   const below = awaySet(town);
+  const working = open.reduce((n, id) => n + (town.workshops[id]?.queue.length
+    ? benches(ix, town, id) - availableBenches(ix, town, id) + benchFolk(ix, town, id) : 0), 0);
   const queued = open.reduce((n, id) => n + (town.workshops[id]?.queue.length ?? 0), 0);
   const rules = ix.lib.workshops;
   return (
@@ -42,7 +46,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
       title="Workshops"
       summary={
         open.length
-          ? `${open.length} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued`
+          ? `${working} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued`
           : "build a Sawmill, Blacksmith or Apothecary"
       }
     >
@@ -81,10 +85,11 @@ function Shop({
   const def = ix.building(id);
   const shop = town.workshops[id] ?? { workers: [], queue: [] };
   const seats = benches(ix, town, id);
+  const settlers = benchFolk(ix, town, id);
   const front = shop.queue[0] ? ix.recipe(shop.queue[0].recipe) : undefined;
   const eta = queueDays(ix, town, id, below);
   const free = town.roster
-    .filter((h) => !benchOf(town, h.id) && !below.has(h.id) && !h.untrained)
+    .filter((h) => !benchOf(town, h.id) && canWork(h, below) && !h.untrained)
     .sort((a, b) => (front ? workRate(ix, b, front) - workRate(ix, a, front) : 0));
   let total = 0;
   const all = recipesAt(ix, town, id);
@@ -105,7 +110,7 @@ function Shop({
       <h3>
         {def.name}{" "}
         <span className="muted small">
-          {shop.workers.length}/{seats} {seats === 1 ? "bench" : "benches"}
+          {seats - availableBenches(ix, town, id) + settlers}/{seats} {seats === 1 ? "bench" : "benches"}
         </span>
       </h3>
       <p className="small">
@@ -117,7 +122,7 @@ function Shop({
               <span key={hid}>
                 {i ? ", " : ""}
                 <strong>{h.name}</strong>
-                {front ? ` (${workRate(ix, h, front)} a day)` : ""}
+                {front && canWork(h, below) ? ` (${workRate(ix, h, front)} a day)` : ""}
                 {outingOf(town, h.id) ? (
                   <span className="muted"> away below</span>
                 ) : canWork(h, below) ? null : (
@@ -134,8 +139,9 @@ function Shop({
             );
           })
         ) : (
-          <span className="muted">Nobody at the benches.</span>
-        )}{" "}
+          !settlers && <span className="muted">Nobody at the benches.</span>
+        )}
+        {settlers > 0 && <span> · Settlers assigned {settlers} </span>}{" "}
         {shop.workers.length < seats && free.length ? (
           <select
             aria-label={`Put someone to work at the ${def.name}`}

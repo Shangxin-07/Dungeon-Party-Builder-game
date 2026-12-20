@@ -1,3 +1,4 @@
+import { casualties } from "../town/casualties";
 import {objection} from "../../sim/town/leadership";
 import {chapterText} from "../../sim/town/stories";
 import {temperament} from "../../sim/temperament";
@@ -55,7 +56,8 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if(s.priority==="chatter"&&book.journal.some(l=>l.id===s.id&&l.text===s.text&&l.day<t.day&&t.day-l.day<5))return;
     messages.push(s);
   }
-  const order=(m:Speech)=>m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
+  const order=(m:Speech)=>m.id.startsWith("casualties-")?-13:
+    m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
     m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
     m.id.startsWith("letter-")?-4:m.id.startsWith("bond-")?1.5:rank[m.priority];
@@ -72,6 +74,15 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const danger = forecast(ix,t)[0];
   const walls = defence(ix,t,away);
   const late = t.outings.find(o=>outingStatus(ix,t,o)!=="out");
+  const losses = t.trips.filter(trip => trip.back === t.day && casualties(trip));
+  if (losses.length) add({ id:"casualties-"+t.day, priority:"urgent", title:"Losses below",
+    text:losses.map(trip => (trip.name ?? "Party")+" · "+casualties(trip)).join(". ") +
+      (t.bodies.length ? ". Open Fallen to raise or bury the dead." : ". Check the Pit for survivors and remains."),
+    action:jump("Read debrief","back","debrief-heading") });
+  const closing = t.offers.filter(o => o.until === t.day);
+  if (closing.length) add({ id:"offers-"+t.day, priority:"urgent", title:"Last chance to decide",
+    text:"Due today · " + closing.map(o => o.taken ? "contract delivery" : ix.offer(o.def).kind).join(", ") + ".",
+    action:jump("Review offers","offers","offer-decisions") });
   const help = recovery(ix,t);
   if (help && (late || !home.length || t.sites.some(s=>!s.outing && !s.visitor && s.trapped.length)))
     add({id:"rescue-"+help.target,priority:"urgent",title:late ? "Missing below" : "Regroup",

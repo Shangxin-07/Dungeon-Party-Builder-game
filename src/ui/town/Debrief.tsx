@@ -1,7 +1,7 @@
 /**
  * The debrief (M7.03, DESIGN.md §17.4): when a party is back, what the trip
  * amounted to (the tally, each line opening to the detail), and the haul
- * waiting for the player to sell, salvage or keep. Earlier trips stay listed,
+ * waiting for the player to sell, salvage or keep. Other trips stay listed,
  * each with its own debrief and a replay.
  */
 import { useState } from "react";
@@ -28,6 +28,7 @@ import {
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
+import { casualties, firstDebrief } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
@@ -88,7 +89,9 @@ export function DebriefPanel({
   const [picked, setPicked] = useState<Record<string, HaulChoice>>({});
   const choices = { ...haulPlan(ix, town), ...picked };
   if (!trips.length && !waiting.length) return null;
-  const trip = trips.find((t) => tripKey(t) === pick) ?? trips[0];
+  const key = (t: TripReport) => tripKey(trips[0]!) + "/" + tripKey(t);
+  const trip = trips.find(t => key(t) === pick) ??
+    firstDebrief(trips);
   const others = trips.filter((t) => t !== trip);
   const body = (
     <>
@@ -101,7 +104,7 @@ export function DebriefPanel({
             {others.map((t) => (
               <li key={tripKey(t)}>
                 {summary(t)}{" "}
-                <button type="button" className="link" onClick={() => setPick(tripKey(t))}>
+                <button type="button" className="link" onClick={() => setPick(key(t))}>
                   Debrief
                 </button>{" "}
                 <button type="button" className="link" onClick={() => onWatch(t)}>
@@ -159,11 +162,12 @@ function Debrief({
   const net = balance?.net === undefined ? undefined : balance.net + expected;
   return (
     <div className="tally">
+      {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong> · Check the Pit for recovery and the fallen.</p>}
       {balance && <div className="guild-plan small">
         <strong>{net === undefined ? "Sale history unavailable" :
           (balance.pending ? "Estimated " : "") + (net > 0 ? "+" : "") + net + " gold after shares"}</strong>
         {balance.pending > 0 && <div>Current trip balance {balance.net} gold · selected sales +{expected} pending</div>}
-        {" · "}{balance.xp} party XP · {dead.length} dead · {trip.trapped?.length ?? 0} trapped
+        {" · "}{balance.xp} party XP · {dead.length} dead on this trip · {trip.trapped?.length ?? 0} trapped
         <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
         </div>
@@ -561,6 +565,7 @@ function summary(trip: TripReport): string {
   if (trip.account)
     return `${name} (${when}): ${trip.account.by} came home alone and says they left the party on floor ${trip.account.floor}.`;
   const time = r.hours !== undefined ? `, ${timeBelow(r.hours)} below` : "";
+  if (casualties(trip)) return name + " (" + when + ") · " + casualties(trip) + " · deepest floor " + r.deepestFloor + ".";
   const coin = trip.coins ?? trip.goldEarned;
   return (
     `${name} (${when}${time}) reached floor ${r.deepestFloor} and ${WHAT[r.outcome]}.` +

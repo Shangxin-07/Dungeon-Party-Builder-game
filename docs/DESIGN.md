@@ -1836,3 +1836,12 @@ Portrait, equipment and monster sheets travel with the UI bundle. Loading anothe
 The tour skips first-trip instructions after repeat returns and graduates after level-up choices. Veterans invite contacts at 5–8 trips. Individual retirement targets start at 15–20 trips, with extra time for Glory and earlier eligibility for injuries, low morale or a completed personal story. Nothing forces departure. Retirement names outstanding obligations and offers a successor for unresolved stories. A toast in Life in town records the career, job and farewell. Saved crews show vacancies, replacement suggestions and an archive action. The original story owner stays in the journal while a chosen successor can recover the item and make the final choice.
 
 Future discussion only · Consider finishing the Hearthstone as a possible end point for the founding generation. Leave the current gold economy alone until a dedicated balance pass, potentially M11.
+
+### M10.69–74 · Orders, losses and daily work
+
+- M10.69 · A quick send follows the crew’s saved orders. Explicit edits for that crew apply to one trip unless the player also chooses to save them. The confirmation updates the destination and risks as the player changes the choices.
+- M10.70 · Morning news and debrief name the dead, trapped and recovered. A report with losses takes precedence over a routine return on the same day. The Fallen panel offers resurrection or burial.
+- M10.71 · Readiness explains which equipment falls short on the target floor. Individual and party kit purchases show their cost, remaining gold and a stores-only alternative. Departure flags unspent levels.
+- M10.72 · Losses, missing crews and imminent raids outrank expiring offers. Needs you shows the earliest deadline. The advisor interrupts on the final day. The send dialog groups promise risks and offers to file a new crew once per session.
+- M10.73 · Idle settlers appear in Needs you. Settlers can cover posts and benches for absent or recovering heroes. When a fit hero resumes work, any excess cover returns to the idle pool.
+- M10.74 · Only fit workers at home can take a bench. The workshop summary counts workers on queued jobs. The resource bar groups supplies separately from expedition reports.

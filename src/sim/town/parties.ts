@@ -14,6 +14,7 @@ export function toggleParty(ix: Index, town: TownState, heroId: string): TownSta
   const t = edit(town);
   const h = hero(t, heroId);
   if (h.porter) {
+    t.editedFor = [...t.party];
     const slots = ix.lib.town.porters.slots;
     if (t.porters.includes(heroId)) t.porters = t.porters.filter((id) => id !== heroId);
     else if (t.porters.length >= slots)
@@ -21,6 +22,7 @@ export function toggleParty(ix: Index, town: TownState, heroId: string): TownSta
     else t.porters.push(heroId);
     return t;
   }
+  delete t.editedFor;
   if (t.party.includes(heroId)) {
     t.party = t.party.filter((id) => id !== heroId);
     if (t.leader === heroId) delete t.leader;
@@ -41,7 +43,7 @@ export function setLeader(_ix: Index, town: TownState, heroId: string): TownStat
 }
 
 export function setOrders(_ix: Index, town: TownState, orders: StandingOrders): TownState {
-  return { ...town, orders };
+  return { ...town, orders, editedFor: [...town.party] };
 }
 
 /** The saved party in this slot, if there's one on file. */
@@ -79,6 +81,7 @@ export function saveParty(_ix: Index, town: TownState, slot: number, name?: stri
   protectAway(town,slot);
   if (!town.party.length) throw new TownError("Pick some heroes first.");
   const t = edit(town);
+  delete t.editedFor;
   // Sealing the stairs (M7.16) is a one-off: it isn't kept on file.
   const { seal: _seal, ...orders } = ordinaryOrders(t.orders);
   const old = t.parties[slot];
@@ -132,6 +135,7 @@ export function pickParty(ix: Index, town: TownState, slot: number): TownState {
   const { heroes, porters } = partyOnFile(town, slot);
   if (!heroes.length) throw new TownError(`Nobody from ${p.name} is still with the guild.`);
   const t = edit(town);
+  delete t.editedFor;
   t.party = heroes.filter((h) => !h.porter).map((h) => h.id);
   t.porters = porters.slice(0, ix.lib.town.porters.slots).map((h) => h.id);
   if (p.leader && t.party.includes(p.leader)) t.leader = p.leader;
@@ -207,7 +211,7 @@ export function fileDrift(ix: Index, town: TownState, onFile: SavedParty): strin
 
 /** Back to an ordinary trip. */
 export function cancelRescue(_ix: Index, town: TownState): TownState {
-  return { ...town, orders: ordinaryOrders(town.orders) };
+  return { ...town, editedFor: undefined, orders: ordinaryOrders(town.orders) };
 }
 
 /**

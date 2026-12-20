@@ -19,10 +19,11 @@ export type ConfirmAsk = {
   checks?: ConfirmCheck[];
   /** Short lines under the message, such as the risks of a departure. */
   notes?: string[];
+  preview?: () => Pick<ConfirmAsk, "message" | "notes" | "danger" | "ok">;
 };
 
 /** A tick box in the dialog; `checked` is how it starts (unticked if left out). */
-export type ConfirmCheck = { label: string; checked?: boolean; onChange: (checked: boolean) => void };
+export type ConfirmCheck = { label: string; disabled?: () => boolean; checked?: boolean; onChange: (checked: boolean) => void };
 
 type Pending = ConfirmAsk & { answer: (yes: boolean) => void };
 
@@ -38,7 +39,8 @@ export function askConfirm(ask: ConfirmAsk): Promise<boolean> {
 
 /** The dialog itself: over everything, Escape or the backdrop says no. */
 export function ConfirmHost() {
-  const [pending, setPending] = useState<Pending>();
+  const [request, setPending] = useState<Pending>();
+  const pending = request && { ...request, ...request.preview?.() };
   const [checked, setChecked] = useState<boolean[]>([]);
   const okRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -60,7 +62,7 @@ export function ConfirmHost() {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [pending]);
+  }, [request]);
   if (!pending) return null;
   function close(yes: boolean) {
     pending?.answer(yes);
@@ -87,7 +89,8 @@ export function ConfirmHost() {
           <label key={i} className="small confirm-check">
             <input
               type="checkbox"
-              checked={!!checked[i]}
+              disabled={c.disabled?.()}
+              checked={!c.disabled?.() && !!checked[i]}
               onChange={(e) => {
                 const on = e.target.checked;
                 setChecked((all) => all.map((v, j) => (j === i ? on : v)));

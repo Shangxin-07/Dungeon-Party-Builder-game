@@ -404,6 +404,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   // With nobody picked for the next trip, the party that just came home is.
   if (!t.party.length) {
     const ready = (id: string) => !!findHero(t, id);
+    delete t.editedFor;
+    const filed = t.parties.find(p => p.heroes.length === o.heroes.length && p.heroes.every(id => o.heroes.includes(id)));
+    if (filed && !t.orders.rescue) t.orders = structuredClone(filed.orders);
     t.party = o.heroes.filter(ready);
     t.porters = o.porters.filter(ready);
     if (o.leader && t.party.includes(o.leader)) t.leader = o.leader;

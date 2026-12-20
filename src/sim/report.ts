@@ -127,6 +127,7 @@ export function gearCheck(
   ix: Index,
   floor: number,
   party: readonly Hero[],
+  brief = false,
 ): { hero: string; text: string }[] {
   const threat = floorThreat(ix, floor);
   if (!threat.hit) return [];
@@ -140,7 +141,7 @@ export function gearCheck(
       const what = worn ? `${h.name}'s ${worn}` : `${h.name}, with no armour,`;
       out.push({
         hero: h.id,
-        text: `${what} won't stop much on floor ${floor}: a usual hit there is about ${usual}, and ${worn ? "it" : "they"} stop${worn ? "s" : ""} ${armor}. Monsters tend to go for the thinnest armour they can reach.`,
+        text: `${what} won't stop much on floor ${floor}: a usual hit there is about ${usual}, and ${worn ? "it" : "they"} stop${worn ? "s" : ""} ${armor}.` + (brief ? "" : " Monsters tend to go for the thinnest armour they can reach."),
       });
     }
     const ai = ix.cls(mainClass(h)).ai;

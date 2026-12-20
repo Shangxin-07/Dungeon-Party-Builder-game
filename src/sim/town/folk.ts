@@ -17,9 +17,9 @@
 import type { Index } from "../library";
 import type { RaidReport } from "../raid";
 import { type Folk, type TownState, TownError } from "./state";
-import { openPosts, total } from "./read";
+import { awaySet, postWorkers, openPosts, total } from "./read";
 import { book, edit, news, roll } from "./internal";
-import { benches } from "./workshops";
+import { availableBenches, benches } from "./workshops";
 
 /** Room for settlers (Cottages). */
 export const housing = (ix: Index, town: TownState) => total(ix, town, "housing");
@@ -41,11 +41,10 @@ export function folkRoom(ix: Index, town: TownState, job: string): number {
   if (kind === "post") {
     const post = openPosts(ix, town).find((p) => p.id === id);
     if (!post?.settlers) return 0;
-    return Math.max(0, post.slots - (town.posts[id]?.length ?? 0));
+    return Math.max(0, post.slots - postWorkers(ix, town, id, awaySet(town)).length);
   }
   if (kind === "workshop") {
-    const seats = benches(ix, town, id);
-    return Math.max(0, seats - (town.workshops[id]?.workers.length ?? 0));
+    return availableBenches(ix, town, id);
   }
   return 0;
 }
@@ -173,4 +172,12 @@ export function folkScared(ix: Index, t: TownState, raid: RaidReport): void {
     `After the raid, ${gone === 1 ? "a settler" : `${gone} settlers`} packed up and left.`,
     "bad",
   );
+}
+
+export function releaseCover(ix: Index, town: TownState) {
+  for (const [job, n] of Object.entries(town.folk.jobs)) {
+    const room = folkRoom(ix, town, job);
+    if (!room) delete town.folk.jobs[job];
+    else if (n > room) town.folk.jobs[job] = room;
+  }
 }

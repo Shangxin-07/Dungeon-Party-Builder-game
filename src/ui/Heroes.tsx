@@ -125,7 +125,7 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
 }
 
 export const plural = (tag: string) =>
-  ({ fire: "fire magic", staff: "staves", heavy: "heavy gear", axe: "axes" })[tag] ?? `${tag}s`;
+  ({ holy: "holy magic", fire: "fire magic", staff: "staves", heavy: "heavy gear", axe: "axes" })[tag] ?? `${tag}s`;
 
 export function PerkList({ hero }: { hero: Hero }) {
   if (!hero.perks.length) return null;

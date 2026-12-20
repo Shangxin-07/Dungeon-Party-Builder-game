@@ -1,9 +1,10 @@
+import { equipmentAdvice } from "../../sim/town/career";
 import type { Index } from "../../sim/library";
 import { fatigueTier, heroSheet, type Hero } from "../../sim/hero";
 import { readyHeroes } from "../../sim/town/career";
 import { isLow } from "../../sim/morale";
 import { fitDefenders } from "../../sim/raid";
-import { gearCheck, type ScoutingReport } from "../../sim/report";
+import { type ScoutingReport } from "../../sim/report";
 import {
   awaySet, defence, forecast, materialsShort, materialWords, needsRenown, nextCommand,
   haggler, hirePrice, rosterSize, sellPrice, nextLevel, outingStatus, repairCost, underConstruction, type TownState, type TripReport,
@@ -139,11 +140,9 @@ export function preparation(ix: Index, t: TownState, party: Hero[]) {
   const away = new Set([...awaySet(t), ...t.party, ...t.porters]);
   const guard = fitDefenders(ix, t.roster.filter(h => !away.has(h.id))).length;
   const walls = defence(ix, t, away);
-  const weak = new Set(gearCheck(ix, floor, party).map(g => g.hero));
   const issues: string[] = [];
   const supplies = party.flatMap(h => h.pack).filter(id => ix.item(id).tags.includes("heal")).length;
   for (const h of party) {
-    if (!h.equipment.weapon || ix.item(h.equipment.weapon).tags.includes("makeshift")) weak.add(h.id);
     if (h.injuries.length) issues.push(h.name + " injured");
     else {
       const hp = Math.round(100 * h.hp / heroSheet(ix, h).derived.maxHp);
@@ -157,7 +156,7 @@ export function preparation(ix: Index, t: TownState, party: Hero[]) {
   if (!party.some(h => h.row === "front")) issues.push("no front row");
   if (nextCommand(ix, t).over > 0) issues.push("over command");
   if (!supplies) issues.push("no healing supplies");
-  if (weak.size) issues.push("check gear for " + party.filter(h => weak.has(h.id)).map(h => h.name).join(", "));
+  issues.push(...equipmentAdvice(ix, floor, party));
   if (!guard) issues.push("no home guard");
   if (walls < defence(ix, t, awaySet(t))) issues.push("posts lose defence");
   return { issues, guard, walls, supplies, front: party.filter(h => h.row === "front").length };

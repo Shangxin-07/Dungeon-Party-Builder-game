@@ -1,3 +1,4 @@
+import { casualties } from "./casualties";
 /**
  * The town screen's tabs, and the "needs you" list at the top of News: the
  * things waiting on the player, each pointing at the tab and panel to open.
@@ -5,7 +6,7 @@
  */
 import type { Index } from "../../sim/library";
 import { isLow } from "../../sim/morale";
-import { awaySet, outingStatus, restockPlan, type TownState } from "../../sim/town";
+import { folkIdle, awaySet, outingStatus, restockPlan, type TownState } from "../../sim/town";
 
 /**
  * Where a panel lives (M9.01). On a wide screen the town is three panes: the
@@ -134,6 +135,12 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       tone: "warn",
     });
   }
+  const losses = town.trips.filter(t => t.back === town.day && casualties(t));
+  if (losses.length) out.unshift({
+    key: "losses", short: losses.map(casualties).join(" · "),
+    text: losses.map(t => (t.name ?? "Below") + " · " + casualties(t)).join(". "),
+    fold:"back", target:"debrief-heading", go:"Debrief", tone:"warn",
+  });
   if (town.haul.length) {
     const trip = town.trips.at(-1);
     out.push({
@@ -150,7 +157,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
   if (bodies)
     out.push({
       key: "bodies",
-      short: `${bodies} ${plural(bodies, "body", "bodies")} to bury`,
+      short: `${bodies} ${plural(bodies, "body", "bodies")} to raise or bury`,
       text: `${bodies} ${plural(bodies, "body waits", "bodies wait")} to be raised or buried`,
       fold: "fallen",
       target: "fallen-heading",
@@ -210,14 +217,20 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       go: "Recruits",
       tone: "good",
     });
+  const idle = folkIdle(town);
+  if (idle > 0) out.push({key:"idle", short:idle+" idle "+plural(idle,"settler","settlers"),
+    text:"Idle settlers · "+idle+". Cover vacant posts or workshop benches until heroes return.",
+    fold:"folk", target:"folk-heading", go:"Assign"});
+  const deadline = Math.min(...town.offers.map(o => o.until));
   const offers = town.offers.length;
   if (offers)
     out.push({
       key: "offers",
-      short: `${offers} ${plural(offers, "offer", "offers")} in town`,
-      text: `${offers} ${plural(offers, "offer waits", "offers wait")} in town for an answer`,
+      tone: deadline <= town.day + 1 ? "warn" : undefined,
+      short: `By day ${deadline} · ${offers} ${plural(offers, "offer", "offers")} in town`,
+      text: `${offers} ${plural(offers, "offer waits", "offers wait")} in town for an answer · first expires day ${deadline}`,
       fold: "offers",
-      target: "offers-heading",
+      target: "offer-decisions",
       go: "Look",
     });
   if (!town.camp) {

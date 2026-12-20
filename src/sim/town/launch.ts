@@ -167,6 +167,7 @@ export function launch(
         ? `${isSneaking(orders) ? "to sneak into" : "to take on what lives in"} ${ix.lair(lairOf(orders)!).name.replace(/^The /, "the ")}`
         : `for floor ${orders.targetFloor}`;
   news(t, `${called} set off ${goal}. Expected back on day ${expected}.`);
+  delete t.editedFor;
   t.party = [];
   t.porters = [];
   delete t.leader;
