@@ -1,6 +1,6 @@
 import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
-import {Inbox} from "./Inbox";
+import {Inbox,category} from "./Inbox";
 import type { Act } from "../town/shared";
 import { chooseEvening, pauseReason } from "../../sim/town/evenings";
 import { GuildBook, Farewell } from "./GuildBook";
@@ -163,7 +163,8 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   const fixed = queue.find(m=>(m.hero?.id ?? "advisor")===pinned);
   const current = chosen ?? (urgent || first.id.startsWith("crew-exit-") ? first : fixed ?? first);
   const unread=queue.filter(m=>m.priority==="story"&&m.id!==current.id&&!book.journal.some(x=>x.id===m.id));
-  const pos = queue.indexOf(current);
+  const lane = queue.filter(m => category(m) === category(current) && (m.id !== "quiet" || m === current));
+  const pos = lane.indexOf(current);
   const hero = current.hero;
   const exit=town.companions.exits?.find(x=>current.id==="crew-exit-"+x.hero.id+"-"+x.day);
   const retiredAdvisor=town.settlement?.retired.find(r=>r.role==="Advisor")?.hero;
@@ -277,7 +278,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   };
   const cycle = (delta:number) => {
     pin(undefined);
-    browse(queue[(pos+delta+queue.length)%queue.length]!.id);
+    browse(lane[(pos+delta+lane.length)%lane.length]!.id);
   };
   const toggle = (p:typeof panel) => {setPanel(panel===p?undefined:p); hide(false); expand(true);};
   const advisor = queue.find(m=>!m.hero && m.priority==="guide") ?? queue.find(m=>!m.hero);
@@ -317,9 +318,9 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
               town.camp ? "Camp clerk" : "Guild Advisor"}</span>
             {!!unread.length&&<button className="link small" onClick={()=>browse(unread[0]!.id)}>{unread.length} unread · {unread[0]!.title}</button>}
             {!tucked && <div className="speaker-nav">
-              <button aria-label="Previous message" disabled={queue.length<2} onClick={()=>cycle(-1)}>‹</button>
-              <span>{pos+1} / {queue.length}</span>
-              <button aria-label="Next message" disabled={queue.length<2} onClick={()=>cycle(1)}>›</button>
+              <button aria-label="Previous message" disabled={lane.length<2} onClick={()=>cycle(-1)}>‹</button>
+              <span>{category(current)} {pos+1}/{lane.length}</span>
+              <button aria-label="Next message" disabled={lane.length<2} onClick={()=>cycle(1)}>›</button>
               <button aria-pressed={pinned===speaker} onClick={()=>pin(pinned===speaker ? undefined : speaker)}>
                 {pinned===speaker ? "Unpin" : "Pin"}</button>
             </div>}
@@ -375,7 +376,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
             </>}
           </div>
           <div className="speaker-tools">
-            <button className="link" onClick={()=>toggle("inbox")}>{panel==="inbox"?"Back":"Inbox"}</button>
+            <button className="link" onClick={()=>toggle("inbox")}>{panel==="inbox"?"Back":"Inbox ("+queue.filter(m=>m.id!=="quiet").length+")"}</button>
             <button className="link" onClick={()=>{pin(undefined);browse(advisor?.id);}}>Advisor</button>
             {evening && (!current.evening||panel) && <button className="link" onClick={()=>browse("evening-"+evening.day)}>Town event</button>}
             {(outstanding>0 || panel==="requests") && <button className="link" onClick={()=>toggle("requests")}>{panel==="requests"?"Back":"Requests ("+outstanding+")"}</button>}

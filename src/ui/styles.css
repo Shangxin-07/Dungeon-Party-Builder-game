@@ -3928,3 +3928,7 @@ sup.down {
 }
 .town-resources > span { white-space: nowrap; }
 .townbar > span:not(.next-day) { order: 3; flex-basis: 100%; font-size: .85rem; }
+
+.briefing { padding: 3px 10px; max-height: 24vh; overflow: auto; }
+.briefing summary { cursor: pointer; color: var(--accent); }
+.briefing button.link { display: block; white-space: normal; text-align: left; margin: 5px 0; }

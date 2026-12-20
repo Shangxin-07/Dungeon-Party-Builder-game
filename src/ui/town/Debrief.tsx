@@ -4,7 +4,8 @@
  * waiting for the player to sell, salvage or keep. Other trips stay listed,
  * each with its own debrief and a replay.
  */
-import { useState } from "react";
+import { onShowTarget } from "../Fold";
+import { useLayoutEffect, useState } from "react";
 import { timeBelow } from "../../sim/expedition";
 import {
   HAUL_RULES,
@@ -85,6 +86,10 @@ export function DebriefPanel({
 }) {
   const trips = [...town.trips].reverse();
   const [pick, setPick] = useState<string>();
+  useLayoutEffect(() => onShowTarget(target => {
+    if (target.startsWith("trip-") && town.trips.length)
+      setPick(tripKey(town.trips.at(-1)!) + "/" + target.slice(5));
+  }), [town.trips]);
   const waiting = town.haul;
   const [picked, setPicked] = useState<Record<string, HaulChoice>>({});
   const choices = { ...haulPlan(ix, town), ...picked };
@@ -124,7 +129,7 @@ export function DebriefPanel({
   ) : null;
   // The debrief has the centre pane's tab to itself (M8.42), so it is never folded away.
   return (
-    <section className="panel debrief" aria-labelledby="debrief-heading">
+    <section id={trip ? "trip-"+tripKey(trip) : undefined} className="panel debrief" aria-labelledby="debrief-heading">
       <div className="fold-head">
         <h2 id="debrief-heading">
           {waiting.length ? "Debrief" : "Back from below"}

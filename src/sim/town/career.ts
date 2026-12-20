@@ -70,6 +70,11 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   }
   const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id));
   if (reasons.length > 1) reasons.splice(0, reasons.length, "Promises · " + reasons.join(" "));
+  for (const h of t.roster) {
+    const r = h.revival;
+    if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id)))
+      reasons.push(h.name + " asked for a night above ground after resurrection. Sending today costs 2 trust.");
+  }
   const levels = heroes.filter(h => h.levelUps.length);
   if (levels.length) reasons.push("Unspent level-ups · " + levels.map(h => h.name).join(", ") + ". Choose upgrades in Roster.");
   if (heroes.length === 1) reasons.push(reserve.length

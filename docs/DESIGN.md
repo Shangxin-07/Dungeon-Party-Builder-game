@@ -1845,3 +1845,12 @@ Future discussion only · Consider finishing the Hearthstone as a possible end p
 - M10.72 · Losses, missing crews and imminent raids outrank expiring offers. Needs you shows the earliest deadline. The advisor interrupts on the final day. The send dialog groups promise risks and offers to file a new crew once per session.
 - M10.73 · Idle settlers appear in Needs you. Settlers can cover posts and benches for absent or recovering heroes. When a fit hero resumes work, any excess cover returns to the idle pool.
 - M10.74 · Only fit workers at home can take a bench. The workshop summary counts workers on queued jobs. The resource bar groups supplies separately from expedition reports.
+
+### M10.75–80 · Guild life after a loss
+
+- M10.75 · Inbox groups urgent decisions, personal stories and requests, guidance, and chatter. Portrait arrows cycle within the current category.
+- M10.76 · The morning briefing links to each returning expedition, current wall pressure, outstanding promises and time-sensitive decisions.
+- M10.77 · Search planning suggests a fit party with a front line, healer and scout when available. Check for unarmed recruits, missing reserves and survivor deadlines. Preparing a party leaves the departure decision with the player.
+- M10.78 · A lost or deceased member leaves a place on the saved party. Confirming a replacement can equip matching items from the stores in empty slots. The replacement keeps the place if the original hero returns.
+- M10.79 · Heroes remember their resurrection count. Starting with the second return they ask for one night above ground. Sending them down the same day costs two trust in the guild master. The next conversation reflects the decision.
+- M10.80 · Settlers have persistent identities, preferred work and a prospective class. Preferred jobs take priority for general assignments. Training an individual at the normal signing price frees their job and removes them from the settlement population.

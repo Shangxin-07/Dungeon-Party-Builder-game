@@ -160,10 +160,11 @@ describe("Living history",()=>{
 describe("The guild between trips",()=>{
   it("separates requests, events, stories and chatter",()=>{
     const base={id:"memo",title:"Day",text:"",priority:"story"} as const;
-    expect(category(base)).toBe("Stories");
-    expect(category({...base,evening:true})).toBe("Decisions");
-    expect(category({...base,id:"tribute-a"})).toBe("Decisions");
-    expect(category({...base,priority:"urgent"})).toBe("Decisions");
+    expect(category(base)).toBe("Personal");
+    expect(category({...base,evening:true})).toBe("Personal");
+    expect(category({...base,id:"tribute-a"})).toBe("Personal");
+    expect(category({...base,priority:"urgent"})).toBe("Urgent");
+    expect(category({...base,priority:"guide"})).toBe("Guidance");
     expect(category({...base,priority:"chatter"})).toBe("Chatter");
   });
   it("keeps traits stable and allows a quiet day with a friend without a prompt",()=>{

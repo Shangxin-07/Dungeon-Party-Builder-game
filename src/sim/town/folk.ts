@@ -1,3 +1,4 @@
+import { settleResidents } from "./residents";
 /**
  * Townsfolk (M7.15, DESIGN.md §18.1b and §18.2b). Settlers come to a town
  * that is safe (no raid has got through for `safeDays`), has housing to
@@ -80,6 +81,7 @@ export function setFolkJob(ix: Index, town: TownState, job: string, n: number): 
   if (n) folk.jobs[job] = n;
   else delete folk.jobs[job];
   t.folk = folk;
+  settleResidents(ix,t);
   return t;
 }
 
@@ -133,6 +135,7 @@ export function folkDay(ix: Index, t: TownState): void {
     folk.count -= 1;
     folk.food = 0;
     trimJobs(folk);
+    settleResidents(ix,t);
     news(t, "There isn't enough food: a family of settlers packed up and left.", "bad");
   } else folk.food = Math.min(rules.foodStore, Math.max(0, food));
   // Taxes, and market days.
@@ -152,6 +155,7 @@ export function folkDay(ix: Index, t: TownState): void {
   const n = Math.max(0, Math.min(come, room));
   if (!n) return;
   folk.count += n;
+  settleResidents(ix,t);
   news(
     t,
     n === 1 ? "A settler moved into the Cottages." : `${n} settlers moved into the Cottages.`,
@@ -167,6 +171,7 @@ export function folkScared(ix: Index, t: TownState, raid: RaidReport): void {
   const gone = Math.min(folk.count, Math.ceil(folk.count * ix.lib.townsfolk.fleeOnRaid));
   folk.count -= gone;
   trimJobs(folk);
+  settleResidents(ix,t);
   news(
     t,
     `After the raid, ${gone === 1 ? "a settler" : `${gone} settlers`} packed up and left.`,
@@ -180,4 +185,5 @@ export function releaseCover(ix: Index, town: TownState) {
     if (!room) delete town.folk.jobs[job];
     else if (n > room) town.folk.jobs[job] = room;
   }
+  settleResidents(ix,town);
 }

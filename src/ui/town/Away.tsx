@@ -1,3 +1,5 @@
+import { rescueCrew, prepareSearch } from "../../sim/town/relief";
+import { fatigueTier } from "../../sim/hero";
 /**
  * Parties out in the dungeon (M7.02, DESIGN.md §17.1-17.3). The town only
  * has the clock and the day they're expected back: what happens below stays
@@ -134,6 +136,7 @@ export function SearchButtons({
 }) {
   const mission = town.orders.mission ?? "recover";
   const fit = readyHeroes(ix,town);
+  const crew = rescueCrew(ix,town);
   const selected = fit.filter(h => town.party.includes(h.id));
   const site = town.sites.find(s => !s.outing && s.id === id);
   const floor = site ? (site.unknown ? site.heading ?? site.floor : site.floor)
@@ -154,6 +157,21 @@ export function SearchButtons({
       <div>Search to floor {floor} · {fit.length} fit at home · {selected.length} selected</div>
       {!fit.length && <div className="warn">Nobody can leave yet. Use Next day to wait for news.</div>}
       {fit.length === 1 && <div className="warn">A lone rescuer can also go missing.</div>}
+      {crew.length > 0 && <details>
+        <summary>Suggested search party · {crew.map(h=>h.name).join(", ")}</summary>
+        <p>Prioritises a front line, healer and scout. Replaces the current selection only. Review before sending.</p>
+        {crew.map(h=><div key={h.id}>{h.name} · {ix.cls(h.classId).name} {h.level}{fatigueTier(ix,h)?" · tired":""}{!h.equipment.weapon?" · unarmed":""}</div>)}
+        {site && !site.unknown && site.trapped.length>0 && site.trapped.every(x=>x.until<town.day+site.floor-1) &&
+          <div className="warn">Too late to reach the survivors. Recovery may still retrieve gear and bodies.</div>}
+        <div className="warn">{!crew.some(h=>h.row==="front")?"No front line. ":""}
+          {!crew.some(h=>h.classId==="cleric")?"No cleric. ":""}
+          {crew.length===fit.length?"Nobody fit left to rescue this crew. ":""}
+          {crew.length<3?"A small crew may be overwhelmed. ":""}
+          {crew.some(h=>h.level<(floor??1))?"Some rescuers are below the target floor’s level.":""}</div>
+        {(["rescue","recover"] as const).map(m=><button className="btn small" key={m}
+          onClick={()=>{act(t=>prepareSearch(ix,t,id,m));showFold("party","party-check");}}>
+          Prepare {m==="rescue"?"rescue":"recovery"}</button>)}
+      </details>}
       <p>Rescue travels fast for survivors. Recovery brings back bodies and gear. Both risk fights on the way.</p>
       <div className="row-buttons">
       {button(

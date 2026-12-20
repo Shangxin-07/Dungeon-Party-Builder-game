@@ -116,6 +116,7 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
         <strong>{al.name}</strong> <span className="muted">· {al.blurb}</span>
       </span>
       <br />
+      {hero.revival && <span>Raised {hero.revival.count}× · last on day {hero.revival.day}. </span>}
       {hero.likes ? <>Likes {plural(hero.likes)}. </> : null}
       {hero.dislikes ? <>Hates {plural(hero.dislikes)}. </> : null}
       Favourite building: {fav}

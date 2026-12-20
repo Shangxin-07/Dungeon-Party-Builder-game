@@ -101,6 +101,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
   useMaterials(t, terms.materials);
   const h = structuredClone(b.hero);
   const lost = loseLevels(ix, h, terms.levels);
+  h.revival = { count: (b.hero.revival?.count ?? 0) + 1, day: t.day };
   h.condition = "ok";
   h.mana = 0;
   h.injuries = [];
