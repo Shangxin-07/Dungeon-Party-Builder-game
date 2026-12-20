@@ -1,3 +1,4 @@
+import {awaySet} from "../src/sim/town/read";
 /**
  * Play a town for a few weeks with a simple bot and print what the dungeon
  * does day by day: population and monster level per floor, what climbs out
@@ -29,6 +30,9 @@
  * alternates them, the way a player with two parties on file would. With --build it also builds and upgrades everything else once
  * the defences are up, cheapest first, keeping a few days' wages in hand.
  */
+import {available,needsHeir,preferred,respond,openTrails,inheritTrail} from "../src/sim/town/investigations";
+import {exportSave,importSave} from "../src/sim/save";
+import {grant} from "../src/sim/town/leave";
 import { heroNames, library } from "../src/content";
 import { STATS } from "../src/content/types";
 import { bestClass, fatigueTier, heroSheet, heroTitle, type Hero } from "../src/sim/hero";
@@ -65,7 +69,6 @@ import {
   repair,
   repairCost,
   rest,
-  outingOf,
   outingStatus,
   giveUp,
   restock,
@@ -197,7 +200,7 @@ function manPosts(t: TownState): TownState {
       : ["barricade", "barricade", "barricade", "lookout"];
   let posted = { ...t, posts: {} as Record<string, string[]> };
   const free = (id: string) => ix.post(id).slots - (posted.posts[id]?.length ?? 0);
-  const heroes = t.roster.filter((h) => !outingOf(t, h.id) && (t.camp || !t.party.includes(h.id)));
+  const heroes = t.roster.filter((h) => !awaySet(t).has(h.id) && (t.camp || !t.party.includes(h.id)));
   heroes.forEach((h, i) => {
     const id = [...order.slice(i), ...order].find(
       (p) => (!h.porter || ix.post(p).porters) && free(p) > 0,
@@ -216,7 +219,7 @@ function sawPlanks(t: TownState): TownState {
   if (t.camp || !benches(ix, t, "sawmill")) return t;
   const shop = t.workshops.sawmill ?? { workers: [], queue: [] };
   if (!shop.workers.length) {
-    const h = t.roster.find((x) => !outingOf(t, x.id) && !t.party.includes(x.id) && !x.porter);
+    const h = t.roster.find((x) => !awaySet(t).has(x.id) && !t.party.includes(x.id) && !x.porter);
     if (h) t = assignBench(ix, t, h.id, "sawmill");
   }
   const queued = t.workshops.sawmill?.queue.length ?? 0;
@@ -278,7 +281,7 @@ function properKit(t: TownState): TownState {
   if (t.camp) return t;
   t = trainMiners(ix, t);
   for (const h of t.roster) {
-    if (h.porter || outingOf(t, h.id)) continue;
+    if (h.porter || awaySet(t).has(h.id)) continue;
     for (const id of ix.cls(h.classId).startingKit) {
       const item = ix.item(id);
       const slot = item.slot as keyof Hero["equipment"];
@@ -296,6 +299,30 @@ function properKit(t: TownState): TownState {
       }
       t = equip(ix, t, h.id, id);
     }
+  }
+  return t;
+}
+
+// --investigate grants requests and follows each investigator's preferred outcome.
+function answerInvestigations(t:TownState){
+  const need=t.personal?.need;
+  if(need)t=grant(t,need.id,need.kind);
+  for(const q of t.investigations??[]){
+    if(q.outcome)continue;
+    if(needsHeir(t,q)){
+      const next=t.roster.find(h=>available(t,h));
+      if(next)t=respond(t,q.floor,next.id,"inherit");
+      continue;
+    }
+    const h=t.roster.find(x=>x.id===q.owner);
+    if(h&&available(t,h)){
+      if(q.accepted===undefined)t=respond(t,q.floor,h.id,"accept");
+      else if(q.found!==undefined)t=respond(t,q.floor,h.id,preferred(h));
+    }
+  }
+  for(const {id,canPass} of openTrails(t)){
+    const heir=t.roster.find(h=>h.id!==id&&available(t,h));
+    if(canPass&&heir)t=inheritTrail(t,id,heir.id);
   }
   return t;
 }
@@ -370,7 +397,7 @@ function step(t: TownState): TownState {
   // Spend level-ups: into the main class, or with --multiclass into any
   // advanced or combo class that's open, else one second base class.
   for (const h of t.roster) {
-    if (outingOf(t, h.id)) continue;
+    if (awaySet(t).has(h.id)) continue;
     while (findHero(t, h.id)?.levelUps.length) {
       let up = findHero(t, h.id)!.levelUps[0]!;
       if (!up.classId) {
@@ -416,7 +443,7 @@ function step(t: TownState): TownState {
   );
   // Only with a full party at home to send. Without one, give them up for
   // lost, to free their places on the roster and stop their wages.
-  const atHome = t.roster.filter((h) => !h.porter && !outingOf(t, h.id)).length;
+  const atHome = t.roster.filter((h) => !h.porter && !awaySet(t).has(h.id)).length;
   if (atHome < partySlots(ix, t))
     for (const o of t.outings)
       if (outingStatus(ix, t, o) === "lost" && o.givenUp === undefined) t = giveUp(ix, t, o.id);
@@ -435,7 +462,7 @@ function step(t: TownState): TownState {
   } else if (!trapped && !missing && !bodies) t = cancelRescue(ix, t);
   // Agree to raises while the gold holds out (a month of the new wage bill).
   for (const h of t.roster)
-    if (h.raiseAsk && !outingOf(t, h.id))
+    if (h.raiseAsk && !awaySet(t).has(h.id))
       t = answerRaise(ix, t, h.id, t.gold > 30 * (retainerBill(ix, t) + h.raiseAsk.amount));
   // Put back what the last trip used up, as far as the gold goes.
   const plan = restockPlan(ix, t);
@@ -444,9 +471,9 @@ function step(t: TownState): TownState {
   if (okd.length) t = restock(ix, t, okd);
   // Porters (--porters N): keep N, and train one when the party is short.
   // Heroes out below can't be picked, kitted or trained until they're back.
-  const fighters = () => t.roster.filter((h) => !h.porter && !outingOf(t, h.id));
+  const fighters = () => t.roster.filter((h) => !h.porter && !awaySet(t).has(h.id));
   const allFighters = () => t.roster.filter((h) => !h.porter);
-  for (const p of t.roster.filter((h) => h.porter && !fightsToTrain(ix, h) && !outingOf(t, h.id)))
+  for (const p of t.roster.filter((h) => h.porter && !fightsToTrain(ix, h) && !awaySet(t).has(h.id)))
     if (allFighters().length < partySlots(ix, t) + 1) {
       t = trainPorter(ix, t, p.id, bestClass(ix, p.stats));
       t = kitOut(ix, t, p.id);
@@ -462,7 +489,7 @@ function step(t: TownState): TownState {
   t = {
     ...t,
     porters: t.roster
-      .filter((h) => h.porter && h.condition === "ok" && !h.injuries.length && !outingOf(t, h.id))
+      .filter((h) => h.porter && h.condition === "ok" && !h.injuries.length && !awaySet(t).has(h.id))
       .slice(0, library.town.porters.slots)
       .map((h) => h.id),
   };
@@ -487,7 +514,7 @@ function step(t: TownState): TownState {
     const worst = (hs: Hero[]) => Math.max(...hs.map(tiredness));
     // A half still being hired for waits until it's whole, unless it's the only one.
     const halves = [fs.slice(0, n), fs.slice(n, 2 * n)].filter(
-      (hs, i) => hs.length && (i === 0 || hs.length === n) && !hs.some((h) => outingOf(t, h.id)),
+      (hs, i) => hs.length && (i === 0 || hs.length === n) && !hs.some((h) => awaySet(t).has(h.id)),
     );
     const pick = halves.sort((a, b) => worst(a) - worst(b))[0] ?? [];
     if (!pick.length && t.outings.length && !missing) return rest(ix, t, heroNames);
@@ -626,6 +653,10 @@ function play(seed: number, print: boolean) {
     const key = (x: TripReport) => `${x.seed}:${x.account?.by ?? ""}`;
     const heard = new Set(t.trips.map(key));
     const wasCamp = t.camp;
+    if(flag("investigate")){
+      t=answerInvestigations(t);
+      if(t.day%30===0)t=importSave(ix,exportSave(t,new Date(0)));
+    }
     t = step(t);
     const store = { ...t.materials };
     t = settleByRule(ix, t, haulRule);
@@ -681,6 +712,12 @@ function play(seed: number, print: boolean) {
       );
     }
     printed = t.pit.length;
+  }
+  if(flag("investigate")){
+    const leads=t.investigations??[];
+    console.log("Field report",JSON.stringify({seed,day:t.day,heroes:t.roster.length,
+      gold:t.gold,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
+      outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
   tally.unpaid += unpaidDays.size;
   tally.rose += roseNews.size;

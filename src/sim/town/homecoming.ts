@@ -1,3 +1,4 @@
+import { investigateReturn } from "./investigations";
 import {chronicle} from "../chronicle";
 import {recover} from "./care";
 import { rememberCrew } from "./companions";
@@ -275,10 +276,12 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
       const r = risenBefore.get(id);
       return !!r && (before[h.id]?.joined ?? Infinity) <= r.body.died;
     }).length;
+  const visitedRooms = new Set(result.log.filter(e=>e.kind==="room").map(e=>e.floor));
   for (const left of party) {
     const h = findHero(t, left.id);
     if (!h || !result.party.some((p) => p.id === h.id && p.condition !== "dead")) continue;
     chronicle(ix,t,h,result,kills[h.id]??0);
+    investigateReturn(t,h,visitedRooms);
     const prevDeepest = before[h.id]?.deepest ?? 0;
     const prevSeen = before[h.id]?.seen ?? [];
     const tags = gearTags(ix, left);

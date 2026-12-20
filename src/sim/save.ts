@@ -293,6 +293,16 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   },
   // Old reports cannot reliably identify who witnessed each rescue.
   // Personal histories start on the first relevant event. No invented past trips.
+  30: (_ix, old) => {
+    const t=old as unknown as TownState;
+    const people=[...t.roster,...(t.settlement?.retired??[]).map(r=>r.hero),
+      ...t.bodies.map(b=>b.hero),...t.sites.flatMap(s=>s.bodies.map(b=>b.hero))];
+    for(const h of people){
+      const stage=h.legacy?.stage, record=t.records[h.id];
+      if(record&&(stage===1||stage===2))record.unfinishedTrail={name:h.name,backstory:h.backstory,stage};
+    }
+    return {...old,version:31,investigations:[]};
+  },
   29: (_ix, old) => ({ ...old, version: 30 }),
   28: (_ix, old) => ({ ...old, version: 29, companions: emptyCompanions() }),
 };

@@ -1,0 +1,56 @@
+import { available, clues, hearthPages, inheritTrail, needsHeir, openTrails, options, pitch, preferred, respond, type Choice } from "../../sim/town/investigations";
+import { trail } from "../../sim/chronicle";
+import type { TownState } from "../../sim/town";
+import type { Act } from "../town/shared";
+import { ix } from "../game";
+
+export function Investigations({town,act}:{town:TownState; act:Act}){
+  const pages=hearthPages(town);
+  const candidates=town.roster.filter(h=>available(town,h));
+  const cases=town.investigations??[];
+  return <>
+    <strong>The town above the Hearthstone</strong>
+    {pages.length?<details open={cases.every(q=>q.outcome)}>
+      <summary>From the town ledger · {pages.length} {pages.length===1?"entry":"entries"}</summary>
+      {pages.map(page=><p key={page}>{page}</p>)}
+    </details>:<p>Explore the pit and bring the crew home to hear what they discovered.</p>}
+    {openTrails(town).map(({id,q,canPass})=><section key={id}>
+      <strong>{trail(q).title} · {q.name}’s trail</strong>
+      {q.stage===3?<p>{q.heirName} brought “{trail(q).name}” back to the guild hall.</p>:<>
+        <p>{q.heirName??q.name} · {3-q.stage} more visits to floor {trail(q).floor} · +1 trust on completion</p>
+        {canPass&&<div className="speaker-nav">{candidates.filter(h=>h.id!==id).map(h=>
+          <button key={h.id} onClick={()=>act(t=>inheritTrail(t,id,h.id))}>Pass to {h.name}</button>)}</div>}
+      </>}
+    </section>)}
+    {[...cases].sort((a,b)=>Number(!!a.outcome)-Number(!!b.outcome)).map(q=>{
+      const h=town.roster.find(x=>x.id===q.owner);
+      const clue=clues[q.floor-1]!;
+      const ready=h&&available(town,h);
+      return <section key={q.floor}>
+        <strong>{clue[0]} · {ix.floor(q.floor).name}</strong>
+        <div>Opened by {q.origin} on day {q.opened}{q.origin!==q.name?" · Now with "+q.name:""}</div>
+        {q.outcome?<p>Day {q.closed} · {options[q.outcome].label} · {options[q.outcome].reward}</p>:
+        needsHeir(town,q)?<>
+          <p>Choose a successor. The evidence stays with the investigation.</p>
+          <div className="speaker-nav">{candidates.map(x=><button key={x.id}
+            onClick={()=>act(t=>respond(t,q.floor,x.id,"inherit"))}>Pass to {x.name}</button>)}</div>
+          {!candidates.length&&<p>No trained adventurer is fit and home.</p>}
+        </>:!h?<p>Waiting for news of {q.name}.</p>:
+        q.accepted===undefined?<>
+          <p>{q.history[0]}</p>
+          <button disabled={!ready} onClick={()=>act(t=>respond(t,q.floor,h.id,"accept"))}>Approve investigation · floor {q.floor}</button>
+          <p>Send {h.name} with your next crew when ready. No deadline.</p>
+        </>:q.found===undefined?<p>Have {h.name} visit a room on floor {q.floor} and return.</p>:<>
+          <p>{clue[1]}</p>
+          <p>{h.name} · {pitch(h)}</p>
+          <div className="speaker-nav">{(Object.keys(options) as Choice[]).map(c=>
+            <button disabled={!ready} key={c} onClick={()=>act(t=>respond(t,q.floor,h.id,c))}>
+              {options[c].label} · {options[c].reward} · {preferred(h)===c?"+1":"−1"} trust
+            </button>)}</div>
+        </>}
+        {!q.outcome&&h&&!ready&&<p>Decisions wait until {h.name} is fit and home.</p>}
+        <details><summary>Field notes</summary>{q.history.map((v,i)=><p key={i}>{v}</p>)}</details>
+      </section>;
+    })}
+  </>;
+}

@@ -749,7 +749,7 @@ function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
   return <section className="hero-tab small">
     {!h.porter&&!h.untrained&&<>
       <strong>{path.title} · {stage}/3</strong>
-      {relic ? <div>
+      {record.unfinishedTrail?.heir ? <div>{record.unfinishedTrail.heirName} {record.unfinishedTrail.stage===3?"finished":"is following"} this trail.</div> : relic ? <div>
         <strong>{relic.name}</strong> · Personal brooch · +1 attack
         <div>{path.clue} {path.proof} {path.ending}</div>
         <div>Found on day {relic.day} in {ix.floor(path.floor).name} · {relic.trips} trips worn · {relic.kills} kills</div>

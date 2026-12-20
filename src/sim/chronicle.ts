@@ -49,7 +49,7 @@ const endings:Record<string,string>={
   sellsword:"I delivered the letters. I kept the empty box.",
   smuggler:"I left a lantern in the window. The first boat came in at dusk.",
 };
-export function trail(h:Hero){
+export function trail(h:Pick<Hero,"backstory">){
   const [floor,title,clue,proof,name]=paths[h.backstory]??paths.scholar!;
   return {floor,title,clue,proof,name,ending:endings[h.backstory]??endings.scholar};
 }
@@ -113,14 +113,18 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     }
   }
   const path=trail(h);
+  if(rec.unfinishedTrail?.heir)return;
   if(life.stage===0&&rooms.has(1)){
     life.stage=1;
+    rec.unfinishedTrail={name:h.name,backstory:h.backstory,stage:1};
     announce(path.clue+" Next stop, "+ix.floor(path.floor).name+".");
   }else if(life.stage===1&&rooms.has(path.floor)){
     life.stage=2;
+    rec.unfinishedTrail={name:h.name,backstory:h.backstory,stage:2};
     announce(path.proof+" I need one more trip to floor "+path.floor+".");
   }else if(life.stage===2&&rooms.has(path.floor)){
     life.stage=3;
+    delete rec.unfinishedTrail;
     const name=path.name+" · "+h.name+" "+h.surname;
     life.relic={name,day:t.day,trips:0,kills:0};
     announce(path.ending+" I wear "+path.name+" to remember it by.");
