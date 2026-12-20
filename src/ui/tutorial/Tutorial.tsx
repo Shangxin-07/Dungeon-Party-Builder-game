@@ -1,3 +1,4 @@
+import {LeaveChoice,LetterChoice} from "../town/TimeOff";
 import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
 import {Inbox,category,unreadMail} from "./Inbox";
@@ -305,7 +306,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
           {away.dir === "down" ? "↓" : "↑"}
         </div>
       ) : null}
-      <section ref={speakerBox} className={"speaker" + (tucked ? " compact" : "")} aria-label="Guild conversations">
+      <section ref={speakerBox} className={"speaker" + (current.major?" moment":"") + (tucked ? " compact" : "")} aria-label="Guild conversations">
         <div className="speaker-head">
           <button className="speaker-face" title={tucked ? "Listen" : "Next conversation"}
             aria-label={tucked ? "Listen to "+name : "Next conversation"}
@@ -355,7 +356,9 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
                   </button>
                   <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
                 </div>
-              </> : current.evening && evening ? <>
+              </> : current.leave&&hero?<LeaveChoice town={town} h={hero} act={act} q={current.leave}/> :
+              current.letter?<LetterChoice town={town} act={act} card={current.letter}/> :
+              current.evening && evening ? <>
                 <div className="muted small">Decide by day {evening.day+2} · No penalty for passing</div>
                 {unavailable?<p>{unavailable}</p>:evening.choices.map((label,i)=>
                   <button className="btn small" style={{display:"block",whiteSpace:"normal",textAlign:"left",marginTop:5}}

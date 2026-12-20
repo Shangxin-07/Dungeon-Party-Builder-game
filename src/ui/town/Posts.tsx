@@ -18,7 +18,6 @@ import {
   newTown,
   trade,
   openPosts,
-  outingOf,
   postOf,
   postWorkers,
   underConstruction,
@@ -149,7 +148,7 @@ export function PostsPanel({ town, act }: { town: TownState; act: Act }) {
       defaultOpen={!!town.camp}
       summary={[
         `${working} at their posts`,
-        ...(belowCount ? [`${belowCount} away below`] : []),
+        ...(belowCount ? [`${belowCount} away`] : []),
         ...(laidUp > 0 ? [`${laidUp} laid up`] : []),
       ].join(", ")}
     >
@@ -189,8 +188,8 @@ export function PostsPanel({ town, act }: { town: TownState; act: Act }) {
                 {on.map((h) => (
                   <li key={h.id}>
                     {h.name}
-                    {outingOf(town, h.id)
-                      ? " (away below, back to it on return)"
+                    {below.has(h.id)
+                      ? " (away, back to it on return)"
                       : fitForPost(h, below)
                         ? ""
                         : " (laid up)"}{" "}

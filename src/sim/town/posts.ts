@@ -38,6 +38,7 @@ export function assignPost(
   if (t.research) t.research.desks = t.research.desks.filter((d) => d.hero !== heroId);
   leaveBench(t, heroId);
   if (!postId) return t;
+  if(t.personal?.away.some(r=>r.id===heroId))throw new TownError(h.name+" is on leave.");
   const post = ix.post(postId);
   if (post.campOnly && !t.camp) throw new TownError(`${post.name} closed with the camp.`);
   if (h.porter && !post.porters)

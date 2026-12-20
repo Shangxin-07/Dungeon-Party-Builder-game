@@ -1,8 +1,9 @@
+import {thoughts} from "../../sim/town/leave";
 import {gestures,gestureBlock,kindness} from "../../sim/town/kindness";
 import { useState } from "react";
 import { partyAlignment } from "../../sim/alignment";
 import { preparation } from "./advice";
-import { opinion } from "../../sim/town/loyalty";
+import { opinion,peakTrust } from "../../sim/town/loyalty";
 import { negotiateTime, crewPlan, deadlineText, settlePromise, quote, answer, pending, trust, waitingFor, type Request } from "../../sim/town/companions";
 import { toggleParty, type TownState } from "../../sim/town";
 import type { Hero } from "../../sim/hero";
@@ -113,7 +114,8 @@ export function Memories({town,h,act}:{town:TownState;h:Hero;act?:Act}) {
   const sorted=[...bonds].sort((a,b)=>b.last-a.last||trust(b)-trust(a));
   return <details className="guild-plan small">
     <summary>Trust in you · {m.score>0?"+":""}{m.score} · {bonds.length} companions</summary>
-    <div>Lowest trust · {m.minimum??Math.min(m.score,0)}. Repeating a betrayal reopens the old wound.</div>
+    <p>“{thoughts(town,h)}”</p>
+    <div>Peak trust · {peakTrust(m)} · Lowest trust · {m.minimum??Math.min(m.score,0)}. Repeating a betrayal reopens the old wound.</div>
     {act&&!town.camp&&<details><summary>Do something kind for {h.name}</summary>
       <p>One gesture a day · +1 trust, +2 morale. Each gesture takes 15 days to feel special again.</p>
       {gestures.map(g=>{

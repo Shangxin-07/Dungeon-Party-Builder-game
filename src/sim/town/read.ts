@@ -195,6 +195,7 @@ export const shareUnits = (ix: Index, h: Hero) =>
 export const retainerBill = (ix: Index, town: TownState) => {
   if (town.camp) return 0;
   const away = awaySet(town);
+  for(const r of town.personal?.away??[])away.delete(r.id);
   return town.roster.reduce((s, h) => s + (away.has(h.id) ? 0 : retainer(ix, h)), 0);
 };
 
@@ -465,9 +466,9 @@ export function searchFloor(town: TownState): number | undefined {
 export const outingOf = (town: TownState, heroId: string) =>
   town.outings.find((o) => o.heroes.includes(heroId) || o.porters.includes(heroId));
 
-/** Everyone out in the dungeon. */
+/** Everyone unavailable for work or departure. */
 export const awaySet = (town: TownState): Set<string> =>
-  new Set(town.outings.flatMap((o) => [...o.heroes, ...o.porters]));
+  new Set([...town.outings.flatMap((o) => [...o.heroes, ...o.porters]),...(town.personal?.away.map(x=>x.id)??[])]);
 
 /**
  * How a party that's out looks from town (DESIGN.md §17.3): only the clock
@@ -571,6 +572,8 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
   for (const id of [...town.party, ...town.porters]) {
     const h = findHero(town, id);
     if (!h) return "Someone in the party has left the guild.";
+    const leave=town.personal?.away.find(r=>r.id===id);
+    if(leave)return h.name+" is on leave until day "+leave.back+".";
     const out = outingOf(town, id);
     if (out) return `${h.name} is away with ${out.name}.`;
     if (h.condition !== "ok" || h.hp <= 0) return `${h.name} can't walk yet. Let them rest.`;

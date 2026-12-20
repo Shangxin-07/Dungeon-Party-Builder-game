@@ -1,3 +1,4 @@
+import {leaveDay} from "./leave";
 import {settlementDay} from "./settlement";
 import {tributeDay,townVisits} from "./legacy";
 import {personalDay} from "./stories";
@@ -502,6 +503,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   eveningDay(ix,t,names);
   townVisits(ix,t);
   settlementDay(ix,t,town);
+  leaveDay(ix,t,h=>{quit(ix,t,h);reconcile(t);});
   releaseCover(ix,t);
   return t;
 }

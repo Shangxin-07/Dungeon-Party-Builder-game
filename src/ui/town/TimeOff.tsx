@@ -1,0 +1,44 @@
+import type {Hero} from "../../sim/hero";
+import type {TownState} from "../../sim/town";
+import {answerLetter,blocked,defer,grant,needWords,trips,type Need,type Purpose} from "../../sim/town/leave";
+import type {ExitCard} from "../../sim/town/loyalty";
+import {rosterSize} from "../../sim/town/read";
+import {ix} from "../game";
+import type {Act} from "./shared";
+
+type Props={town:TownState;act:Act};
+export function LeaveChoice({town,h,q,act}:Props&{h:Hero;q:Need}){
+  const why=blocked(town,h,q.kind);
+  return <>
+    <div className="row-buttons">
+      <button className="btn btn-main small" disabled={!!why} onClick={()=>act(t=>grant(t,h.id,q.kind))}>Grant leave · back day {town.day+trips[q.kind].days}</button>
+      {q.due>town.day&&q.next<=town.day&&<button className="link small" onClick={()=>act(t=>defer(t,h.id))}>Ask again tomorrow</button>}
+    </div>
+    <small>{why??"Off duty and out of the active party. Normal pay continues."}</small>
+  </>;
+}
+export function TimeOff({town,h,act}:Props&{h:Hero}){
+  if(town.camp||h.untrained||h.porter)return null;
+  const q=town.personal?.need;
+  if(q?.id===h.id)return <div className="guild-plan small">
+    <strong>Leave request · day {q.due} deadline</strong>
+    <p>{needWords(h,q)}</p><LeaveChoice town={town} h={h} act={act} q={q}/>
+  </div>;
+  return <details className="guild-plan small">
+    <summary>Offer time off</summary>
+    <p>Normal pay continues. Leaves the active party and pauses work. +1 trust on return for time offered before they ask.</p>
+    {(Object.keys(trips) as Purpose[]).map(k=>{
+      const why=blocked(town,h,k);
+      return <div key={k}><button className="link small" disabled={!!why} onClick={()=>act(t=>grant(t,h.id,k))}>
+        {trips[k].name} · {trips[k].days} days · back day {town.day+trips[k].days}</button> {why}</div>;
+    })}
+  </details>;
+}
+export function LetterChoice({town,act,card}:Props&{card:ExitCard}){
+  const full=town.roster.length>=rosterSize(ix,town);
+  const reply=(yes:boolean)=>act(t=>answerLetter(ix,t,card.hero.id,card.day,yes));
+  return <div className="row-buttons">
+    {card.letter==="return"&&<button className="btn small" disabled={full} onClick={()=>reply(true)}>{full?"Roster full":"Welcome back"}</button>}
+    <button className="link small" onClick={()=>reply(false)}>File the letter</button>
+  </div>;
+}

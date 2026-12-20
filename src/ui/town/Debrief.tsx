@@ -375,7 +375,7 @@ function waitingOn(town: TownState, trip: TripReport): string[] {
   const back = trip.party
     .map((h) => town.roster.find((x) => x.id === h.id))
     .filter((h) => !!h)
-    .filter((h) => !town.outings.some((o) => o.heroes.includes(h.id)));
+    .filter((h) => !town.outings.some((o) => o.heroes.includes(h.id))&&!town.personal?.away.some(r=>r.id===h.id));
   const ups = back.filter((h) => h.levelUps.length).map((h) => h.name);
   const hurt = back.filter((h) => h.injuries.length).map((h) => h.name);
   const raise = back.filter((h) => h.raiseAsk).map((h) => h.name);

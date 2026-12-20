@@ -1,3 +1,5 @@
+import {TimeOff} from "./TimeOff";
+import {trips} from "../../sim/town/leave";
 import { confirmKit } from "./kitPreview";
 import {Settlement} from "./Settlement";
 import { Memories } from "./Companions";
@@ -36,7 +38,7 @@ import {
   toggleParty,
   trainMiner,
   trainPorter,
-  outingOf,
+  awaySet,
   unequip,
   unpackItem,
   retainer,
@@ -72,7 +74,8 @@ export function Roster({
   /** Its send button, on the heading while the roster is closed. */
   send?: ReactNode;
 }) {
-  const home = town.roster.filter((h) => !outingOf(town, h.id));
+  const absent=awaySet(town);
+  const home = town.roster.filter((h) => !absent.has(h.id));
   const away = town.roster.length - home.length;
   const [sort, setSort] = useRosterSort();
   const groups = sortRoster(ix, town, home, sort);
@@ -96,8 +99,9 @@ export function Roster({
           </select>
         </label>
       }
-      summary={`${town.roster.length} in the guild${away ? `, ${away} away below` : ""}`}
+      summary={`${town.roster.length} in the guild${away ? `, ${away} away` : ""}`}
     >
+      {town.personal?.away.map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
       {party}
       {!town.camp && <Settlement town={town} act={act}/>}
       {home.length ? (
@@ -119,7 +123,7 @@ export function Roster({
           ])}
         </ul>
       ) : away ? (
-        <p className="muted">Everyone is down below.</p>
+        <p className="muted">Everyone is away.</p>
       ) : (
         <p className="muted">Nobody is left in the guild. Hire someone below.</p>
       )}
@@ -304,6 +308,7 @@ export function HeroCard({
           ].join(" · ")}
         </p>
       ) : null}
+      <TimeOff town={town} h={h} act={act}/>
       <Memories town={town} h={h} act={act} />
       {open ? null : <KitStrip hero={h} slots={sheet.derived.carrySlots} />}
       {miner && !town.camp ? <MinerTraining town={town} hero={h} act={act} /> : null}

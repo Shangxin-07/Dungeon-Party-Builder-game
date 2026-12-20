@@ -77,6 +77,10 @@ export function departureRisks(ix: Index, t: TownState): string[] {
     if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id)))
       reasons.push(h.name + " asked for a night above ground after resurrection. Sending today drops trust to "+consequence(standing(t,h.id),"resurrection",5)+" and costs 1 reputation.");
   }
+  const leave=t.personal?.need;
+  const applicant=heroes.find(h=>h.id===leave?.id);
+  if(leave&&applicant)reasons.push(applicant.name+" needs leave by day "+leave.due+
+    (leave.kind==="family"?". Sending them away risks missing their last goodbye.":". This trip could cost them their chance."));
   const levels = heroes.filter(h => h.levelUps.length);
   if (levels.length) reasons.push("Unspent level-ups · " + levels.map(h => h.name).join(", ") + ". Choose upgrades in Roster.");
   if (heroes.length === 1) reasons.push(reserve.length

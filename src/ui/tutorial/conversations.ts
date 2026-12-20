@@ -1,3 +1,5 @@
+import {letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
+import type {ExitCard} from "../../sim/town/loyalty";
 import { voice as returnVoice } from "../../sim/town/voice";
 import { casualties } from "../town/casualties";
 import {objection} from "../../sim/town/leadership";
@@ -21,6 +23,7 @@ import { campHint } from "./guide";
 export type Ledger = NonNullable<TownState["advisor"]>;
 export type Line = Ledger["journal"][number];
 export type Speech = {
+  leave?:Need; letter?:ExitCard; major?:boolean;
   id: string; title: string; text: string; hero?: Hero;
   request?: Request;
   evening?:boolean;
@@ -61,6 +64,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     messages.push(s);
   }
   const order=(m:Speech)=>m.id.startsWith("casualties-")?-13:
+    m.major&&m.priority==="urgent"?-12.5:
     m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("raised-") && m.priority==="urgent"?-11:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
     m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
@@ -126,6 +130,19 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"memory-trust-"+h.id+"-"+event.day,priority:"story",hero:h,title:event.title,
       text:event.words,action:jump("Review trust","roster")});
   }
+  const timeOff=t.personal?.need;
+  const applicant=timeOff&&t.roster.find(h=>h.id===timeOff.id);
+  if(timeOff&&applicant&&t.day>=timeOff.next)add({
+    id:"leave-"+timeOff.id+"-"+timeOff.due+"-"+timeOff.later+"-"+(t.day===timeOff.due?"last":"open"),
+    priority:timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
+    title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff)});
+  for(const e of t.personal?.events??[]){
+    const h=t.roster.find(x=>x.id===e.id);
+    if(!h||t.day-e.day>3)continue;
+    const id="memory-life-"+h.id+"-"+e.day+"-"+e.title;
+    if(book.journal.some(l=>l.id===id&&l.day<t.day))continue;
+    add({id,priority:e.major&&t.day===e.day?"urgent":"story",hero:h,title:e.title,text:e.words,major:e.major});
+  }
   const closing = t.offers.filter(o => o.until === t.day);
   if (closing.length) add({ id:"offers-"+t.day, priority:"urgent", title:"Last chance to decide",
     text:"Due today · " + closing.map(o => o.taken ? "contract delivery" : ix.offer(o.def).kind).join(", ") + ".",
@@ -184,7 +201,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." : " That leaves " + (t.gold-debt-bill) + " gold."),
     action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
   for(const exit of [...(t.companions.exits??[])].reverse()) {
-    if(t.day-exit.day<=3) add({id:"crew-exit-"+exit.hero.id+"-"+exit.day,priority:"story",hero:exit.hero,
+    if(exit.letter==="return"||exit.letter==="rival")add({
+      id:"postcard-"+exit.hero.id+"-"+exit.day,priority:"story",letter:exit,hero:exit.hero,
+      title:"A letter from "+exit.hero.name,text:letterWords(exit)});
+    if(t.day-exit.day<=3) add({major:true,id:"crew-exit-"+exit.hero.id+"-"+exit.day,priority:t.day===exit.day?"urgent":"story",hero:exit.hero,
       title:exit.hero.name+" left the guild",text:exit.words});
   }
   const event=t.evenings?.pending;

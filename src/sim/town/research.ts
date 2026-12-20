@@ -148,6 +148,7 @@ export function assignDesk(
   topic?: string,
   leave = false,
 ): TownState {
+  if(town.personal?.away.some(r=>r.id===heroId))throw new TownError("They are on leave.");
   const h = findHero(town, heroId);
   if (!h) throw new TownError("They aren't in the guild.");
   const t = edit(town);
