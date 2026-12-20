@@ -37,19 +37,14 @@ export class TripRescue extends TripFights {
     }
     for (const h of late)
       this.emit("site", `They're too late for ${h.name}. There's nothing to be done.`);
-    // A rescue mission travels light (M7.02): the living only. The dead and
-    // their gear wait for a recovery party.
-    if (this.onRescue()) {
-      if (site.bodies.length || site.items.length)
-        this.emit(
-          "site",
-          "Travelling light, they leave the dead and the gear for a recovery party.",
-        );
-      this.siteLeft = [...site.items];
-      this.siteBodiesLeft = true;
-      return;
-    }
-    for (const b of site.bodies) {
+    // A rescue mission travels light (M7.02): the dead wait for a recovery
+    // party. What lies there it takes along, as far as packs allow
+    // (playtest 2026-12-20: the rescued hero's kit was left for the goblins).
+    const rescue = this.onRescue();
+    if (rescue && site.bodies.length)
+      this.emit("site", "Travelling light, they leave the dead for a recovery party.");
+    if (rescue) this.siteBodiesLeft = true;
+    else for (const b of site.bodies) {
       this.emit(
         "site",
         `There's nothing to be done for ${b.hero.name}. The party wraps the body to bring home.`,

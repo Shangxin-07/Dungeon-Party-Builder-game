@@ -61,6 +61,10 @@ export function folkJobs(ix: Index, town: TownState): string[] {
   return [...posts, ...shops];
 }
 
+/** Places a settler could still go today: open post slots and free benches. */
+export const folkOpenings = (ix: Index, town: TownState): number =>
+  folkJobs(ix, town).reduce((n, job) => n + Math.max(0, folkRoom(ix, town, job) - folkAt(town, job)), 0);
+
 /** A job's name for people: "Salvage crew", "Sawmill". */
 export function jobName(ix: Index, job: string): string {
   const [kind, id] = job.split(":") as [string, string];

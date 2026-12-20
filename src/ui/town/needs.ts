@@ -6,7 +6,7 @@ import { casualties } from "./casualties";
  */
 import type { Index } from "../../sim/library";
 import { isLow } from "../../sim/morale";
-import { folkIdle, awaySet, outingStatus, restockPlan, type TownState } from "../../sim/town";
+import { folkIdle, folkOpenings, awaySet, outingStatus, restockPlan, type TownState } from "../../sim/town";
 
 /**
  * Where a panel lives (M9.01). On a wide screen the town is three panes: the
@@ -164,7 +164,10 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       go: "See",
       tone: "warn",
     });
-  const sites = town.sites.filter((s) => !s.outing).length;
+  // A site with only gear left (playtest 2026-12-20) isn't a party lost below.
+  const known = town.sites.filter((s) => !s.outing);
+  const sites = known.filter((s) => s.trapped.length || s.bodies.length || s.unknown).length;
+  const gear = known.length - sites;
   if (sites)
     out.push({
       key: "lost",
@@ -174,6 +177,15 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       target: "lost-heading",
       go: "See",
       tone: "warn",
+    });
+  if (gear)
+    out.push({
+      key: "gear-below",
+      short: `Gear below`,
+      text: `Gear lies below in ${gear} ${plural(gear, "place", "places")}: a recovery trip can bring it home before monsters pick it over`,
+      fold: "lost",
+      target: "lost-heading",
+      go: "See",
     });
   const ups = home.filter((h) => h.levelUps.length);
   if (ups.length)
@@ -217,7 +229,9 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       go: "Recruits",
       tone: "good",
     });
-  const idle = folkIdle(town);
+  // Only when there's somewhere to put them (playtest 2026-12-20): with every
+  // post and bench taken the line could never be cleared.
+  const idle = Math.min(folkIdle(town), folkOpenings(ix, town));
   if (idle > 0) out.push({key:"idle", short:idle+" idle "+plural(idle,"settler","settlers"),
     text:"Idle settlers · "+idle+". Cover vacant posts or workshop benches until heroes return.",
     fold:"folk", target:"folk-heading", go:"Assign"});

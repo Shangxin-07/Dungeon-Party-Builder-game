@@ -240,7 +240,7 @@ describe("holing up", () => {
 });
 
 describe("rescue missions", () => {
-  it("travel light: slip past fights and leave the dead and the gear for a recovery", () => {
+  it("travel light: slip past fights and leave the dead, but bring the gear (playtest 2026-12-20)", () => {
     let slipped = 0;
     let left = 0;
     for (let seed = 1; seed <= 30; seed++) {
@@ -270,7 +270,8 @@ describe("rescue missions", () => {
         left++;
         expect(r.bodies).toEqual([]);
         expect(r.siteBodiesLeft).toBe(true);
-        expect(r.siteLeft).toHaveLength(1);
+        expect(r.siteLeft).toHaveLength(0);
+        expect(r.haul.some((h) => h.item === "sword" && h.owner === body.name)).toBe(true);
       }
     }
     expect(slipped).toBeGreaterThan(0);

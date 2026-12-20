@@ -131,7 +131,7 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
       label: "Check roster", fold: "roster", target: "hero-card-" + hero.id };
   }
 
-  if (t.sites.some(s => !s.outing && !s.visitor))
+  if (t.sites.some(s => !s.outing && !s.visitor && (s.trapped.length || s.bodies.length || s.unknown)))
     return { text: "A party fell below. Check what can still be recovered.",
       label: "Review site", fold: "lost", target: "lost-heading" };
   const raid = t.raids.at(-1);

@@ -8,6 +8,7 @@ import { type TownState, type SavedParty, TownError } from "./state";
 import { awaySet, findHero, searchFloor } from "./read";
 import { edit, hero } from "./internal";
 import { pickLeader } from "../leadership";
+import { mainClass } from "../levels";
 
 /** Add a hero to the party, or take them out of it. */
 export function toggleParty(ix: Index, town: TownState, heroId: string): TownState {
@@ -123,6 +124,32 @@ export function partyOnFile(town: TownState, slot: number): { heroes: Hero[]; po
   const get = (ids: readonly string[]) =>
     ids.map((id) => findHero(town, id)).filter((h): h is Hero => !!h);
   return { heroes: get(p?.heroes ?? []), porters: get(p?.porters ?? []).filter((h) => !!h.porter) };
+}
+
+/**
+ * Who on a party's file won't go with it (playtest 2026-12-20): a crew sent
+ * from file after a death used to go short, without its cleric, and nobody
+ * said so. One line for the send dialog, or nothing if the crew is whole.
+ */
+export function fileGap(ix: Index, town: TownState, slot: number): string | undefined {
+  const p = savedParty(town, slot);
+  if (!p) return undefined;
+  const missing = p.heroes.filter((id) => !findHero(town, id));
+  if (!missing.length) return undefined;
+  const words = missing.map((id) => {
+    const body = town.bodies.find((b) => b.hero.id === id);
+    if (body) return body.hero.name + " (fallen, body at the Temple)";
+    const gone = town.memorial.find((m) => m.heroId === id);
+    if (gone) return gone.name + (gone.fate === "lost" ? " (lost below)" : " (dead)");
+    return "someone who left the guild";
+  });
+  const { heroes } = partyOnFile(town, slot);
+  const going = heroes.filter((h) => !h.porter);
+  const role = (ai: string) => going.some((h) => ix.cls(mainClass(h)).ai === ai);
+  return (
+    words.join(", ") + " won't go: " + p.name + " is " + going.length + " of " + p.heroes.length +
+    (role("healer") ? "." : ", with no healer.")
+  );
 }
 
 /**
