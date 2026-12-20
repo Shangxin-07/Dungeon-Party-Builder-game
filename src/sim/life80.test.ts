@@ -28,11 +28,11 @@ it("remembers repeat returns and charges trust only when rushed",()=>{
   }
   t.party=t.roster.slice(-3).map(h=>h.id);
   expect(conversations(ix,t).some(m=>m.hero?.id===id&&m.priority==="urgent")).toBe(true);
-  expect(departureRisks(ix,t).join(" ")).toContain("2 trust");
+  expect(departureRisks(ix,t).join(" ")).toContain("trust to -5");
   const before=opinion(t,id).score;
-  expect(opinion(launch(ix,t,heroNames),id).score).toBe(before-2);
+  expect(opinion(launch(ix,t,heroNames),id).score).toBe(before-5);
   t.day++;
-  expect(departureRisks(ix,t).join(" ")).not.toContain("2 trust");
+  expect(departureRisks(ix,t).join(" ")).not.toContain("trust to -5");
   expect(opinion(launch(ix,t,heroNames),id).score).toBe(before);
 });
 

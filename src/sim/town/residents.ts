@@ -18,7 +18,33 @@ export function ambition(job:string) {
 
 export function residentDay(ix:Index,t:TownState) {
   settleResidents(ix,t);
-  for(const r of t.folk.residents??[]) {
+  const locals=t.folk.residents??[];
+  // Pair neighbours once. Keep their progress through job changes.
+  for(const r of locals) {
+    if(!locals.some(x=>x.hero.id===r.neighbour)){
+      delete r.neighbour;delete r.shared;delete r.rivalry;
+    }
+  }
+  for(const r of locals) {
+    if(!r.job||r.neighbour)continue;
+    const other=locals.find(x=>x!==r&&x.job&&!x.neighbour);
+    if(!other)continue;
+    r.neighbour=other.hero.id;
+    other.neighbour=r.hero.id;
+    r.rivalry=other.rivalry=r.hero.alignment!==other.hero.alignment;
+  }
+  for(const r of locals) {
+    const other=locals.find(x=>x.hero.id===r.neighbour);
+    if(!other?.job||!r.job||r.hero.id>other.hero.id||(r.shared??0)>=4)continue;
+    other.shared=r.shared=(r.shared??0)+1;
+    const pair=r.hero.name+" and "+other.hero.name;
+    if(r.shared===2)news(t,pair+(r.rivalry?" are racing to finish a new cart first.":" have started sharing lunch and sketching plans for a cart."),"story");
+    if(r.shared===4) {
+      t.materials.timber=(t.materials.timber??0)+1;
+      news(t,pair+(r.rivalry?" tied in the cart race. Neither will admit it.":" built a handcart together for the salvage crew.")+" Recovered 1 timber.","story");
+    }
+  }
+  for(const r of locals) {
     if(r.job!==r.preferred||(r.shifts??0)>=5)continue;
     r.shifts=(r.shifts??0)+1;
     if(r.shifts!==5)continue;
@@ -72,6 +98,12 @@ export function enlist(ix:Index,town:TownState,id:string) {
   const r=t.folk.residents?.find(x=>x.hero.id===id);
   if (!r || t.camp || t.freeHires || t.roster.some(x=>x.id===id))
     throw new TownError("This settler cannot sign today.");
+  const partner=t.folk.residents?.find(x=>x.neighbour===id);
+  if(partner) {
+    delete partner.shared;
+    delete partner.neighbour;
+    delete partner.rivalry;
+  }
   if (r.job) {
     const n=t.folk.jobs[r.job]!;
     if (n>1) t.folk.jobs[r.job]=n-1;

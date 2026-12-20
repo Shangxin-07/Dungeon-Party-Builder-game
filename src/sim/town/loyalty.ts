@@ -4,7 +4,14 @@ import type { TownState } from "./state";
 import { book, edit, news } from "./internal";
 import { voice } from "./voice";
 
+export type Offence="promise"|"orders"|"resurrection"|"loss";
 export type Opinion = {
+  minimum?:number;
+  lastBetrayal?:Partial<Record<Offence,{day:number;reason:string}>>;
+  lows?:Partial<Record<Offence,number>>;
+  kindness?:Record<string,number>;
+  heard?:{day:number;words:string;title:string};
+  defended?:number;
   advance?:boolean;
   score:number;
   breaches:number;
@@ -27,8 +34,35 @@ export function opinionOfMaster(t:TownState,id:string) {
 export function rememberMaster(t:TownState,id:string,amount:number,reason:string) {
   const m=opinionOfMaster(t,id);
   const before=m.score;
-  m.score=Math.max(-10,Math.min(10,before+amount));
-  m.history=[{day:t.day,amount:m.score-before,reason},...m.history].slice(0,6);
+  m.score=Math.max(-30,Math.min(10,before+amount));
+  m.minimum=Math.min(m.minimum??0,before,m.score);
+  m.history=[{day:t.day,amount:m.score-before,reason},...m.history].slice(0,12);
+  return m;
+}
+
+export function consequence(m:Opinion,kind:Offence,cost:number) {
+  const same=m.lows?.[kind]??(kind==="promise"&&m.breaches?(m.minimum??m.score):undefined);
+  const related=kind==="orders"?m.lows?.resurrection:kind==="resurrection"?m.lows?.orders:undefined;
+  let base=m.score;
+  if(kind==="loss")base=Math.min(base,m.minimum??base);
+  else if(same!==undefined)base=Math.min(base,same);
+  else if(related!==undefined)base=Math.min(base,Math.floor((base+related)/2));
+  return Math.max(-30,base-cost);
+}
+
+export function betray(t:TownState,id:string,kind:Offence,cost:number,reason:string) {
+  const m=opinionOfMaster(t,id);
+  const again=m.lows?.[kind]!==undefined||kind==="promise"&&m.breaches>0;
+  const score=consequence(m,kind,cost);
+  const reopened=score<m.score-cost;
+  const last=m.lastBetrayal?.[kind];
+  (m.lastBetrayal??={})[kind]={day:t.day,reason};
+  rememberMaster(t,id,score-m.score,reason+(reopened?" · reopened an old wound"+(last?" from day "+last.day:""):""));
+  (m.lows??={})[kind]=score;
+  m.heard={day:t.day,title:again?"You did it again":"A breach of trust",
+    words:(again?"I let myself believe things would change. I should have known better.":
+      kind==="promise"?"You gave me your word. I thought that meant something.":"I was counting on you to look after us.")+
+      " Trust "+score+(reopened&&last?". I remember day "+last.day+".":".")};
   return m;
 }
 

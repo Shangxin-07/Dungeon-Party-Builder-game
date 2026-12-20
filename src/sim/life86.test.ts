@@ -1,3 +1,4 @@
+import {orderCost} from "./town/care";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
 import {indexLibrary} from "./library";
@@ -19,7 +20,7 @@ it("enforces a last stand refusal until the crew returns safely",()=>{
   t.orders.retreat={kind:"never"};
   t=launch(ix,t,heroNames);
   expect(t.leadership?.score).toBe(-1);
-  expect(opinion(t,id).score).toBe(-1);
+  expect(opinion(t,id).score).toBe(-orderCost(t.roster[0]!));
   for(let i=0;t.outings.length&&i<5;i++)t=rest(ix,t,heroNames);
   t.party=t.roster.slice(0,4).map(h=>h.id);
   t.orders.retreat={kind:"never"};
@@ -28,7 +29,7 @@ it("enforces a last stand refusal until the crew returns safely",()=>{
   expect(boundary(t,t.roster[0]!)).toBeUndefined();
   t=launch(ix,t,heroNames);
   for(let i=0;t.outings.length&&i<5;i++)t=rest(ix,t,heroNames);
-  expect(t.roster[0]!.memories?.fear).toBe(0);
+  expect(t.roster[0]!.memories?.fear).toBe(orderCost(t.roster[0]!)===4?1:0);
 });
 
 it("keeps a death floor and repeated grief after the fear subsides",()=>{

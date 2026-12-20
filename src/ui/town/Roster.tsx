@@ -304,7 +304,7 @@ export function HeroCard({
           ].join(" · ")}
         </p>
       ) : null}
-      <Memories town={town} h={h} />
+      <Memories town={town} h={h} act={act} />
       {open ? null : <KitStrip hero={h} slots={sheet.derived.carrySlots} />}
       {miner && !town.camp ? <MinerTraining town={town} hero={h} act={act} /> : null}
       {trainReady ? <PorterTraining hero={h} act={act} /> : null}

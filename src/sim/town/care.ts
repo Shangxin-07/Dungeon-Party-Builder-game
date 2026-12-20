@@ -1,6 +1,7 @@
 import type {Hero} from "../hero";
 import type {TownState} from "./state";
-import {rememberMaster} from "./loyalty";
+import {temperament} from "../temperament";
+import {betray,opinion,consequence} from "./loyalty";
 import {wordSpreads} from "./leadership";
 import {voice} from "./voice";
 
@@ -45,6 +46,16 @@ export function dangerous(t:TownState) {
   return !t.orders.mission&&!t.orders.rescue&&t.orders.retreat.kind==="never";
 }
 
+export function orderCost(h:Hero) {
+  const trait=temperament(h).name;
+  return trait==="Cautious"?4:trait==="Driven"?2:3;
+}
+
+export function orderWarning(t:TownState,h:Hero) {
+  const m=opinion(t,h.id);
+  return h.name+" ("+temperament(h).name+") "+m.score+" → "+consequence(m,"orders",orderCost(h));
+}
+
 export function recordOrders(t:TownState) {
   if(!dangerous(t))return;
   const crew=t.roster.filter(h=>t.party.includes(h.id));
@@ -52,8 +63,8 @@ export function recordOrders(t:TownState) {
     const line=voice(h,"Please let us carry our wounded home next time.",
       "You ordered us to fight to the last. I won’t do that again.",
       "You want a last stand? Lead it yourself.");
-    recall(h,t.day,line,1).orders++;
-    rememberMaster(t,h.id,-1,"Forbidden to retreat on floor "+t.orders.targetFloor);
+    recall(h,t.day,line,temperament(h).name==="Cautious"?2:1).orders++;
+    betray(t,h.id,"orders",orderCost(h),"Forbidden to retreat on floor "+t.orders.targetFloor);
   }
   if(crew.length)wordSpreads(t,crew[0]!.id,-1,"Forbade retreat for "+crew.map(h=>h.name).join(", "),t.party);
 }
@@ -62,7 +73,7 @@ export function recover(t:TownState,crew:Hero[],start:number) {
   const calmer=crew.filter(h=>h.memories?.fear&&h.memories.recent[0]!.day<=start);
   for(const h of calmer) {
     recall(h,t.day,"You gave us a way out. We all made it home.",-1);
-    rememberMaster(t,h.id,1,"Brought the crew home with retreat allowed");
+
   }
   if(calmer.length)wordSpreads(t,calmer[0]!.id,1,"Restored confidence for "+calmer.map(h=>h.name).join(", "),crew.map(h=>h.id));
 }

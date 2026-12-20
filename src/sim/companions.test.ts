@@ -75,7 +75,7 @@ describe("Personal memories",()=>{
     rememberCrew(ix,t,o);
     expect(trust(t.companions.bonds[c!.id]![0]!)).toBeGreaterThan(1);
     expect(t.companions.bonds[a!.id]?.some(x=>x.id===c!.id)).toBe(false);
-    expect(opinion(t,c!.id).score).toBe(2);
+    expect(opinion(t,c!.id).score).toBe(3);
     expect(t.seed).toBe(before);
   });
   it("keeps story choices separate from combat and recognises a broken promise on return",()=>{
@@ -184,7 +184,7 @@ describe("Personal memories",()=>{
     expect(t.companions.requests[0]?.state).toBe("apart");
     t=rest(ix,t,heroNames);
     expect(t.roster.some(h=>h.id===q.who)).toBe(true);
-    expect(t.companions.master?.[q.who]?.score).toBe(-3);
+    expect(t.companions.master?.[q.who]?.score).toBe(-6);
     expect(t.companions.bonds[q.who]!.find(x=>x.id===q.friend)?.doubts).toBeUndefined();
   });
   it("ties a scholar’s request to an explored floor and warns about a shallow target",()=>{
@@ -236,7 +236,7 @@ describe("Personal memories",()=>{
     const t=broken(),q=t.companions.requests[0]!;
     const u=trip({...t,party:[...t.party,q.friend]});
     expect(u.companions.requests[0]!.deadline!-u.day).toBe(4);
-    expect(opinion(u,q.who).score).toBe(-2);
+    expect(opinion(u,q.who).score).toBe(-5);
   });
   it("quotes a fixed price based on means, motives, experience and previous offences",()=>{
     const t=broken(),q=t.companions.requests[0]!,h=t.roster[0]!;

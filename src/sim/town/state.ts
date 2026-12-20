@@ -381,7 +381,7 @@ export interface TownState {
  * or "workshop:<building id>". The rest are just living here.
  */
 export interface Folk {
-  residents?: { hero: Hero; preferred: string; shifts?: number; job?: string; joined: number }[];
+  residents?: { hero: Hero; preferred: string; neighbour?:string; shared?:number; rivalry?:boolean; shifts?: number; job?: string; joined: number }[];
   serial?: number;
   count: number;
   food: number;

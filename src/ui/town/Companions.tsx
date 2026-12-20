@@ -1,8 +1,9 @@
+import {gestures,gestureBlock,kindness} from "../../sim/town/kindness";
 import { useState } from "react";
 import { partyAlignment } from "../../sim/alignment";
 import { preparation } from "./advice";
 import { opinion } from "../../sim/town/loyalty";
-import { crewPlan, deadlineText, settlePromise, quote, answer, pending, trust, waitingFor, type Request } from "../../sim/town/companions";
+import { negotiateTime, crewPlan, deadlineText, settlePromise, quote, answer, pending, trust, waitingFor, type Request } from "../../sim/town/companions";
 import { toggleParty, type TownState } from "../../sim/town";
 import type { Hero } from "../../sim/hero";
 import { showFold } from "../Fold";
@@ -17,7 +18,8 @@ export function Reply({q,act,gold,portrait=false}:{q:Request;act:Act;gold:number
     if (portrait && choice==="accepted") showFold("party","crew-requests");
   };
   if (q.state==="apart") return <div className="row-buttons">
-    <span className="small">Repair on return +2 trust{settlement!==null?" · Payment +1 trust":""} · {q.mayLeave?"Ignore and lose this hero":"Ignore −1 trust"}</span>
+    <span className="small">Repair or settlement · 0 trust · {q.joint?"Both will quit":q.mayLeave?"Ignore and lose this hero":"Ignore −1 trust"}</span>
+    {q.advocate&&!q.extended&&<button className="link small" disabled={gold<20} onClick={()=>act(t=>negotiateTime(t,q.id))}>Negotiate with {q.advocate} · 20 gold for 2 days</button>}
     {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>Apologise & review party</button> : portrait && <button className="btn btn-main small" onClick={()=>showFold("party","crew-requests")}>Plan repair</button>}
     {settlement!==null && (confirm===q.id ? <>
       <button className="btn small" disabled={gold<settlement} onClick={()=>act(t=>settlePromise(t,q.id))}>Pay {settlement} · {gold-settlement} gold left</button>
@@ -25,7 +27,7 @@ export function Reply({q,act,gold,portrait=false}:{q:Request;act:Act;gold:number
       <button className="link small" disabled={gold<settlement} onClick={()=>setConfirm(q.id)}>Settle for {settlement} gold</button>)}
   </div>;
   return <div className="row-buttons">
-    <span className="small">{q.proof?"Show good faith +1 trust · Decline 0":q.state==="accepted"?"Keep +1 trust · Break −2":"Keep +1 trust · Break −2 · Decline 0"}</span>
+    <span className="small">{q.proof?"Show good faith +1 trust · Decline 0":q.state==="accepted"?"Keep +1 trust · Break −5 or worse":"Keep +1 trust · Break −5 or worse · Decline 0"}</span>
     {q.proof && <span>Show me you mean it. Send us together.</span>}
     {!q.proof && q.state!=="accepted" && <button className="btn btn-main small" onClick={()=>choose("accepted")}>
       {portrait?"Accept & plan":"Accept"}</button>}
@@ -105,12 +107,21 @@ export function CrewRequests({town,act,crew}:{town:TownState;act:Act;crew?:strin
   })}</>;
 }
 
-export function Memories({town,h}:{town:TownState;h:Hero}) {
+export function Memories({town,h,act}:{town:TownState;h:Hero;act?:Act}) {
   const m=opinion(town,h.id);
   const bonds=town.companions.bonds[h.id]??[];
   const sorted=[...bonds].sort((a,b)=>b.last-a.last||trust(b)-trust(a));
   return <details className="guild-plan small">
     <summary>Trust in you · {m.score>0?"+":""}{m.score} · {bonds.length} companions</summary>
+    <div>Lowest trust · {m.minimum??Math.min(m.score,0)}. Repeating a betrayal reopens the old wound.</div>
+    {act&&!town.camp&&<details><summary>Do something kind for {h.name}</summary>
+      <p>One gesture a day · +1 trust, +2 morale. Each gesture takes 15 days to feel special again.</p>
+      {gestures.map(g=>{
+        const why=gestureBlock(town,h.id,g);
+        return <div key={g.key}><button className="link small" disabled={!!why}
+          onClick={()=>act(t=>kindness(ix,t,h.id,g.key))}>{g.name} · {g.price} gold</button> {why}</div>;
+      })}
+    </details>}
     {h.memories&&<>
       <strong>Last stands · {h.memories.orders} · Friends lost · {h.memories.losses}</strong>
       {!!h.memories.fear&&<p>Shaken · Allow retreat and bring everyone home safely {h.memories.fear} more {h.memories.fear===1?"time":"times"}.</p>}

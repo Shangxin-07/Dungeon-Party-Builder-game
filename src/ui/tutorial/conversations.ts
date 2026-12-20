@@ -92,13 +92,13 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       "Who carried me up? I want to thank them before we go down again.",
       "The last thing I remember is the floor. How much time did I lose?",
       "Somebody rifled through my pockets. I want my things back.")
-      : r.rushed ? "I asked for one night. You put me straight back in the cage. I’ll remember that. −2 trust."
+      : r.rushed ? "I asked for one night. You put me straight back in the cage. I’ll remember that."
       : !today ? "I slept with the lamp on. Thanks for letting me choose when to face the stairs again."
       : returnVoice(h,
         "I heard the others calling me again. Please give me one night here with them.",
         "Twice was enough to learn the sound of that bell. I’m staying up here tonight.",
         "Next time you can die in my place. Keep my name off tonight’s list.") +
-        " Sending me today costs 2 trust.";
+        " Sending me today costs at least 5 trust.";
     add({id:"raised-"+h.id+"-"+r.count+(r.rushed?"-rushed":!again || today?"":"-rest"),
       priority:again && today ? "urgent" : "story", hero:h,
       title:again ? "Back from the dead · "+r.count+" returns" : "Back from the dead",
@@ -119,6 +119,12 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       title:m.fear?"Still shaken":"Finding my feet",
       text:last.words+together+(m.fear?" Allow retreat and bring us all home safely. Trips left · "+m.fear+".":""),
       action:party});
+  }
+  for(const h of home) {
+    const event=t.companions.master?.[h.id]?.heard;
+    if(!event||t.day-event.day>2)continue;
+    add({id:"memory-trust-"+h.id+"-"+event.day,priority:"story",hero:h,title:event.title,
+      text:event.words,action:jump("Review trust","roster")});
   }
   const closing = t.offers.filter(o => o.until === t.day);
   if (closing.length) add({ id:"offers-"+t.day, priority:"urgent", title:"Last chance to decide",
