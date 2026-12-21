@@ -1,5 +1,5 @@
 import {note} from "../chronicle";
-import {rememberDeath} from "./care";
+import {rememberDeath,welcomeBack} from "./care";
 /**
  * The fallen in town (DESIGN.md §10): bodies, risen heroes, resurrection and burial.
  */
@@ -105,6 +105,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
   const lost = loseLevels(ix, h, terms.levels);
   h.revival = { count: (b.hero.revival?.count ?? 0) + 1, day: t.day };
   rememberDeath(t,h);
+  welcomeBack(t,h);
   h.condition = "ok";
   h.mana = 0;
   h.injuries = [];
@@ -122,6 +123,8 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
   const lead=t.stories?.threads.find(q=>q.who===h.id&&q.stage==="left");
   if(lead)lead.stage="offer";
   t.records[h.id] ??= newRecord(t.day);
+  const heir=t.records[h.id]?.unfinishedTrail?.heirName;
+  if(heir)note(t,h.id,heir+" took up my trail while I was gone. I’ll leave it in their hands.");
   note(t,h.id,"I woke in the Temple. Return number "+h.revival.count+".");
   news(
     t,

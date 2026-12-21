@@ -1,8 +1,7 @@
 /**
  * Ties between heroes (M8.32, DESIGN.md §21, content/ties/): siblings, old
  * comrades, bad blood. A pair's tie comes from their backstories (and
- * surnames) and a roll from their two ids, so it's the same every time and
- * needs no saving. Ties matter when both go down together: a little morale
+ * surnames) and a roll from their two ids. Recorded introductions take priority. Ties matter when both go down together: a little morale
  * after the trip, and a small edge (or a snag) in every fight the other starts.
  */
 import type { PassiveEffect, TieDef } from "../content/types";
@@ -10,7 +9,17 @@ import type { Hero } from "./hero";
 import type { Index } from "./library";
 import { createRng, hashText } from "./rng";
 
-type Who = Pick<Hero, "id" | "name" | "backstory" | "surname">;
+type Who = Pick<Hero, "id" | "name" | "backstory" | "surname" | "contacts">;
+
+export const knownFamily=(h:Who)=>!["temple-orphan","goblin-raised"].includes(h.backstory);
+export function introduce(h:Hero,guest:Hero,relation:string){
+  if(relation==="cousin"){
+    if(!knownFamily(h)||!knownFamily(guest)||Object.values(h.contacts??{}).includes("cousin"))relation="old friend";
+    else guest.surname=h.surname;
+  }
+  (guest.contacts??={})[h.id]=relation;
+  return relation;
+}
 
 const fits = (ix: Index, h: Who, tags: readonly string[]) =>
   !tags.length || ix.backstory(h.backstory).tags.some((t) => tags.includes(t));
@@ -26,11 +35,17 @@ export function tieBetween<H extends Who>(
 ): { tie: TieDef; a: H; b: H } | undefined {
   if (x.id === y.id) return undefined;
   const [p, q] = x.id < y.id ? [x, y] : [y, x];
+  const relation=p.contacts?.[q.id]??q.contacts?.[p.id];
+  if(relation){
+    const tie:TieDef={id:"contact",name:relation,text:"{a} and {b} are "+relation+"s from before the guild.",
+      between:[[],[]],chance:1};
+    return {tie,a:p,b:q};
+  }
   const rng = createRng(hashText(`${p.id}|${q.id}|tie`));
   for (const tie of ix.lib.ties) {
     // Every tie rolls, fitting or not, so adding one doesn't reshuffle the others.
     const roll = rng.next();
-    if (tie.sameSurname && p.surname !== q.surname) continue;
+    if (tie.sameSurname && (!knownFamily(p)||!knownFamily(q)||p.surname !== q.surname)) continue;
     const [first, second] = tie.between;
     const order: [H, H] | undefined =
       fits(ix, p, first) && fits(ix, q, second)

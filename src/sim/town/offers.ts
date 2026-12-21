@@ -118,7 +118,7 @@ export function offersDay(ix: Index, t: TownState, names: readonly string[]): vo
 export function offerHeadline(ix: Index, town: TownState, o: Offer): string {
   const def = offerDef(ix, o);
   if (def.kind === "visitor" && o.hero)
-    return `${o.hero.name}, a ${ix.cls(o.hero.classId).name.toLowerCase()}, ${def.text} (They'd stay for a ${ix.building(o.hero.favourite).name}.)`;
+    return `${o.hero.name}, a ${ix.cls(o.hero.classId).name.toLowerCase()}, ${def.text} (${standing(town,o.hero.favourite)?"They like our":"They’d stay for a"} ${ix.building(o.hero.favourite).name}.)`;
   if (def.kind === "contract")
     return `${def.text} ${materialWords(ix, def.wants)} for ${contractReward(ix, town, def.reward)} gold, within ${def.deadline} days.`;
   return def.text;

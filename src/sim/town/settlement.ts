@@ -1,3 +1,5 @@
+import {pickName} from "./start";
+import {introduce} from "../ties";
 import {filedAway} from "./parties";
 import {trust} from "./companions";
 import {tales,nextFloor} from "./stories";
@@ -128,7 +130,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
 }
 
 export const trips=(t:TownState,h:Hero)=>t.records[h.id]?.trips??0;
-export const contact=(h:Hero)=>["cousin","old friend","former companion"][hashText(h.id+"/"+h.name)%3]!;
+export const contact=(h:Hero)=>["neighbour","old friend","former companion"][hashText(h.id+"/"+h.name)%3]!;
 export function callBlock(t:TownState,h:Hero){
   if(t.camp||t.closed||h.porter||trips(t,h)<inviteAt(h)||awaySet(t).has(h.id)||h.condition!=="ok")return "Needs a veteran at home";
   if(t.settlement?.called.includes(h.id))return "Invitation used";
@@ -139,10 +141,8 @@ export function callFriend(ix:Index,town:TownState,id:string,names:readonly stri
   const t=edit(town),h=t.roster.find(p=>p.id===id);
   if(!h||callBlock(t,h))throw new TownError("Invitation unavailable.");
   const rng=createRng(hashText("contact/"+h.id+"/"+h.name));
-  const pool=names.filter(n=>![...t.roster,...t.recruits].some(p=>p.name===n));
-  const guest=rollRecruit(ix,{id:"contact-"+t.day+"-"+id,name:pool.length?rng.pick(pool):"Visitor "+t.day},rng,2);
-  const relation=contact(h);
-  if(relation==="cousin")guest.surname=h.surname;
+  const guest=rollRecruit(ix,{id:"contact-"+t.day+"-"+id,name:pickName(t,names,rng)},rng,2);
+  const relation=introduce(h,guest,contact(h));
   t.evenings??={last:-10,recent:[],speakers:[],log:[]};
   t.evenings.visitor={hero:guest,from:id,name:h.name,relation,until:t.day+4};
   t.recruits.unshift(guest);

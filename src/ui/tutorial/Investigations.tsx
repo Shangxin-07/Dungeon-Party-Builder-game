@@ -17,7 +17,7 @@ export function Investigations({town,act}:{town:TownState; act:Act}){
     {openTrails(town).map(({id,q,canPass})=><section key={id}>
       <strong>{trail(q).title} · {q.name}’s trail</strong>
       {q.stage===3?<p>{q.heirName} brought “{trail(q).name}” back to the guild hall.</p>:<>
-        <p>{q.heirName??q.name} · {3-q.stage} more visits to floor {trail(q).floor} · +1 trust on completion</p>
+        <p>{q.heirName??q.name} · {3-q.stage} more {q.stage===2?"visit":"visits"} to floor {trail(q).floor} · +1 trust on completion</p>
         {canPass&&<div className="speaker-nav">{candidates.filter(h=>h.id!==id).map(h=>
           <button key={h.id} onClick={()=>act(t=>inheritTrail(t,id,h.id))}>Pass to {h.name}</button>)}</div>}
       </>}

@@ -1,3 +1,4 @@
+import {note} from "../chronicle";
 import type {Hero} from "../hero";
 import type {TownState} from "./state";
 import {temperament} from "../temperament";
@@ -30,6 +31,20 @@ export function mournFriend(t:TownState,id:string,name:string) {
     const m=recall(h,t.day,words,last?2:1);
     m.losses++;
     m.fallen=name;
+    m.fallenId=id;
+    note(t,h.id,words);
+  }
+}
+
+export function welcomeBack(t:TownState,returned:Hero){
+  for(const h of t.roster){
+    const m=h.memories;
+    if(!m || (m.fallenId?m.fallenId!==returned.id:m.fallen!==returned.name))continue;
+    const words=returned.name+" took their seat at supper again. I still wake up counting heads.";
+    recall(h,t.day,words,0);
+    delete m.fallen;
+    delete m.fallenId;
+    note(t,h.id,words);
   }
 }
 

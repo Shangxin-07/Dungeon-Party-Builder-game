@@ -1,3 +1,5 @@
+import {otherTrails} from "./otherTrails";
+import {rotate} from "./town/episodes";
 import type { Hero } from "./hero";
 import type { Index } from "./library";
 import type { ExpeditionResult } from "./expedition";
@@ -12,11 +14,18 @@ export interface Rival {
   meetings:number;
   defeated?:boolean;
 }
+const alternateBonus:Record<string,"evasion"|"initiative"|"accuracy"|"resist">={
+  "temple-orphan":"resist","goblin-raised":"initiative","miners-child":"accuracy",
+  "disgraced-noble":"resist",deserter:"evasion",farmhand:"initiative",
+  "grave-digger":"resist",hunter:"evasion",pilgrim:"evasion",scholar:"accuracy",
+  sellsword:"accuracy",smuggler:"initiative"
+};
 export interface Legacy {
+  branch?:number;
   stage:number;
   sets:Record<number,number>;
   worn?:number;
-  relic?:{name:string; day:number; trips:number; kills:number};
+  relic?:{bonus?:"attack"|typeof alternateBonus[string];name:string; day:number; trips:number; kills:number};
 }
 
 // A clue, a second expedition to follow it and one last trip to bring it home.
@@ -45,12 +54,17 @@ const endings:Record<string,string>={
   "grave-digger":"I carved the name into the headstone before supper.",
   hunter:"I covered their tracks. Let the little one grow.",
   pilgrim:"I left a button too. My coat hangs a little crooked now.",
-  scholar:"I inked in the last passage. The library can have the first copy.",
+  scholar:"I inked in the last passage. I’ll leave the first copy with the guild.",
   sellsword:"I delivered the letters. I kept the empty box.",
   smuggler:"I left a lantern in the window. The first boat came in at dusk.",
 };
-export function trail(h:Pick<Hero,"backstory">){
+export function trail(h:Pick<Hero,"backstory"|"legacy">&{branch?:number}){
   const [floor,title,clue,proof,name]=paths[h.backstory]??paths.scholar!;
+  const alt=otherTrails[h.backstory];
+  if((h.branch??h.legacy?.branch)===1&&alt){
+    const [title,clue,proof,name,ending]=alt;
+    return {floor,title,clue,proof,name,ending};
+  }
   return {floor,title,clue,proof,name,ending:endings[h.backstory]??endings.scholar};
 }
 export const collections=[
@@ -94,8 +108,11 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     note(t,h.id,words);
     news(t,h.name+" · "+words,"story");
   };
-  note(t,h.id,`Trip ${rec.trips} · Floor ${result.deepestFloor} · ${kills} kills. `+
+  note(t,h.id,`Trip ${rec.trips} · Floor ${result.deepestFloor} · ${kills} ${kills===1?"kill":"kills"}. `+
     (result.outcome==="retreated"?"We turned back.":"We made it home."),rec.trips===1);
+  for(const lost of result.party??[])if(lost.condition==="dead")
+    note(t,h.id,lost.name+" died on our trip. I kept looking back for them.");
+  for(const saved of result.rescued??[])note(t,h.id,"We brought "+saved.name+" out alive.");
   for(const e of result.log)if(e.rivalHero===h.id)note(t,h.id,e.text);
   if(life.relic){
     life.relic.trips++;
@@ -112,21 +129,24 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
       announce(set[0]+" set complete. "+(life.worn===floor?"Wearing it now.":"Available to wear."));
     }
   }
-  const path=trail(h);
   if(rec.unfinishedTrail?.heir)return;
+  if(!life.stage&&rooms.has(1)&&life.branch===undefined){
+    life.branch=rotate(t,"trail-"+h.backstory,2);
+  }
+  const path=trail(h);
   if(life.stage===0&&rooms.has(1)){
     life.stage=1;
-    rec.unfinishedTrail={name:h.name,backstory:h.backstory,stage:1};
-    announce(path.clue+" Next stop, "+ix.floor(path.floor).name+".");
+    rec.unfinishedTrail={name:h.name,backstory:h.backstory,branch:life.branch,stage:1};
+    announce(path.clue+" When we’re ready, I’ll look on floor "+path.floor+" in "+ix.floor(path.floor).name+".");
   }else if(life.stage===1&&rooms.has(path.floor)){
     life.stage=2;
-    rec.unfinishedTrail={name:h.name,backstory:h.backstory,stage:2};
+    rec.unfinishedTrail={name:h.name,backstory:h.backstory,branch:life.branch,stage:2};
     announce(path.proof+" I need one more trip to floor "+path.floor+".");
   }else if(life.stage===2&&rooms.has(path.floor)){
     life.stage=3;
     delete rec.unfinishedTrail;
     const name=path.name+" · "+h.name+" "+h.surname;
-    life.relic={name,day:t.day,trips:0,kills:0};
+    life.relic={name,bonus:life.branch?alternateBonus[h.backstory]:"attack",day:t.day,trips:0,kills:0};
     announce(path.ending+" I wear "+path.name+" to remember it by.");
   }
 }

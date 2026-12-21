@@ -259,7 +259,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         {trip.party.map((h) => h.name).join(", ")}. This is how it went, from the day they set off.
       </p>
       <TripPlayer
-        heroes={trip.party}
+        departure={trip.day} heroes={trip.party}
         log={trip.result.log}
         results={
           trip.account ? (

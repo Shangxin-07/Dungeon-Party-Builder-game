@@ -1,5 +1,5 @@
 import { investigateReturn } from "./investigations";
-import {chronicle} from "../chronicle";
+import {chronicle,note} from "../chronicle";
 import {recover} from "./care";
 import { rememberCrew } from "./companions";
 /**
@@ -208,7 +208,10 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   for (const s of t.sites) if (s.visitor === o.id) s.visitor = undefined;
   t.sites = t.sites.filter((s) => s.trapped.length || s.items.length || s.bodies.length);
   const rescued = result.rescued;
-  for (const h of rescued) returnHero(t, h);
+  for (const h of rescued) {
+    returnHero(t, h);
+    note(t,h.id,o.name+" came looking for me. I made it out.");
+  }
 
   // Back home: the party's heroes, as they came out of the pit.
   for (const after of result.party) {

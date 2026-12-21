@@ -96,7 +96,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       "Who carried me up? I want to thank them before we go down again.",
       "The last thing I remember is the floor. How much time did I lose?",
       "Somebody rifled through my pockets. I want my things back.")
-      : r.rushed ? "I asked for one night. You put me straight back in the cage. I’ll remember that."
+      : r.rushed ? "I asked for one night. You put me straight back down the pit. I’ll remember that."
       : !today ? "I slept with the lamp on. Thanks for letting me choose when to face the stairs again."
       : returnVoice(h,
         "I heard the others calling me again. Please give me one night here with them.",
@@ -208,7 +208,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       title:exit.hero.name+" left the guild",text:exit.words});
   }
   const event=t.evenings?.pending;
-  if(event) add({id:"evening-"+event.day,priority:"story",hero:home.find(x=>x.id===event.who),
+  if(event) add({id:"evening-"+event.day,priority:"story",hero:t.roster.find(x=>x.id===event.who),
     title:event.title,text:event.text,evening:true});
   const protest=objection(ix,t);
   if(protest&&!protest.agreed)add({id:"protest-"+protest.key,hero:protest.h,priority:"urgent",

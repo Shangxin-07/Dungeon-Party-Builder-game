@@ -1,3 +1,4 @@
+import {jointReturn} from "./lives";
 import {wordSpreads} from "./leadership";
 import {growTogether,fulfilTributes,memory} from "./legacy";
 import {storyReturn,tales} from "./stories";
@@ -254,8 +255,9 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   {
     const crew=t.roster.filter(x=>home.some(y=>x.id===y.id));
     growTogether(ix,t,crew);
+    if(complete)jointReturn(t,crew,floor);
     fulfilTributes(ix,t,o,crew);
-    storyReturn(t,home,floor);
+    storyReturn(t,home,floor,ix);
   }
   if(o.result.outcome==="retreated"&&!o.result.orders.mission){
     for(const q of t.stories?.threads??[]){
@@ -367,7 +369,7 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
   b.askedOn=t.day;
   const reason=b.revived && b.revived.day>=(b.savedOn??0) ?
     b.name+" got me back on my feet on floor "+b.revived.floor+"." : b.savedOn ? b.name+" was on the crew that brought me home on day "+b.savedOn+"." :
-    b.connection && b.returns<2 ? b.name+" is my "+b.connection+". We worked together before I joined." :
+    b.connection && b.returns<2 ? b.name+" is my "+b.connection+". I knew them before I joined." :
     "We’ve come home together "+(b.returns===1?"once":b.returns===2?"twice":b.returns===3?"three times":b.returns+" times")+".";
   const m=opinion(t,h.id);
   const ambitious=h.motivation==="knowledge" || h.motivation==="glory";

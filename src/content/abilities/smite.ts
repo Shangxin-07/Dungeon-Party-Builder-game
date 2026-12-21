@@ -3,7 +3,7 @@ import { defineAbility } from "../types";
 export default defineAbility({
   id: "smite",
   name: "Smite",
-  verb: "calls down a Smite on",
+  verb: "calls down a Smite",
   target: "enemy",
   cost: 5,
   tags: ["spell", "holy", "damage"],

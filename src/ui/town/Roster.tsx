@@ -1,3 +1,4 @@
+import {qualifications} from "../../sim/town/episodes";
 import {bonus, collections, pieces, trail, wearSet} from "../../sim/chronicle";
 import {TimeOff} from "./TimeOff";
 import {trips} from "../../sim/town/leave";
@@ -748,9 +749,11 @@ function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
   if(!record)return null;
   return <section className="hero-tab small">
     {!h.porter&&!h.untrained&&<>
-      <strong>{path.title} · {stage}/3</strong>
+      {!!record.qualifications?.length&&<div>Qualifications · {record.qualifications.map(i=>qualifications[i]).join(" · ")}</div>}
+      {record.paired&&<div><strong>{record.paired.title} · {record.paired.name}</strong> · {record.paired.finished?"Finished on day "+record.paired.finished:record.paired.closed?"Set aside":"Complete a delve together to floor 2 or deeper · +1 trust each"}</div>}
+      <strong>{stage?path.title:"Personal trail"} · {stage}/3</strong>
       {record.unfinishedTrail?.heir ? <div>{record.unfinishedTrail.heirName} {record.unfinishedTrail.stage===3?"finished":"is following"} this trail.</div> : relic ? <div>
-        <strong>{relic.name}</strong> · Personal brooch · +1 attack
+        <strong>{relic.name}</strong> · Personal brooch · +1 {relic.bonus??"attack"}
         <div>{path.clue} {path.proof} {path.ending}</div>
         <div>Found on day {relic.day} in {ix.floor(path.floor).name} · {relic.trips} trips worn · {relic.kills} kills</div>
       </div> : <div>

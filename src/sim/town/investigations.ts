@@ -4,6 +4,7 @@ import { note, collections, trail } from "../chronicle";
 import { awaySet, readyAtHome, stillMissing } from "./read";
 import { book, edit, news } from "./internal";
 import { rememberMaster } from "./loyalty";
+import {temperament} from "../temperament";
 import { voice } from "./voice";
 
 export type Choice = "share" | "study" | "sell";
@@ -42,6 +43,14 @@ export function preferred(h:Hero):Choice {
   return h.alignment==="good"?"share":h.alignment==="evil"?"sell":"study";
 }
 export function pitch(h:Hero){
+  const trait=temperament(h).name;
+  if(trait==="Practical"||trait==="Driven")return voice(h,
+    "Put this where every shift can see it. It might save someone a trip.",
+    "Give me a bench and a clean blade. I want to see what makes it tick.",
+    "Get two buyers in the same room. We’ll have a bidding war.");
+  if(trait==="Cautious")return voice(h,"Warn the town. They deserve to know.",
+    "I’d like to check my notes before anyone takes this away.",
+    "Sell it before it does something expensive.");
   return voice(h,"Our neighbours live over this pit too. Let them see what we found.",
     "Give me a quiet night and the evidence. I want to understand it.",
     "The collector has deep pockets. Let’s see how deep.");

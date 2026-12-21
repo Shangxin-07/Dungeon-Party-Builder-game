@@ -304,11 +304,11 @@ function RecruitPersonality({ hero, town }: { hero: Hero; town: TownState }) {
       </p>
       {ties.length ? (
         <p className="quiet">
-          {ties.map((t) => {
+          {ties.map((t,i) => {
             const other = t.a.id === hero.id ? t.b : t.a;
             return (
               <span key={other.id} className="perk" title={tieLine(t)}>
-                {t.tie.name} of {other.name}
+                {i>0?" · ":""}{t.tie.name} of {other.name}
               </span>
             );
           })}
