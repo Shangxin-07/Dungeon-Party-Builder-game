@@ -48,7 +48,21 @@ export function project(t:TownState,h:Hero,key:string,title:string){
   (s.projects??=[]).push(key);
   t.materials.timber=(t.materials.timber??0)+3;
   wordSpreads(t,h.id,2,h.name+" · "+title);
-  news(t,"Neighbours sent 3 timber for "+title+". New hires gain 1 starting morale per good work, up to 4.","story");
+  const ending:Record<string,string>={
+    steps:"The children learnt to ring the bell for breakfast. Twice, if they wanted seconds.",
+    bell:"A frayed rope snapped this morning. The spare held.",
+    farm:"A line of green has broken through the frost.",
+    kin:"The last bowl went to a child who came back for a second helping.",
+    debt:"The bailiff came to collect. Every door showed him a paid writ.",
+    grave:"Families can visit after the late shift now.",
+    shrine:"A traveller laid the first stone of a second cairn.",
+    ink:"A lost crew followed the new arrows home.",
+    pay:"The last survivor counted out a full wage for the first time in years.",
+    coast:"The last patient walked the last mile without help.",
+    tally:"The first shift up left seven lamps burning in thanks.",
+    badge:"The regiment read every missing name at morning muster."
+  };
+  news(t,title+" · "+(ending[key]??"")+" Neighbours donated 3 timber. New hires gain 1 starting morale per good work, up to 4.","story");
 }
 
 export function objection(ix:Index,t:TownState){

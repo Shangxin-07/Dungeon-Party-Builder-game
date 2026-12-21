@@ -331,7 +331,7 @@ export function HeroCard({
               ? `${shareUnits(ix, h)} ${shareUnits(ix, h) === 1 ? "share" : "shares"}`
               : `${retainer(ix, h)} gold a day at home`}
             ). They'll take silence as a no after{" "}
-            {Math.max(1, ix.lib.town.raises.patienceDays - (h.raiseAsk.waited ?? 0))} more days in
+            {Math.max(1, ix.lib.town.raises.patienceDays - (h.raiseAsk.waited ?? 0))} more {ix.lib.town.raises.patienceDays-(h.raiseAsk.waited??0)<=1?"day":"days"} in
             town.
           </p>
           <button

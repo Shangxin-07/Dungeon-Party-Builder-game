@@ -1,3 +1,4 @@
+import { approach, pursuits } from "./town/threads";
 import {otherTrails} from "./otherTrails";
 import {rotate} from "./town/episodes";
 import type { Hero } from "./hero";
@@ -61,11 +62,16 @@ const endings:Record<string,string>={
 export function trail(h:Pick<Hero,"backstory"|"legacy">&{branch?:number}){
   const [floor,title,clue,proof,name]=paths[h.backstory]??paths.scholar!;
   const alt=otherTrails[h.backstory];
-  if((h.branch??h.legacy?.branch)===1&&alt){
+  const branch=h.branch??h.legacy?.branch??0;
+  // Parity still selects the original relic. Values 0 and 1 are legacy saves.
+  const path=pursuits[Math.floor(branch/2)-1];
+  const expand=(clue:string,proof:string,ending:string|undefined)=>path?
+    {clue:clue+" "+path[0],proof:proof+" "+path[1],ending:(ending??"")+" "+path[2]}:{clue,proof,ending};
+  if(branch%2===1&&alt){
     const [title,clue,proof,name,ending]=alt;
-    return {floor,title,clue,proof,name,ending};
+    return {floor,title,name,...expand(clue,proof,ending)};
   }
-  return {floor,title,clue,proof,name,ending:endings[h.backstory]??endings.scholar};
+  return {floor,title,name,...expand(clue,proof,endings[h.backstory]??endings.scholar)};
 }
 export const collections=[
   ["Pitlight","A wick still smoulders in an abandoned lamp."],
@@ -131,7 +137,7 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
   }
   if(rec.unfinishedTrail?.heir)return;
   if(!life.stage&&rooms.has(1)&&life.branch===undefined){
-    life.branch=rotate(t,"trail-"+h.backstory,2);
+    life.branch=rotate(t,"trail-"+h.backstory,2)+2*(1+approach(t,h,"trail/"+h.backstory));
   }
   const path=trail(h);
   if(life.stage===0&&rooms.has(1)){
@@ -146,7 +152,7 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     life.stage=3;
     delete rec.unfinishedTrail;
     const name=path.name+" · "+h.name+" "+h.surname;
-    life.relic={name,bonus:life.branch?alternateBonus[h.backstory]:"attack",day:t.day,trips:0,kills:0};
+    life.relic={name,bonus:(life.branch??0)%2?alternateBonus[h.backstory]:"attack",day:t.day,trips:0,kills:0};
     announce(path.ending+" I wear "+path.name+" to remember it by.");
   }
 }

@@ -293,7 +293,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       <h2 id="watch-heading">Night of day {raid.day}: raiders at the pit</h2>
       <p className="muted">
         {raid.climbed} monsters climbed out (strength {raid.strength}). The defences held back{" "}
-        {raid.defence}, so {raid.raiders.length} raiders reached the town.
+        {raid.defence}, so {raid.raiders.length} {raid.raiders.length===1?"raider":"raiders"} reached the town.
       </p>
       <TripPlayer
         heroes={raid.defenders}

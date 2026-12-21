@@ -129,6 +129,18 @@ export function farewell(t:TownState,leaver:Hero,dismissed=false) {
 
 export function passedOver(t:TownState,h:Hero) {
   const m=opinionOfMaster(t,h.id);
+  const duty=Object.values(t.posts).some(ids=>ids.includes(h.id))||
+    t.research.desks.some(d=>d.hero===h.id)||Object.values(t.workshops).some(w=>w.workers.includes(h.id));
+  if(duty){
+    m.overlooked=0;
+    const key="duty/"+h.id;
+    if(t.day-(t.sceneCounts?.[key]??-30)>=20){
+      (t.sceneCounts??={})[key]=t.day;
+      news(t,h.name+" · "+(h.motivation==="glory"?"I’ll cover this shift. Save me a place on the next big push.":
+        h.motivation==="knowledge"?"I can learn plenty up here. Bring me a sample next time.":"I’ve got work here. You get them back safe."),"story");
+    }
+    return;
+  }
   if (++m.overlooked!==5) return;
   rememberMaster(t,h.id,-1,"Passed over for five expeditions while fit");
   news(t,h.name+" feels overlooked after five expeditions at home. Trust in you fell by one.","bad");

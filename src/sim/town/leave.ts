@@ -1,3 +1,4 @@
+import { preoccupied } from "./mood";
 import {episodes,line,request,rotate} from "./episodes";
 import {note} from "../chronicle";
 import type {Hero} from "../hero";
@@ -103,6 +104,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   const m=betray(t,h.id,"leave",cost,reason);
   delete m.heard;
   p.care=Math.max(-6,p.care-(death?3:1));
+  if(death)(t.sceneCounts??={})["quiet/"+h.id]=t.day;
   if(death)(p.bereaved[h.id]??=[]).push(q.relative!);
   const words=death?voice(h,
     "Look, I know it’s not your fault. I just… wish there’d been some way to sit with my "+q.relative+" one last time.",
@@ -157,6 +159,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   for(const r of p.away.filter(x=>x.back<=t.day)){
     const h=t.roster.find(x=>x.id===r.id);
     if(!h)continue;
+    if(r.relative)(t.sceneCounts??={})["quiet/"+h.id]=t.day;
     if(r.relative) ((p.goodbyes??={})[h.id]??=[]).push(r.relative);
     if(r.returns===false){
       quit(h);
@@ -223,7 +226,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     reconcileTrust(t,h);
     const m=opinion(t,h.id),last=m.history[0];
     if(!last||last.day!==t.day-2||Math.abs(m.score)<3)continue;
-    if(p.need?.id===h.id||h.memories?.fallen||p.away.some(x=>x.kind==="family"&&x.back===t.day))continue;
+    if(p.need?.id===h.id||preoccupied(t,h))continue;
     const key="trust/"+h.id;
     if(t.day-(t.sceneCounts?.[key]??-20)<14)continue;
     (t.sceneCounts??={})[key]=t.day;
