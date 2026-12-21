@@ -30,8 +30,7 @@ export type Speech = {
   priority: "urgent" | "story" | "guide" | "request" | "chatter";
   action?: { label: string; fold: string; target: string };
 };
-export const clerkNames = ["Edwin", "Mira", "Oswin", "Nessa"];
-export const clerkName = (seed: number) => clerkNames[seed & 3]!;
+export { clerkName, clerkNames } from "../../sim/town/clerk";
 export const ledgerFor = (t: TownState): Ledger => t.advisor ??
   { seed: t.seed, dismissed: {}, journal: [] };
 

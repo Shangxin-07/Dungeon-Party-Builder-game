@@ -1,3 +1,4 @@
+import { chosen, disposition } from "./routes";
 import {gearScore} from "./gear";
 import {project} from "./leadership";
 import {heirlooms} from "../../content/heirlooms";
@@ -115,7 +116,7 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number,ix?:Index){
     }
     if(q.stage==="search"&&home.some(h=>h.id===(q.heir??q.who))&&floor>=tales[q.key].floor){
       q.stage="found";
-      news(t,q.name+" · "+tales[q.key].find,"story");
+      news(t,(q.heirName??q.name)+" · "+(chosen(t,q)?.discovery??"")+" "+inheritedWords(q,tales[q.key].find),"story");
     }
   }
   // Keep room for a shorter lead while a veteran waits for a deep floor. A quest
@@ -157,7 +158,8 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
     const r=q.reply,h=t.roster.find(x=>x.id===(q.heir??q.who));
     if(!r||r.text||r.day>t.day||!h||awaySet(t).has(h.id))continue;
     q.chapter="lead";
-    r.text=inheritedWords(q,letters[q.key][r.share?1:0]);
+    const path=chosen(t,q);
+    r.text=(path?path.action+" · ":"")+inheritedWords(q,letters[q.key][r.share?1:0]);
     r.day=t.day;
     if(r.share)t.stash.push("bandages","bandages");
     else nudgeMorale(ix,h,4,tales[q.key].title,t.day);
@@ -179,11 +181,13 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
   nudgeMorale(ix,h,3,"Personal goal",t.day);
   news(t,h.name+" wanted "+needWords(n)+". Goal met. +3 morale and +1 trust in you.","story");
 }
-export function decideStory(ix:Index,town:TownState,id:string,choice:"accept"|"keep"|"share"){
+export function decideStory(ix:Index,town:TownState,id:string,choice:"accept"|"keep"|"share", approach=0){
   const t=edit(town),q=t.stories?.threads.find(x=>x.who===id),h=t.roster.find(x=>x.id===(q?.heir??id));
   if(!q||!h||awaySet(t).has(h.id))return town;
   if(choice==="accept"){
     if(q.stage!=="offer")return town;
+    if(!Number.isInteger(approach)||approach<0||approach>=5)return town;
+    (t.sceneCounts??={})["story/"+q.who]=disposition(h)*5+approach;
     q.stage="search";
     news(t,words(h,q),"story");
     return t;
@@ -199,6 +203,8 @@ export function decideStory(ix:Index,town:TownState,id:string,choice:"accept"|"k
     for(const x of t.roster)if(!awaySet(t).has(x.id))nudgeMorale(ix,x,6,a.title,t.day);
     q.ending=a.share+" · +6 morale at home";
   }
+  const path=chosen(t,q);
+  if(path)q.ending=path.action+" · "+q.ending;
   rememberMaster(t,h.id,1,a.title);
   news(t,h.name+" · "+q.ending+" · +1 trust in you.","story");
   return t;

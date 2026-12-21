@@ -9,7 +9,8 @@ import { departureRisks, insolvency } from "../../sim/town/career";
 import { GuildRecord, LastCall } from "./GuildRecord";
 import { askConfirm } from "../Confirm";
 import { useEffect, useRef, useState } from "react";
-import { heroNames, materials } from "../../content";
+import { materials } from "../../content";
+import { campaignNames as heroNames } from "../../content/names";
 import { ItemIcon } from "../art/Icon";
 import {
   awaySet,

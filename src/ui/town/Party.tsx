@@ -1,3 +1,4 @@
+import { choices as storyChoices, chosen } from "../../sim/town/routes";
 import { lossesOnFile, replacements, fillLoss } from "../../sim/town/relief";
 import { confirmKit } from "./kitPreview";
 import {succession,successors} from "../../sim/town/settlement";
@@ -355,7 +356,12 @@ export function PartyPanel({
           const away=awaySet(town).has(h.id);
           return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
             <strong>{h.name} · {a.title}</strong> {words(h,q)}{" "}
-            {q.stage==="offer"&&<button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"accept"))}>Follow lead · floor {a.floor}</button>}
+            {q.stage==="offer"&&<details><summary>Follow lead · floor {a.floor} · choose an approach</summary>
+              {storyChoices(q.key,h).map((path,i)=><button key={i} className="btn small" disabled={away}
+                onClick={()=>act(t=>decideStory(ix,t,q.who,"accept",i))}>{path.action}</button>)}
+            </details>}
+            {q.stage==="search"&&chosen(town,q)?.action}
+            {q.stage==="found"&&chosen(town,q)?.discovery}
             {q.stage==="search"&&<span className="muted">{away?"Away":!town.party.includes(h.id)?"Add to party":town.orders.mission||floor<a.floor?"Check orders":"Ready to search"}</span>}
             {q.stage==="found"&&<>
               <button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"keep"))}>{a.keep} · {a.reward} +2 {a.stat}</button>
