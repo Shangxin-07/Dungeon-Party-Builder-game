@@ -88,7 +88,7 @@ export type Stories={
   risks?:Record<string,string>; nextVisit?:number;lastHost?:string;
   tributes?:import("./legacy").Tribute[];memories?:import("./legacy").Memory[];threads:Thread[];need?:Need;asked?:string[]};
 export function inheritedWords(q:Thread,text:string){
-  return q.heir ? "From "+q.name+"’s papers · "+text : text;
+  return q.heir ? q.name+" told me, “"+text+"”" : text;
 }
 export function words(h:Hero,q:Thread){
   const a=tales[q.key];
