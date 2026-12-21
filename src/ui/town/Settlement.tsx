@@ -3,7 +3,7 @@ import {showFold} from "../Fold";
 import {tales,nextFloor} from "../../sim/town/stories";
 import {inviteAt,retireAt,obligations,passOn,successors,unfinished} from "../../sim/town/settlement";
 import {useState} from "react";
-import {heroNames} from "../../content";
+import { campaignNames as heroNames } from "../../content/names";
 import type {TownState} from "../../sim/town";
 import {dreams,callBlock,callFriend,contact,retire,retireBlock,roles,savings,toggleCare,trips,workplace} from "../../sim/town/settlement";
 import {standing} from "../../sim/town/read";

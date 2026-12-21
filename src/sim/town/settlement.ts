@@ -1,3 +1,4 @@
+import {disposition} from "./routes";
 import {pickName} from "./start";
 import {introduce} from "../ties";
 import {filedAway} from "./parties";
@@ -214,7 +215,10 @@ export function passOn(town:TownState,owner:string,to:string){
   if(!q||!x||!unfinished(t,q.heir??owner).includes(q)||!t.settlement?.retired.some(r=>r.hero.id===owner)
     ||(q.heir&&t.roster.some(p=>p.id===q.heir)))throw new TownError("Choose an available successor.");
   q.heir=x.id;q.heirName=x.name;
-  if(q.stage==="offer")q.stage="search";
+  if(q.stage==="offer"){
+    q.stage="search";
+    (t.sceneCounts??={})["story/"+owner]=disposition(x)*5;
+  }
   if(q.chapter==="lead")q.chapter="search";
   memory(t,x,"A promise to "+q.name,"I’ll carry on "+q.name+"’s search. "+tales[q.key].title+" · floor "+(q.stage==="done"?nextFloor(q):tales[q.key].floor)+".");
   return t;

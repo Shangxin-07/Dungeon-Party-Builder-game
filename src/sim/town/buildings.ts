@@ -4,7 +4,7 @@
 import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, TownError } from "./state";
-import { materialsShort, repairCost } from "./read";
+import { awaySet, materialsShort, repairCost } from "./read";
 import { book, edit, useMaterials } from "./internal";
 
 /** The next level of a building, if there is one. */
@@ -61,7 +61,7 @@ export function upgrade(ix: Index, town: TownState, buildingId: string): TownSta
 export function builderHands(
   ix: Index,
   town: TownState,
-  away: ReadonlySet<string> = new Set(),
+  away: ReadonlySet<string> = awaySet(town),
 ): { heroes: Hero[]; work: number } {
   const rules = ix.lib.town.helpers;
   const heroes = town.roster.filter(

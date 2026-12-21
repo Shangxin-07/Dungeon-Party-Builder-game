@@ -1,3 +1,4 @@
+import { clerkName } from "./clerk";
 import { emptyCompanions } from "./companions";
 /**
  * Starting a town, and the daily crop of recruits.
@@ -23,6 +24,12 @@ export function pickName(town: TownState, names: readonly string[], rng: Rng): s
   for(const x of [...town.settlement?.retired??[],...town.companions.exits??[]])taken.add(x.hero.name);
   for(const o of town.offers)if(o.hero)taken.add(o.hero.name);
   for(const r of Object.values(town.records))if(r.unfinishedTrail)taken.add(r.unfinishedTrail.name);
+  for(const body of town.bodies) taken.add(body.hero.name);
+  for(const q of town.stories?.threads??[]){
+    taken.add(q.name);
+    if(q.heirName)taken.add(q.heirName);
+  }
+  taken.add(clerkName(town.advisor?.seed ?? town.seed));
   if(!names.length)names=["Visitor"];
   const free = names.filter((n) => !taken.has(n));
   if (free.length) return rng.pick(free);

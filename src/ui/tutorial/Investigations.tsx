@@ -42,7 +42,7 @@ export function Investigations({town,act}:{town:TownState; act:Act}){
           <p>Send {h.name} with your next crew when ready. No deadline.</p>
         </>:q.found===undefined?<p>Have {h.name} visit a room on floor {q.floor} and return.</p>:<>
           <p>{clue[1]}</p>
-          <p>{h.name} · {pitch(h)}</p>
+          <p>{h.name} · {pitch(h,town,q)}</p>
           <div className="speaker-nav">{(Object.keys(options) as Choice[]).map(c=>
             <button disabled={!ready} key={c} onClick={()=>act(t=>respond(t,q.floor,h.id,c))}>
               {options[c].label} · {options[c].reward} · {preferred(h)===c?"+1":"−1"} trust

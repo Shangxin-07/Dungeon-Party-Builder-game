@@ -1,3 +1,4 @@
+import {chosen} from "./routes";
 import {note} from "../chronicle";
 import {mournFriend} from "./care";
 import {venueVisit} from "./settlement";
@@ -176,7 +177,7 @@ export function fulfilTributes(ix:Index,t:TownState,o:Outing,home:Hero[]){
     if(v.path==="finish"&&q&&o.result.deepestFloor>=tales[q.key].floor){
       const a=tales[q.key];
       h.stats={...h.stats,[a.stat]:h.stats[a.stat]+1};
-      v.ending=h.name+" finished "+v.name+"’s search. From the last page · “"+a.find+"” +1 "+a.stat+".";
+      v.ending=h.name+" finished "+v.name+"’s search. From the last page · “"+(chosen(t,q)?.discovery??"")+" "+a.find+"” +1 "+a.stat+".";
       q.stage="done";
       q.ending=v.ending;
     }else if(v.path==="avenge"&&o.result.floorKills[v.floor]){

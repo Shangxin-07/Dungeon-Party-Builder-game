@@ -1,3 +1,4 @@
+import { approach, pursuits } from "./threads";
 import {note} from "../chronicle";
 import type {Hero} from "../hero";
 import {rotate} from "./episodes";
@@ -28,7 +29,8 @@ export function jointReturn(t:TownState,crew:Hero[],floor:number){
       const other=x&&t.records[x.id]?.paired;
       if(!x||other?.id!==h.id||other.closed||other.finished)continue;
       q.finished=other.finished=t.day;
-      const [title,,,ending]=pairs[q.scene]!;
+      const [title,,,base]=pairs[q.scene]!;
+      const ending=base+" "+(pursuits[t.sceneCounts?.["joint/"+h.id]??-1]?.[2]??"");
       for(const person of [h,x]){
         note(t,person.id,title+" · "+ending);
         rememberMaster(t,person.id,1,title);
@@ -46,7 +48,10 @@ export function jointReturn(t:TownState,crew:Hero[],floor:number){
     const [title,first,second]=pairs[scene]!;
     r.paired={id:x.id,name:x.name,day:t.day,scene,title};
     t.records[x.id]!.paired={id:h.id,name:h.name,day:t.day,scene,title};
-    const words=h.name+" "+first+" and "+x.name+" "+second+". Complete another delve together to floor 2 or deeper.";
+    const route=approach(t,h,"joint/"+scene);
+    const counts=t.sceneCounts??={};
+    counts["joint/"+h.id]=counts["joint/"+x.id]=route;
+    const words=h.name+" "+first+" and "+x.name+" "+second+". "+h.name+" · "+pursuits[route]![0]+" Complete another delve together to floor 2 or deeper.";
     for(const person of [h,x])note(t,person.id,words);
     news(t,title+" · "+words,"story");
   }
@@ -80,7 +85,9 @@ export function homeLife(t:TownState,away:ReadonlySet<string>){
     if(day%8)continue;
     const index=r.projectIndex??=rotate(t,"home",projects.length);
     const part=day/8-1;
-    const words=projects[index]![part]!+(part===2?voice(h,
+    const routes=t.sceneCounts??={};
+    const path=routes["home/"+h.id]??=approach(t,h,"home/"+index);
+    const words=projects[index]![part]!+" "+pursuits[path]![part]!+(part===2?voice(h,
       " I’m glad I could help."," A good day’s work."," They’d be bloody lost without me."):"");
     note(t,h.id,words);
     if(part===2)rememberMaster(t,h.id,1,"A place in the guild");
