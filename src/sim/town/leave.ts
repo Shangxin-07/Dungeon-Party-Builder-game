@@ -181,7 +181,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   const away=awaySet(t);
   for(const h of t.roster){
     const letters=t.records[h.id]?.letters;
-    if(letters?.length&&letters[0]!.due<=t.day&&readyAtHome(h,away))
+    if(letters?.length&&letters[0]!.due<=t.day&&readyAtHome(h,away)&&!preoccupied(t,h))
       speak(t,h,"A few days later",letters.shift()!.words);
   }
   const q=p.need;
@@ -198,7 +198,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     for(let offset=0;offset<cycle.length;offset++){
       const kind=cycle[(p.serial+offset)%cycle.length]!;
       if(kind==="family" && t.day<25)continue;
-      const eligible=t.roster.filter(h=>readyAtHome(h,away)&&!h.untrained&&
+      const eligible=t.roster.filter(h=>readyAtHome(h,away)&&!h.untrained&&!preoccupied(t,h)&&
         t.day-(p.visits[h.id]?.[kind]??-24)>=24&&(t.records[h.id]?.trips??0)>=3&&
         (kind!=="exam"||!fullyQualified(t,h))&&(kind!=="family"||relatives(p,h).length>0));
       const h=eligible.length?eligible[p.serial%eligible.length]:undefined;

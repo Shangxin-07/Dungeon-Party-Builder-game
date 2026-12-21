@@ -18,7 +18,7 @@ import {introduce,knownFamily} from "../ties";
 // Store a copy of the actual offer on the event for old saves.
 export const volumes=[
   [["Return the letter unopened · +1 trust","trust"],["Sell the seal · 10 gold","gold"],["Read the confession · +5 morale","courage"]],
-  [["Turn the mirror to the wall · −15 fatigue","relief"],["Teach the parry · fit heroes at home +2 morale","feast"],["Face the reflection · +8 morale or 25% chance of nightmares","wager"]],
+  [["Turn the mirror to the wall · −15 fatigue","relief"],["Teach the parry · fit heroes at home +2 morale","feast"],["Face the reflection · +8 morale or 25% chance of +30 fatigue in two days","wager"]],
   [["Cut two bandages · +2 bandages","linen"],["Organise a rest rota · fit heroes at home −5 fatigue","rest"],["Keep the names private · +1 trust","trust"]],
   [["Call in the debt · 3 timber now","wood"],["Arrange delivery · 4 timber in two days","help"],["Auction the deed · 10 gold","gold"]]
 ] as const;
@@ -47,6 +47,7 @@ const available=(t:TownState)=> {
   return t.roster.filter(h=>readyAtHome(h,away));
 };
 export function pauseReason(t:TownState,e:Event){
+  if(e.kind==="social"&&!standing(t,"tavern")&&!standing(t,"library")) return "Repair the Tavern or Library first";
   if((e.kind==="tavern"||e.kind==="library")&&!standing(t,e.kind)) return "Building needs repair";
   const fit=available(t);
   for(const id of [e.who,e.other]) if(id&&!fit.some(h=>h.id===id))
@@ -61,7 +62,7 @@ function resolveLater(t:TownState){
   if(!h)return;
   if(due.kind==="nightmare"){
     h.fatigue=Math.min(100,h.fatigue+30);
-    report(t,"The last page",h.name+" woke up reciting the cursed book backwards. +30 fatigue. The ink has faded.",true);
+    report(t,"A bad night",h.name+" woke up shouting at something only they could see. +30 fatigue.",true);
   }else if(due.kind==="lesson"){
     h.technique=true;
     report(t,"The missing stroke",h.name+" mastered the technique from the Library. +1 attack permanently.");
@@ -211,7 +212,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.text=(kept?"You sent me with "+kept.name+". I owe you one. ":"You’ve kept faith with me. ")+"I can lend a hand or share my supplies.";
     e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
   }
-  if(e.text===s.lastText&&kind==="library"){
+  if(e.text===s.lastText&&kind==="library"&&e.volume===0){
     e.title="A page out of place";
     e.text="I found a fresh page tucked into my notes. "+(e.monster?"It shows the tracks of a "+ix.monster(e.monster).name+". ":"")+"The ink moves whenever I speak.";
   }

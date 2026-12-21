@@ -88,7 +88,7 @@ export type Stories={
   risks?:Record<string,string>; nextVisit?:number;lastHost?:string;
   tributes?:import("./legacy").Tribute[];memories?:import("./legacy").Memory[];threads:Thread[];need?:Need;asked?:string[]};
 export function inheritedWords(q:Thread,text:string){
-  return q.heir ? q.name+" told me, “"+text+"”" : text;
+  return q.heir ? "From "+q.name+"’s papers · "+text : text;
 }
 export function words(h:Hero,q:Thread){
   const a=tales[q.key];
@@ -112,7 +112,7 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number,ix?:Index){
   for(const q of s.threads){
     if(q.chapter==="search"&&home.some(h=>h.id===(q.heir??q.who))&&floor>=nextFloor(q)){
       q.chapter="found";
-      news(t,q.name+" · "+heirlooms[q.key][2],"story");
+      news(t,(q.heirName??q.name)+" · "+inheritedWords(q,heirlooms[q.key][2]),"story");
     }
     if(q.stage==="search"&&home.some(h=>h.id===(q.heir??q.who))&&floor>=tales[q.key].floor){
       q.stage="found";
@@ -153,13 +153,16 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
   const s=t.stories;
   if(!s)return;
   // A retired owner's quest stays open so it can still be passed on.
-  for(const q of s.threads)if(!q.heir&&!t.settlement?.retired.some(r=>r.hero.id===q.who)&&q.stage!=="done"&&!carried(t,q))q.stage="left";
+  for(const q of s.threads)if(!q.heir&&!t.settlement?.retired.some(r=>r.hero.id===q.who)&&q.stage!=="done"&&!carried(t,q)&&q.stage!=="left"){
+    (t.sceneCounts??={})["paused/"+q.who]=q.stage==="found"?2:q.stage==="search"?1:0;
+    q.stage="left";
+  }
   for(const q of s.threads){
     const r=q.reply,h=t.roster.find(x=>x.id===(q.heir??q.who));
     if(!r||r.text||r.day>t.day||!h||awaySet(t).has(h.id))continue;
     q.chapter="lead";
     const path=chosen(t,q);
-    r.text=(path?path.action+" · ":"")+inheritedWords(q,letters[q.key][r.share?1:0]);
+    r.text=inheritedWords(q,letters[q.key][r.share?1:0]+(path?" "+path.reply:""));
     r.day=t.day;
     if(r.share)t.stash.push("bandages","bandages");
     else nudgeMorale(ix,h,4,tales[q.key].title,t.day);
@@ -189,7 +192,7 @@ export function decideStory(ix:Index,town:TownState,id:string,choice:"accept"|"k
     if(!Number.isInteger(approach)||approach<0||approach>=5)return town;
     (t.sceneCounts??={})["story/"+q.who]=disposition(h)*5+approach;
     q.stage="search";
-    news(t,words(h,q),"story");
+    news(t,h.name+" · "+chosen(t,q)!.action+" · "+words(h,q),"story");
     return t;
   }
   if(q.stage!=="found")return town;

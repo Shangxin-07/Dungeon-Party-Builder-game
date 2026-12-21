@@ -127,10 +127,13 @@ export function farewell(t:TownState,leaver:Hero,dismissed=false) {
   if(voice) t.companions.farewells=[...notices,voice].slice(-16);
 }
 
+export function onTownDuty(t:TownState,h:Hero){
+  return Object.values(t.posts).some(ids=>ids.includes(h.id))||
+    t.research.desks.some(d=>d.hero===h.id)||Object.values(t.workshops).some(w=>w.workers.includes(h.id));
+}
 export function passedOver(t:TownState,h:Hero) {
   const m=opinionOfMaster(t,h.id);
-  const duty=Object.values(t.posts).some(ids=>ids.includes(h.id))||
-    t.research.desks.some(d=>d.hero===h.id)||Object.values(t.workshops).some(w=>w.workers.includes(h.id));
+  const duty=onTownDuty(t,h);
   if(duty){
     m.overlooked=0;
     const key="duty/"+h.id;
