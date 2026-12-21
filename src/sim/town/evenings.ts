@@ -1,5 +1,6 @@
+import {diversify} from "./origins";
 import { preoccupied } from "./mood";
-import {rotate} from "./episodes";
+import {draw,rotate} from "./episodes";
 import {voice} from "./voice";
 import {applyKills} from "../dungeon";
 import {rollRecruit,type Hero} from "../hero";
@@ -49,6 +50,8 @@ const available=(t:TownState)=> {
 export function pauseReason(t:TownState,e:Event){
   if(e.kind==="social"&&!standing(t,"tavern")&&!standing(t,"library")) return "Repair the Tavern or Library first";
   if((e.kind==="tavern"||e.kind==="library")&&!standing(t,e.kind)) return "Building needs repair";
+  const busy=t.roster.find(h=>(h.id===e.who||h.id===e.other)&&preoccupied(t,h));
+  if(busy)return busy.name+" needs time alone.";
   const fit=available(t);
   for(const id of [e.who,e.other]) if(id&&!fit.some(h=>h.id===id))
     return (t.roster.find(h=>h.id===id)?.name??"A companion")+(awaySet(t).has(id)?" is away. Decide when they return.":" is unavailable");
@@ -135,17 +138,17 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
         ["The wrong turn"," wiped out my chalk marks on the way back."],
         ["A heavy pack"," dumped the wet rope in my pack again."],
         ["Out of earshot"," keeps racing ahead until nobody can hear a warning."]
-      ][rotate(t,"quarrel",5)]!;
+      ][draw(t,"quarrel",5)]!;
       e.title=title!;
       e.text=b.name+line!+" "+voice(h,"Could we talk it through?","We need a rule about that.","I’m done covering for that idiot.");
       e.choices=["Hear both sides · become friends","Take my side · rivals lose mutual cover, I gain 1 trust in you"];
     }else if(h.level!==x.level||e.roll>50){
       e.social="lesson"; e.title="A spare hour";
-      e.text=voice(h,"May I show ","I’ll teach ","Somebody has to teach ")+b.name+[" how to catch a blade on the guard"," how to brace a door"," the hand signs for danger"," how to splint a wrist"," how to judge a drop by ear"][rotate(t,"lesson",5)]+(h.alignment==="good"?"?":".");
+      e.text=voice(h,"May I show ","I’ll teach ","Somebody has to teach ")+b.name+[" how to catch a blade on the guard"," how to brace a door"," the hand signs for danger"," how to splint a wrist"," how to judge a drop by ear"][draw(t,"lesson",5)]+(h.alignment==="good"?"?":".");
       e.choices=["Pair up · mentor and student, both +3 morale","Practise separately · both +1 morale"];
     }else{
       e.social="meal"; e.title="A place at the table";
-      e.text=b.name+[" saved half a loaf for me. "," kept my soup hot. "," split the last apple with me. "," remembered how I take my tea. "," brought a stool over for me. "][rotate(t,"meal",5)]+voice(h,"Can we set another place?","I owe them dinner.","Don’t tell anyone I like them.");
+      e.text=b.name+[" saved half a loaf for me. "," kept my soup hot. "," split the last apple with me. "," remembered how I take my tea. "," brought a stool over for me. "][draw(t,"meal",5)]+voice(h,"Can we set another place?","I owe them dinner.","Don’t tell anyone I like them.");
       e.choices=["Share a table · become friends","Leave them be · both +1 morale"];
     }
   }else if(kind==="tavern"){
@@ -194,7 +197,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       volumes[volume-1]!.map(([label])=>label);
   }else if(kind==="invite"){
     const name=pickName(t,names,rng);
-    const guest=rollRecruit(ix,{id:"guest-"+t.day,name},rng,2);
+    const guest=diversify(ix,t,rollRecruit(ix,{id:"guest-"+t.day,name},rng,2));
     const choices=["old friend","former companion","neighbour"];
     if(knownFamily(h)&&knownFamily(guest)&&!Object.values(h.contacts??{}).includes("cousin"))choices.unshift("cousin");
     const options=choices.filter(c=>c!==s.lastRelation);

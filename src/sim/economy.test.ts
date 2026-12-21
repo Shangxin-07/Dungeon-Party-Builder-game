@@ -70,7 +70,7 @@ describe("the Market", () => {
     const kinds = new Set(t.ledger.map((l) => l.kind));
     // The whole roster went down, so nobody drew a retainer (M7.12); they took shares.
     expect(kinds).toEqual(
-      new Set(["bought", "sold", ...(t.lastTrip!.goldEarned ? ["haul", "shares"] : [])]),
+      new Set(["bought", "sold", ...(t.lastTrip!.result.gifts?.length ? ["gifts"] : []), ...(t.lastTrip!.goldEarned ? ["haul", "shares"] : [])]),
     );
     const start = fresh().gold;
     expect(t.ledger.reduce((s, l) => s + l.amount, 0)).toBe(t.gold - start);

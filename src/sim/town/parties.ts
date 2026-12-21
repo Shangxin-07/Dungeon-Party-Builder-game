@@ -2,7 +2,7 @@
  * Picking the party, standing orders, parties on file and rescue plans.
  */
 import type { StandingOrders } from "../expedition";
-import type { Hero } from "../hero";
+import { fatigueTier,type Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, type SavedParty, TownError } from "./state";
 import { awaySet, findHero, searchFloor } from "./read";
@@ -60,7 +60,11 @@ export const filedCrew=(t:TownState)=>t.parties.find(p=>
   p.heroes.length===t.party.length && p.heroes.every(id=>t.party.includes(id)));
 
 function protectAway(t:TownState,slot:number){
-  if(filedAway(t,slot))throw new TownError("This party is away below. Save the current crew as a new party.");
+  if(!filedAway(t,slot))return;
+  const p=t.parties[slot]!;
+  const leave=t.personal?.away.find(r=>[...p.heroes,...p.porters].includes(r.id));
+  throw new TownError((leave?"A member is on leave until day "+leave.back:"This party is away below")+
+    ". Save the temporary crew as a new party.");
 }
 
 /** Default name for a party slot: Party A, Party B, ... */
@@ -150,6 +154,21 @@ export function fileGap(ix: Index, town: TownState, slot: number): string | unde
     words.join(", ") + " won't go: " + p.name + " is " + going.length + " of " + p.heroes.length +
     (role("healer") ? "." : ", with no healer.")
   );
+}
+
+export function readyForRotation(ix:Index,t:TownState,h:Hero){
+  return !awaySet(t).has(h.id)&&h.condition==="ok"&&h.hp>0&&!h.injuries.length&&!fatigueTier(ix,h);
+}
+
+/** A working copy only. Departure still uses the regular warnings and checks. */
+export function pickAvailable(ix:Index,t:TownState,slot:number){
+  const draft=pickParty(ix,t,slot);
+  const ready=(id:string)=>readyForRotation(ix,t,findHero(draft,id)!);
+  draft.party=draft.party.filter(ready);
+  draft.porters=draft.porters.filter(ready);
+  if(!draft.party.length)throw new TownError("Nobody is ready. Wait or pick a different crew.");
+  if(draft.leader&&!draft.party.includes(draft.leader))delete draft.leader;
+  return draft;
 }
 
 /**

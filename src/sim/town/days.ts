@@ -507,11 +507,11 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   storyDay(ix, t);
   tributeDay(ix,t,town);
   personalDay(ix,t,away);
+  leaveDay(ix,t,h=>{quit(ix,t,h);reconcile(t);});
   homeLife(t,away);
   eveningDay(ix,t,names);
   townVisits(ix,t);
   settlementDay(ix,t,town);
-  leaveDay(ix,t,h=>{quit(ix,t,h);reconcile(t);});
   releaseCover(ix,t);
   return t;
 }

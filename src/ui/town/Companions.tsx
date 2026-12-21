@@ -57,7 +57,7 @@ export function suggestSwap(t:TownState,q:Request) {
   return candidates.sort((a,b)=>b.score-a.score)[0];
 }
 
-export function CrewRequests({town,act,crew}:{town:TownState;act:Act;crew?:string[]}) {
+export function CrewRequests({town,act,crew,all=false}:{town:TownState;act:Act;crew?:string[];all?:boolean}) {
   const ids=crew??town.party;
   const plan=crewPlan(ix,town,ids);
   const name=(id:string)=>town.roster.find(h=>h.id===id)?.name;
@@ -78,7 +78,7 @@ export function CrewRequests({town,act,crew}:{town:TownState;act:Act;crew?:strin
     const pause=waitingFor(town,q);
     const swap=crew?undefined:suggestSwap(town,q);
     const together=ids.includes(q.who)&&ids.includes(q.friend);
-    if (crew && !ids.includes(q.who) && !ids.includes(q.friend)) return null;
+    if (!all && !ids.includes(q.who)) return null;
     const status=q.state==="apart"?"Broken promise":q.state==="accepted"?"Promised":q.state==="later"?"Deferred":"Request";
     const split=ids.includes(q.who) && !together;
     const separate=crew && !together;

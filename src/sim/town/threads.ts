@@ -1,6 +1,6 @@
 import type {Hero} from "../hero";
 import type {TownState} from "./state";
-import {rotate} from "./episodes";
+import {draw} from "./episodes";
 import {disposition} from "./routes";
 
 // Progression for automatic stories. Never roll a second time when reading a diary.
@@ -22,6 +22,6 @@ export const pursuits=[
   ["I’ll start a rumour and see who bites.","Someone came running to correct me.","Best bloody lie I ever told."]
 ] as const;
 
-export function approach(t:TownState,h:Hero,kind:string){
-  return disposition(h)*5+rotate(t,"path/"+kind+"/"+h.alignment,5);
+export function approach(t:TownState,h:Hero,_kind:string){
+  return disposition(h)*5+draw(t,"path/"+h.alignment,5);
 }

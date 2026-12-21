@@ -9,6 +9,7 @@ import {pickName} from "./town/start";
 import {mournFriend,welcomeBack} from "./town/care";
 import {chronicle,trail} from "./chronicle";
 import type {ExpeditionResult} from "./expedition";
+import {line} from "./town/episodes";
 import {grant,leaveDay,needWords} from "./town/leave";
 import {homeLife,jointReturn} from "./town/lives";
 import {opinion} from "./town/loyalty";
@@ -117,12 +118,14 @@ it("exam request, qualification and follow-up remain linked across saves",()=>{
   t.personal!.serial=2;
   delete t.personal!.need;
   tick(t);
-  expect(needWords(h,t.personal!.need!)).toContain("surveyors");
+  const exam=t.personal!.need!;
+  expect(exam.kind).toBe("exam");
+  expect(needWords(h,exam)).toContain(line(exam,0));
   const u=load(grant(t,h.id,"exam"));
   u.day+=4;tick(u);
-  expect(u.records[h.id]?.qualifications).toEqual([0]);
+  expect(u.records[h.id]?.qualifications).toEqual([exam.scene]);
   u.day+=6;tick(u);
-  expect(u.personal?.events[0]?.words).toContain("in print");
+  expect(u.personal?.events[0]?.words).toContain(line(exam,3));
 });
 it("evil heroes keep their anger when refused a final visit",()=>{
   const t=guild(),a=t.roster[0]!;

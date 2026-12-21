@@ -351,6 +351,7 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
       const outside=!home.some(x=>x.id===b.id);
       if(outside && (trust(b)<3 || b.lost || friend?.porter)) return [];
       if (!friend || busy(friend.id) || trust(b)<2) return [];
+      if(t.parties.some(p=>p.heroes.includes(h.id)&&p.heroes.includes(b.id)))return [];
       const reverse=book.bonds[b.id]?.find(x=>x.id===h.id);
       const asked=Math.max(b.askedOn??0,reverse?.askedOn??0);
       if (asked && Math.max(b.savedOn??0,b.revived?.day??0)<=asked) return [];

@@ -45,7 +45,8 @@ export function tieBetween<H extends Who>(
   for (const tie of ix.lib.ties) {
     // Every tie rolls, fitting or not, so adding one doesn't reshuffle the others.
     const roll = rng.next();
-    if (tie.sameSurname && (!knownFamily(p)||!knownFamily(q)||p.surname !== q.surname)) continue;
+    if (tie.sameSurname && (!knownFamily(p)||!knownFamily(q)||p.surname !== q.surname ||
+      (p.backstory!==q.backstory && [p,q].some(h=>["farmhand","miners-child"].includes(h.backstory))))) continue;
     const [first, second] = tie.between;
     const order: [H, H] | undefined =
       fits(ix, p, first) && fits(ix, q, second)

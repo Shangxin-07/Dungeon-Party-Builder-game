@@ -7,6 +7,7 @@ import {awaySet} from "../src/sim/town/read";
  *   npm run days                               # 40 days, sending a party to floor 1
  *   npm run days -- --gate-opening --parties --policy 1 --days 40 --runs 200 --seed 1
  *   npm run days -- --policy idle              # never go down: watch it get worse
+ *   npm run days -- --campaign --metrics --gate-opening --parties --policy climb --build --investigate --days 60 --runs 20 --seed 1
  *   npm run days -- --policy 2 --build         # floor 2 trips, build defences when affordable
  *   npm run days -- --days 60 --seed 7 --runs 200   # summary over many towns
  *   npm run days -- --policy 2 --build --static     # never rotate the party
@@ -33,7 +34,8 @@ import {awaySet} from "../src/sim/town/read";
 import {available,needsHeir,preferred,respond,openTrails,inheritTrail} from "../src/sim/town/investigations";
 import {exportSave,importSave} from "../src/sim/save";
 import {grant} from "../src/sim/town/leave";
-import { heroNames, library } from "../src/content";
+import {campaignNames} from "../src/content/names";
+import { heroNames as scenarioNames, library } from "../src/content";
 import { STATS } from "../src/content/types";
 import { bestClass, fatigueTier, heroSheet, heroTitle, type Hero } from "../src/sim/hero";
 import { openClasses } from "../src/sim/levels";
@@ -138,6 +140,7 @@ const ix = indexLibrary(
       }
     : lib0,
 );
+const heroNames=flag("campaign")?campaignNames:scenarioNames;
 const days = Number(arg("days") ?? 40);
 const policy = arg("policy") ?? "1";
 const deepestFloor = Math.max(...library.floors.map((f) => f.depth));
@@ -632,6 +635,9 @@ const goldAt: Record<number, number[]> = {};
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
   if (!gateOpening) t = autoStart(ix,t);
+  const trips:object[]=[];
+  const checkpoints:object[]=[];
+  const nights=new Map<number,TownState["pit"][number]>();
   let printed = 0;
   const seen = new Set<number>();
   const launched = new Set<string>();
@@ -658,6 +664,7 @@ function play(seed: number, print: boolean) {
       if(t.day%30===0)t=importSave(ix,exportSave(t,new Date(0)));
     }
     t = step(t);
+    if(flag("metrics"))for(const n of t.pit)nights.set(n.day,n);
     const store = { ...t.materials };
     t = settleByRule(ix, t, haulRule);
     for (const [id, n] of Object.entries(t.materials))
@@ -678,6 +685,12 @@ function play(seed: number, print: boolean) {
     for (const trip of t.trips.filter((x) => !heard.has(key(x)))) {
       // A deserter's account (M7.05): the trip itself is counted when it's heard of.
       if (trip.account) continue;
+      if(flag("metrics"))trips.push({
+        day:trip.day,back:trip.back,target:trip.result.orders.targetFloor,depth:trip.result.deepestFloor,
+        outcome:trip.result.outcome,kills:trip.result.floorKills,coins:trip.coins,sales:trip.receipts?.sales,
+        value:trip.goldEarned,injuries:Object.keys(trip.injuries??{}).length,
+        crew:trip.party.map(h=>({level:h.level,alignment:h.alignment,weapon:h.equipment.weapon,armour:h.equipment.armor}))
+      });
       tally.trapped += trip.trapped?.length ?? 0;
       tally.deserted += trip.result.deserters?.length ?? 0;
       tally.disobeyed += trip.result.disobeyed;
@@ -695,6 +708,9 @@ function play(seed: number, print: boolean) {
     for (const o of t.offers) if (!launched.has(o.id)) (launched.add(o.id), tally.offers++);
     for (const c of CHECKPOINTS)
       if (c <= days && t.day >= c && !seen.has(c)) {
+        if(flag("metrics"))checkpoints.push({day:t.day,gold:t.gold,ore:t.materials["iron-ore"]??0,
+          pay:retainerBill(ix,t),buildings:{...t.buildings},chapters:Object.keys(t.story).length,
+          cases:t.investigations?.length??0,roster:t.roster.length});
         seen.add(c);
         (goldAt[c] ??= []).push(t.gold);
         if (t.roster.filter(h=>!h.porter).length >= 8) eightAt[c] = (eightAt[c] ?? 0) + 1;
@@ -719,6 +735,9 @@ function play(seed: number, print: boolean) {
       gold:t.gold,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
+  if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,checkpoints,trips,
+    ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
+      .map(({day,strength,defence,outcome})=>({day,strength,defence,outcome}))}));
   tally.unpaid += unpaidDays.size;
   tally.rose += roseNews.size;
   for (const text of wallNews.values()) {

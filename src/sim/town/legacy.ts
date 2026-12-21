@@ -1,3 +1,4 @@
+import {draw} from "./episodes";
 import {chosen} from "./routes";
 import {note} from "../chronicle";
 import {mournFriend} from "./care";
@@ -30,6 +31,7 @@ export function memory(t:TownState,h:Hero,title:string,text:string){
 }
 
 export function growTogether(ix:Index,t:TownState,home:Hero[]){
+  const counts=t.sceneCounts??={};
   for(const h of home){
     for(const b of t.companions.bonds[h.id]??[]){
       const friend=home.find(x=>x.id===b.id);
@@ -49,7 +51,8 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
           memory(t,h,"The third lesson",friend.name+" let me take the lead today. "+
             (learned?"I knew the drill. +3 morale.":"I can do it on my own now. +1 "+skill+" permanently."));
         }
-      }else if(b.relationship==="rivals"&&h.id<friend.id){
+      }else if([h,friend].some(x=>counts["bondDay/"+x.id]===t.day))continue;
+      else if(b.relationship==="rivals"&&h.id<friend.id){
         b.truce=(b.truce??0)+1;
         other.truce=b.truce;
         const need=b.abandoned||other.abandoned?4:2;
@@ -61,14 +64,25 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
             friend.grudges=friend.grudges?.filter(id=>id!==h.id);
           }
           other.relationship=b.relationship="friends";
-          memory(t,h,"A truce",need===4?"Four trips since the desertion. "+friend.name+" stayed beside me every time. I can forgive that.":friend.name+" held the lantern for me all the way out. Twice now. I’m done keeping score. We’ll cover each other again.");
+          counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
+          memory(t,h,"A truce",need===4?"Four trips since the desertion. "+friend.name+" stayed beside me every time. I can forgive that.":friend.name+[
+            " held the lantern for me all the way out. Twice now. I’m done keeping score.",
+            " waited for me at the last turning. I’d have walked straight past it.",
+            " offered me the last mouthful of water. We shared it."
+          ][draw(t,"truce",3)]+" We’ll cover each other again.");
         }
       }else if(!b.relationship&&!other.relationship&&b.returns>=4&&h.id<friend.id){
-        if(h.alignment!==friend.alignment&&h.alignment!=="neutral"&&friend.alignment!=="neutral"&&b.returns===4){
+        if(h.alignment!==friend.alignment&&h.alignment!=="neutral"&&friend.alignment!=="neutral"&&b.returns>=4){
+          counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
           other.relationship=b.relationship="rivals";
-          memory(t,h,"A falling out",friend.name+" and I can’t agree who deserves saving. We won’t cover each other. Two clean delves together could mend this.");
+          memory(t,h,"A falling out",friend.name+[
+            " and I can’t agree who deserves saving.",
+            " and I had it out over leaving the slowest behind.",
+            " and I nearly came to blows about who gets the last bandage."
+          ][draw(t,"falling-out",3)]+" We won’t cover each other. Two clean delves together could mend this.");
         }else if(b.returns>=6){
           other.relationship=b.relationship="friends";
+          counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
           memory(t,h,"Old hands",friend.name+" knows when I need a hand before I do. Six trips together. We’re friends.");
         }
       }
