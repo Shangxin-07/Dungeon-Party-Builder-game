@@ -1,3 +1,4 @@
+import {pendingInvestigations} from "../../sim/town/investigations";
 import {LeaveChoice,LetterChoice} from "../town/TimeOff";
 import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
@@ -172,6 +173,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   const name = hero?.name ?? retiredAdvisor?.name ?? clerkName(book.seed);
   const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
     name, title:current.title, text:current.text };
+  const pending=pendingInvestigations(town);
   const tucked = hidden || (mode==="Silent" && !open && !urgent);
   const step = current.id==="tour" && !tucked && !panel ? tour : undefined;
   const browse = (id?: string) => {
@@ -332,7 +334,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
         {!tucked && <>
           <div className="speaker-bubble">
             {panel==="inbox"?<Inbox queue={queue} book={book} open={id=>{pin(undefined);browse(id);}}/>:panel==="journal" || panel==="requests" ?
-              <GuildBook key={panel} town={town} requests={panel==="requests"} close={()=>setPanel(undefined)}/> : panel==="options" ? <>
+              <GuildBook act={act} key={panel} town={town} requests={panel==="requests"} close={()=>setPanel(undefined)}/> : panel==="options" ? <>
               <strong>How can I help?</strong>
               <p>Guided walks you through the first delve. Advisory offers suggestions. Silent waits for you, except in danger.</p>
               <div className="speaker-nav">{(["Guided","Advisory","Silent"] as const).map(m=>
@@ -383,7 +385,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
             <button className="link" onClick={()=>{pin(undefined);browse(advisor?.id);}}>Advisor</button>
             {evening && (!current.evening||panel) && <button className="link" onClick={()=>browse("evening-"+evening.day)}>Town event</button>}
             {(outstanding>0 || panel==="requests") && <button className="link" onClick={()=>toggle("requests")}>{panel==="requests"?"Back":"Requests ("+outstanding+")"}</button>}
-            <button className="link" onClick={()=>toggle("journal")}>{panel==="journal"?"Back":"Journal"}</button>
+            <button className="link" onClick={()=>toggle("journal")}>{panel==="journal"?"Back":pending?"Journal · "+pending+" to review":"Journal"}</button>
             <button className="link" onClick={()=>toggle("options")}>{panel==="options"?"Back":mode+" ⚙"}</button>
           </div>
         </>}

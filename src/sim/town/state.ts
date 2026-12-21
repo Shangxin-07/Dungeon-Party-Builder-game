@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 29;
+export const TOWN_VERSION = 31;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -21,6 +21,8 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  unfinishedTrail?: {name:string; backstory:string; stage:number; heir?:string; heirName?:string};
+  diary?: {day:number; words:string; milestone:boolean}[];
   trips: number;
   kills: number;
   /** Day they joined the guild. */
@@ -239,6 +241,7 @@ export interface TripReport {
 
 export interface TownState {
   settlement?: import("./settlement").Settlement;
+  investigations?: import("./investigations").Investigation[];
   personal?: import("./leave").Personal;
   leadership?: import("./leadership").Leadership;
   stories?: import("./stories").Stories;

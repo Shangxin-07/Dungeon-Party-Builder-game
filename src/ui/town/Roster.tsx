@@ -1,3 +1,4 @@
+import {bonus, collections, pieces, trail, wearSet} from "../../sim/chronicle";
 import {TimeOff} from "./TimeOff";
 import {trips} from "../../sim/town/leave";
 import { confirmKit } from "./kitPreview";
@@ -228,7 +229,7 @@ function TrainBox({
 const HERO_TABS = [
   { id: "stats", name: "Stats" },
   { id: "gear", name: "Gear" },
-  { id: "story", name: "Backstory" },
+  { id: "story", name: "Story" },
   { id: "growth", name: "Growth" },
 ] as const;
 type HeroTab = (typeof HERO_TABS)[number]["id"];
@@ -437,6 +438,7 @@ export function HeroCard({
           {tab === "story" ? (
             <div className="hero-tab">
               <Personality hero={h} town={town} />
+              <History town={town} hero={h} act={act} />
             </div>
           ) : null}
           {tab === "growth" ? (
@@ -737,4 +739,41 @@ export function KitStrip({
       ) : null}
     </div>
   );
+}
+
+function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
+  const record=town.records[h.id],life=h.legacy,r=h.rival;
+  const path=trail(h),stage=life?.stage??0;
+  const relic=life?.relic;
+  if(!record)return null;
+  return <section className="hero-tab small">
+    {!h.porter&&!h.untrained&&<>
+      <strong>{path.title} · {stage}/3</strong>
+      {record.unfinishedTrail?.heir ? <div>{record.unfinishedTrail.heirName} {record.unfinishedTrail.stage===3?"finished":"is following"} this trail.</div> : relic ? <div>
+        <strong>{relic.name}</strong> · Personal brooch · +1 attack
+        <div>{path.clue} {path.proof} {path.ending}</div>
+        <div>Found on day {relic.day} in {ix.floor(path.floor).name} · {relic.trips} trips worn · {relic.kills} kills</div>
+      </div> : <div>
+        {stage===1?path.clue:stage===2?path.proof:""} Visit a room on floor {stage===0?1:path.floor} ({ix.floor(stage===0?1:path.floor).name}){stage===2?" again":""} and come home.
+      </div>}
+    </>}
+    {r&&<div><strong>{r.name}</strong> · Floor {r.floor} · {r.meetings} encounters · {r.defeated?"Defeated":"+1 attack in a rematch"}</div>}
+    {life&&Object.keys(life.sets).length>0&&<details>
+      <summary>Personal sets · {life.worn?collections[life.worn-1]?.[0]+" equipped":"none equipped"}</summary>
+      <p>Bring home one piece per floor explored each trip. Wear one complete set alongside ordinary gear.</p>
+      {Object.entries(life.sets).map(([key,n])=>{
+        const floor=Number(key);
+        return <p key={floor}><strong>{collections[floor-1]?.[0]} · {n}/3</strong> · Floor {floor}
+          <br/>{pieces.slice(0,n).join(", ")} · +1 {bonus(floor)} at 3/3{" "}
+          {n===3&&(floor===life.worn?" · Equipped":
+            <button type="button" disabled={awaySet(town).has(h.id)} onClick={()=>act(t=>wearSet(t,h.id,floor))}>Wear</button>)}
+        </p>;
+      })}
+    </details>}
+    <details>
+      <summary>Diary · {record.trips} trips · {record.kills} kills · Deepest floor {record.deepest}</summary>
+      {(record.diary??[]).map((e,i)=><p key={i}><strong>Day {e.day}</strong> · {e.words}</p>)}
+      <p>Day {record.joined} · I joined the guild.</p>
+    </details>
+  </section>;
 }

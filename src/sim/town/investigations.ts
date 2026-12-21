@@ -1,0 +1,181 @@
+import type { Hero } from "../hero";
+import type { TownState } from "./state";
+import { note, collections, trail } from "../chronicle";
+import { awaySet, readyAtHome, stillMissing } from "./read";
+import { book, edit, news } from "./internal";
+import { rememberMaster } from "./loyalty";
+import { voice } from "./voice";
+
+export type Choice = "share" | "study" | "sell";
+export interface Investigation {
+  floor: number;
+  origin: string;
+  owner: string;
+  name: string;
+  opened: number;
+  accepted?: number;
+  found?: number;
+  outcome?: Choice;
+  closed?: number;
+  history: string[];
+}
+
+// Each floor has one physical clue, even when a whole crew sees it together.
+export const clues = [
+  ["The lamp that wouldn’t die","A fresh wick burned without oil. Someone had run a strand of deep silver through it."],
+  ["The returning cart","We took the wheels off. The cart still rolled uphill towards a splinter of warm stone."],
+  ["The listening dead","The skulls face a crack in the wall. A pulse in the rock taps their teeth together."],
+  ["The flood line","Every high-water mark matches a day the shift bell rang for the dead."],
+  ["One last shift","A pay book records the last shift a hundred times. The ink on the final page is wet."],
+  ["The extra step","A boot print in the dust matches the mark under the old smith’s anvil."],
+  ["A garden in coal","Under the drawing lies a plan of our town. The first houses follow the roots."],
+  ["Borrowed faces","The crystal showed us the town square before the pit was dug. The well was already there."],
+  ["Footprints in ash","The prints end at a cold hearth. Beneath it we found the pattern of our first seal."],
+  ["The last hammer","A hammer beat travelled up the shaft. The bell in town answered on the very same note."],
+] as const;
+export const options = {
+  share: { label:"Give it to the town", reward:"2 timber", end:"The neighbours sent timber for the work and put the find on display." },
+  study: { label:"Keep it for the guild", reward:"+1 WIL for the investigator", end:"I stayed up with the evidence until I could recognise the pulse with my eyes shut." },
+  sell: { label:"Sell to a collector", reward:"18 gold", end:"The collector paid in full and left before anyone could ask where it was going." },
+};
+export function preferred(h:Hero):Choice {
+  return h.alignment==="good"?"share":h.alignment==="evil"?"sell":"study";
+}
+export function pitch(h:Hero){
+  return voice(h,"Our neighbours live over this pit too. Let them see what we found.",
+    "Give me a quiet night and the evidence. I want to understand it.",
+    "The collector has deep pockets. Let’s see how deep.");
+}
+export function available(t:TownState,h:Hero){
+  return !t.closed&&!t.camp&&!h.untrained&&readyAtHome(h,awaySet(t));
+}
+export function needsHeir(t:TownState,q:Investigation){
+  if(q.outcome||t.roster.some(h=>h.id===q.owner)||stillMissing(t,q.owner))return false;
+  return t.memorial.some(m=>m.heroId===q.owner&&m.fate==="dead")||
+    !!t.settlement?.retired.some(r=>r.hero.id===q.owner)||
+    !!t.companions.exits?.some(e=>e.hero.id===q.owner);
+}
+function record(t:TownState,q:Investigation,text:string){
+  q.history.push("Day "+t.day+" · "+q.name+" · "+text);
+  note(t,q.owner,text);
+  // Discovery prompts live in the Journal. Keep the short news feed for trip outcomes.
+  if(q.closed!==undefined)news(t,q.name+" · "+text,"story");
+}
+export function investigateReturn(t:TownState,h:Hero,rooms:Set<number>){
+  if(t.camp||h.porter||h.untrained||h.condition==="dead")return;
+  followPromises(t,h,rooms);
+  for(const floor of rooms){
+    const clue=clues[floor-1], set=collections[floor-1];
+    if(!clue||!set)continue;
+    const list=t.investigations??=[];
+    const q=list.find(x=>x.floor===floor);
+    if(!q){
+      const lead:Investigation={floor,origin:h.name,owner:h.id,name:h.name,opened:t.day,history:[]};
+      list.push(lead);
+      record(t,lead,set[1]+" "+voice(h,"Could I go back and check it’s safe?",
+        "May I go back and test a theory?","Send me back. There’s money in this."));
+    }else if(q.owner===h.id&&q.accepted!==undefined&&q.found===undefined){
+      q.found=t.day;
+      record(t,q,clue[1]+" "+pitch(h));
+    }
+  }
+}
+export function pendingInvestigations(t:TownState){
+  const requests=t.investigations?.filter(q=>!q.outcome&&
+    (needsHeir(t,q)||((q.accepted===undefined||q.found!==undefined)&&t.roster.some(h=>h.id===q.owner))))??[];
+  return requests.length+openTrails(t).filter(x=>x.canPass).length;
+}
+
+export type Action = "accept" | "inherit" | Choice;
+export function respond(town:TownState,floor:number,id:string,action:Action){
+  const old=town.investigations?.find(x=>x.floor===floor);
+  const actor=town.roster.find(h=>h.id===id);
+  if(!old||old.outcome||!actor||!available(town,actor))return town;
+  if(action==="inherit"?!needsHeir(town,old):old.owner!==id)return town;
+  const t=edit(town),q=t.investigations!.find(x=>x.floor===floor)!;
+  const h=t.roster.find(x=>x.id===id)!;
+  const title=clues[floor-1]![0];
+  if(action==="inherit"){
+    const previous=q.name;
+    q.owner=id;
+    q.name=h.name;
+    record(t,q,"I took over "+previous+"’s investigation, “"+title+"”.");
+  }else if(action==="accept"){
+    if(q.accepted!==undefined)return town;
+    q.accepted=t.day;
+    record(t,q,"I have permission to investigate “"+title+"” on floor "+floor+".");
+  }else{
+    if(q.found===undefined||!Object.hasOwn(options,action))return town;
+    q.outcome=action;
+    q.closed=t.day;
+    if(action==="share")t.materials.timber=(t.materials.timber??0)+2;
+    if(action==="study")h.stats={...h.stats,WIL:h.stats.WIL+1};
+    if(action==="sell")book(t,"sold",18);
+    const agreed=preferred(h)===action;
+    rememberMaster(t,id,agreed?1:-1,title+" · "+options[action].label);
+    record(t,q,options[action].end+(agreed?" You heard me.":" I wish you’d listened."));
+  }
+  return t;
+}
+
+// Read the actual chapter ledger so older saves open at the correct point.
+export function hearthPages(t:TownState){
+  const pages:string[]=[];
+  const cases=t.investigations??[];
+  if(cases.length)pages.push("The clerk’s ledger · I used to mark a shift by the oil it cost. Then "+cases[0]!.origin+" came up with a lamp that held more oil than it left with.");
+  if(t.story["first-shard"]!==undefined)pages.push("The smith · I held a shard against the split in my thumb. It closed. Down below, the same warmth is closing wounds on things we buried.");
+  if(Object.keys(t.dungeon.stones).some(x=>Number(x)<=4&&t.dungeon.stones[Number(x)]))pages.push("The gate watch · We fitted the splinters back together above the stair. For the first time in weeks, I heard the children playing over the sound of the pit.");
+  if(t.story["the-heart"]!==undefined)pages.push("The foreman’s figures · Our street was paid for with the silver that cracked the Hearthstone. We built our homes with the proceeds.");
+  if(t.story["the-heart-stilled"]!==undefined)pages.push("The last bell · Tonight we read the names of the last shift. For once nobody answered from below. At dawn the smith brought a rubbing from a stair beneath the stone.");
+  const last=cases.filter(q=>q.outcome).sort((a,b)=>b.closed!-a.closed!)[0];
+  if(last)pages.push(last.name+"’s mark on the town · "+({
+    share:"The children stop at the display on their way to school. They know the names of the crew who brought it home.",
+    study:"The watch now checks the lamps for a pulse before opening the gate.",
+    sell:"A stranger asked where the collector went. The clerk closed the ledger and drew the bolt.",
+  })[last.outcome!]);
+  return pages;
+}
+
+// Keep the original trail separate from its successor’s own backstory.
+export function openTrails(t:TownState){
+  return Object.entries(t.records).flatMap(([id,r])=>{
+    const q=r.unfinishedTrail;
+    if(!q)return [];
+    const carrier=q.heir??id;
+    const canPass=q.stage<3&&!stillMissing(t,carrier)&&!t.roster.some(h=>h.id===carrier)&&
+      (t.memorial.some(m=>m.heroId===carrier&&m.fate==="dead")||
+       t.settlement?.retired.some(x=>x.hero.id===carrier)||
+       !!q.heir&&t.companions.exits?.some(x=>x.hero.id===carrier));
+    return canPass||q.heir?[{id,q,canPass}]:[];
+  });
+}
+export function inheritTrail(town:TownState,original:string,to:string){
+  const offer=openTrails(town).find(x=>x.id===original&&x.canPass);
+  const hero=town.roster.find(h=>h.id===to);
+  if(!offer||!hero||!available(town,hero)||original===to)return town;
+  const t=edit(town),q=t.records[original]!.unfinishedTrail!;
+  q.heir=to;
+  q.heirName=hero.name;
+  note(t,to,"I promised to finish "+q.name+"’s search. "+trail(q).title+".");
+  return t;
+}
+function followPromises(t:TownState,h:Hero,rooms:Set<number>){
+  for(const [original,r] of Object.entries(t.records)){
+    const q=r.unfinishedTrail;
+    if(!q||q.heir!==h.id)continue;
+    const path=trail(q);
+    if(!rooms.has(path.floor))continue;
+    if(q.stage===1){
+      q.stage=2;
+      note(t,h.id,"In "+q.name+"’s notes · "+path.proof);
+      news(t,h.name+" followed "+q.name+"’s trail. One more trip to floor "+path.floor+".","story");
+    }else if(q.stage===2){
+      q.stage=3;
+      const words=h.name+" finished "+q.name+"’s search and brought back the brooch “"+path.name+"” for the guild hall.";
+      note(t,h.id,words);
+      note(t,original,words);
+      rememberMaster(t,h.id,1,"Kept my promise to "+q.name);
+      news(t,words,"story");
+    }
+  }
+}

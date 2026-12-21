@@ -69,6 +69,7 @@ export interface HeroStatus {
 }
 
 export interface ExpeditionEvent {
+  rivalHero?: string;
   kind: ExpeditionEventKind;
   text: string;
   /** Floor depth (0 = in town). */

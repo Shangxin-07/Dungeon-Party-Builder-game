@@ -125,6 +125,7 @@ export interface CombatOptions {
   seed: number;
   /** Stop after this many rounds with no winner. */
   maxRounds?: number;
+  rivalNames?: Record<number,string>;
   /** The party scouted the monsters first: it gets a free opening round. */
   surprise?: boolean;
   /** Downed heroes don't bleed out (fights in town, where the fallen are dragged indoors). */

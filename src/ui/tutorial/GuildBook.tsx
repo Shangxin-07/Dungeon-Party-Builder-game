@@ -1,3 +1,6 @@
+import {pendingInvestigations} from "../../sim/town/investigations";
+import {Investigations} from "./Investigations";
+import type {Act} from "../town/shared";
 import {culture} from "../../sim/town/leave";
 import {chapterText} from "../../sim/town/stories";
 import {goalText} from "../../sim/town/legacy";
@@ -23,17 +26,18 @@ export function Farewell({card}:{card:ExitCard}) {
   </div>;
 }
 
-const tabs=["Outstanding","Personal goals","Relationships","Reputation","Decisions","Town life","Companions","All"] as const;
-export function GuildBook({town,requests,close}:{town:TownState;requests:boolean;close:()=>void}) {
+const tabs=["Outstanding","Investigations","Personal goals","Relationships","Reputation","Decisions","Town life","Companions","All"] as const;
+export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requests:boolean;close:()=>void}) {
   const [tab,select]=useState<typeof tabs[number]>(requests?"Outstanding":"All");
   const list=town.companions.requests.filter(q=>!q.answered).sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity));
   const journal=ledgerFor(town).journal.filter(l=>tab==="All"||l.id.startsWith("crew-"));
+  const pending=pendingInvestigations(town);
   const decisions=town.companions.decisions??[];
   return <>
     <strong>Conversation journal</strong>
-    <div className="speaker-nav">{tabs.map(x=><button key={x} aria-pressed={tab===x} onClick={()=>select(x)}>{x}</button>)}</div>
+    <div className="speaker-nav">{tabs.map(x=><button key={x} aria-pressed={tab===x} onClick={()=>select(x)}>{x}{x==="Investigations"&&pending>0?" ("+pending+")":""}</button>)}</div>
     <div key={tab} className="guild-book">
-    {tab==="Reputation"?<>
+    {tab==="Investigations"?<Investigations town={town} act={act}/>:tab==="Reputation"?<>
       <p>Guild culture · <strong>{culture(town)}</strong></p>
       <p>Time for people and your reputation shape whether former members want to return.</p>
       <strong>Guild master reputation · {town.leadership?.score??0} / 10</strong>

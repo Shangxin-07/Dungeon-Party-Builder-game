@@ -1,3 +1,4 @@
+import {note} from "../chronicle";
 import {rememberDeath} from "./care";
 /**
  * The fallen in town (DESIGN.md §10): bodies, risen heroes, resurrection and burial.
@@ -121,6 +122,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
   const lead=t.stories?.threads.find(q=>q.who===h.id&&q.stage==="left");
   if(lead)lead.stage="offer";
   t.records[h.id] ??= newRecord(t.day);
+  note(t,h.id,"I woke in the Temple. Return number "+h.revival.count+".");
   news(
     t,
     `${h.name} is back from the dead${lost ? `, ${lost} level${lost > 1 ? "s" : ""} poorer` : ""}.`,

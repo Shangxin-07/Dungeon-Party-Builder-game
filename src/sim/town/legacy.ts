@@ -1,3 +1,4 @@
+import {note} from "../chronicle";
 import {mournFriend} from "./care";
 import {venueVisit} from "./settlement";
 import {wordSpreads} from "./leadership";
@@ -22,6 +23,7 @@ export type Memory={name:string;day:number;who:string;title:string;text:string};
 
 export function memory(t:TownState,h:Hero,title:string,text:string){
   const s:NonNullable<TownState["stories"]>=t.stories??={threads:[]};
+  note(t,h.id,text,title!=="Between delves");
   s.memories=[{name:h.name,day:t.day,who:h.id,title,text},...s.memories??[]].slice(0,32);
   news(t,h.name+" · "+text,"story");
 }
