@@ -4,7 +4,7 @@ import { note, collections, trail } from "../chronicle";
 import { awaySet, readyAtHome, stillMissing } from "./read";
 import { book, edit, news } from "./internal";
 import { rememberMaster } from "./loyalty";
-import {temperament} from "../temperament";
+import {approach,pursuits} from "./threads";
 import { voice } from "./voice";
 
 export type Choice = "share" | "study" | "sell";
@@ -42,18 +42,22 @@ export const options = {
 export function preferred(h:Hero):Choice {
   return h.alignment==="good"?"share":h.alignment==="evil"?"sell":"study";
 }
-export function pitch(h:Hero){
-  const trait=temperament(h).name;
-  if(trait==="Practical"||trait==="Driven")return voice(h,
-    "Put this where every shift can see it. It might save someone a trip.",
-    "Give me a bench and a clean blade. I want to see what makes it tick.",
-    "Get two buyers in the same room. We’ll have a bidding war.");
-  if(trait==="Cautious")return voice(h,"Warn the town. They deserve to know.",
-    "I’d like to check my notes before anyone takes this away.",
-    "Sell it before it does something expensive.");
-  return voice(h,"Our neighbours live over this pit too. Let them see what we found.",
-    "Give me a quiet night and the evidence. I want to understand it.",
-    "The collector has deep pockets. Let’s see how deep.");
+export function pitch(h:Hero,t?:TownState,q?:Investigation){
+  const i=(t?.sceneCounts?.["case/"+q?.floor]??0)%5;
+  return voice(h,
+    ["Let the night watch see it first.","Display it where the porters rest.","Show the apprentices what we found.","Give every crew a copy.","Let the old miners tell its story."][i]!,
+    ["I need time to check those dates.","Let me sketch the details.","I want to reconstruct the route.","Let me test it with a second reader.","I’ll compare it with our oldest records."][i]!,
+    ["My buyer pays for discretion.","The collector pays double for secrets.","Sell it before my rival gets here.","Someone owes me a good price.","Start a bidding war."][i]!);
+}
+
+export function recollection(t:TownState,h:Hero,q:Investigation){
+  const prior=(t.investigations??[]).filter(x=>x!==q&&x.owner===h.id&&x.found!==undefined)
+    .sort((a,b)=>(b.closed??b.found!)-(a.closed??a.found!))[0];
+  if(!prior)return "";
+  const title="“"+clues[prior.floor-1]![0]+"”";
+  if(!prior.outcome)return "We’re still deciding what to do about "+title+". ";
+  const result={share:"went to the town",study:"stayed with us",sell:"went to the collector"}[prior.outcome];
+  return title+" "+result+". "+(prior.outcome===preferred(h)?"You backed me then. ":"We disagreed that time. ");
 }
 export function available(t:TownState,h:Hero){
   return !t.closed&&!t.camp&&!h.untrained&&readyAtHome(h,awaySet(t));
@@ -81,11 +85,14 @@ export function investigateReturn(t:TownState,h:Hero,rooms:Set<number>){
     if(!q){
       const lead:Investigation={floor,origin:h.name,owner:h.id,name:h.name,opened:t.day,history:[]};
       list.push(lead);
-      record(t,lead,set[1]+" "+voice(h,"Could I go back and check it’s safe?",
-        "May I go back and test a theory?","Send me back. There’s money in this."));
+      const route=approach(t,h,"investigation");
+      (t.sceneCounts??={})["case/"+floor]=route;
+      record(t,lead,set[1]+" "+recollection(t,h,lead)+pursuits[route]![0]+" "+
+        voice(h,"May I check it’s safe?","May I investigate?","Let me go back. There’s money in this."));
     }else if(q.owner===h.id&&q.accepted!==undefined&&q.found===undefined){
       q.found=t.day;
-      record(t,q,clue[1]+" "+pitch(h));
+      const route=pursuits[t.sceneCounts?.["case/"+floor]??-1];
+      record(t,q,clue[1]+" "+(route?route[1]+" ":"")+pitch(h,t,q));
     }
   }
 }
@@ -122,7 +129,7 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     if(action==="sell")book(t,"sold",18);
     const agreed=preferred(h)===action;
     rememberMaster(t,id,agreed?1:-1,title+" · "+options[action].label);
-    record(t,q,options[action].end+(agreed?" You heard me.":" I wish you’d listened."));
+    record(t,q,options[action].end+" "+(pursuits[t.sceneCounts?.["case/"+floor]??-1]?.[2]??"")+(agreed?" You heard me.":" I wish you’d listened."));
   }
   return t;
 }

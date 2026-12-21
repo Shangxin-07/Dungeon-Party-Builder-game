@@ -1,3 +1,4 @@
+import { preoccupied } from "./mood";
 import {rotate} from "./episodes";
 import {voice} from "./voice";
 import {applyKills} from "../dungeon";
@@ -8,12 +9,19 @@ import {knownMonsters,monsterTier} from "../research";
 import {createRng,hashText} from "../rng";
 import {book,edit,news} from "./internal";
 import {opinion,rememberMaster} from "./loyalty";
-import {awaySet,readyAtHome,standing} from "./read";
+import {awaySet,readyAtHome,standing,rosterSize} from "./read";
 import {learnMonster} from "./research";
 import type {TownState} from "./state";
 
 import {pickName} from "./start";
 import {introduce,knownFamily} from "../ties";
+// Store a copy of the actual offer on the event for old saves.
+export const volumes=[
+  [["Return the letter unopened · +1 trust","trust"],["Sell the seal · 10 gold","gold"],["Read the confession · +5 morale","courage"]],
+  [["Turn the mirror to the wall · −15 fatigue","relief"],["Teach the parry · fit heroes at home +2 morale","feast"],["Face the reflection · +8 morale or 25% chance of +30 fatigue in two days","wager"]],
+  [["Cut two bandages · +2 bandages","linen"],["Organise a rest rota · fit heroes at home −5 fatigue","rest"],["Keep the names private · +1 trust","trust"]],
+  [["Call in the debt · 3 timber now","wood"],["Arrange delivery · 4 timber in two days","help"],["Auction the deed · 10 gold","gold"]]
+] as const;
 type Kind="social"|"tavern"|"library"|"invite"|"gift";
 type Event={volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
@@ -39,6 +47,7 @@ const available=(t:TownState)=> {
   return t.roster.filter(h=>readyAtHome(h,away));
 };
 export function pauseReason(t:TownState,e:Event){
+  if(e.kind==="social"&&!standing(t,"tavern")&&!standing(t,"library")) return "Repair the Tavern or Library first";
   if((e.kind==="tavern"||e.kind==="library")&&!standing(t,e.kind)) return "Building needs repair";
   const fit=available(t);
   for(const id of [e.who,e.other]) if(id&&!fit.some(h=>h.id===id))
@@ -53,7 +62,7 @@ function resolveLater(t:TownState){
   if(!h)return;
   if(due.kind==="nightmare"){
     h.fatigue=Math.min(100,h.fatigue+30);
-    report(t,"The last page",h.name+" woke up reciting the cursed book backwards. +30 fatigue. The ink has faded.",true);
+    report(t,"A bad night",h.name+" woke up shouting at something only they could see. +30 fatigue.",true);
   }else if(due.kind==="lesson"){
     h.technique=true;
     report(t,"The missing stroke",h.name+" mastered the technique from the Library. +1 attack permanently.");
@@ -82,13 +91,13 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   }
   if(s.pending){
     const e=s.pending;
-    if(t.day<=e.day+2&&[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id)))return;
+    if(!t.roster.some(h=>(e.who===h.id||e.other===h.id)&&preoccupied(t,h))&&t.day<=e.day+2&&[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id)))return;
     delete s.pending;
     report(t,e.title,"The opportunity passed without a decision.");
   }
   if(t.day<(s.nextDay??s.last+4)||s.later)return;
   const rng=createRng(hashText("evening/"+t.seed+"/"+t.day));
-  const fit=available(t).filter(h=>!t.companions.requests.some(q=>!q.answered&&q.who===h.id));
+  const fit=available(t).filter(h=>!preoccupied(t,h)&&!t.companions.requests.some(q=>!q.answered&&q.who===h.id));
   const veteran=fit.filter(h=>(t.records[h.id]?.trips??0)>0);
   if(!veteran.length)return;
   const pairs=veteran.flatMap(h=>(t.companions.bonds[h.id]??[]).filter(b=>b.returns&&t.day-b.last<=2&&
@@ -100,7 +109,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   if(library)kinds.push("library");
   if(!s.visitor&&names.length&&friendly.length&&tavern)kinds.push("invite");
   if(loyal.length)kinds.push("gift");
-  const social=pairs.filter(({b})=>b.returns>=2&&!b.abandoned&&(!b.relationship||b.relationship==="rivals"));
+  const social=pairs.filter(({b})=>b.returns>=3&&!b.abandoned&&(!b.relationship||b.relationship==="rivals"));
   if(s.recent.length&&social.length&&(tavern||library))kinds.push("social");
   if(!kinds.length)return;
   const fresh=kinds.filter(k=>!s.recent.includes(k));
@@ -119,16 +128,24 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     const x=fit.find(x=>x.id===b.id)!;
     const argument=b.relationship==="rivals"||h.alignment!==x.alignment&&e.roll<=65;
     if(argument){
-      e.social="argument"; e.title="The last lantern";
-      e.text=b.name+" took the only light and left me in the dark. "+voice(h,"Could we talk it through?","We need a rule about that.","I’ll let them stumble home blind next time.");
+      e.social="argument";
+      const [title,line]=[
+        ["The last lantern"," took the only light and left me in the dark."],
+        ["No warning"," kicked loose stone down on me without a shout."],
+        ["The wrong turn"," wiped out my chalk marks on the way back."],
+        ["A heavy pack"," dumped the wet rope in my pack again."],
+        ["Out of earshot"," keeps racing ahead until nobody can hear a warning."]
+      ][rotate(t,"quarrel",5)]!;
+      e.title=title!;
+      e.text=b.name+line!+" "+voice(h,"Could we talk it through?","We need a rule about that.","I’m done covering for that idiot.");
       e.choices=["Hear both sides · become friends","Take my side · rivals lose mutual cover, I gain 1 trust in you"];
     }else if(h.level!==x.level||e.roll>50){
       e.social="lesson"; e.title="A spare hour";
-      e.text=voice(h,"May I show ","I’ll teach ","Somebody has to teach ")+b.name+" how to catch a blade on the guard"+(h.alignment==="good"?"?":".");
+      e.text=voice(h,"May I show ","I’ll teach ","Somebody has to teach ")+b.name+[" how to catch a blade on the guard"," how to brace a door"," the hand signs for danger"," how to splint a wrist"," how to judge a drop by ear"][rotate(t,"lesson",5)]+(h.alignment==="good"?"?":".");
       e.choices=["Pair up · mentor and student, both +3 morale","Practise separately · both +1 morale"];
     }else{
-      e.social="meal"; e.title="Half a loaf";
-      e.text=b.name+" saved half a loaf for me. "+voice(h,"Can we set another place?","I owe them dinner.","Don’t tell anyone I like them.");
+      e.social="meal"; e.title="A place at the table";
+      e.text=b.name+[" saved half a loaf for me. "," kept my soup hot. "," split the last apple with me. "," remembered how I take my tea. "," brought a stool over for me. "][rotate(t,"meal",5)]+voice(h,"Can we set another place?","I owe them dinner.","Don’t tell anyone I like them.");
       e.choices=["Share a table · become friends","Leave them be · both +1 morale"];
     }
   }else if(kind==="tavern"){
@@ -141,7 +158,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.text=b.name+" has taught the fiddler a song about our last trip. "+
         voice(h,"There’s a verse for everyone who got us out.","I swear the beast gets bigger every verse.","I sound magnificent. Make sure the fiddler gets paid.");
     }
-    e.text+=h.alignment==="good"?" Has anyone got a paintbrush?":h.alignment==="neutral"?
+    if(h.morale>=35)e.text+=h.alignment==="good"?" Has anyone got a paintbrush?":h.alignment==="neutral"?
       " How far do you reckon an empty barrel would bounce?":" Does the well water taste odd to you?";
     e.cost=12;
     e.choices=["Buy supper · 12 gold · both +4 morale"+(b.drinks?"":", closer friends"),"Quiet drink · both +1 morale","Let them celebrate · 25% brawl, 5% fire"];
@@ -150,7 +167,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     if(subjects.length)e.monster=rng.pick(subjects);
     e.title=e.monster?"The book behind the shelf":"The nameless manual";
     e.text="Someone hid a fencing manual in the Library. "+(e.monster?"There’s a sketch of a "+ix.monster(e.monster).name+" in the margin. ":"")+"The last page is writing my name.";
-    const volume=e.volume=rotate(t,"book",3);
+    const volume=e.volume=rotate(t,"book",5);
     if(volume===1){
       e.title="Ink under the binding";
       e.text="There’s a letter sewn into the spine of this old drill book. "+
@@ -162,15 +179,19 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.text="The cover is a mirror. My reflection’s showing me a parry I’ve never seen."+
         (e.monster?" A "+ix.monster(e.monster).name+" is standing behind it.":"");
     }
-    e.text+=voice(h," Can we share what we learn?"," I’ll take first watch if it starts talking."," Nobody else touches it.");
-    const [study,seal,teach,train,read]=[
-      ["Copy the sketch","Bind the book","Teach the guard","Practise the guard","Read aloud"],
-      ["Trace the tracks","Wax the binding","Run a group drill","Rehearse the drill","Break the seal"],
-      ["Draw the reflection","Cover the glass","Demonstrate the parry","Mirror the parry","Speak to the glass"]
-    ][volume]!;
-    e.choices=[e.monster?study+" · +12 research":seal+" · +2 morale",
-      h.technique?teach+" · +3 morale to those at home":train+" · +1 attack in two days",
-      read+(h.livingInk?" · +5 morale or curse (1 in 4)":" · +1 INT or a curse (1 in 4)")];
+    if(volume===3){
+      e.title="The infirmary ledger";
+      e.text="A nurse hid a roll of linen and a list of patients inside the cover.";
+    }
+    if(volume===4){
+      e.title="A builder’s last bid";
+      e.text="A timber merchant owes the bearer of this deed a favour. The ink is fading fast.";
+    }
+    e.text+=voice(h," Can we share what we learn?"," I’ll check the fine print."," Nobody else touches it.");
+    e.choices=volume===0?[e.monster?"Copy the sketch · +12 research":"Bind the book · +2 morale",
+      h.technique?"Teach the guard · +3 morale to those at home":"Practise the guard · +1 attack in two days",
+      "Read aloud"+(h.livingInk?" · +5 morale or curse (1 in 4)":" · +1 INT or a curse (1 in 4)")]:
+      volumes[volume-1]!.map(([label])=>label);
   }else if(kind==="invite"){
     const name=pickName(t,names,rng);
     const guest=rollRecruit(ix,{id:"guest-"+t.day,name},rng,2);
@@ -183,6 +204,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.text="My "+e.relation+" "+name+" is looking for work. "+(e.relation==="cousin"?"I still owe them a birthday present. ":
       e.relation==="neighbour"?"We used to pass supper over the fence. ":
       e.relation==="former companion"?"They once walked ten miles carrying my pack. ":"They taught me to cheat at cards. ")+voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
+    if(t.roster.length>=rosterSize(ix,t))e.text+=" The roster is full. We’ll need space to sign them.";
     e.choices=["Invite · 5 days to decide · 20 gold off signing","Decline without penalty"];
   }else{
     e.title="A favour returned";
@@ -190,7 +212,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.text=(kept?"You sent me with "+kept.name+". I owe you one. ":"You’ve kept faith with me. ")+"I can lend a hand or share my supplies.";
     e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
   }
-  if(e.text===s.lastText&&kind==="library"){
+  if(e.text===s.lastText&&kind==="library"&&e.volume===0){
     e.title="A page out of place";
     e.text="I found a fresh page tucked into my notes. "+(e.monster?"It shows the tracks of a "+ix.monster(e.monster).name+". ":"")+"The ink moves whenever I speak.";
   }
@@ -279,6 +301,29 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
         pair+(choice===1?" talked until closing.":" sang the roof off the Tavern.")+" Both +"+gain+" morale."+(choice===0?" Supper cost 12 gold.":"");
     }
   }else if(e.kind==="library"){
+    // Older pending events keep exactly the effects they advertised.
+    const option=volumes[(e.volume??0)-1]?.[choice];
+    if(option&&option[0]===e.choices[choice]){
+      const [label,effect]=option;
+      result=h.name+" · "+label+".";
+      switch(effect){
+        case "trust": rememberMaster(t,h.id,1,e.title);break;
+        case "gold": book(t,"sold",10);break;
+        case "relief": h.fatigue=Math.max(0,h.fatigue-15);break;
+        case "linen": t.stash.push("bandages","bandages");break;
+        case "wood": t.materials.timber=(t.materials.timber??0)+3;break;
+        case "help": later("help");break;
+        case "feast": for(const x of available(t))morale(x,2);break;
+        case "rest": for(const x of available(t))x.fatigue=Math.max(0,x.fatigue-5);break;
+        case "courage": morale(h,5);break;
+        case "wager":
+          if(e.roll<=25){later("nightmare");bad=true;result=h.name+" saw a death in the glass. +30 fatigue in two days.";}
+          else{morale(h,8);result=h.name+" faced the reflection. +8 morale.";}
+          break;
+      }
+      report(t,e.title,result,bad);
+      return t;
+    }
     const move=["guard","drill","parry"][e.volume??0];
     if(choice===0&&e.monster){
       learnMonster(ix,t,e.monster,12);

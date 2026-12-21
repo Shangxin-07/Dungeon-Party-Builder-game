@@ -25,7 +25,7 @@ import { researchTiers } from "./research";
 import { applyKills } from "../dungeon";
 import { fatigueTier } from "../hero";
 import type { Index } from "../library";
-import { betray, passedOver, opinionOfMaster } from "./loyalty";
+import { betray, passedOver, opinionOfMaster, onTownDuty } from "./loyalty";
 import { crewPlan } from "./companions";
 import { applyMorale, nudgeMorale } from "../morale";
 import { type Outing, type ScavengedGear, type TownState, TownError } from "./state";
@@ -143,7 +143,7 @@ export function launch(
     if (away.has(h.id) || h.porter) continue;
     const fit = h.condition === "ok" && !h.injuries.length && !fatigueTier(ix, h);
     if (fit && !t.camp) passedOver(t,h);
-    if (fit) applyMorale(ix, h, { benched: 1 }, startDay);
+    if (fit && !onTownDuty(t,h)) applyMorale(ix, h, { benched: 1 }, startDay);
   }
 
   const onFile = t.parties.find(

@@ -121,7 +121,11 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
     v.done=t.day;
   }
   const lead=t.stories?.threads.find(q=>q.who===h.id&&q.stage==="left");
-  if(lead)lead.stage="offer";
+  if(lead&&!lead.heir){
+    const stage=t.sceneCounts?.["paused/"+h.id];
+    lead.stage=stage===2?"found":stage===1?"search":"offer";
+    if(t.sceneCounts)delete t.sceneCounts["paused/"+h.id];
+  }
   t.records[h.id] ??= newRecord(t.day);
   const heir=t.records[h.id]?.unfinishedTrail?.heirName;
   if(heir)note(t,h.id,heir+" took up my trail while I was gone. I’ll leave it in their hands.");

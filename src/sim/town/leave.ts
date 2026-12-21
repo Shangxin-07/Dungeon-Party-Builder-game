@@ -1,3 +1,4 @@
+import { preoccupied } from "./mood";
 import {episodes,line,request,rotate} from "./episodes";
 import {note} from "../chronicle";
 import type {Hero} from "../hero";
@@ -42,7 +43,7 @@ export function culture(t:TownState){
   return score>=3?"Look after our own":score<=-3?"Orders above all":"Finding our feet";
 }
 export function needWords(h:Hero,q:Need) {
-  const ask=line(q,0)+" "+request(h);
+  const ask=line(q,0)+" "+(q.kind==="family"?voice(h,"Please find someone to take my watch.","I need to leave today.","Don’t make me bloody beg."):request(h));
   return (q.later?"I’ve asked before. ":"")+ask+" Leave by day "+q.due+
     (q.kind==="family"?" or I’ll miss my last goodbye.":" or I’ll miss my chance.")+
     " Away "+trips[q.kind].days+" days.";
@@ -88,7 +89,7 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
   if(record&&!quiet){
     if(r.kind==="exam"&&!record.qualifications?.includes(r.scene??0))
       (record.qualifications??=[]).push(r.scene??0);
-    (record.letters??=[]).push({due:t.day+6,words:line(r,3)});
+    (record.letters??=[]).push({due:t.day+6,words:line(r,3)+voice(h," I wanted to share that with you."," I’ve put it in my journal."," Keep that between us.")});
   }
   nudgeMorale(ix,h,4,trips[r.kind].name,t.day);
   if(!r.asked)rememberMaster(t,h.id,1,"Gave me time without being asked · "+trips[r.kind].name);
@@ -103,6 +104,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   const m=betray(t,h.id,"leave",cost,reason);
   delete m.heard;
   p.care=Math.max(-6,p.care-(death?3:1));
+  if(death)(t.sceneCounts??={})["quiet/"+h.id]=t.day;
   if(death)(p.bereaved[h.id]??=[]).push(q.relative!);
   const words=death?voice(h,
     "Look, I know it’s not your fault. I just… wish there’d been some way to sit with my "+q.relative+" one last time.",
@@ -123,7 +125,7 @@ function leaveWithoutAsking(t:TownState,h:Hero,q:Need) {
   const p=ledger(t);
   const back=t.day+trips.family.days;
   const chance=returnChance(t,h.id);
-  p.away.push({id:h.id,kind:"family",back,asked:true,relative:q.relative,chance,returns:roll(t,rng=>rng.next()*100<chance)});
+  p.away.push({id:h.id,kind:"family",back,asked:true,scene:q.scene,relative:q.relative,chance,returns:roll(t,rng=>rng.next()*100<chance)});
   t.party=t.party.filter(id=>id!==h.id);
   if(t.leader===h.id)delete t.leader;
   (p.visits[h.id]??={}).family=t.day;
@@ -157,6 +159,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   for(const r of p.away.filter(x=>x.back<=t.day)){
     const h=t.roster.find(x=>x.id===r.id);
     if(!h)continue;
+    if(r.relative)(t.sceneCounts??={})["quiet/"+h.id]=t.day;
     if(r.relative) ((p.goodbyes??={})[h.id]??=[]).push(r.relative);
     if(r.returns===false){
       quit(h);
@@ -178,7 +181,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   const away=awaySet(t);
   for(const h of t.roster){
     const letters=t.records[h.id]?.letters;
-    if(letters?.length&&letters[0]!.due<=t.day&&readyAtHome(h,away))
+    if(letters?.length&&letters[0]!.due<=t.day&&readyAtHome(h,away)&&!preoccupied(t,h))
       speak(t,h,"A few days later",letters.shift()!.words);
   }
   const q=p.need;
@@ -195,7 +198,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     for(let offset=0;offset<cycle.length;offset++){
       const kind=cycle[(p.serial+offset)%cycle.length]!;
       if(kind==="family" && t.day<25)continue;
-      const eligible=t.roster.filter(h=>readyAtHome(h,away)&&!h.untrained&&
+      const eligible=t.roster.filter(h=>readyAtHome(h,away)&&!h.untrained&&!preoccupied(t,h)&&
         t.day-(p.visits[h.id]?.[kind]??-24)>=24&&(t.records[h.id]?.trips??0)>=3&&
         (kind!=="exam"||!fullyQualified(t,h))&&(kind!=="family"||relatives(p,h).length>0));
       const h=eligible.length?eligible[p.serial%eligible.length]:undefined;
@@ -223,10 +226,18 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     reconcileTrust(t,h);
     const m=opinion(t,h.id),last=m.history[0];
     if(!last||last.day!==t.day-2||Math.abs(m.score)<3)continue;
-    const words=m.score>=3?voice(h,"You made time for me. I’d like to do the same for someone else.",
-      "I tell new hands they can count on you.","I’ve worked for worse. I’d follow you down there."):
-      voice(h,"I still want to believe you mean well.","I plan around what you do now, not what you say.",
-        "I take your gold. Don’t mistake that for loyalty.");
+    if(p.need?.id===h.id||preoccupied(t,h))continue;
+    const key="trust/"+h.id;
+    if(t.day-(t.sceneCounts?.[key]??-20)<14)continue;
+    (t.sceneCounts??={})[key]=t.day;
+    const i=rotate(t,"trust/"+h.alignment+(m.score>0?"+":"-"),5);
+    const words=m.score>=3?voice(h,
+      ["You made time for me. I’d like to do the same for someone else.","I’ll take the next hard watch.","A new hand was scared. I told them about you.","You listen even when I stumble over the words.","I’m glad I chose this place."][i]!,
+      ["I tell new hands they can count on you.","Your word’s worth a signed contract.","I’ve stopped checking the roster twice.","I put your name down as a reference.","I’d renew my contract today."][i]!,
+      ["I’ve worked for worse. I’d follow you down there.","Damn it. I actually trust you.","Nobody gets to slag you off while I’m here.","I turned down better pay. Don’t get smug.","You’ve earned a favour. One."][i]!):
+      voice(h,["I still want to believe you mean well.","I wish you’d ask us first.","You’re making it hard to reassure the others.","I used to feel safe here.","Please give me a reason to stay."][i]!,
+        ["I want our agreements in writing.","I keep my own tally now.","I’ve stopped unpacking.","I’m making other arrangements.","I’ll check with the crew first."][i]!,
+        ["I take your gold. Don’t mistake that for loyalty.","Keep your bloody promises.","Try that again and I walk.","My patience is worth more than this.","You’re running out of chances."][i]!);
     speak(t,h,"What I think of you",words);
   }
 }
