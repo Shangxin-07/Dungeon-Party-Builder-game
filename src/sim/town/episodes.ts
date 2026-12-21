@@ -1,0 +1,73 @@
+import type {Hero} from "../hero";
+import {temperament} from "../temperament";
+import type {TownState} from "./state";
+import {voice} from "./voice";
+
+// Saved indices keep the invitation and the outcome together, including across deferrals.
+// Append new entries so an old letter always gets the right reply.
+type Episode=[request:string,home:string,missed:string,after:string];
+const friend:Episode[]=[
+  ["My friend’s roof came down. I promised I’d help before the next rain.",
+   "We got the roof on just as the rain started. You should’ve seen us dance.",
+   "My friend slept under a leaking roof. I’m the one who has to explain why I wasn’t there.",
+   "A scrap of dry paper came in the post. Just two words on it. ‘Still dry.’"],
+  ["A friend’s opening a bakery. I promised to build the oven.",
+   "We ruined six loaves getting the heat right. Ate all six.",
+   "They opened with a borrowed oven. I still have the bricks.",
+   "The baker sent me a loaf with my initials cut into the crust."],
+  ["My oldest friend’s getting married. They’ve asked me to stand witness.",
+   "I signed the register with a shaking hand. You’d think it was my wedding.",
+   "Somebody else signed the register. I couldn’t bring myself to open the letter.",
+   "A pressed flower fell out of the wedding portrait. I’m keeping both."],
+  ["A friend lost a cart at the ford. I know where the current takes things.",
+   "We found the cart halfway up a willow. The wheels still turn.",
+   "They had to hire a boatman. I’d promised to do it for free.",
+   "The cart’s back on the road. I get a free ride whenever it passes."]
+];
+const exam:Episode[]=[
+  ["The surveyors are testing apprentices. I’ve been drawing maps after watch.",
+   "I passed. They pinned my map up sideways and I still spotted the fault.",
+   "The surveyors left. I drew that map for nothing.",
+   "The surveyors sent my first correction back in print. There’s my name, tiny as a flea."],
+  ["The healers are holding their practical exam. Will you spare me for it?",
+   "I passed the splint test. My examiner hopped all the way down the stairs to prove it held.",
+   "The healers packed up before I could sit the practical.",
+   "A trainee asked me to check a sling today. That used to be me."],
+  ["There’s a test for a guild clerk’s seal. I can balance the books in my sleep.",
+   "I earned the seal. The examiner counted twice when I told him he’d overpaid me.",
+   "They’ve closed the clerk’s register. Another year of copying sums.",
+   "My first official receipt was for the price of my own seal."],
+  ["The smiths are testing metal graders. I’ve saved a pocketful of samples.",
+   "I passed. They slipped in painted lead and I caught it by weight.",
+   "I missed the grading test. I’ve emptied my pockets.",
+   "A smith sent me a puzzle in a little box. Two identical nails, one of them silver."]
+];
+const family:Episode[]=[
+  ["My @ is dying. I need to sit with them.","I got there in time. My @ knew my voice. Thank you for that.","",
+   "I caught myself humming the tune my @ used to sing. I thought I’d forgotten it."],
+  ["Word from home. My @ is dying. I promised I’d read to them.",
+   "My @ made me skip straight to the ending. We’d both forgotten how funny it was.","",
+   "I found the page my @ marked for me. There’s a joke pencilled in the margin."],
+  ["My @ is dying. There’s something I should have said years ago.",
+   "My @ squeezed my fingers once. That was answer enough.","",
+   "I wrote down what I told my @. I want to remember the words exactly."]
+];
+export const qualifications=["Surveying","First aid","Bookkeeping","Metal grading"];
+export const episodes={family,friend,exam};
+export type Scene=keyof typeof episodes;
+export function rotate(t:TownState,key:string,size:number){
+  const counts=t.sceneCounts??={};
+  const n=counts[key]??0;
+  counts[key]=n+1;
+  return n%size;
+}
+export function line(q:{kind:Scene;scene?:number;relative?:string},i:0|1|2|3){
+  return (episodes[q.kind][q.scene??0]??episodes[q.kind][0]!)[i].replaceAll("@",q.relative??"guardian");
+}
+const details={
+  Cautious:"I’ve checked the road twice.",Driven:"I can make the first coach.",
+  Bookish:"I’ve written out my duties.",Sociable:"I’ll bring back news.",
+  Practical:"My pack’s by the door."
+};
+export const request=(h:Hero)=>details[temperament(h).name]+voice(h,
+  " Could someone cover for me?"," I’ll make up the time."," You can manage without me.");

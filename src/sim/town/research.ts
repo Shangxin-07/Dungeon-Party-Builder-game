@@ -198,7 +198,7 @@ export function learnMonster(ix: Index, t: TownState, id: string, points: number
     const ward = def.ward && after >= def.ward.tier && before < def.ward.tier;
     news(
       t,
-      `The Library has ${TIER_NAMES[after]!.toLowerCase()} the ${def.name}: ${nextUnlock(ix, def, after - 1).split(": ")[1]}.` +
+      `${researchDesks(ix,t)?"The Library":"The guild"} has ${TIER_NAMES[after]!.toLowerCase()} the ${def.name}: ${nextUnlock(ix, def, after - 1).split(": ")[1]}.` +
         (ward ? ` Its ward is broken: parties can hurt it now.` : ""),
       "good",
     );

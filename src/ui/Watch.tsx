@@ -143,9 +143,9 @@ function summonedSheet(hp: { uid: string; hp: number; max: number }, name: strin
 }
 
 /** "Day 2, 14:00": the trip clock `hours` after setting off (M7.01). */
-export function clockText(hours: number): string {
+export function clockText(hours: number, departure=1): string {
   const c = tripClock(ix.lib.time.startHour, hours);
-  return `Day ${c.day}, ${c.time}`;
+  return `Day ${departure+c.day-1}, ${c.time}`;
 }
 
 /** Just the time of day, for log lines. */
@@ -374,7 +374,7 @@ function startBar(hero: Hero): Bar {
   };
 }
 
-function Line({ e }: { e: ExpeditionEvent }) {
+function Line({ e, departure }: { e: ExpeditionEvent; departure:number }) {
   if (e.kind === "floor") return <li className="log-floor">{e.text}</li>;
   if (e.kind === "room")
     return (
@@ -390,7 +390,7 @@ function Line({ e }: { e: ExpeditionEvent }) {
     return (
       <li className="log-x-camp">
         <span className="log-where">
-          Camp{e.hour !== undefined ? ` · ${clockText(e.hour)}` : ""}
+          Camp{e.hour !== undefined ? ` · ${clockText(e.hour,departure)}` : ""}
         </span>{" "}
         {e.text}
       </li>
@@ -501,11 +501,13 @@ export function Results({ result, children }: { result: ExpeditionResult; childr
  * is shown once the log has played out (or the player skips to the end).
  */
 export function TripPlayer({
+  departure=1,
   heroes,
   log,
   controls,
   results,
 }: {
+  departure?:number;
   /** The party as it set off. */
   heroes: readonly Hero[];
   log: readonly ExpeditionEvent[];
@@ -572,7 +574,7 @@ export function TripPlayer({
       <p className="where">
         {state.hour !== undefined ? (
           <>
-            <span className="clock">{clockText(state.hour)}</span> ·{" "}
+            <span className="clock">{clockText(state.hour,departure)}</span> ·{" "}
           </>
         ) : null}
         {state.where}
@@ -633,7 +635,7 @@ export function TripPlayer({
 
         <ol className="log" aria-live="polite" ref={logRef}>
           {log.slice(0, shown).map((e, i) => (
-            <Line key={i} e={e} />
+            <Line departure={departure} key={i} e={e} />
           ))}
         </ol>
       </div>

@@ -35,7 +35,7 @@ export interface Hero {
   legacy?: import("./chronicle").Legacy;
   rival?: import("./chronicle").Rival;
   memories?: {
-    fear: number; orders: number; losses: number; fallen?: string; deathFloor?: number;
+    fear: number; orders: number; losses: number; fallen?: string; fallenId?:string; deathFloor?: number;
     recent: { day: number; words: string }[];
   };
   revival?: { count: number; day: number; rushed?: boolean };
@@ -85,6 +85,7 @@ export interface Hero {
   backstory: string;
   /** Family name (M8.29). Logs use their first name alone. */
   surname: string;
+  contacts?: Record<string,string>;
   /**
    * Backstory moments they've had (M8.31, content/moments/), each once, in
    * the order they first happened. The latest with an epithet names them.
@@ -227,7 +228,7 @@ export interface HeroSheet {
 export function heroPassives(ix: Index, hero: Hero): PassiveEffect[] {
   const out: PassiveEffect[] = [];
   for(const stat of hero.lessons??[])out.push({type:"modifyStat",stat,amount:1});
-  if (hero.legacy?.relic) out.push({type:"modifyStat",stat:"attack",amount:1});
+  if (hero.legacy?.relic) out.push({type:"modifyStat",stat:hero.legacy.relic.bonus??"attack",amount:1});
   if (hero.legacy?.worn && hero.legacy.sets[hero.legacy.worn] === 3)
     out.push({type:"modifyStat",stat:hero.legacy.worn % 2 ? "evasion" : "attack",amount:1});
   if(hero.technique)out.push({type:"modifyStat",stat:"attack",amount:1});

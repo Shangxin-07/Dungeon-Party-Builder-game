@@ -1,3 +1,4 @@
+import {welcomeBack} from "./town/care";
 import { rememberMaster } from "./town/loyalty";
 import { emptyCompanions } from "./town/companions";
 /**
@@ -293,6 +294,20 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   },
   // Old reports cannot reliably identify who witnessed each rescue.
   // Personal histories start on the first relevant event. No invented past trips.
+  31: (_ix, old) => {
+    const t=old as unknown as TownState;
+    for(const h of t.roster)for(const b of t.companions.bonds[h.id]??[])
+      if(b.connection)(h.contacts??={})[b.id]=b.connection;
+    const counts:Record<string,number>={};
+    for(const h of t.roster){
+      if(h.legacy?.stage)counts["trail-"+h.backstory]=1;
+      if(h.revival)welcomeBack(t,h);
+    }
+    const guest=t.evenings?.visitor;
+    if(guest)for(const h of [guest.hero,...t.recruits.filter(h=>h.id===guest.hero.id)])
+      (h.contacts??={})[guest.from]=guest.relation;
+    return {...old,version:32,sceneCounts:counts};
+  },
   30: (_ix, old) => {
     const t=old as unknown as TownState;
     const people=[...t.roster,...(t.settlement?.retired??[]).map(r=>r.hero),

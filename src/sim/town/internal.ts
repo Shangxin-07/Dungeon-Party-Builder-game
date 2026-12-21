@@ -10,7 +10,7 @@ import { type TownState, type LedgerKind, LEDGER_DAYS, type News, TownError } fr
 import { findHero, outingOf } from "./read";
 
 /** How many lines of news the town keeps. */
-export const NEWS_LENGTH = 12;
+export const NEWS_LENGTH = 32;
 
 export function news(t: TownState, text: string, tone?: News["tone"]): void {
   t.news = [...t.news, { day: t.day, text, tone }].slice(-NEWS_LENGTH);

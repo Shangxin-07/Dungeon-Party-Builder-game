@@ -1,3 +1,4 @@
+import {gearScore} from "./gear";
 import {project} from "./leadership";
 import {heirlooms} from "../../content/heirlooms";
 import {temperament} from "../temperament";
@@ -7,7 +8,7 @@ import {nudgeMorale} from "../morale";
 import {edit,news} from "./internal";
 import {rememberMaster} from "./loyalty";
 import {voice} from "./voice";
-import {awaySet,standing,stillMissing} from "./read";
+import {awaySet,standing,shopStock,stillMissing} from "./read";
 import type {TownState} from "./state";
 
 export const tales={
@@ -16,7 +17,7 @@ export const tales={
     find:"There’s a little field under the lamps. Mum’s seed sack is the scarecrow’s shirt. Somebody kept the strain alive.",
     keep:"Save seed for home",share:"Sow a guild plot"},
   kin:{title:"The red bowls",floor:2,stat:"CHA",reward:"Warren kin",
-    clue:"My goblin foster mother left a red bowl for every child she took in. I saw her mark on a shard in the cage.",
+    clue:"My goblin foster mother left a red bowl for every child she took in. I saw her mark on a shard by the pit.",
     find:"The table in the Warrens has a place set for me. There’s a new bowl beside mine. They took in another stray.",
     keep:"Sit with the family",share:"Invite the family to supper"},
   debt:{title:"The wax seal",floor:3,stat:"CHA",reward:"House restored",
@@ -56,8 +57,8 @@ export const tales={
     find:"Our drummer’s badge. Scratched on the back, the order to fall back. I spent years thinking I’d deserted them.",
     keep:"Pin the badge back on",share:"Read the order at roll call"},
   bell:{title:"Three knocks",floor:2,stat:"DEX",reward:"Bellringer’s hands",
-    clue:"Three knocks on the cage as we came up. That’s how my sister used to say goodnight. Her last letter came from the Warrens.",
-    find:"Her bell rope runs right up to the cage. There’s a note in the knot. ‘Made it out. Ring three times for the next poor fool.’",
+    clue:"Three knocks from the shaft as we came up. That’s how my sister used to say goodnight. Her last letter came from the Warrens.",
+    find:"Her bell rope runs right up to the pit mouth. There’s a note in the knot. ‘Made it out. Ring three times for the next poor fool.’",
     keep:"Learn her knots",share:"Rig a second escape rope"},
 } as const;
 type Tale=keyof typeof tales;
@@ -81,7 +82,7 @@ const letters:Record<Tale,[string,string]>={
   steps:["They fit inside my hand now. Both of them.","The Temple sent us twelve tiny thank-you notes."]
 };
 export type Thread={heir?:string;heirName?:string;chapter?:"lead"|"search"|"found"|"closed";finale?:string;who:string;name:string;key:Tale;stage:"offer"|"search"|"found"|"done"|"left";reply?:{day:number;share:boolean;text?:string};miss?:number;ending?:string};
-type Need={who:string;day:number;kind:"rest"|"equipment"|"training"|"library"|"tavern";level:number;weapon?:string};
+type Need={who:string;day:number;kind:"rest"|"equipment"|"training"|"library"|"tavern";level:number;weapon?:string;target?:string;label?:string};
 export type Stories={
   risks?:Record<string,string>; nextVisit?:number;lastHost?:string;
   tributes?:import("./legacy").Tribute[];memories?:import("./legacy").Memory[];threads:Thread[];need?:Need;asked?:string[]};
@@ -98,12 +99,12 @@ export function needWords(n:Need){
   switch(n.kind){
     case "rest":return "a full day at home";
     case "training":return "to reach level "+(n.level+1);
-    case "equipment":return n.weapon?"a different weapon":"a weapon";
+    case "equipment":return n.label?(/^[aeiou]/i.test(n.label)?"an ":"a ")+n.label:n.weapon?"a different weapon (any replacement)":"a weapon";
     case "library":return "a working Library";
     case "tavern":return "a working Tavern";
   }
 }
-export function storyReturn(t:TownState,crew:Hero[],floor:number){
+export function storyReturn(t:TownState,crew:Hero[],floor:number,ix?:Index){
   const home=t.roster.filter(h=>!h.porter&&crew.some(x=>x.id===h.id));
   if(!home.length||floor<1)return;
   const s:Stories=t.stories??={threads:[]};
@@ -130,10 +131,15 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number){
   const x=home.find(x=>!s.asked?.includes(x.id)&&x!==h);
   if(!s.need&&x){
     const {wish}=temperament(x);
-    const kind=x.fatigue>=(wish==="rest"?15:30)?"rest":!x.equipment.weapon?"equipment":
+    let kind:Need["kind"]=x.fatigue>=(wish==="rest"?15:30)?"rest":!x.equipment.weapon?"equipment":
       wish==="library"||wish==="tavern" ? standing(t,wish)?"training":wish :
       wish==="rest"?"rest":wish;
-    s.need={kind,day:t.day,who:x.id,level:x.level,weapon:x.equipment.weapon};
+    const weapon=x.equipment.weapon;
+    const wanted=ix&&kind==="equipment"&&x.likes?
+      shopStock(ix,t).map(id=>ix.item(id)).find(it=>it.slot==="weapon"&&it.tags.includes(x.likes!)&&gearScore(ix,x,it.id,"weapon")!==undefined):undefined;
+    if(kind==="equipment"&&weapon&&(!wanted||ix?.item(weapon).tags.includes(x.likes!)))kind="training";
+    s.need={kind,day:t.day,who:x.id,level:x.level,weapon,
+      target:kind==="equipment"?wanted?.id:undefined,label:kind==="equipment"?wanted?.name:undefined};
     (s.asked??=[]).push(x.id);
   }
 }
@@ -164,7 +170,8 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
   if(!h){delete s.need;return;}
   if(awaySet(t).has(h.id))return;
   const done=n.kind==="rest"?t.day>n.day&&!away.has(h.id):
-    n.kind==="training"?h.level>n.level:n.kind==="equipment"?h.equipment.weapon&&h.equipment.weapon!==n.weapon:
+    n.kind==="training"?h.level>n.level:n.kind==="equipment"?h.equipment.weapon&&(n.target?h.equipment.weapon===n.target:
+      h.equipment.weapon!==n.weapon||!!h.likes&&ix.item(h.equipment.weapon).tags.includes(h.likes)):
     standing(t,n.kind);
   if(!done)return;
   delete s.need;

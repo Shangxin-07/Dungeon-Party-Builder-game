@@ -1,3 +1,4 @@
+import {rotate} from "./episodes";
 import {voice} from "./voice";
 import {applyKills} from "../dungeon";
 import {rollRecruit,type Hero} from "../hero";
@@ -11,11 +12,14 @@ import {awaySet,readyAtHome,standing} from "./read";
 import {learnMonster} from "./research";
 import type {TownState} from "./state";
 
+import {pickName} from "./start";
+import {introduce,knownFamily} from "../ties";
 type Kind="social"|"tavern"|"library"|"invite"|"gift";
-type Event={day:number;kind:Kind;who:string;other?:string;title:string;text:string;
+type Event={volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
+  lastRelation?:string;
   lastText?:string;
   nextDay?:number;
   paint?:{until:number;sign:string};
@@ -38,7 +42,7 @@ export function pauseReason(t:TownState,e:Event){
   if((e.kind==="tavern"||e.kind==="library")&&!standing(t,e.kind)) return "Building needs repair";
   const fit=available(t);
   for(const id of [e.who,e.other]) if(id&&!fit.some(h=>h.id===id))
-    return (t.roster.find(h=>h.id===id)?.name??"A companion")+" is unavailable";
+    return (t.roster.find(h=>h.id===id)?.name??"A companion")+(awaySet(t).has(id)?" is away. Decide when they return.":" is unavailable");
 }
 function resolveLater(t:TownState){
   const state=t.evenings!,due=state.later;
@@ -52,7 +56,7 @@ function resolveLater(t:TownState){
     report(t,"The last page",h.name+" woke up reciting the cursed book backwards. +30 fatigue. The ink has faded.",true);
   }else if(due.kind==="lesson"){
     h.technique=true;
-    report(t,"The missing stroke",h.name+" mastered the guard in the Library manuscript. +1 attack permanently.");
+    report(t,"The missing stroke",h.name+" mastered the technique from the Library. +1 attack permanently.");
   }else{
     t.materials.timber=(t.materials.timber??0)+4;
     report(t,"A helping hand",h.name+" brought back four sound timbers for the guild.");
@@ -146,26 +150,39 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     if(subjects.length)e.monster=rng.pick(subjects);
     e.title=e.monster?"The book behind the shelf":"The nameless manual";
     e.text="Someone hid a fencing manual in the Library. "+(e.monster?"There’s a sketch of a "+ix.monster(e.monster).name+" in the margin. ":"")+"The last page is writing my name.";
-    if(s.recent.includes(kind)){
+    const volume=e.volume=rotate(t,"book",3);
+    if(volume===1){
       e.title="Ink under the binding";
       e.text="There’s a letter sewn into the spine of this old drill book. "+
         (e.monster?"Someone drew the tracks of a "+ix.monster(e.monster).name+" here. ":"")+
         "The seal is warm. Shall I break it?";
     }
+    if(volume===2){
+      e.title="A lesson in the glass";
+      e.text="The cover is a mirror. My reflection’s showing me a parry I’ve never seen."+
+        (e.monster?" A "+ix.monster(e.monster).name+" is standing behind it.":"");
+    }
     e.text+=voice(h," Can we share what we learn?"," I’ll take first watch if it starts talking."," Nobody else touches it.");
-    e.choices=[e.monster?"Copy the sketch · +12 research":"Bind the book · +2 morale",
-      h.technique?"Teach the guard · +3 morale to those at home":"Practise the guard · +1 attack in two days",
-      h.livingInk?"Read aloud · +5 morale or curse (1 in 4)":"Read aloud · +1 INT or a curse (1 in 4)"];
+    const [study,seal,teach,train,read]=[
+      ["Copy the sketch","Bind the book","Teach the guard","Practise the guard","Read aloud"],
+      ["Trace the tracks","Wax the binding","Run a group drill","Rehearse the drill","Break the seal"],
+      ["Draw the reflection","Cover the glass","Demonstrate the parry","Mirror the parry","Speak to the glass"]
+    ][volume]!;
+    e.choices=[e.monster?study+" · +12 research":seal+" · +2 morale",
+      h.technique?teach+" · +3 morale to those at home":train+" · +1 attack in two days",
+      read+(h.livingInk?" · +5 morale or curse (1 in 4)":" · +1 INT or a curse (1 in 4)")];
   }else if(kind==="invite"){
-    const used=new Set([...t.roster,...t.recruits].map(x=>x.name));
-    const options=names.filter(n=>!used.has(n));
-    const name=options.length?rng.pick(options):"Guest "+t.day;
+    const name=pickName(t,names,rng);
     const guest=rollRecruit(ix,{id:"guest-"+t.day,name},rng,2);
-    e.relation=rng.pick(["cousin","old friend","former workmate","neighbour"]);
-    if(e.relation==="cousin")guest.surname=h.surname;
+    const choices=["old friend","former companion","neighbour"];
+    if(knownFamily(h)&&knownFamily(guest)&&!Object.values(h.contacts??{}).includes("cousin"))choices.unshift("cousin");
+    const options=choices.filter(c=>c!==s.lastRelation);
+    e.relation=s.lastRelation=introduce(h,guest,rng.pick(options));
     e.guest=guest;
     e.title="Someone I know";
-    e.text="My "+e.relation+" "+name+" is looking for work. We used to share a shift. "+voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
+    e.text="My "+e.relation+" "+name+" is looking for work. "+(e.relation==="cousin"?"I still owe them a birthday present. ":
+      e.relation==="neighbour"?"We used to pass supper over the fence. ":
+      e.relation==="former companion"?"They once walked ten miles carrying my pack. ":"They taught me to cheat at cards. ")+voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
     e.choices=["Invite · 5 days to decide · 20 gold off signing","Decline without penalty"];
   }else{
     e.title="A favour returned";
@@ -262,17 +279,18 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
         pair+(choice===1?" talked until closing.":" sang the roof off the Tavern.")+" Both +"+gain+" morale."+(choice===0?" Supper cost 12 gold.":"");
     }
   }else if(e.kind==="library"){
+    const move=["guard","drill","parry"][e.volume??0];
     if(choice===0&&e.monster){
       learnMonster(ix,t,e.monster,12);
-      result=h.name+" copied the drawing. +12 research on "+ix.monster(e.monster).name+".";
+      result=h.name+[" copied the drawing."," traced the tracks."," sketched the reflection."][e.volume??0]+" +12 research on "+ix.monster(e.monster).name+".";
     }else if(choice===0){morale(h,2);result=h.name+" put the book away safely. +2 morale.";}
     else if(choice===1&&h.technique){
       for(const x of available(t))morale(x,3);
-      result=h.name+" taught the guard to the guild. Fit heroes at home gain 3 morale.";
-    }else if(choice===1){later("lesson");result=h.name+" will demonstrate the guard on day "+(t.day+2)+" or on returning home.";}
+      result=h.name+" taught the "+move+" to the guild. Fit heroes at home gain 3 morale.";
+    }else if(choice===1){later("lesson");result=h.name+" will demonstrate the "+move+" on day "+(t.day+2)+" or on returning home.";}
     else if(e.roll<=25){later("nightmare");bad=true;result=h.name+" is cursed. Nightmares will cost 30 fatigue on day "+(t.day+2)+" or on return.";}
     else if(h.livingInk){morale(h,5);result=h.name+" knew the words this time. +5 morale.";}
-    else{h.livingInk=true;h.stats={...h.stats,INT:h.stats.INT+1};result=h.name+" deciphered the living ink. +1 INT.";}
+    else{h.livingInk=true;h.stats={...h.stats,INT:h.stats.INT+1};result=h.name+" deciphered the enchantment. +1 INT.";}
   }else if(e.kind==="invite"){
     if(!choice){
       const guest=structuredClone(e.guest!);
@@ -292,6 +310,8 @@ export function welcomeGuest(t:TownState,h:Hero){
   delete t.evenings!.visitor;
   const sponsor=t.roster.find(x=>x.id===v.from);
   if(!sponsor)return;
+  (sponsor.contacts??={})[h.id]=v.relation;
+  (h.contacts??={})[sponsor.id]=v.relation;
   for(const [a,b] of [[h,sponsor],[sponsor,h]] as const)
     (t.companions.bonds[a.id]??=[]).push({id:b.id,name:b.name,returns:0,rescues:0,last:t.day,floor:0,connection:v.relation});
   rememberMaster(t,sponsor.id,1,"Welcomed "+h.name);

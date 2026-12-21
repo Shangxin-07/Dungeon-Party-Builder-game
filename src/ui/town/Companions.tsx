@@ -63,7 +63,7 @@ export function CrewRequests({town,act,crew}:{town:TownState;act:Act;crew?:strin
   const name=(id:string)=>town.roster.find(h=>h.id===id)?.name;
   const pairs=Object.entries(plan.cover);
   return <>{!crew && (plan.count>0 || pairs.length>0) && <details className="guild-plan small">
-    <summary>{plan.count} completed delves together{plan.boost.length>0?" · +1 morale":""}
+    <summary>{plan.count} completed {plan.count===1?"delve":"delves"} together{plan.boost.length>0?" · +1 morale":""}
       {pairs.length>0?" · Trusted cover (+1 evasion)":""}</summary>
     <p>Every three completed delves, a healthy crew gains 1 morale on its next delve, up to 70.
       A substitute starts a new count. Resting the whole crew keeps it.</p>

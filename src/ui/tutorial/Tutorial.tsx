@@ -362,9 +362,9 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
               current.letter?<LetterChoice town={town} act={act} card={current.letter}/> :
               current.evening && evening ? <>
                 <div className="muted small">Decide by day {evening.day+2} · No penalty for passing</div>
-                {unavailable?<p>{unavailable}</p>:evening.choices.map((label,i)=>
+                {unavailable&&<p>{unavailable}</p>}{evening.choices.map((label,i)=>
                   <button className="btn small" style={{display:"block",whiteSpace:"normal",textAlign:"left",marginTop:5}}
-                    key={i} disabled={i===0 && town.gold<(evening.cost??0)}
+                    key={i} disabled={!!unavailable || (i===0 && town.gold<(evening.cost??0))}
                     onClick={()=>{act(t=>chooseEvening(ix,t,evening.day,i));select(undefined);pin(undefined);}}>
                     {label}{i===2 && evening.kind==="tavern" && hero?.alignment==="neutral" && town.outings.length>0 &&
                       " · Falling barrels risk +10 fatigue for a returning hero"}</button>)}

@@ -1,3 +1,4 @@
+import {homeLife} from "./lives";
 import {note} from "../chronicle";
 import {leaveDay} from "./leave";
 import {settlementDay} from "./settlement";
@@ -127,6 +128,10 @@ export function nightfall(
   const raiderPower = raid.raiders.reduce((s, id) => s + ix.monster(id).power, 0);
   const share = raid.raiders.length ? (raiderPower * raid.kills) / raid.raiders.length : 0;
   const standingDefenders = raid.after.filter((h) => h.condition !== "dead");
+  for(const h of standingDefenders){
+    const lost=raid.after.filter(x=>x.condition==="dead").map(x=>x.name);
+    note(t,h.id,"I stood at the pit during the raid."+(lost.length?" We lost "+listWords(lost)+".":""));
+  }
   const xpEach = standingDefenders.length
     ? (share * ix.lib.levels.xpPerPower * ix.lib.levels.raidXpShare) / standingDefenders.length
     : 0;
@@ -502,6 +507,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   storyDay(ix, t);
   tributeDay(ix,t,town);
   personalDay(ix,t,away);
+  homeLife(t,away);
   eveningDay(ix,t,names);
   townVisits(ix,t);
   settlementDay(ix,t,town);
