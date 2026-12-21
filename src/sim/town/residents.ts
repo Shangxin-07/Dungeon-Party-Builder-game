@@ -1,3 +1,4 @@
+import {diversify} from "./origins";
 import { rollRecruit } from "../hero";
 import type { Index } from "../library";
 import { createRng } from "../rng";
@@ -68,7 +69,7 @@ export function residents(ix: Index, t: TownState) {
     const taken = new Set([...t.roster,...t.recruits,...t.memorial,...list.map(r=>r.hero)].map(h=>h.name));
     let name=base;
     for(let k=2;taken.has(name);k++) name=base+" "+k;
-    const hero = rollRecruit(ix,{id:"local-"+n,name},rng);
+    const hero = diversify(ix,{...t,folk:{...f,residents:list},sceneCounts:{...t.sceneCounts}},rollRecruit(ix,{id:"local-"+n,name},rng));
     const preferred = Object.keys(trades)[n%Object.keys(trades).length]!;
     list.push({hero,preferred,joined:t.day});
   }

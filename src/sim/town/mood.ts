@@ -10,6 +10,8 @@ export function mourning(t:TownState,h:Hero) {
 }
 export function preoccupied(t:TownState,h:Hero) {
   const q=t.personal?.need;
-  return (q?.kind==="family"&&q.id===h.id)||!!mourning(t,h)||
+  const family=t.families?.find(f=>f.members.includes(h.id));
+  const related=(id:string)=>id===h.id||!!family?.members.includes(id);
+  return (q?.kind==="family"&&related(q.id))||!!t.personal?.away.some(r=>r.relative&&related(r.id))||!!mourning(t,h)||
     t.day-(t.sceneCounts?.["quiet/"+h.id]??-10)<4;
 }

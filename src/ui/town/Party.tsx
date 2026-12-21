@@ -2,7 +2,7 @@ import { choices as storyChoices, chosen } from "../../sim/town/routes";
 import { lossesOnFile, replacements, fillLoss } from "../../sim/town/relief";
 import { confirmKit } from "./kitPreview";
 import {succession,successors} from "../../sim/town/settlement";
-import {filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
+import {readyForRotation,pickAvailable,filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
 import {toggleParty} from "../../sim/town";
 import {bargain,objection} from "../../sim/town/leadership";
 import {heirlooms} from "../../content/heirlooms";
@@ -18,9 +18,9 @@ import { CrewRequests } from "./Companions";
  */
 import { crewLine, rotation, fileRotation, restDays, payrollAfter, coverage } from "./rotation";
 import { gearCheck } from "../../sim/report";
-import { useId, useMemo, useState } from "react";
+import { useEffect,useId, useMemo, useState } from "react";
 import { askConfirm } from "../Confirm";
-import { Fold, nestFold, showFold } from "../Fold";
+import { onShowTarget,Fold, nestFold, showFold } from "../Fold";
 import type { Row } from "../../content/types";
 import { describeParty, partyAlignment } from "../../sim/alignment";
 import { tiesAmong, tieText } from "../../sim/ties";
@@ -213,6 +213,11 @@ export function PartyPanel({
   onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
+  const [all,setAll]=useState(false);
+  useEffect(()=>onShowTarget(id=>{
+    if(id==="personal-goals"||id==="crew-requests")setAll(true);
+  }),[]);
+  const relevant=(id:string)=>all||town.party.includes(id);
   const warnings = launchWarnings(ix, town);
   const prep = party.length ? preparation(ix, town, party) : undefined;
   const retreatId =
@@ -309,6 +314,9 @@ export function PartyPanel({
         </p>
       ) : null}
       <div id="personal-goals">
+        <label className="small"><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Show goals and promises for the whole guild</label>
+        {town.investigations?.filter(q=>relevant(q.owner)&&q.accepted!==undefined&&q.found===undefined&&!q.outcome).map(q=>
+          <p key={q.floor}>{q.name} · Investigate a room on floor {q.floor} and return.</p>)}
         {protest&&<section className="small">
           <strong>{protest.h.name} · {protest.hard?"Refusing orders":"Danger pay"}</strong>
           <p>{protest.quote} {protest.support}</p>
@@ -316,13 +324,13 @@ export function PartyPanel({
           {!protest.hard&&(protest.agreed?<span>Agreed · {protest.price} gold on departure today</span>:
             <button className="btn small" disabled={town.gold<protest.price} onClick={()=>act(t=>bargain(ix,t))}>Agree to {protest.price} gold on departure</button>)}
         </section>}
-        {!protest?.hard&&town.roster.filter(h=>refuses(town,h.id)).map(h=><p key={h.id} className="bad">
+        {!protest?.hard&&town.roster.filter(h=>relevant(h.id)&&refuses(town,h.id)).map(h=><p key={h.id} className="bad">
           {h.name} · {voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
           <button className="btn small" disabled={town.gold<25} onClick={()=>act(t=>negotiate(t,h.id))}>Pay 25 gold for one deep delve</button>
         </p>)}
         {floor>=3&&!town.orders.mission&&party.filter(h=>opinion(town,h.id).score>=3).map(h=>
           <div key={h.id} className="good">{h.name} trusts you · +2 morale on departure</div>)}
-        {town.stories?.tributes?.map(v=>{
+        {town.stories?.tributes?.filter(v=>v.who&&relevant(v.who)).map(v=>{
           const h=town.roster.find(x=>x.id===v.who),q=tributeQuest(town,v);
           if(v.ending||!h)return null;
           const away=awaySet(town).has(h.id);
@@ -335,7 +343,7 @@ export function PartyPanel({
             </span>:!town.party.includes(h.id)?"Add "+h.name+" to party":"Normal delve required"}
           </section>;
         })}
-        {town.stories?.threads.map(q=>{
+        {town.stories?.threads.filter(q=>relevant(q.heir??q.who)).map(q=>{
           const h=town.roster.find(x=>x.id===(q.heir??q.who)),a=tales[q.key];
           if(!h||q.stage==="left")return null;
           if(q.stage==="done"){
@@ -368,9 +376,9 @@ export function PartyPanel({
             </>}
           </div>;
         })}
-        {town.stories?.need&&<div className="small">{town.roster.find(h=>h.id===town.stories!.need!.who)?.name} wants {needWords(town.stories.need)}{underConstruction(town,town.stories.need.kind)?" (under construction)":""} · +3 morale, +1 trust</div>}
+        {town.stories?.need&&relevant(town.stories.need.who)&&<div className="small">{town.roster.find(h=>h.id===town.stories!.need!.who)?.name} wants {needWords(town.stories.need)}{underConstruction(town,town.stories.need.kind)?" (under construction)":""} · +3 morale, +1 trust</div>}
       </div>
-      <div id="crew-requests"><CrewRequests town={town} act={act}/></div>
+      <div id="crew-requests"><CrewRequests town={town} act={act} all={all}/></div>
       {prep && <div className="guild-plan small" id="party-check">
         <strong>Floor {floor} · {prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
@@ -899,7 +907,7 @@ export function PartiesOnFile({
           const { heroes, porters } = partyOnFile(town, slot);
           let why: string | undefined;
           let issues: string[] = [];
-          const out = heroes.map((h) => outingOf(town, h.id)).find(Boolean);
+          const out = [...heroes,...porters].map((h) => outingOf(town, h.id)).find(Boolean);
           if (out) why = `Away below with ${out.name}.`;
           else if (heroes.length) {
             try {
@@ -911,6 +919,9 @@ export function PartiesOnFile({
             }
           }
           const locked=filedAway(town,slot);
+          const available=heroes.filter(h=>readyForRotation(ix,town,h));
+          const partial=available.length>0&&(available.length<heroes.length||porters.some(h=>!readyForRotation(ix,town,h)));
+          const absent=town.personal?.away.filter(r=>[...p.heroes,...p.porters].includes(r.id))??[];
           const gap=p.former?.find(f=>!f.replacement);
           const candidates=successors(town,gap?.id??"").filter(h=>!p.heroes.includes(h.id))
             .sort((a,b)=>Number(b.classId===gap?.classId)-Number(a.classId===gap?.classId));
@@ -986,7 +997,7 @@ export function PartiesOnFile({
                   <button
                     type="button"
                     className="btn small"
-                    disabled={!heroes.length || current}
+                    disabled={locked || !heroes.length || current}
                     onClick={() => act((t) => pickParty(ix, t, slot))}
                   >
                     Pick
@@ -994,7 +1005,7 @@ export function PartiesOnFile({
                   <button
                     type="button"
                     className="btn btn-main small"
-                    disabled={!!why || !heroes.length}
+                    disabled={locked || !!why || !heroes.length}
                     title={why}
                     onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
                   >
@@ -1023,7 +1034,11 @@ export function PartiesOnFile({
               </div>
               {heroes.length>0 && <div className="small">{crewLine(ix,town,heroes)}</div>}
               <div className="party-row-foot small" title={`${describeRetreat(p.orders.retreat)}`}>
-                {locked ? <span className="warn">Away below · saved crew locked</span> : drifted ? (
+                {partial&&<div className="small">
+                  <button className="btn small" onClick={()=>{act(t=>pickAvailable(ix,t,slot));showFold("party","party-check");}}>Pick available · {available.length}/{heroes.length}</button>{" "}
+                  Add substitutes or send this crew. {p.name} stays on file.
+                </div>}
+                {locked ? <span className="warn">{[...(out?["Away below with "+out.name]:[]),...absent.map(r=>town.roster.find(h=>h.id===r.id)?.name+" on leave until day "+r.back)].join(" · ")} · saved crew locked</span> : drifted ? (
                   <span className="warn">
                     These heroes are picked with other {drift.join(", ")}. Pick restores the saved version. Update changes it.
                   </span>

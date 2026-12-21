@@ -743,12 +743,18 @@ export function KitStrip({
 }
 
 function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
+  const family=town.families?.find(f=>f.members.includes(h.id));
   const record=town.records[h.id],life=h.legacy,r=h.rival;
   const path=trail(h),stage=life?.stage??0;
   const relic=life?.relic;
   if(!record)return null;
   return <section className="hero-tab small">
     {!h.porter&&!h.untrained&&<>
+      {family&&<details><summary>Family · {family.home}</summary>
+        {family.members.filter(id=>id!==h.id).map(id=><div key={id}>Sibling · {town.roster.find(x=>x.id===id)?.name??town.memorial.find(m=>m.heroId===id)?.name??"Away from the guild"}</div>)}
+        {Object.entries(family.kin).filter(([role,k])=>family.members.length===1||!["brother","sister"].includes(role)||k.state!=="alive").map(([role,k])=>
+          <div key={role}>{role} · {k.state}{k.day!==undefined?" · day "+k.day:""}</div>)}
+      </details>}
       {!!record.qualifications?.length&&<div>Qualifications · {record.qualifications.map(i=>qualifications[i]).join(" · ")}</div>}
       {record.paired&&<div><strong>{record.paired.title} · {record.paired.name}</strong> · {record.paired.finished?"Finished on day "+record.paired.finished:record.paired.closed?"Set aside":"Complete a delve together to floor 2 or deeper · +1 trust each"}</div>}
       <strong>{stage?path.title:"Personal trail"} · {stage}/3</strong>

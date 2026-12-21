@@ -1,5 +1,5 @@
 import type {Hero} from "../hero";
-import {temperament} from "../temperament";
+import {createRng,hashText} from "../rng";
 import type {TownState} from "./state";
 import {voice} from "./voice";
 
@@ -68,10 +68,29 @@ export function rotate(t:TownState,key:string,size:number){
 export function line(q:{kind:Scene;scene?:number;relative?:string},i:0|1|2|3){
   return (episodes[q.kind][q.scene??0]??episodes[q.kind][0]!)[i].replaceAll("@",q.relative??"guardian");
 }
-const details={
-  Cautious:"I’ve checked the road twice.",Driven:"I can make the first coach.",
-  Bookish:"I’ve written out my duties.",Sociable:"I’ll bring back news.",
-  Practical:"My pack’s by the door."
-};
-export const request=(h:Hero)=>details[temperament(h).name]+voice(h,
-  " Could someone cover for me?"," I’ll make up the time."," You can manage without me.");
+/** Reconstruct a shuffled deck from a stable seed and a saved cursor.
+ * Keep the last card stable within a cycle so the next shuffle can check it. */
+export function draw(t:TownState,key:string,size:number){
+  const counts=t.sceneCounts??={};
+  const n=counts[key]??0;
+  counts[key]=n+1;
+  const seed=(t.advisor?.seed??t.seed)+"|"+key;
+  const shuffle=(salt:string)=>{
+    const rng=createRng(hashText(seed+salt));
+    const deck=Array.from({length:size},(_,i)=>i);
+    for(let i=size-1;i>0;i--){
+      const j=Math.floor(rng.next()*(i+1));
+      [deck[i],deck[j]]=[deck[j]!,deck[i]!];
+    }
+    return deck;
+  };
+  const cycle=Math.floor(n/size);
+  const deck=shuffle("|"+(size===2?0:cycle));
+  if(size>2&&cycle>0&&deck[0]===shuffle("|"+(cycle-1)).at(-1))
+    [deck[0],deck[1]]=[deck[1]!,deck[0]!];
+  return deck[n%size]!;
+}
+export const request=(h:Hero,i:number)=>voice(h,
+  ["Could someone cover for me?","I’ll trade watches if that helps.","May I take a few days?","I can finish my chores first.","I hate leaving you short."][i]!,
+  ["I’ll make up the time.","My pack’s by the door.","I can leave at first light.","I’ll be back for the next rota.","Can you spare me?"][i]!,
+  ["You can manage without me.","Find another hand.","I’ve bloody earned a break.","Someone else can take my turn.","Don’t send anyone after me."][i]!);

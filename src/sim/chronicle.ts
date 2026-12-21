@@ -66,7 +66,7 @@ export function trail(h:Pick<Hero,"backstory"|"legacy">&{branch?:number}){
   // Parity still selects the original relic. Values 0 and 1 are legacy saves.
   const path=pursuits[Math.floor(branch/2)-1];
   const expand=(clue:string,proof:string,ending:string|undefined)=>path?
-    {clue:clue+" "+path[0],proof:proof+" "+path[1],ending:(ending??"")+" "+path[2]}:{clue,proof,ending};
+    {clue:clue+" "+path[0],proof:proof+" "+path[1],ending}:{clue,proof,ending};
   if(branch%2===1&&alt){
     const [title,clue,proof,name,ending]=alt;
     return {floor,title,name,...expand(clue,proof,ending)};

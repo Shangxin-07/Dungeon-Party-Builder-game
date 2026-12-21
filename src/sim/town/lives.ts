@@ -1,12 +1,13 @@
+import {preoccupied} from "./mood";
 import { approach, pursuits } from "./threads";
 import {note} from "../chronicle";
 import type {Hero} from "../hero";
-import {rotate} from "./episodes";
+import {draw} from "./episodes";
 import {news} from "./internal";
 import {rememberMaster} from "./loyalty";
 import {readyAtHome,stillMissing} from "./read";
 import type {TownState} from "./state";
-import {voice} from "./voice";
+
 
 const pairs=[
   ["Two halves of a key","found the bow of a brass key","found its broken teeth",
@@ -30,7 +31,7 @@ export function jointReturn(t:TownState,crew:Hero[],floor:number){
       if(!x||other?.id!==h.id||other.closed||other.finished)continue;
       q.finished=other.finished=t.day;
       const [title,,,base]=pairs[q.scene]!;
-      const ending=base+" "+(pursuits[t.sceneCounts?.["joint/"+h.id]??-1]?.[2]??"");
+      const ending=base;
       for(const person of [h,x]){
         note(t,person.id,title+" · "+ending);
         rememberMaster(t,person.id,1,title);
@@ -44,19 +45,29 @@ export function jointReturn(t:TownState,crew:Hero[],floor:number){
         b.relationship!=="rivals"&&(b.relationship||b.connection||h.backstory===x.backstory);
     });
     if(!x)continue;
-    const scene=rotate(t,"joint",pairs.length);
+    const scene=draw(t,"joint",pairs.length);
     const [title,first,second]=pairs[scene]!;
     r.paired={id:x.id,name:x.name,day:t.day,scene,title};
     t.records[x.id]!.paired={id:h.id,name:h.name,day:t.day,scene,title};
     const route=approach(t,h,"joint/"+scene);
-    const counts=t.sceneCounts??={};
-    counts["joint/"+h.id]=counts["joint/"+x.id]=route;
     const words=h.name+" "+first+" and "+x.name+" "+second+". "+h.name+" · "+pursuits[route]![0]+" Complete another delve together to floor 2 or deeper.";
     for(const person of [h,x])note(t,person.id,words);
     news(t,title+" · "+words,"story");
   }
 }
 
+// Responses to a finished piece of work, independent of the material or craft.
+const reactions=[
+  "I’ve shown the next shift how.", "It helped someone through a long night.",
+  "The new hands want to try it too.", "I couldn’t have done it without the others.",
+  "Someone left a thank-you on my bunk.",
+  "I’ll keep doing this on my days off.", "That took three tries.",
+  "I wish I’d thought of it last winter.", "I’ve written down how I did it.",
+  "I’ve already got an idea for the next one.",
+  "They’d be bloody lost without me.", "I told them the next one costs extra.",
+  "My name goes on it this time.", "That shut the doubters up.",
+  "I’m calling in a favour for this."
+];
 const projects=[
   ["I started a book of names for the night watch.","Someone drew a little face beside every name.",
    "We use the faces to sign in now. Even the ones who can’t write have a mark."],
@@ -80,15 +91,13 @@ export function homeLife(t:TownState,away:ReadonlySet<string>){
       if(other?.id===h.id)other.closed=t.day;
       note(t,h.id,"I put our work on “"+q.title+"” away. It belonged to "+q.name+" and me.");
     }
-    if((r.trips&&r.projectIndex===undefined)||h.untrained||!readyAtHome(h,away)||(r.homeDays??0)>=24)continue;
+    if(preoccupied(t,h)||(r.trips&&r.projectIndex===undefined)||h.untrained||!readyAtHome(h,away)||(r.homeDays??0)>=24)continue;
     const day=r.homeDays=(r.homeDays??0)+1;
     if(day%8)continue;
-    const index=r.projectIndex??=rotate(t,"home",projects.length);
+    const index=r.projectIndex??=draw(t,"home",projects.length);
     const part=day/8-1;
-    const routes=t.sceneCounts??={};
-    const path=routes["home/"+h.id]??=approach(t,h,"home/"+index);
-    const words=projects[index]![part]!+" "+pursuits[path]![part]!+(part===2?voice(h,
-      " I’m glad I could help."," A good day’s work."," They’d be bloody lost without me."):"");
+    const route=(t.sceneCounts??={})["home/"+h.id]??=approach(t,h,"home");
+    const words=projects[index]![part]!+(part===2?" "+reactions[route]:"");
     note(t,h.id,words);
     if(part===2)rememberMaster(t,h.id,1,"A place in the guild");
     news(t,h.name+" · "+words+(part===2?" +1 trust.":""),"story");

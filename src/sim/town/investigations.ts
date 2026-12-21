@@ -71,7 +71,7 @@ export function needsHeir(t:TownState,q:Investigation){
 function record(t:TownState,q:Investigation,text:string){
   q.history.push("Day "+t.day+" · "+q.name+" · "+text);
   note(t,q.owner,text);
-  // Discovery prompts live in the Journal. Keep the short news feed for trip outcomes.
+  // Discovery prompts appear in the advisor and Journal. Keep the short news feed for trip outcomes.
   if(q.closed!==undefined)news(t,q.name+" · "+text,"story");
 }
 export function investigateReturn(t:TownState,h:Hero,rooms:Set<number>){
@@ -88,7 +88,10 @@ export function investigateReturn(t:TownState,h:Hero,rooms:Set<number>){
       const route=approach(t,h,"investigation");
       (t.sceneCounts??={})["case/"+floor]=route;
       record(t,lead,set[1]+" "+recollection(t,h,lead)+pursuits[route]![0]+" "+
-        voice(h,"May I check it’s safe?","May I investigate?","Let me go back. There’s money in this."));
+        voice(h,
+          ["May I check it’s safe?","Can I take another look for the next crew?","Can we bring the apprentices an answer?","Shall I map the danger?","May I follow this up for them?"][route%5]!,
+          ["May I investigate?","Can I get a closer look?","Send me back to check.","Can we spare another trip?","I want to verify this."][route%5]!,
+          ["Let me go back. There’s money in this.","Give me first crack at it.","Send me before the bastards beat us to it.","Let me collect.","Give me another trip. I can sell this."][route%5]!));
     }else if(q.owner===h.id&&q.accepted!==undefined&&q.found===undefined){
       q.found=t.day;
       const route=pursuits[t.sceneCounts?.["case/"+floor]??-1];

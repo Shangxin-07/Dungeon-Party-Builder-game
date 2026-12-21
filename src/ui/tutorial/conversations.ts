@@ -1,3 +1,5 @@
+import {available,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
+import {preoccupied} from "../../sim/town/mood";
 import {letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
 import { voice as returnVoice } from "../../sim/town/voice";
@@ -23,7 +25,7 @@ import { campHint } from "./guide";
 export type Ledger = NonNullable<TownState["advisor"]>;
 export type Line = Ledger["journal"][number];
 export type Speech = {
-  leave?:Need; letter?:ExitCard; major?:boolean;
+  investigation?:Investigation; leave?:Need; letter?:ExitCard; major?:boolean;
   id: string; title: string; text: string; hero?: Hero;
   request?: Request;
   evening?:boolean;
@@ -53,18 +55,21 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   function add(s: Speech) {
     const day = book.dismissed[s.id];
     if (day !== undefined && (s.priority === "story" || t.day - day <
-      (s.priority === "urgent" ? 1 : s.priority === "guide" ? 3 : 7))) return;
+      (s.priority === "urgent" ? 1 : s.investigation || s.priority === "guide" ? 3 : 7))) return;
     // Retire read, informational memories on the next morning. Decisions stay live.
     if((s.id.startsWith("memory-")||s.id.startsWith("raised-"))&&s.priority==="story"&&
       book.journal.some(l=>l.id===s.id&&l.text===s.text&&l.day<t.day))return;
+    if(s.hero&&preoccupied(t,s.hero)&&(s.priority==="chatter"||s.evening||s.id.startsWith("thanks-")||s.id.startsWith("bond-")))return;
     if (!chatter && s.priority === "chatter") return;
     if(messages.some(x=>x.id===s.id))return;
     if(s.priority==="chatter"&&book.journal.some(l=>l.id===s.id&&l.text===s.text&&l.day<t.day&&t.day-l.day<5))return;
     messages.push(s);
   }
   const order=(m:Speech)=>m.id.startsWith("casualties-")?-13:
+    m.leave?.kind==="family"?-12.8:
     m.major&&m.priority==="urgent"?-12.5:
     m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("raised-") && m.priority==="urgent"?-11:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
+    m.investigation?-7.5:
     m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
     m.id.startsWith("letter-")?-4:m.id.startsWith("bond-")?1.5:rank[m.priority];
@@ -129,11 +134,23 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"memory-trust-"+h.id+"-"+event.day,priority:"story",hero:h,title:event.title,
       text:event.words,action:jump("Review trust","roster")});
   }
+  for(const q of t.investigations??[]){
+    if(q.outcome)continue;
+    const hero=t.roster.find(x=>x.id===q.owner);
+    const inherit=needsHeir(t,q);
+    if(!inherit&&(!hero||!available(t,hero)||preoccupied(t,hero)||(q.accepted!==undefined&&q.found===undefined)))continue;
+    const found=q.found!==undefined;
+    add({id:"investigation-"+q.floor+"-"+q.owner+(inherit?"-inherit":found?"-found":"-approve"),
+      priority:"request",hero,investigation:q,
+      title:clues[q.floor-1]![0]+" · Floor "+q.floor,
+      text:inherit?q.name+" left field notes. Choose someone to carry on.":
+        (q.history.at(-1)??"")+(found?"":" Approve, then send "+q.name+" back to a room on floor "+q.floor+". No deadline.")});
+  }
   const timeOff=t.personal?.need;
   const applicant=timeOff&&t.roster.find(h=>h.id===timeOff.id);
   if(timeOff&&applicant&&t.day>=timeOff.next)add({
     id:"leave-"+timeOff.id+"-"+timeOff.due+"-"+timeOff.later+"-"+(t.day===timeOff.due?"last":"open"),
-    priority:timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
+    priority:timeOff.kind==="family"||timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
     title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff)});
   for(const e of t.personal?.events??[]){
     const h=t.roster.find(x=>x.id===e.id);

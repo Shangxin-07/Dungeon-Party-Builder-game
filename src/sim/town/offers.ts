@@ -1,3 +1,4 @@
+import {diversify,syncFamilies} from "./origins";
 /**
  * Town news (M7.17, DESIGN.md §18.1c): offers that turn up in town, want an
  * answer, and go away again. Content in content/offers/, rules in
@@ -68,7 +69,7 @@ function visitorHero(ix: Index, t: TownState, def: OfferDef, names: readonly str
       const other = createHero(ix, { id, name, classId }, rng);
       if (score(other) > score(best)) best = other;
     }
-    return best;
+    return diversify(ix,t,best);
   });
 }
 
@@ -315,6 +316,7 @@ export function welcomeVisitor(ix: Index, town: TownState, offerId: string): Tow
   const o = find(t, offerId);
   const h = o.hero!;
   t.roster.push(h);
+  syncFamilies(ix,t);
   t.records[h.id] = newRecord(t.day);
   if (t.party.length < partySlots(ix, t)) t.party.push(h.id);
   drop(t, o);

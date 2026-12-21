@@ -27,6 +27,7 @@ it("starts with lighter requests and never repeats a granted final visit",()=>{
   expect(early.personal!.need?.kind).toBe("friend");
   const t=guild(),h=t.roster[0]!;
   h.backstory="temple-orphan";
+  delete t.families; // Rebuild the household for this forced origin.
   tick(t);
   expect(t.personal!.need?.relative).toBe("temple guardian");
   const back=load(grant(t,h.id,"family"));

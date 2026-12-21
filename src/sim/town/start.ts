@@ -1,3 +1,4 @@
+import {diversify,syncFamilies} from "./origins";
 import { clerkName } from "./clerk";
 import { emptyCompanions } from "./companions";
 /**
@@ -55,7 +56,7 @@ export function makeHero(
       const other = createHero(ix, { id, name, classId }, rng);
       if (score(other) > score(best)) best = other;
     }
-    return best;
+    return diversify(ix,town,best);
   });
 }
 
@@ -63,7 +64,7 @@ export function makeHero(
 export function makeRecruit(ix: Index, town: TownState, names: readonly string[], picks = 1): Hero {
   return roll(town, (rng) => {
     const id = `h${town.nextHeroId++}`;
-    return rollRecruit(ix, { id, name: pickName(town, names, rng) }, rng, picks);
+    return diversify(ix,town,rollRecruit(ix, { id, name: pickName(town, names, rng) }, rng, picks));
   });
 }
 
@@ -182,6 +183,7 @@ export function newTown(
     t.records[h.id] = newRecord(t.day);
   });
   t.recruits = [];
+  syncFamilies(ix,t);
   for (const h of t.roster) t = kitOut(ix, t, h.id, false);
   return t;
 }

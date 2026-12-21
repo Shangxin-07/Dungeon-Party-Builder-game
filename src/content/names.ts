@@ -83,44 +83,31 @@ export const surnames: readonly string[] = [
   "Yarrow",
 ];
 
-/** US Social Security top 100 for each sex, 2016 through 2025, deduplicated.
- * https://www.behindthename.com/top/lists/united-states/2025 (replace year for each list).
- * Keep the original pool available for seeded scenarios. */
-export const campaignNames: readonly string[] = [
-  ...heroNames,
-  "Aaliyah", "Aaron", "Abigail", "Adam", "Addison", "Adeline", "Adrian", "Adriel",
-  "Aiden", "Ailany", "Alexa", "Alexander", "Alice", "Allison", "Amara", "Amelia",
-  "Amir", "Andrew", "Angel", "Anna", "Anthony", "Archer", "Aria", "Ariana",
-  "Arianna", "Arthur", "Arya", "Asher", "Athena", "Atlas", "Aubree", "Aubrey",
-  "Audrey", "August", "Aurora", "Austin", "Autumn", "Ava", "Avery", "Axel",
-  "Ayden", "Ayla", "Beau", "Bella", "Benjamin", "Bennett", "Bentley", "Brandon",
-  "Brayden", "Brianna", "Brielle", "Brooklyn", "Brooks", "Bryson", "Caleb", "Cameron",
-  "Camila", "Caroline", "Carson", "Carter", "Charles", "Charlotte", "Chase", "Chloe",
-  "Christian", "Christopher", "Claire", "Clara", "Colton", "Connor", "Cooper", "Cora",
-  "Daisy", "Daniel", "David", "Declan", "Delilah", "Dominic", "Dylan", "Easton",
-  "Eden", "Eithan", "Eleanor", "Elena", "Eli", "Eliana", "Elias", "Elijah",
-  "Elizabeth", "Ella", "Ellie", "Eloise", "Emery", "Emilia", "Emiliano", "Emily",
-  "Emma", "Enzo", "Ethan", "Eva", "Evan", "Evelyn", "Everett", "Everleigh",
-  "Everly", "Ezekiel", "Ezra", "Faith", "Gabriel", "Gabriella", "Gael", "Gavin",
-  "Genesis", "Georgia", "Gianna", "Grace", "Grayson", "Greyson", "Hailey", "Hannah",
-  "Harper", "Hazel", "Henry", "Hudson", "Hunter", "Ian", "Iris", "Isaac",
-  "Isabella", "Isabelle", "Isaiah", "Isla", "Ivy", "Jace", "Jack", "Jackson",
-  "Jacob", "Jade", "James", "Jameson", "Jason", "Jaxon", "Jaxson", "Jayden",
-  "Jeremiah", "John", "Jonathan", "Jordan", "Jose", "Joseph", "Josephine", "Joshua",
-  "Josiah", "Josie", "Julia", "Julian", "Juniper", "Kai", "Katherine", "Kayden",
-  "Kaylee", "Kennedy", "Kevin", "Kinsley", "Kylie", "Lainey", "Landon", "Layla",
-  "Leah", "Leilani", "Leo", "Leonardo", "Levi", "Liam", "Liliana", "Lillian",
-  "Lily", "Lincoln", "Logan", "Luca", "Lucas", "Lucia", "Lucy", "Luka",
-  "Luke", "Luna", "Lydia", "Lyla", "Mackenzie", "Madeline", "Madelyn", "Madison",
-  "Maeve", "Maria", "Mason", "Mateo", "Matthew", "Maverick", "Maya", "Melanie",
-  "Melody", "Mia", "Micah", "Michael", "Mila", "Miles", "Millie", "Myles",
-  "Naomi", "Natalia", "Natalie", "Nathan", "Nevaeh", "Nicholas", "Noah", "Nolan",
-  "Nora", "Nova", "Oliver", "Olivia", "Owen", "Paisley", "Parker", "Penelope",
-  "Peyton", "Piper", "Quinn", "Raelynn", "Reagan", "Riley", "Robert", "Roman",
-  "Rowan", "Ruby", "Ryan", "Rylee", "Sadie", "Samantha", "Samuel", "Santiago",
-  "Sarah", "Savannah", "Sawyer", "Scarlett", "Sebastian", "Serenity", "Sienna", "Silas",
-  "Skylar", "Sofia", "Sophia", "Sophie", "Stella", "Taylor", "Theo", "Theodore",
-  "Thiago", "Thomas", "Tyler", "Valentina", "Victoria", "Violet", "Vivian", "Walker",
-  "Waylon", "Wesley", "Weston", "William", "Willow", "Wyatt", "Xavier", "Zachary",
-  "Zoe", "Zoey",
-];
+/** Guild roll. Keep the founding names first and only draw for new arrivals. */
+export const campaignNames: readonly string[] = [...new Set([...heroNames, ...`
+Aldric Aldwin Alaric Albin Ansel Anselm Arlen Arvid Asger Asmund Audun Athelstan Aelfric Ademar Arne Arnulf Atli Alwin Aedan Aodhan Artair Auberon Athelred Athelric Ambrose Alwyn Ansgar Abelard Aldous
+Baldric Bastian Beric Beren Bertram Bjorn Brand Brann Brogan Bryn Brin Baird Beorn Bjarne Bragi Bors Branoc Balin Birk Berengar Bede Birkir Bleddyn Bairn Baldur Burke
+Cadoc Cael Cahir Caius Caradoc Carden Caspar Cedric Celyn Ciaran Cian Colm Conan Conall Cormac Corwin Crispin Cyprian Cadfael Cuthbert Caolan Caedmon Calum Cathal Ceolric Cerdic
+Dain Darach Darragh Daveth Declan Dermot Dieter Dietrich Donal Donn Drustan Dunstan Duncan Durand Daithi Doran Drest Dugal Dag Eadric Eamon Einar Eldred Elian Emrys Erik Erlend Erwin Ewan Eoghan Eirik Ealdred Edwin Edmund Egil Ethelbert Evander
+Faelan Farrel Fenric Fergus Finn Finbar Finlay Florian Folke Frey Fiachra Fintan Fionn Faramund Falk Fergal Fingal Frith Frode
+Galen Gareth Garrick Gavin Geralt Gervase Giles Godfrey Godric Gowan Gregor Gunnar Gunther Gwyn Gawain Geraint Gorm Gudmund Guthred Grim Garin Gildas Gillean
+Hadrian Hal Halden Halfdan Harald Hakon Hector Henrik Heron Hew Hugh Hugo Huw Hrothgar Hrolf Haldor Hamish Hartwig Helgi Hendrik Hereward Hilmar Holm Hrafn
+Idris Ingo Ingvar Ivar Iain Iolo Isen Isidore Iwan Iestyn Jarl Jory Jurgen Jost Jorund Jago Jorvik Kellan Kenric Ketil Kjell Knut Kieran Kester Keir Keld Kol Kormak
+Lachlan Leif Leofric Leofwin Lewin Lucan Lorcan Lothar Lugh Llyr Llywelyn Ludo Leodan Lorn Laszlo Lambert Leander Ludolf Lothair Lucius
+Magnus Marius Merek Merrick Morgan Murdoch Madoc Malachy Mungo Matthias Morten Mael Morcant Morven Niall Nils Njord Norbert Noll Njal Nestor Nevan
+Oisin Olaf Orin Osric Oswin Otto Owain Osgar Oswald Olin Orvar Orrick Ormund Othmar Padrig Piers Pieter Pwyll Percival Phelan Phineas Pippin Pyrrhus Quill
+Ragnar Ralf Rand Rasmus Regin Reiner Reinhold Rhys Rian Rolf Ronan Rowan Ruarc Ruairi Rurik Raban Redwald Reynard Rhodri Rudiger Runar
+Sigurd Soren Sten Sven Swithun Sayer Severin Silas Steinar Stig Svend Skald Snorri Solvi Sturla Sigebert Sverre Sigmund Sindri
+Taliesin Taran Tavish Teague Theodric Thorin Torsten Tristan Tyr Ulric Ulf Uther Valen Vidar Viggo Volund Walden Walter Wilfred Wolfram Wulfric Wystan Yorick
+Ada Adela Adelheid Aelfwyn Ailis Aine Aisling Alva Anwen Aoife Arwen Astrid Audhild Asta Aveline Agata Agnes Alba Alfhild Amabel Annora Anora Asa Aude Avra
+Beata Beatrix Belinda Berit Beryl Birgit Blaithin Brigid Briony Bronwen Brynhild Bera Bertha Blodwen Branna Briseis Bruna Branwen
+Caitriona Caoimhe Caris Catrin Cecily Ceridwen Ciara Clodagh Cora Cordelia Carys Celia Cliona Clothilde Constance
+Dara Deirdre Dervla Disa Dorothea Drifa Dunja Eadgyth Edith Eira Elin Elspeth Enid Eowyn Eithne Eleri Elva Emer Erna Estrid Etain Eydis Edel Eilidh Eilis Eluned Elvira Enya Esme Ethel Evadne
+Fauna Fenna Fia Fiadh Fiona Fleur Flora Freya Frida Freydis Finola Fionnuala Fulvia Gisela Glenna Grainne Greta Gudrun Gwen Gwyneth Gytha Gyda Gerda Gilda Griselda
+Hanna Helga Hilda Hilde Halla Heloise Hedda Hester Hulda Idunn Ingrid Iona Isolde Iseult Isla Isobel Ilse Imogen Ines Inga Irma Irena Ildri
+Jorunn Jutta Johanna Katla Kerensa Kira Kirsten Klara Kelda Kara Kora Lark Leona Liesel Linnea Liv Lorelei Lotte Lowri Lucinda Lyra Lys Lenore Lilias Livia Luella
+Maeve Mair Mairead Malin Mara Marta Matilda Minna Moira Morag Morgana Morwen Maud Meriel Mette Miren Miriel Muirenn Muriel Myfanwy Nanna Neve Niamh Nora Nuala Nerida Nesta Niniane
+Olga Olwen Oona Orla Ottilie Petra Pippa Prudence Ragna Ragnhild Rhea Rhosyn Riona Roisin Rosa Rosalind Runa Ruth Rowena Rhiannon Rosamund Ragnfrid
+Sabine Saffron Saga Saoirse Selma Sigrid Signe Sinead Siobhan Solveig Sonja Sunniva Svea Sibyl Sylvie Sorcha Svanhild Sif Siv
+Talia Tegan Thora Thyra Una Ursula Valdis Vera Vesna Viola Viveka Winifred Ylva Yrsa Ysolde Yvette Zelda Zofia
+`.trim().split(/\s+/)])];

@@ -1,3 +1,4 @@
+import {syncFamilies} from "./town/origins";
 import {welcomeBack} from "./town/care";
 import { rememberMaster } from "./town/loyalty";
 import { emptyCompanions } from "./town/companions";
@@ -277,12 +278,12 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   // M8.29: backstories and surnames, rolled from each hero's id and name as
   // new heroes' are, so every copy of a hero (roster, trips, bodies) agrees.
   25: (ix, old) => {
-    forEachHero(old, (h) => Object.assign(h, rollBackstory(ix, h.id, h.name, h.alignment)));
+    forEachHero(old, (h) => {if(!h.backstory)Object.assign(h, rollBackstory(ix, h.id, h.name, h.alignment));});
     return { ...old, version: 26 };
   },
   // M8.31: backstory moments. Nobody has had one yet.
   26: (_ix, old) => {
-    forEachHero(old, (h) => (h.moments = []));
+    forEachHero(old, (h) => (h.moments ??= []));
     return { ...old, version: 27 };
   },
   // M8.38: more than one heart (DESIGN.md §21). The one there was is the
@@ -294,6 +295,11 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   },
   // Old reports cannot reliably identify who witnessed each rescue.
   // Personal histories start on the first relevant event. No invented past trips.
+  32: (ix, old) => {
+    const t=old as unknown as TownState;
+    syncFamilies(ix,t);
+    return {...old,version:33};
+  },
   31: (_ix, old) => {
     const t=old as unknown as TownState;
     for(const h of t.roster)for(const b of t.companions.bonds[h.id]??[])

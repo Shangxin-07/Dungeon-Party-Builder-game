@@ -1,3 +1,4 @@
+import {syncFamilies} from "./origins";
 import {firstImpression} from "./leadership";
 import { welcomeGuest } from "./evenings";
 import { leaveGuild, tidyWork } from "./leaving";
@@ -74,6 +75,7 @@ export function hire(
   if (t.freeHires > 0) t.freeHires -= 1;
   else book(t, "hired", -price);
   t.roster.push(h);
+  syncFamilies(ix,t);
   welcomeGuest(t,h);
   firstImpression(ix,t,h);
   t.records[h.id] = newRecord(t.day);
@@ -103,6 +105,7 @@ export function hirePorter(ix: Index, town: TownState, recruitId: string): TownS
   if (t.freeHires > 0) t.freeHires -= 1;
   else book(t, "hired", -price);
   t.roster.push(p!);
+  syncFamilies(ix,t);
   welcomeGuest(t,p!);
   t.records[p!.id] = newRecord(t.day);
   if (t.porters.length < rules.slots) t.porters.push(p!.id);

@@ -1,3 +1,5 @@
+import {preoccupied} from "./mood";
+import {diversify} from "./origins";
 import {disposition} from "./routes";
 import {pickName} from "./start";
 import {introduce} from "../ties";
@@ -142,7 +144,7 @@ export function callFriend(ix:Index,town:TownState,id:string,names:readonly stri
   const t=edit(town),h=t.roster.find(p=>p.id===id);
   if(!h||callBlock(t,h))throw new TownError("Invitation unavailable.");
   const rng=createRng(hashText("contact/"+h.id+"/"+h.name));
-  const guest=rollRecruit(ix,{id:"contact-"+t.day+"-"+id,name:pickName(t,names,rng)},rng,2);
+  const guest=diversify(ix,t,rollRecruit(ix,{id:"contact-"+t.day+"-"+id,name:pickName(t,names,rng)},rng,2));
   const relation=introduce(h,guest,contact(h));
   t.evenings??={last:-10,recent:[],speakers:[],log:[]};
   t.evenings.visitor={hero:guest,from:id,name:h.name,relation,until:t.day+4};
@@ -270,11 +272,13 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   const crew=home.filter(h=>!h.porter);
   const callings=life(t).dreams=dreams(t);
   if(previous)for(const h of crew){
+    if(preoccupied(t,h))continue;
     const before=trips(previous,h),now=trips(t,h);
     if(before<inviteAt(h)&&now>=inviteAt(h))memory(t,h,"A familiar face",
       voice(h,"Could I write to my ","I know someone. My ","Make room for my ")+contact(h)+
       (h.alignment==="good"?"?":".")+" Roster → Life in town to invite them.");
-    if(now>=retireAt(t,h)&&!life(t).announced?.includes(h.id)){
+    if(now>=retireAt(t,h)&&!life(t).announced?.includes(h.id)&&t.sceneCounts?.retirementDay!==t.day){
+      (t.sceneCounts??={}).retirementDay=t.day;
       (life(t).announced??=[]).push(h.id);
       memory(t,h,"After the pit",
       voice(h,"I’d love a chance to serve as ","Someday I could be your ","I’ve earned the post of ")+
