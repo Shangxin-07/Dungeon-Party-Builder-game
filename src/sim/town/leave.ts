@@ -42,7 +42,7 @@ export function culture(t:TownState){
   return score>=3?"Look after our own":score<=-3?"Orders above all":"Finding our feet";
 }
 export function needWords(h:Hero,q:Need) {
-  const ask=line(q,0)+" "+request(h);
+  const ask=line(q,0)+" "+(q.kind==="family"?voice(h,"Please find someone to take my watch.","I need to leave today.","Don’t make me bloody beg."):request(h));
   return (q.later?"I’ve asked before. ":"")+ask+" Leave by day "+q.due+
     (q.kind==="family"?" or I’ll miss my last goodbye.":" or I’ll miss my chance.")+
     " Away "+trips[q.kind].days+" days.";
@@ -88,7 +88,7 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
   if(record&&!quiet){
     if(r.kind==="exam"&&!record.qualifications?.includes(r.scene??0))
       (record.qualifications??=[]).push(r.scene??0);
-    (record.letters??=[]).push({due:t.day+6,words:line(r,3)});
+    (record.letters??=[]).push({due:t.day+6,words:line(r,3)+voice(h," I wanted to share that with you."," I’ve put it in my journal."," Keep that between us.")});
   }
   nudgeMorale(ix,h,4,trips[r.kind].name,t.day);
   if(!r.asked)rememberMaster(t,h.id,1,"Gave me time without being asked · "+trips[r.kind].name);
@@ -123,7 +123,7 @@ function leaveWithoutAsking(t:TownState,h:Hero,q:Need) {
   const p=ledger(t);
   const back=t.day+trips.family.days;
   const chance=returnChance(t,h.id);
-  p.away.push({id:h.id,kind:"family",back,asked:true,relative:q.relative,chance,returns:roll(t,rng=>rng.next()*100<chance)});
+  p.away.push({id:h.id,kind:"family",back,asked:true,scene:q.scene,relative:q.relative,chance,returns:roll(t,rng=>rng.next()*100<chance)});
   t.party=t.party.filter(id=>id!==h.id);
   if(t.leader===h.id)delete t.leader;
   (p.visits[h.id]??={}).family=t.day;
@@ -223,10 +223,18 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     reconcileTrust(t,h);
     const m=opinion(t,h.id),last=m.history[0];
     if(!last||last.day!==t.day-2||Math.abs(m.score)<3)continue;
-    const words=m.score>=3?voice(h,"You made time for me. I’d like to do the same for someone else.",
-      "I tell new hands they can count on you.","I’ve worked for worse. I’d follow you down there."):
-      voice(h,"I still want to believe you mean well.","I plan around what you do now, not what you say.",
-        "I take your gold. Don’t mistake that for loyalty.");
+    if(p.need?.id===h.id||h.memories?.fallen||p.away.some(x=>x.kind==="family"&&x.back===t.day))continue;
+    const key="trust/"+h.id;
+    if(t.day-(t.sceneCounts?.[key]??-20)<14)continue;
+    (t.sceneCounts??={})[key]=t.day;
+    const i=rotate(t,"trust/"+h.alignment+(m.score>0?"+":"-"),5);
+    const words=m.score>=3?voice(h,
+      ["You made time for me. I’d like to do the same for someone else.","I’ll take the next hard watch.","A new hand was scared. I told them about you.","You listen even when I stumble over the words.","I’m glad I chose this place."][i]!,
+      ["I tell new hands they can count on you.","Your word’s worth a signed contract.","I’ve stopped checking the roster twice.","I put your name down as a reference.","I’d renew my contract today."][i]!,
+      ["I’ve worked for worse. I’d follow you down there.","Damn it. I actually trust you.","Nobody gets to slag you off while I’m here.","I turned down better pay. Don’t get smug.","You’ve earned a favour. One."][i]!):
+      voice(h,["I still want to believe you mean well.","I wish you’d ask us first.","You’re making it hard to reassure the others.","I used to feel safe here.","Please give me a reason to stay."][i]!,
+        ["I want our agreements in writing.","I keep my own tally now.","I’ve stopped unpacking.","I’m making other arrangements.","I’ll check with the crew first."][i]!,
+        ["I take your gold. Don’t mistake that for loyalty.","Keep your bloody promises.","Try that again and I walk.","My patience is worth more than this.","You’re running out of chances."][i]!);
     speak(t,h,"What I think of you",words);
   }
 }

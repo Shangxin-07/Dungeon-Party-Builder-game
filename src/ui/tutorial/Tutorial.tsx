@@ -170,7 +170,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   const hero = current.hero;
   const exit=town.companions.exits?.find(x=>current.id==="crew-exit-"+x.hero.id+"-"+x.day);
   const retiredAdvisor=town.settlement?.retired.find(r=>r.role==="Advisor")?.hero;
-  const name = hero?.name ?? retiredAdvisor?.name ?? clerkName(book.seed);
+  const name = hero?.name ?? retiredAdvisor?.name ?? (clerkName(book.seed)+(town.roster.some(h=>h.name===clerkName(book.seed))?" the Elder":""));
   const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
     name, title:current.title, text:current.text };
   const pending=pendingInvestigations(town);

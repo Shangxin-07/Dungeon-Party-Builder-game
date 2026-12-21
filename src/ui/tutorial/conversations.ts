@@ -313,7 +313,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     const card = jump("See "+h.name,"hero-"+h.id,"hero-card-"+h.id);
     if (h.raiseAsk || isLow(ix,h)) add({id:"morale-"+h.id,priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
       text:h.raiseAsk?"Could we settle my pay before the next trip?":"I’m finding it hard to keep going. Could we talk before I go back down?",action:card});
-    if (weak.some(w=>w.hero===h.id)) add({id:"gear-"+h.id,priority:"request",hero:h,title:"Before we leave",
+    if (!t.outings.length && crew.includes(h) && weak.some(w=>w.hero===h.id)) add({id:"gear-"+h.id+"-"+t.orders.targetFloor,priority:"request",hero:h,title:"Gear for the next trip",
       text:"Could you check my kit for floor "+t.orders.targetFloor+"? I’d like to come back in one piece.",action:party});
     const id = "wish-"+h.id+"-"+h.favourite;
     const name = ix.building(h.favourite).name;

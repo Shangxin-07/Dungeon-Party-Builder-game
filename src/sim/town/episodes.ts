@@ -22,7 +22,8 @@ const friend:Episode[]=[
   ["A friend lost a cart at the ford. I know where the current takes things.",
    "We found the cart halfway up a willow. The wheels still turn.",
    "They had to hire a boatman. I’d promised to do it for free.",
-   "The cart’s back on the road. I get a free ride whenever it passes."]
+   "The cart’s back on the road. I get a free ride whenever it passes."],
+  ["My friend’s ferry needs a new cable. I know the splice.","We took the first crossing together. Neither of us let go of the rail.","The ferry stayed tied up. The village had to walk the long way.","The ferryman sent me the first fare. A button from a little boy."]
 ];
 const exam:Episode[]=[
   ["The surveyors are testing apprentices. I’ve been drawing maps after watch.",
@@ -40,7 +41,8 @@ const exam:Episode[]=[
   ["The smiths are testing metal graders. I’ve saved a pocketful of samples.",
    "I passed. They slipped in painted lead and I caught it by weight.",
    "I missed the grading test. I’ve emptied my pockets.",
-   "A smith sent me a puzzle in a little box. Two identical nails, one of them silver."]
+   "A smith sent me a puzzle in a little box. Two identical nails, one of them silver."],
+  ["The pilots want someone who can read a river. I’d like to try.","I passed in the fog. I could hear the bend before I saw it.","The last test boat sailed without me.","My chart is nailed to the wharf. Someone’s added a good fishing spot."]
 ];
 const family:Episode[]=[
   ["My @ is dying. I need to sit with them.","I got there in time. My @ knew my voice. Thank you for that.","",
@@ -50,9 +52,11 @@ const family:Episode[]=[
    "I found the page my @ marked for me. There’s a joke pencilled in the margin."],
   ["My @ is dying. There’s something I should have said years ago.",
    "My @ squeezed my fingers once. That was answer enough.","",
-   "I wrote down what I told my @. I want to remember the words exactly."]
+   "I wrote down what I told my @. I want to remember the words exactly."],
+  ["My @ is dying. They want to hear the old songs.","I forgot the last verse. My @ sang it for me.","","Someone sent the sheet music. I know the last verse now."],
+  ["My @ is dying. I promised to bring them outside once more.","I carried my @ out to see the stars. We stayed till it got cold.","","I still look up for the star my @ pointed out that night."]
 ];
-export const qualifications=["Surveying","First aid","Bookkeeping","Metal grading"];
+export const qualifications=["Surveying","First aid","Bookkeeping","Metal grading","River pilotage"];
 export const episodes={family,friend,exam};
 export type Scene=keyof typeof episodes;
 export function rotate(t:TownState,key:string,size:number){
