@@ -8,6 +8,20 @@ import type { BackstoryDef } from "../content/types";
 import type { Index } from "./library";
 import { createRng, hashText, pickWeighted } from "./rng";
 
+/** A hero's backstory and surname, weighted by how well each fits their alignment. */
+export function rollBackstory(
+  ix: Index,
+  id: string,
+  name: string,
+  alignment: string,
+): { backstory: string; surname: string } {
+  const rng = createRng(hashText(`${id}|${name}|backstory`));
+  const list = ix.lib.backstories;
+  const weight = (b: BackstoryDef) => b.weight * (b.alignments?.[alignment] ?? 1);
+  const backstory = pickWeighted(rng, list, weight).id;
+  return { backstory, surname: rng.pick(ix.lib.surnames) };
+}
+
 const details: Record<string,string[]> = {
   "farmhand": ["repaired ploughs","learned sums from seed bills","drove geese to market","guarded the early lambs","slept above the winter grain"],
   "hunter": ["can name a bird by its alarm call","learned to walk on pine needles","once tracked a stag for a week","still oils an old snare","counts winters by the fox pelts"],
