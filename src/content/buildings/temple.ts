@@ -17,7 +17,7 @@ export default defineBuilding({
       cost: 220,
       days: 4,
       summary:
-        "Sells holy symbols. Resurrect: 100 gold + 20 a level and 3 bone dust, and they lose 2 levels (or 20%). 1 bench: forges cleansed Seal Stones",
+        "First aid restores HP. Temple care also removes 2 days per injury. Sells holy symbols. Resurrect: 100 gold + 20 a level and 3 bone dust, and they lose 2 levels (or 20%). 1 bench: forges cleansed Seal Stones",
       effects: [
         // Holy gear (DESIGN.md §7).
         { type: "sells", items: ["holy-symbol"] },
@@ -38,7 +38,7 @@ export default defineBuilding({
       materials: { "bone-dust": 4 },
       days: 6,
       summary:
-        "Also sells blessed blades. Resurrect: 80 gold + 15 a level and 2 bone dust, and they lose 1 level (or 10%). 2 benches",
+        "Intensive care removes 5 days per injury. Also sells blessed blades. Resurrect: 80 gold + 15 a level and 2 bone dust, and they lose 1 level (or 10%). 2 benches",
       effects: [
         { type: "sells", items: ["holy-symbol", "blessed-blade"] },
         { type: "workshop", benches: 2 },

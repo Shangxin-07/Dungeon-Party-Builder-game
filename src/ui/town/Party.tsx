@@ -277,7 +277,7 @@ export function PartyPanel({
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
   const alignTrouble = align && (align.divided || align.mismatched.length || align.friction);
-  const daysOff = Math.max(0,...party.map(h=>restDays(ix,h)));
+  const daysOff = Math.max(0,...party.map(h=>restDays(ix,h,town)));
   const unscouted = !town.intel?.[floor] && floor > 1 && !scouting;
   // The alignment line above already says what's wrong with the mix.
   const alignText = align ? describeParty(ix, party) : "";

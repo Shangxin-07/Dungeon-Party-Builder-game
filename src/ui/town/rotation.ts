@@ -5,11 +5,8 @@ import type { Index } from "../../sim/library";
 import { DEFAULT_ORDERS } from "../../sim/expedition";
 import { partySlots, rosterSize, addParty, awaySet, nextCommand, retainer, type TownState } from "../../sim/town";
 
-export function restDays(ix: Index, h: Hero) {
-  const threshold = ix.lib.wear.tiers[0]!.at;
-  const days = Math.ceil((h.fatigue - threshold + 1) / ix.lib.wear.restPerDay);
-  return Math.max(0, days, ...h.injuries.map(i => i.days));
-}
+import { restDays } from "../../sim/town/recovery";
+export { restDays };
 
 export function payrollAfter(ix: Index, t: TownState) {
   const out = new Set([...awaySet(t), ...t.party, ...t.porters]);
@@ -107,7 +104,7 @@ export const crewCapacity=(ix:Index,t:TownState)=>Math.min(partySlots(ix,t),Math
 export function rotation(ix: Index, t: TownState) {
   const away = awaySet(t);
   const pool = trained(ix,t).filter(h=>!away.has(h.id))
-    .sort((a,b)=>restDays(ix,a)-restDays(ix,b)).slice(0,2*crewCapacity(ix,t));
+    .sort((a,b)=>restDays(ix,a,t)-restDays(ix,b,t)).slice(0,2*crewCapacity(ix,t));
   if (pool.length < 8) return;
   let best: Hero[][] = [], score = Infinity;
   for (let i=1;i<6;i++) for (let j=i+1;j<7;j++) for (let k=j+1;k<8;k++) {
@@ -123,7 +120,7 @@ export function rotation(ix: Index, t: TownState) {
     }
     const value = cost(ix,t,a) + cost(ix,t,b) +
       Math.abs(a.reduce((s,h)=>s+h.level,0)-b.reduce((s,h)=>s+h.level,0)) +
-      Math.min(...[a,b].map(c=>Math.max(...c.map(h=>restDays(ix,h)))))*3;
+      Math.min(...[a,b].map(c=>Math.max(...c.map(h=>restDays(ix,h,t)))))*3;
     if (value < score) { score=value; best=[a,b]; }
   }
   return best;
@@ -143,7 +140,7 @@ export function fileRotation(ix: Index,t: TownState,teams: Hero[][]) {
 
 export function crewLine(ix: Index, t: TownState, heroes: Hero[]) {
   const away = awaySet(t);
-  const days = Math.max(0,...heroes.map(h=>restDays(ix,h)));
+  const days = Math.max(0,...heroes.map(h=>restDays(ix,h,t)));
   const cond = heroes.some(h=>away.has(h.id)) ? "Away" :
     days ? "Rest " + days + (days === 1 ? " day" : " days") : "Rested";
   const front = heroes.some(h=>h.row === "front");

@@ -59,7 +59,7 @@ export function recipeWords(ix: Index, r: RecipeDef): string {
   const item = ix.item(r.makes);
   const name = item.name.toLowerCase();
   // Armour is "chainmail", not "a chainmail".
-  if (n === 1 && item.slot === "armor") return name;
+  if (n === 1 && (item.slot === "armor" || item.slot === "material")) return name;
   if (n > 1) return `${n} ${name.endsWith("s") ? name : `${name}s`}`;
   return `${/^[aeiou]/.test(name) ? "an" : "a"} ${name}`;
 }
@@ -307,4 +307,56 @@ export function costWords(ix: Index, r: RecipeDef): string {
 /** Take anyone who has left the guild off the benches. */
 export function tidyBenches(t: TownState): void {
   for (const w of Object.values(t.workshops)) w.workers = w.workers.filter((x) => findHero(t, x));
+}
+
+/** Direct components only. Credit unfinished batches without spending them
+ * before they reach the store. The final job is always a separate choice. */
+export function componentPlan(ix:Index,t:TownState,recipe:string){
+  const target=ix.recipe(recipe);
+  const rows=Object.entries(target.materials).map(([id,need])=>{
+    const have=t.materials[id]??0;
+    const source=ix.lib.recipes.find(r=>r.makes===id);
+    const queued=Object.values(t.workshops).flatMap(s=>s.queue).reduce((sum,job)=>{
+      const r=ix.recipe(job.recipe);
+      return sum+(r.makes===id?r.count??1:0);
+    },0);
+    const batches=source?Math.ceil(Math.max(0,need-have-queued)/(source.count??1)):0;
+    return {id,need,have,queued,source,batches};
+  });
+  const jobs:RecipeDef[]=[];
+  const inputs:Record<string,number>={};
+  let cost=0;
+  for(const {source,batches} of rows){
+    if(!source)continue;
+    for(let i=0;i<batches;i++){
+      jobs.push(source);
+      cost+=source.gold??0;
+      for(const [id,n] of Object.entries(source.materials))inputs[id]=(inputs[id]??0)+n;
+    }
+  }
+  let blocked:string|undefined;
+  // Check all jobs against a shared balance, including queue space per shop.
+  const slots:Record<string,number>={};
+  for(const job of jobs){
+    const id=job.workshop;
+    slots[id]=(slots[id]??shopOf(t,id).queue.length)+1;
+    blocked??=cantQueue(ix,t,id,job.id);
+    if(slots[id]>ix.lib.workshops.queue)blocked??=ix.building(id).name+" queue is full.";
+  }
+  const short=materialsShort(ix,t,inputs);
+  if(short)blocked??="Short of "+short+".";
+  if(cost>t.gold)blocked??="Short of gold.";
+  if(!jobs.length)blocked??="No components to queue.";
+  return {rows,jobs,inputs,cost,total:cost+(target.gold??0),blocked};
+}
+
+export function queueComponents(ix:Index,t:TownState,recipe:string){
+  const plan=componentPlan(ix,t,recipe);
+  if(plan.blocked)throw new TownError(plan.blocked);
+  return plan.jobs.reduce((state,r)=>queueJob(ix,state,r.workshop,r.id),t);
+}
+
+export function stalledWorkshops(ix:Index,t:TownState){
+  const away=awaySet(t);
+  return openWorkshops(ix,t).filter(id=>queueDays(ix,t,id,away)[0]===Infinity);
 }

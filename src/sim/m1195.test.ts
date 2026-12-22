@@ -122,7 +122,7 @@ it("keeps rooms and healing at home and research tied to known monsters",()=>{
   h.fatigue=30;
   h.hp=1;
   const rested=commission(ix,t,"inn");
-  expect(rested.roster[0]!.fatigue).toBe(15);
+  expect(rested.roster[0]!.fatigue).toBe(5);
   expect(()=>commission(ix,rested,"inn")).toThrow();
   expect(commission(ix,t,"prayer",h.id).roster[0]!.hp).toBeGreaterThan(1);
   expect(()=>commission(ix,t,"lesson","giant-rat")).toThrow();

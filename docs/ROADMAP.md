@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.115** · [Changes, test scenarios and results](M11.115.md) · **Next up M11.116–120, building services and recovery**
+**Current build M11.120** · [Changes, test scenarios and results](M11.120.md) · **Next up M11.121–125, shards and Renown**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -20,12 +20,12 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 56–75 | Combat, fatigue, crew rotation and Mine Cage | [Notes](M11.75.md) |
 | 76–95 | Raids, defence, buildings and economy | [Notes](M11.95.md) |
 | 96–115 | Late attacks, defensive choices, repairs, manufacturing and specialist purchases | [Implementation and simulations](M11.115.md) |
+| 116–120 | Tavern and Temple recovery, service previews and workshop planning | [Notes and measurements](M11.120.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 116–120 | Make services worth buying. Offer tiered Temple care and useful Tavern recovery. Show who benefits and how much sooner they can go below. Measure eligible days and purchases. |
 | 121–125 | Check shard and Renown pacing. Show the next story opportunity and why it is available. Watch for stalls with cautious crews. |
 | 126–130 | Review alignment values, drift and visible consequences. Test Good, Neutral and Evil decisions over repeated expeditions. |
 | 131–135 | Reduce repeated lines and events across the guild. Diversify ordinary personal requests, space out emergencies and respect backstories. Keep the Evil characters’ swearing. |

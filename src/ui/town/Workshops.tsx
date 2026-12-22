@@ -1,4 +1,4 @@
-import {batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
+import {componentPlan,queueComponents,batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
 import { Forge } from "./Forge";
 import { Enchant } from "./Enchant";
 import { availableBenches } from "../../sim/town/workshops";
@@ -109,7 +109,7 @@ function Shop({
     .filter((x) => isStone(x.recipe) && found(x.recipe))
     .sort((a, b) => stoneFloor(a.recipe) - stoneFloor(b.recipe));
   return (
-    <section className="workshop">
+    <section className="workshop" id={"bench-"+id}>
       <h3>
         {def.name}{" "}
         <span className="muted small">
@@ -117,7 +117,7 @@ function Shop({
         </span>
       </h3>
       {tools==="Installed"?<p>Precision tools · +50% output per worker</p>:
-        <details className="small"><summary>Precision tools · +50% work per day at this workshop</summary>
+        (town.buildings[id]??0)>=2&&<details className="small"><summary>Precision tools · +50% work per day{tools?" · "+tools:""}</summary>
           <MaterialChips cost={toolCost.materials} gold={toolCost.gold}/>
           <button disabled={!!tools} onClick={()=>act(t=>installTools(ix,t,id))}>Install permanently{tools?" · "+tools:""}</button>
         </details>}
@@ -172,6 +172,7 @@ function Shop({
           </select>
         ) : null}
       </p>
+      {eta[0]===Infinity&&<p className="small">Work stopped. Assign a worker above or a settler in Townsfolk. Remove an unavailable worker to free a bench.</p>}
       {shop.queue.length ? (
         <ol className="small queue">
           {shop.queue.map((job, i) => {
@@ -237,6 +238,7 @@ function RecipeList({
       {recipes.map(({ recipe: r, ready }) => {
         const why = ready ? cantQueue(ix, town, id, r.id) : undefined;
         const name = recipeWords(ix, r);
+        const plan=ready&&!stones?componentPlan(ix,town,r.id):undefined;
         const batch=stones?0:Math.min(3,batchLimit(ix,town,id,r.id));
         return (
           <li key={r.id} className={`recipe${ready && !why ? "" : " recipe-off"}`}>
@@ -264,6 +266,21 @@ function RecipeList({
               {batch>1&&<button type="button" onClick={()=>act(t=>queueBatch(ix,t,id,r.id,batch))}>
                 Queue {batch} jobs · {batch*(r.count??1)} out · {batch*(r.gold??0)} gold
               </button>}
+              {plan&&plan.rows.some(row=>row.source)&&<details>
+                <summary>Component plan · {plan.total} gold remaining including final job</summary>
+                {plan.rows.map(row=><div key={row.id}>{ix.item(row.id).name} · {row.have}/{row.need} in store
+                  {row.queued>0&&" · "+row.queued+" queued"}
+                  {row.source&&" · "+ix.building(row.source.workshop).name}
+                  {row.batches>0&&" × "+row.batches}
+                </div>)}
+                {plan.jobs.length>0&&<>
+                  <MaterialChips cost={plan.inputs} gold={plan.cost}/>
+                  <button type="button" disabled={!!plan.blocked} onClick={()=>act(t=>queueComponents(ix,t,r.id))}>
+                    Queue missing components · {plan.cost} gold{plan.blocked?" · "+plan.blocked:""}
+                  </button>
+                </>}
+                <div>Order the final job separately once materials arrive. Nothing is reserved.</div>
+              </details>}
               <MaterialChips cost={r.materials} gold={r.gold} short={stones} />
               <span className="muted">
                 {ready&&why?why+" · ":""}{r.work} {r.work === 1 ? "day" : "days"} ({r.stat})
