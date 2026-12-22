@@ -6,14 +6,15 @@ export type Mode = typeof modes[number];
 export type Cage = {mode:Mode; trips:number; fortified?:boolean};
 export const serviceInterval=10;
 export const fortifyPrice=450;
-export const servicePrice=(t:TownState)=>20+10*(t.buildings["mine-cage"]??0);
+export const servicePrice=(t:TownState)=>[0,40,90,130,160,200][t.buildings["mine-cage"]??0]??0;
+export const fare=(landing:number,emergency=false)=>Math.ceil(([0,5,12,20,25,32][landing]??0)*(emergency?1.5:1));
 
 export function cagePlan(t:TownState,floor=t.orders.targetFloor){
   const depth=t.buildings["mine-cage"]??0;
   const mode=t.cage?.mode??"operational";
   const trips=t.cage?.trips??0;
   const emergency=mode==="emergency";
-  const cost=Math.min(depth,floor)*(emergency?5:3);
+  const cost=fare(Math.min(depth,floor),emergency);
   const blocked=!depth?"Build the Mine Cage":t.damaged.includes("mine-cage")?"Repair the Mine Cage":
     mode==="sealed"?"Shaft sealed":trips>=serviceInterval?"Winch needs service":
     t.gold<cost?"Short of operating gold":undefined;
@@ -39,7 +40,7 @@ export function setCage(town:TownState,action:Mode|"service"|"fortify"){
     if(service?!c.trips:c.fortified)throw new TownError("No work needed.");
     const cost=service?servicePrice(t):fortifyPrice;
     if(t.gold<cost)throw new TownError("Not enough gold.");
-    book(t,"crafting",-cost);
+    book(t,service?"repairs":"built",-cost);
     if(service)c.trips=0;
     else {c.fortified=true;c.mode="fortified";}
   }else{
@@ -52,7 +53,7 @@ export function setCage(town:TownState,action:Mode|"service"|"fortify"){
 export function dispatchCage(t:TownState,floor=t.orders.targetFloor){
   const ride=cagePlan(t,floor);
   if(ride.lift){
-    book(t,"crafting",-ride.cost);
+    book(t,"passage",-ride.cost);
     const c=t.cage??={mode:ride.mode,trips:0};
     c.trips++;
     if(c.trips===serviceInterval)news(t,"The winch needs servicing before the next ride. Return passage is covered.","bad");

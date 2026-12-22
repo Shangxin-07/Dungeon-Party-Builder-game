@@ -23,7 +23,7 @@ export default defineBuilding({
       ],
     },
     {
-      cost: 220,
+      cost: 190,
       materials: { "iron-ore": 2, timber: 4 },
       days: 3,
       summary: "Warns 2 nights ahead, counts floor 1's monsters, holds back 2 strength",
@@ -37,7 +37,7 @@ export default defineBuilding({
       // M7.13: listening at the shaft for the floor below.
       cost: 360,
       materials: { "iron-ore": 3, planks: 4 },
-      days: 4,
+      days: 3,
       summary: "Listens down the shaft: shows roughly how full floor 2 is too, holds back 3",
       effects: [
         { type: "raidWarning", days: 2 },

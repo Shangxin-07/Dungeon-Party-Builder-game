@@ -15,7 +15,7 @@ export default defineBuilding({
       effects: [{ type: "defence", amount: 3 }],
     },
     {
-      cost: 180,
+      cost: 160,
       materials: { "iron-ore": 2 },
       days: 3,
       summary: "Iron-bound gate: holds back 6 strength a night",

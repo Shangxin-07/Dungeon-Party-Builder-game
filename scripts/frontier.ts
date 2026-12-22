@@ -13,12 +13,12 @@ import {DEFAULT_ORDERS,runExpedition} from "../src/sim/expedition";
 const ix=indexLibrary(library),runs=Number(process.argv[2]??100);
 const modes=(process.argv[3]??"new,familiar,light,melee").split(",");
 const floors=(process.argv[4]??"1,2,3,4,5").split(",").map(Number);
-console.log("scenario floor level runs returned retreat death wipe holed avgDays avgFatigue idleDaysPerTrip");
+console.log("scenario floor level runs returned retreat death wipe holed avgDays avgFatigue idleDaysPerTrip meanNonKeptHaul");
 for(const mode of modes)for(const floor of floors){
   const veteran=mode==="familiar";
   const level=Math.max(1,floor)+(veteran?2:0);
   const count={returned:0,retreated:0,wiped:0,holed:0,death:0};
-  let days=0, fatigue=0, idle=0, day=0;
+  let haul=0, days=0, fatigue=0, idle=0, day=0;
   const teams=[{load:0,home:0},{load:0,home:0}];
   const {restPerDay,tiers}=library.wear;
   const lift=mode==="walk"?0:mode==="cage"?Math.min(5,floor):floor>=6?Math.min(5,floor-3):0;
@@ -46,6 +46,7 @@ for(const mode of modes)for(const floor of floors){
     const research=veteran?Object.fromEntries(library.monsters.map(m=>[m.id,2])):undefined;
     const r=runExpedition(ix,crew,{...DEFAULT_ORDERS,targetFloor:floor},seed,undefined,{research,lift});
     count[r.outcome]++;
+    haul+=r.haul.reduce((sum,item)=>sum+(item.keep?0:item.value),0);
     if(r.party.some(h=>h.condition==="dead"))count.death++;
     days+=r.days;
     // Isolate fatigue. Replace casualties and ignore injuries and town jobs.
@@ -58,5 +59,5 @@ for(const mode of modes)for(const floor of floors){
     team.load=Math.min(100,rested+cost);
     day=team.home=start+r.days;
   }
-  console.log(mode,floor,level,runs,count.returned,count.retreated,count.death,count.wiped,count.holed,...[days,fatigue,idle].map(n=>(n/runs).toFixed(2)));
+  console.log(mode,floor,level,runs,count.returned,count.retreated,count.death,count.wiped,count.holed,...[days,fatigue,idle,haul].map(n=>(n/runs).toFixed(2)));
 }

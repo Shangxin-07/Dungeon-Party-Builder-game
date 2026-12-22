@@ -57,7 +57,7 @@ export function rollValue(def: ItemDef, rng: Rng, depth?: number, opening = fals
 /** Discount only freshly dug treasure. Coins, gear and recovered property retain face value. */
 export function treasureValue(def: ItemDef, value: number, floor: number) {
   if (!def.tags.some(tag => tag === "valuable" || tag === "unidentified")) return value;
-  const rate = floor === 3 ? 0.81 : floor === 4 ? 0.70 : 1;
+  const rate = floor === 3 ? 0.81 : floor === 4 ? 0.93 : floor === 5 ? 0.95 : 1;
   return Math.round(value * rate);
 }
 

@@ -138,7 +138,7 @@ export function fileRotation(ix: Index,t: TownState,teams: Hero[][]) {
     const saved = addParty(ix,{...next, party, leader:undefined, porters:[], orders:{...DEFAULT_ORDERS}});
     next={...next, parties:saved.parties};
   }
-  return next;
+  return {...next,rotationPair:teams.map(c=>c.map(h=>h.id).sort().join("|"))};
 }
 
 export function crewLine(ix: Index, t: TownState, heroes: Hero[]) {

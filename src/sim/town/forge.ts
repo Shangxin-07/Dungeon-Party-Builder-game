@@ -39,6 +39,8 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
     list.push({action,result:gearId({...g,...change,wear:restored ? 0 : change.wear??g.wear}),gold,cost,blocked,replaces});
   }
   if (g.wear) add("Repair",{wear:0},1,2*g.wear,{});
+  if(g.quality<4 && ref.slot!=="offhand" && (t.buildings.blacksmith??0)>=2)
+    add("Commission a masterwork",{quality:4},2,975,{"mithril-ore":1,"deep-silver":1,"iron-ore":6});
   const quality = g.quality+1;
   if (quality<qualities.length) {
     const cost:Cost = {"iron-ore":quality};

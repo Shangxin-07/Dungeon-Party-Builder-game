@@ -31,7 +31,7 @@ it("keeps a return booking and its exposure across service, sealing and reloadin
   t.cage={mode:"operational",trips:9};
   const out=launch(ix,t,heroNames);
   expect(t.cage.trips).toBe(9);
-  expect(out.gold).toBe(t.gold-3);
+  expect(out.gold).toBe(t.gold-5);
   expect(cagePlan(out).lift).toBe(0);
   const saved=importSave(ix,exportSave(setCage(out,"sealed"),new Date()));
   expect(shaftRisk(saved)).toBe(1);
@@ -44,7 +44,7 @@ it("keeps a return booking and its exposure across service, sealing and reloadin
 it("charges once for reinforcement and keeps all modes visible",()=>{
   const t=setCage(guild(),"emergency");
   expect(shaftRisk(t)).toBe(3);
-  expect(cagePlan(t).cost).toBe(5);
+  expect(cagePlan(t).cost).toBe(8);
   const f=setCage(t,"fortify");
   expect(f.gold).toBe(t.gold-fortifyPrice);
   expect(shaftRisk(f)).toBe(0);
@@ -59,9 +59,9 @@ it("charges once for reinforcement and keeps all modes visible",()=>{
 it("caps passage at the fifth landing and falls back to walking without funds",()=>{
   const t=guild();
   t.buildings["mine-cage"]=5;
-  expect(cagePlan(t,9).cost).toBe(15);
-  expect(cagePlan(t,2).cost).toBe(6);
-  t.gold=14;
+  expect(cagePlan(t,9).cost).toBe(32);
+  expect(cagePlan(t,2).cost).toBe(12);
+  t.gold=31;
   expect(cagePlan(t,9).lift).toBe(0);
   expect(cagePlan(t,2).lift).toBe(5);
 });

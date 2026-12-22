@@ -1,3 +1,6 @@
+import {Council} from "./Council";
+import {dependency} from "../../sim/town/buildings";
+import {fieldRepair,weeklyIncrease} from "../../sim/town/services";
 /**
  * Buildings: upgrades, repairs, works in progress and the helpers on site.
  */
@@ -53,7 +56,7 @@ function canAct(town: TownState, b: BuildingDef): boolean {
     !!next &&
     town.gold >= next.cost &&
     !materialsShort(ix, town, next.materials) &&
-    !needsRenown(ix, town, next)
+    !dependency(town,b.id) && !needsRenown(ix, town, next)
   );
 }
 
@@ -76,6 +79,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
   return (
     <Fold id="buildings" title="Buildings" summary={buildingSummary(town)}>
       <Helpers town={town} />
+      <Council town={town} act={act}/>
       <Cage town={town} act={act}/>
       <nav className="seg building-tabs" aria-label="Kinds of building">
         {BUILDING_GROUPS.map((g) => {
@@ -114,7 +118,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
             const fix = damaged ? repairCost(ix, town, b.id) : 0;
             const work = underConstruction(town, b.id);
             const short = next && materialsShort(ix, town, next.materials);
-            const fame = needsRenown(ix, town, next);
+            const fame = dependency(town,b.id)??needsRenown(ix, town, next);
             return (
               <li key={b.id} id={`building-${b.id}`} className={`card${damaged ? " damaged" : ""}`}>
                 <BuildingPicture
@@ -161,6 +165,10 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                       onClick={() => act((t) => repair(ix, t, b.id))}
                     >
                       Repair for {fix} gold
+                    </button>{" "}
+                    <button className="btn" disabled={(town.materials.timber??0)<3||(town.materials["iron-ore"]??0)<2*level}
+                      onClick={()=>act(t=>fieldRepair(ix,t,b.id))}>
+                      Rebuild · 3 timber and {2*level} iron ore
                     </button>
                   </>
                 ) : work ? null : next ? (
@@ -183,6 +191,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                       onClick={() => act((t) => upgrade(ix, t, b.id))}
                     >
                       {level ? "Upgrade" : "Build"} for {costWords(next.cost, next.materials)}
+                      {level>0&&weeklyIncrease(b.id)>0?" · +"+weeklyIncrease(b.id)+" gold/week":""}
                       {next.days ? `, ${next.days} ${next.days === 1 ? "day" : "days"}` : ""}
                     </button>
                   </>
@@ -250,8 +259,8 @@ export function Works({
     <div className="works">
       <p className="small">
         Builders at work on level {work.level}: {work.daysLeft}{" "}
-        {work.daysLeft === 1 ? "day" : "days"} of work left, ready on day {town.day + eta}
-        {eta < work.daysLeft ? " with the heroes helping" : ""}.
+        {work.daysLeft === 1 ? "day" : "days"} of work left, estimated day {town.day + eta}
+        {eta < work.daysLeft ? " if these helpers stay home" : ""}.
         {work.level > 1
           ? ` The ${building} keeps working at level ${work.level - 1} until then.`
           : ""}

@@ -1256,6 +1256,10 @@ export const transforms: readonly TransformDef[] = [risenTransform];
 /** What the workshops make (M7.14, DESIGN.md §18.1). */
 export const recipes: readonly RecipeDef[] = [
   // Seal Stones (M8.17): forged at the Temple or the Black Market, see sealstones.ts.
+  {id:"refine-silver",name:"refine deep silver",workshop:"blacksmith",level:2,makes:"deep-silver",
+    materials:{"votive-silver":2,"iron-ore":4},gold:125,work:3,stat:"STR"},
+  {id:"weave-hide",name:"sew a brigandine",workshop:"blacksmith",level:2,makes:"brigandine",
+    materials:{"eel-hide":2,"iron-bands":2,"spider-silk":3},gold:50,work:4,stat:"DEX"},
   ...stones.recipes,
   planksRecipe,
   ironBandsRecipe,

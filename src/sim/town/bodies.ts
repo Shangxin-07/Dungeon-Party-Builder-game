@@ -94,15 +94,17 @@ export function resurrectQuote(
  * their most recent levels (each comes back as it was when the XP is earned
  * again), come back weak and shaken, and rejoin the roster with no gear.
  */
-export function resurrect(ix: Index, town: TownState, bodyId: string): TownState {
+export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=false): TownState {
   const { terms, why } = resurrectQuote(ix, town, bodyId);
   if (why || !terms) throw new TownError(why ?? "The priests can't help.");
   const t = edit(town);
   const b = t.bodies.find((x) => x.id === bodyId)!;
-  book(t, "temple", -terms.gold);
+  if(vigil&&(!terms.levels||town.gold<terms.gold+500||(t.buildings.temple??0)<2))
+    throw new TownError("The vigil needs Temple 2, a lost level and 500 extra gold.");
+  book(t, "temple", -terms.gold-(vigil?500:0));
   useMaterials(t, terms.materials);
   const h = structuredClone(b.hero);
-  const lost = loseLevels(ix, h, terms.levels);
+  const lost = loseLevels(ix, h, terms.levels-(vigil?1:0));
   h.revival = { count: (b.hero.revival?.count ?? 0) + 1, day: t.day };
   rememberDeath(t,h);
   welcomeBack(t,h);

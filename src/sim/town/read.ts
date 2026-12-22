@@ -1,3 +1,5 @@
+import {fitDefenders} from "../raid";
+import {guildNight} from "../pressure";
 import {cagePlan,shaftRisk,rescueArrival} from "./cage";
 import {boundary} from "./care";
 import {objection} from "./leadership";
@@ -10,7 +12,7 @@ import { cantCore, wayEffects } from "./core";
 import { blessingEffects, renownEffects } from "./renown";
 import { digEffects } from "./digging";
 import type { BuildingEffect, ItemDef, MaterialCost, PostEffect } from "../../content/types";
-import { applyKills, dungeonDay, heartState } from "../dungeon";
+import { applyKills, heartState } from "../dungeon";
 import { describeParty, partyAlignment } from "../alignment";
 import { fatigueTier, heroSheet, inCampClass, type Hero } from "../hero";
 import type { Index } from "../library";
@@ -133,7 +135,8 @@ export function postEffects(
 
 /** Overflow strength held back each night: the pit defences, plus heroes on posts. */
 export const defence = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set()) =>
-  total(ix, town, "defence") + (town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0) +
+  total(ix, town, "defence") + (town.precautions?.due===town.dungeon.days ?
+    town.precautions.kind==="brace"?5:Math.min(6,fitDefenders(ix,town.roster.filter(h=>!away.has(h.id))).length*2):0) + (town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0) +
   postEffects(ix, town, away).reduce((s, e) => s + (e.type === "defence" ? e.amount : 0), 0);
 
 /** How many nights ahead the watchtowers (or a lookout) can see (0 = none). */
@@ -235,7 +238,7 @@ export function forecast(ix: Index, town: TownState): Forecast[] {
   let d = town.dungeon;
   // A lookout who's down below sees nothing.
   for (let i = 0, n = warningDays(ix, town, awaySet(town)); i < n; i++) {
-    const next = dungeonDay(ix, d);
+    const next = guildNight(ix,d,!town.camp);
     d = next.dungeon;
     let samples=0;
     for(const o of town.outings){
@@ -256,7 +259,7 @@ export function forecast(ix: Index, town: TownState): Forecast[] {
       projected=applyKills(projected,kills);
       samples+=matching.length;
     }
-    const model=dungeonDay(ix,projected);
+    const model=guildNight(ix,projected,!town.camp);
     projected=model.dungeon;
     const pressure=(n:number)=>n>0?n+shaftRisk(town):0;
     out.push({day:town.day+i,strength:pressure(next.day.strength),...(samples?{

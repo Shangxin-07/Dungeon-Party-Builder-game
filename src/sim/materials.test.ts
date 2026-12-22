@@ -103,7 +103,7 @@ describe("materials", () => {
     expect(() => upgrade(ix, t, "palisade")).toThrow(/short of 3 iron ore/);
     const after = upgrade(ix, { ...t, materials: { "iron-ore": 4 } }, "palisade");
     expect(after.materials).toEqual({ "iron-ore": 1 });
-    expect(after.gold).toBe(5000 - 250);
+    expect(after.gold).toBe(5000 - 280);
     // Gold alone still builds the first level of most things.
     expect(() => upgrade(ix, t, "gate")).not.toThrow();
   });

@@ -12,7 +12,7 @@ import {tribute,goalText,tributeQuest} from "../../sim/town/legacy";
 import {underConstruction} from "../../sim/town/buildings";
 import {words,tales,needWords,decideStory} from "../../sim/town/stories";
 import {voice} from "../../sim/town/voice";
-import {refuses,negotiate,opinion} from "../../sim/town/loyalty";
+import {refuses,negotiate,opinion,advancePrice} from "../../sim/town/loyalty";
 import { CrewRequests } from "./Companions";
 /**
  * Party, formation and orders, and the saved parties A and B.
@@ -334,7 +334,7 @@ export function PartyPanel({
         </section>}
         {!protest?.hard&&town.roster.filter(h=>relevant(h.id)&&refuses(town,h.id)).map(h=><p key={h.id} className="bad">
           {h.name} · {voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
-          <button className="btn small" disabled={town.gold<25} onClick={()=>act(t=>negotiate(t,h.id))}>Pay 25 gold for one deep delve</button>
+          <button className="btn small" disabled={town.gold<advancePrice(town,h.id)} onClick={()=>act(t=>negotiate(t,h.id))}>Pay {advancePrice(town,h.id)} gold for one deep delve</button>
         </p>)}
         {floor>=3&&!town.orders.mission&&party.filter(h=>opinion(town,h.id).score>=3).map(h=>
           <div key={h.id} className="good">{h.name} trusts you · +2 morale on departure</div>)}
@@ -400,7 +400,7 @@ export function PartyPanel({
           <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
         {ride.depth>0&&<div className={ride.blocked?"warn":""}>
           {ride.blocked?ride.blocked+" · walking":ride.mode+" cage · "+ride.cost+" gold return · "+
-            Math.min(ride.lift,floor-1)+" floors skipped each way"}
+            Math.min(ride.lift,floor-1)+(Math.min(ride.lift,floor-1)===1?" floor":" floors")+" skipped each way"}
           {" "}<button className="link" onClick={()=>showFold("buildings",town.damaged.includes("mine-cage")?"building-mine-cage":"cage-controls")}>Manage cage</button>
         </div>}
         {returnRisk&&<div className="warn">{returnRisk}</div>}
@@ -863,6 +863,9 @@ export function PartiesOnFile({
   const teams = useMemo(()=>suggest ? rotation(ix,town) : undefined,[suggest,town]);
   const { count, clerics, scouts } = coverage(ix,town);
   const slots = town.parties.map((_, i) => i);
+  const selected=town.rotationPair??[];
+  const key=(ids:string[])=>[...ids].sort().join("|");
+  const pair=selected.filter(id=>town.parties.some(p=>key(p.heroes)===id));
   const rested: {name:string; fatigue:number}[] = [];
   // One-click sends, usable with the list folded away.
   const quick = slots.flatMap((slot) => {
@@ -877,7 +880,9 @@ export function PartiesOnFile({
     if (!why) {
       const {heroes,porters}=partyOnFile(town,slot);
       const crew=[...heroes,...porters];
-      if (crew.length===p.heroes.length+p.porters.length && crew.every(h=>readyForRotation(ix,town,h)))
+      if ((!pair.length||pair.includes(key(p.heroes))) &&
+        heroes.every(h=>!!h.equipment.weapon && (h.row!=="front"||!!h.equipment.armor)) &&
+        crew.length===p.heroes.length+p.porters.length && crew.every(h=>readyForRotation(ix,town,h)))
         rested.push({name:p.name,fatigue:Math.max(...crew.map(h=>h.fatigue))});
     }
     return [
@@ -911,6 +916,14 @@ export function PartiesOnFile({
       <div className="guild-plan small">
         <strong>Two parties of up to {crewCapacity(ix,town)}</strong> · {Math.min(crewCapacity(ix,town),Math.floor(count/2))} trained per crew
         <div>Clerics {clerics} · Scouts {scouts} · {count} trained</div>
+        {slots.length>1&&<div>Rotation · choose up to two crews for recommendations
+          {town.parties.map((p,i)=>{
+            const id=key(p.heroes),active=pair.includes(id);
+            const overlap=town.parties.some(other=>pair.includes(key(other.heroes))&&other.heroes.some(h=>p.heroes.includes(h)));
+            return <label key={i}> <input type="checkbox" checked={active}
+              disabled={!active&&(pair.length>=2||!id||overlap)}
+              onChange={()=>act(t=>({...t,rotationPair:active?pair.filter(k=>k!==id):[...pair,id]}))}/>{p.name}</label>
+          })}</div>}
         {nextCrew && slots.length>1 && <div>Ready to rotate · {nextCrew.name} · highest fatigue {nextCrew.fatigue}</div>}
         <div>Send the rested crew first. The other can defend while recovering {ix.lib.wear.restPerDay} fatigue per night. {clerics<2 ? "Pack extra healing for a crew without a cleric." : "Try one cleric per crew."}</div>
         {count<8 ? <button className="link" onClick={()=>showFold("recruits","recruits-heading")}>

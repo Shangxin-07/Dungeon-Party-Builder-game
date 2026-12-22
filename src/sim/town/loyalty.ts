@@ -153,11 +153,15 @@ export function refuses(t:TownState,id:string){
   const m=opinion(t,id);
   return t.party.includes(id)&&!t.orders.mission&&t.orders.targetFloor>=3&&m.score<=-3&&!m.advance;
 }
+export function advancePrice(t:TownState,id:string){
+  return 25+Math.max(0,-opinion(t,id).score-3)*30+Math.max(0,t.orders.targetFloor-3)*25;
+}
 export function negotiate(town:TownState,id:string){
-  if(!refuses(town,id)||town.gold<25)return town;
+  const price=advancePrice(town,id);
+  if(!refuses(town,id)||town.gold<price)return town;
   const t=edit(town);
-  book(t,"bought",-25);
+  book(t,"services",-price);
   opinionOfMaster(t,id).advance=true;
-  news(t,"Paid 25 gold for one deep delve with "+t.roster.find(h=>h.id===id)?.name+".","story");
+  news(t,"Paid "+price+" gold for one deep delve with "+t.roster.find(h=>h.id===id)?.name+".","story");
   return t;
 }

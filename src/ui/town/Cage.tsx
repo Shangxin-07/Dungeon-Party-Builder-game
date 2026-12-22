@@ -1,12 +1,13 @@
-import {cagePlan,fortifyPrice,modes,serviceInterval,servicePrice,setCage,shaftRisk,type Mode} from "../../sim/town/cage";
+import {cagePlan,fare,fortifyPrice,modes,serviceInterval,servicePrice,setCage,shaftRisk,type Mode} from "../../sim/town/cage";
 import type {TownState} from "../../sim/town";
 import type {Act} from "./shared";
 
+const prices=[1,2,3,4,5].map(n=>fare(n)).join(" / ");
 const help:Record<Mode,string>={
   sealed:"The shaft stays locked. New crews walk for free. Existing return bookings stand.",
-  operational:"3 gold per floor reached by cage. Overflow gains 1 strength while the shaft is in use.",
-  emergency:"5 gold per floor reached by cage. Faster rescue searches and emergency extraction at a landing. Overflow gains 3 strength even when idle.",
-  fortified:"3 gold per floor reached by cage. The reinforced gate adds 2 defence and blocks shaft raids."
+  operational:"Fares by landing · "+prices+" gold. Overflow gains 1 strength while the shaft is in use.",
+  emergency:"Round trip costs 50% more, rounded up. Faster rescue searches and emergency extraction at a landing. Overflow gains 3 strength even when idle.",
+  fortified:"Fares by landing · "+prices+" gold. The reinforced gate adds 2 defence and blocks shaft raids."
 };
 export function Cage({town,act}:{town:TownState;act:Act}){
   const plan=cagePlan(town);

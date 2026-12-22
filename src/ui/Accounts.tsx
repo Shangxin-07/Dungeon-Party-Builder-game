@@ -15,6 +15,7 @@ const KINDS: Record<LedgerKind, string> = {
   hired: "Hiring",
   wages: "Retainers",
   shares: "Shares of the haul",
+  operations: "Building upkeep", services: "Town services", passage: "Mine Cage", defending: "Raid preparations",
   crafting: "Workshop jobs",
   taxes: "Townsfolk's taxes",
   trade: "Caravans",

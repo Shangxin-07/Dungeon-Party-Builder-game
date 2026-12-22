@@ -31,6 +31,8 @@ import type { CoreRules, GatewaySetting } from "../content/types";
 import type { Index } from "./library";
 
 export interface FloorPressure {
+  lastCull?:number;
+  vanguard?:number;
   /** Monsters living on the floor. */
   population: number;
   /** Average monster level (1 = a typical floor-1 monster). */
@@ -38,6 +40,7 @@ export interface FloorPressure {
 }
 
 export interface DungeonState {
+  pressure?:import("./pressure").Pressure;
   /** Index 0 is floor 1. */
   floors: FloorPressure[];
   /** Days the dungeon has been breeding. */
@@ -213,7 +216,10 @@ export function applyKills(d: DungeonState, killsByFloor: Record<number, number>
   const out = structuredClone(d);
   for (const [depth, n] of Object.entries(killsByFloor)) {
     const f = out.floors[Number(depth) - 1];
-    if (f) f.population = Math.max(0, f.population - n);
+    if (f && n>0) {
+      if(n>=3){ f.lastCull=d.days; delete f.vanguard; }
+      f.population = Math.max(0, f.population - n);
+    }
   }
   return out;
 }

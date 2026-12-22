@@ -87,6 +87,7 @@ export function showFold(fold: string, target: string) {
       if (tries < 20) requestAnimationFrame(find);
       return;
     }
+    if (el instanceof HTMLDetailsElement) el.open=true;
     const action = el.querySelector<HTMLElement>(".damaged-note + button") ?? el;
     action.scrollIntoView({ behavior: "smooth", block: action.offsetHeight > 350 ? "start" : "center" });
     action.classList.remove("flash");
