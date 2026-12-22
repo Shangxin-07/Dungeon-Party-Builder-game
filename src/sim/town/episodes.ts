@@ -23,7 +23,9 @@ const friend:Episode[]=[
    "We found the cart halfway up a willow. The wheels still turn.",
    "They had to hire a boatman. I’d promised to do it for free.",
    "The cart’s back on the road. I get a free ride whenever it passes."],
-  ["My friend’s ferry needs a new cable. I know the splice.","We took the first crossing together. Neither of us let go of the rail.","The ferry stayed tied up. The village had to walk the long way.","The ferryman sent me the first fare. A button from a little boy."]
+  ["My friend’s ferry needs a new cable. I know the splice.","We took the first crossing together. Neither of us let go of the rail.","The ferry stayed tied up. The village had to walk the long way.","The ferryman sent me the first fare. A button from a little boy."],
+  ["My friend’s mill has thrown a tooth. We carved the last set together.","The wheel turned before dawn. We had flour in our hair by breakfast.","They carried the grain upriver by hand.","A warm loaf arrived wrapped in my old apron."],
+  ["A friend is taking the winter sheep up the pass. One pair of eyes won’t do.","We counted them three times. The extra one was a dog.","They sold half the flock to pay a drover.","They sent socks. The left one is a bit longer."]
 ];
 const exam:Episode[]=[
   ["The surveyors are testing apprentices. I’ve been drawing maps after watch.",
@@ -54,7 +56,9 @@ const family:Episode[]=[
    "My @ squeezed my fingers once. That was answer enough.","",
    "I wrote down what I told my @. I want to remember the words exactly."],
   ["My @ is dying. They want to hear the old songs.","I forgot the last verse. My @ sang it for me.","","Someone sent the sheet music. I know the last verse now."],
-  ["My @ is dying. I promised to bring them outside once more.","I carried my @ out to see the stars. We stayed till it got cold.","","I still look up for the star my @ pointed out that night."]
+  ["My @ is dying. I promised to bring them outside once more.","I carried my @ out to see the stars. We stayed till it got cold.","","I still look up for the star my @ pointed out that night."],
+  ["My @ is dying. They’ve asked for a game of stones.","I let my @ win. They knew and made us play again.","","I found a little white stone in my coat pocket."],
+  ["My @ is dying. They want me to learn the bread recipe.","My @ measured everything by the handful. My hands are bigger.","","The first batch fed the whole watch."]
 ];
 export const qualifications=["Surveying","First aid","Bookkeeping","Metal grading","River pilotage"];
 export const episodes={family,friend,exam};

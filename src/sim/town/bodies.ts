@@ -129,7 +129,11 @@ export function resurrect(ix: Index, town: TownState, bodyId: string): TownState
   t.records[h.id] ??= newRecord(t.day);
   const heir=t.records[h.id]?.unfinishedTrail?.heirName;
   if(heir)note(t,h.id,heir+" took up my trail while I was gone. I’ll leave it in their hands.");
-  note(t,h.id,"I woke in the Temple. Return number "+h.revival.count+".");
+  const report=t.lossReports?.find(r=>r.day>=b.died&&r.people.some(p=>p.id===h.id&&p.state==="dead"));
+  const others=report?.people.filter(p=>p.id!==h.id&&p.state==="dead").map(p=>p.name);
+  note(t,h.id,(h.revival.count>1?"I knew the Temple ceiling this time.":"I woke in the Temple.")+
+    (others?.length?" I asked after "+others.join(", ")+".":"")+
+    (lost?" I’ll have to earn back "+lost+" level"+(lost===1?"":"s")+".":"")+" Return number "+h.revival.count+".");
   news(
     t,
     `${h.name} is back from the dead${lost ? `, ${lost} level${lost > 1 ? "s" : ""} poorer` : ""}.`,

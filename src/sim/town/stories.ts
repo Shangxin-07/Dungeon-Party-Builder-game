@@ -1,12 +1,12 @@
 import { chosen, disposition } from "./routes";
 import {gearScore} from "./gear";
-import {project} from "./leadership";
+import {project,projectTerms} from "./leadership";
 import {heirlooms} from "../../content/heirlooms";
 import {temperament} from "../temperament";
 import type {Hero} from "../hero";
 import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
-import {edit,news} from "./internal";
+import {edit,news,book} from "./internal";
 import {rememberMaster} from "./loyalty";
 import {voice} from "./voice";
 import {awaySet,standing,shopStock,stillMissing} from "./read";
@@ -240,10 +240,13 @@ export function chapterChoice(ix:Index,town:TownState,id:string,choice:"follow"|
       q.finale=name+" is in the store room. Equip it in the off hand.";
     }else{
       const away=awaySet(t);
-      for(const x of t.roster)if(!away.has(x.id))nudgeMorale(ix,x,8,gift,t.day);
+      const {gold,morale}=projectTerms(q.key);
+      if(t.gold<gold)return town;
+      if(gold)book(t,"bought",-gold);
+      for(const x of t.roster)if(!away.has(x.id))nudgeMorale(ix,x,morale,gift,t.day);
       project(t,h,q.key,gift);
       rememberMaster(t,h.id,2,gift);
-      q.finale=gift+" · +8 morale at home, +2 trust in you.";
+      q.finale=gift+(gold?" · paid "+gold+" gold":"")+" · +"+morale+" morale at home, +2 trust in you.";
     }
   }
   news(t,h.name+" · "+chapterText(q),"story");

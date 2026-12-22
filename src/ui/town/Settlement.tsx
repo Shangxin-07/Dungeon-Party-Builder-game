@@ -6,7 +6,8 @@ import {useState} from "react";
 import { campaignNames as heroNames } from "../../content/names";
 import type {TownState} from "../../sim/town";
 import {dreams,callBlock,callFriend,contact,retire,retireBlock,roles,savings,toggleCare,trips,workplace} from "../../sim/town/settlement";
-import {standing} from "../../sim/town/read";
+import {recallGuest} from "../../sim/town/settlement";
+import {rosterSize,standing} from "../../sim/town/read";
 import {ix} from "../game";
 import type {Act} from "./shared";
 
@@ -16,11 +17,14 @@ export function Settlement({town:t,act}:{town:TownState;act:Act}){
   const [ceremony,celebrate]=useState("");
   const goals=dreams(t);
   const crew=t.roster.filter(h=>!h.porter);
-  const ready=crew.filter(h=>!callBlock(t,h)).length;
+  const ready=t.roster.length>=rosterSize(ix,t)?0:crew.filter(h=>!callBlock(t,h)).length;
   return <details className="guild-plan small">
     <summary>Life in town · savings & ambitions{crew.some(h=>trips(t,h)>=retireAt(t,h))?" · retirement":""}{ready?" · "+ready+" can invite someone":""}</summary>
     <p>Pay and shares go into personal purses. Each week one person can buy missing kit or give a friend a gift. Your treasury is untouched.</p>
     <label><input type="checkbox" checked={!!t.settlement?.careful} onChange={()=>act(toggleCare)}/> Quiet outings · no wagers, forbidden reading or sparring injuries on routine visits</label>
+    {t.evenings?.contacts?.filter(v=>crew.some(h=>h.id===v.from)).map(v=><div key={v.hero.id}>
+      {v.name}’s {v.relation} · {v.hero.name} <button disabled={!!t.evenings?.visitor||t.evenings?.pending?.kind==="invite"||t.roster.length>=rosterSize(ix,t)}
+        onClick={()=>act(u=>recallGuest(ix,u,v.hero.id))}>Invite back once · 5 days</button></div>)}
     <p>Invite once per veteran. Retirement timing varies with ambition, injuries, morale and personal goals. Only you can approve it.</p>
     <p>Weekly benefits while the building stands · Blacksmith adds one iron band, Innkeeper gives +1 morale at home, Advisor gives +1 to those home with fewer than five trips. A dream job doubles the benefit.</p>
     {t.settlement?.retired.map(({hero,role,day,farewell})=><details key={role} open={ceremony===hero.id}>
@@ -34,7 +38,7 @@ export function Settlement({town:t,act}:{town:TownState;act:Act}){
       <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review succession</button>
     </details>)}
     {crew.map(h=>{
-      const block=callBlock(t,h),when=retireAt(t,h),due=trips(t,h)>=when;
+      const block=callBlock(t,h)??(t.roster.length>=rosterSize(ix,t)?"Roster full":undefined),when=retireAt(t,h),due=trips(t,h)>=when;
       const tasks=obligations(t,h),quests=unfinished(t,h.id),options=successors(t,h.id);
       return <div key={h.id}>
         <p><b>{h.name}</b> · {savings(t,h)} gold · {trips(t,h)} {trips(t,h)===1?"trip":"trips"} · dreams of becoming {goals[h.id]}</p>

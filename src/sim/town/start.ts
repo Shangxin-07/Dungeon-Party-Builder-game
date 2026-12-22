@@ -18,6 +18,7 @@ import { storyDay } from "./story";
 export function pickName(town: TownState, names: readonly string[], rng: Rng): string {
   const taken = new Set([...town.roster, ...town.recruits].map((h) => h.name));
   for (const r of town.folk?.residents ?? []) taken.add(r.hero.name);
+  for(const v of town.evenings?.contacts??[])taken.add(v.hero.name);
   if(town.evenings?.visitor)taken.add(town.evenings.visitor.hero.name);
   if(town.evenings?.pending?.guest)taken.add(town.evenings.pending.guest.name);
   for(const site of town.sites)for(const x of site.trapped)taken.add(x.hero.name);

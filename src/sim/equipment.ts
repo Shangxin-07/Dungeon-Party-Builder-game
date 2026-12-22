@@ -2,7 +2,7 @@ import type { ItemDef, Library, PassiveEffect } from "../content/types";
 
 export type Gear = NonNullable<ItemDef["gear"]>;
 export const qualities = ["Poor", "Common", "Fine", "Exceptional", "Masterwork"];
-export const treatments = ["iron","steel","silver","mithril","prism","votive","eelskin","clockwork","hardened","starforged"];
+export const treatments = ["iron","steel","silver","mithril","prism","votive","eelskin","clockwork","balanced","laminated","hardened","starforged"];
 export const weaponRunes = ["precision","haste","thirst","embers"];
 export const armourRunes = ["ward","renewal","winter","antidote"];
 export const forgeable = (i:ItemDef) =>
@@ -62,6 +62,11 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
       stat("initiative",2);
       if (!weapon) passives.push({type:"resist",damageType:"poison",percent:20});
     }
+    if (material==="balanced") { stat("initiative",3); stat(weapon?"accuracy":"evasion",4); }
+    if (material==="laminated") {
+      stat(main,1);
+      passives.push({type:"resist",damageType:"cold",percent:15},{type:"resist",damageType:"poison",percent:15});
+    }
     if (material==="clockwork") { stat(main,1); stat(weapon?"accuracy":"evasion",3); }
     if (material==="hardened") { stat(main,2); stat("initiative",-1); }
     if (material==="starforged") {
@@ -96,4 +101,23 @@ export function runeTotals(log: readonly {combat?:import("./combat/types").Comba
     sums.set(label,(sums.get(label)??0)+effect.amount);
   }
   return [...sums];
+}
+
+// Count landed strikes, including wards and zero-gain hits. A decisive blow
+// would have left the foe standing without the bonus on that same roll.
+export function runeHits(log:readonly {combat?:import("./combat/types").CombatEvent}[]) {
+  const rows=new Map<string,{hits:number;matches:number;extra:number;finishes:number}>();
+  for(const {combat:c} of log){
+    if(!c?.runeStrike)continue;
+    const {name,wielder,matched}=c.runeStrike;
+    const key=wielder+" · "+name;
+    const row=rows.get(key)??{hits:0,matches:0,extra:0,finishes:0};
+    row.hits++;
+    if(matched)row.matches++;
+    const gain=c.enchantment?.amount??0;
+    row.extra+=gain;
+    if(gain>0&&c.hp?.hp===0)row.finishes++;
+    rows.set(key,row);
+  }
+  return [...rows];
 }

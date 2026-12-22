@@ -58,6 +58,13 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
   temper("prism",3,260,{"prism-splinter":2});
   temper("votive",1,85,{"votive-silver":2});
   if (item.slot==="armor") temper("eelskin",2,115,{"eel-hide":2});
+  if(ref.slot!=="offhand") {
+    addService("balanced","Counterbalance",275,{"iron-ore":5,timber:3});
+    addService("laminated","Laminate",320,{"votive-silver":2,"eel-hide":2});
+  }
+  function addService(material:string,name:string,price:number,cost:Cost){
+    if(g.material!==material)add(name+" · "+material,{material},2,price,cost);
+  }
   temper("clockwork",2,190,{"ward-cog":2});
   temper("hardened",3,220,{"black-coke":2});
   temper("starforged",3,340,{"kiln-star":2});

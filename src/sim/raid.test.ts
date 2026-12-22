@@ -166,11 +166,12 @@ describe("new buildings", () => {
 describe("building work", () => {
   it("takes the level's days, and the old level keeps working meanwhile", () => {
     // Nobody at home to lend a hand: just the builders.
-    let t: TownState = { ...fresh(), gold: 1000, roster: [], party: [] };
+    let t: TownState = { ...fresh(), gold: 1000, materials:{timber:6}, roster: [], party: [] };
     const days = library.buildings.find((b) => b.id === "guild-hall")!.levels[1]!.days;
     expect(days).toBeGreaterThan(0);
     t = upgrade(ix, t, "guild-hall");
     expect(t.gold).toBe(1000 - 300);
+    expect(t.materials.timber??0).toBe(0);
     expect(underConstruction(t, "guild-hall")).toMatchObject({ level: 2, daysLeft: days });
     expect(partySlots(ix, t)).toBe(4);
     expect(() => upgrade(ix, t, "guild-hall")).toThrow(/already/);
@@ -194,7 +195,7 @@ describe("building work", () => {
 
   it("goes faster with heroes resting in town, up to the cap", () => {
     const days = library.buildings.find((b) => b.id === "guild-hall")!.levels[1]!.days;
-    const base = { ...fresh(), gold: 1000 };
+    const base = { ...fresh(), gold: 1000, materials:{timber:6} };
     const timeTo = (t: TownState) => {
       t = upgrade(ix, t, "guild-hall");
       let n = 0;

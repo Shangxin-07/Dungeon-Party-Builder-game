@@ -88,6 +88,7 @@ export type CombatEventKind =
 /** One line of the battle report. `hp` is the affected creature's HP afterwards. */
 export interface CombatEvent {
   kind: CombatEventKind;
+  runeStrike?: {name:string; matched:boolean; wielder:string};
   enchantment?: {name:string; amount:number};
   round: number;
   text: string;

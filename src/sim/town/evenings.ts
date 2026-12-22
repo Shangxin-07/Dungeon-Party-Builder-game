@@ -28,6 +28,7 @@ type Event={volume?:number;day:number;kind:Kind;who:string;other?:string;title:s
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
+  contacts?:NonNullable<Evenings["visitor"]>[];
   lastRelation?:string;
   lastText?:string;
   nextDay?:number;
@@ -36,7 +37,7 @@ export type Evenings={
   previous?:Partial<Record<Kind,string>>;
   pending?:Event; log:Entry[]; last:number; recent:Kind[]; speakers:string[];
   later?:{day:number;who:string;kind:"nightmare"|"help"|"lesson"};
-  visitor?:{hero:Hero;until:number;from:string;name:string;relation:string};
+  visitor?:{recalled?:boolean;hero:Hero;until:number;from:string;name:string;relation:string};
 };
 function report(t:TownState,title:string,text:string,bad=false){
   const e=t.evenings!;
@@ -88,6 +89,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     const v=s.visitor;
     if(t.day>v.until){
       t.recruits=t.recruits.filter(h=>h.id!==v.hero.id);
+      if(!v.recalled)(s.contacts??=[]).push(v);
       delete s.visitor;
       report(t,"Moving on",v.hero.name+" left to look for work elsewhere.");
     }else if(!t.recruits.some(h=>h.id===v.hero.id)) t.recruits.unshift(v.hero);
@@ -110,7 +112,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   const kinds:Kind[]=[];
   if(tavern&&pairs.length)kinds.push("tavern");
   if(library)kinds.push("library");
-  if(!s.visitor&&names.length&&friendly.length&&tavern)kinds.push("invite");
+  if(!s.visitor&&t.roster.length<rosterSize(ix,t)&&t.day-(t.sceneCounts?.inviteDay??-10)>=10&&names.length&&friendly.length&&tavern)kinds.push("invite");
   if(loyal.length)kinds.push("gift");
   const social=pairs.filter(({b})=>b.returns>=3&&!b.abandoned&&(!b.relationship||b.relationship==="rivals"));
   if(s.recent.length&&social.length&&(tavern||library))kinds.push("social");
@@ -161,7 +163,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.text=b.name+" has taught the fiddler a song about our last trip. "+
         voice(h,"There’s a verse for everyone who got us out.","I swear the beast gets bigger every verse.","I sound magnificent. Make sure the fiddler gets paid.");
     }
-    if(h.morale>=35)e.text+=h.alignment==="good"?" Has anyone got a paintbrush?":h.alignment==="neutral"?
+    if(h.morale>=35&&e.title!=="One more verse")e.text+=h.alignment==="good"?" We promised to repaint the sign after supper. Anyone got a brush?":h.alignment==="neutral"?
       " How far do you reckon an empty barrel would bounce?":" Does the well water taste odd to you?";
     e.cost=12;
     e.choices=["Buy supper · 12 gold · both +4 morale"+(b.drinks?"":", closer friends"),"Quiet drink · both +1 morale","Let them celebrate · 25% brawl, 5% fire"];
@@ -169,7 +171,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     const subjects=[...knownMonsters(t)].filter(id=>monsterTier(ix,t,id)<3);
     if(subjects.length)e.monster=rng.pick(subjects);
     e.title=e.monster?"The book behind the shelf":"The nameless manual";
-    e.text="Someone hid a fencing manual in the Library. "+(e.monster?"There’s a sketch of a "+ix.monster(e.monster).name+" in the margin. ":"")+"The last page is writing my name.";
+    e.text="Someone hid a fencing manual in the Library. "+(e.monster?"There’s a sketch of the "+ix.monster(e.monster).name+" in the margin. ":"")+"The last page is writing my name.";
     const volume=e.volume=rotate(t,"book",5);
     if(volume===1){
       e.title="Ink under the binding";
@@ -180,7 +182,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     if(volume===2){
       e.title="A lesson in the glass";
       e.text="The cover is a mirror. My reflection’s showing me a parry I’ve never seen."+
-        (e.monster?" A "+ix.monster(e.monster).name+" is standing behind it.":"");
+        (e.monster?(/^[aeiou]/i.test(ix.monster(e.monster).name)?" An ":" A ")+ix.monster(e.monster).name+" is standing behind it.":"");
     }
     if(volume===3){
       e.title="The infirmary ledger";
@@ -196,6 +198,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       "Read aloud"+(h.livingInk?" · +5 morale or curse (1 in 4)":" · +1 INT or a curse (1 in 4)")]:
       volumes[volume-1]!.map(([label])=>label);
   }else if(kind==="invite"){
+    (t.sceneCounts??={}).inviteDay=t.day;
     const name=pickName(t,names,rng);
     const guest=diversify(ix,t,rollRecruit(ix,{id:"guest-"+t.day,name},rng,2));
     const choices=["old friend","former companion","neighbour"];
@@ -206,7 +209,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.title="Someone I know";
     e.text="My "+e.relation+" "+name+" is looking for work. "+(e.relation==="cousin"?"I still owe them a birthday present. ":
       e.relation==="neighbour"?"We used to pass supper over the fence. ":
-      e.relation==="former companion"?"They once walked ten miles carrying my pack. ":"They taught me to cheat at cards. ")+voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
+      e.relation==="former companion"?"They once walked ten miles carrying my pack. ":["They taught me to cheat at cards. ","We buried a tin of pennies together. Neither of us remembers where. ","They gave me my first decent boots. ","They can mend a lantern in the dark. ","They still owe me a bowl of soup. "][draw(t,"old-friend",5)])+voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
     if(t.roster.length>=rosterSize(ix,t))e.text+=" The roster is full. We’ll need space to sign them.";
     e.choices=["Invite · 5 days to decide · 20 gold off signing","Decline without penalty"];
   }else{

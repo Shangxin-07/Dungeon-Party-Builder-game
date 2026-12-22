@@ -29,6 +29,7 @@ export default defineBuilding({
     },
     {
       cost: 300,
+      materials: { timber: 6 },
       days: 3,
       summary: "10 on the roster, parties planned for 5",
       effects: [

@@ -108,7 +108,9 @@ it("increases damage only against the matching family, including on the off hand
     const off = hits("dagger",marked,"skeleton",seed);
     if (main[0]?.text.includes("Dawnfire") && main[0].amount! > plain[0]!.amount!) improved = true;
     if (off.some(e=>e.text.includes("Dawnfire"))) second = true;
-    expect(hits(marked,marked,"goblin",seed)).toEqual(hits("dagger","dagger","goblin",seed));
+    const wrongFamily=hits(marked,marked,"goblin",seed);
+    expect(wrongFamily.every(e=>!e.runeStrike?.matched)).toBe(true);
+    expect(wrongFamily.map(({runeStrike:_,...event})=>event)).toEqual(hits("dagger","dagger","goblin",seed));
   }
   expect(improved && second).toBe(true);
 });

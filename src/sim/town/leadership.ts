@@ -42,11 +42,20 @@ export function firstImpression(ix:Index,t:TownState,h:Hero){
   if(Math.abs(s.score)>=2)rememberMaster(t,h.id,Math.sign(s.score),"Your reputation preceded you");
   if(s.projects?.length)nudgeMorale(ix,h,Math.min(4,s.projects.length),"Heard of the guild’s good works",t.day);
 }
+export function projectTerms(key:string){
+  const gold=key==="pay"?40:key==="debt"?25:0;
+  const morale=gold?10:key==="steps"||key==="grave"?9:8;
+  const [item,amount]:[string,number]=key==="ink"||key==="coast"?["spider-silk",2]:
+    key==="badge"||key==="tally"?["iron-ore",3]:
+    key==="shrine"||key==="grave"?["grave-ash",2]:["timber",3];
+  return {gold,morale,item,amount};
+}
 export function project(t:TownState,h:Hero,key:string,title:string){
   const s=ledger(t);
   if(s.projects?.includes(key))return;
   (s.projects??=[]).push(key);
-  t.materials.timber=(t.materials.timber??0)+3;
+  const {item,amount}=projectTerms(key);
+  t.materials[item]=(t.materials[item]??0)+amount;
   wordSpreads(t,h.id,2,h.name+" · "+title);
   const ending:Record<string,string>={
     steps:"The children learnt to ring the bell for breakfast. Twice, if they wanted seconds.",
@@ -62,7 +71,7 @@ export function project(t:TownState,h:Hero,key:string,title:string){
     tally:"The first shift up left seven lamps burning in thanks.",
     badge:"The regiment read every missing name at morning muster."
   };
-  news(t,title+" · "+(ending[key]??"")+" Neighbours donated 3 timber. New hires gain 1 starting morale per good work, up to 4.","story");
+  news(t,title+" · "+(ending[key]??"")+" Neighbours donated "+amount+" "+item.replaceAll("-"," ")+". New hires gain 1 starting morale per good work, up to 4.","story");
 }
 
 export function objection(ix:Index,t:TownState){

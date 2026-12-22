@@ -12,7 +12,7 @@ import { checkPromises, reconcile } from "./companions";
 /**
  * A day passing in town: the pit at night, morale, quitting, pay (pay.ts) and raises.
  */
-import { applyKills, dungeonDay, heartState } from "../dungeon";
+import { applyKills, dungeonDay } from "../dungeon";
 import { breakOut, holedNight } from "../expedition";
 import { EQUIP_SLOTS, type Hero } from "../hero";
 import { gainXp } from "../levels";
@@ -32,7 +32,7 @@ import {
   defence,
   restMorale,
   healingBonus,
-  riseDays,
+  risingNight,
   trainingXp,
   vaultShare,
   standing,
@@ -60,6 +60,7 @@ import { offersDay } from "./offers";
 import { releaseCover, folkDay, folkScared } from "./folk";
 import { workshopDay } from "./workshops";
 import { arrivals, landKills, launch } from "./launch";
+import {recentBreaches} from "./read";
 import { hearOfLoss } from "./lost";
 import { remember, returnHero } from "./homecoming";
 
@@ -86,6 +87,7 @@ export function nightfall(
       ix,
       {
         day: t.day,
+        previousBreaches: recentBreaches(t),
         climbed: day.overflow.count,
         level: day.overflow.level,
         strength: day.strength,
@@ -283,11 +285,8 @@ export function sitesNight(ix: Index, t: TownState): void {
     }
     // The dead who lie too long get up again: riseDays after they died, and
     // the town always gets that long after it hears to fetch them (M7.02).
-    const since = (b: { died: number }) => t.day - Math.max(b.died, site.heard ?? 0);
-    // With the Hearthstone's heart shut off (M8.22), nothing pushes life into them: they lie still.
-    const still = !!heartState(t.dungeon, ix.lib.hearts[0]!.id).shut;
     for (const b of [...site.bodies]) {
-      if (hidden || b.risen || still || since(b) < riseDays(ix, t)) continue;
+      if (hidden || b.risen || t.day < risingNight(ix,t,b.died,site.heard)) continue;
       site.bodies = site.bodies.filter((x) => x !== b);
       rise(ix, t, site, b);
     }

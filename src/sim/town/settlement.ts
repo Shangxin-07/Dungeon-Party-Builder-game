@@ -17,7 +17,7 @@ import {edit,news} from "./internal";
 import {leaveGuild,tidyWork} from "./leaving";
 import {memory} from "./legacy";
 import {opinion} from "./loyalty";
-import {awaySet,buyPrice,shopStock,standing} from "./read";
+import {rosterSize,awaySet,buyPrice,shopStock,standing} from "./read";
 import {learnMonster} from "./research";
 import {TownError,type TownState} from "./state";
 import {voice} from "./voice";
@@ -140,13 +140,25 @@ export function callBlock(t:TownState,h:Hero){
   if(opinion(t,h.id).score<0)return "Restore trust first";
   if(t.evenings?.visitor||t.evenings?.pending?.kind==="invite")return "Resolve the current invitation first";
 }
+export function recallGuest(ix:Index,town:TownState,id:string){
+  const t=edit(town),s=t.evenings;
+  const v=s?.contacts?.find(x=>x.hero.id===id);
+  if(!s||!v||v.recalled||s.visitor||s.pending?.kind==="invite"||t.closed||t.camp||
+     t.roster.length>=rosterSize(ix,t)||!t.roster.some(h=>h.id===v.from))return town;
+  s.contacts=s.contacts!.filter(x=>x!==v);
+  (t.sceneCounts??={}).inviteDay=t.day;
+  s.visitor={...v,until:t.day+4,recalled:true};
+  t.recruits.unshift(v.hero);
+  return t;
+}
 export function callFriend(ix:Index,town:TownState,id:string,names:readonly string[]){
   const t=edit(town),h=t.roster.find(p=>p.id===id);
-  if(!h||callBlock(t,h))throw new TownError("Invitation unavailable.");
+  if(!h||callBlock(t,h)||t.roster.length>=rosterSize(ix,t))throw new TownError("Invitation unavailable.");
   const rng=createRng(hashText("contact/"+h.id+"/"+h.name));
   const guest=diversify(ix,t,rollRecruit(ix,{id:"contact-"+t.day+"-"+id,name:pickName(t,names,rng)},rng,2));
   const relation=introduce(h,guest,contact(h));
   t.evenings??={last:-10,recent:[],speakers:[],log:[]};
+  (t.sceneCounts??={}).inviteDay=t.day;
   t.evenings.visitor={hero:guest,from:id,name:h.name,relation,until:t.day+4};
   t.recruits.unshift(guest);
   life(t).called.push(id);
@@ -274,9 +286,13 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   if(previous)for(const h of crew){
     if(preoccupied(t,h))continue;
     const before=trips(previous,h),now=trips(t,h);
-    if(before<inviteAt(h)&&now>=inviteAt(h))memory(t,h,"A familiar face",
+    if(before<inviteAt(h)&&now>=inviteAt(h)&&t.roster.length<rosterSize(ix,t)&&
+        !t.evenings?.visitor&&t.evenings?.pending?.kind!=="invite"&&t.day-(t.sceneCounts?.inviteDay??-10)>=10){
+      (t.sceneCounts??={}).inviteDay=t.day;
+      memory(t,h,"A familiar face",
       voice(h,"Could I write to my ","I know someone. My ","Make room for my ")+contact(h)+
       (h.alignment==="good"?"?":".")+" Roster → Life in town to invite them.");
+    }
     if(now>=retireAt(t,h)&&!life(t).announced?.includes(h.id)&&t.sceneCounts?.retirementDay!==t.day){
       (t.sceneCounts??={}).retirementDay=t.day;
       (life(t).announced??=[]).push(h.id);

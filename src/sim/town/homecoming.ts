@@ -42,6 +42,8 @@ import { sealHome } from "./seals";
 import { stoneNews } from "./stones";
 import { coreNews } from "./core";
 import { landAllKills } from "./launch";
+import { recordLoss } from "./lossReport";
+import { note as lossNote } from "../chronicle";
 import { hearOfLoss } from "./lost";
 import { deserterReturns, grudgeHolders, holdGrudges } from "./deserters";
 
@@ -130,6 +132,20 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const visited = result.siteVisited ? t.sites.find((s) => s.id === result.siteVisited) : undefined;
   const lost = visited?.outing ? t.outings.find((x) => x.id === visited.outing) : undefined;
   if (lost) hearOfLoss(ix, t, lost, "found");
+  if(visited?.unknown){
+    visited.unknown=undefined;
+    visited.heard=t.day;
+    for(const b of visited.bodies){
+      const m=t.memorial.find(x=>x.heroId===b.hero.id);
+      if(m)Object.assign(m,{day:b.died,floor:visited.floor,fate:"dead"});
+      lossNote(t,b.hero.id,o.name+" found my remains on floor "+visited.floor+".");
+    }
+    if(visited.bodies.length)(t.lossReports??=[]).unshift({
+      id:"found-"+visited.id,party:visited.party??"Missing party",day:t.day,
+      account:o.name+" confirmed the loss on floor "+visited.floor+".",
+      people:visited.bodies.map(({hero:{id,name,classId,alignment}})=>({id,name,classId,alignment,state:"dead"}))
+    });
+  }
 
   // The Market pays the real value for the haul, whatever the party guessed,
   // less its cut, which the guild's best haggler talks down (anyone in town,
@@ -202,6 +218,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     t.stash.push(...gearOf(ix, after).map((g) => g.item));
     t.bodies.push(newBody(t, after, t.day, 0));
   }
+  if(fallen) recordLoss(t,o,result.party.filter(h=>h.condition==="dead").map(({id,name,classId,alignment})=>
+    ({id,name,classId,alignment,state:"dead"})),result.deepestFloor);
+  for(const b of result.bodies) lossNote(t,b.hero.id,o.name+" carried my body home on day "+t.day+".");
   for (const b of result.bodies) t.bodies.push({ ...b, floor: 0 });
   if (result.bodies.length)
     news(t, `The party carried home ${listWords(result.bodies.map((b) => b.hero.name))}.`, "good");

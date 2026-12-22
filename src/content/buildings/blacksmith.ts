@@ -30,7 +30,7 @@ export default defineBuilding({
     },
     {
       cost: 450,
-      materials: { "iron-ore": 6 },
+      materials: { "iron-ore": 6, timber: 4 },
       days: 5,
       summary:
         "Also sells war picks, scale mail and iron-shod staves. Salvage yield 80%. 2 benches; forges scale mail",
