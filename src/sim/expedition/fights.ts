@@ -164,6 +164,14 @@ export class TripFights extends TripCare {
       max: f.population,
       ...(scale > 1 ? { scale } : {}),
     });
+    if(f.vanguard && monsters.length && this.rng.chance(this.extras.openingLoot ? .10 : .25)){
+      const invader=rollEncounter(this.ix,f.vanguard,this.rng,{max:1})[0];
+      if(invader){
+        const foe=this.ix.monster(invader);
+        const slot=monsters.findIndex(id=>this.ix.monster(id).power>=foe.power-1);
+        if(slot>=0&&!foe.ward&&!foe.variant)monsters[slot]=invader;
+      }
+    }
     return this.bearerJoins(monsters, f.population);
   }
 
@@ -418,7 +426,7 @@ export class TripFights extends TripCare {
       if (lead && this.looksBad(monsters, this.ix.lib.leadership.bigWin)) this.bigWins++;
       for (const id of result.kills) {
         const table = this.ix.monster(id).loot;
-        if (table) this.findLoot(table, `on the ${this.ix.monster(id).name}`, false);
+        if (table) this.findLoot(table, `on ${/^the /i.test(this.ix.monster(id).name)?"":"the "}${this.ix.monster(id).name}`, false);
       }
       if (carried && carrier?.state === "dead") {
         const def = this.ix.item(carried.gear.item);

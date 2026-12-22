@@ -25,6 +25,15 @@ export function needsRenown(
   return `Needs ${level.renown} Renown${rank ? ` (${rank.name.toLowerCase()})` : ""}: the guild has ${town.renown}.`;
 }
 
+export function dependency(t:TownState,id:string){
+  const level=(t.buildings[id]??0)+1;
+  const need=id==="mine-cage"&&level>=4?["blacksmith",2] as const:
+    id==="blacksmith"&&level>=3?["library",1] as const:
+    id==="watchtower"&&level>=3?["gate",2] as const:undefined;
+  if(need&&((t.buildings[need[0]]??0)<need[1]||t.damaged.includes(need[0])))
+    return "Needs working "+need[0]+" level "+need[1]+".";
+}
+
 /** The work going on at a building, if any. */
 export const underConstruction = (town: TownState, buildingId: string) =>
   town.construction.find((c) => c.building === buildingId);
@@ -39,7 +48,7 @@ export function upgrade(ix: Index, town: TownState, buildingId: string): TownSta
   if (!next) throw new TownError("It can't be built any bigger yet.");
   if (underConstruction(town, buildingId)) throw new TownError("The builders are already at it.");
   if (town.damaged.includes(buildingId)) throw new TownError("Repair it first.");
-  const fame = needsRenown(ix, town, next);
+  const fame = dependency(town,buildingId)??needsRenown(ix, town, next);
   if (fame) throw new TownError(fame);
   if (town.gold < next.cost) throw new TownError("Not enough gold.");
   const short = materialsShort(ix, town, next.materials);

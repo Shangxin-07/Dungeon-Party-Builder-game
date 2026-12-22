@@ -275,6 +275,15 @@ function ClassPicker({ hero, town, act }: { hero: Hero; town: TownState; act: Ac
           {more ? ` ${more} more level-up${more > 1 ? "s" : ""} after this.` : ""}
         </span>
       </h4>
+      {open.some(o=>o.cls.id===hero.classId)&&<button type="button" className="btn" onClick={()=>act(t=>{
+        const next=chooseLevelClass(ix,t,hero.id,hero.classId);
+        const h=next.roster.find(x=>x.id===hero.id)!;
+        const level=h.levelUps[0];
+        if(!level||level.level!==up.level||(!level.wants&&level.offers.length))return next;
+        const stat=ix.cls(hero.classId).mainStats.find(s=>h.stats[s]<30);
+        if(level.freeStat&&!stat)return next;
+        return chooseLevelUp(ix,next,h.id,level.wants,level.freeStat?stat:undefined);
+      })}>Continue {ix.cls(hero.classId).name} · take preferred perk and first available main stat if offered</button>}
       <div className="offers" role="group" aria-label="Classes">
         {open.map((o) => (
           <button

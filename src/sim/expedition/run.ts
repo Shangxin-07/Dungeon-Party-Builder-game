@@ -870,7 +870,7 @@ export class Expedition extends TripRescue {
     this.shardCaches();
     const rules = this.ix.lib.searching;
     const rng = this.secretRng;
-    if (!rng.chance(rules.chancePerRoom)) return;
+    if (!rng.chance(rules.chancePerRoom * (this.depth>=3&&!this.extras.openingLoot ? .85 : 1))) return;
     const options = this.ix.lib.secrets.filter(
       (x) => x.floors[0] <= this.depth && this.depth <= x.floors[1],
     );

@@ -246,6 +246,9 @@ export interface TripReport {
 }
 
 export interface TownState {
+  precautions?:{due:number;kind:"brace"|"patrol"};
+  services?:import("./services").Services;
+  rotationPair?:string[];
   cage?:import("./cage").Cage;
   lossReports?: import("./lossReport").LossReport[];
   reserveDays?: number;
@@ -504,6 +507,7 @@ export type LedgerKind =
   /** Heroes' shares of the haul (M7.12). */
   | "shares"
   /** Gold paid for workshop jobs, and given back when one is called off (M7.14). */
+  | "operations" | "services" | "passage" | "defending"
   | "crafting"
   /** Townsfolk's taxes and market days (M7.15). */
   | "taxes"

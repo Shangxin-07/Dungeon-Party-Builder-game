@@ -199,6 +199,11 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
               ) : null}
               {q.why && q.terms ? <p className="small warn">{q.why}</p> : null}
               <div className="row-buttons">
+                {!!q.terms?.levels && (town.buildings.temple??0)>=2 &&
+                  <button className="btn" disabled={!!q.why||town.gold<q.terms.gold+500}
+                    onClick={()=>act(t=>resurrect(ix,t,b.id,true))}>
+                    Resurrect with vigil · keep one extra level · {q.terms.gold+500} gold plus materials
+                  </button>}
                 {!b.risen ? (
                   <button
                     type="button"

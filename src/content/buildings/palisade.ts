@@ -16,7 +16,7 @@ export default defineBuilding({
       effects: [{ type: "defence", amount: 6 }],
     },
     {
-      cost: 250,
+      cost: 280,
       materials: { "iron-ore": 3 },
       days: 4,
       summary: "Stone wall: holds back 12 strength a night",
@@ -25,7 +25,7 @@ export default defineBuilding({
     {
       cost: 600,
       materials: { "iron-ore": 8 },
-      days: 6,
+      days: 5,
       summary: "High stone wall: holds back 20 strength a night",
       effects: [{ type: "defence", amount: 20 }],
     },

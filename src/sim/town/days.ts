@@ -1,3 +1,5 @@
+import {guildNight} from "../pressure";
+import {operations} from "./services";
 import { maintain } from "./forge";
 import {homeLife} from "./lives";
 import {note} from "../chronicle";
@@ -12,7 +14,7 @@ import { checkPromises, reconcile } from "./companions";
 /**
  * A day passing in town: the pit at night, morale, quitting, pay (pay.ts) and raises.
  */
-import { applyKills, dungeonDay } from "../dungeon";
+import { applyKills } from "../dungeon";
 import { breakOut, holedNight } from "../expedition";
 import { EQUIP_SLOTS, type Hero } from "../hero";
 import { gainXp } from "../levels";
@@ -75,12 +77,24 @@ export function nightfall(
   t: TownState,
   away: ReadonlySet<string>,
 ): RaidReport | undefined {
-  const { dungeon, day } = dungeonDay(ix, t.dungeon);
+  const pending=t.dungeon.pressure?.pending;
+  const { dungeon, day, attack } = guildNight(ix, t.dungeon,!t.camp);
+  const warning=dungeon.pressure?.pending;
+  if(!pending&&warning)news(t,ix.floor(warning.floor).name+(warning.siege?" is preparing a siege":" is massing for a raid")+". Prepare the wall by day "+(t.day+3)+".","bad");
+  if(pending&&!warning&&!attack)news(t,"The war band scattered before it reached the pit.","story");
+  const prepared=t.precautions?.due===t.dungeon.days?t.precautions:undefined;
+  if(attack){
+    const blocked=t.cage?.mode==="fortified"&&!t.damaged.includes("mine-cage");
+    news(t,ix.floor(attack.floor).name+(attack.siege?" launched a siege.":" sent a war band.")+
+      (blocked?" The reinforced grate stopped the shaft party.":shaftRisk(t)?" Goblin sappers rode the cage up.":"")+
+      (prepared?.kind==="brace"?" The gate was braced.":prepared?" The watch was called.":""),"bad");
+  }
+  const walls=defence(ix,t,away);
   t.dungeon = dungeon;
   sealsBroke(t, day.broke);
   gatewayNews(ix, t, day);
   const breachBonus=day.strength?shaftRisk(t):0;
-  if(breachBonus&&day.strength+breachBonus>defence(ix,t,away))
+  if(breachBonus&&day.strength+breachBonus>walls)
     news(t,"The raiders used the cage shaft to bypass the gate. +"+breachBonus+" strength.","bad");
   const targets = ix.lib.buildings
     .filter((b) => !b.raidProof && (t.buildings[b.id] ?? 0) > 0 && !t.damaged.includes(b.id))
@@ -91,11 +105,12 @@ export function nightfall(
       ix,
       {
         day: t.day,
+        attack, shaft:!!attack&&shaftRisk(t)>0,
         previousBreaches: recentBreaches(t),
         climbed: day.overflow.count,
         level: day.overflow.level,
         strength: day.strength+breachBonus,
-        defence: defence(ix, t, away),
+        defence: walls,
         home,
         // The Vault keeps some of the gold out of reach.
         gold: Math.floor((t.gold * (100 - vaultShare(ix, t))) / 100),
@@ -105,6 +120,9 @@ export function nightfall(
       rng,
     ),
   );
+  if(!warning)delete t.precautions;
+  if(attack&&raid.outcome==="held")news(t,"The wall held · "+raid.defence+" defence against "+raid.strength+".","good");
+  if(raid.damaged.length)news(t,"Damage at the wall · "+raid.damaged.map(id=>ix.building(id).name).join(", ")+". Repair with gold or materials.","bad");
   if (t.career && raid.outcome !== "held") {
     t.career.firstRaid ??= t.day;
     t.career.raids++;
@@ -466,6 +484,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
   // Anyone already at the end of their tether goes before the day starts.
   quitters(ix, t);
   payDay(ix, t);
+  operations(ix,t);
   folkDay(ix, t);
   raiseTalk(ix, t, away);
   t.day += 1;

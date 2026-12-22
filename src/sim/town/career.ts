@@ -1,3 +1,4 @@
+import {bandPower} from "../pressure";
 import {consequence,opinion as standing} from "./loyalty";
 import {dangerous,orderWarning} from "./care";
 import { meetsGoal, pending, waitingFor } from "./companions";
@@ -121,6 +122,16 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
   const ride=cagePlan(t);
   if(ride.depth)reasons.push(ride.blocked?ride.blocked+". The crew will walk.":"Mine Cage · "+ride.mode+" · "+ride.cost+" gold return. "+(t.gold-ride.cost)+" gold left.");
+  const m=t.dungeon.pressure?.pending;
+  if(m){
+    const when=m.due-t.dungeon.days;
+    const after={...t,dungeon:{...t.dungeon,days:m.due}};
+    const wall=defence(ix,after,new Set([...awaySet(t), ...t.party,...t.porters]));
+    const power=bandPower(t.dungeon,m);
+    const threat=power?power+Math.max(shaftRisk(t),ride.lift&&ride.mode==="operational"?1:0):0;
+    reasons.push((m.siege?"Siege":"Raid")+" on day "+(t.day+when)+" · "+ix.floor(m.floor).name+
+      " currently "+threat+" against "+wall+" defence if this crew is away.");
+  }
   const tonight = forecast(ix,t)[0];
   if(tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)){
     if(tonight.strength)tonight.strength++;

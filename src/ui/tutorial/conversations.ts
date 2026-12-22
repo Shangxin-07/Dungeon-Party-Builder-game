@@ -71,7 +71,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const order=(m:Speech)=>m.id.startsWith("casualties-")?-13:
     m.leave?.kind==="family"?-12.8:
     m.major&&m.priority==="urgent"?-12.5:
-    m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("raised-") && m.priority==="urgent"?-11:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
+    m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("raised-") && m.priority==="urgent"?-11:m.id.startsWith("offers-soon-")?-8.1:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
     m.id.startsWith("perks-")?-7:m.investigation?-7.5:m.id==="smith-maintenance"?-6.5:
     m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
@@ -168,6 +168,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if(book.journal.some(l=>l.id===id&&l.day<t.day))continue;
     add({id,priority:e.major&&t.day===e.day?"urgent":"story",hero:h,title:e.title,text:e.words,major:e.major});
   }
+  const deliveries=t.offers.filter(o=>o.taken&&o.until>t.day&&o.until<=t.day+2);
+  if(deliveries.length)add({id:"offers-soon-"+t.day,priority:"request",title:"Delivery coming due",
+    text:"Contract delivery due on day "+Math.min(...deliveries.map(o=>o.until))+". Check the goods before dispatch.",
+    action:jump("Review contracts","offers","offer-decisions")});
   const closing = t.offers.filter(o => o.until === t.day);
   if (closing.length) add({ id:"offers-"+t.day, priority:"urgent", title:"Last chance to decide",
     text:"Due today · " + closing.map(o => o.taken ? "contract delivery" : ix.offer(o.def).kind).join(", ") + ".",

@@ -53,6 +53,8 @@ export interface RaidReport {
 }
 
 export interface RaidInput {
+  attack?:import("./pressure").Muster;
+  shaft?:boolean;
   day: number;
   climbed: number;
   level: number;
@@ -117,10 +119,22 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
   const wave = breach(input.strength,input.defence,input.day,input.previousBreaches);
   report.wave = {name:wave.name, fatigue:wave.fatigue};
   const level = Math.max(input.level,1+wave.rank);
-  report.raiders = rollEncounter(ix, 1, rng, {
+  if(!input.attack)report.raiders = rollEncounter(ix, 1, rng, {
     level,
     power: leftover * rules.powerPerStrength * wave.multiplier,
   });
+  if(input.attack){
+    const {floor,siege,allies}=input.attack;
+    const names=["giant-rat","goblin-sapper","skeleton","drowned-miner","lost-delver","stair-warden","ember-moth","glimmer-stalker","ash-wraith","kiln-drake"];
+    report.wave.name=ix.floor(floor).name+(siege?" siege":" raiders");
+    // Use ordinary raiders, never an invulnerable floor guardian at home.
+    const origin=names[floor-1]??"goblin";
+    report.raiders=rollEncounter(ix,floor,rng,{power:Math.min(32,6+leftover*2),max:6})
+      .map(id=>ix.monster(id).ward?origin:id);
+    report.raiders[0]=origin;
+    if(allies)report.raiders.push(names[allies-1]??"goblin");
+    if(input.shaft)report.raiders.push("goblin-sapper");
+  }
   const defenders = fitDefenders(ix, input.home);
   report.defenders = structuredClone(defenders);
 
@@ -151,10 +165,12 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
     report.outcome = "unopposed";
   }
 
+  if (won && input.attack?.siege && leftover>=6 && input.targets.length)
+    report.damaged.push(rng.pick(input.targets));
   if (!won) {
     report.goldStolen = Math.min(input.gold, (leftover + (input.day>=15?Math.min(2,input.previousBreaches??0):0)) * rules.goldPerStrength);
     const pool = [...input.targets];
-    const hits = Math.min(pool.length, Math.floor(leftover / rules.strengthPerDamage));
+    const hits = Math.min(pool.length, Math.min(input.attack?2:Infinity,Math.floor(leftover / rules.strengthPerDamage)));
     for (let i = 0; i < hits; i++) {
       report.damaged.push(pool.splice(rng.int(0, pool.length - 1), 1)[0]!);
     }

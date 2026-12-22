@@ -66,10 +66,10 @@ it("estimates pressure from returned trips without consulting hidden kills",()=>
   expect(breach(12,12,18,2).rank).toBe(0);
 });
 
-it("only trims treasure found on the two measured floors",()=>{
+it("only trims treasure found on floors three to five",()=>{
   for(const id of ["coins","longsword","iron-ore","gem"]){
     expect([1,2,3,4,5].map(f=>treasureValue(ix.item(id),100,f)))
-      .toEqual(id==="gem"?[100,100,81,70,100]:[100,100,100,100,100]);
+      .toEqual(id==="gem"?[100,100,81,93,95]:[100,100,100,100,100]);
   }
 });
 
