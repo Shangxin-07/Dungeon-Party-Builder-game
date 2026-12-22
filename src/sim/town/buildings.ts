@@ -98,18 +98,40 @@ export function buildersWork(ix: Index, t: TownState, away: ReadonlySet<string>)
       c.helped = c.daysLeft > 0 ? banked - whole : 0;
       extra = 0;
     }
-    if (c.daysLeft <= 0) t.buildings[c.building] = c.level;
+    if(c.daysLeft<=0){
+      if(c.repair)restoreBuilding(t,c.building);
+      else t.buildings[c.building]=c.level;
+    }
   }
   t.construction = t.construction.filter((c) => c.daysLeft > 0);
 }
 
-/** Fix a raid-damaged building so it works again. */
+export function reconstruction(t:TownState,id:string){
+  const grade=t.damageGrade?.[id]??1;
+  const level=t.buildings[id]??1;
+  return {grade,days:(grade-1)*2,timber:3*grade*grade,ore:2*level*grade,
+    label:["","Minor","Major","Severe"][grade]};
+}
+
+function restoreBuilding(t:TownState,id:string){
+  t.damaged=t.damaged.filter(x=>x!==id);
+  if(t.damageGrade)delete t.damageGrade[id];
+}
+
+// Repairs can overlap an upgrade. Finishing a repair must never roll back a level.
+export function startRepairs(t:TownState,id:string){
+  if(t.construction.some(c=>c.repair&&c.building===id))throw new TownError("Repairs already underway.");
+  const {days}=reconstruction(t,id);
+  if(days)t.construction.unshift({building:id,level:t.buildings[id]!,daysLeft:days,started:t.day,repair:true});
+  else restoreBuilding(t,id);
+}
+
 export function repair(ix: Index, town: TownState, buildingId: string): TownState {
   if (!town.damaged.includes(buildingId)) throw new TownError("It isn't damaged.");
   const cost = repairCost(ix, town, buildingId);
   if (town.gold < cost) throw new TownError("Not enough gold.");
   const t = edit(town);
   book(t, "repairs", -cost);
-  t.damaged = t.damaged.filter((id) => id !== buildingId);
+  startRepairs(t,buildingId);
   return t;
 }

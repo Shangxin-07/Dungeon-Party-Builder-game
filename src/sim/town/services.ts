@@ -1,3 +1,4 @@
+import {reconstruction,startRepairs} from "./buildings";
 import type {Index} from "../library";
 import {gearId,stateFor} from "../equipment";
 import {book,edit,news,useMaterials} from "./internal";
@@ -24,28 +25,31 @@ export function operations(ix:Index,t:TownState){
 
 export function prepare(town:TownState,kind:"brace"|"patrol"){
   const m=town.dungeon.pressure?.pending;
-  if(!m||town.camp||town.closed||town.precautions)throw new TownError("No open call for preparations.");
+  if(!m||town.camp||town.closed||town.precautions?.kind===kind||town.precautions?.kind==="both")throw new TownError("No open call for preparations.");
   const t=edit(town);
   if(kind==="brace")useMaterials(t,{timber:3});
   else if(kind==="patrol"){
     if(t.gold<40)throw new TownError("Need 40 gold for the watch.");
     book(t,"defending",-40);
   }else throw new TownError("Unknown preparation.");
-  t.precautions={due:m.due,kind};
+  t.precautions={due:m.due,kind:t.precautions?"both":kind};
   return t;
 }
 
 export function fieldRepair(ix:Index,town:TownState,id:string){
   if(!town.damaged.includes(id)||town.closed)throw new TownError("No repair needed.");
   const t=edit(town);
-  useMaterials(t,{timber:3,"iron-ore":2*(t.buildings[id]??1)});
-  t.damaged=t.damaged.filter(b=>b!==id);
-  news(t,"The crews rebuilt the "+ix.building(id).name+" from stores.","good");
+  const {timber,ore,days}=reconstruction(t,id);
+  useMaterials(t,{timber,"iron-ore":ore});
+  startRepairs(t,id);
+  news(t,(days?"Work started on ":"Rebuilt ")+ix.building(id).name+" using materials from stores.","good");
   return t;
 }
 
 export function specialist(ix:Index,t:TownState){
-  const week=Math.floor((t.day-1)/7);
+  return stockFor(ix,Math.floor((t.day-1)/7));
+}
+function stockFor(ix:Index,week:number){
   const stock=[
     {name:"Abbey armourer",base:"silvered-mace",rune:"precision",price:780},
     {name:"Shield caravan",base:"scale-mail",rune:"renewal",price:960},
@@ -53,6 +57,54 @@ export function specialist(ix:Index,t:TownState){
   ][week%3]!;
   const item=gearId({...stateFor(ix.item(stock.base)),quality:3,rune:stock.rune});
   return {...stock,item,week};
+}
+
+// A deposit buys this week's stock. The next trader is independent.
+export function reservationOffer(ix:Index,t:TownState){
+  const shop=specialist(ix,t);
+  const deposit=Math.ceil(shop.price/5);
+  const blocked=t.camp||t.closed||!standing(t,"market")||t.day<22?"Requires a visiting trader":
+    t.services?.purchase===shop.week?"Already used":
+    t.reservation?"One reservation at a time":t.gold<deposit?"Short of gold":undefined;
+  return {shop,deposit,until:(shop.week+2)*7,blocked};
+}
+export function reserveItem(ix:Index,town:TownState){
+  const {shop,deposit,until,blocked}=reservationOffer(ix,town);
+  if(blocked)throw new TownError(blocked);
+  const t=edit(town);
+  book(t,"trade",-deposit);
+  (t.services??={}).purchase=shop.week;
+  t.reservation={week:shop.week,deposit,until};
+  news(t,ix.item(shop.item).name+" reserved. Pay "+(shop.price-deposit)+" gold by day "+until+".","story");
+  return t;
+}
+export function heldItem(ix:Index,t:TownState){
+  const r=t.reservation;
+  if(!r)return;
+  const shop=stockFor(ix,r.week);
+  const balance=shop.price-r.deposit;
+  const blocked=t.closed||t.camp||!standing(t,"market")?"Needs a working Market":
+    t.day>r.until?"Expired":t.gold<balance?"Short of gold":undefined;
+  return {shop,balance,until:r.until,blocked};
+}
+export function collectItem(ix:Index,town:TownState){
+  const deal=heldItem(ix,town);
+  if(!deal||deal.blocked)throw new TownError(deal?.blocked??"No item reserved.");
+  const t=edit(town);
+  book(t,"trade",-deal.balance);
+  t.stash.push(deal.shop.item);
+  delete t.reservation;
+  news(t,ix.item(deal.shop.item).name+" collected from the Market.","good");
+  return t;
+}
+export function reservationMorning(ix:Index,t:TownState){
+  const deal=heldItem(ix,t);
+  if(!deal)return;
+  if(t.day>deal.until){
+    news(t,ix.item(deal.shop.item).name+" returned to the trader. Deposit lost.","bad");
+    delete t.reservation;
+  }else if(t.day===deal.until||t.day===deal.until-2)
+    news(t,"Pay "+deal.balance+" gold at Town services by day "+deal.until+" or lose the deposit on "+ix.item(deal.shop.item).name+".","bad");
 }
 
 export type Order="inn"|"prayer"|"lesson"|"purchase";

@@ -2,7 +2,7 @@ import type { ItemDef, Library, PassiveEffect } from "../content/types";
 
 export type Gear = NonNullable<ItemDef["gear"]>;
 export const qualities = ["Poor", "Common", "Fine", "Exceptional", "Masterwork"];
-export const treatments = ["iron","steel","silver","mithril","prism","votive","eelskin","clockwork","balanced","laminated","hardened","starforged"];
+export const treatments = ["iron","steel","silver","mithril","prism","votive","eelskin","clockwork","balanced","laminated","hardened","starforged","oathbound"];
 export const weaponRunes = ["precision","haste","thirst","embers"];
 export const armourRunes = ["ward","renewal","winter","antidote"];
 export const forgeable = (i:ItemDef) =>
@@ -69,6 +69,11 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
     }
     if (material==="clockwork") { stat(main,1); stat(weapon?"accuracy":"evasion",3); }
     if (material==="hardened") { stat(main,2); stat("initiative",-1); }
+    if(material==="oathbound"){
+      stat(main,2);
+      if(weapon)passives.push({type:"bonusVsTag",tag:"undead",percent:35});
+      else passives.push({type:"resist",damageType:"cold",percent:40});
+    }
     if (material==="starforged") {
       stat(main,2); stat("initiative",3);
       passives.push({type:"resist",damageType:"fire",percent:30});

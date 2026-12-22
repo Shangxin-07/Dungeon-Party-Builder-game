@@ -127,6 +127,9 @@ export interface Memorial {
 
 /** One night at the pit, for the pit gauge and its history. */
 export interface PitNight {
+  result?:import("../raid").DefenceResult;
+  damage?:string[];
+  intercepted?:boolean;
   day: number;
   /** Monsters that climbed out and their average level. */
   climbed: number;
@@ -246,7 +249,11 @@ export interface TripReport {
 }
 
 export interface TownState {
-  precautions?:{due:number;kind:"brace"|"patrol"};
+  precautions?:{due:number;kind:"brace"|"patrol"|"both"};
+  wallRecord?:Record<import("../raid").DefenceResult,number> & {damaged:number};
+  damageGrade?:Record<string,number>;
+  improvedShops?:string[];
+  reservation?:{week:number;deposit:number;until:number};
   services?:import("./services").Services;
   rotationPair?:string[];
   cage?:import("./cage").Cage;
@@ -573,6 +580,7 @@ export interface News {
 
 /** A building or upgrade in progress. */
 export interface Construction {
+  repair?:boolean;
   building: string;
   /** The level it will be when finished. */
   level: number;

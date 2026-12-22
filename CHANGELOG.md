@@ -1,0 +1,212 @@
+# Dungeon Party Builder changelog
+
+Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
+
+## M11.96–115 · Late sieges and long-term purchases
+
+- Late raids draw stronger forces from neglected floors. Brace and Muster work together, so keeping a crew home and thinning the attacking floor can both change the outcome.
+- Reports separate a wall that held from a victory that cost lives or buildings. Major and severe repairs take builder time, making the order of repairs matter.
+- Surplus silk, ash, fangs and ore now feed eight recipes. Batch orders, precision tools and Oathbound gear give established guilds uses for stockpiles without cutting expedition income.
+- Compare specialist equipment and payroll before buying. A 20% deposit holds one item through the following week, giving you another expedition to earn the balance.
+
+[Build notes and balance results](docs/M11.115.md)
+
+## M11.76–95 · The dungeon organises
+
+- Neglected floors repopulate and send monsters upstairs. Clearing three enemies on a floor interrupts that pressure, giving patrols a purpose even after the crew outgrows a floor.
+- Every third organised attack is a siege. Forecasts, mustering and building damage make the choice of who stays home matter before you send a party.
+- Paid recovery, research, specialist traders and upkeep give a growing town competing uses for gold.
+
+Selected commits · [aca3535](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/aca353546fb2a0352d3bb37b44796ba5e0c2c9f4)
+
+## M11.56–75 · Combat and the Mine Cage
+
+- First-visit guidance shows the suggested crew, level and equipment. Monster ranks, group tactics and wounded bosses vary the challenge while veterans can still dominate familiar floors.
+- Earlier healing and emergency withdrawals give a badly hurt party another chance to come home.
+- Travel, exploration and battle contribute separately to fatigue. Two-crew planning and five cage landings shorten the trip, with fares, maintenance and shaft security to weigh against the time saved.
+
+Selected commits · [03b2a80](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/03b2a80dc88ab9caf012260f11f30c76d77ad782)
+
+## M11.36–55 · Losses and the cost of going deeper
+
+- Casualty reports show the last known opposition and where a crew fell. Missing parties keep their secrets until news reaches town. Companions remember the loss and any return.
+- Payroll reserves can protect retainers from automatic purchases. Smaller valuables on floors three and four and new building requirements slow the midgame spending rush.
+- Rune results in the debrief show whether an enchantment helped. Repeated breaches escalate until the wall holds, giving repairs some urgency.
+
+Selected commits · [f1cd6f4](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/f1cd6f44c732c21f14ee2a2321e44517255a3875)
+
+## M11.26–35 · Preparing for each floor
+
+- Floor hazards, materials and preparation hints connect the next destination to your choice of weapons, resistances and formation.
+- Repair reminders and grouped repairs make battered equipment easier to spot. The send screen shows what defence remains when the crew leaves.
+
+Selected commits · [a306116](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/a306116d71b65d1925c0f7a48dbb1d9236d6dedb)
+
+## M11.13–25 · Equipment worth keeping
+
+- Compare upgrades and equip purchases directly. Forge previews show the result, price and remaining funds before you commit.
+- Wear, repairs, reforging and treatments give a favourite weapon a useful life beyond its first few trips. Research opens more rune choices.
+
+Selected commits · [086575d](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/086575dbdc48c0c1bfeef74099cc7f50e1ed682f)
+
+## M11.01–12 · Measuring the opening
+
+- Repeatable campaigns track money, losses and progress. After five launches the Diggings yield fewer high-value finds, giving crews a reason to move on while protecting the opening.
+- Family and name checks keep personal requests consistent. Advisor shortcuts bring investigations and crew decisions into view.
+- Boar spears, war picks and monster-specific runes let you prepare for a particular enemy.
+
+Selected commits · [025f753](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/025f753efe5871aea3add7525efcf88dea0847b6) · [4be3dbc](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/4be3dbcd6fac30f372597acd88515d1e9e46d03b) · [c76d5f8](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c76d5f866be2085dbb01a201d0c2c2aa3abf04b8)
+
+## M10.131–140 · A voice of their own
+
+- Reserved the advisor’s name and varied backstories, leave and trust dialogue. Shared history and current circumstances help decide when a conversation fits.
+- Library books offer distinct decisions. Investigations recall earlier choices and inherited stories keep the original speaker, so a new owner does not acquire someone else’s memories.
+
+Selected commits · [2991b1e](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/2991b1e60e79415488c78dc538e31fd014ee09a6) · [e986a36](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/e986a36a5bcdd0a9f7554d6e6359969a069d83de) · [9292c94](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/9292c9440212b9f8855aa993e0e6b10e546b2944)
+
+## M10.111–130 · Life between expeditions
+
+- Heroes at home pursue projects, volunteer and write after leave. Friends can arrive as visitors and two heroes can follow a shared lead.
+- Requests remember past disappointments. Making amends can start restoring trust while leaving room for a hero to be wary.
+
+Selected commits · [ebca0f1](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/ebca0f1061cee07e00ba79a800384a506e5d4c0e)
+
+## M10.99–110 · Personal trails and investigations
+
+- Backstories lead to personal quests, keepsakes and enemies. A brooch can mark a discovery that matters to just one hero.
+- Investigations let you decide which clues to pursue. An unfinished trail can pass to another hero, keeping a story alive after a death.
+
+Selected commits · [22009e1](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/22009e1033780cc943aa486c76512941592a9c51) · [c22bae3](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c22bae344c7fb7a09e59050d6c5a23a499fc320f)
+
+## M10.81–98 · Trust, leave and reconciliation
+
+- Heroes remember broken promises and set boundaries. Companions can speak up, giving the guild a chance to put things right.
+- Personal leave, family emergencies and letters make time away from the roster part of a hero’s life. The decision can matter long after the shift is covered.
+
+Selected commits · [a6dfea2](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/a6dfea2dcb17ada63abfe824fe714b82d095603a) · [e971682](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/e971682feada819c2b0fe489b6b350a89d4e2d69) · [6461d14](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/6461d14e8e5693a11240b0e6cf2f46a30ae011fe)
+
+## M10.61–80 · Managing several crews
+
+- Rebuild parties after retirement, pass on quests and plan recoveries. Remembering returning heroes and organising messages makes it easier to pick up interrupted work.
+- Separate orders for each crew, a single send dialogue and clearer supply checks reduce accidental departures with the wrong plan.
+
+Selected commits · [99f65ed](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/99f65ed86db818b6125019dc16f6ead6f48a69f4) · [0701a8f](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/0701a8f7bf6803214d06d1b085793e74eb9d1090) · [664cae7](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/664cae715350ce68854069b0d7fb43fea926d523) · [6764f0e](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/6764f0e9140e7d4cc3bdc309cf8e852f90cd3e9d)
+
+## M10.31–60 · A life outside the roster
+
+- Relationships, personal quests and reactions to loss give companions reasons to care who comes home. Dangerous orders and reputation affect how heroes respond.
+- Personal purses, outings, invitations and retirement let veterans make plans beyond their next expedition.
+
+Selected commits · [c09e85d](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c09e85dfba601137b624500d46ab339bf07e9e00) · [f83b063](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/f83b063ecd40f1a96ebfc720fef5827c24a3452f) · [558ed7c](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/558ed7ca8cac29269c35e67978e60af9cbf352d0)
+
+## M10.01–30 · Companions and promises
+
+- Heroes remember who they travelled with and follow up on requests. Crew bonuses and trust make a promise part of planning the next departure.
+- Request management, farewells and town events make it easier to see who needs an answer and what happened afterwards.
+
+Selected commits · [2c2a8e2](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/2c2a8e2c01d45435dd3d900e578ffba8cd81399d) · [3d152c7](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/3d152c7e6adbb7800a787e48602aca21cb91c78a) · [8232fef](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/8232fef303f7152d133d4b0bbdbed27aa191e121)
+
+## M9.30–65 · A guide for the first guild
+
+- The guided opening follows camp setup, the first expedition, rescues and rebuilding. The guild advisor helps players move on to rotating two parties and finding the next objective.
+
+Selected commits · [6998ad5](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/6998ad57d50fa978794a49b7aa8388130a44cfb7) · [3f1bf51](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/3f1bf512c5c4fe2f08dc532c7b541c7a76bead41) · [bce2f02](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/bce2f02b46b3c754fe80529a3ac0fd93fa5fdc95)
+
+## M9.12–29 · Finding the right control
+
+- A first-delve tutorial, idle-day warning and confirmations protect the opening from missed actions. Building tabs, roster sorting and a party builder above the roster cut down on scrolling.
+- The game menu brings saves, settings and About together. Adjustable page width and folding panels make room for the town on different screens.
+
+Selected commits · [dce0b75](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/dce0b7509a4c124f9c5cee98cb173be96ae498a7) · [5759df0](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/5759df05fe51f723c75a311301d36f4a8b0ca6b5) · [841daf8](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/841daf88c77dd3a519ed9b8c7e1e62de548a7eed)
+
+## M9.00–11 · Formations and training
+
+- The three-pane town, saved crews and command indicators put more of the departure plan in view. Front and back rows show who is exposed.
+- Dual daggers, finesse and lurking give rogues a reason to fight from the back. Training points and class requirements make career choices visible.
+
+Selected commits · [0493394](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/04933949d5359b642479c3bece64ca2ad2bdafa1) · [253f9fc](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/253f9fc0b94eeef36dcfe0aee5db9d42afa024a1) · [7e04119](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/7e0411906d9130f35ec7377ef405ef26a1dc8790) · [d3b60b0](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/d3b60b0eb1824dbe96ab67dd0e820edfbe2344a1)
+
+## M8.36–41 · A deeper campaign
+
+- Act Two extends the dungeon from the Keepers’ Stair to the Kiln. Further shards, linked hearts and a choice between mending and binding give the guild a reason to keep descending.
+
+Selected commits · [c33a3e2](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c33a3e2f41e1fcc09d96e34d1f1f272f1f651573) · [d6599fe](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/d6599fe4f43e1fcd6f8561d8cdb5668f3e497727) · [692e817](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/692e817869ffcd819487ae48ca2d1ce5dab53a95) · [262799c](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/262799cd1089b3705204037deb3acab60c06cc64) · [8011b5e](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/8011b5e921efbe502da2b9aec734625670095334)
+
+## M8.24–35 · Places and people with histories
+
+- The first five floors gained distinct terrain, creatures and encounters, from rust beetles in the Diggings to singing crystal in the Old Delve.
+- Surnames, backstory encounters and ties between heroes connect what happens underground to the people you recruited.
+
+Selected commits · [4f6e83d](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/4f6e83daff282de8d59c6a81a49ee5bc7a206596) · [65adfdc](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/65adfdcee0074e86676ab8ef68f746811b12f7f7) · [9c8a6f6](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/9c8a6f67b97924e8e6a4b1413dc367555dc9bf63) · [7258a8c](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/7258a8c6e5535cda31238033cb512e35ec9d5382) · [fa164fe](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/fa164fe1d35a759d3578ea6d2a81e0f9af0dcb2f)
+
+## M8.16–22 · The Hearthstone
+
+- Shard-bearers, Seal Stones and adjustable gateways let a guild control the flow of monsters. Holding ground opens dig sites, while Renown earns blessings.
+- The Foreman’s pages and the mission at the core turn a series of expeditions into a story with a goal.
+
+Selected commits · [c8ebd2e](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c8ebd2ea0a406f25b06cdce7527c02fc28d9e9af) · [88ff6f8](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/88ff6f8c74206750514223698dd066d74b41667c) · [b3f4e01](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/b3f4e019b78fb6c551dedbb52088b9e05a20d5c9) · [16c5a65](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/16c5a65178919a864cabbea6ef9bdfa6b0af2051) · [cb29485](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/cb294855c3436075e8975415b7ac6f9057f61d69) · [f23df66](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/f23df669938e1675f7d6b1af8611436c4bda8c96)
+
+## M8.01–14 · A face for the town
+
+- A pixel-art town map and side view of the pit show where buildings, defences and parties are. Layered portraits and equipment icons help players recognise the same hero across screens.
+- Battle tokens, health bars and a replay log make it possible to follow a crowded fight. The news list gathers decisions that need attention.
+
+Selected commits · [29e2cae](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/29e2caee6e5f4f9569ec9704e4bc5be9c0650d8a) · [60377ba](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/60377ba8c4306ade19ca005b491aafdeb14efc1c) · [cfe3ec1](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/cfe3ec19a4b1300a13603057481bd33e99ffec8c) · [f535f3e](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/f535f3e995ed0e74b7b1b9e13d35cb1f02951db1) · [24327b0](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/24327b0f1cac575e19e0e7316b1beb1eed9ef7fa) · [d770ebb](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/d770ebbb253c4284f1d0c3fe7ab1015b41dfb700)
+
+## M7.12–20 · A working settlement
+
+- Retainers and loot shares tie pay to time at home and success below. Townsfolk, cottages, farms and workshops keep production going while crews are away.
+- The Watchtower reveals activity behind the fog. Holding stairs, accepting contracts and meeting visitors give the guild work between departures.
+
+Selected commits · [6c1b134](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/6c1b13454c18c5c175326f198eef73e5890a1574) · [1866ab3](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/1866ab30ad32e3c5c0a2c889a85fc108ac5f0c6a) · [a5e47e8](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/a5e47e8a2c74cee4c2b7eb677b38e95748d25df9) · [c772462](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c772462aa38dd0243942285924e2232ce92c13fd) · [cff54e5](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/cff54e56bb533f5dc5da342578140ac218050b96) · [8ae9146](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/8ae914615c6ead7f7045b1004bfbcff0142206cb)
+
+## M7.01–11 · Time passes underground
+
+- Trips run in the background and news takes time to reach town. Holed-up crews can need help. A debrief lets you choose what to keep, sell or salvage.
+- Leadership governs party size. Research, scouting and stealth give players ways to learn about a dangerous floor before committing a large crew.
+
+Selected commits · [c7e6383](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c7e638310b4d8f2112acfcc37bb521965a47785d) · [301e497](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/301e497bde2604275717e87deee9cc71f3e951e4) · [b35c34a](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/b35c34a2f2407db52faf99621dee291667d6b373) · [5d5b5ab](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/5d5b5ab2bd5df3a076d2634a69f471c1034f4f96) · [c9baa4b](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c9baa4b5ccbfc8e53ac54e20a6c91e36e2e4bdbc) · [4592f95](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/4592f9565a03eb90080f9bdef92a8c74915280db) · [50a6bf3](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/50a6bf31710bf0679a37af25741e17047b249c8a)
+
+## M6.15–24 · The mining camp
+
+- Start with miners, work posts and hold the camp before training adventurers. Building materials make the opening depend on what the camp can gather.
+- Floors four and five, the Apothecary and the first Mine Cage extend the expedition route. Alignment affects encounters, equipment and trade.
+
+Selected commits · [c60f1bd](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c60f1bd4e689ec66375d9a453f34be69e81ded8a) · [1c87e21](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/1c87e210d9205cdebd1e8b89ba26a9bacd114f3b) · [2b79c93](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/2b79c93df72bdb2a5cc1ef46ff6defc1a0a81bfa) · [7bf36c5](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/7bf36c51139b52b565bae844244840e4aebb4c50) · [3c9ca31](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/3c9ca3177b17d4cd83f6c5e365c133bb03dcd37d)
+
+## M6.00–14 · Crews, careers and the fallen
+
+- Clerics, fatigue, injuries, porters and saved A/B parties give a larger roster a purpose while the first team recovers.
+- Class choices at level-up open mixed careers. Alignment clashes affect morale, and the Temple and Graveyard give the guild choices about fallen heroes.
+
+Selected commits · [0bc755e](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/0bc755e7f6eb7e02983aee04db6313cc98ea9518) · [1a6d0f1](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/1a6d0f10d7dcbc6bb5e6d2045269fd917495c4d7) · [2072f89](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/2072f8981d6f3d52c238701eab09afc6d7148cdd) · [9498de9](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/9498de9458d994380b1dd42d9016e1508e12d40e) · [c0575d5](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/c0575d552e3c7d1a8cdd298d19f34cf5ac9724e8) · [182dfa4](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/182dfa4a4c1f3a5efe1cf9dab912f79ed3eaa8de) · [72fbc9f](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/72fbc9f997f81756156761c7fd81b9c1964a21e6)
+
+## M5 · Heroes have a say
+
+- Motivations, morale and perk choices distinguish recruits. Unhappy heroes can disobey or leave. Trapped survivors and lost equipment give the next crew a reason to attempt a rescue.
+
+Selected commits · [2632ba0](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/2632ba0e7ede2795fc9d83cc07211347be641a09)
+
+## M4 · The pit fights back
+
+- Monster populations grow and spill upstairs. Defences and heroes at home face the overflow, linking dungeon kills to the safety of town. Save slots let players keep separate guilds.
+
+Selected commits · [2ce8587](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/2ce85871ddf78c2a4efede07cb8dfe2dd8553379)
+
+## M3 · The first town
+
+- Recruit and equip heroes, arrange a formation, buy supplies and launch from the Guild Hall. Autosaving keeps the guild between sessions. Earlier experiments remain in the Sandbox.
+
+Selected commits · [567d14c](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/567d14cb2eade50ca6c647f0fd6eceba2c5d7480)
+
+## M2 · The first expedition
+
+- Rooms, traps, rest stops, Medicine and loot turn a fight into a round trip. Standing orders let the guild prepare for decisions the party must make alone.
+
+Selected commits · [403e0f5](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/403e0f535e0ac987d4edaa7ca8809081cd16f77a)
+
+## M0–1 · The first battle
+
+- The first playable simulation pits a party against monsters automatically. A repeatable random seed and readable battle log let players and designers retrace how a fight was won or lost.
+
+Selected commits · [571b3f2](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/571b3f27109e2f105e15031d8604426f318d71d6) · [b5c5628](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/b5c562869fa737be01e7f985cb381b6c6aba57fa)

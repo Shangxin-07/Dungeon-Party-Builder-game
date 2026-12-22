@@ -38,6 +38,9 @@ export const stock = [
 ];
 
 export const components = [
+  ["fang-steel","Fang steel","Fangs and ore folded at a level 2 forge."],
+  ["ash-salt","Ash salt","Grave ash purified at the Apothecary."],
+  ["silk-cord","Braided silk cord","Waxed spider silk from the Sawmill."],
   ["votive-silver","Votive silver","Clear three foes in the Bone Halls. For a holy edge."],
   ["eel-hide","Eel hide","Clear three foes in the Flooded Shafts. For waterproof armour."],
   ["ward-cog","Ward cog","Clear three foes on the Keepers’ Stair. For reinforced gear."],

@@ -1,5 +1,5 @@
 import {Council} from "./Council";
-import {dependency} from "../../sim/town/buildings";
+import {dependency,reconstruction} from "../../sim/town/buildings";
 import {fieldRepair,weeklyIncrease} from "../../sim/town/services";
 /**
  * Buildings: upgrades, repairs, works in progress and the helpers on site.
@@ -50,7 +50,11 @@ const groupOf = (b: BuildingDef): BuildingGroup => b.group ?? "production";
 /** Something to do there now: an upgrade the guild can pay for, or a repair. */
 function canAct(town: TownState, b: BuildingDef): boolean {
   if (underConstruction(town, b.id)) return false;
-  if (town.damaged.includes(b.id)) return town.gold >= repairCost(ix, town, b.id);
+  if(town.damaged.includes(b.id)){
+    const {timber,ore}=reconstruction(town,b.id);
+    return !underConstruction(town,b.id)?.repair&&(town.gold>=repairCost(ix,town,b.id)||
+      ((town.materials.timber??0)>=timber&&(town.materials["iron-ore"]??0)>=ore));
+  }
   const next = nextLevel(ix, town, b.id);
   return (
     !!next &&
@@ -115,6 +119,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
             const now = level ? b.levels[level - 1] : undefined;
             const next = nextLevel(ix, town, b.id);
             const damaged = town.damaged.includes(b.id);
+            const job=reconstruction(town,b.id);
             const fix = damaged ? repairCost(ix, town, b.id) : 0;
             const work = underConstruction(town, b.id);
             const short = next && materialsShort(ix, town, next.materials);
@@ -149,14 +154,14 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   <Works
                     building={b.name}
                     work={work}
-                    total={b.levels[work.level - 1]!.days}
+                    total={work.repair?job.days:b.levels[work.level - 1]!.days}
                     town={town}
                   />
                 ) : null}
-                {damaged ? (
+                {damaged&&!work?.repair ? (
                   <>
                     <p className="small damaged-note">
-                      Damaged in a raid: it does nothing until repaired.
+                      {job.label} damage · offline until repaired · {job.days?job.days+" builder days":"instant repair"}
                     </p>
                     <button
                       type="button"
@@ -166,9 +171,9 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                     >
                       Repair for {fix} gold
                     </button>{" "}
-                    <button className="btn" disabled={(town.materials.timber??0)<3||(town.materials["iron-ore"]??0)<2*level}
+                    <button className="btn" disabled={(town.materials.timber??0)<job.timber||(town.materials["iron-ore"]??0)<job.ore}
                       onClick={()=>act(t=>fieldRepair(ix,t,b.id))}>
-                      Rebuild · 3 timber and {2*level} iron ore
+                      Rebuild · {job.timber} timber and {job.ore} iron ore
                     </button>
                   </>
                 ) : work ? null : next ? (
@@ -258,10 +263,10 @@ export function Works({
   return (
     <div className="works">
       <p className="small">
-        Builders at work on level {work.level}: {work.daysLeft}{" "}
+        {work.repair?"Repairs underway":"Building level "+work.level} · {work.daysLeft}{" "}
         {work.daysLeft === 1 ? "day" : "days"} of work left, estimated day {town.day + eta}
         {eta < work.daysLeft ? " if these helpers stay home" : ""}.
-        {work.level > 1
+        {!work.repair && work.level > 1
           ? ` The ${building} keeps working at level ${work.level - 1} until then.`
           : ""}
       </p>

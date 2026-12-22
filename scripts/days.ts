@@ -1,3 +1,6 @@
+import {commission,heldItem,collectItem,reserveItem,reservationOffer,fieldRepair} from "../src/sim/town/services";
+import {reconstruction} from "../src/sim/town/buildings";
+import {dependency} from "../src/sim/town/buildings";
 import {awaySet} from "../src/sim/town/read";
 import {canWork} from "../src/sim/town/workshops";
 /**
@@ -375,7 +378,21 @@ function step(t: TownState): TownState {
   // Repair anything raided, then build defences, cheapest first. (At the
   // camp, only what holds it: see above.)
   if (build && !t.camp) {
-    for (const id of t.damaged) if (t.gold >= repairCost(ix, t, id)) t = repair(ix, t, id);
+    for(const id of t.damaged){
+      if(underConstruction(t,id)?.repair)continue;
+      const job=reconstruction(t,id);
+      if(flag("invest")&&(t.materials.timber??0)>=job.timber&&(t.materials["iron-ore"]??0)>=job.ore)
+        t=fieldRepair(ix,t,id);
+      else if(t.gold>=repairCost(ix,t,id))t=repair(ix,t,id);
+    }
+    // Optional merchant policy, leaving at least seven full payrolls after each order.
+    if(flag("invest")&&t.day>=40){
+      const reserve=7*retainerBill(ix,{...t,outings:[]})+t.roster.reduce((n,h)=>n+(h.owed??0),0);
+      const deal=heldItem(ix,t), offer=reservationOffer(ix,t);
+      if(deal&&!deal.blocked&&t.gold>=reserve+deal.balance)t=collectItem(ix,t);
+      else if(!deal&&!offer.blocked&&t.gold>=reserve+offer.shop.price)t=commission(ix,t,"purchase");
+      else if(!deal&&!offer.blocked&&t.gold>=reserve+offer.shop.price*.7)t=reserveItem(ix,t);
+    }
     // Anything the store has the materials for (DESIGN.md §8).
     const buildable = (x: {
       id: string;
@@ -383,7 +400,7 @@ function step(t: TownState): TownState {
     }) =>
       x.lvl && (!firstLevels || !t.buildings[x.id]) &&
       !t.damaged.includes(x.id) &&
-      !underConstruction(t, x.id) &&
+      !underConstruction(t, x.id) && !dependency(t,x.id) &&
       !materialsShort(ix, t, x.lvl.materials) &&
       !needsRenown(ix, t, x.lvl);
     const next = DEFENCES.map((id) => ({ id, lvl: nextLevel(ix, t, id) }))
@@ -751,7 +768,7 @@ function play(seed: number, print: boolean) {
   if(flag("investigate")){
     const leads=t.investigations??[];
     console.log("Field report",JSON.stringify({seed,day:t.day,heroes:t.roster.length,
-      gold:t.gold,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
+      gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,

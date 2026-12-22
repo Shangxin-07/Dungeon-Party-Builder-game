@@ -66,6 +66,7 @@ export function Forge({town,act}:Props) {
     <Maintenance town={town} act={act}/>
     <p className="small">Each item holds one material treatment and one rune. A trip with combat adds 1 wear.
       At 6 and 12 wear you lose 1 attack or armour each time. Repairs, reforging and tempering clear wear. Inscribing a rune keeps wear.</p>
+    {(town.buildings.blacksmith??0)>=2&&<p className="small">Blacksmith 3 can temper exceptional and masterwork gear with fang steel, ash salt and votive silver for an Oathbound finish.</p>}
     <div className="controls rune-options">
       <select aria-label="Forge item" value={ref?key:""} onChange={e=>{select(e.target.value);choose("");}}>
         <option value="">Choose a weapon or armour</option>

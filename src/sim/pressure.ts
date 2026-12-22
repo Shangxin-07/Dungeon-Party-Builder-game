@@ -28,8 +28,17 @@ export function bandPower(d:DungeonState,m:Muster){
   if(f.population<4)return 0;
   const allies=m.allies&&accessible(d,m.allies)&&d.floors[m.allies-1]!.population>=5;
   const quiet=neglect(d,m.floor-1);
-  const bonus=(quiet<3?-4:Math.min(5,Math.floor(quiet/4)))+(allies?3:0)+(m.siege?3:0);
-  return Math.min(f.population,6+Math.min(6,Math.floor(d.days/12))+bonus);
+  // Anchor the strength band to the announced attack date.
+  const day=m.due+1;
+  const stage=day<=30?0:day<=60?1:day<=90?2:3;
+  const [low,high]=(m.siege
+    ? [[14,18],[18,26],[26,38],[35,48]]
+    : [[6,12],[10,18],[15,25],[20,32]])[stage]!;
+  const strength=low!+Math.round((high!-low!)*
+    (.5*Math.min(1,quiet/16)+.25*Math.min(1,f.population/24)+.25*Math.min(1,(m.floor-1)/4)));
+  const supported=strength-(m.siege&&!allies?4:0);
+  const suppressed=quiet<3 ? .62 : quiet<6 ? .80 : 1;
+  return Math.max(1,Math.round(Math.min(f.population*(1+stage*.35),supported)*suppressed));
 }
 
 // One transition for both the watchtower projection and the real night.
@@ -77,7 +86,7 @@ export function guildNight(ix:Index,d:DungeonState,active:boolean){
     pressure.charge+=Math.min(1.6,.75+.17*candidates.length);
     if(pressure.charge>=8){
       const ranked=candidates.sort((a,b)=>Math.min(16,neglect(work,b-1))-Math.min(16,neglect(work,a-1)));
-      const floor=ranked[pressure.waves%Math.min(3,ranked.length)]!;
+      const floor=ranked[pressure.waves%ranked.length]!;
       const siege=pressure.waves%3===2;
       pressure.pending={floor,due:work.days+3,siege,allies:siege?ranked.find(v=>v!==floor):undefined};
     }

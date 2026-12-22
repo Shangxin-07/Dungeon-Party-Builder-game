@@ -2,7 +2,9 @@
 
 A game where you recruit and gear up a party of heroes, send them into a dungeon, and watch what happens. You can't control them once they leave town. If they come back, their loot makes the next party stronger. If they don't, you can send a rescue party after them.
 
-Work in progress. The design plan lives in [`docs/DESIGN.md`](docs/DESIGN.md).
+Follow the [living roadmap](docs/ROADMAP.md) for current milestones and balance findings. The [design plan](docs/DESIGN.md) covers the broader game.
+
+Read the [changelog](CHANGELOG.md) or open **Menu → Changelog** in the game. For each update, prepend a second-level milestone heading, then use one bullet per change explaining what it helps the player do. Keep commit links below the bullets. The game displays the headings and bullets directly from that file.
 
 ## Running it
 

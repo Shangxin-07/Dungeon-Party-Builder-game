@@ -61,7 +61,7 @@ it("uses the same forecast and defence on the promised night even after a save",
   t.cage={mode:"emergency",trips:0};
   const braced=importSave(ix,exportSave(prepare(t,"brace"),new Date()));
   expect(braced.materials.timber).toBeUndefined();
-  expect(()=>prepare(braced,"patrol")).toThrow();
+  expect(()=>prepare(braced,"brace")).toThrow();
   const wall=defence(ix,t)+5;
   const prediction=forecast(ix,braced)[0]!.strength;
   expect(renderToStaticMarkup(createElement(Watch,{town:braced,act:()=>{}}))).toContain("Braced");
