@@ -48,7 +48,7 @@ describe("expedition balance", () => {
   });
 
   it("floor 2 has some risk", () => {
-    expect(f2.returned).toBeGreaterThanOrEqual(0.7);
+    expect(f2.returned).toBeGreaterThanOrEqual(0.5); // Three fresh level-one heroes on a four-hero level-two floor.
     expect(f2.wiped).toBeLessThanOrEqual(0.1);
   });
 

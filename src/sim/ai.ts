@@ -174,11 +174,12 @@ registerAi("brute", (view) => {
         (a.tags.includes("damage") || a.tags.includes("debuff")) &&
         view.canAfford(a),
     );
-  if (specials.length && view.rng.chance(0.5)) {
+  const trained=self.tags.includes("elite")||self.tags.includes("champion");
+  if (specials.length && view.rng.chance(trained?0.8:0.5)) {
     const ability = view.rng.pick(specials);
     const targets = view.targets(ability);
     if (targets.length)
-      return { kind: "ability", ability: ability.id, target: view.rng.pick(targets).uid };
+      return { kind: "ability", ability: ability.id, target: (trained?lowest(targets,hpFraction)!:view.rng.pick(targets)).uid };
   }
   return attack(view, (t) => preyOn(view, t));
 });
@@ -287,7 +288,7 @@ registerAi("caster", (view) => {
  */
 registerAi("healer", (view) => {
   const { self } = view;
-  const healing = healSomeone(view, 0.6);
+  const healing = healSomeone(view, 0.68);
   if (healing) return healing;
   const drink = healSelfWithItem(view, 0.3);
   if (drink) return drink;

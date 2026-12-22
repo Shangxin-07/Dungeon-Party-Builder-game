@@ -60,6 +60,7 @@ import { offersDay } from "./offers";
 import { releaseCover, folkDay, folkScared } from "./folk";
 import { workshopDay } from "./workshops";
 import { arrivals, landKills, launch } from "./launch";
+import {shaftRisk} from "./cage";
 import {recentBreaches} from "./read";
 import { hearOfLoss } from "./lost";
 import { remember, returnHero } from "./homecoming";
@@ -78,6 +79,9 @@ export function nightfall(
   t.dungeon = dungeon;
   sealsBroke(t, day.broke);
   gatewayNews(ix, t, day);
+  const breachBonus=day.strength?shaftRisk(t):0;
+  if(breachBonus&&day.strength+breachBonus>defence(ix,t,away))
+    news(t,"The raiders used the cage shaft to bypass the gate. +"+breachBonus+" strength.","bad");
   const targets = ix.lib.buildings
     .filter((b) => !b.raidProof && (t.buildings[b.id] ?? 0) > 0 && !t.damaged.includes(b.id))
     .map((b) => b.id);
@@ -90,7 +94,7 @@ export function nightfall(
         previousBreaches: recentBreaches(t),
         climbed: day.overflow.count,
         level: day.overflow.level,
-        strength: day.strength,
+        strength: day.strength+breachBonus,
         defence: defence(ix, t, away),
         home,
         // The Vault keeps some of the gold out of reach.

@@ -1,3 +1,4 @@
+import {cagePlan,shaftRisk,rescueArrival} from "./cage";
 import {boundary} from "./care";
 import {objection} from "./leadership";
 import {refuses} from "./loyalty";
@@ -132,7 +133,7 @@ export function postEffects(
 
 /** Overflow strength held back each night: the pit defences, plus heroes on posts. */
 export const defence = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set()) =>
-  total(ix, town, "defence") +
+  total(ix, town, "defence") + (town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0) +
   postEffects(ix, town, away).reduce((s, e) => s + (e.type === "defence" ? e.amount : 0), 0);
 
 /** How many nights ahead the watchtowers (or a lookout) can see (0 = none). */
@@ -172,7 +173,7 @@ export const healingBonus = (ix: Index, town: TownState) => total(ix, town, "hea
 
 /** Floors the parties ride the cage down past (the Mine Cage). */
 export const liftFloors = (ix: Index, town: TownState) =>
-  effects(ix, town).reduce((m, e) => (e.type === "lift" ? Math.max(m, e.floors) : m), 0);
+  !cagePlan(town).lift?0:effects(ix, town).reduce((m, e) => (e.type === "lift" ? Math.max(m, e.floors) : m), 0);
 
 /** Percent of the guild's gold that raiders can't get at (the Vault). */
 export const vaultShare = (ix: Index, town: TownState) =>
@@ -257,8 +258,9 @@ export function forecast(ix: Index, town: TownState): Forecast[] {
     }
     const model=dungeonDay(ix,projected);
     projected=model.dungeon;
-    out.push({day:town.day+i,strength:next.day.strength,...(samples?{
-      estimate:Math.min(next.day.strength,model.day.strength),samples}: {})});
+    const pressure=(n:number)=>n>0?n+shaftRisk(town):0;
+    out.push({day:town.day+i,strength:pressure(next.day.strength),...(samples?{
+      estimate:pressure(Math.min(next.day.strength,model.day.strength)),samples}: {})});
   }
   return out;
 }
@@ -455,7 +457,7 @@ export function launchWarnings(ix: Index, town: TownState): string[] {
     out.push(`The search needs the party to go down to floor ${floor}.`);
   const site = rescueSite(town);
   if (site && !site.unknown) {
-    const arrive = town.day + site.floor - 1;
+    const arrive=rescueArrival(town,site.floor);
     const alive = site.trapped.filter((x) => x.until >= arrive);
     if (site.trapped.length && !alive.length)
       out.push(
@@ -535,6 +537,7 @@ export function usualHours(
   orders: StandingOrders,
   lift = 0,
   camp?: ForwardCamp,
+  emergency=false,
 ): number {
   const time = ix.lib.time;
   const target = orders.targetFloor;
@@ -555,9 +558,10 @@ export function usualHours(
     const weight = options.reduce((a, r) => a + r.weight, 0) || 1;
     const usual = options.reduce((a, r) => a + roomHours(r) * r.weight, 0) / weight;
     const count = (floor.rooms[0] + floor.rooms[1]) / 2;
-    hours += time.stairs + (count - fixed.length) * usual;
-    hours += fixed.reduce((a, r) => a + roomHours(r), 0);
-    hours += time.climbPerFloor;
+    const rooms=(count-fixed.length)*usual+fixed.reduce((a,r)=>a+roomHours(r),0);
+    const speed=orders.mission==="rescue"&&orders.rescue?ix.lib.rescue.rescuePace*(emergency ? .5 : 1):1;
+    hours+=rooms-(1-speed)*count*time.room;
+    hours+=depth<=lift?2*time.cagePerFloor:time.stairs+time.climbPerFloor;
   }
   // Hunting: about one side tunnel and fight for every couple of monsters to kill.
   const pct = orders.clearPercent ?? 0;
@@ -576,8 +580,8 @@ export function usualHours(
 }
 
 /** Days a trip with these orders usually takes (see usualHours). */
-export const usualDays = (ix: Index, orders: StandingOrders, lift = 0, camp?: ForwardCamp) =>
-  tripDays(ix.lib.time.startHour, usualHours(ix, orders, lift, camp));
+export const usualDays = (ix: Index, orders: StandingOrders, lift = 0, camp?: ForwardCamp, emergency=false) =>
+  tripDays(ix.lib.time.startHour, usualHours(ix, orders, lift, camp, emergency));
 
 /** Things heroes are saying in town: complaints and wishes (DESIGN.md §6, §8). */
 export function grumbles(ix: Index, town: TownState): { hero: string; text: string }[] {

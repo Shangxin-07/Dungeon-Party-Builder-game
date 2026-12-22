@@ -3,6 +3,7 @@
  * (its AI picks an action), and bleeding out.
  */
 import type { AbilityDef } from "../../content/types";
+import { muster } from "../frontier";
 import { getAi, type Action, type BattleView } from "../ai";
 import { type Hero } from "../hero";
 import { hearingOf } from "../stealth";
@@ -36,6 +37,7 @@ export function runCombat(
     opts.risen ?? [],
     opts.leader,
   )
+    .deploy(opts)
     .nameRivals(opts.rivalNames)
     .useResearch(opts.research)
     .onGround(opts.ground)
@@ -48,6 +50,30 @@ export class Battle extends BattleEffects {
   // -------------------------------------------------------------------------
   // Main loop
   // -------------------------------------------------------------------------
+
+  private withdrawBelow=0;
+  deploy(opts:CombatOptions){
+    this.withdrawBelow=opts.withdrawBelow??0;
+    if(opts.expeditionFloor)muster(this.ix,this.fighters.filter(f=>f.side==="monsters"),opts.expeditionFloor,opts.seed);
+    return this;
+  }
+
+  private fallback(){
+    if(!this.withdrawBelow)return;
+    const crew=this.fighters.filter(f=>f.side==="party");
+    const up=crew.filter(f=>f.state==="up");
+    if(!up.length||up.length<crew.filter(f=>f.state==="downed").length)return;
+    const critical=crew.find(f=>f.state==="downed"&&f.bleed<=1);
+    const hostile=this.fighters.filter(f=>f.side==="monsters"&&f.state==="up");
+    // Finish a nearly won encounter if the last foe is staggering.
+    if(critical&&hostile.length===1&&hostile[0]!.hp<hostile[0]!.derived.maxHp*.25&&up.length>1)return;
+    const medic=up.some(f=>f.abilities.some(id=>this.ix.ability(id).tags.includes("heal"))||
+      f.pack.some(id=>this.ix.item(id).tags.includes("first-aid")));
+    if(critical&&medic)return critical.name+" is bleeding out. Cover the stretcher!";
+    if(up.length<=crew.length/2)return "Half the line has fallen. Fall back!";
+    const hurt=up.filter(f=>f.hp*100<f.derived.maxHp*this.withdrawBelow);
+    if(hurt.length>=2)return "Two badly wounded. Break contact!";
+  }
 
   nameRivals(names?:Record<number,string>){
     if(names)this.fighters.filter(f=>f.side==="monsters").forEach((foe,i)=>{
@@ -63,6 +89,12 @@ export class Battle extends BattleEffects {
         .map((f) => f.name)
         .join(", ");
     this.emit({ kind: "start", text: `${names("party")} face ${names("monsters")}.` });
+    const foes = this.fighters.filter(f=>f.side==="monsters");
+    if (foes.filter(f=>f.tags.includes("goblinoid")).length>=2)
+      this.emit({kind:"ground",text:"The goblins call out openings. +2 accuracy while they have another goblinoid standing."});
+    const undead = foes.filter(f=>f.tags.includes("undead"));
+    if (undead.length>=2 && undead.some(f=>f.row==="front"))
+      this.emit({kind:"ground",text:"The dead lock shields. Front-line undead gain 1 armour while another undead stands."});
     if (this.ground) this.emit({ kind: "ground", text: this.ground.text });
     this.checkExposed();
     this.lurk();
@@ -70,15 +102,24 @@ export class Battle extends BattleEffects {
     if (this.surprise) this.partySurprise();
     else this.ambushCheck();
 
+    let withdrawal:string|undefined;
     let winner: Side | "none" = this.winner();
     while (winner === "none" && this.round < maxRounds) {
       this.round++;
       this.emit({ kind: "round", text: `Round ${this.round}` });
+      for(const f of this.fighters){
+        if(f.state!=="up"||!f.tags.includes("champion")||f.hp*2>f.derived.maxHp||f.tags.includes("enraged"))continue;
+        f.tags.push("enraged");
+        f.derived.initiative+=4;
+        f.derived.attack+=2;
+        f.derived.armor=Math.max(0,f.derived.armor-2);
+        this.emit({kind:"action",text:f.name+" drops its guard and charges. +4 initiative, +2 attack, −2 armour."});
+      }
       const depth = this.ground?.depth;
       if ((depth===9 && this.round>=2) || (depth===10 && this.round%3===0)) {
         this.emit({kind:"ground",text:depth===9 ? "Hot ash rains on the party." : "The forge hammer strikes. A wave of flame rolls over the party."});
         for (const h of this.fighters)
-          if (h.side==="party" && h.state==="up") this.damage(h,depth===9?3:8,"fire",false);
+          if (h.side==="party" && h.state==="up") this.damage(h,depth===9?2:5,"fire",false);
         winner = this.winner();
         if (winner!=="none") break;
       }
@@ -87,6 +128,15 @@ export class Battle extends BattleEffects {
         if (f.renewal && this.round>1 && f.hp<f.derived.maxHp) this.heal(f,1,f.uid,"Renewal");
         this.takeTurn(f);
         if ((winner = this.winner()) !== "none") break;
+      }
+      if(winner==="none"&&!this.cantHurtAny()&&(withdrawal=this.fallback())){
+        this.emit({kind:"action",tone:"bad",text:withdrawal});
+        // A retreat under pressure can still cost a life.
+        const pursuit=this.fighters.find(f=>f.side==="monsters"&&f.state==="up"&&f.tags.includes("elite"));
+        if(pursuit)this.takeTurn(pursuit,true);
+        winner=this.winner();
+        if(winner!=="none")withdrawal=undefined;
+        break;
       }
       if (winner === "none" && !this.noBleeding) this.bleedOut();
       winner = this.winner();
@@ -102,7 +152,7 @@ export class Battle extends BattleEffects {
         ? "The party is victorious."
         : winner === "monsters"
           ? "The party has fallen."
-          : this.fledFrom
+          : withdrawal || this.fledFrom
             ? "The party gets away."
             : "Neither side can finish the other. The fight breaks off.";
     this.emit({
@@ -113,6 +163,7 @@ export class Battle extends BattleEffects {
 
     return {
       winner,
+      ...(withdrawal?{withdrawal}:{}),
       rounds: this.round,
       log: this.log,
       party: this.party.map((h) => this.heroAfter(h)),

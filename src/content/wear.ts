@@ -6,12 +6,12 @@ import { defineWearRules } from "./types";
  * heroes than fit in one party. Tune freely.
  */
 export default defineWearRules({
-  // A one-day floor-1 trip with 2-3 fights costs about 20, so the same party
-  // sent down every day is tired within a week. Floor 2 (about 3 days, 5
-  // fights) costs about 50, floor 3 about 65.
+  // Travel is harder than searching a room. Sleep adds neither cost.
+  travelPerHour: 1.4,
+  explorePerHour: 0.5,
   fatiguePerTripDay: 8,
-  fatiguePerFight: 5,
-  restPerDay: 15,
+  fatiguePerFight: 4,
+  restPerDay: 20,
   tiers: [
     {
       at: 35,

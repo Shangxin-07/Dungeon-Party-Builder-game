@@ -1,3 +1,4 @@
+import {fatigueCost} from "../fatigue";
 import {trophies,wearGear} from "./forge";
 import { investigateReturn } from "./investigations";
 import {chronicle,note} from "../chronicle";
@@ -594,10 +595,7 @@ export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
 
 /** Wear and tear: the trip tires everyone out, and a hero knocked down may bring home an injury. */
 function wear(ix: Index, t: TownState, party: readonly Hero[], result: ExpeditionResult) {
-  const fights = result.log.filter((e) => e.kind === "fight" && e.monsters).length;
-  const tiredBy =
-    ix.lib.wear.fatiguePerTripDay * result.days + ix.lib.wear.fatiguePerFight * fights +
-    result.log.filter(e=>e.floor===7 && e.combat?.kind==="round" && e.combat.round===3).length * 2;
+  const {fights,total:tiredBy}=fatigueCost(ix,result);
   const injuries: Record<string, string[]> = {};
   const fatigue: Record<string, number> = {};
   for (const left of party) {

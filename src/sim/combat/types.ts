@@ -107,6 +107,7 @@ export interface CombatEvent {
 export type Tone = "good" | "bad";
 
 export interface CombatResult {
+  withdrawal?:string;
   winner: Side | "none";
   rounds: number;
   log: CombatEvent[];
@@ -126,6 +127,8 @@ export interface CombatResult {
 }
 
 export interface CombatOptions {
+  expeditionFloor?:number;
+  withdrawBelow?:number;
   seed: number;
   /** Stop after this many rounds with no winner. */
   maxRounds?: number;

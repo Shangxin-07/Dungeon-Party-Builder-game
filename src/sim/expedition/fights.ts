@@ -207,7 +207,9 @@ export class TripFights extends TripCare {
   /** Bigger parties meet bigger groups (M7.05): ×(1 + perFighter per fighter over `over`). */
   protected fightScale(): number {
     const s = this.ix.lib.leadership.scaling;
-    return 1 + s.perFighter * Math.max(0, this.fighters - s.over);
+    const extra=Math.max(0,this.fighters-s.over);
+    // Narrow deep galleries limit how many reinforcements fit.
+    return 1+s.perFighter*(this.depth>=8?Math.min(this.depth===8?2:1,extra):extra);
   }
 
   /** Monster power of a usual fight here, for this party's size. */
@@ -346,6 +348,8 @@ export class TripFights extends TripCare {
     }
     const result = runCombat(this.ix, this.party, monsters, {
       seed: this.rng.int(0, 2 ** 31 - 1),
+      expeditionFloor:this.depth,
+      withdrawBelow:!opts.cornered && !bearer && this.orders.retreat.kind==="hero-hp-below"?this.orders.retreat.percent:0,
       surprise: opts.surprise,
       level: this.floors?.[this.depth - 1]?.level ?? this.depth,
       carrying: carried && { index: carried.index, item: carried.gear.item },
@@ -377,7 +381,7 @@ export class TripFights extends TripCare {
       this.emit("combat", e.text, { combat: e });
     }
     const clock = this.ix.lib.time.fight;
-    this.pass(clock.hours + Math.max(0, result.rounds - clock.freeRounds) * clock.perRound);
+    this.pass(clock.hours + Math.max(0, result.rounds - clock.freeRounds) * clock.perRound,false,"combat");
     this.party = result.party;
     for(const h of this.party){
       const slot=rematches.get(h.id);
@@ -407,6 +411,7 @@ export class TripFights extends TripCare {
     }
 
     if (result.winner === "monsters") this.wiped = true;
+    else if(result.withdrawal)this.withdrawal=result.withdrawal;
     else if (result.fled) this.fledFrom = this.ix.monster(result.fled).name;
     else if (result.winner === "none") this.emit("fight", "The monsters slink off into the dark.");
     else {

@@ -32,12 +32,12 @@ import { type Outing, type ScavengedGear, type TownState, TownError } from "./st
 import {
   findHero,
   cantLaunch,
-  liftFloors,
   outingStatus,
   rescueTarget,
   usualDays,
   awaySet,
 } from "./read";
+import {dispatchCage} from "./cage";
 import { news, roll, edit } from "./internal";
 import { cancelRescue } from "./parties";
 import { carrySeal, placeSeal } from "./seals";
@@ -116,6 +116,7 @@ export function launch(
   const camp = forwardCamp(ix, t);
   // Who leads, and how unruly the party is (M7.05, DESIGN.md §17.5).
   const cmd = partyCommand(ix, party, t.leader);
+  const ride=dispatchCage(t,orders.targetFloor);
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
     openingLoot: t.career ? t.career.launched < 5 : false,
     cover: crew.cover,
@@ -123,7 +124,7 @@ export function launch(
     gear,
     porters,
     risen: t.risen,
-    lift: liftFloors(ix, t),
+    lift: ride.lift, emergencyLift:ride.emergency,
     ...(camp ? { camp } : {}),
     research: researchTiers(ix, t),
     slainLairs: Object.keys(t.lairs).filter((id) => t.lairs[id]?.slain),
@@ -151,12 +152,13 @@ export function launch(
     (p) => p.heroes.length === t.party.length && p.heroes.every((x) => t.party.includes(x)),
   );
   const called = name?.trim() || onFile?.name || `${(cmd.leader ?? party[0]!).name}'s party`;
-  const expected = startDay + usualDays(ix, orders, liftFloors(ix, t), camp);
+  const expected = startDay + usualDays(ix, orders, ride.lift, camp,ride.emergency);
   if (t.career) t.career.launched++;
   for(const id of t.party) opinionOfMaster(t,id).overlooked=0;
   rememberOrders(ix,t,party);
   departTogether(t,id);
   t.outings.push({
+    shaftRisk:ride.lift?(ride.emergency?3:ride.mode==="fortified"?0:1):0,
     id,
     name: called,
     left: startDay,
@@ -177,7 +179,7 @@ export function launch(
       : lairOf(orders)
         ? `${isSneaking(orders) ? "to sneak into" : "to take on what lives in"} ${ix.lair(lairOf(orders)!).name.replace(/^The /, "the ")}`
         : `for floor ${orders.targetFloor}`;
-  news(t, `${called} set off ${goal}. Expected back on day ${expected}.`);
+  news(t, `${called} set off ${goal}.${ride.lift?" Cage booked for "+ride.cost+" gold.":""} Expected back on day ${expected}.`);
   delete t.editedFor;
   t.party = [];
   t.porters = [];

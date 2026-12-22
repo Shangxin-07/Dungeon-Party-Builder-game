@@ -3,7 +3,7 @@ import { openClasses } from "../../sim/training";
 import { inCampClass, type Hero } from "../../sim/hero";
 import type { Index } from "../../sim/library";
 import { DEFAULT_ORDERS } from "../../sim/expedition";
-import { addParty, awaySet, nextCommand, retainer, type TownState } from "../../sim/town";
+import { partySlots, rosterSize, addParty, awaySet, nextCommand, retainer, type TownState } from "../../sim/town";
 
 export function restDays(ix: Index, h: Hero) {
   const threshold = ix.lib.wear.tiers[0]!.at;
@@ -101,16 +101,26 @@ function cost(ix: Index, t: TownState, crew: Hero[]) {
     (crew.some(h=>hasClass(h,"cleric")) ? 0 : 8) + (crew.some(h=>hasClass(h,"scout")) ? 0 : 3);
 }
 
-/** Try the 35 distinct divisions of eight. Keep extras free for town and rescues. */
+export const crewCapacity=(ix:Index,t:TownState)=>Math.min(partySlots(ix,t),Math.floor(rosterSize(ix,t)/2));
+
+/** Keep the exhaustive split for the first hall. Add pairs greedily at larger halls. */
 export function rotation(ix: Index, t: TownState) {
   const away = awaySet(t);
   const pool = trained(ix,t).filter(h=>!away.has(h.id))
-    .sort((a,b)=>restDays(ix,a)-restDays(ix,b)).slice(0,8);
+    .sort((a,b)=>restDays(ix,a)-restDays(ix,b)).slice(0,2*crewCapacity(ix,t));
   if (pool.length < 8) return;
   let best: Hero[][] = [], score = Infinity;
   for (let i=1;i<6;i++) for (let j=i+1;j<7;j++) for (let k=j+1;k<8;k++) {
     const a = [pool[0]!,pool[i]!,pool[j]!,pool[k]!];
-    const b = pool.filter(h=>!a.includes(h));
+    const b = pool.slice(0,8).filter(h=>!a.includes(h));
+    for(let n=8;n+1<pool.length;n+=2){
+      const x=pool[n]!,y=pool[n+1]!;
+      const value=(c:Hero[],p:Hero)=>cost(ix,t,[...c,p])+Math.abs(c.reduce((sum,h)=>sum+h.level,0)+p.level-
+        (a.concat(b,x,y).reduce((sum,h)=>sum+h.level,0)/2));
+      const swap=value(a,x)+value(b,y)>value(a,y)+value(b,x);
+      a.push(swap?y:x);
+      b.push(swap?x:y);
+    }
     const value = cost(ix,t,a) + cost(ix,t,b) +
       Math.abs(a.reduce((s,h)=>s+h.level,0)-b.reduce((s,h)=>s+h.level,0)) +
       Math.min(...[a,b].map(c=>Math.max(...c.map(h=>restDays(ix,h)))))*3;

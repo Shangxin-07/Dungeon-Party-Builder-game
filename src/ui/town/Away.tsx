@@ -1,3 +1,4 @@
+import {rescueArrival} from "../../sim/town/cage";
 import { rescueCrew, prepareSearch } from "../../sim/town/relief";
 import { fatigueTier } from "../../sim/hero";
 /**
@@ -161,7 +162,7 @@ export function SearchButtons({
         <summary>Suggested search party · {crew.map(h=>h.name).join(", ")}</summary>
         <p>Prioritises a front line, healer and scout. Replaces the current selection only. Review before sending.</p>
         {crew.map(h=><div key={h.id}>{h.name} · {ix.cls(h.classId).name} {h.level}{fatigueTier(ix,h)?" · tired":""}{!h.equipment.weapon?" · unarmed":""}</div>)}
-        {site && !site.unknown && site.trapped.length>0 && site.trapped.every(x=>x.until<town.day+site.floor-1) &&
+        {site && !site.unknown && site.trapped.length>0 && site.trapped.every(x=>x.until<rescueArrival(town,site.floor)) &&
           <div className="warn">Too late to reach the survivors. Recovery may still retrieve gear and bodies.</div>}
         <div className="warn">{!crew.some(h=>h.row==="front")?"No front line. ":""}
           {!crew.some(h=>h.classId==="cleric")?"No cleric. ":""}

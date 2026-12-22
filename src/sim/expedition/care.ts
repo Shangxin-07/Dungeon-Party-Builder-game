@@ -60,7 +60,8 @@ export class TripCare extends TripBase {
   protected betweenRooms(): void {
     for (const h of this.conscious()) {
       const wil = heroSheet(this.ix, h).stats.WIL;
-      this.restoreMana(h, Math.ceil(wil / MANA_REGEN_DIVISOR));
+      const recovery=Math.ceil(wil / MANA_REGEN_DIVISOR);
+      this.restoreMana(h, h.mana<this.maxMana(h)/4?recovery+1:recovery);
     }
     this.firstAid();
     this.repack();

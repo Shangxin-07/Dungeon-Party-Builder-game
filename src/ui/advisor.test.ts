@@ -124,7 +124,7 @@ describe("Party rotation and earnings",()=>{
     a!.alignment="good";b!.alignment="evil";t.party=[a!.id];
     expect(joining(ix,t,b!)?.issue).toBe(true);
     a!.fatigue=82;
-    expect(restDays(ix,a!)).toBe(4);
+    expect(restDays(ix,a!)).toBe(3);
     t.party=t.roster.map(h=>h.id);
     expect(payrollAfter(ix,t)).toBe(0);
   });

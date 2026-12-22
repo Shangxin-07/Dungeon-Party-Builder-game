@@ -1,3 +1,4 @@
+import {rescueArrival} from "../sim/town/cage";
 /**
  * Lost parties and rescue runs (M5, DESIGN.md §10), the guild's news, and the
  * talk around town. Rules live in src/sim/town/.
@@ -54,7 +55,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
                 )}
               </li>
             );
-          const arrive = town.day + s.floor - 1;
+          const arrive = rescueArrival(town,s.floor);
           const gear = s.items.filter((i) => i.keep).length;
           const loot = s.items.length - gear;
           return (
@@ -71,7 +72,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
                     <strong>{x.hero.name}</strong> ({heroTitle(ix, x.hero)}) is trapped, alive.{" "}
                     {s.visitor ? "Search underway. The clock is paused until the party returns." : late
                       ? `A party leaving today would get there too late.`
-                      : `${left} ${left === 1 ? "day" : "days"} left: a party leaving today reaches them on day ${arrive}.`}
+                      : `${left} ${left === 1 ? "day" : "days"} left: estimated arrival from today is day ${arrive}.`}
                   </p>
                 );
               })}

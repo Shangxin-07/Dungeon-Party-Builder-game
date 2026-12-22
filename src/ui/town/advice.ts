@@ -1,3 +1,4 @@
+import {rescueArrival} from "../../sim/town/cage";
 import {forecastWords,recentBreaches} from "../../sim/town/read";
 import { equipmentAdvice } from "../../sim/town/career";
 import type { Index } from "../../sim/library";
@@ -101,7 +102,7 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
       (fit.length < 2 ? "Avoid a solo rescue. Rest or recruit first." : "Check the search options before sending another party."),
     label: "Check party", fold: "away", target: "outing-" + late.id };
   const stranded = t.sites.filter(s => !s.outing && !s.visitor && s.trapped.length);
-  const site = stranded.find(s => s.unknown || s.trapped.some(x => x.until >= t.day + s.floor - 1));
+  const site = stranded.find(s => s.unknown || s.trapped.some(x => x.until >= rescueArrival(t,s.floor)));
   if (!site && stranded.length) return {
     text: "Even leaving today, a rescue would arrive too late. Review the sites before risking another crew.",
     label: "Review sites", fold: "lost", target: "lost-heading",

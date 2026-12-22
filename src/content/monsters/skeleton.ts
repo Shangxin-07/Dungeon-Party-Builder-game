@@ -22,7 +22,7 @@ export default defineMonster({
   passives: [
     { type: "modifyStat", stat: "armor", amount: 2 },
     { type: "resist", damageType: "piercing", percent: 50 },
-    { type: "resist", damageType: "slashing", percent: 25 },
+    { type: "resist", damageType: "slashing", percent: 20 },
     { type: "resist", damageType: "crushing", percent: -25 },
     { type: "resist", damageType: "poison", percent: 100 },
     { type: "resist", damageType: "holy", percent: -50 },

@@ -215,7 +215,7 @@ export class Expedition extends TripRescue {
         "depart",
         `The party rides the cage down past ${start.cage === 1 ? "floor 1" : `floors 1 to ${start.cage}`}.`,
       );
-      this.pass(time.cagePerFloor * start.cage);
+      this.travel(time.cagePerFloor * start.cage);
     }
     if (start.path && camp) {
       const from = start.cage + 1;
@@ -224,14 +224,16 @@ export class Expedition extends TripRescue {
         "depart",
         `The party takes the guild's paths down through ${from === to ? `floor ${to}` : `floors ${from} to ${to}`}.`,
       );
-      this.pass(camp.path * start.path);
+      this.travel(camp.path * start.path);
     }
     if (start.camp && camp) this.campRest(camp);
 
     for (let depth = this.first; depth <= targetFloor; depth++) {
       const floor = this.ix.floor(depth);
       const rooms = planFloor(this.ix, depth, this.rng);
-      this.pass(time.stairs);
+      const riding=depth<=(this.extras.lift??0);
+      this.travel(riding?time.cagePerFloor:time.stairs);
+      if(riding)this.emit("depart","The cage stops at the landing on floor "+depth+".");
       this.depth = depth;
       if (depth === targetFloor) this.huntStart = this.floors?.[depth - 1]?.population ?? 0;
       this.deepest = depth;
@@ -251,14 +253,16 @@ export class Expedition extends TripRescue {
         if (!this.wiped) this.moments({ kind: "room", room });
         this.noteRoom(room.id);
         // A rescue mission (M7.02) hurries through the rooms.
-        const pace = this.onRescue() ? this.ix.lib.rescue.rescuePace : 1;
+        const pace = this.onRescue() ? this.ix.lib.rescue.rescuePace*(this.extras.emergencyLift?0.5:1) : 1;
         this.pass(
           (room.hours ?? time.room) * pace + (time.behaviours[room.behaviour] ?? 0),
           !!room.rest && !this.wiped,
         );
-        if (!this.wiped && !this.onRescue()) this.search();
+        if (!this.wiped && !this.withdrawal && !this.fledFrom && !this.onRescue()) this.search();
         if (!this.wiped) this.betweenRooms();
         if (this.wiped) return this.finish("wiped");
+
+        if (this.withdrawal || this.fledFrom) return this.withdraw();
 
         // The Library's leads (DESIGN.md §20): dug out on the way through the floor.
         if (i === 0 && !this.onRescue()) this.digLeads();
@@ -285,10 +289,9 @@ export class Expedition extends TripRescue {
         }
 
         const lastRoom = depth === targetFloor && i === rooms.length - 1 && !this.huntGoal();
-        const reason = lastRoom ? undefined : this.retreatReason();
+        const reason = lastRoom && !this.fledFrom ? undefined : this.retreatReason();
         if (reason && this.fledFrom) {
-          this.emit("retreat", `${reason}. The party heads for home.`);
-          return this.goHome("retreated");
+          return this.withdraw();
         }
         if (reason) {
           const rebel = this.refuser();
@@ -321,11 +324,18 @@ export class Expedition extends TripRescue {
     if (this.wiped) return this.finish("wiped");
     this.buildSeal();
     if (this.wiped) return this.finish("wiped");
+    if (this.withdrawal || this.fledFrom) return this.withdraw();
     const hunted = this.hunt();
     if (hunted) return hunted;
     this.roomNo = 0;
     this.emit("retreat", `Floor ${targetFloor} is done. The party heads for home.`);
     return this.goHome("returned");
+  }
+
+  private withdraw() {
+    this.emit("retreat", this.fledFrom ? this.retreatReason() + ". The party heads for home." :
+      this.withdrawal + " The party turns back.");
+    return this.goHome("retreated");
   }
 
   /** The Seal Stone the party carries down (M8.17), if it seals the target floor. */
@@ -406,7 +416,7 @@ export class Expedition extends TripRescue {
     this.campIfTired();
     this.roomNo++;
     this.roomsVisited++;
-    this.pass(core.walkHours);
+    this.travel(core.walkHours);
     this.emit("core", core.text.reach);
     this.coreVisit = { heart: core.id, day: this.tripDay(), shut: false };
     this.emit("core", core.text.guardian);
@@ -467,6 +477,7 @@ export class Expedition extends TripRescue {
         this.betweenRooms();
       }
     }
+    if (this.withdrawal) return;
     this.sealed = { floor, barricade: b.id, day: this.tripDay() };
     this.emit(
       "seal",
@@ -635,9 +646,10 @@ export class Expedition extends TripRescue {
         if (monsters.length) this.fight(monsters);
       }
       this.inHunt = false;
-      if (!this.wiped) this.search();
+      if (!this.wiped && !this.withdrawal && !this.fledFrom) this.search();
       if (!this.wiped) this.betweenRooms();
       if (this.wiped) return this.finish("wiped");
+      if (this.withdrawal || this.fledFrom) return this.withdraw();
     }
     this.roomNo = 0;
     const done = killed() >= goal;
@@ -672,9 +684,15 @@ export class Expedition extends TripRescue {
     const time = this.ix.lib.time;
     for (let d = this.depth; d >= this.first; d--) {
       this.depth = d;
+      const landing=d<=(this.extras.lift??0);
+      if(landing&&this.extras.emergencyLift&&(outcome==="retreated"||this.onRescue()||this.cantGetHome())){
+        this.emit("home","Three bells. The winch crew hauls everyone clear before the tunnel can close.");
+        this.travel(time.cagePerFloor);
+        break;
+      }
       if (this.cantGetHome()) return this.holeUp();
       this.campIfTired();
-      this.pass(time.climbPerFloor);
+      this.travel(landing?time.cagePerFloor:time.climbPerFloor);
       if (!this.rng.chance(WANDER_CHANCE)) continue;
       const monsters = this.rollMonsters();
       if (!monsters.length) continue;
@@ -685,12 +703,12 @@ export class Expedition extends TripRescue {
     }
     this.depth = 0;
     if (this.pathFloors && this.extras.camp) {
-      this.pass(this.extras.camp.path * this.pathFloors);
+      this.travel(this.extras.camp.path * this.pathFloors);
       this.emit("home", `They take the guild's paths up past the forward camp.`);
     }
     const cage = this.first - 1 - this.pathFloors;
     if (cage > 0) {
-      this.pass(time.cagePerFloor * cage);
+      this.travel(time.cagePerFloor * cage);
       this.emit(
         "home",
         `The cage hauls them up the last ${cage === 1 ? "floor" : `${cage} floors`}.`,
@@ -761,6 +779,7 @@ export class Expedition extends TripRescue {
       deepestFloor: this.deepest,
       days: tripDays(this.ix.lib.time.startHour, this.hours),
       hours: this.hours,
+      activity:{...this.activity},
       roomsVisited: this.roomsVisited,
       party: this.party,
       haul: wiped || holed ? [] : this.haul,
@@ -959,6 +978,7 @@ export class Expedition extends TripRescue {
       if (up.length && this.rng.chance(chance))
         return `With ${this.leaderName()} fallen, the party loses heart`;
     }
+    if(this.withdrawal)return this.withdrawal;
     const rule = this.orders.retreat;
     const fallen = this.party.find((h) => h.condition !== "ok");
     const why = fallen && `${fallen.name} ${fallen.condition === "dead" ? "is dead" : "is down"}`;

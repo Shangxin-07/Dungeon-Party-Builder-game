@@ -264,7 +264,7 @@ export function validateLibrary(lib: Library): string[] {
     if (i.weight <= 0) err(`injury "${i.id}": weight must be positive`);
   }
   const wear = lib.wear;
-  if (wear.fatiguePerTripDay < 0 || wear.fatiguePerFight < 0 || wear.restPerDay <= 0)
+  if (wear.travelPerHour < 0 || wear.explorePerHour < 0 || wear.fatiguePerTripDay < 0 || wear.fatiguePerFight < 0 || wear.restPerDay <= 0)
     err("wear: fatigue rates can't be negative, and rest must take some away");
   wear.tiers.forEach((tier, n) => {
     passives(`wear tier "${tier.name}"`, tier.passives);
