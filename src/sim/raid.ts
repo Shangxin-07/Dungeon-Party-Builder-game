@@ -25,6 +25,13 @@ export type RaidOutcome =
   /** Nobody fit to fight was home. */
   | "unopposed";
 
+export type DefenceResult = "Intercepted"|"Held"|"Repelled"|"Costly victory"|"Overrun";
+export function verdict(r:RaidReport):DefenceResult {
+  if(r.outcome==="held")return "Held";
+  if(r.outcome!=="repelled")return "Overrun";
+  return r.damaged.length||r.after.some(h=>h.condition==="dead")?"Costly victory":"Repelled";
+}
+
 export interface RaidReport {
   wave?: { name:string; fatigue:number };
   day: number;
@@ -118,7 +125,8 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
 
   const wave = breach(input.strength,input.defence,input.day,input.previousBreaches);
   report.wave = {name:wave.name, fatigue:wave.fatigue};
-  const level = Math.max(input.level,1+wave.rank);
+  const level = Math.max(input.level,1+wave.rank,
+    input.attack&&input.day>60&&leftover>=4 ? Math.min(6,3+Math.floor(input.day/30),2+Math.floor(leftover/6)) : 1);
   if(!input.attack)report.raiders = rollEncounter(ix, 1, rng, {
     level,
     power: leftover * rules.powerPerStrength * wave.multiplier,
@@ -129,9 +137,19 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
     report.wave.name=ix.floor(floor).name+(siege?" siege":" raiders");
     // Use ordinary raiders, never an invulnerable floor guardian at home.
     const origin=names[floor-1]??"goblin";
-    report.raiders=rollEncounter(ix,floor,rng,{power:Math.min(32,6+leftover*2),max:6})
+    const veteran=input.day>60;
+    const limit=veteran ? Math.min(9,3+Math.floor(leftover/5)) : 6;
+    report.raiders=rollEncounter(ix,floor,rng,{power:Math.min(veteran?62:32,6+leftover*2),max:limit})
       .map(id=>ix.monster(id).ward?origin:id);
     report.raiders[0]=origin;
+    if(veteran&&leftover>=4){
+      const officers=["goblin-archer","goblin-boss","skeleton-captain","shaft-eel","ore-golem",
+        "stair-warden","stoker","geode-hulk","ash-wraith","kiln-drake"];
+      const officer=officers[floor-1]??origin;
+      const reinforcements=Math.min(3,Math.floor(leftover/5)+Number(siege));
+      for(let i=0;i<reinforcements&&report.raiders.length<limit;i++)
+        report.raiders.push(i===0&&!ix.monster(officer).ward?officer:origin);
+    }
     if(allies)report.raiders.push(names[allies-1]??"goblin");
     if(input.shaft)report.raiders.push("goblin-sapper");
   }
@@ -205,8 +223,8 @@ function raidLog(
     kind: "raid",
     text:
       `Night of day ${report.day}: ${report.climbed} monsters climb out of the pit ` +
-      `(strength ${report.strength}). The defences hold back ${report.defence}; ` +
-      `the rest come for the town.`,
+      `(strength ${report.strength}). The walls stop ${report.defence} strength. ` +
+      `${report.raiders.length} ${report.raiders.length===1?"raider breaks":"raiders break"} through.`,
     ...at,
     party: snapshot(report.defenders),
   });

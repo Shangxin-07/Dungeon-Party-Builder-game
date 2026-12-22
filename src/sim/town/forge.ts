@@ -67,6 +67,8 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
   function addService(material:string,name:string,price:number,cost:Cost){
     if(g.material!==material)add(name+" · "+material,{material},2,price,cost);
   }
+  if(g.quality>=3&&ref.slot!=="offhand")
+    temper("oathbound",3,850,{"fang-steel":2,"ash-salt":3,"votive-silver":2});
   temper("clockwork",2,190,{"ward-cog":2});
   temper("hardened",3,220,{"black-coke":2});
   temper("starforged",3,340,{"kiln-star":2});

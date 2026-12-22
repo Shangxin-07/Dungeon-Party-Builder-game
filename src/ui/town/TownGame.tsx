@@ -578,6 +578,9 @@ export function TownPlay({ initial }: { initial: Game }) {
           {morning && <span key={town.day}>{morning}</span>}
         </div>
         <Watch town={town} act={act}/>
+        {town.reservation&&<button className="link" onClick={()=>showFold("buildings","town-services")}>
+          Reserved gear · collect by day {town.reservation.until} or lose {town.reservation.deposit} gold
+        </button>}
         {!town.camp && <GuildDesk town={town} act={act}/>}
         {!town.camp && <Briefing town={town} needs={needs} risk={risk}/>}
         {crisis && <button className="btn small" onClick={() => setDeferred(false)}>

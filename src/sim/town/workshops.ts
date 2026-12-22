@@ -71,6 +71,7 @@ export function cantQueue(
   shopId: string,
   recipeId: string,
 ): string | undefined {
+  if(town.closed)return "Guild closed.";
   const r = ix.recipe(recipeId);
   const shop = ix.building(shopId);
   if (r.workshop !== shopId) return `That isn't made at the ${shop.name}.`;
@@ -98,6 +99,39 @@ export function queueJob(ix: Index, town: TownState, shopId: string, recipeId: s
   t.workshops[shopId] = shop;
   return t;
 }
+
+/** Price each repeat at the posted rate. A failed batch leaves the original queue intact. */
+export function batchLimit(ix:Index,t:TownState,id:string,recipe:string){
+  if(cantQueue(ix,t,id,recipe))return 0;
+  const r=ix.recipe(recipe);
+  return Math.min(ix.lib.workshops.queue-shopOf(t,id).queue.length,
+    r.gold?Math.floor(t.gold/r.gold):Infinity,
+    ...Object.entries(r.materials).map(([key,n])=>Math.floor((t.materials[key]??0)/n)));
+}
+export function queueBatch(ix:Index,t:TownState,id:string,recipe:string,count:number){
+  if(!Number.isSafeInteger(count)||count<1||count>batchLimit(ix,t,id,recipe))throw new TownError("Cannot queue that batch.");
+  for(let i=0;i<count;i++)t=queueJob(ix,t,id,recipe);
+  return t;
+}
+
+export const toolCost={gold:600,materials:{"iron-bands":4,planks:6,"silk-cord":2}};
+export function toolBlock(ix:Index,t:TownState,id:string){
+  if(t.closed||t.camp||!benches(ix,t,id)||(t.buildings[id]??0)<2)return "Requires a working level 2 workshop";
+  if(t.improvedShops?.includes(id))return "Installed";
+  if(t.gold<toolCost.gold)return "Short of gold";
+  return materialsShort(ix,t,toolCost.materials);
+}
+export function installTools(ix:Index,town:TownState,id:string){
+  const why=toolBlock(ix,town,id);
+  if(why)throw new TownError(why);
+  const t=edit(town);
+  useMaterials(t,toolCost.materials);
+  book(t,"built",-toolCost.gold);
+  (t.improvedShops??=[]).push(id);
+  news(t,ix.building(id).name+" · precision tools installed. All workers produce 50% more each day.","good");
+  return t;
+}
+export const toolRate=(t:TownState,id:string)=>t.improvedShops?.includes(id)?1.5:1;
 
 /** Call a job off: everything it cost comes back, whatever work went in. */
 export function cancelJob(ix: Index, town: TownState, shopId: string, jobId: string): TownState {
@@ -197,7 +231,8 @@ function hands(
   const folk = Array.from({ length: benchFolk(ix, town, shopId) }, () => ({
     rate: () => ix.lib.workshops.settler,
   }));
-  return [...heroes, ...folk];
+  const multiplier=toolRate(town,shopId);
+  return [...heroes, ...folk].map(h=>({...h,rate:(r:RecipeDef)=>multiplier*h.rate(r)}));
 }
 
 /** Days left on the queue at today's pace (Infinity with nobody working). */

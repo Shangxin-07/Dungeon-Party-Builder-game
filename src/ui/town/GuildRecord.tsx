@@ -20,7 +20,7 @@ function record(t: TownState) {
   return {
     day: t.day, gold: t.gold, renown: t.renown, outcome: t.closed,
     trips: c?.launched, raids: c?.raids, repelled: c?.repelled,
-    heroes: t.roster.length,
+    heroes: t.roster.length, wall:t.wallRecord,
     deepest: Math.max(0, ...Object.values(t.records).map(r => r.deepest),
       ...t.memorial.map(m => m.record.deepest)),
     fallen: t.memorial.map(m => m.name + " · " + (m.fate === "lost" ? "lost" : "died") +
@@ -45,6 +45,7 @@ function Summary({ entry: e }: { entry: Entry }) {
       {e.trips !== undefined && <span>Departures <strong>{e.trips}</strong></span>}
       {e.raids !== undefined && <span>Raids repelled <strong>{e.repelled}/{e.raids}</strong></span>}
     </div>
+    {e.wall&&<p>Organised attacks and breaches · {e.wall.Intercepted} intercepted · {e.wall.Held} held by walls · {e.wall.Repelled} repelled · {e.wall["Costly victory"]} costly victories · {e.wall.Overrun} overruns · {e.wall.damaged} buildings damaged</p>}
     {!!e.events.length && <><h3>From the ledger</h3>
       <ul>{e.events.map((n,i) => <li key={i}>Day {n.day} · {n.text}</li>)}</ul></>}
     <h3>In memory</h3>

@@ -136,7 +136,8 @@ export function postEffects(
 /** Overflow strength held back each night: the pit defences, plus heroes on posts. */
 export const defence = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set()) =>
   total(ix, town, "defence") + (town.precautions?.due===town.dungeon.days ?
-    town.precautions.kind==="brace"?5:Math.min(6,fitDefenders(ix,town.roster.filter(h=>!away.has(h.id))).length*2):0) + (town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0) +
+    (town.precautions.kind!=="patrol"?5:0)+
+      (town.precautions.kind!=="brace"?Math.min(6,fitDefenders(ix,town.roster.filter(h=>!away.has(h.id))).length*2):0):0) + (town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0) +
   postEffects(ix, town, away).reduce((s, e) => s + (e.type === "defence" ? e.amount : 0), 0);
 
 /** How many nights ahead the watchtowers (or a lookout) can see (0 = none). */
@@ -275,7 +276,8 @@ export function repairCost(ix: Index, town: TownState, id: string): number {
     .building(id)
     .levels.slice(0, level)
     .reduce((s, l) => s + l.cost, 0);
-  return Math.max(5, Math.round(spent * ix.lib.town.repairRate));
+  const grade=town.damageGrade?.[id]??1;
+  return Math.max(5, Math.round(spent * ix.lib.town.repairRate))*grade+40*(grade-1);
 }
 
 /** Item ids on sale in town, in shop order. */

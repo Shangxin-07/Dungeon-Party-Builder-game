@@ -8,11 +8,14 @@ export function overnight(ix: Index, before: TownState, after: TownState): strin
   const parts = ["Day " + after.day];
   const night = after.pit.at(-1);
   if (night && night.day === before.day) {
-    const result = night.outcome === "held" ? "Held" :
-      night.outcome === "repelled" ? "Raid repelled" : "Town overrun";
+    const result = night.result ?? (night.outcome === "held" ? "Held" :
+      night.outcome === "repelled" ? "Raid repelled" : "Town overrun");
+    if(night.intercepted)parts.push("War band intercepted");
     parts.push(night.strength
       ? result + " (" + night.strength + " vs " + night.defence + " defence)"
-      : "Quiet night");
+      : night.intercepted?"No attack reached the wall":"Quiet night");
+    if(night.strength>night.defence)parts.push((night.strength-night.defence)+" strength breached the wall");
+    if(night.damage?.length)parts.push("Damaged · "+night.damage.map(id=>ix.building(id).name).join(", "));
   }
   if (before.camp && !after.camp) parts.push("Guild open");
   const change = (label: string, value: number) => {
@@ -25,7 +28,7 @@ export function overnight(ix: Index, before: TownState, after: TownState): strin
     if (delta) change(ix.item(id).name.toLowerCase(), delta);
   }
   for (const job of before.construction) {
-    const remaining = after.construction.find(c => c.building === job.building);
+    const remaining = after.construction.find(c => c.building === job.building && c.repair===job.repair);
     parts.push(ix.building(job.building).name + (remaining
       ? " · " + remaining.daysLeft + (remaining.daysLeft === 1 ? " workday left" : " workdays left")
       : " ready"));

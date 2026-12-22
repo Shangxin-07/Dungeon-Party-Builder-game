@@ -1,5 +1,6 @@
+import {verdict} from "../raid";
 import {guildNight} from "../pressure";
-import {operations} from "./services";
+import {operations,reservationMorning} from "./services";
 import { maintain } from "./forge";
 import {homeLife} from "./lives";
 import {note} from "../chronicle";
@@ -87,7 +88,7 @@ export function nightfall(
     const blocked=t.cage?.mode==="fortified"&&!t.damaged.includes("mine-cage");
     news(t,ix.floor(attack.floor).name+(attack.siege?" launched a siege.":" sent a war band.")+
       (blocked?" The reinforced grate stopped the shaft party.":shaftRisk(t)?" Goblin sappers rode the cage up.":"")+
-      (prepared?.kind==="brace"?" The gate was braced.":prepared?" The watch was called.":""),"bad");
+      (prepared?.kind==="both"?" Gate braced and watch called.":prepared?.kind==="brace"?" The gate was braced.":prepared?" The watch was called.":""),"bad");
   }
   const walls=defence(ix,t,away);
   t.dungeon = dungeon;
@@ -128,6 +129,16 @@ export function nightfall(
     t.career.raids++;
     if (raid.outcome === "repelled") t.career.repelled++;
   }
+  const intercepted=!!pending&&!warning&&!attack;
+  const result=verdict(raid);
+  const record=t.wallRecord??={Intercepted:0,Held:0,Repelled:0,"Costly victory":0,Overrun:0,damaged:0};
+  if(intercepted)record.Intercepted++;
+  if(attack||raid.outcome!=="held")record[result]++;
+  record.damaged+=raid.damaged.length;
+  for(const id of raid.damaged){
+    const grade=attack&&raid.leftover>=12?3:attack&&raid.leftover>=6?2:1;
+    (t.damageGrade??={})[id]=grade;
+  }
   t.pit = [
     ...t.pit,
     {
@@ -136,7 +147,7 @@ export function nightfall(
       level: raid.level,
       strength: raid.strength,
       defence: raid.defence,
-      outcome: raid.outcome,
+      outcome: raid.outcome, result, intercepted, damage:raid.damaged,
     },
   ].slice(-PIT_HISTORY);
   // What the defences held back died at the walls (M9.15).
@@ -488,6 +499,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
   folkDay(ix, t);
   raiseTalk(ix, t, away);
   t.day += 1;
+  reservationMorning(ix,t);
   buildersWork(ix, t, away);
   workPosts(ix, t, away);
   studyDay(ix, t, away);

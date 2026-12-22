@@ -39,7 +39,7 @@ const names = (xs: readonly string[]) =>
 export function describeRaid(r: RaidReport): string {
   const bits = [`Night of day ${r.day}: strength ${r.strength} vs defence ${r.defence}`];
   if (r.outcome === "repelled")
-    bits.push(`${names(r.defenders.map((h) => h.name))} beat off ${r.raiders.length} raiders`);
+    bits.push(`${names(r.defenders.map((h) => h.name))} beat off ${r.raiders.length} ${r.raiders.length===1?"raider":"raiders"}`);
   else if (r.outcome === "overrun")
     bits.push(`${names(r.defenders.map((h) => h.name))} couldn't hold them`);
   else bits.push("nobody was fit to fight");
@@ -69,6 +69,7 @@ export function PitPanel({
     town.roster.filter((h) => !leaving.has(h.id)),
   );
   const top = Math.max(def, last?.strength ?? 0, ...ahead.map((f) => f.strength), 4) * 1.15;
+  const projectedWall=(day:number)=>defence(ix,{...town,dungeon:{...town.dungeon,days:town.dungeon.days+day-town.day}},below);
   const defenceBuildings = library.buildings
     .map((b) => ({
       b,
@@ -86,21 +87,20 @@ export function PitPanel({
       summary={`Defence ${def}${last ? `, last night ${last.strength}` : ""}`}
     >
       <p className="muted small">
-        Whatever the dungeon can't hold climbs out at night. Strength = monsters × their level. Your
-        defences hold back their total; anything over that raids the town. What the walls hold back
-        dies there: most of it falls back into the pit, but now and then a body is found at the foot
-        of the wall and picked over for materials.
+        Neglected floors refill and send troops upstairs. War band strength depends on time,
+        numbers, patrols and allies. An exposed cage adds risk. Walls absorb strength first.
+        Heroes fight the survivors and can win even when buildings take damage.
       </p>
 
       <div className="gauges">
         <Gauge
           label={last ? `Last night (day ${last.day})` : "No nights yet"}
           value={last?.strength ?? 0}
-          defence={def}
+          defence={last?.defence??def}
           top={top}
           note={
             last
-              ? `${last.climbed} climbed out${last.climbed ? ` at level ${last.level.toFixed(1)}` : ""}: ${OUTCOME_TEXT[last.outcome]}.`
+              ? `${last.climbed} climbed out${last.climbed ? ` at level ${last.level.toFixed(1)}` : ""}: ${last.result??OUTCOME_TEXT[last.outcome]}.`
               : "Pass a day or send a party down to see what climbs out."
           }
         />
@@ -110,11 +110,11 @@ export function PitPanel({
             label={(i===0?"Tonight":"Night "+f.day)+(f.estimate===undefined?" · no kills":
               " · estimate "+f.estimate+" from "+f.samples+" comparable trips · no-kill limit")}
             value={f.strength}
-            defence={def}
+            defence={projectedWall(f.day)}
             top={top}
             note={
-              f.strength > def
-                ? `Without kills below, ${f.strength - def} strength will get past the walls.`
+              f.strength > projectedWall(f.day)
+                ? `Without kills below, ${f.strength - projectedWall(f.day)} strength will get past the walls.`
                 : "The walls should hold."
             }
           />
@@ -339,7 +339,7 @@ function PressureMap({ town }: { town: TownState }) {
     <>
       <h3>Dungeon pressure</h3>
       <p className="muted small">
-        The bottom floor breeds, more every day, and full floors push their weakest up. Kill them to
+        The bottom floor breeds and neglected upper floors recover, and full floors push their weakest up. Kill them to
         make room and let a floor calm down. The town only knows what it can see:{" "}
         {watch.floors
           ? `the watch over the pit shows ${watch.floors === 1 ? "floor 1" : `floors 1-${watch.floors}`}${watch.exact ? `, and counts ${watch.exact === 1 ? "floor 1" : `floors 1-${watch.exact}`}` : " roughly"}; `

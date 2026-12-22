@@ -1,3 +1,4 @@
+import {reconstruction,dependency} from "../../sim/town/buildings";
 import {rescueArrival} from "../../sim/town/cage";
 import {forecastWords,recentBreaches} from "../../sim/town/read";
 import { equipmentAdvice } from "../../sim/town/career";
@@ -27,11 +28,13 @@ export function wallOptions(ix: Index, t: TownState) {
     const cost = broken ? repairCost(ix, t, b.id) : next.cost;
     const work = underConstruction(t, b.id);
     const short = broken ? undefined : materialsShort(ix, t, next.materials);
-    const reason = work ? "under construction" : (!broken && needsRenown(ix, t, next)) ||
-      (t.gold < cost ? "short " + (cost - t.gold) + " gold" : short ? "short " + short : "");
+    const job=reconstruction(t,b.id);
+    const supplies=broken&&(t.materials.timber??0)>=job.timber&&(t.materials["iron-ore"]??0)>=job.ore;
+    const reason = work ? (work.repair?"being repaired":"under construction") : (!broken && (dependency(t,b.id)??needsRenown(ix, t, next))) ||
+      (!supplies&&t.gold < cost ? "short " + (cost - t.gold) + " gold" : short ? "short " + short : "");
     const label = (broken ? "Repair " : level ? "Upgrade " : "Build ") + b.name;
-    const materials = broken ? "" : materialWords(ix, next.materials);
-    return [{ id: b.id, gain, label, cost, reason, materials, days: broken ? 0 : next.days }];
+    const materials = broken ? "or "+job.timber+" timber and "+job.ore+" iron ore" : materialWords(ix, next.materials);
+    return [{ id: b.id, gain, label, cost, reason, materials, days: broken ? job.days : next.days }];
   }).sort((a, b) => Number(!!a.reason) - Number(!!b.reason) || a.days - b.days || a.cost - b.cost);
 }
 
@@ -39,8 +42,10 @@ export function wallOptions(ix: Index, t: TownState) {
 export function pressure(ix: Index, t: TownState) {
   const def = defence(ix, t, awaySet(t));
   const nights = forecast(ix, t);
-  const risk = nights.find(n => n.strength > def) ?? nights.find(n => n.strength === def && def > 0);
+  const wall=(day:number)=>defence(ix,{...t,dungeon:{...t.dungeon,days:t.dungeon.days+day-t.day}},awaySet(t));
+  const risk = nights.find(n => n.strength > wall(n.day)) ?? nights.find(n => n.strength === wall(n.day) && n.strength > 0);
   if (risk) {
+    const def=wall(risk.day);
     const when = risk.day === t.day ? "Tonight" : "Night " + risk.day;
     const wave = breach(risk.strength,def,risk.day,risk.day===t.day?recentBreaches(t):0);
     const gap = risk.strength - def;
@@ -109,7 +114,8 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
   };
   if (site) return { text: "Heroes are trapped below. Prepare a fit rescue party.",
     label: "Plan rescue", fold: "lost", target: "lost-heading" };
-  const damaged = t.damaged.find(id => ix.building(id).levels.some(l => l.effects.some(e => e.type === "defence"))) ?? t.damaged[0];
+  const broken=t.damaged.filter(id=>!underConstruction(t,id)?.repair);
+  const damaged = broken.find(id => ix.building(id).levels.some(l => l.effects.some(e => e.type === "defence"))) ?? broken[0];
   if (damaged) {
     const cost = repairCost(ix, t, damaged);
     const name = ix.building(damaged).name;

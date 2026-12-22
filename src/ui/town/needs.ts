@@ -259,13 +259,14 @@ export function needsYou(ix: Index, town: TownState): Need[] {
         go: "Restock",
       });
   }
-  if (town.damaged.length)
+  const damaged=town.damaged.filter(id=>!town.construction.some(c=>c.repair&&c.building===id));
+  if (damaged.length)
     out.push({
       key: "damaged",
-      short: `${town.damaged.length === 1 ? ix.building(town.damaged[0]!).name : `${town.damaged.length} buildings`} damaged`,
-      text: `${names(town.damaged.map((id) => ix.building(id)))} ${plural(town.damaged.length, "is", "are")} damaged and won't work until repaired`,
+      short: `${damaged.length === 1 ? ix.building(damaged[0]!).name : `${damaged.length} buildings`} damaged`,
+      text: `${names(damaged.map((id) => ix.building(id)))} ${plural(damaged.length, "is", "are")} damaged and won't work until repaired`,
       fold: "buildings",
-      target: `building-${town.damaged[0]}`,
+      target: `building-${damaged[0]}`,
       go: "Repair",
       tone: "warn",
     });

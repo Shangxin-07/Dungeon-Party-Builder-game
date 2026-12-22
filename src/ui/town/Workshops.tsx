@@ -1,3 +1,4 @@
+import {batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
 import { Forge } from "./Forge";
 import { Enchant } from "./Enchant";
 import { availableBenches } from "../../sim/town/workshops";
@@ -85,6 +86,7 @@ function Shop({
 }) {
   const def = ix.building(id);
   const shop = town.workshops[id] ?? { workers: [], queue: [] };
+  const tools=toolBlock(ix,town,id);
   const seats = benches(ix, town, id);
   const settlers = benchFolk(ix, town, id);
   const front = shop.queue[0] ? ix.recipe(shop.queue[0].recipe) : undefined;
@@ -114,6 +116,11 @@ function Shop({
           {seats - availableBenches(ix, town, id) + settlers}/{seats} {seats === 1 ? "bench" : "benches"}
         </span>
       </h3>
+      {tools==="Installed"?<p>Precision tools · +50% output per worker</p>:
+        <details className="small"><summary>Precision tools · +50% work per day at this workshop</summary>
+          <MaterialChips cost={toolCost.materials} gold={toolCost.gold}/>
+          <button disabled={!!tools} onClick={()=>act(t=>installTools(ix,t,id))}>Install permanently{tools?" · "+tools:""}</button>
+        </details>}
       {id === "blacksmith" && <Forge town={town} act={act} />}
       {id === "blacksmith" && <Enchant town={town} act={act} />}
       <p className="small">
@@ -125,7 +132,7 @@ function Shop({
               <span key={hid}>
                 {i ? ", " : ""}
                 <strong>{h.name}</strong>
-                {front && canWork(h, below) ? ` (${workRate(ix, h, front)} a day)` : ""}
+                {front && canWork(h, below) ? ` (${Number((workRate(ix,h,front)*toolRate(town,id)).toFixed(2))} a day)` : ""}
                 {below.has(h.id) ? (
                   <span className="muted"> away</span>
                 ) : canWork(h, below) ? null : (
@@ -158,7 +165,7 @@ function Shop({
             {free.map((h) => (
               <option key={h.id} value={h.id}>
                 {h.name}
-                {front ? `: ${workRate(ix, h, front)} a day` : ""}
+                {front ? `: ${Number((workRate(ix,h,front)*toolRate(town,id)).toFixed(2))} a day` : ""}
                 {h.porter ? " (porter)" : ""}
               </option>
             ))}
@@ -230,6 +237,7 @@ function RecipeList({
       {recipes.map(({ recipe: r, ready }) => {
         const why = ready ? cantQueue(ix, town, id, r.id) : undefined;
         const name = recipeWords(ix, r);
+        const batch=stones?0:Math.min(3,batchLimit(ix,town,id,r.id));
         return (
           <li key={r.id} className={`recipe${ready && !why ? "" : " recipe-off"}`}>
             {/* A seal stone has no picture of its own: its floor's shard stands in. */}
@@ -253,9 +261,12 @@ function RecipeList({
               {stones ? `Floor ${stoneFloor(r)}` : `Make ${name}`}
             </button>
             <span className="recipe-cost">
+              {batch>1&&<button type="button" onClick={()=>act(t=>queueBatch(ix,t,id,r.id,batch))}>
+                Queue {batch} jobs · {batch*(r.count??1)} out · {batch*(r.gold??0)} gold
+              </button>}
               <MaterialChips cost={r.materials} gold={r.gold} short={stones} />
               <span className="muted">
-                {r.work} {r.work === 1 ? "day" : "days"} ({r.stat})
+                {ready&&why?why+" · ":""}{r.work} {r.work === 1 ? "day" : "days"} ({r.stat})
                 {ready ? "" : `, needs level ${r.level}`}
               </span>
             </span>
