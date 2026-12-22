@@ -16,7 +16,7 @@ export default defineFloor({
   ground: {
     name: "Half-working wards",
     description:
-      "The Keepers' wards still flicker along the stair: they keep the deep's heat off the heroes (fire hurts them a quarter less), and the old wardens are harder to hurt (+1 armour).",
+      "The Keepers' wards still flicker along the stair: they keep the deep's heat off the heroes (fire hurts them a quarter less), and the old wardens are harder to hurt (+2 armour).",
     text: "Lines cut in the steps glow faintly as the party passes. The air is cooler than it should be.",
     heroes: [{ type: "resist", damageType: "fire", percent: 25 }],
     monsters: [{ type: "modifyStat", stat: "armor", amount: 1 }],

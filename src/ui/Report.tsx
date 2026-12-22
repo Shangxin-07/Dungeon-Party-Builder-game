@@ -47,6 +47,16 @@ export function ScoutingReport({ town, party }: { town: TownState; party: readon
           Nobody has scouted this floor yet. A scout party would bring back what's on it now.
         </p>
       )}
+      {ix.floor(floor).identity && <div className="guild-plan small">
+        <strong>{ix.floor(floor).name}</strong> · {ix.floor(floor).identity!.advice}
+        <div>{floor<3 ? "Look for " : "Finish a normal delve here with at least three kills on this floor for "}
+          {ix.item(ix.floor(floor).identity!.part).name}.</div>
+        {(["monsters","heroes"] as const).map(side=>{
+          const stats=ix.floor(floor).ground?.[side]?.flatMap(p=>p.type==="modifyStat" ?
+            [(p.amount>0?"+":"")+p.amount+" "+(p.stat==="spellPower"?"spell power":p.stat==="armor"?"armour":p.stat)] : []);
+          return stats?.length ? <div key={side}>{side==="heroes"?"Crew":"Foes"} · {stats.join(" · ")}</div> : null;
+        })}
+      </div>}
       {ix.floor(floor).ground ? (
         <p className="small report-ground">
           <strong>{ix.floor(floor).ground!.name}:</strong> {ix.floor(floor).ground!.description}

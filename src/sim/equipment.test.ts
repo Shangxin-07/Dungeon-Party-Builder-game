@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { heroNames,library } from "../content";
 import { Compare, Forge } from "../ui/town/Forge";
 import { indexLibrary } from "./library";
-import { gearId,stateFor } from "./equipment";
+import { gearId,stateFor,runeTotals } from "./equipment";
 import { createHero,heroSheet,weaponAttackBonus } from "./hero";
 import { runCombat } from "./combat";
 import { createRng } from "./rng";
@@ -108,6 +108,10 @@ it("resolves all offers and applies on-hit and regeneration effects in actual co
     h.equipment.weapon=gearId({...stateFor(ix.item("longsword")),rune:weapon});
     h.equipment.armor=gearId({...stateFor(ix.item("plate")),rune:armor});
     return runCombat(ix,[h],["goblin","goblin"],{seed:2}).log;
+  }
+  for(const [weapon,armor] of [["embers","none"],["thirst","none"],["none","renewal"],["warren","none"]] as const){
+    const totals=runeTotals(log(weapon,armor).map(combat=>({combat})));
+    expect(totals[0]?.[1]).toBeGreaterThan(0);
   }
   expect(log("embers","none").some(e=>e.text.includes("Embers"))).toBe(true);
   expect(log("thirst","none").some(e=>e.kind==="heal")).toBe(true);

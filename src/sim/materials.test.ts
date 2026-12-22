@@ -38,6 +38,7 @@ describe("materials", () => {
   it("each turn up in some loot table (or a workshop), and something needs each one", () => {
     const town = fresh(2);
     const dropped = new Set([
+      ...library.floors.flatMap(f=>f.identity?[f.identity.part]:[]),
       ...trophies(ix,town,library.monsters.map(m=>m.id)).map(h=>h.item),
       ...library.lootTables.flatMap((t) => t.entries.map((e) => e.item)),
       // M7.14: some are only made, like planks at the Sawmill.

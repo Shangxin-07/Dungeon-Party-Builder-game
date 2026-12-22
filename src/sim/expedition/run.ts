@@ -236,7 +236,7 @@ export class Expedition extends TripRescue {
       if (depth === targetFloor) this.huntStart = this.floors?.[depth - 1]?.population ?? 0;
       this.deepest = depth;
       this.roomNo = 0;
-      this.emit("floor", `Floor ${depth}: ${floor.name}.`);
+      this.emit("floor", `Floor ${depth}: ${floor.name}.` + (floor.identity ? " "+floor.identity.scene : ""));
       this.moments({ kind: "floor" });
       const notes = this.notes();
       if (notes) notes.of = rooms.length;

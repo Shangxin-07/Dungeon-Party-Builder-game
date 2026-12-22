@@ -306,6 +306,7 @@ export interface TimeRules {
 
 /** The shape of one dungeon floor. */
 export interface FloorDef {
+  identity?: { packs: readonly string[]; scene: string; advice: string; part: string };
   id: string;
   depth: number;
   name: string;
@@ -343,6 +344,7 @@ export interface FloorDef {
 
 /** A floor's fighting ground (§21). */
 export interface FloorGround {
+  depth?: number;
   /** Short name, e.g. "Tight tunnels". */
   name: string;
   /** What it does, for the floor's description. */

@@ -3,7 +3,7 @@ import type { Index } from "../../sim/library";
 import { fatigueTier, heroSheet, type Hero } from "../../sim/hero";
 import { readyHeroes } from "../../sim/town/career";
 import { isLow } from "../../sim/morale";
-import { fitDefenders } from "../../sim/raid";
+import { breach, fitDefenders } from "../../sim/raid";
 import { type ScoutingReport } from "../../sim/report";
 import {
   awaySet, defence, forecast, materialsShort, materialWords, needsRenown, nextCommand,
@@ -40,9 +40,10 @@ export function pressure(ix: Index, t: TownState) {
   const risk = nights.find(n => n.strength > def) ?? nights.find(n => n.strength === def && def > 0);
   if (risk) {
     const when = risk.day === t.day ? "Tonight" : "Night " + risk.day;
+    const wave = breach(risk.strength,def,risk.day);
     const gap = risk.strength - def;
     return when + " · " + risk.strength + " vs " + def + " defence · " +
-      (gap ? gap + " could get through" : "no margin");
+      (gap ? wave.name+" · "+gap+" strength through"+(wave.fatigue?" · defenders +"+wave.fatigue+" fatigue":"") : "no margin");
   }
   const last = t.pit.at(-1);
   if (!nights.length && last && last.strength > 0 && last.strength >= def)

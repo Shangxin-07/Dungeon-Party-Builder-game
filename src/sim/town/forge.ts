@@ -2,7 +2,7 @@ import { armourRunes, forgeable, gearId, qualities, stateFor, weaponRunes, type 
 import type { EquipSlot, Hero } from "../hero";
 import type { Index } from "../library";
 import { book, edit, news, useMaterials } from "./internal";
-import { awaySet, standing } from "./read";
+import { awaySet, standing, retainerBill, owedTotal } from "./read";
 import { TownError, type TownState } from "./state";
 
 export type ForgeRef = { item:string; heroId?:string; slot?:EquipSlot };
@@ -27,7 +27,7 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
   function add(action:string,change:Partial<Gear>,level:number,gold:number,cost:Cost) {
     const missing = Object.keys(cost).find(k=>(t.materials[k]??0)<cost[k]!);
     const inactive = ref.slot==="offhand" &&
-      (["precision","haste"].includes(change.rune??"") || ["iron","silver"].includes(change.material??""));
+      (["precision","haste"].includes(change.rune??"") || ["iron","silver","votive"].includes(change.material??""));
     const blocked = inactive ? "No effect in the off hand" : t.closed || t.camp ? "Requires an active guild"
       : !standing(t,"blacksmith") || (t.buildings.blacksmith??0)<level ? "Requires working Blacksmith "+level
       : change.rune && !standing(t,"library") ? "Requires a working Library"
@@ -35,7 +35,8 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
       : t.gold<gold ? "Need "+(gold-t.gold)+" more gold" : undefined;
     const replaces = change.rune && g.rune!=="none" ? item.enchantment?.name??g.rune
       : change.material && g.material!=="plain" ? g.material : undefined;
-    list.push({action,result:gearId({...g,...change}),gold,cost,blocked,replaces});
+    const restored = change.quality!==undefined || change.material!==undefined;
+    list.push({action,result:gearId({...g,...change,wear:restored ? 0 : change.wear??g.wear}),gold,cost,blocked,replaces});
   }
   if (g.wear) add("Repair",{wear:0},1,2*g.wear,{});
   const quality = g.quality+1;
@@ -43,7 +44,9 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
     const cost:Cost = {"iron-ore":quality};
     if (quality>=3) cost["deep-silver"]=quality-2;
     if (quality===4) cost["mithril-ore"]=1;
-    add("Reforge to "+qualities[quality],{quality},Math.max(1,quality-1),[0,20,80,180,360][quality]!,cost);
+    const rate = [0,0.2,0.5,1,2][quality]!;
+    const gold = Math.max([0,15,55,125,250][quality]!,Math.ceil(item.value*rate));
+    add("Reforge to "+qualities[quality],{quality},Math.max(1,quality-1),gold,cost);
   }
   function temper(material:string,level:number,gold:number,cost:Cost) {
     if (g.material!==material) add("Temper · "+material,{material},level,gold,cost);
@@ -53,6 +56,11 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
   temper("silver",2,135,{"deep-silver":2});
   temper("mithril",3,245,{"mithril-ore":2});
   temper("prism",3,260,{"prism-splinter":2});
+  temper("votive",1,85,{"votive-silver":2});
+  if (item.slot==="armor") temper("eelskin",2,115,{"eel-hide":2});
+  temper("clockwork",2,190,{"ward-cog":2});
+  temper("hardened",3,220,{"black-coke":2});
+  temper("starforged",3,340,{"kiln-star":2});
   const runes = item.slot==="weapon"?weaponRunes:armourRunes;
   const costs:Cost[] = item.slot==="weapon"
     ? [{"iron-ore":2},{"beast-fang":1},{"grave-ash":1},{"heart-coal":1}]
@@ -106,4 +114,53 @@ export function trophies(ix:Index,t:TownState,kills:string[]) {
     }
   }
   return [...found].map(item=>({item,value:0,estimate:0}));
+}
+
+export type RepairScope = "worn" | "all" | number;
+export function repairPlan(ix:Index,t:TownState,scope:RepairScope="worn") {
+  const crew = typeof scope==="number" ? t.parties[scope]?.heroes??[] : undefined;
+  const pieces = atForge(ix,t).flatMap(ref=>{
+    if (!ref.heroId || !ref.slot || (crew && !crew.includes(ref.heroId))) return [];
+    const g = stateFor(ix.item(ref.item));
+    if (g.wear<(scope==="all"?1:6)) return [];
+    return [{owner:ref.heroId,slot:ref.slot,wear:g.wear,item:ref.item,
+      result:gearId({...g,wear:0}),price:g.wear*2}];
+  }).sort((a,b)=>b.wear-a.wear);
+  return {pieces,cost:pieces.reduce((sum,p)=>sum+p.price,0)};
+}
+
+function service(t:TownState,pieces:ReturnType<typeof repairPlan>["pieces"]) {
+  let cost = 0;
+  for (const p of pieces) {
+    t.roster.find(h=>h.id===p.owner)!.equipment[p.slot]=p.result;
+    cost+=p.price;
+  }
+  if (!cost) return;
+  book(t,"crafting",-cost);
+  news(t,"Blacksmith repaired "+pieces.length+" equipped "+(pieces.length===1?"item":"items")+" for "+cost+" gold.","good");
+}
+
+export function repairBatch(ix:Index,town:TownState,scope:RepairScope,quote:number) {
+  const {pieces,cost}=repairPlan(ix,town,scope);
+  if (town.camp || town.closed || !standing(town,"blacksmith")) throw new TownError("Requires a working Blacksmith.");
+  if (!pieces.length || cost!==quote) throw new TownError("Repair list changed. Check the new total.");
+  if (town.gold<cost) throw new TownError("Not enough gold for those repairs.");
+  const t=edit(town);
+  service(t,pieces);
+  return t;
+}
+
+// Run only after wages and arrivals. Reserve all outstanding debt plus at least
+// one more payroll, even when the requested reserve is zero.
+export function maintain(ix:Index,t:TownState) {
+  const reserve=t.repairReserve;
+  if (reserve===undefined || !Number.isSafeInteger(reserve) || reserve<0 ||
+      t.camp || t.closed || !standing(t,"blacksmith")) return;
+  let budget=t.gold-Math.max(reserve,retainerBill(ix,t)+owedTotal(t));
+  const jobs=repairPlan(ix,t).pieces.filter(p=>{
+    if (p.price>budget) return false;
+    budget-=p.price;
+    return true;
+  });
+  service(t,jobs);
 }

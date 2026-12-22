@@ -1,3 +1,4 @@
+import { maintain } from "./forge";
 import {homeLife} from "./lives";
 import {note} from "../chronicle";
 import {leaveDay} from "./leave";
@@ -496,8 +497,14 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   const t = edit(town);
   landKills(ix, t);
   const away = awaySet(t);
-  nightfall(ix, t, away);
+  const raid=nightfall(ix, t, away);
   endOfDay(ix, t, away);
+  if (raid?.wave?.fatigue) {
+    const {fatigue}=raid.wave;
+    for (const h of t.roster) {
+      if (raid.defenders.some(d=>d.id===h.id)) h.fatigue=Math.min(100,h.fatigue+fatigue);
+    }
+  }
   arrivals(ix, t);
   checkPromises(t,town,h=>quit(ix,t,h));
   reconcile(t);
@@ -513,6 +520,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   townVisits(ix,t);
   settlementDay(ix,t,town);
   releaseCover(ix,t);
+  maintain(ix,t);
   return t;
 }
 

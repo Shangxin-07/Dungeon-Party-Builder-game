@@ -26,6 +26,7 @@ export type RaidOutcome =
   | "unopposed";
 
 export interface RaidReport {
+  wave?: { name:string; fatigue:number };
   day: number;
   /** Monsters that climbed out, their level and total strength. */
   climbed: number;
@@ -80,6 +81,15 @@ export function fitDefenders(ix: Index, home: readonly Hero[]): Hero[] {
     .slice(0, rules.maxDefenders);
 }
 
+// The wall filters the wave before the fight. A large breach lets organised
+// groups through with the stragglers. Opening camp raids retain their old size.
+export function breach(strength:number, defence:number, day:number) {
+  const gap = Math.max(0,strength-defence);
+  const rank = day<15 ? 0 : gap>=8 ? 2 : gap>=4 ? 1 : 0;
+  return {gap,rank, name:["Stragglers","Raiding band","Siege party"][rank]!,
+    fatigue:rank*8, multiplier:1+rank*0.5};
+}
+
 export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
   const rules = ix.lib.dungeon.raids;
   const leftover = Math.max(0, input.strength - input.defence);
@@ -102,9 +112,12 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
   };
   if (leftover <= 0) return report;
 
+  const wave = breach(input.strength,input.defence,input.day);
+  report.wave = {name:wave.name, fatigue:wave.fatigue};
+  const level = Math.max(input.level,1+wave.rank);
   report.raiders = rollEncounter(ix, 1, rng, {
-    level: input.level,
-    power: leftover * rules.powerPerStrength,
+    level,
+    power: leftover * rules.powerPerStrength * wave.multiplier,
   });
   const defenders = fitDefenders(ix, input.home);
   report.defenders = structuredClone(defenders);
@@ -114,7 +127,13 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
     const fight = runCombat(ix, defenders, report.raiders, {
       seed: rng.int(0, 2 ** 31 - 1),
       noBleeding: true,
-      level: input.level,
+      level,
+      ...(wave.rank ? {ground:{
+        name: wave.name, description:wave.name,
+        text: wave.name+" · raiders gain +"+2*wave.rank+" attack and +"+3*wave.rank+" initiative through the breach.",
+        monsters:[{type:"modifyStat" as const,stat:"attack" as const,amount:2*wave.rank},
+          {type:"modifyStat" as const,stat:"initiative" as const,amount:3*wave.rank}]
+      }}:{}),
       ...(input.research ? { research: input.research } : {}),
     });
     report.after = fight.party;

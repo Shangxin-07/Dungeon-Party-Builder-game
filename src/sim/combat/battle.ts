@@ -74,9 +74,17 @@ export class Battle extends BattleEffects {
     while (winner === "none" && this.round < maxRounds) {
       this.round++;
       this.emit({ kind: "round", text: `Round ${this.round}` });
+      const depth = this.ground?.depth;
+      if ((depth===9 && this.round>=2) || (depth===10 && this.round%3===0)) {
+        this.emit({kind:"ground",text:depth===9 ? "Hot ash rains on the party." : "The forge hammer strikes. A wave of flame rolls over the party."});
+        for (const h of this.fighters)
+          if (h.side==="party" && h.state==="up") this.damage(h,depth===9?3:8,"fire",false);
+        winner = this.winner();
+        if (winner!=="none") break;
+      }
       for (const f of this.turnOrder()) {
         if (f.state !== "up") continue;
-        if (f.renewal && this.round>1 && f.hp<f.derived.maxHp) this.heal(f,1,f.uid);
+        if (f.renewal && this.round>1 && f.hp<f.derived.maxHp) this.heal(f,1,f.uid,"Renewal");
         this.takeTurn(f);
         if ((winner = this.winner()) !== "none") break;
       }

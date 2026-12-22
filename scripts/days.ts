@@ -755,7 +755,7 @@ function play(seed: number, print: boolean) {
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,
-    firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
+    fallen:t.memorial.map(m=>[m.day,m.floor,m.fate]),firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
       .map(({day,strength,defence,outcome})=>({day,strength,defence,outcome}))}));
   tally.unpaid += unpaidDays.size;
   tally.rose += roseNews.size;

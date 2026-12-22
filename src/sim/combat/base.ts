@@ -243,6 +243,9 @@ export class BattleBase {
   private groundFor(f: Fighter): readonly PassiveEffect[] {
     const bond = (f.heroId && f.side === "party" && this.bonds[f.heroId]) || [];
     if (!this.ground) return bond;
+    if (this.ground.depth===4 && f.side==="party" && f.row==="front" &&
+        !this.fighters.some(x=>x!==f && x.side==="party" && x.row==="front" && x.state==="up"))
+      return [...this.ground.heroes??[], ...bond, {type:"modifyStat",stat:"evasion",amount:-4}];
     const side = (f.side === "party" ? this.ground.heroes : this.ground.monsters) ?? [];
     return bond.length ? [...side, ...bond] : side;
   }

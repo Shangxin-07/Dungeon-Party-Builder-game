@@ -527,6 +527,12 @@ export function validateLibrary(lib: Library): string[] {
   const depths = new Set<number>();
   for (const f of lib.floors) {
     const w = `floor "${f.id}"`;
+    if (f.identity) {
+      if (!isMaterial(f.identity.part)) err(w+" has an unknown regional material");
+      for (const pack of f.identity.packs)
+        if (!lib.encounters.some(e=>e.id===pack && e.floors[0]<=f.depth && f.depth<=e.floors[1]))
+          err(w+" cannot host "+pack);
+    }
     if (depths.has(f.depth)) err(`${w}: two floors at depth ${f.depth}`);
     depths.add(f.depth);
     if (f.rooms[0] < 1 || f.rooms[1] < f.rooms[0]) err(`${w}: bad room count`);

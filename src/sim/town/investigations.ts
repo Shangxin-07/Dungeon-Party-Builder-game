@@ -17,6 +17,7 @@ export interface Investigation {
   accepted?: number;
   found?: number;
   outcome?: Choice;
+  reward?: string;
   closed?: number;
   history: string[];
 }
@@ -39,6 +40,10 @@ export const options = {
   study: { label:"Keep it for the guild", reward:"+1 WIL for the investigator", end:"I stayed up with the evidence until I could recognise the pulse with my eyes shut." },
   sell: { label:"Sell to a collector", reward:"18 gold", end:"The collector paid in full and left before anyone could ask where it was going." },
 };
+const studyStats = ["WIL","DEX","WIL","END","INT","PER","END","INT","STR","WIL"] as const;
+export function rewardFor(floor:number,choice:Choice) {
+  return choice==="study" ? "+1 "+(studyStats[floor-1]??"WIL")+" for the investigator" : options[choice].reward;
+}
 export function preferred(h:Hero):Choice {
   return h.alignment==="good"?"share":h.alignment==="evil"?"sell":"study";
 }
@@ -58,6 +63,10 @@ export function recollection(t:TownState,h:Hero,q:Investigation){
   if(!prior.outcome)return "We’re still deciding what to do about "+title+". ";
   const result={share:"went to the town",study:"stayed with us",sell:"went to the collector"}[prior.outcome];
   return title+" "+result+". "+(prior.outcome===preferred(h)?"You backed me then. ":"We disagreed that time. ");
+}
+// Permission and conclusions can be discussed at a sickbed.
+export function canDiscuss(t:TownState,h:Hero){
+  return !t.closed&&!t.camp&&!h.untrained&&!h.porter&&h.condition==="ok"&&!awaySet(t).has(h.id);
 }
 export function available(t:TownState,h:Hero){
   return !t.closed&&!t.camp&&!h.untrained&&readyAtHome(h,awaySet(t));
@@ -109,7 +118,7 @@ export type Action = "accept" | "inherit" | Choice;
 export function respond(town:TownState,floor:number,id:string,action:Action){
   const old=town.investigations?.find(x=>x.floor===floor);
   const actor=town.roster.find(h=>h.id===id);
-  if(!old||old.outcome||!actor||!available(town,actor))return town;
+  if(!old||old.outcome||!actor||!(action==="inherit"?available:canDiscuss)(town,actor))return town;
   if(action==="inherit"?!needsHeir(town,old):old.owner!==id)return town;
   const t=edit(town),q=t.investigations!.find(x=>x.floor===floor)!;
   const h=t.roster.find(x=>x.id===id)!;
@@ -128,7 +137,11 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     q.outcome=action;
     q.closed=t.day;
     if(action==="share")t.materials.timber=(t.materials.timber??0)+2;
-    if(action==="study")h.stats={...h.stats,WIL:h.stats.WIL+1};
+    q.reward=rewardFor(floor,action);
+    if(action==="study"){
+      const stat=studyStats[floor-1]??"WIL";
+      h.stats={...h.stats,[stat]:h.stats[stat]+1};
+    }
     if(action==="sell")book(t,"sold",18);
     const agreed=preferred(h)===action;
     rememberMaster(t,id,agreed?1:-1,title+" · "+options[action].label);
