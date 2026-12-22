@@ -1,0 +1,73 @@
+import type { ItemDef, Library, PassiveEffect } from "../content/types";
+
+export type Gear = NonNullable<ItemDef["gear"]>;
+export const qualities = ["Poor", "Common", "Fine", "Exceptional", "Masterwork"];
+export const treatments = ["iron","steel","silver","mithril","prism"];
+export const weaponRunes = ["precision","haste","thirst","embers"];
+export const armourRunes = ["ward","renewal","winter","antidote"];
+export const forgeable = (i:ItemDef) =>
+  (i.slot==="weapon" || i.slot==="armor") && !i.tags.includes("makeshift");
+export const stateFor = (i:ItemDef):Gear => i.gear ?? {
+  base:i.baseWeapon ?? i.id, quality:1, material:"plain", rune:i.enchantment?.id ?? "none", wear:0
+};
+
+// Canonical IDs keep the old save and inventory format. Resolve combinations lazily.
+export function gearId(g:Gear) {
+  if (g.quality===1 && g.material==="plain" && !g.wear) {
+    if (g.rune==="none") return g.base;
+    if (![...weaponRunes,...armourRunes].includes(g.rune)) return g.base+"-rune-"+g.rune;
+  }
+  return [g.base,g.quality,g.material,g.rune,g.wear].join("~");
+}
+
+export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
+  const cache = new Map<string,ItemDef>();
+  return (id:string):ItemDef => {
+    if (!id.includes("~")) return lookup(id);
+    const cached = cache.get(id);
+    if (cached) return cached;
+    const [base="",q,material="",rune="",w] = id.split("~");
+    const raw = lookup(base);
+    const weapon = raw.slot==="weapon";
+    const quality = Number(q), wear = Number(w);
+    const gear = {base,quality,material,rune,wear};
+    const enchantment = weapon ? lib.enchantments.find(e=>e.id===rune) : undefined;
+    if (!forgeable(raw) || raw.baseWeapon || !qualities[quality] || !Number.isInteger(wear) ||
+        wear<0 || wear>12 || gearId(gear)!==id ||
+        (material!=="plain" && !treatments.includes(material)) ||
+        (rune!=="none" && !enchantment && !(weapon?weaponRunes:armourRunes).includes(rune)))
+      throw new Error("Unknown item id "+id);
+    const passives:PassiveEffect[] = [...raw.passives??[]];
+    const stat = (stat:"attack"|"armor"|"accuracy"|"initiative"|"evasion",amount:number) => {
+      if (amount) passives.push({type:"modifyStat",stat,amount});
+    };
+    const main = weapon ? "attack":"armor";
+    stat(main,quality-1-Math.floor(wear/6));
+    if (material==="iron") stat(weapon?"accuracy":"evasion",1);
+    if (material==="steel") stat(main,1);
+    if (material==="silver") {
+      if (weapon) passives.push({type:"bonusVsTag",tag:"undead",percent:20});
+      else passives.push({type:"resist",damageType:"cold",percent:25});
+    }
+    if (material==="mithril") { stat(main,1); stat("initiative",3); }
+    if (material==="prism") {
+      stat(main,1);
+      passives.push({type:"resist",damageType:"fire",percent:25});
+    }
+    if (rune==="precision") stat("accuracy",6);
+    if (rune==="haste") stat("initiative",4);
+    if (rune==="ward") stat("armor",1);
+    if (rune==="winter" || rune==="antidote")
+      passives.push({type:"resist",damageType:rune==="winter"?"fire":"poison",percent:35});
+    const title = (s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
+    // Keep the original name of an already named metal item, e.g. Iron Sword.
+    const treatment = material!=="plain" && title(material);
+    const treated = treatment && /^(Iron|Silver)\b/.test(raw.name)
+      ? raw.name+" ("+treatment+" finish)" : [treatment,raw.name].filter(Boolean).join(" ");
+    const name = [quality!==1 && qualities[quality],treated,rune!=="none" && "of "+(enchantment?.name??title(rune)),
+      wear>=12?"(battered)":wear>=6?"(worn)":""].filter(Boolean).join(" ");
+    const item = {...raw,id,name,passives,gear,enchantment,baseWeapon:weapon?base:undefined};
+    cache.set(id,item);
+    return item;
+  };
+}

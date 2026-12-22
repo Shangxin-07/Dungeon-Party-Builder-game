@@ -33,6 +33,7 @@ import {canWork} from "../src/sim/town/workshops";
  * alternates them, the way a player with two parties on file would. With --build it also builds and upgrades everything else once
  * the defences are up, cheapest first, keeping a few days' wages in hand.
  */
+import { atForge, offers as smithOffers, forge } from "../src/sim/town/forge";
 import {available,needsHeir,preferred,respond,openTrails,inheritTrail} from "../src/sim/town/investigations";
 import {exportSave,importSave} from "../src/sim/save";
 import {grant} from "../src/sim/town/leave";
@@ -639,6 +640,7 @@ const goldAt: Record<number, number[]> = {};
 
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
+  let smithGold = 0;
   if (!gateOpening) t = autoStart(ix,t);
   const trips:object[]=[];
   const checkpoints:object[]=[];
@@ -667,6 +669,17 @@ function play(seed: number, print: boolean) {
     if(flag("investigate")){
       t=answerInvestigations(t);
       if(t.day%30===0)t=importSave(ix,exportSave(t,new Date(0)));
+    }
+    // Optional player policy. Keep a cash buffer and only improve equipped items.
+    if (flag("forge") && !t.camp && t.buildings.blacksmith) {
+      for (const ref of atForge(ix,t)) {
+        if (!ref.heroId) continue;
+        const work = smithOffers(ix,t,ref).find(d => !d.blocked &&
+          (d.action==="Repair" ? (ix.item(ref.item).gear?.wear??0)>=6 : d.action==="Reforge to Fine"));
+        if (!work || t.gold-work.gold < Math.max(200,retainerBill(ix,t)*4)) continue;
+        t = forge(ix,t,ref,work.action);
+        smithGold += work.gold;
+      }
     }
     t = step(t);
     if(flag("metrics"))for(const n of t.pit)nights.set(n.day,n);
@@ -741,7 +754,7 @@ function play(seed: number, print: boolean) {
       gold:t.gold,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
-  if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,checkpoints,trips,
+  if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,
     firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
       .map(({day,strength,defence,outcome})=>({day,strength,defence,outcome}))}));
   tally.unpaid += unpaidDays.size;

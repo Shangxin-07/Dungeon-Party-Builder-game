@@ -74,6 +74,7 @@ import mageMilestones from "./perks/milestones/mage";
 import scoutMilestones from "./perks/milestones/scout";
 import clericMilestones from "./perks/milestones/cleric";
 import advancedMilestones from "./perks/milestones/advanced";
+import { components, arsenal } from "./arsenal";
 import { enchantments, inscribedWeapons } from "./enchantments";
 import boarSpear from "./items/boar-spear";
 import warPick from "./items/war-pick";
@@ -658,6 +659,7 @@ export const classes: readonly ClassDef[] = [
 ];
 /** Building materials and rarer things: items the guild keeps rather than sells. */
 export const materials: readonly ItemDef[] = [
+  ...components,
   timberMaterial,
   // Sawn at the Sawmill (M7.14).
   planksMaterial,
@@ -756,6 +758,7 @@ const stones = sealStones(shards, sealingRules);
 export const posts: readonly PostDef[] = [barricadePost, lookoutPost, salvagePost, seamPost];
 
 const baseItems: readonly ItemDef[] = [
+  ...arsenal,
   boarSpear, warPick,
   axeItem,
   bandagesItem,

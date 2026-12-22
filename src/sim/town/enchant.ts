@@ -1,3 +1,4 @@
+import {gearId, stateFor} from "../equipment";
 import type { EnchantmentDef } from "../../content/types";
 import type { Index } from "../library";
 import { monsterTier, knownMonsters } from "../research";
@@ -58,9 +59,7 @@ export function enchant(ix: Index, town: TownState, ref: WeaponRef, runeId: stri
   if (why) throw new TownError(why);
   const old = ix.item(selected.item);
   if (old.enchantment?.id === rune.id) throw new TownError("Already enchanted with this rune.");
-  const result = ix.lib.items.find(i =>
-    i.baseWeapon === (old.baseWeapon ?? old.id) && i.enchantment?.id === rune.id);
-  if (!result) throw new TownError("This weapon cannot hold that rune.");
+  const result = ix.item(gearId({...stateFor(old),rune:rune.id}));
   const t = edit(town);
   const owner = t.roster.find(h => h.id === selected.heroId);
   if (owner && selected.slot) owner.equipment[selected.slot] = result.id;

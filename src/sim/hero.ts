@@ -28,8 +28,8 @@ import {
   type Spend,
 } from "./training";
 
-export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor">;
-export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor"];
+export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor" | "accessory">;
+export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor", "accessory"];
 
 export interface Hero {
   legacy?: import("./chronicle").Legacy;

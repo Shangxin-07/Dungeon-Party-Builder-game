@@ -17,6 +17,7 @@ export function Enchant({ town, act }: { town: TownState; act: Act }) {
   const option = options.find(x => x.rune.id === runeId);
   const rune = option?.rune;
   const why = option?.locked ?? (rune && priceBlock(town, rune));
+  const previous = old?.enchantment?.name ?? (old?.gear?.rune!=="none" ? old?.gear?.rune : undefined);
   const same = old?.enchantment?.id === runeId;
   const left = town.gold - (rune?.gold ?? 0);
   const pay = retainerBill(ix, town) + owedTotal(town);
@@ -55,11 +56,11 @@ export function Enchant({ town, act }: { town: TownState; act: Act }) {
       {why ? <div className="warn">{why}</div> :
         <div className={left < pay ? "warn" : ""}>Leaves {left} gold · {pay} for today’s retainers and arrears</div>}
       {same ? <p>Already inscribed.</p> : selected && old && <>
-        {old.enchantment && <p className="warn">Replaces {old.enchantment.name} permanently. No refund.</p>}
+        {previous && <p className="warn">Replaces {previous} permanently. No refund.</p>}
         <button className="btn small" disabled={!!why} onClick={() => {
           act(t => enchant(ix, t, selected, rune.id));
           chooseWeapon(""); chooseRune("");
-        }}>{old.enchantment ? "Replace rune" : "Enchant one weapon"} · {rune.gold} gold + {rune.ore} ore</button>
+        }}>{previous ? "Replace rune" : "Enchant one weapon"} · {rune.gold} gold + {rune.ore} ore</button>
       </>}
     </div>}
   </section>;

@@ -1,3 +1,4 @@
+import { itemLookup } from "./equipment";
 /**
  * Fast lookups into the content library. The sim never imports content files
  * directly: callers pass a Library in, so tests can run with made-up content.
@@ -81,7 +82,7 @@ export function indexLibrary(lib: Library): Index {
     index = {
       lib,
       cls: table("class", lib.classes),
-      item: table("item", lib.items),
+      item: itemLookup(lib, table("item", lib.items)),
       ability: table("ability", lib.abilities),
       status: table("status", lib.statuses),
       monster: table("monster", lib.monsters),

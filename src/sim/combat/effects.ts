@@ -101,7 +101,15 @@ export class BattleEffects extends BattleBase {
           : `${actor.name} hits ${target.name}${withWeapon}.`,
       });
     }
+    const before = target.hp;
+    const effect = (off ?? actor.weapon).rune;
     this.damage(target, Math.round(raw), off?.damageType ?? actor.weapon.damageType, true, actor, active?.name);
+    if (target.hp < before && actor.state === "up") {
+      if (effect === "thirst" && actor.hp < actor.derived.maxHp)
+        this.heal(actor, Math.ceil((before - Math.max(0,target.hp))/8), actor.uid);
+      if (effect === "embers" && target.state === "up")
+        this.damage(target, 2, "fire", false, actor, "Embers");
+    }
     return true;
   }
 

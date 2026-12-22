@@ -1,3 +1,4 @@
+import { stock } from "../arsenal";
 import { defineBuilding } from "../types";
 
 /**
@@ -8,7 +9,7 @@ import { defineBuilding } from "../types";
 export default defineBuilding({
   id: "blacksmith",
   name: "Blacksmith",
-  blurb: "Proper steel and weapon enchantments. Study monsters at the Library to learn runes.",
+  blurb: "Buy equipment, repair wear and reforge gear. Study monsters at the Library to learn runes.",
   startLevel: 0,
   levels: [
     {
@@ -21,7 +22,7 @@ export default defineBuilding({
         {
           type: "sells",
           // The scale-piercer only once the Library has Studied the Mire Behemoth (M7.08).
-          items: ["boar-spear", "iron-sword", "war-axe", "longbow", "iron-shield", "scale-piercer"],
+          items: [...stock.slice(0, 1).flat(), "boar-spear", "iron-sword", "war-axe", "longbow", "iron-shield", "scale-piercer"],
         },
         { type: "salvage", amount: 60 },
         { type: "workshop", benches: 1 },
@@ -36,7 +37,7 @@ export default defineBuilding({
       effects: [
         {
           type: "sells",
-          items: [
+          items: [...stock.slice(0, 2).flat(),
             "boar-spear",
             "war-pick",
             "iron-sword",
@@ -61,7 +62,7 @@ export default defineBuilding({
       effects: [
         {
           type: "sells",
-          items: [
+          items: [...stock.slice(0, 3).flat(),
             "boar-spear",
             "war-pick",
             "iron-sword",

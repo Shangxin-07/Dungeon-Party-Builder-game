@@ -10,11 +10,16 @@ export const SLOT_NAMES: Record<EquipSlot, string> = {
   weapon: "Weapon",
   offhand: "Off hand",
   armor: "Armour",
+  accessory: "Accessory",
 };
 
 /** "+4 attack, +2 accuracy", "heals 20", "slashing, ranged". */
 export function describeItem(item: ItemDef): string {
   const bits: string[] = [];
+  if (item.gear?.wear) bits.push(item.gear.wear+"/12 wear");
+  if (item.gear?.rune==="renewal") bits.push("heal 1 HP each turn after round one");
+  if (item.gear?.rune==="thirst") bits.push("heal ⅛ of HP taken on hit, rounded up");
+  if (item.gear?.rune==="embers") bits.push("2 fire damage after a damaging hit");
   if (item.enchantment) bits.push("+" + item.enchantment.percent + "% weapon damage vs " + item.enchantment.tag);
   if (item.tags.includes("reach")) bits.push("reach");
   if (item.damageType) bits.push(item.damageType + (item.ranged ? ", ranged" : ""));

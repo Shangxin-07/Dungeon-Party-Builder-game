@@ -75,7 +75,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly
 }
 
 // Tags that say how a weapon is held or what it does, not what kind it is.
-const NOT_A_KIND = new Set(["melee", "ranged", "reach", "holy", "unholy", "bane", "blade", "focus", "finesse", "makeshift", "heavy", "noisy", "light"]);
+const NOT_A_KIND = new Set(["melee", "ranged", "reach", "holy", "unholy", "bane", "blade", "focus", "finesse", "makeshift", "legendary", "heavy", "noisy", "light"]);
 const SWAP_SLOTS = ["weapon", "offhand", "armor"] as const;
 
 /**
@@ -103,6 +103,7 @@ export function gearScore(ix: Index, h: Hero, itemId: string, slot: EquipSlot): 
     if (!item.tags.some((tg) => kinds.has(tg))) return undefined;
     return stat("attack") + stat("spellPower") - penalty;
   }
+  if (slot === "accessory") return stat("armor")+stat("accuracy")/4+stat("initiative")/3+stat("spellPower");
   if (h.row === "back" && item.tags.includes("heavy")) return undefined;
   return stat("armor") + stat("evasion") / 2 - penalty;
 }
@@ -117,7 +118,12 @@ function upgradeFromStash(ix: Index, t: TownState, h: Hero) {
   for (const slot of SWAP_SLOTS) {
     const worn = h.equipment[slot];
     if (slot !== "armor" && !worn) continue;
-    if (worn && ix.item(worn).enchantment) continue;
+    if (worn) {
+      const item = ix.item(worn);
+      const g = item.gear;
+      if (item.enchantment || item.tags.includes("legendary") ||
+          (g && (g.quality>1 || g.rune!=="none" || g.material!=="plain"))) continue;
+    }
     if (slot === "offhand" && worn && ix.item(worn).slot !== "offhand") continue;
     if (slot === "offhand" && h.equipment.weapon && ix.item(h.equipment.weapon).ranged) continue;
     const now = worn ? (gearScore(ix, h, worn, slot) ?? 0) : -Infinity;

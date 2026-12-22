@@ -51,7 +51,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
         )}
       </p>
       {!town.camp && !!town.buildings.blacksmith && !town.damaged.includes("blacksmith") &&
-        <button className="link" onClick={() => showFold("workshops", "enchantments")}>Enchant a weapon at the Blacksmith</button>}
+        <button className="link" onClick={() => showFold("workshops", "reforge")}>Reforge, repair or enchant at the Blacksmith</button>}
       <div className="market">
         <div>
           <h3>For sale</h3>

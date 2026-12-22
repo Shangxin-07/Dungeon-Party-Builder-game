@@ -43,6 +43,7 @@ export const ICON_SHEETS = {
   "monsters-1": { cols: 4, rows: 3 },
   "monsters-2": { cols: 4, rows: 2 },
   weapons: { cols: 4, rows: 4 },
+  arsenal: { cols: 6, rows: 3 },
   forge: { cols: 2, rows: 1 },
   heirlooms: { cols: 4, rows: 3 },
   armour: { cols: 4, rows: 4 },
@@ -138,7 +139,7 @@ export interface ClassDef {
  * "material" (DESIGN.md §8): building stuff and rarer things the Temple needs.
  * Found and carried home like loot, but the guild keeps it instead of selling it.
  */
-export type ItemSlot = "weapon" | "offhand" | "armor" | "consumable" | "loot" | "material";
+export type ItemSlot = "weapon" | "offhand" | "armor" | "accessory" | "consumable" | "loot" | "material";
 
 export interface EnchantmentDef {
   id: string;
@@ -151,6 +152,7 @@ export interface EnchantmentDef {
 }
 
 export interface ItemDef {
+  gear?: {base:string; quality:number; material:string; rune:string; wear:number};
   baseWeapon?: string;
   enchantment?: EnchantmentDef;
   id: string;

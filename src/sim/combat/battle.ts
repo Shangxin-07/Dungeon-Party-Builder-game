@@ -76,6 +76,7 @@ export class Battle extends BattleEffects {
       this.emit({ kind: "round", text: `Round ${this.round}` });
       for (const f of this.turnOrder()) {
         if (f.state !== "up") continue;
+        if (f.renewal && this.round>1 && f.hp<f.derived.maxHp) this.heal(f,1,f.uid);
         this.takeTurn(f);
         if ((winner = this.winner()) !== "none") break;
       }
