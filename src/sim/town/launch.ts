@@ -117,6 +117,7 @@ export function launch(
   // Who leads, and how unruly the party is (M7.05, DESIGN.md §17.5).
   const cmd = partyCommand(ix, party, t.leader);
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
+    openingLoot: t.career ? t.career.launched < 5 : false,
     cover: crew.cover,
     site: visit,
     gear,

@@ -1,4 +1,5 @@
 import {awaySet} from "../src/sim/town/read";
+import {canWork} from "../src/sim/town/workshops";
 /**
  * Play a town for a few weeks with a simple bot and print what the dungeon
  * does day by day: population and monster level per floor, what climbs out
@@ -6,6 +7,7 @@ import {awaySet} from "../src/sim/town/read";
  *
  *   npm run days                               # 40 days, sending a party to floor 1
  *   npm run days -- --gate-opening --parties --policy 1 --days 40 --runs 200 --seed 1
+ *   npm run days -- --first-levels --policy climb # build facilities, delay upgrades
  *   npm run days -- --policy idle              # never go down: watch it get worse
  *   npm run days -- --campaign --metrics --gate-opening --parties --policy climb --build --investigate --days 60 --runs 20 --seed 1
  *   npm run days -- --policy 2 --build         # floor 2 trips, build defences when affordable
@@ -154,7 +156,9 @@ function targetFloor(t: TownState): number {
   const avg = heroes.reduce((s, h) => s + h.level, 0) / Math.max(1, heroes.length);
   return Math.max(1, Math.min(deepestFloor, 1 + Math.floor(avg / 2)));
 }
-const build = flag("build");
+// A player who builds each facility but delays upgrades.
+const firstLevels = flag("first-levels");
+const build = flag("build") || firstLevels;
 const rotate = !flag("static");
 const runs = Number(arg("runs") ?? 1);
 const seed0 = Number(arg("seed") ?? 1);
@@ -222,7 +226,8 @@ function sawPlanks(t: TownState): TownState {
   if (t.camp || !benches(ix, t, "sawmill")) return t;
   const shop = t.workshops.sawmill ?? { workers: [], queue: [] };
   if (!shop.workers.length) {
-    const h = t.roster.find((x) => !awaySet(t).has(x.id) && !t.party.includes(x.id) && !x.porter);
+    const away = awaySet(t);
+    const h = t.roster.find((x) => canWork(x, away) && !x.untrained && !t.party.includes(x.id) && !x.porter);
     if (h) t = assignBench(ix, t, h.id, "sawmill");
   }
   const queued = t.workshops.sawmill?.queue.length ?? 0;
@@ -375,7 +380,7 @@ function step(t: TownState): TownState {
       id: string;
       lvl?: { materials?: Record<string, number>; renown?: number };
     }) =>
-      x.lvl &&
+      x.lvl && (!firstLevels || !t.buildings[x.id]) &&
       !t.damaged.includes(x.id) &&
       !underConstruction(t, x.id) &&
       !materialsShort(ix, t, x.lvl.materials) &&
@@ -688,6 +693,7 @@ function play(seed: number, print: boolean) {
       if(flag("metrics"))trips.push({
         day:trip.day,back:trip.back,target:trip.result.orders.targetFloor,depth:trip.result.deepestFloor,
         outcome:trip.result.outcome,kills:trip.result.floorKills,coins:trip.coins,sales:trip.receipts?.sales,
+        finds:trip.result.haul.filter(h=>!h.keep).map(h=>[h.item,h.value]),
         value:trip.goldEarned,injuries:Object.keys(trip.injuries??{}).length,
         crew:trip.party.map(h=>({level:h.level,alignment:h.alignment,weapon:h.equipment.weapon,armour:h.equipment.armor}))
       });
@@ -736,7 +742,7 @@ function play(seed: number, print: boolean) {
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,checkpoints,trips,
-    ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
+    firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
       .map(({day,strength,defence,outcome})=>({day,strength,defence,outcome}))}));
   tally.unpaid += unpaidDays.size;
   tally.rose += roseNews.size;

@@ -196,8 +196,8 @@ const PICKED_CLEAN = 3;
 
 /**
  * Push on deeper (playtest 2026-12-19): once the last two delves to a floor
- * came home with almost nothing slain there, that floor no longer pays its
- * wages and the next one down should be the target. Only what the guild saw
+ * came home with few kills there, suggest scouting the next floor. Kill
+ * counts alone can't tell us what a trip earned. Only what the guild saw
  * (kills on its own trips), and only while a crew is still aimed that high.
  */
 export function pushDeeper(ix: Index, t: TownState) {

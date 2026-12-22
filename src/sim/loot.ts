@@ -38,14 +38,20 @@ export function rollLootTable(ix: Index, tableId: string, rng: Rng): string[] {
 }
 
 /** The real value of one find. */
-export function rollValue(def: ItemDef, rng: Rng, depth?: number): number {
+export function rollValue(def: ItemDef, rng: Rng, depth?: number, opening = false): number {
   if (!def.valueRange) return def.value;
   const [low, high] = def.valueRange;
-  // Surface workings have been picked over. Scale the jackpot, leaving the
-  // minimum, coins, equipment, deeper finds and number of rolls unchanged.
-  if (depth === 1 && (def.tags.includes("valuable") || def.tags.includes("unidentified")))
-    return rng.int(low, low + Math.round((high - low) / 3));
-  return rng.int(low, high);
+  if (depth !== 1 ||
+      !(def.tags.includes("valuable") || def.tags.includes("unidentified")))
+    return rng.int(low, high);
+
+  // The Diggings already have a smaller range. Keep ordinary rolls intact
+  // and taper only the premium above the midpoint, once per actual find.
+  const top = low + Math.round((high - low) / 3);
+  const value = rng.int(low, top);
+  if (opening) return value;
+  const premium = Math.max(0, value - (top + low) / 2);
+  return value - Math.round(premium * 0.35);
 }
 
 /** An appraiser's guess at a value. Always at least 1. */
