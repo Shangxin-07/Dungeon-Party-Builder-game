@@ -1,3 +1,4 @@
+import {fatigueCost} from "../../sim/fatigue";
 import { runeHits, runeTotals } from "../../sim/equipment";
 /**
  * The debrief (M7.03, DESIGN.md §17.4): when a party is back, what the trip
@@ -163,6 +164,7 @@ function Debrief({
   const t = tripTally(ix, trip);
   const dead = r.party.filter((h) => h.condition === "dead");
   const todo = waitingOn(town, trip);
+  const exertion=fatigueCost(ix,r);
   const balance = tripBalance(trip);
   const expected = pendingSales(town,trip,choices);
   const net = balance?.net === undefined ? undefined : balance.net + expected;
@@ -177,6 +179,7 @@ function Debrief({
         <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
         </div>
+        {r.activity&&<div>Fatigue +{exertion.total} · travel {exertion.travel} · exploration {exertion.exploration} · combat {exertion.combat} · recover {ix.lib.wear.restPerDay}/night</div>}
         {runeHits(r.log).map(([label,s])=><div key={label}>{label} · {s.matches}/{s.hits} hits against matching foes · {s.extra} extra HP damage · {s.finishes} decisive blows</div>)}
         {runeTotals(r.log).map(([label,value])=><div key={label}>{label} · {value} HP</div>)}
         <div className="muted">Excludes town pay, equipment and restocking.</div>

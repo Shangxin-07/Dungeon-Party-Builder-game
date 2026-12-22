@@ -1,6 +1,7 @@
 /**
  * M6: wear and tear (fatigue, injuries) and restocking used supplies.
  */
+import {fatigueCost} from "./fatigue";
 import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../content";
 import { fatigueTier, heroSheet, type Hero } from "./hero";
@@ -32,7 +33,8 @@ describe("fatigue", () => {
     const t = launchAndWait(ix, fresh(), heroNames);
     const trip = t.lastTrip!;
     const fights = trip.result.log.filter((e) => e.kind === "fight" && e.monsters).length;
-    const gained = w.fatiguePerTripDay * trip.result.days + w.fatiguePerFight * fights;
+    const gained = fatigueCost(ix,trip.result).total;
+    expect(gained).toBe(Math.ceil(3.5*w.travelPerHour)+Math.ceil(trip.result.activity!.exploration*w.explorePerHour)+w.fatiguePerFight*fights);
     for (const id of fresh().party) {
       expect(trip.fatigue![id]).toBe(gained);
       // A night's sleep once they're home.

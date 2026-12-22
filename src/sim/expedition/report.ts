@@ -105,6 +105,7 @@ export interface ExpeditionResult {
   days: number;
   /** Hours from setting off to climbing out (or falling), M7.01. Missing on older saves. */
   hours?: number;
+  activity?:{travel:number;exploration:number;combat:number;sleep:number};
   roomsVisited: number;
   /** The heroes as they came home (or where they fell). */
   party: Hero[];
@@ -281,6 +282,7 @@ export interface ExpeditionExtras {
   risen?: readonly Risen[];
   /** Floors the Mine Cage carries the party past, down and back up (M6.21). */
   lift?: number;
+  emergencyLift?:boolean;
   /** The deepest working forward camp (M8.20): paths down to it, and a night's rest. */
   camp?: ForwardCamp;
   /** The party's leader and how unruly the party is (M7.05, see sim/leadership.ts). */

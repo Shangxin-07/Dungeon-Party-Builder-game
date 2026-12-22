@@ -95,8 +95,13 @@ describe("losses", () => {
     expect(f1.wiped).toBeLessThanOrEqual(0.02);
   });
 
-  it("two floors too deep: deaths are common, and often not the whole party", () => {
-    expect(f3.heroDeaths).toBeGreaterThan(0.15);
-    expect(f3.someLost).toBeGreaterThan(0.15);
+  it("two floors too deep, emergency withdrawals save lives compared to never retreating", () => {
+    const reckless = expeditionReport(library, heroNames, {
+      targetFloor: 3, retreat: { kind: "never" }, loot: "everything",
+    }, runs, party);
+    expect(reckless.heroDeaths).toBeGreaterThan(0.15);
+    expect(reckless.someLost).toBeGreaterThan(0.1);
+    expect(f3.heroDeaths).toBeLessThan(0.05);
+    expect(f3.wiped).toBeLessThan(reckless.wiped / 4);
   });
 });

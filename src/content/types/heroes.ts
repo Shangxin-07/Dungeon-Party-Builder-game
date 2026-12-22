@@ -152,6 +152,8 @@ export interface FatigueTier {
 export interface WearRules {
   /** Fatigue (0-100) gained for each day on a trip, and for each fight. */
   fatiguePerTripDay: number;
+  travelPerHour:number;
+  explorePerHour:number;
   fatiguePerFight: number;
   /** Fatigue lost for each day in town (rest days, and days the party is away). */
   restPerDay: number;

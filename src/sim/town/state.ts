@@ -143,6 +143,7 @@ export interface PitNight {
  * the day they climb out, or when someone brings news of them.
  */
 export interface Outing {
+  shaftRisk?:number;
   barrelScare?:boolean;
   id: string;
   /** "Party A", or whoever leads it. */
@@ -245,6 +246,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  cage?:import("./cage").Cage;
   lossReports?: import("./lossReport").LossReport[];
   reserveDays?: number;
   /** Opt-in maintenance, with a minimum balance in gold. */

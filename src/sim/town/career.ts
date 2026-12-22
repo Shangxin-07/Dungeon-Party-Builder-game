@@ -6,6 +6,7 @@ import { fatigueTier, inCampClass } from "../hero";
 import type { Index } from "../library";
 import { gearCheck } from "../report";
 import { edit, news } from "./internal";
+import {cagePlan,shaftRisk} from "./cage";
 import {startFloor} from "../expedition/clock";
 import {forwardCamp} from "./digging";
 import { usualHours, liftFloors, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
@@ -65,7 +66,7 @@ export function endurance(ix:Index,t:TownState) {
   if(low>=floor&&!worn.length&&floor<5)return;
   const lift=liftFloors(ix,t),camp=forwardCamp(ix,t);
   const {first}=startFloor(floor,lift,camp);
-  const hours=Math.ceil(usualHours(ix,t.orders,lift,camp));
+  const hours=Math.ceil(usualHours(ix,t.orders,lift,camp,cagePlan(t).emergency));
   const climb=first<floor?"the climb through floor "+(floor-1):"the trip home";
   return "Return risk · roughly "+hours+" hours round trip. "+(low<floor?"Lowest level "+low+" against floor "+floor+". ":"")+
     (worn.length?worn.map(h=>h.name).join(", ")+" may tire early. ":"")+
@@ -118,7 +119,13 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   const worn = heroes.filter(h => h.hp <= maxHp(ix,h) / 2 || fatigueTier(ix,h));
   if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
   const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
+  const ride=cagePlan(t);
+  if(ride.depth)reasons.push(ride.blocked?ride.blocked+". The crew will walk.":"Mine Cage · "+ride.mode+" · "+ride.cost+" gold return. "+(t.gold-ride.cost)+" gold left.");
   const tonight = forecast(ix,t)[0];
+  if(tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)){
+    if(tonight.strength)tonight.strength++;
+    if(tonight.estimate)tonight.estimate++;
+  }
   if (tonight && tonight.strength > walls)
     reasons.push("Tonight’s forecast is " + forecastWords(tonight) + " against " + walls + " defence after departure.");
   return reasons;

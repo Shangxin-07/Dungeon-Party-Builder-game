@@ -1,6 +1,7 @@
 /**
  * Buildings: upgrades, repairs, works in progress and the helpers on site.
  */
+import {Cage} from "./Cage";
 import { useEffect } from "react";
 import { Fold, onShowTarget } from "../Fold";
 import { library } from "../../content";
@@ -75,6 +76,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
   return (
     <Fold id="buildings" title="Buildings" summary={buildingSummary(town)}>
       <Helpers town={town} />
+      <Cage town={town} act={act}/>
       <nav className="seg building-tabs" aria-label="Kinds of building">
         {BUILDING_GROUPS.map((g) => {
           const list = library.buildings.filter((b) => groupOf(b) === g);

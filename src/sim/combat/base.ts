@@ -279,6 +279,12 @@ export class BattleBase {
   /** A secondary stat including temporary status effects. */
   protected stat(f: Fighter, key: Derived): number {
     let v = f.derived[key];
+    // Formation bonuses disappear as soon as the supporting monster drops.
+    if(f.side==="monsters"&&(key==="accuracy"||key==="armor")){
+      const supported=(tag:string)=>this.fighters.some(a=>a!==f&&a.side===f.side&&a.state==="up"&&a.tags.includes(tag));
+      if(key==="accuracy"&&f.tags.includes("goblinoid")&&supported("goblinoid"))v+=2;
+      if(key==="armor"&&f.row==="front"&&f.tags.includes("undead")&&supported("undead"))v++;
+    }
     for (const p of this.groundFor(f)) if (p.type === "modifyStat" && p.stat === key) v += p.amount;
     for (const s of f.statuses) {
       for (const p of this.ix.status(s.id).passives ?? []) {

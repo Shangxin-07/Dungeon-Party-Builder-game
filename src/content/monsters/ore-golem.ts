@@ -23,8 +23,8 @@ export default defineMonster({
     { type: "modifyStat", stat: "initiative", amount: -4 },
     { type: "resist", damageType: "slashing", percent: 30 },
     { type: "resist", damageType: "piercing", percent: 30 },
-    { type: "resist", damageType: "crushing", percent: -20 },
+    { type: "resist", damageType: "crushing", percent: -35 },
     { type: "resist", damageType: "cold", percent: -20 },
-    { type: "resist", damageType: "poison", percent: 100 },
+    { type: "resist", damageType: "poison", percent: 80 },
   ],
 });

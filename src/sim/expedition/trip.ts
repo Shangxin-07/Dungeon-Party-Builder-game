@@ -92,6 +92,8 @@ export class TripBase {
   protected gifts: { gold: number; news: string }[] = [];
   protected parleys = 0;
   /** The trip clock (M7.01): hours since setting off, and hours since the party last slept. */
+  protected activity={travel:0,exploration:0,combat:0,sleep:0};
+  protected travel(hours:number){this.pass(hours,false,"travel");}
   protected hours = 0;
   protected awake = 0;
   /** Leaders (M7.05): heroes who slipped away, big fights won, and the leader going down. */
@@ -101,6 +103,7 @@ export class TripBase {
   /** The leader just went down: the next order check, the party may lose heart. */
   protected leaderShaken = false;
   /** The party just ran from something it couldn't hurt (M7.07): it heads home. */
+  protected withdrawal?:string;
   protected fledFrom?: string;
   /** Fighters who set off (M7.05): monster groups grow with them. */
   protected fighters = 0;
@@ -186,8 +189,9 @@ export class TripBase {
   // -------------------------------------------------------------------------
 
   /** Time passes. `sleep`: the party slept through it. */
-  protected pass(hours: number, sleep = false): void {
+  protected pass(hours: number, sleep = false,kind:keyof typeof this.activity=sleep?"sleep":"exploration"): void {
     if (!(hours > 0)) return;
+    this.activity[kind]+=hours;
     this.hours = Math.round((this.hours + hours) * 100) / 100;
     this.awake = sleep ? 0 : this.awake + hours;
   }
