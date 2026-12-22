@@ -1,4 +1,6 @@
-import {available,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
+import { breach } from "../../sim/raid";
+import { repairPlan } from "../../sim/town/forge";
+import {canDiscuss,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
 import {preoccupied} from "../../sim/town/mood";
 import {letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
@@ -69,7 +71,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     m.leave?.kind==="family"?-12.8:
     m.major&&m.priority==="urgent"?-12.5:
     m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("raised-") && m.priority==="urgent"?-11:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
-    m.investigation?-7.5:
+    m.investigation?-7.5:m.id==="smith-maintenance"?-6.5:
     m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
     m.id.startsWith("letter-")?-4:m.id.startsWith("bond-")?1.5:rank[m.priority];
@@ -138,7 +140,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if(q.outcome)continue;
     const hero=t.roster.find(x=>x.id===q.owner);
     const inherit=needsHeir(t,q);
-    if(!inherit&&(!hero||!available(t,hero)||preoccupied(t,hero)||(q.accepted!==undefined&&q.found===undefined)))continue;
+    if(!inherit&&(!hero||!canDiscuss(t,hero)||preoccupied(t,hero)||(q.accepted!==undefined&&q.found===undefined)))continue;
     const found=q.found!==undefined;
     add({id:"investigation-"+q.floor+"-"+q.owner+(inherit?"-inherit":found?"-found":"-approve"),
       priority:"request",hero,investigation:q,
@@ -167,10 +169,13 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   if (help && (late || !home.length || t.sites.some(s=>!s.outing && !s.visitor && s.trapped.length)))
     add({id:"rescue-"+help.target,priority:"urgent",title:late ? "Missing below" : "Regroup",
       text:help.text,action:help.label ? help : undefined});
-  if (danger && danger.strength > walls)
+  if (danger && danger.strength > walls) {
+    const wave=breach(danger.strength,walls,danger.day);
     add({id:"raid-"+t.day,priority:"urgent",title:"The wall needs help",
-      text:"I count " + danger.strength + " strength against " + walls + " defence tonight if nothing dies below. Each fit worker on the barricade adds two.",
+      text:"I count " + danger.strength + " strength against " + walls + " defence tonight if nothing dies below. "+
+        (wave.fatigue ? wave.name+" · defenders take "+wave.fatigue+" fatigue. " : "")+"Each fit worker on the barricade adds two.",
       action:jump("Staff barricade","posts","post-barricade")});
+  }
   if (t.camp) {
     const hint = campHint(ix,t);
     const gate = !t.buildings.gate && !underConstruction(t,"gate") && t.gold >= ix.building("gate").levels[0]!.cost;
@@ -181,6 +186,14 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     return list();
   }
 
+  const maintenance = repairPlan(ix,t);
+  if (maintenance.cost && t.buildings.blacksmith && !t.damaged.includes("blacksmith")) {
+    const count=maintenance.pieces.length, battered=maintenance.pieces.filter(p=>p.wear===12).length;
+    add({id:"smith-maintenance",priority:"request",title:"Gear needs repair",
+      text:count+" equipped "+(count===1?"item needs":"items need")+" repair at home · "+battered+
+        " battered · "+maintenance.cost+" gold for repairs.",
+      action:jump("Review repairs","workshops","reforge")});
+  }
   const floors = shardProgress(ix,t);
   const found = floors.flatMap(f=>f.shards).filter(s=>s.state==="found").length;
   const need = floors.reduce((n,f)=>n+f.need,0);

@@ -245,6 +245,8 @@ export interface TripReport {
 }
 
 export interface TownState {
+  /** Opt-in maintenance, with a minimum balance in gold. */
+  repairReserve?: number;
   families?:import("./origins").Household[];
   sceneCounts?:Record<string,number>;
   settlement?: import("./settlement").Settlement;

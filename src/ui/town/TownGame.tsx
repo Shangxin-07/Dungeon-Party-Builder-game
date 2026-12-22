@@ -292,7 +292,9 @@ export function TownPlay({ initial }: { initial: Game }) {
     <section className="town" aria-labelledby="watch-heading">
       <h2 id="watch-heading">Night of day {raid.day}: raiders at the pit</h2>
       <p className="muted">
-        {raid.climbed} monsters climbed out (strength {raid.strength}). The defences held back{" "}
+        {raid.wave && raid.wave.name+" · "}
+        {raid.wave && raid.defenders.length>0 && raid.wave.fatigue>0 &&
+          "defenders +"+raid.wave.fatigue+" fatigue · "}{raid.climbed} monsters climbed out (strength {raid.strength}). The defences held back{" "}
         {raid.defence}, so {raid.raiders.length} {raid.raiders.length===1?"raider":"raiders"} reached the town.
       </p>
       <TripPlayer
@@ -676,7 +678,7 @@ export function TownPlay({ initial }: { initial: Game }) {
  * is shown, so players learn what exists; shards only once one is found.
  */
 function StoreChips({ town }: { town: TownState }) {
-  const shown = materials.filter((m) => !m.id.startsWith("shard-") || town.materials[m.id]);
+  const shown = materials.filter((m) => (!m.id.startsWith("shard-") && m.value > 0) || town.materials[m.id]);
   return (
     <span className="store-chips" aria-label="The guild's store">
       {shown.map((m) => {

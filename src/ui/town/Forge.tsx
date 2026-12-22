@@ -2,7 +2,7 @@ import { useState } from "react";
 import { EQUIP_SLOTS, type Hero } from "../../sim/hero";
 import { stateFor, qualities } from "../../sim/equipment";
 import type { TownState } from "../../sim/town";
-import { atForge, forge, offers } from "../../sim/town/forge";
+import { atForge, forge, offers, repairPlan, repairBatch, type RepairScope } from "../../sim/town/forge";
 import { buyAndEquip, equip, gearScore, shopUpgrade } from "../../sim/town/gear";
 import { awaySet, buyPrice, retainerBill, owedTotal } from "../../sim/town/read";
 import { ix } from "../game";
@@ -16,6 +16,42 @@ function Details({id}:{id:string}) {
     {item.abilities?.map(a=>" · "+ix.ability(a).name)}</div>;
 }
 
+function Maintenance({town,act}:Props) {
+  const [scope,setScope]=useState<RepairScope>("worn");
+  const [reserve,setReserve]=useState(String(town.repairReserve??100));
+  const {pieces,cost}=repairPlan(ix,town,scope);
+  const left=town.gold-cost;
+  const floor=retainerBill(ix,town)+owedTotal(town);
+  const valid=/^\d+$/.test(reserve) && Number.isSafeInteger(Number(reserve));
+  return <details open={pieces.length>0}>
+    <summary>Maintenance · {pieces.length} selected · {cost} gold</summary>
+    <label>Equipment at home{" "}
+      <select value={scope} onChange={e=>{
+        const s=e.target.value;
+        setScope(s==="worn" || s==="all" ? s : Number(s));
+      }}>
+        <option value="worn">All worn or battered</option>
+        <option value="all">All equipped with wear</option>
+        {town.parties.map((crew,i)=><option key={i} value={i}>{crew.name} · worn or battered</option>)}
+      </select>
+    </label>
+    {pieces.map(p=><div key={p.owner+p.slot} className="small">
+      {town.roster.find(h=>h.id===p.owner)?.name} · {ix.item(p.item).name} · {p.wear}/12 · {p.price} gold
+    </div>)}
+    {cost>0 ? <>
+      <p className={left<floor?"warn":"small"}>{left<0?"Short "+(-left):left+" left"} · {floor} for wages and arrears</p>
+      <button disabled={left<0} onClick={()=>act(t=>repairBatch(ix,t,scope,cost))}>Repair selected · {cost} gold</button>
+    </> : <p>No matching equipment at home.</p>}
+    <p className="small">Optional daily repairs at 6 wear. Worst first, after wages. Keep at least one payroll plus arrears.</p>
+    <label>Minimum gold to keep <input type="number" min="0" step="1" style={{width:"7em"}}
+      value={reserve} onChange={e=>setReserve(e.target.value)}/></label>{" "}
+    <button disabled={!valid || town.repairReserve===Number(reserve)}
+      onClick={()=>act(t=>({...t,repairReserve:Number(reserve)}))}>{town.repairReserve===undefined?"Enable daily repairs":"Update reserve"}</button>
+    {town.repairReserve!==undefined && <button onClick={()=>act(t=>({...t,repairReserve:undefined}))}>
+      Disable daily repairs · {town.repairReserve} reserved</button>}
+  </details>;
+}
+
 export function Forge({town,act}:Props) {
   const [key,select] = useState("");
   const [action,choose] = useState("");
@@ -27,8 +63,9 @@ export function Forge({town,act}:Props) {
   const left = town.gold-(deal?.gold??0);
   return <section id="reforge">
     <h4>Reforge & repair</h4>
+    <Maintenance town={town} act={act}/>
     <p className="small">Each item holds one material treatment and one rune. A trip with combat adds 1 wear.
-      At 6 and 12 wear you lose 1 attack or armour each time. Repairs restore both points.</p>
+      At 6 and 12 wear you lose 1 attack or armour each time. Repairs, reforging and tempering clear wear. Inscribing a rune keeps wear.</p>
     <div className="controls rune-options">
       <select aria-label="Forge item" value={ref?key:""} onChange={e=>{select(e.target.value);choose("");}}>
         <option value="">Choose a weapon or armour</option>
@@ -46,7 +83,7 @@ export function Forge({town,act}:Props) {
       <Details id={ref.item}/>
       {ref.slot==="offhand" && <p className="small">Second weapons contribute attack and on-hit effects only.</p>}
       {deal && <>
-        <p className="small">After work</p><Details id={deal.result}/>
+        <p className="small">After work · {stateFor(ix.item(deal.result)).wear}/12 wear</p><Details id={deal.result}/>
         <p className="small">{deal.gold} gold {Object.entries(deal.cost).map(([id,n])=>
           <span key={id}> · {n} {ix.item(id).name} ({town.materials[id]??0} held) · {ix.item(id).blurb}</span>)}</p>
         {deal.replaces && <p className="warn">Permanently replaces {deal.replaces}.</p>}
@@ -83,6 +120,6 @@ export function Compare({town,act,h}:Props & {h:Hero}) {
     </div>;
   }).filter(Boolean);
   return rows.length ? <details><summary>Compare upgrades · {rows.length}</summary>
-    <p className="small">Ranked by basic stats and weapon type. Check special effects before swapping. Replaced gear returns to the store.</p>
+    <p className="small">Compared with your current gear after repair, using basic stats and weapon type. Check special effects before swapping. Replaced gear returns to the store.</p>
     {rows}</details> : null;
 }

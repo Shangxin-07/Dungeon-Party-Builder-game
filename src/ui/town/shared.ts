@@ -18,16 +18,21 @@ export function describeItem(item: ItemDef): string {
   const bits: string[] = [];
   if (item.gear?.wear) bits.push(item.gear.wear+"/12 wear");
   if (item.gear?.rune==="renewal") bits.push("heal 1 HP each turn after round one");
-  if (item.gear?.rune==="thirst") bits.push("heal ⅛ of HP taken on hit, rounded up");
+  if (item.gear?.rune==="thirst") bits.push("heal ⅛ of weapon damage dealt, rounded up");
   if (item.gear?.rune==="embers") bits.push("2 fire damage after a damaging hit");
   if (item.enchantment) bits.push("+" + item.enchantment.percent + "% weapon damage vs " + item.enchantment.tag);
   if (item.tags.includes("reach")) bits.push("reach");
   if (item.damageType) bits.push(item.damageType + (item.ranged ? ", ranged" : ""));
+  const stats = new Map<string,number>();
+  for (const p of item.passives??[]) if (p.type==="modifyStat")
+    stats.set(p.stat,(stats.get(p.stat)??0)+p.amount);
   for (const p of item.passives ?? []) {
     if (p.type === "modifyStat") {
       const label =
         p.stat in DERIVED_LABELS ? DERIVED_LABELS[p.stat as keyof typeof DERIVED_LABELS] : p.stat;
-      bits.push(`${p.amount > 0 ? "+" : ""}${p.amount} ${label.toLowerCase()}`);
+      const amount=stats.get(p.stat);
+      if (amount!==undefined) bits.push(`${amount>0?"+":""}${amount} ${label.toLowerCase()}`);
+      stats.delete(p.stat);
     } else if (p.type === "modifySkill")
       bits.push(`${p.amount > 0 ? "+" : ""}${p.amount} ${p.skill}`);
     else if (p.type === "resist") bits.push(`${p.percent}% ${p.damageType} resist`);

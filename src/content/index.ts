@@ -1,3 +1,4 @@
+import { identify } from "./floor-identities";
 import {relics} from "./heirlooms";
 /**
  * The content library. To add content, create a file in the matching folder
@@ -659,7 +660,6 @@ export const classes: readonly ClassDef[] = [
 ];
 /** Building materials and rarer things: items the guild keeps rather than sells. */
 export const materials: readonly ItemDef[] = [
-  ...components,
   timberMaterial,
   // Sawn at the Sawmill (M7.14).
   planksMaterial,
@@ -670,6 +670,7 @@ export const materials: readonly ItemDef[] = [
   // The deep floors (M6.21).
   glowcapMaterial,
   deepSilverMaterial,
+  ...components,
   shardDiggingsMaterial,
   shardWarrensMaterial,
   shardBoneHallsMaterial,
@@ -1225,7 +1226,7 @@ export const floors: readonly FloorDef[] = [
   kilnFloor,
   coalHallsFloor,
   keepersStairFloor,
-];
+].map(identify);
 export const buildings: readonly BuildingDef[] = [
   guildHallBuilding,
   marketBuilding,

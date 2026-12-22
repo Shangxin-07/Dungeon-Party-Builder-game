@@ -1,4 +1,4 @@
-import { available, clues, hearthPages, inheritTrail, needsHeir, openTrails, options, pitch, preferred, respond, type Choice } from "../../sim/town/investigations";
+import { available, canDiscuss, clues, hearthPages, inheritTrail, needsHeir, openTrails, options, pitch, preferred, rewardFor, respond, type Choice } from "../../sim/town/investigations";
 import { trail } from "../../sim/chronicle";
 import type { TownState } from "../../sim/town";
 import type { Act } from "../town/shared";
@@ -25,11 +25,11 @@ export function Investigations({town,act}:{town:TownState; act:Act}){
     {[...cases].sort((a,b)=>Number(!!a.outcome)-Number(!!b.outcome)).map(q=>{
       const h=town.roster.find(x=>x.id===q.owner);
       const clue=clues[q.floor-1]!;
-      const ready=h&&available(town,h);
+      const ready=h&&canDiscuss(town,h);
       return <section key={q.floor}>
         <strong>{clue[0]} · {ix.floor(q.floor).name}</strong>
         <div>Opened by {q.origin} on day {q.opened}{q.origin!==q.name?" · Now with "+q.name:""}</div>
-        {q.outcome?<p>Day {q.closed} · {options[q.outcome].label} · {options[q.outcome].reward}</p>:
+        {q.outcome?<p>Day {q.closed} · {options[q.outcome].label} · {q.reward??options[q.outcome].reward}</p>:
         needsHeir(town,q)?<>
           <p>Choose a successor. The evidence stays with the investigation.</p>
           <div className="speaker-nav">{candidates.map(x=><button key={x.id}
@@ -45,10 +45,10 @@ export function Investigations({town,act}:{town:TownState; act:Act}){
           <p>{h.name} · {pitch(h,town,q)}</p>
           <div className="speaker-nav">{(Object.keys(options) as Choice[]).map(c=>
             <button disabled={!ready} key={c} onClick={()=>act(t=>respond(t,q.floor,h.id,c))}>
-              {options[c].label} · {options[c].reward} · {preferred(h)===c?"+1":"−1"} trust
+              {options[c].label} · {rewardFor(q.floor,c)} · {preferred(h)===c?"+1":"−1"} trust
             </button>)}</div>
         </>}
-        {!q.outcome&&h&&!ready&&<p>Decisions wait until {h.name} is fit and home.</p>}
+        {!q.outcome&&h&&!ready&&<p>Decisions wait until {h.name} is back home and able to talk.</p>}
         <details><summary>Field notes</summary>{q.history.map((v,i)=><p key={i}>{v}</p>)}</details>
       </section>;
     })}

@@ -369,7 +369,8 @@ export function PartyPanel({
                 onClick={()=>act(t=>decideStory(ix,t,q.who,"accept",i))}>{path.action}</button>)}
             </details>}
             {q.stage==="search"&&chosen(town,q)?.action}
-            {q.stage==="search"&&<span className="muted">{away?"Away":!town.party.includes(h.id)?"Add to party":town.orders.mission||floor<a.floor?"Check orders":"Ready to search"}</span>}
+            {q.stage==="search"&&<span className="muted">{away?"Away":!town.party.includes(h.id)?"Add to party":(town.orders.mission||town.orders.rescue||town.orders.lair||town.orders.core||town.orders.seal||town.orders.stone)?"Check orders":a.floor>town.dungeon.floors.length?"Reach floor "+a.floor:floor<a.floor?
+              <button className="link" onClick={()=>act(t=>setOrders(ix,t,{...t.orders,targetFloor:a.floor}))}>Set floor {a.floor}</button>:"Ready to search"}</span>}
             {q.stage==="found"&&<>
               <button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"keep"))}>{a.keep} · {a.reward} +2 {a.stat}</button>
               <button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"share"))}>{a.share} · +6 morale at home</button>
@@ -382,6 +383,7 @@ export function PartyPanel({
       {prep && <div className="guild-plan small" id="party-check">
         <strong>Floor {floor} · {prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
+        {ix.floor(floor).identity && <div>{ix.floor(floor).name} · {ix.floor(floor).identity!.advice}</div>}
         <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}

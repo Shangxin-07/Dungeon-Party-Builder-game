@@ -57,7 +57,7 @@ export function rollEncounter(
     (opts.power ?? (opts.level === undefined ? floorPower(floor) : levelPower(level))) * scale;
   const most = Math.round(MAX_MONSTERS * Math.min(1.75, scale));
   const cap = Math.min(most, opts.max ?? most);
-  const weight = (e: EncounterDef) => encounterWeight(e, floor);
+  const weight = (e: EncounterDef) => encounterWeight(e, floor, ix);
   const monsters: string[] = [];
   let power = 0;
   if (cap <= 0) return monsters;
@@ -96,7 +96,11 @@ function promoteVariant(ix: Index, monsters: string[], level: number, rng: Rng):
 }
 
 /** How likely an encounter group is on this floor. */
-export const encounterWeight = (e: EncounterDef, floor: number) => e.weightOn?.[floor] ?? e.weight;
+export const encounterWeight = (e: EncounterDef, floor: number, ix?: Index) => {
+  // Preserve opening odds and custom libraries. Migrants still share the tunnels.
+  const native = floor > 1 && ix?.floor(floor).identity?.packs.includes(e.id);
+  return (e.weightOn?.[floor] ?? e.weight) * (native ? (floor===2 ? 1.25 : floor<=5 ? 1.4 : 1.75) : 1);
+};
 
 /**
  * Chance that a typical fight on this floor (at its usual level) includes
@@ -104,10 +108,10 @@ export const encounterWeight = (e: EncounterDef, floor: number) => e.weightOn?.[
  */
 export function floorOdds(ix: Index, floor: number): { monster: string; share: number }[] {
   const options = ix.lib.encounters.filter((e) => e.floors[0] <= floor && e.floors[1] >= floor);
-  const total = options.reduce((s, e) => s + encounterWeight(e, floor), 0);
+  const total = options.reduce((s, e) => s + encounterWeight(e, floor, ix), 0);
   const share = new Map<string, number>();
   for (const e of options) {
-    const p = encounterWeight(e, floor) / total;
+    const p = encounterWeight(e, floor, ix) / total;
     for (const m of new Set(e.groups.map((g) => g.monster))) share.set(m, (share.get(m) ?? 0) + p);
   }
   return [...share]

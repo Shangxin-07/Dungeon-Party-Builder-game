@@ -94,6 +94,14 @@ export function gearScore(ix: Index, h: Hero, itemId: string, slot: EquipSlot): 
   const stat = (name: string) =>
     (item.passives ?? []).reduce((n, p) => n + (p.type === "modifyStat" && p.stat === name ? p.amount : 0), 0);
   const penalty = item.tags.includes("makeshift") ? 0.5 : 0;
+  // Compare to a repaired item so wear alone never prompts a sideways swap.
+  if (worn && worn.id!==itemId && item.tags.includes("makeshift")) return undefined;
+  const restored = itemId===worn?.id ? Math.floor((item.gear?.wear??0)/6) : 0;
+  // A tank should not be advised to lose protection to gain a little evasion.
+  if (slot==="armor" && worn && h.row==="front" && worn.id!==itemId) {
+    const protection = (worn.passives??[]).reduce((n,p)=>n+(p.type==="modifyStat"&&p.stat==="armor"?p.amount:0),0);
+    if (stat("armor")<protection+Math.floor((worn.gear?.wear??0)/6)) return undefined;
+  }
   if (slot === "weapon") {
     const kinds = new Set(
       [ix.cls(h.classId).startingKit.find((id) => ix.item(id).slot === "weapon"), h.equipment.weapon]
@@ -101,11 +109,11 @@ export function gearScore(ix: Index, h: Hero, itemId: string, slot: EquipSlot): 
         .flatMap((id) => ix.item(id).tags.filter((tg) => !NOT_A_KIND.has(tg))),
     );
     if (!item.tags.some((tg) => kinds.has(tg))) return undefined;
-    return stat("attack") + stat("spellPower") - penalty;
+    return restored + stat("attack") + stat("spellPower") - penalty;
   }
   if (slot === "accessory") return stat("armor")+stat("accuracy")/4+stat("initiative")/3+stat("spellPower");
   if (h.row === "back" && item.tags.includes("heavy")) return undefined;
-  return stat("armor") + stat("evasion") / 2 - penalty;
+  return restored + stat("armor") + stat("evasion") / 2 - penalty;
 }
 
 /**

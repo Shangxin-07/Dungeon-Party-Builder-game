@@ -104,7 +104,7 @@ export function floorThreat(ix: Index, floor: number): { hit: number; armor: num
   let hp = 0;
   for (const { monster, share } of odds) {
     const def = ix.monster(monster);
-    const d = computeDerived(def.stats, def.passives ?? [], {
+    const d = computeDerived(def.stats, [...def.passives ?? [], ...ix.floor(floor).ground?.monsters ?? []], {
       ranged: !!def.weapon.ranged,
       overrides: def.overrides,
     });

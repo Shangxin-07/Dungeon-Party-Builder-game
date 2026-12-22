@@ -38,9 +38,14 @@ export const stock = [
 ];
 
 export const components = [
+  ["votive-silver","Votive silver","Clear three foes in the Bone Halls. For a holy edge."],
+  ["eel-hide","Eel hide","Clear three foes in the Flooded Shafts. For waterproof armour."],
+  ["ward-cog","Ward cog","Clear three foes on the Keepers’ Stair. For reinforced gear."],
+  ["black-coke","Black coke","Clear three foes in the Coal Halls. For hardened steel."],
+  ["kiln-star","Kiln star","Clear three foes in the Kiln. For a starforged finish."],
   ["beast-fang","Sawtooth fang","Beasts of the upper tunnels."],
   ["grave-ash","Grave ash","Recovered from the undead."],
   ["heart-coal","Heart coal","Ember-touched creatures."],
-  ["mithril-ore","Mithril ore","Embedded in constructs and crystal-grown foes."],
+  ["mithril-ore","Mithril ore","The Old Delve, constructs and crystal-grown foes."],
   ["prism-splinter","Prism splinter","Crystal-grown creatures."],
 ].map(([id,name,blurb]) => defineMaterial({id:id!,name:name!,blurb:blurb!,value:0}));

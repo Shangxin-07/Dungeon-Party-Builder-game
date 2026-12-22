@@ -2,7 +2,7 @@ import type { ItemDef, Library, PassiveEffect } from "../content/types";
 
 export type Gear = NonNullable<ItemDef["gear"]>;
 export const qualities = ["Poor", "Common", "Fine", "Exceptional", "Masterwork"];
-export const treatments = ["iron","steel","silver","mithril","prism"];
+export const treatments = ["iron","steel","silver","mithril","prism","votive","eelskin","clockwork","hardened","starforged"];
 export const weaponRunes = ["precision","haste","thirst","embers"];
 export const armourRunes = ["ward","renewal","winter","antidote"];
 export const forgeable = (i:ItemDef) =>
@@ -54,6 +54,20 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
       stat(main,1);
       passives.push({type:"resist",damageType:"fire",percent:25});
     }
+    if (material==="votive") {
+      if (weapon) passives.push({type:"bonusVsTag",tag:"undead",percent:15});
+      else passives.push({type:"resist",damageType:"cold",percent:20});
+    }
+    if (material==="eelskin") {
+      stat("initiative",2);
+      if (!weapon) passives.push({type:"resist",damageType:"poison",percent:20});
+    }
+    if (material==="clockwork") { stat(main,1); stat(weapon?"accuracy":"evasion",3); }
+    if (material==="hardened") { stat(main,2); stat("initiative",-1); }
+    if (material==="starforged") {
+      stat(main,2); stat("initiative",3);
+      passives.push({type:"resist",damageType:"fire",percent:30});
+    }
     if (rune==="precision") stat("accuracy",6);
     if (rune==="haste") stat("initiative",4);
     if (rune==="ward") stat("armor",1);
@@ -70,4 +84,16 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
     cache.set(id,item);
     return item;
   };
+}
+
+/** Effective HP changed by runes, after armour, overkill and overhealing. */
+export function runeTotals(log: readonly {combat?:import("./combat/types").CombatEvent}[]) {
+  const sums = new Map<string,number>();
+  for (const {combat} of log) {
+    const effect = combat?.enchantment;
+    if (!effect) continue;
+    const label = effect.name + (combat.kind==="heal" ? " healing" : " extra damage");
+    sums.set(label,(sums.get(label)??0)+effect.amount);
+  }
+  return [...sums];
 }

@@ -1,3 +1,4 @@
+import { runeTotals } from "../../sim/equipment";
 /**
  * The debrief (M7.03, DESIGN.md §17.4): when a party is back, what the trip
  * amounted to (the tally, each line opening to the detail), and the haul
@@ -176,6 +177,7 @@ function Debrief({
         <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
         </div>
+        {runeTotals(r.log).map(([label,value])=><div key={label}>{label} · {value} HP</div>)}
         <div className="muted">Excludes town pay, equipment and restocking.</div>
         {trip.injuries && Object.keys(trip.injuries).length > 0 &&
           <div className="warn">Injured · {r.party.filter(h => trip.injuries?.[h.id]?.length).map(h => h.name).join(", ")}</div>}

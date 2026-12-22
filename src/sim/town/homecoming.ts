@@ -95,7 +95,15 @@ export function tidySearch(ix: Index, t: TownState): void {
   else t.orders = cancelRescue(ix, t).orders;
 }
 
-/** A party climbs out of the pit: everything about the trip lands in town. */
+// A smith's sample is cut from the spoils in town, outside the pack budget.
+export function floorSample(ix:Index, result:Pick<ExpeditionResult,"orders"|"outcome"|"floorKills">) {
+  const o=result.orders, floor=o.targetFloor;
+  if (result.outcome!=="returned" || floor<3 || o.mission || o.rescue || o.lair ||
+      o.seal || o.stone || o.core || (result.floorKills[floor]??0)<3) return;
+  return ix.floor(floor).identity?.part;
+}
+
+/** Apply the trip results once the party returns to town. */
 export function homecoming(ix: Index, t: TownState, o: Outing): void {
   deserterReturns(ix, t, o);
   const result = ownResult(o);
@@ -112,7 +120,11 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const kills = heroKills(party, result);
   // Every kill teaches the Library a little (M7.07).
   learnFromKills(ix, t, result.kills);
-  if (result.party.some(h=>h.condition!=="dead")) result.haul.push(...trophies(ix,t,result.kills));
+  if (result.party.some(h=>h.condition!=="dead")) {
+    result.haul.push(...trophies(ix,t,result.kills));
+    const part=floorSample(ix,result);
+    if (part) result.haul.push({item:part,value:0,estimate:0});
+  }
 
   // Searchers who found a lost party bring the news (and anyone alive) home.
   const visited = result.siteVisited ? t.sites.find((s) => s.id === result.siteVisited) : undefined;
@@ -565,7 +577,8 @@ export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
 function wear(ix: Index, t: TownState, party: readonly Hero[], result: ExpeditionResult) {
   const fights = result.log.filter((e) => e.kind === "fight" && e.monsters).length;
   const tiredBy =
-    ix.lib.wear.fatiguePerTripDay * result.days + ix.lib.wear.fatiguePerFight * fights;
+    ix.lib.wear.fatiguePerTripDay * result.days + ix.lib.wear.fatiguePerFight * fights +
+    result.log.filter(e=>e.floor===7 && e.combat?.kind==="round" && e.combat.round===3).length * 2;
   const injuries: Record<string, string[]> = {};
   const fatigue: Record<string, number> = {};
   for (const left of party) {

@@ -90,6 +90,7 @@ export class BattleEffects extends BattleBase {
       !actor.weapon.reach
     )
       percent += this.ix.lib.stealth.lurk.backRowMelee;
+    const plain = active ? Math.round(raw * (1 + (percent - active.percent) / 100)) : undefined;
     raw *= 1 + percent / 100;
     if (basic || off) {
       this.emit({
@@ -103,10 +104,10 @@ export class BattleEffects extends BattleBase {
     }
     const before = target.hp;
     const effect = (off ?? actor.weapon).rune;
-    this.damage(target, Math.round(raw), off?.damageType ?? actor.weapon.damageType, true, actor, active?.name);
+    this.damage(target, Math.round(raw), off?.damageType ?? actor.weapon.damageType, true, actor, active?.name, plain);
     if (target.hp < before && actor.state === "up") {
       if (effect === "thirst" && actor.hp < actor.derived.maxHp)
-        this.heal(actor, Math.ceil((before - Math.max(0,target.hp))/8), actor.uid);
+        this.heal(actor, Math.ceil((before - Math.max(0,target.hp))/8), actor.uid, "Thirst");
       if (effect === "embers" && target.state === "up")
         this.damage(target, 2, "fire", false, actor, "Embers");
     }
@@ -120,6 +121,7 @@ export class BattleEffects extends BattleBase {
     armored: boolean,
     source?: Fighter,
     rune?: string,
+    plain?: number,
   ): void {
     // A ward nothing gets through until the guild has researched it (M7.07).
     const ward = this.wardOf(target);
@@ -139,10 +141,12 @@ export class BattleEffects extends BattleBase {
     const tier = this.tierOf(target);
     let resist = resistance(this.passives(target), type);
     if (tier >= 3 && resist > 0 && resist < 100) resist = (resist * rules.masteredResist) / 100;
-    if (source?.side === "party" && tier >= 2) raw *= 1 + (rules.damage[tier - 2] ?? 0) / 100;
-    let amount = raw * (1 - resist / 100);
-    if (armored) amount -= this.stat(target, "armor");
-    amount = resist >= 100 ? 0 : Math.max(1, Math.round(amount));
+    const research = source?.side === "party" && tier >= 2 ? 1 + (rules.damage[tier - 2] ?? 0) / 100 : 1;
+    const armor = armored ? this.stat(target, "armor") : 0;
+    const damageFor = (hit:number) => resist >= 100 ? 0 : Math.max(1, Math.round(hit * research * (1 - resist / 100) - armor));
+    const amount = damageFor(raw);
+    // Compare the same roll after mitigation and exclude overkill.
+    const extra = Math.min(target.hp, amount) - (plain === undefined ? 0 : Math.min(target.hp, damageFor(plain)));
     let note = "";
     if (resist >= 100) note = " (immune)";
     else if (resist > 0) note = " (resisted)";
@@ -165,6 +169,7 @@ export class BattleEffects extends BattleBase {
       kind: "damage",
       target: target.uid,
       amount,
+      ...(rune ? {enchantment:{name:rune,amount:extra}} : {}),
       text: `${target.name} takes ${amount} ${type} damage${note}.`,
       hp: this.hp(target),
     });
@@ -243,7 +248,7 @@ export class BattleEffects extends BattleBase {
     });
   }
 
-  protected heal(target: Fighter, amount: number, actor: string): void {
+  protected heal(target: Fighter, amount: number, actor: string, rune?: string): void {
     const before = target.hp;
     target.hp = Math.min(target.derived.maxHp, target.hp + amount);
     const gained = target.hp - before;
@@ -264,7 +269,8 @@ export class BattleEffects extends BattleBase {
       kind: "heal",
       target: target.uid,
       amount: gained,
-      text: `${target.name} recovers ${gained} HP.`,
+      ...(rune ? {enchantment:{name:rune,amount:gained}} : {}),
+      text: `${target.name} recovers ${gained} HP${rune?" ("+rune+")":""}.`,
       hp: this.hp(target),
     });
   }
