@@ -6,6 +6,7 @@
  */
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Changelog } from "./Changelog";
 import { askConfirm } from "./Confirm";
 import { BUILD_COMMIT, GAME_VERSION } from "../version";
 import {
@@ -29,6 +30,7 @@ export const MENU_SECTIONS = [
   { id: "config", name: "Config" },
   { id: "video", name: "Video" },
   { id: "sound", name: "Sound" },
+  { id: "changelog", name: "Changelog" },
   { id: "about", name: "About" },
 ] as const;
 export type MenuSection = (typeof MENU_SECTIONS)[number]["id"];
@@ -88,7 +90,7 @@ export function MenuBurger({
         className={`menu-burger${section ? " on" : ""}`}
         aria-label="Menu"
         aria-expanded={!!section}
-        title="Menu: save, load, settings and about"
+        title="Menu: save, load, settings, changelog and about"
         onClick={() => setSection(section ? undefined : "save")}
       >
         <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
@@ -112,7 +114,7 @@ export function MenuBurger({
                 </button>
               ))}
             </nav>
-            <div className="menu-body">
+            <div className="menu-body" key={section === "changelog" ? "changes" : "menu"}>
               <button type="button" className="menu-close" aria-label="Close" onClick={close}>
                 ×
               </button>
@@ -145,6 +147,7 @@ export function MenuBurger({
                   The game has no sound yet. When it does, the volume and the music go here.
                 </p>
               ) : null}
+              {section === "changelog" ? <Changelog /> : null}
               {section === "about" ? <AboutSection /> : null}
             </div>
           </div>
