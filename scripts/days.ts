@@ -1,3 +1,4 @@
+import {careOffers,buyCare} from "../src/sim/town/recovery";
 import {commission,heldItem,collectItem,reserveItem,reservationOffer,fieldRepair} from "../src/sim/town/services";
 import {reconstruction} from "../src/sim/town/buildings";
 import {dependency} from "../src/sim/town/buildings";
@@ -414,7 +415,7 @@ function step(t: TownState): TownState {
     // The Temple and Graveyard only once there's a body waiting for them.
     const waiting = t.bodies.length > 0;
     const more = library.buildings
-      .filter((b) => waiting || !FALLEN_BUILDINGS.includes(b.id))
+      .filter((b) => waiting || (flag("care") && b.id==="temple") || !FALLEN_BUILDINGS.includes(b.id))
       .map((b) => ({ id: b.id, lvl: nextLevel(ix, t, b.id) }))
       .filter(buildable)
       .sort((a, b) => a.lvl!.cost - b.lvl!.cost)[0];
@@ -658,6 +659,9 @@ const goldAt: Record<number, number[]> = {};
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
   let smithGold = 0;
+  // --care tracks mornings before any service purchase. --buy-care spends
+  // only on shorter rest, with seven full payrolls and arrears protected.
+  const care={tavernDays:0,templeDays:0,tavernBuys:0,templeBuys:0,gold:0,heroNights:0};
   if (!gateOpening) t = autoStart(ix,t);
   const trips:object[]=[];
   const checkpoints:object[]=[];
@@ -696,6 +700,25 @@ function play(seed: number, print: boolean) {
         if (!work || t.gold-work.gold < Math.max(200,retainerBill(ix,t)*4)) continue;
         t = forge(ix,t,ref,work.action);
         smithGold += work.gold;
+      }
+    }
+    if(flag("care")&&!t.camp&&!t.closed){
+      for(const slot of ["inn","prayer"] as const){
+        const offers=careOffers(ix,t).filter(q=>q.slot===slot);
+        if(!offers.length)continue;
+        if(slot==="inn")care.tavernDays++;else care.templeDays++;
+        const reserve=7*retainerBill(ix,{...t,outings:[]})+t.roster.reduce((n,h)=>n+(h.owed??0),0);
+        const options=offers.map(q=>({q,nights:q.changes.reduce((s,c)=>s+c.from-c.to,0)}))
+          .filter(({q,nights})=>!q.blocked&&nights>0&&t.gold>=q.price+reserve)
+          .sort((a,b)=>b.nights/b.q.price-a.nights/a.q.price);
+        const best=options[0];
+        if(best&&flag("buy-care")){
+          const {q,nights}=best;
+          t=buyCare(ix,t,q.kind,q.id);
+          if(slot==="inn")care.tavernBuys++;else care.templeBuys++;
+          care.gold+=q.price;
+          care.heroNights+=nights;
+        }
       }
     }
     t = step(t);
@@ -771,6 +794,7 @@ function play(seed: number, print: boolean) {
       gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
+  if(flag("care"))console.log("Recovery",JSON.stringify({seed,day:t.day,...care,finalGold:t.gold}));
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,
     fallen:t.memorial.map(m=>[m.day,m.floor,m.fate]),firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
       .map(({day,strength,defence,outcome})=>({day,strength,defence,outcome}))}));

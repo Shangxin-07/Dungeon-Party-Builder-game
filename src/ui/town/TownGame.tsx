@@ -64,6 +64,8 @@ import { ForemansPagesPanel } from "./ForemansPages";
 import { EndingPanel } from "./Ending";
 import { CampPanel, PostsPanel } from "./Posts";
 import { ResearchPanel } from "./Research";
+import {stalledWorkshops} from "../../sim/town/workshops";
+import {ServicesLink} from "./Recovery";
 import { WorkshopsPanel } from "./Workshops";
 import { FolkPanel } from "./Folk";
 import { pressure, recovery } from "./advice";
@@ -578,6 +580,11 @@ export function TownPlay({ initial }: { initial: Game }) {
           {morning && <span key={town.day}>{morning}</span>}
         </div>
         <Watch town={town} act={act}/>
+        <ServicesLink town={town}/>
+        {!town.camp&&!town.closed&&stalledWorkshops(ix,town).map(id=>
+          <button key={id} className="link" onClick={()=>showFold("workshops","bench-"+id)}>
+            {ix.building(id).name} · queue needs a worker
+          </button>)}
         {town.reservation&&<button className="link" onClick={()=>showFold("buildings","town-services")}>
           Reserved gear · collect by day {town.reservation.until} or lose {town.reservation.deposit} gold
         </button>}

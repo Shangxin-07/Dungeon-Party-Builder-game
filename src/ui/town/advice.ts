@@ -1,3 +1,4 @@
+import {healingBonus} from "../../sim/town/read";
 import {reconstruction,dependency} from "../../sim/town/buildings";
 import {rescueArrival} from "../../sim/town/cage";
 import {forecastWords,recentBreaches} from "../../sim/town/read";
@@ -134,7 +135,7 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
   const hurt = home.filter(h => h.injuries.length).sort((a,b) => Number(t.party.includes(b.id)) - Number(t.party.includes(a.id)));
   const hero = hurt[0];
   if (hero && (!fit.length || t.party.includes(hero.id) || t.raids.at(-1)?.day === t.day - 1)) {
-    const days = Math.max(...hero.injuries.map(i => i.days));
+    const days = Math.ceil(Math.max(...hero.injuries.map(i => i.days))/(1+healingBonus(ix,t)));
     return { text: hero.name + " needs " + days + (days === 1 ? " day" : " days") +
       " to heal. Rest with Next day" + (fit.length ? " or rotate in a fit hero." : "."),
       label: "Check roster", fold: "roster", target: "hero-card-" + hero.id };

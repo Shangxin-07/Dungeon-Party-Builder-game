@@ -1,8 +1,9 @@
+import {buyCare,recoveryQuote} from "./recovery";
 import {reconstruction,startRepairs} from "./buildings";
 import type {Index} from "../library";
 import {gearId,stateFor} from "../equipment";
 import {book,edit,news,useMaterials} from "./internal";
-import {awaySet,standing,retainerBill,owedTotal,maxHp} from "./read";
+import {standing,retainerBill,owedTotal} from "./read";
 import {learnMonster,researchTopics} from "./research";
 import {TownError,type TownState} from "./state";
 
@@ -110,19 +111,22 @@ export function reservationMorning(ix:Index,t:TownState){
 export type Order="inn"|"prayer"|"lesson"|"purchase";
 export function quote(ix:Index,t:TownState,kind:Order,id=""){
   const shop=specialist(ix,t);
-  const [building,price]=({inn:["tavern",65],prayer:["temple",110],lesson:["library",125],purchase:["market",shop.price]} as const)[kind];
+  if(kind==="inn"||kind==="prayer"){
+    const {price,blocked}=recoveryQuote(ix,t,kind,id);
+    return {price,blocked,shop};
+  }
+  const [building,price]=({lesson:["library",125],purchase:["market",shop.price]} as const)[kind];
   const stale=t.services?.[kind]===(kind==="purchase"?shop.week:t.day);
-  const hero=t.roster.find(h=>h.id===id&&!awaySet(t).has(id));
   const topic=kind==="lesson"?researchTopics(ix,t).find(x=>x.id==="monster:"+id&&!x.done):undefined;
   const blocked=t.closed||t.camp||!standing(t,building)?"Needs a working "+ix.building(building).name
     :stale?"Already used":t.gold<price?"Short of gold"
     :kind==="purchase"&&t.day<22?"First caravan arrives on day 22"
     :kind==="lesson"&&!topic?"Choose an unfinished study"
-    :kind==="prayer"&&(!hero||(!hero.injuries.length&&hero.hp>=maxHp(ix,hero)))?"Choose a wounded hero at home"
-    :kind==="inn"&&!t.roster.some(h=>!awaySet(t).has(h.id)&&h.fatigue>0)?"No tired guests":undefined;
+    :undefined;
   return {price,blocked,shop};
 }
 export function commission(ix:Index,town:TownState,kind:Order,id=""){
+  if(kind==="inn"||kind==="prayer")return buyCare(ix,town,kind,id);
   const {price,blocked,shop}=quote(ix,town,kind,id);
   if(blocked)throw new TownError(blocked);
   const t=edit(town);
@@ -130,18 +134,8 @@ export function commission(ix:Index,town:TownState,kind:Order,id=""){
   book(t,kind==="purchase"?"trade":"services",-price);
   if(kind==="purchase")t.stash.push(shop.item);
   if(kind==="lesson")learnMonster(ix,t,id,35);
-  if(kind==="inn"){
-    const away=awaySet(t);
-    for(const h of t.roster)if(!away.has(h.id))h.fatigue=Math.max(0,h.fatigue-15);
-  }
-  if(kind==="prayer"){
-    const h=t.roster.find(h=>h.id===id)!;
-    h.hp=maxHp(ix,h);
-    h.injuries=h.injuries.filter(i=>--i.days>0);
-  }
   const detail=kind==="lesson"?"Research · "+ix.monster(id).name+" +35":
-    kind==="purchase"?ix.item(shop.item).name+" delivered to the store room":
-    kind==="inn"?"Hot baths and private rooms for the home crew":"The Temple tended "+t.roster.find(h=>h.id===id)?.name;
+    ix.item(shop.item).name+" delivered to the store room";
   news(t,detail+" · "+price+" gold.","good");
   return t;
 }

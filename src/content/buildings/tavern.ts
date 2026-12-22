@@ -15,7 +15,7 @@ export default defineBuilding({
     {
       cost: 150,
       days: 2,
-      summary: "1 more recruit a day, each the best of 2; +1 morale a day in town",
+      summary: "Hot baths remove 20 fatigue and rooms remove 25 for all guests. 1 more recruit a day, each the best of 2; +1 morale a day in town",
       effects: [
         { type: "recruitOffers", amount: 1 },
         { type: "recruitPicks", amount: 1 },
@@ -27,7 +27,7 @@ export default defineBuilding({
       materials: { "spider-silk": 3 },
       days: 4,
       summary:
-        "2 more recruits a day, each the best of 3, and one of them comes trained and kitted; +2 morale a day in town",
+        "Baths remove 25 fatigue and rooms remove 30. 2 more recruits a day, each the best of 3, and one of them comes trained and kitted; +2 morale a day in town",
       effects: [
         { type: "trainedRecruits", amount: 1 },
         { type: "recruitOffers", amount: 2 },

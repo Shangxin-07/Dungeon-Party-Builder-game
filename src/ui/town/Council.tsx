@@ -1,3 +1,4 @@
+import {Recovery} from "./Recovery";
 import {heldItem,collectItem,reservationOffer,reserveItem} from "../../sim/town/services";
 import {retainerBill,owedTotal} from "../../sim/town/read";
 import {describeItem} from "./shared";
@@ -69,9 +70,8 @@ function Comparison({town:t,item,price}:{town:TownState;item:string;price:number
 }
 
 export function Council({town:t,act}:Props){
-  const [study,select]=useState(""),[patient,choose]=useState("");
+  const [study,select]=useState("");
   if(t.camp||t.closed)return null;
-  const away=awaySet(t);
   const shop=specialist(ix,t);
   const offer=reservationOffer(ix,t),held=heldItem(ix,t);
   function order(kind:Order,label:string,id=""){
@@ -82,14 +82,8 @@ export function Council({town:t,act}:Props){
   return <details id="town-services" className="guild-plan small">
     <summary>Town services · upkeep {7*upkeep(t)} gold/week{held?" · reserved until day "+held.until:""}{t.day>=22?" · "+shop.name:""}</summary>
     <p>Upgraded buildings charge every seventh day after payroll. We protect a week of wages.
-      Rooms, treatment and research are each available once a day. Traders offer one purchase per week.</p>
-    {standing(t,"tavern")?<p>{order("inn","Private rooms · all heroes at home recover 15 fatigue")}</p>:<p>Build a Tavern for private rooms.</p>}
-    {standing(t,"temple")?<p>
-      <select aria-label="Temple patient" value={patient} onChange={e=>choose(e.target.value)}>
-        <option value="">Choose a patient</option>
-        {t.roster.filter(h=>!away.has(h.id)).map(h=><option key={h.id} value={h.id}>{h.name} · {h.hp} HP · {h.injuries.length} injuries</option>)}
-      </select>{" "}{order("prayer","Temple · full HP and one day off injuries",patient)}
-    </p>:<p>Build a Temple for treatment.</p>}
+      Tavern recovery, Temple care and research are each available once a day. Traders offer one purchase per week.</p>
+    <Recovery town={t} act={act}/>
     {standing(t,"library")?<p>
       <select aria-label="Magical research" value={study} onChange={e=>select(e.target.value)}>
         <option value="">Choose a monster</option>

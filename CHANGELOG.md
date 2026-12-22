@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.116–120 · Recovery and workshop planning
+
+- Compare a bath for one hero with rooms for the whole guild. The Tavern and Temple show how many nights of rest a purchase saves each hero and each available crew.
+- Choose first aid, standard care or level-two intensive care. The Apothecary now counts towards estimated recovery time in party planning.
+- Open services and specialist traders directly from town. A stalled workshop points you to the bench that needs a worker.
+- Check the full remaining gold cost of a recipe and queue missing components across workshops. Already queued materials count towards the plan.
+
+[Build notes and measurements](docs/M11.120.md)
+
 ## M11.96–115 · Late sieges and long-term purchases
 
 - Late raids draw stronger forces from neglected floors. Brace and Muster work together, so keeping a crew home and thinning the attacking floor can both change the outcome.

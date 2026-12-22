@@ -306,8 +306,8 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
         text:companionWords(hero,q),request:q});
     }
   }
-  const days = Math.max(0,...crew.map(h=>restDays(ix,h)));
-  const reserves = workers.filter(h=>!t.party.includes(h.id) && !restDays(ix,h));
+  const days = Math.max(0,...crew.map(h=>restDays(ix,h,t)));
+  const reserves = workers.filter(h=>!t.party.includes(h.id) && !restDays(ix,h,t));
   if (days) add({id:"rest",priority:"guide", title:"Give them a breather",
     text:"Allow " + days + (days===1 ? " day" : " days") + " at home for fatigue and injuries. " +
       (reserves.length ? reserves.map(h=>h.name).join(", ") + " can rotate in." : "Use Next day to rest."),action:files});
