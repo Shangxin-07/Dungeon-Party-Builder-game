@@ -1,3 +1,4 @@
+import {trophies,wearGear} from "./forge";
 import { investigateReturn } from "./investigations";
 import {chronicle,note} from "../chronicle";
 import {recover} from "./care";
@@ -111,6 +112,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const kills = heroKills(party, result);
   // Every kill teaches the Library a little (M7.07).
   learnFromKills(ix, t, result.kills);
+  if (result.party.some(h=>h.condition!=="dead")) result.haul.push(...trophies(ix,t,result.kills));
 
   // Searchers who found a lost party bring the news (and anyone alive) home.
   const visited = result.siteVisited ? t.sites.find((s) => s.id === result.siteVisited) : undefined;
@@ -220,6 +222,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   }
 
   const { injuries, fatigue, fights, tiredBy } = wear(ix, t, party, result);
+  if (fights) for (const h of t.roster) if (result.party.some(p=>p.id===h.id)) wearGear(ix,h);
 
   // Porters: they watched the fights and bank some XP for when they train.
   for (const run of result.porters) {

@@ -74,6 +74,11 @@ export class BattleEffects extends BattleBase {
     let raw = this.rng.int(Math.ceil(atk / 2), atk);
     let percent =
       extraPercent + (off?.damagePercent ?? 0) + bonusVsTags(this.passives(actor), target.tags);
+    // Only the striking weapon contributes. Spell damage and the other hand
+    // cannot borrow a rune, even on a weapon with innate tag bonuses.
+    const rune = (off ?? actor.weapon).enchantment;
+    const active = rune && target.tags.includes(rune.tag) ? rune : undefined;
+    if (active) percent += active.percent;
     if (this.ambushing.has(actor.uid) || actor.hidden) percent += AMBUSH_BONUS;
     // Lurking (M9.04): a hero swinging a melee weapon from the back row who
     // isn't hidden can barely reach. Ranged and reach weapons are fine.
@@ -96,7 +101,15 @@ export class BattleEffects extends BattleBase {
           : `${actor.name} hits ${target.name}${withWeapon}.`,
       });
     }
-    this.damage(target, Math.round(raw), off?.damageType ?? actor.weapon.damageType, true, actor);
+    const before = target.hp;
+    const effect = (off ?? actor.weapon).rune;
+    this.damage(target, Math.round(raw), off?.damageType ?? actor.weapon.damageType, true, actor, active?.name);
+    if (target.hp < before && actor.state === "up") {
+      if (effect === "thirst" && actor.hp < actor.derived.maxHp)
+        this.heal(actor, Math.ceil((before - Math.max(0,target.hp))/8), actor.uid);
+      if (effect === "embers" && target.state === "up")
+        this.damage(target, 2, "fire", false, actor, "Embers");
+    }
     return true;
   }
 
@@ -106,6 +119,7 @@ export class BattleEffects extends BattleBase {
     type: DamageType,
     armored: boolean,
     source?: Fighter,
+    rune?: string,
   ): void {
     // A ward nothing gets through until the guild has researched it (M7.07).
     const ward = this.wardOf(target);
@@ -145,6 +159,7 @@ export class BattleEffects extends BattleBase {
       });
       return;
     }
+    if (rune) note += " (" + rune + ")";
     target.hp = Math.max(0, target.hp - amount);
     this.emit({
       kind: "damage",

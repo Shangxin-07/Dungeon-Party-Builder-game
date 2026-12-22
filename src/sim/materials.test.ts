@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { heroNames, library, materials } from "../content";
 import type { Library } from "../content/types";
+import { offers, trophies } from "./town/forge";
 import { indexLibrary } from "./library";
 import { rollLootTable } from "./loot";
 import { createRng } from "./rng";
@@ -35,7 +36,9 @@ describe("materials", () => {
   });
 
   it("each turn up in some loot table (or a workshop), and something needs each one", () => {
+    const town = fresh(2);
     const dropped = new Set([
+      ...trophies(ix,town,library.monsters.map(m=>m.id)).map(h=>h.item),
       ...library.lootTables.flatMap((t) => t.entries.map((e) => e.item)),
       // M7.14: some are only made, like planks at the Sawmill.
       ...library.recipes.map((r) => r.makes),
@@ -52,6 +55,9 @@ describe("materials", () => {
         ]),
       ),
     );
+    for (const item of ["sword","chainmail"])
+      for (const offer of offers(ix,town,{item}))
+        for (const part of Object.keys(offer.cost)) wanted.add(part);
     for (const r of library.recipes) for (const m of Object.keys(r.materials)) wanted.add(m);
     // M7.16: stairhead barricades.
     for (const b of library.barricades) for (const m of Object.keys(b.materials)) wanted.add(m);

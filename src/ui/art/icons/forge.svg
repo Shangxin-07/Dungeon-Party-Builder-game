@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32" shape-rendering="crispEdges">
+  <!-- Two square icons, kept on a whole-pixel grid. -->
+  <g stroke-linejoin="round" stroke-linecap="square">
+    <path stroke="#231a1d" stroke-width="5" d="M4 28 23 9"/>
+    <path stroke="#a75b32" stroke-width="3" d="M4 28 23 9"/>
+    <path stroke="#efb960" d="M3 28 21 10"/>
+    <path fill="#7498ae" stroke="#152135" stroke-width="2" d="M18 11 22 5 30 2 27 11 21 14Z"/>
+    <path fill="#e4faff" d="M18 11 22 5 30 2 21 12Z"/>
+    <path stroke="#271c21" stroke-width="5" d="M15 10 22 17"/>
+    <path stroke="#d99139" stroke-width="3" d="M15 10 22 17"/>
+    <path stroke="#fff0a2" d="M15 9 21 15"/>
+    <path stroke="#42283a" stroke-width="5" d="M36 28 55 9"/>
+    <path stroke="#9d542d" stroke-width="3" d="M36 28 55 9"/>
+    <path stroke="#f2b75d" d="M36 27 53 10"/>
+    <path fill="#557889" stroke="#152135" stroke-width="2" d="M40 4 47 3 53 5 60 12 62 19 57 22 52 16 52 13 47 8Z"/>
+    <path fill="#d8eced" d="M40 4 47 3 53 5 60 12 62 19 58 14 51 7Z"/>
+    <path fill="#b87b27" stroke="#392234" d="M48 10 53 5 59 11 54 16Z"/>
+    <path fill="#ffe78b" d="M51 10 53 8 56 11 54 13Z"/>
+    <path stroke="#faad53" stroke-width="2" d="M35 26 38 29 M40 21 43 24"/>
+  </g>
+</svg>

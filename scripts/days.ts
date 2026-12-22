@@ -1,4 +1,5 @@
 import {awaySet} from "../src/sim/town/read";
+import {canWork} from "../src/sim/town/workshops";
 /**
  * Play a town for a few weeks with a simple bot and print what the dungeon
  * does day by day: population and monster level per floor, what climbs out
@@ -6,6 +7,7 @@ import {awaySet} from "../src/sim/town/read";
  *
  *   npm run days                               # 40 days, sending a party to floor 1
  *   npm run days -- --gate-opening --parties --policy 1 --days 40 --runs 200 --seed 1
+ *   npm run days -- --first-levels --policy climb # build facilities, delay upgrades
  *   npm run days -- --policy idle              # never go down: watch it get worse
  *   npm run days -- --campaign --metrics --gate-opening --parties --policy climb --build --investigate --days 60 --runs 20 --seed 1
  *   npm run days -- --policy 2 --build         # floor 2 trips, build defences when affordable
@@ -31,6 +33,7 @@ import {awaySet} from "../src/sim/town/read";
  * alternates them, the way a player with two parties on file would. With --build it also builds and upgrades everything else once
  * the defences are up, cheapest first, keeping a few days' wages in hand.
  */
+import { atForge, offers as smithOffers, forge } from "../src/sim/town/forge";
 import {available,needsHeir,preferred,respond,openTrails,inheritTrail} from "../src/sim/town/investigations";
 import {exportSave,importSave} from "../src/sim/save";
 import {grant} from "../src/sim/town/leave";
@@ -154,7 +157,9 @@ function targetFloor(t: TownState): number {
   const avg = heroes.reduce((s, h) => s + h.level, 0) / Math.max(1, heroes.length);
   return Math.max(1, Math.min(deepestFloor, 1 + Math.floor(avg / 2)));
 }
-const build = flag("build");
+// A player who builds each facility but delays upgrades.
+const firstLevels = flag("first-levels");
+const build = flag("build") || firstLevels;
 const rotate = !flag("static");
 const runs = Number(arg("runs") ?? 1);
 const seed0 = Number(arg("seed") ?? 1);
@@ -222,7 +227,8 @@ function sawPlanks(t: TownState): TownState {
   if (t.camp || !benches(ix, t, "sawmill")) return t;
   const shop = t.workshops.sawmill ?? { workers: [], queue: [] };
   if (!shop.workers.length) {
-    const h = t.roster.find((x) => !awaySet(t).has(x.id) && !t.party.includes(x.id) && !x.porter);
+    const away = awaySet(t);
+    const h = t.roster.find((x) => canWork(x, away) && !x.untrained && !t.party.includes(x.id) && !x.porter);
     if (h) t = assignBench(ix, t, h.id, "sawmill");
   }
   const queued = t.workshops.sawmill?.queue.length ?? 0;
@@ -375,7 +381,7 @@ function step(t: TownState): TownState {
       id: string;
       lvl?: { materials?: Record<string, number>; renown?: number };
     }) =>
-      x.lvl &&
+      x.lvl && (!firstLevels || !t.buildings[x.id]) &&
       !t.damaged.includes(x.id) &&
       !underConstruction(t, x.id) &&
       !materialsShort(ix, t, x.lvl.materials) &&
@@ -634,6 +640,7 @@ const goldAt: Record<number, number[]> = {};
 
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
+  let smithGold = 0;
   if (!gateOpening) t = autoStart(ix,t);
   const trips:object[]=[];
   const checkpoints:object[]=[];
@@ -663,6 +670,17 @@ function play(seed: number, print: boolean) {
       t=answerInvestigations(t);
       if(t.day%30===0)t=importSave(ix,exportSave(t,new Date(0)));
     }
+    // Optional player policy. Keep a cash buffer and only improve equipped items.
+    if (flag("forge") && !t.camp && t.buildings.blacksmith) {
+      for (const ref of atForge(ix,t)) {
+        if (!ref.heroId) continue;
+        const work = smithOffers(ix,t,ref).find(d => !d.blocked &&
+          (d.action==="Repair" ? (ix.item(ref.item).gear?.wear??0)>=6 : d.action==="Reforge to Fine"));
+        if (!work || t.gold-work.gold < Math.max(200,retainerBill(ix,t)*4)) continue;
+        t = forge(ix,t,ref,work.action);
+        smithGold += work.gold;
+      }
+    }
     t = step(t);
     if(flag("metrics"))for(const n of t.pit)nights.set(n.day,n);
     const store = { ...t.materials };
@@ -688,6 +706,7 @@ function play(seed: number, print: boolean) {
       if(flag("metrics"))trips.push({
         day:trip.day,back:trip.back,target:trip.result.orders.targetFloor,depth:trip.result.deepestFloor,
         outcome:trip.result.outcome,kills:trip.result.floorKills,coins:trip.coins,sales:trip.receipts?.sales,
+        finds:trip.result.haul.filter(h=>!h.keep).map(h=>[h.item,h.value]),
         value:trip.goldEarned,injuries:Object.keys(trip.injuries??{}).length,
         crew:trip.party.map(h=>({level:h.level,alignment:h.alignment,weapon:h.equipment.weapon,armour:h.equipment.armor}))
       });
@@ -735,8 +754,8 @@ function play(seed: number, print: boolean) {
       gold:t.gold,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
-  if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,checkpoints,trips,
-    ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
+  if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,
+    firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")
       .map(({day,strength,defence,outcome})=>({day,strength,defence,outcome}))}));
   tally.unpaid += unpaidDays.size;
   tally.rose += roseNews.size;

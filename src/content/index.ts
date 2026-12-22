@@ -74,6 +74,10 @@ import mageMilestones from "./perks/milestones/mage";
 import scoutMilestones from "./perks/milestones/scout";
 import clericMilestones from "./perks/milestones/cleric";
 import advancedMilestones from "./perks/milestones/advanced";
+import { components, arsenal } from "./arsenal";
+import { enchantments, inscribedWeapons } from "./enchantments";
+import boarSpear from "./items/boar-spear";
+import warPick from "./items/war-pick";
 import maceItem from "./items/mace";
 import prayerAbility from "./abilities/prayer";
 import smiteAbility from "./abilities/smite";
@@ -655,6 +659,7 @@ export const classes: readonly ClassDef[] = [
 ];
 /** Building materials and rarer things: items the guild keeps rather than sells. */
 export const materials: readonly ItemDef[] = [
+  ...components,
   timberMaterial,
   // Sawn at the Sawmill (M7.14).
   planksMaterial,
@@ -752,7 +757,9 @@ const stones = sealStones(shards, sealingRules);
 /** Posts round the pit (DESIGN.md §8): duties for heroes at home. */
 export const posts: readonly PostDef[] = [barricadePost, lookoutPost, salvagePost, seamPost];
 
-export const items: readonly ItemDef[] = [
+const baseItems: readonly ItemDef[] = [
+  ...arsenal,
+  boarSpear, warPick,
   axeItem,
   bandagesItem,
   chainmailItem,
@@ -824,6 +831,7 @@ export const items: readonly ItemDef[] = [
   ...stones.items,
   ...relics,
 ];
+export const items: readonly ItemDef[] = [...baseItems, ...inscribedWeapons(baseItems)];
 export const abilities: readonly AbilityDef[] = [
   fireboltAbility,
   flameWaveAbility,
@@ -1299,6 +1307,7 @@ export const events: readonly EventDef[] = [
 export const library: Library = {
   classes,
   items,
+  enchantments,
   abilities,
   statuses,
   monsters,

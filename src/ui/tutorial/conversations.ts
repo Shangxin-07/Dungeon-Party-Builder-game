@@ -287,12 +287,12 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     text:"Allow " + days + (days===1 ? " day" : " days") + " at home for fatigue and injuries. " +
       (reserves.length ? reserves.map(h=>h.name).join(", ") + " can rotate in." : "Use Next day to rest."),action:files});
   const deeper = pushDeeper(ix,t);
-  if (deeper) add({id:"deeper-"+deeper.floor,priority:"urgent",title:"Floor "+deeper.floor+" is picked clean",
-    text:"Our last two delves there slew "+deeper.kills.join(" and ")+" monsters. Floor "+deeper.floor+
-      " won’t pay the wages any more, and every trip still wears the party down. Push on to floor "+deeper.next+", "+
-      deeper.name+": that’s where the money is now. Set Floor to "+deeper.next+" in the orders, and update any party on file still aimed at floor "+
-      deeper.floor+"."+(deeper.scouted ? "" : " A scout mission there first is cheap insurance."),
-    action:jump("Change the orders","party","party-orders")});
+  if (deeper) add({id:"deeper-"+deeper.floor,priority:"guide",title:"A quieter floor "+deeper.floor,
+    text:"The last two crews reported "+deeper.kills.join(" and ")+" kills there. "+
+      (deeper.floor===1?"The richer finds can fetch more in "+deeper.name+". ":"We could try "+deeper.name+" next. ")+
+      (deeper.scouted?"Check the scouting report before committing a crew.":"Consider scouting floor "+deeper.next+" first.")+
+      " When you’re ready, change Floor in the orders and update your saved crew.",
+    action:jump("Review the orders","party","party-orders")});
   if (t.trips.length || t.outings.length) {
     const short = 8-ready.length;
     const clerics = coverage(ix,t).clerics;

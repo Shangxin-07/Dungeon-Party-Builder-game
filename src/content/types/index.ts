@@ -28,6 +28,7 @@ export type {
   ClassDef,
   ItemSlot,
   ItemDef,
+  EnchantmentDef,
   AbilityDef,
   StatusDef,
   MonsterDef,

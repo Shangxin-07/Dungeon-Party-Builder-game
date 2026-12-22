@@ -25,6 +25,8 @@ import emberDeeps from "./icons/ember-deeps.png?inline";
 import kiln from "./icons/kiln.png?inline";
 import specimens from "./icons/specimens.png?inline";
 import supplies from "./icons/supplies.png?inline";
+import arsenal from "./icons/arsenal.svg?inline";
+import forge from "./icons/forge.svg?inline";
 import weapons from "./icons/weapons.png?inline";
 
 /** Cut icon sheets: a PNG of square cells, `cell` pixels each, in the grid ICON_SHEETS gives. */
@@ -32,6 +34,8 @@ export const ICON_ART: Partial<Record<IconSheet, { url: string; cell: number }>>
   classes: { url: classes, cell: 64 },
   "monsters-1": { url: monsters1, cell: 64 },
   "monsters-2": { url: monsters2, cell: 64 },
+  arsenal: { url: arsenal, cell: 32 },
+  forge: { url: forge, cell: 32 },
   weapons: { url: weapons, cell: 64 },
   heirlooms: { url: heirlooms, cell: 16 },
   armour: { url: armour, cell: 64 },
@@ -140,8 +144,13 @@ export function MonsterIcon({ id, name, size }: { id?: string; name: string; siz
 }
 
 /** An item's icon. A specimen with no art of its own borrows its monster's. */
-export function ItemIcon({ id, size }: { id: string; size?: number }) {
-  const item = ix.lib.items.find((x) => x.id === id);
+export function ItemIcon({ id, size = 20 }: { id: string; size?: number }) {
+  const item = id.includes("~") ? ix.item(id) : ix.lib.items.find((x) => x.id === id);
+  if (item?.baseWeapon && (item.enchantment || item.gear?.rune!=="none")) return <span style={{position:"relative",display:"inline-flex"}} title={item.name}>
+    <Icon icon={ix.item(item.baseWeapon).icon} name={item.name} size={size} />
+    <span aria-hidden="true" style={{position:"absolute",bottom:0,right:0,color:"#adfff5",fontSize:size*0.55,
+      lineHeight:1,textShadow:"0 0 3px #05354a, 0 0 2px black"}}>✦</span>
+  </span>;
   const from = item?.research?.monsters?.[0];
   const icon = item?.icon ?? (from ? ix.lib.monsters.find((m) => m.id === from)?.icon : undefined);
   return <Icon icon={icon} name={item?.name ?? id} size={size} />;

@@ -43,6 +43,12 @@ export function validateLibrary(lib: Library): string[] {
   };
   const classIds = ids("class", lib.classes);
   const itemIds = ids("item", lib.items);
+  const runeIds = ids("enchantment", lib.enchantments);
+  for (const r of lib.enchantments) {
+    if (!lib.monsters.some(m => m.tags.includes(r.tag))) err("Unknown enchantment target " + r.tag);
+    if (![r.gold, r.ore, r.percent, r.smith].every(n => Number.isInteger(n) && n > 0))
+      err("Invalid enchantment costs or bonus for " + r.id);
+  }
   const abilityIds = ids("ability", lib.abilities);
   const statusIds = ids("status", lib.statuses);
   const monsterIds = ids("monster", lib.monsters);
@@ -163,6 +169,9 @@ export function validateLibrary(lib: Library): string[] {
 
   for (const i of lib.items) {
     const w = `item "${i.id}"`;
+    if (i.enchantment && (!runeIds.has(i.enchantment.id) || i.slot !== "weapon" ||
+        !lib.items.some(b => b.id === i.baseWeapon && b.slot === "weapon" && !b.enchantment)))
+      err(w + ": invalid enchanted weapon");
     if (i.slot === "weapon" && !i.damageType) err(`${w}: weapons need a damageType`);
     if (i.slot === "consumable" && !i.use?.length) err(`${w}: consumables need a "use"`);
     if (i.slot === "material" && (i.passives?.length || i.use?.length || i.valueRange))

@@ -74,8 +74,11 @@ export interface Topic {
 function nextUnlock(ix: Index, def: MonsterDef, tier: number): string {
   const [studied, mastered] = ix.lib.research.damage;
   const ward = def.ward && def.ward.tier === tier + 1 ? `; breaks its ward (${def.ward.name})` : "";
-  if (tier <= 1)
-    return `Studied: +${studied}% damage against it, its weak spots and tricks known${ward}`;
+  if (tier <= 1) {
+    const runes = ix.lib.enchantments.filter(r => def.tags.includes(r.tag)).map(r => r.name);
+    return `Studied: +${studied}% damage against it, its weak spots and tricks known${ward}` +
+      (runes.length ? ". Blacksmith runes · " + runes.join(", ") : "");
+  }
   if (tier === 2) return `Mastered: +${mastered}% damage against it, its resistances halved${ward}`;
   return "Mastered: there's nothing more to learn";
 }

@@ -62,7 +62,8 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
         kill teaches the guild a point too, and specimens from the haul teach more. A Studied
         monster takes +{ix.lib.research.damage[0]}% damage from the guild and its weak spots and
         tricks show in the scouting report; Mastered, +{ix.lib.research.damage[1]}% and its
-        resistances are halved. Some monsters can't be hurt at all until they're researched.
+        resistances are halved. Studying a monster can unlock a weapon rune at the Blacksmith.
+        Some monsters can't be hurt at all until they're researched.
       </p>
       {desks ? (
         <>

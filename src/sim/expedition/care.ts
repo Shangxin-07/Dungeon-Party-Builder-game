@@ -1,3 +1,4 @@
+import {forgeable, gearId, stateFor} from "../equipment";
 /**
  * Looking after the party: hurting and healing, first aid between rooms, and
  * what fits in the packs.
@@ -133,8 +134,14 @@ export class TripCare extends TripBase {
       return;
     }
     const appraiser = this.best("appraisal");
-    for (const id of found) {
-      const def = this.ix.item(id);
+    for (let id of found) {
+      let def = this.ix.item(id);
+      if (forgeable(def) && !def.gear && !def.tags.includes("legendary")) {
+        const roll = this.qualityRng.int(1,100);
+        const quality = roll<=10 ? 0 : roll>98 && this.depth>=4 ? 3 : roll>90-this.depth ? 2 : 1;
+        id = gearId({...stateFor(def),quality});
+        def = this.ix.item(id);
+      }
       if (def.slot === "consumable") {
         const taker = [...this.conscious()].sort((a, b) => a.pack.length - b.pack.length)[0];
         if (!taker) return;
@@ -142,7 +149,7 @@ export class TripCare extends TripBase {
         this.emit("loot", `${taker.name} finds ${an(def.name)} ${from}.`);
         continue;
       }
-      const value = rollValue(def, this.rng, this.depth);
+      const value = rollValue(def, this.rng, this.depth, this.extras.openingLoot);
       const estimate = appraise(value, appraiser?.value ?? 0, this.rng);
       const item: HaulItem = { item: id, value, estimate };
       if (this.searching) item.hidden = true;

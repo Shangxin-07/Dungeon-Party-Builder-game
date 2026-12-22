@@ -71,6 +71,7 @@ export class TripBase {
    */
   protected shardRng: Rng;
   /** Backstory moments (M8.31) roll on their own stream as well. */
+  protected qualityRng: Rng;
   protected momentRng: Rng;
   protected momentsHad: TripMoment[] = [];
   /** Shard sources found this trip, and the bearer leading the group just rolled. */
@@ -125,6 +126,7 @@ export class TripBase {
     // doesn't change what happens in the rest of the trip.
     this.secretRng = createRng((seed ^ 0x5ec2e7) >>> 0);
     this.shardRng = createRng((seed ^ 0x54a2d5) >>> 0);
+    this.qualityRng = createRng((seed ^ 0x217c42) >>> 0);
     this.momentRng = createRng((seed ^ 0x6d0e27) >>> 0);
     this.floors = floors?.map((f) => ({ ...f }));
     this.party = party.map((h) => ({

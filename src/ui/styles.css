@@ -3936,3 +3936,13 @@ sup.down {
 .speaker.moment:not(.compact) { border-color: #edbc72; box-shadow: inset 0 0 22px #80461840; }
 .speaker.moment:not(.compact) .speaker-face .portrait { width: 110px; height: 110px; }
 .speaker.moment .speaker-name strong { color: #ffe2ab; }
+
+/* Keep long weapon and rune names within the workshop on narrow screens. */
+#enchantments {
+  border-block: 1px solid currentColor;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+#enchantments h4 { margin: 0.75rem 0 0.25rem; }
+.rune-options label { flex: 1 1 14rem; min-width: 0; }
+.rune-options select { display: block; width: 100%; max-width: 100%; }

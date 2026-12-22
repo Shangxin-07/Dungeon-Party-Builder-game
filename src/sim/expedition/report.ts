@@ -269,6 +269,8 @@ export interface CarriedGear {
 
 /** What the dungeon holds besides monsters: a site to reach, gear being carried about. */
 export interface ExpeditionExtras {
+  /** Leave the guild's first expeditions on the original loot ranges. */
+  openingLoot?: boolean;
   cover?: Record<string,string>;
   site?: SiteVisit;
   /** Scavenged gear by floor depth. */

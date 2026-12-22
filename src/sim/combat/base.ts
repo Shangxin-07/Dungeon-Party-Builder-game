@@ -115,8 +115,11 @@ export class BattleBase {
       passives: sheet.passives,
       skills: sheet.skills,
       tags: hero.id === this.leaderId ? [...sheet.tags, "leader"] : sheet.tags,
+      renewal: !!hero.equipment.armor && this.ix.item(hero.equipment.armor).gear?.rune==="renewal",
       weapon: weaponDef
         ? {
+            rune: weaponDef.gear?.rune,
+            enchantment: weaponDef.enchantment,
             name: weaponDef.name.toLowerCase(),
             damageType: weaponDef.damageType ?? "crushing",
             ranged: !!weaponDef.ranged,
@@ -125,6 +128,8 @@ export class BattleBase {
         : { name: "fists", damageType: "crushing", ranged: false },
       offhand: off
         ? {
+            rune: off.item.gear?.rune,
+            enchantment: off.item.enchantment,
             name: off.item.name.toLowerCase(),
             damageType: off.item.damageType ?? "crushing",
             damagePercent: off.damagePercent,
