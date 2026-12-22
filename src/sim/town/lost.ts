@@ -4,6 +4,7 @@
  */
 import { heroSheet } from "../hero";
 import type { Index } from "../library";
+import { recordLoss, type LossReport } from "./lossReport";
 import { type LostSite, type Outing, type TownState, TownError, newRecord } from "./state";
 import { haggler, fence, findHero, outingStatus } from "./read";
 import { news, roll, edit, listWords, gearOf, addMaterials } from "./internal";
@@ -142,6 +143,7 @@ export function hearOfLoss(
   // who ran home. The dead are known dead once someone has seen them.
   const missing: string[] = [];
   let dead = 0;
+  const people:LossReport["people"]=[];
   for (const id of members) {
     if (ranHome.has(id) || back.has(id)) continue;
     const h =
@@ -152,6 +154,8 @@ export function hearOfLoss(
     t.porters = t.porters.filter((x) => x !== id);
     const trapped = site?.trapped.some((x) => x.hero.id === id);
     const body = site?.bodies.some((b) => b.hero.id === id);
+    people.push({id,name:h.name,classId:h.classId,alignment:h.alignment,
+      state:!knowWhere?"missing":trapped?"trapped":"dead"});
     if (trapped && knowWhere) continue;
     const known = knowWhere && (!trapped || !!body);
     if (known) dead++;
@@ -176,6 +180,7 @@ export function hearOfLoss(
     p.fatigue = Math.min(100, p.fatigue + ix.lib.wear.fatiguePerFight * fights);
   }
   const fallen = dead + missing.length;
+  recordLoss(t,o,people,knowWhere?floor:undefined);
   const already = o.givenUp !== undefined;
   if (fallen && !already) guildFeels(ix, t, { fallenComrades: fallen }, new Set());
   // Deserters who made it home (M7.05): the dead's friends won't forgive them.
@@ -266,6 +271,8 @@ export function giveUp(ix: Index, town: TownState, outingId: string): TownState 
     return t;
   }
   o.givenUp = t.day;
+  recordLoss(t,o,[...o.party,...o.porterParty].filter(h=>findHero(t,h.id)).map(({id,name,classId,alignment})=>
+    ({id,name,classId,alignment,state:"missing"})));
   const names: string[] = [];
   for (const id of [...o.heroes, ...o.porters]) {
     const h = findHero(t, id);

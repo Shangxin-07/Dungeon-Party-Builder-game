@@ -1,6 +1,6 @@
 import { approach, pursuits } from "./town/threads";
 import {otherTrails} from "./otherTrails";
-import {rotate} from "./town/episodes";
+import {draw,rotate} from "./town/episodes";
 import type { Hero } from "./hero";
 import type { Index } from "./library";
 import type { ExpeditionResult } from "./expedition";
@@ -153,6 +153,10 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     delete rec.unfinishedTrail;
     const name=path.name+" · "+h.name+" "+h.surname;
     life.relic={name,bonus:(life.branch??0)%2?alternateBonus[h.backstory]:"attack",day:t.day,trips:0,kills:0};
-    announce(path.ending+" I wear "+path.name+" to remember it by.");
+    announce(path.ending+" "+[
+      "I wear "+path.name+" to remember it by.","I pinned "+path.name+" inside my coat, next to my heart.",
+      "I showed the others "+path.name+" over supper. Even the cook stopped to listen.",
+      "I almost left "+path.name+" behind. I’m glad I didn’t.","When I close my hand around "+path.name+", I’m back there."
+    ][draw(t,"relic-ending",5)]);
   }
 }

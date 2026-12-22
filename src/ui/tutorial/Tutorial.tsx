@@ -321,6 +321,11 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
             <span className="muted">{hero ? ix.cls(hero.classId).name + " · L" + hero.level + " · " + hero.morale + " morale" :
               town.camp ? "Camp clerk" : "Guild Advisor"}</span>
             {!!unread.length&&<button className="link small" onClick={()=>browse(unread[0]!.id)}>{unread.length} unread · {unread[0]!.title}</button>}
+            {!tucked && <div>{[...new Set(queue.map(category))].map(section=>{
+              const group=queue.filter(m=>category(m)===section);
+              return <button key={section} className="link small" aria-pressed={category(current)===section}
+                onClick={()=>browse((group.find(m=>unreadMail(book,m))??group[0]!).id)}>{section} ({group.length}) </button>;
+            })}</div>}
             {!tucked && <div className="speaker-nav">
               <button aria-label="Previous message" disabled={lane.length<2} onClick={()=>cycle(-1)}>‹</button>
               <span>{category(current)} {pos+1}/{lane.length}</span>

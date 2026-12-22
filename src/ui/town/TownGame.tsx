@@ -1,3 +1,4 @@
+import { GuildDesk } from "./GuildDesk";
 import { Briefing } from "./Briefing";
 import {addParty,fileDrift,fileGap,filedCrew,freePartyName,saveParty} from "../../sim/town/parties";
 import { kitParty } from "../../sim/town/gear";
@@ -575,6 +576,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <div role="status" aria-atomic="true" className="morning-report">
           {morning && <span key={town.day}>{morning}</span>}
         </div>
+        {!town.camp && <GuildDesk town={town} act={act}/>}
         {!town.camp && <Briefing town={town} needs={needs} risk={risk}/>}
         {crisis && <button className="btn small" onClick={() => setDeferred(false)}>
           {crisis.available ? "Review volunteers or close guild" : "Review insolvency"}

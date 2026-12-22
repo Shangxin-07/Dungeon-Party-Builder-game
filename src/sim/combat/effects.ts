@@ -104,7 +104,7 @@ export class BattleEffects extends BattleBase {
     }
     const before = target.hp;
     const effect = (off ?? actor.weapon).rune;
-    this.damage(target, Math.round(raw), off?.damageType ?? actor.weapon.damageType, true, actor, active?.name, plain);
+    this.damage(target, Math.round(raw), off?.damageType ?? actor.weapon.damageType, true, actor, active?.name, plain, rune?.name);
     if (target.hp < before && actor.state === "up") {
       if (effect === "thirst" && actor.hp < actor.derived.maxHp)
         this.heal(actor, Math.ceil((before - Math.max(0,target.hp))/8), actor.uid, "Thirst");
@@ -122,12 +122,14 @@ export class BattleEffects extends BattleBase {
     source?: Fighter,
     rune?: string,
     plain?: number,
+    equipped?: string,
   ): void {
     // A ward nothing gets through until the guild has researched it (M7.07).
+    const strike=equipped&&source ? {runeStrike:{name:equipped,matched:!!rune,wielder:source.name}} : {};
     const ward = this.wardOf(target);
     if (ward) {
       this.emit({
-        kind: "damage",
+        kind: "damage", ...strike,
         target: target.uid,
         amount: 0,
         text: `${target.name} shrugs it off (${ward}).`,
@@ -155,7 +157,7 @@ export class BattleEffects extends BattleBase {
     else if (source?.hidden && armored) note += " (from the shadows!)";
     if (amount === 0) {
       this.emit({
-        kind: "damage",
+        kind: "damage", ...strike,
         target: target.uid,
         amount: 0,
         text: `${target.name} shrugs it off${note}.`,
@@ -169,6 +171,7 @@ export class BattleEffects extends BattleBase {
       kind: "damage",
       target: target.uid,
       amount,
+      ...strike,
       ...(rune ? {enchantment:{name:rune,amount:extra}} : {}),
       text: `${target.name} takes ${amount} ${type} damage${note}.`,
       hp: this.hp(target),

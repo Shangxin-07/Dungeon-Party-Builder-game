@@ -12,9 +12,10 @@ import {
   resurrect,
   resurrectQuote,
   materialWords,
-  riseDays,
+
   type TownState,
 } from "../sim/town";
+import {risingNight} from "../sim/town/read";
 import { risenName } from "../sim/fallen";
 import { heroTitle } from "../sim/hero";
 import { ix } from "./game";
@@ -68,30 +69,31 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
                 return (
                   <p key={x.hero.id} className={late ? "small warn" : "small"}>
                     <strong>{x.hero.name}</strong> ({heroTitle(ix, x.hero)}) is trapped, alive.{" "}
-                    {late
+                    {s.visitor ? "Search underway. The clock is paused until the party returns." : late
                       ? `A party leaving today would get there too late.`
                       : `${left} ${left === 1 ? "day" : "days"} left: a party leaving today reaches them on day ${arrive}.`}
                   </p>
                 );
               })}
               {s.bodies.map((b) => {
-                const rises = b.died + riseDays(ix, town);
+                const rises = risingNight(ix,town,b.died,s.heard);
                 return (
                   <p key={b.id} className={b.risen ? "small muted" : "small warn"}>
                     <strong>{b.hero.name}</strong>
-                    {b.risen
+                    {s.visitor ? " · Site secured during the search. Rising is paused until the party returns." : b.risen
                       ? "'s remains lie here, put down for good."
+                      : rises===Infinity?"’s remains lie still."
                       : `'s body lies here. Unless it's brought home, it rises on day ${rises}.`}
                   </p>
                 );
               })}
               <p className="small">
-                {gear ? `${gear} pieces of their gear` : "None of their gear"}
+                {gear ? `${gear} ${gear===1?"piece":"pieces"} of their gear` : "None of their gear"}
                 {loot ? ` and ${loot} things they'd found` : ""} still lie there.
                 {gear || loot ? " Monsters pick it over every night." : ""}
               </p>
               {s.visitor ? (
-                <p className="small muted">A party is on its way there.</p>
+                <p className="small muted">{town.outings.find(o=>o.id===s.visitor)?.name??"Search party"} dispatched. Recovery confirmed on return.</p>
               ) : planned ? (
                 <PlannedNote act={act} />
               ) : (

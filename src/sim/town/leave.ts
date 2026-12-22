@@ -44,7 +44,7 @@ export function culture(t:TownState){
   return score>=3?"Look after our own":score<=-3?"Orders above all":"Finding our feet";
 }
 export function needWords(h:Hero,q:Need) {
-  const ask=line(q,0)+" "+(q.kind==="family"?voice(h,"Please find someone to take my watch.","I need to leave today.","Don’t make me bloody beg."):request(h,q.scene??0));
+  const ask=line(q,0)+" "+(q.kind==="family"?voice(h,"Please find someone to take my watch.","I need to leave today.","Don’t make me bloody beg."):request(h,(q.scene??0)%5));
   return (q.later?"I’ve asked before. ":"")+ask+" Leave by day "+q.due+
     (q.kind==="family"?" or I’ll miss my last goodbye.":" or I’ll miss my chance.")+
     " Away "+trips[q.kind].days+" days.";
@@ -55,7 +55,8 @@ export function blocked(t:TownState,h:Hero,kind:Purpose){
   if(q?.id===h.id)return q.kind===kind?undefined:"Answer the current request first";
   if(kind==="exam"&&fullyQualified(t,h))return "All qualifications earned";
   const last=t.personal?.visits[h.id]?.[kind];
-  if(last!==undefined&&t.day-last<24)return "Available day "+(last+24);
+  const wait=kind==="family"?60:24;
+  if(last!==undefined&&t.day-last<wait)return "Available day "+(last+wait);
   if(t.companions.requests.some(r=>r.who===h.id&&r.state==="apart"&&!r.answered))return "Resolve the broken promise first";
 }
 export function grant(town:TownState,id:string,kind:Purpose){
@@ -106,6 +107,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   delete m.heard;
   p.care=Math.max(-6,p.care-(death?3:1));
   (t.sceneCounts??={})["rest/"+h.id]=t.day;
+  if(death)(p.visits[h.id]??={}).family=t.day;
   if(death)markKin(t,h.id,q.relative!,"deceased");
   if(death)(p.bereaved[h.id]??=[]).push(q.relative!);
   const words=death?voice(h,
@@ -202,7 +204,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
       const kind=cycle[(p.serial+offset)%cycle.length]!;
       if(kind==="family" && t.day<25)continue;
       const eligible=t.roster.filter(h=>readyAtHome(h,away)&&!h.untrained&&!preoccupied(t,h)&&
-        t.day-(t.sceneCounts?.["rest/"+h.id]??-12)>=12&&t.day-(p.visits[h.id]?.[kind]??-24)>=24&&(t.records[h.id]?.trips??0)>=3&&
+        t.day-(t.sceneCounts?.["rest/"+h.id]??-12)>=12&&t.day-(p.visits[h.id]?.[kind]??-100)>=(kind==="family"?60:24)&&(t.records[h.id]?.trips??0)>=3&&
         (kind!=="exam"||!fullyQualified(t,h))&&(kind!=="family"||relatives(t,h).length>0));
       const h=eligible.length?eligible[p.serial%eligible.length]:undefined;
       if(h){

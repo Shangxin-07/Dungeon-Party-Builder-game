@@ -107,13 +107,14 @@ export function PitPanel({
         {ahead.map((f, i) => (
           <Gauge
             key={f.day}
-            label={i === 0 ? "Tonight, if no monsters are slain" : `Night of day ${f.day}`}
+            label={(i===0?"Tonight":"Night "+f.day)+(f.estimate===undefined?" · no kills":
+              " · estimate "+f.estimate+" from "+f.samples+" comparable trips · no-kill limit")}
             value={f.strength}
             defence={def}
             top={top}
             note={
               f.strength > def
-                ? `A raid is coming unless a party thins out the dungeon first. ${f.strength - def} strength will get past the walls.`
+                ? `Without kills below, ${f.strength - def} strength will get past the walls.`
                 : "The walls should hold."
             }
           />

@@ -6,7 +6,9 @@ import { fatigueTier, inCampClass } from "../hero";
 import type { Index } from "../library";
 import { gearCheck } from "../report";
 import { edit, news } from "./internal";
-import { awaySet, defence, fitForPost, forecast, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
+import {startFloor} from "../expedition/clock";
+import {forwardCamp} from "./digging";
+import { usualHours, liftFloors, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
 import { makeHero } from "./start";
 import { newRecord, TownError, type TownState } from "./state";
 
@@ -54,6 +56,22 @@ export function readyHeroes(ix: Index, town: TownState) {
 }
 
 /** Only use knowledge available before departure. This also handles saved parties. */
+export function endurance(ix:Index,t:TownState) {
+  const crew=t.roster.filter(h=>t.party.includes(h.id));
+  const floor=t.orders.targetFloor;
+  if(!crew.length||floor<3)return;
+  const low=Math.min(...crew.map(h=>h.level));
+  const worn=crew.filter(h=>h.fatigue>=30||h.injuries.length);
+  if(low>=floor&&!worn.length&&floor<5)return;
+  const lift=liftFloors(ix,t),camp=forwardCamp(ix,t);
+  const {first}=startFloor(floor,lift,camp);
+  const hours=Math.ceil(usualHours(ix,t.orders,lift,camp));
+  const climb=first<floor?"the climb through floor "+(floor-1):"the trip home";
+  return "Return risk · roughly "+hours+" hours round trip. "+(low<floor?"Lowest level "+low+" against floor "+floor+". ":"")+
+    (worn.length?worn.map(h=>h.name).join(", ")+" may tire early. ":"")+
+    "Scouting doesn’t clear the route. Save healing for "+climb+" or turn back earlier.";
+}
+
 export function departureRisks(ix: Index, t: TownState): string[] {
   const heroes = t.roster.filter(h => t.party.includes(h.id));
   if (!heroes.length) return [];
@@ -81,6 +99,8 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   const applicant=heroes.find(h=>h.id===leave?.id);
   if(leave&&applicant)reasons.push(applicant.name+" needs leave by day "+leave.due+
     (leave.kind==="family"?". Sending them away risks missing their last goodbye.":". This trip could cost them their chance."));
+  const risk=endurance(ix,t);
+  if(risk)reasons.push(risk);
   const levels = heroes.filter(h => h.levelUps.length);
   if (levels.length) reasons.push("Unspent level-ups · " + levels.map(h => h.name).join(", ") + ". Choose upgrades in Roster.");
   if (heroes.length === 1) reasons.push(reserve.length
@@ -100,7 +120,7 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
   const tonight = forecast(ix,t)[0];
   if (tonight && tonight.strength > walls)
-    reasons.push("Tonight’s forecast is " + tonight.strength + " against " + walls + " defence after departure.");
+    reasons.push("Tonight’s forecast is " + forecastWords(tonight) + " against " + walls + " defence after departure.");
   return reasons;
 }
 

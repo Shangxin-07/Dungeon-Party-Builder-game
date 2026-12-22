@@ -83,7 +83,7 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
         }else if(b.returns>=6){
           other.relationship=b.relationship="friends";
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
-          memory(t,h,"Old hands",friend.name+" knows when I need a hand before I do. Six trips together. We’re friends.");
+          memory(t,h,"Old hands",friend.name+[" knows when I need a hand before I do."," keeps a spare wick for my lamp."," can tell what I’m thinking by the way I hold my pack."," knows exactly when to make me laugh."," and I can take a watch together without saying a word."][draw(t,"friendship",5)]+" We’re friends.");
         }
       }
     }

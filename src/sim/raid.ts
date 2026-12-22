@@ -63,6 +63,7 @@ export interface RaidInput {
   gold: number;
   /** Building ids that raiders could damage (built, not raid-proof, not already damaged). */
   targets: readonly string[];
+  previousBreaches?:number;
   /** What the Library knows about the raiders (M7.07): monster id -> tier. */
   research?: Readonly<Record<string, number>>;
 }
@@ -83,9 +84,10 @@ export function fitDefenders(ix: Index, home: readonly Hero[]): Hero[] {
 
 // The wall filters the wave before the fight. A large breach lets organised
 // groups through with the stragglers. Opening camp raids retain their old size.
-export function breach(strength:number, defence:number, day:number) {
+export function breach(strength:number, defence:number, day:number, previous=0) {
   const gap = Math.max(0,strength-defence);
-  const rank = day<15 ? 0 : gap>=8 ? 2 : gap>=4 ? 1 : 0;
+  const pressure=gap && day>=15 ? Math.min(previous,2) : 0;
+  const rank = day<15 ? 0 : Math.min(2,(gap>=8 ? 2 : gap>=4 ? 1 : 0)+pressure);
   return {gap,rank, name:["Stragglers","Raiding band","Siege party"][rank]!,
     fatigue:rank*8, multiplier:1+rank*0.5};
 }
@@ -112,7 +114,7 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
   };
   if (leftover <= 0) return report;
 
-  const wave = breach(input.strength,input.defence,input.day);
+  const wave = breach(input.strength,input.defence,input.day,input.previousBreaches);
   report.wave = {name:wave.name, fatigue:wave.fatigue};
   const level = Math.max(input.level,1+wave.rank);
   report.raiders = rollEncounter(ix, 1, rng, {
@@ -150,7 +152,7 @@ export function resolveRaid(ix: Index, input: RaidInput, rng: Rng): RaidReport {
   }
 
   if (!won) {
-    report.goldStolen = Math.min(input.gold, leftover * rules.goldPerStrength);
+    report.goldStolen = Math.min(input.gold, (leftover + (input.day>=15?Math.min(2,input.previousBreaches??0):0)) * rules.goldPerStrength);
     const pool = [...input.targets];
     const hits = Math.min(pool.length, Math.floor(leftover / rules.strengthPerDamage));
     for (let i = 0; i < hits; i++) {

@@ -25,7 +25,7 @@ export default defineBuilding({
     },
     {
       cost: 380,
-      materials: { "spider-silk": 4 },
+      materials: { "spider-silk": 4, timber: 4 },
       days: 5,
       summary: "+20% XP from every trip, 4 research desks",
       effects: [

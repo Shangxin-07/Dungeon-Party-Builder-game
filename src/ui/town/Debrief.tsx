@@ -1,4 +1,4 @@
-import { runeTotals } from "../../sim/equipment";
+import { runeHits, runeTotals } from "../../sim/equipment";
 /**
  * The debrief (M7.03, DESIGN.md §17.4): when a party is back, what the trip
  * amounted to (the tally, each line opening to the detail), and the haul
@@ -173,10 +173,11 @@ function Debrief({
         <strong>{net === undefined ? "Sale history unavailable" :
           (balance.pending ? "Estimated " : "") + (net > 0 ? "+" : "") + net + " gold after shares"}</strong>
         {balance.pending > 0 && <div>Current trip balance {balance.net} gold · selected sales +{expected} pending</div>}
-        {" · "}{balance.xp} party XP · {dead.length} dead on this trip · {trip.trapped?.length ?? 0} trapped
+        {" · "}{balance.xp} party XP · {dead.length} dead from this crew{r.outcome!=="wiped"&&r.bodies?.length?" · brought home "+r.bodies.map(b=>b.hero.name).join(", "):""} · {trip.trapped?.length ?? 0} trapped
         <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
         </div>
+        {runeHits(r.log).map(([label,s])=><div key={label}>{label} · {s.matches}/{s.hits} hits against matching foes · {s.extra} extra HP damage · {s.finishes} decisive blows</div>)}
         {runeTotals(r.log).map(([label,value])=><div key={label}>{label} · {value} HP</div>)}
         <div className="muted">Excludes town pay, equipment and restocking.</div>
         {trip.injuries && Object.keys(trip.injuries).length > 0 &&

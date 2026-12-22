@@ -54,6 +54,13 @@ export function rollValue(def: ItemDef, rng: Rng, depth?: number, opening = fals
   return value - Math.round(premium * 0.35);
 }
 
+/** Discount only freshly dug treasure. Coins, gear and recovered property retain face value. */
+export function treasureValue(def: ItemDef, value: number, floor: number) {
+  if (!def.tags.some(tag => tag === "valuable" || tag === "unidentified")) return value;
+  const rate = floor === 3 ? 0.81 : floor === 4 ? 0.70 : 1;
+  return Math.round(value * rate);
+}
+
 /** An appraiser's guess at a value. Always at least 1. */
 export function appraise(value: number, appraisal: number, rng: Rng): number {
   const spread = WORST_GUESS * (1 - Math.min(100, Math.max(0, appraisal)) / 100);

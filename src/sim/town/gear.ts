@@ -5,7 +5,7 @@ import type { Row } from "../../content/types";
 import { cantOffhand, EQUIP_SLOTS, heroSheet, type EquipSlot, type Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, TownError } from "./state";
-import { shopStock, buyPrice } from "./read";
+import { retainerBill, owedTotal, shopStock, buyPrice } from "./read";
 import { book, edit, hero, takeFromStash } from "./internal";
 
 /**
@@ -28,7 +28,10 @@ export function packSupplies(ix: Index, town: TownState): TownState {
   return town.party.reduce((t, id) => fillKit(ix, t, id, true, true), edit(town));
 }
 
-// Work on a single private copy for the whole party, even for a large save.
+// Calculate this against the same party state for previews and purchases.
+export const kitReserve = (ix: Index, t: TownState) =>
+  t.reserveDays ? t.reserveDays*retainerBill(ix,t)+owedTotal(t) : 0;
+
 function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly = false): TownState {
   const h = hero(t, heroId);
   const stock = shopStock(ix, t);
@@ -48,7 +51,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly
     if (!wearable && h.pack.length >= heroSheet(ix, h).derived.carrySlots) continue;
     if (!t.stash.includes(id)) {
       // Nothing is bought at the mining camp: its gold is for the build.
-      if (!buy || t.camp || !stock.includes(id) || t.gold < buyPrice(item)) continue;
+      if (!buy || t.camp || !stock.includes(id) || t.gold - kitReserve(ix,t) < buyPrice(item)) continue;
       book(t, "bought", -buyPrice(item));
       t.stash.push(id);
     }

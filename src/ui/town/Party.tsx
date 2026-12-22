@@ -5,6 +5,7 @@ import {succession,successors} from "../../sim/town/settlement";
 import {readyForRotation,pickAvailable,filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
 import {toggleParty} from "../../sim/town";
 import {bargain,objection} from "../../sim/town/leadership";
+import {projectTerms} from "../../sim/town/leadership";
 import {heirlooms} from "../../content/heirlooms";
 import {chapterText,chapterChoice,nextFloor} from "../../sim/town/stories";
 import {tribute,goalText,tributeQuest} from "../../sim/town/legacy";
@@ -77,6 +78,8 @@ import { preparation } from "./advice";
 import { ScoutingReport } from "../Report";
 import { stoneOf } from "../../sim/shards";
 import { heartOn, heartState } from "../../sim/dungeon";
+import { kitReserve } from "../../sim/town/gear";
+import { endurance } from "../../sim/town/career";
 import type { Act } from "./shared";
 
 /** A party's outline colour (M9.07): its alignment's colour, purple when divided. */
@@ -135,7 +138,7 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
         const worn = h.equipment[item.slot];
         if (worn && !ix.item(worn).tags.includes("makeshift")) return [];
         const reason = shopStock(ix,next).includes(id) ? buyPrice(item) + " gold · short " +
-          Math.max(0, buyPrice(item)-next.gold) : "not stocked";
+          Math.max(0, buyPrice(item)-next.gold+kitReserve(ix,next)) : "not stocked";
         return [h.name + " needs " + item.name + " · " + reason];
       }));
     return { changes, missing, gaps, cost: town.gold - next.gold };
@@ -234,6 +237,7 @@ export function PartyPanel({
   const lairName = lairDef?.name.replace(/^The /, "the ");
   // Sealing the stairs below the target floor (M7.16): an ordinary delve only.
   const floor = town.orders.targetFloor;
+  const returnRisk=endurance(ix,town);
   const gearWarnings = gearCheck(ix,floor,party);
   const canSeal = !scouting && !sneaking && !target && floor < town.dungeon.floors.length;
   const sealHere = sealsNow(ix, town).find((x) => x.floor === floor);
@@ -348,6 +352,7 @@ export function PartyPanel({
           if(!h||q.stage==="left")return null;
           if(q.stage==="done"){
             const [name,stat,,gift]=heirlooms[q.key];
+            const {gold,morale,item,amount}=projectTerms(q.key);
             const away=awaySet(town).has(h.id);
             return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
               <details><summary>✓ {h.name} · {a.title}</summary>{a.find} {q.ending} {q.reply?.text} {q.finale}</details>
@@ -356,7 +361,7 @@ export function PartyPanel({
                 {q.chapter==="lead"&&<button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"follow"))}>Follow map · floor {nextFloor(q)}</button>}
                 {q.chapter==="found"&&<>
                   <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"keep"))}>Keep offhand · +2 {stat}, +1 evasion</button>
-                  <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"give"))}>{gift} · +8 morale at home, +2 trust, +3 timber and happier recruits</button>
+                  <button className="btn small" disabled={away||town.gold<gold} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"give"))}>{gift}{gold?" · "+gold+" gold":""} · +{morale} morale at home, +2 trust{!town.leadership?.projects?.includes(q.key)&&" · +"+amount+" "+ix.item(item).name+" and happier recruits"}</button>
                 </>}
               </section>}
             </div>;
@@ -388,6 +393,7 @@ export function PartyPanel({
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
           <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
+        {returnRisk&&<div className="warn">{returnRisk}</div>}
         {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}
         {promotions.length > 0 && <div>Level up · {promotions.map(h=>
           <button key={h.id} className="link" style={{marginRight:6}}

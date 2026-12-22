@@ -35,7 +35,7 @@ import { knownMonsters, monsterNeeds, monsterTier, TIER_NAMES } from "../researc
 
 export { monsterNeeds, monsterTier, researchTiers, TIER_NAMES } from "../research";
 import { type Desk, type ShelfItem, type TownState, TownError } from "./state";
-import { built, findHero, total } from "./read";
+import { standing, built, findHero, total } from "./read";
 import { edit, listWords, news, roll } from "./internal";
 import { leaveBench } from "./workshops";
 import { shardPlaces, stoneName } from "../shards";
@@ -71,11 +71,12 @@ export interface Topic {
 }
 
 /** What the next tier of a monster gives, in words. */
-function nextUnlock(ix: Index, def: MonsterDef, tier: number): string {
+function nextUnlock(ix: Index, def: MonsterDef, tier: number, town?:TownState): string {
   const [studied, mastered] = ix.lib.research.damage;
   const ward = def.ward && def.ward.tier === tier + 1 ? `; breaks its ward (${def.ward.name})` : "";
   if (tier <= 1) {
-    const runes = ix.lib.enchantments.filter(r => def.tags.includes(r.tag)).map(r => r.name);
+    const runes = ix.lib.enchantments.filter(r => def.tags.includes(r.tag) && (!town ||
+      (!town.camp&&!town.closed&&standing(town,"library")&&standing(town,"blacksmith")&&(town.buildings.blacksmith??0)>=r.smith))).map(r => r.name);
     return `Studied: +${studied}% damage against it, its weak spots and tricks known${ward}` +
       (runes.length ? ". Blacksmith runes · " + runes.join(", ") : "");
   }
@@ -201,7 +202,7 @@ export function learnMonster(ix: Index, t: TownState, id: string, points: number
     const ward = def.ward && after >= def.ward.tier && before < def.ward.tier;
     news(
       t,
-      `${researchDesks(ix,t)?"The Library":"The guild"} has ${TIER_NAMES[after]!.toLowerCase()} the ${def.name}: ${nextUnlock(ix, def, after - 1).split(": ")[1]}.` +
+      `${researchDesks(ix,t)?"The Library":"The guild"} has ${TIER_NAMES[after]!.toLowerCase()} the ${def.name}: ${nextUnlock(ix, def, after - 1,t).split(": ")[1]}.` +
         (ward ? ` Its ward is broken: parties can hurt it now.` : ""),
       "good",
     );

@@ -110,8 +110,10 @@ export function investigateReturn(t:TownState,h:Hero,rooms:Set<number>){
 }
 export function pendingInvestigations(t:TownState){
   const requests=t.investigations?.filter(q=>!q.outcome&&
-    (needsHeir(t,q)||((q.accepted===undefined||q.found!==undefined)&&t.roster.some(h=>h.id===q.owner))))??[];
-  return requests.length+openTrails(t).filter(x=>x.canPass).length;
+    (needsHeir(t,q)||((q.accepted===undefined||q.found!==undefined)&&t.roster.some(h=>h.id===q.owner&&canDiscuss(t,h)))))??[];
+  const successors=t.roster.some(h=>available(t,h));
+  return requests.filter(q=>!needsHeir(t,q)||successors).length+
+    (successors?openTrails(t).filter(x=>x.canPass).length:0);
 }
 
 export type Action = "accept" | "inherit" | Choice;
@@ -145,7 +147,7 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     if(action==="sell")book(t,"sold",18);
     const agreed=preferred(h)===action;
     rememberMaster(t,id,agreed?1:-1,title+" · "+options[action].label);
-    record(t,q,options[action].end+" "+(pursuits[t.sceneCounts?.["case/"+floor]??-1]?.[2]??"")+(agreed?" You heard me.":" I wish you’d listened."));
+    record(t,q,options[action].end+" "+(pursuits[t.sceneCounts?.["case/"+floor]??-1]?.[2]??"")+(agreed?(h.alignment==="evil"?" You heard me.":h.alignment==="good"?" That should help the next crew.":" I’ll enter it in the records."):" I wish you’d listened."));
   }
   return t;
 }

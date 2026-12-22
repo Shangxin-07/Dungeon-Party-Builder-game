@@ -9,7 +9,7 @@ import { cantCore, wayEffects } from "./core";
 import { blessingEffects, renownEffects } from "./renown";
 import { digEffects } from "./digging";
 import type { BuildingEffect, ItemDef, MaterialCost, PostEffect } from "../../content/types";
-import { dungeonDay } from "../dungeon";
+import { applyKills, dungeonDay, heartState } from "../dungeon";
 import { describeParty, partyAlignment } from "../alignment";
 import { fatigueTier, heroSheet, inCampClass, type Hero } from "../hero";
 import type { Index } from "../library";
@@ -209,18 +209,56 @@ export const standing = (town: TownState, id: string) =>
 /** "Does the town have this building standing?", for class requirements. */
 export const built = (town: TownState) => (id: string) => standing(town, id);
 
-/**
- * What the next nights at the pit will bring if nobody kills anything, as far
- * ahead as the watchtowers can see. The dungeon has no dice, so this is exact.
- */
-export function forecast(ix: Index, town: TownState): { day: number; strength: number }[] {
-  const out: { day: number; strength: number }[] = [];
+/** A night when the wall holds resets the pressure, even if the pit was busy. */
+export function recentBreaches(t:TownState) {
+  let count=0;
+  for(const night of t.pit.slice(-2).reverse()){
+    if(night.day!==t.day-count-1||night.strength<=night.defence)break;
+    count++;
+  }
+  return count;
+}
+
+type Forecast = {day:number; strength:number; estimate?:number; samples?:number};
+export const forecastWords=(n:Forecast)=>n.estimate===undefined?String(n.strength):
+  "about "+n.estimate+" (up to "+n.strength+" without kills)";
+
+// Replay comparable public debriefs, never the pre-rolled outcome of an active trip.
+// A staffed lookout can match the crew's route and day of travel.
+export function forecast(ix: Index, town: TownState): Forecast[] {
+  const out: Forecast[] = [];
+  const away=awaySet(town);
+  const staffed=postWorkers(ix,town,"lookout",away).length+postFolk(ix,town,"lookout",away)>0;
+  const history=town.trips.filter(r=>!r.account&&r.result.dayKills);
+  let projected=town.dungeon;
   let d = town.dungeon;
   // A lookout who's down below sees nothing.
   for (let i = 0, n = warningDays(ix, town, awaySet(town)); i < n; i++) {
     const next = dungeonDay(ix, d);
     d = next.dungeon;
-    out.push({ day: town.day + i, strength: next.day.strength });
+    let samples=0;
+    for(const o of town.outings){
+      const age=town.day+i-o.left;
+      if(o.givenUp!==undefined||town.day+i>o.expected||age<o.killsLanded)continue;
+      const matching=history.filter(r=>r.result.orders.targetFloor===o.result.orders.targetFloor &&
+        (!staffed||r.result.orders.mission===o.result.orders.mission)).slice(0,6);
+      if(!matching.length)continue;
+      const kills:Record<number,number>={};
+      for(const r of matching){
+        const days=r.result.dayKills!;
+        const span=Math.max(1,(r.back??r.day+1)-r.day);
+        const sets=staffed?[days[age]??{}]:Object.values(days);
+        for(const day of sets)for(const [k,v] of Object.entries(day))
+          kills[+k]=(kills[+k]??0)+v/matching.length/(staffed?1:span);
+      }
+      for(const k in kills)kills[+k]=Math.floor(kills[+k]!);
+      projected=applyKills(projected,kills);
+      samples+=matching.length;
+    }
+    const model=dungeonDay(ix,projected);
+    projected=model.dungeon;
+    out.push({day:town.day+i,strength:next.day.strength,...(samples?{
+      estimate:Math.min(next.day.strength,model.day.strength),samples}: {})});
   }
   return out;
 }
@@ -278,6 +316,11 @@ export const fence = (ix: Index, town: TownState) => total(ix, town, "fence");
 /** Days the unburied dead lie still before they rise (cleansed blessings add to it, M8.19). */
 export const riseDays = (ix: Index, town: TownState) =>
   ix.lib.fallen.riseDays + total(ix, town, "riseDelay");
+
+export function risingNight(ix:Index,t:TownState,died:number,heard=0){
+  return heartState(t.dungeon,ix.lib.hearts[0]!.id).shut ? Infinity :
+    Math.max(died,heard)+riseDays(ix,t);
+}
 
 /** What a contract pays now: more as the guild's name spreads (M8.19). */
 export const contractReward = (ix: Index, town: TownState, reward: number) =>

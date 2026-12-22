@@ -5,7 +5,7 @@ import {forgeable, gearId, stateFor} from "../equipment";
  */
 import type { DamageType } from "../../content/types";
 import { heroSheet, type Hero } from "../hero";
-import { appraise, itemSize, rollLootTable, rollValue, worthPerSlot, type HaulItem } from "../loot";
+import { treasureValue, appraise, itemSize, rollLootTable, rollValue, worthPerSlot, type HaulItem } from "../loot";
 import { resistance } from "../stats";
 import {
   BANDAGE_BELOW,
@@ -149,7 +149,8 @@ export class TripCare extends TripBase {
         this.emit("loot", `${taker.name} finds ${an(def.name)} ${from}.`);
         continue;
       }
-      const value = rollValue(def, this.rng, this.depth, this.extras.openingLoot);
+      const rolled = rollValue(def, this.rng, this.depth, this.extras.openingLoot);
+      const value = this.extras.openingLoot ? rolled : treasureValue(def, rolled, this.depth);
       const estimate = appraise(value, appraiser?.value ?? 0, this.rng);
       const item: HaulItem = { item: id, value, estimate };
       if (this.searching) item.hidden = true;

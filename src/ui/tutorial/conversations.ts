@@ -1,6 +1,7 @@
+import {forecastWords,recentBreaches} from "../../sim/town/read";
 import { breach } from "../../sim/raid";
 import { repairPlan } from "../../sim/town/forge";
-import {canDiscuss,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
+import {available,canDiscuss,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
 import {preoccupied} from "../../sim/town/mood";
 import {letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
@@ -71,7 +72,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     m.leave?.kind==="family"?-12.8:
     m.major&&m.priority==="urgent"?-12.5:
     m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("raised-") && m.priority==="urgent"?-11:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
-    m.investigation?-7.5:m.id==="smith-maintenance"?-6.5:
+    m.id.startsWith("perks-")?-7:m.investigation?-7.5:m.id==="smith-maintenance"?-6.5:
     m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
     m.id.startsWith("letter-")?-4:m.id.startsWith("bond-")?1.5:rank[m.priority];
@@ -88,8 +89,13 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const danger = forecast(ix,t)[0];
   const walls = defence(ix,t,away);
   const late = t.outings.find(o=>outingStatus(ix,t,o)!=="out");
+  const perks=home.filter(h=>h.levelUps.length);
+  if(perks.length&&!t.camp)add({id:"perks-"+perks.map(h=>h.id+"-"+h.level).join("-"),priority:"guide",
+    title:"Choose level upgrades",text:perks.map(h=>h.name+" (level "+h.level+")").join(", ")+
+      ". Choose their upgrades before the next expedition. Check milestone perks at level five.",
+    action:jump("Choose upgrades","roster","level-up-"+perks[0]!.id)});
   const losses = t.trips.filter(trip => trip.back === t.day && casualties(trip));
-  if (losses.length) add({ id:"casualties-"+t.day, priority:"urgent", title:"Losses below",
+  if (losses.length&&!t.lossReports?.some(r=>r.day===t.day)) add({ id:"casualties-"+t.day, priority:"urgent", title:"Losses below",
     text:losses.map(trip => (trip.name ?? "Party")+" · "+casualties(trip)).join(". ") +
       (t.bodies.length ? ". Open Fallen to raise or bury the dead." : ". Check the Pit for survivors and remains."),
     action:jump("Read debrief","back","debrief-heading") });
@@ -140,6 +146,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if(q.outcome)continue;
     const hero=t.roster.find(x=>x.id===q.owner);
     const inherit=needsHeir(t,q);
+    if(inherit&&!home.some(h=>available(t,h)))continue;
     if(!inherit&&(!hero||!canDiscuss(t,hero)||preoccupied(t,hero)||(q.accepted!==undefined&&q.found===undefined)))continue;
     const found=q.found!==undefined;
     add({id:"investigation-"+q.floor+"-"+q.owner+(inherit?"-inherit":found?"-found":"-approve"),
@@ -150,7 +157,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   }
   const timeOff=t.personal?.need;
   const applicant=timeOff&&t.roster.find(h=>h.id===timeOff.id);
-  if(timeOff&&applicant&&t.day>=timeOff.next)add({
+  if(timeOff&&applicant&&!away.has(applicant.id)&&t.day>=timeOff.next)add({
     id:"leave-"+timeOff.id+"-"+timeOff.due+"-"+timeOff.later+"-"+(t.day===timeOff.due?"last":"open"),
     priority:timeOff.kind==="family"||timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
     title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff)});
@@ -170,10 +177,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"rescue-"+help.target,priority:"urgent",title:late ? "Missing below" : "Regroup",
       text:help.text,action:help.label ? help : undefined});
   if (danger && danger.strength > walls) {
-    const wave=breach(danger.strength,walls,danger.day);
-    add({id:"raid-"+t.day,priority:"urgent",title:"The wall needs help",
-      text:"I count " + danger.strength + " strength against " + walls + " defence tonight if nothing dies below. "+
-        (wave.fatigue ? wave.name+" · defenders take "+wave.fatigue+" fatigue. " : "")+"Each fit worker on the barricade adds two.",
+    const wave=breach(danger.strength,walls,danger.day,recentBreaches(t));
+    add({id:"raid-"+t.day,priority:(danger.estimate??danger.strength)>walls?"urgent":"guide",title:"The wall needs help",
+      text:(recentBreaches(t)&&t.day>=15?"They broke through last night. Expect reinforcements if they get through again. ":"")+
+        "Tonight’s forecast is " + forecastWords(danger) + " against " + walls + " defence. "+
+        (wave.fatigue ? "At worst, "+wave.name+" · defenders take "+wave.fatigue+" fatigue. " : "")+"Each fit worker on the barricade adds two.",
       action:jump("Staff barricade","posts","post-barricade")});
   }
   if (t.camp) {

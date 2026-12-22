@@ -171,8 +171,8 @@ export function needsYou(ix: Index, town: TownState): Need[] {
   if (sites)
     out.push({
       key: "lost",
-      short: `${sites} lost below`,
-      text: `${sites} ${plural(sites, "party is", "parties are")} lost below and could be searched for`,
+      short: `${sites} ${plural(sites,"party","parties")} below · ${known.filter(s=>!s.unknown).reduce((n,s)=>n+s.trapped.length+s.bodies.length,0)} located`,
+      text: `${sites} ${plural(sites, "party", "parties")} below · ${known.filter(s=>s.visitor).length} searches underway`,
       fold: "lost",
       target: "lost-heading",
       go: "See",
@@ -202,7 +202,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
   if (raises.length)
     out.push({
       key: "raises",
-      short: `Raise: ${raises[0]!.name}${raises.length > 1 ? ` +${raises.length - 1}` : ""}`,
+      short: `Payroll · ${raises.length} ${plural(raises.length,"request","requests")}`,
       text: `${names(raises)} ${plural(raises.length, "wants", "want")} a raise`,
       fold: "roster",
       target: `raise-${raises[0]!.id}`,
