@@ -3,6 +3,7 @@
  */
 import type {
   AbilityDef,
+  EnchantmentDef,
   FloorGround,
   DamageType,
   PassiveEffect,
@@ -30,7 +31,7 @@ export interface Fighter {
   passives: PassiveEffect[];
   skills: Record<string, number>;
   tags: string[];
-  weapon: { name: string; damageType: DamageType; ranged: boolean; reach?: boolean };
+  weapon: { enchantment?: EnchantmentDef; name: string; damageType: DamageType; ranged: boolean; reach?: boolean };
   /**
    * Lurking (M9.04): hidden in the back row. Monsters can't single them out,
    * and their blows land as ambushes until they're spotted.
@@ -42,7 +43,7 @@ export interface Fighter {
    * A second weapon in the off hand (M9.04): strikes again after each plain
    * attack. `attackDelta` is its attack bonus less the main weapon's.
    */
-  offhand?: { name: string; damageType: DamageType; damagePercent: number; attackDelta: number };
+  offhand?: { enchantment?: EnchantmentDef; name: string; damageType: DamageType; damagePercent: number; attackDelta: number };
   abilities: string[];
   /** Turns until each ability on cooldown is ready again. */
   cooldowns: Record<string, number>;

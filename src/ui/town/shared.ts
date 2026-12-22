@@ -15,6 +15,8 @@ export const SLOT_NAMES: Record<EquipSlot, string> = {
 /** "+4 attack, +2 accuracy", "heals 20", "slashing, ranged". */
 export function describeItem(item: ItemDef): string {
   const bits: string[] = [];
+  if (item.enchantment) bits.push("+" + item.enchantment.percent + "% weapon damage vs " + item.enchantment.tag);
+  if (item.tags.includes("reach")) bits.push("reach");
   if (item.damageType) bits.push(item.damageType + (item.ranged ? ", ranged" : ""));
   for (const p of item.passives ?? []) {
     if (p.type === "modifyStat") {

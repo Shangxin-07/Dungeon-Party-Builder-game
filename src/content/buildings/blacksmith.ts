@@ -8,7 +8,7 @@ import { defineBuilding } from "../types";
 export default defineBuilding({
   id: "blacksmith",
   name: "Blacksmith",
-  blurb: "Proper steel, made to order.",
+  blurb: "Proper steel and weapon enchantments. Study monsters at the Library to learn runes.",
   startLevel: 0,
   levels: [
     {
@@ -16,12 +16,12 @@ export default defineBuilding({
       materials: { "iron-ore": 3 },
       days: 3,
       summary:
-        "Sells iron swords, war axes, longbows and iron shields. Salvages loot (60% yield). A forge with 1 bench",
+        "Sells boar spears, iron swords, war axes, longbows and iron shields. Salvages loot (60% yield). A forge with 1 bench",
       effects: [
         {
           type: "sells",
           // The scale-piercer only once the Library has Studied the Mire Behemoth (M7.08).
-          items: ["iron-sword", "war-axe", "longbow", "iron-shield", "scale-piercer"],
+          items: ["boar-spear", "iron-sword", "war-axe", "longbow", "iron-shield", "scale-piercer"],
         },
         { type: "salvage", amount: 60 },
         { type: "workshop", benches: 1 },
@@ -32,11 +32,13 @@ export default defineBuilding({
       materials: { "iron-ore": 6 },
       days: 5,
       summary:
-        "Also sells scale mail and iron-shod staves. Salvage yield 80%. 2 benches; forges scale mail",
+        "Also sells war picks, scale mail and iron-shod staves. Salvage yield 80%. 2 benches; forges scale mail",
       effects: [
         {
           type: "sells",
           items: [
+            "boar-spear",
+            "war-pick",
             "iron-sword",
             "war-axe",
             "longbow",
@@ -60,6 +62,8 @@ export default defineBuilding({
         {
           type: "sells",
           items: [
+            "boar-spear",
+            "war-pick",
             "iron-sword",
             "war-axe",
             "longbow",

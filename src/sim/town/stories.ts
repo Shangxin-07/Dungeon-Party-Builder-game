@@ -175,7 +175,7 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
   if(!h){delete s.need;return;}
   if(awaySet(t).has(h.id))return;
   const done=n.kind==="rest"?t.day>n.day&&!away.has(h.id):
-    n.kind==="training"?h.level>n.level:n.kind==="equipment"?h.equipment.weapon&&(n.target?h.equipment.weapon===n.target:
+    n.kind==="training"?h.level>n.level:n.kind==="equipment"?h.equipment.weapon&&(n.target?(ix.item(h.equipment.weapon).baseWeapon??h.equipment.weapon)===n.target:
       h.equipment.weapon!==n.weapon||!!h.likes&&ix.item(h.equipment.weapon).tags.includes(h.likes)):
     standing(t,n.kind);
   if(!done)return;

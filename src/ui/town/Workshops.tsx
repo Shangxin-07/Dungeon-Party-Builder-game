@@ -1,3 +1,4 @@
+import { Enchant } from "./Enchant";
 import { availableBenches } from "../../sim/town/workshops";
 import { benchFolk } from "../../sim/town";
 /**
@@ -112,6 +113,7 @@ function Shop({
           {seats - availableBenches(ix, town, id) + settlers}/{seats} {seats === 1 ? "bench" : "benches"}
         </span>
       </h3>
+      {id === "blacksmith" && <Enchant town={town} act={act} />}
       <p className="small">
         {shop.workers.length ? (
           shop.workers.map((hid, i) => {

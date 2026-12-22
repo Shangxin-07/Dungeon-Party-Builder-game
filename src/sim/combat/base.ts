@@ -117,6 +117,7 @@ export class BattleBase {
       tags: hero.id === this.leaderId ? [...sheet.tags, "leader"] : sheet.tags,
       weapon: weaponDef
         ? {
+            enchantment: weaponDef.enchantment,
             name: weaponDef.name.toLowerCase(),
             damageType: weaponDef.damageType ?? "crushing",
             ranged: !!weaponDef.ranged,
@@ -125,6 +126,7 @@ export class BattleBase {
         : { name: "fists", damageType: "crushing", ranged: false },
       offhand: off
         ? {
+            enchantment: off.item.enchantment,
             name: off.item.name.toLowerCase(),
             damageType: off.item.damageType ?? "crushing",
             damagePercent: off.damagePercent,

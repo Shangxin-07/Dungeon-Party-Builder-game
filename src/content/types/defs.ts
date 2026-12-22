@@ -43,6 +43,7 @@ export const ICON_SHEETS = {
   "monsters-1": { cols: 4, rows: 3 },
   "monsters-2": { cols: 4, rows: 2 },
   weapons: { cols: 4, rows: 4 },
+  forge: { cols: 2, rows: 1 },
   heirlooms: { cols: 4, rows: 3 },
   armour: { cols: 4, rows: 4 },
   supplies: { cols: 4, rows: 3 },
@@ -139,7 +140,19 @@ export interface ClassDef {
  */
 export type ItemSlot = "weapon" | "offhand" | "armor" | "consumable" | "loot" | "material";
 
+export interface EnchantmentDef {
+  id: string;
+  name: string;
+  tag: string;
+  percent: number;
+  smith: number;
+  gold: number;
+  ore: number;
+}
+
 export interface ItemDef {
+  baseWeapon?: string;
+  enchantment?: EnchantmentDef;
   id: string;
   name: string;
   /** Its small picture (M8, DESIGN.md §19.4): a cell of an icon sheet. Missing: its initial in a circle. */

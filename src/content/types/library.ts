@@ -4,6 +4,7 @@
 import type {
   ClassDef,
   ItemDef,
+  EnchantmentDef,
   AbilityDef,
   StatusDef,
   MonsterDef,
@@ -68,6 +69,7 @@ import type {
 export interface Library {
   classes: readonly ClassDef[];
   items: readonly ItemDef[];
+  enchantments: readonly EnchantmentDef[];
   abilities: readonly AbilityDef[];
   statuses: readonly StatusDef[];
   monsters: readonly MonsterDef[];

@@ -536,6 +536,7 @@ function HeroGear({
             ...town.stash.filter((x) => ix.item(x).slot === slot),
             ...(slot === "offhand" ? offhandChoices(ix, town, h) : []),
           ]);
+          const rune = id ? ix.item(id).enchantment : undefined;
           const blade = slot === "offhand" && id && ix.item(id).slot === "weapon";
           const about = id
             ? `${ix.item(id).name}: ${blade ? offhandLine(h, sheet.derived.attack) : describeItem(ix.item(id))}`
@@ -546,6 +547,7 @@ function HeroGear({
               <span className="gear-name">
                 <span className="muted small">{SLOT_NAMES[slot]}</span>
                 <span>{id ? ix.item(id).name : <span className="muted">none</span>}</span>
+                {rune && <span className="small good">+{rune.percent}% weapon damage vs {rune.tag}</span>}
               </span>
               <span className="gear-actions">
                 {spare.length ? (

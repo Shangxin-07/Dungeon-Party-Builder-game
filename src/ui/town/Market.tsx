@@ -3,7 +3,7 @@
  * Blacksmith its gear can be broken down into materials (M7.03).
  */
 import { ItemIcon } from "../art/Icon";
-import { Fold } from "../Fold";
+import { Fold, showFold } from "../Fold";
 import { heroSheet } from "../../sim/hero";
 import {
   buy,
@@ -50,6 +50,8 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
           </span>
         )}
       </p>
+      {!town.camp && !!town.buildings.blacksmith && !town.damaged.includes("blacksmith") &&
+        <button className="link" onClick={() => showFold("workshops", "enchantments")}>Enchant a weapon at the Blacksmith</button>}
       <div className="market">
         <div>
           <h3>For sale</h3>

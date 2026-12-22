@@ -117,6 +117,7 @@ function upgradeFromStash(ix: Index, t: TownState, h: Hero) {
   for (const slot of SWAP_SLOTS) {
     const worn = h.equipment[slot];
     if (slot !== "armor" && !worn) continue;
+    if (worn && ix.item(worn).enchantment) continue;
     if (slot === "offhand" && worn && ix.item(worn).slot !== "offhand") continue;
     if (slot === "offhand" && h.equipment.weapon && ix.item(h.equipment.weapon).ranged) continue;
     const now = worn ? (gearScore(ix, h, worn, slot) ?? 0) : -Infinity;
