@@ -53,18 +53,31 @@ export function partyAlignment(ix: Index, party: readonly Hero[]): PartyAlignmen
   return { alignment, divided: party.length > 1 && !alignment, mismatched, clashing, friction };
 }
 
+/** Count each begun pair of days for an adjacent split. Opposed
+ * crews still pay daily, and the extremes also feel friction. */
+export function alignmentFacts(ix: Index, p: PartyAlignment, h: Hero, days: number) {
+  const clash = p.clashing.some(x => x.id === h.id);
+  return {
+    alignmentClash: clash ? days : 0,
+    partyDivided: !p.divided ? 0 : p.friction ? days : Math.ceil(days / 2),
+    goodEvilFriction: p.friction && !clash && Math.abs(ix.alignment(h.alignment).position) >= 1 ? days : 0,
+  };
+}
+
 /** One line for the party panel: "Party alignment: Good" or what's wrong. */
 export function describeParty(ix: Index, party: readonly Hero[]): string {
   if (!party.length) return "";
   const p = partyAlignment(ix, party);
   if (p.divided)
-    return "Divided: no two-thirds share an alignment, so everyone loses a little morale each day down there.";
+    return p.friction
+      ? "Divided: everyone loses 1 base morale per day. Good and Evil heroes lose another 0.5 per day before rounding."
+      : "Divided: no two-thirds majority. Adjacent alignments cost everyone 1 base morale per two days, rounded up.";
   const parts = [`Party alignment: ${p.alignment!.name}.`];
   for (const m of p.mismatched)
     parts.push(
-      `${m.name} (${ix.alignment(m.alignment).name}) clashes with a ${p.alignment!.name} party: they and those they clash with lose morale each day.`,
+      `${m.name} (${ix.alignment(m.alignment).name}) clashes with a ${p.alignment!.name} party: they and those they clash with lose 2 base morale each day.`,
     );
   if (!p.mismatched.length && p.friction)
-    parts.push("Good and Evil together: allowed with a Neutral majority, but a little uneasy.");
+    parts.push("Good and Evil together: each loses 0.5 base morale per day before rounding. Neutral heroes keep the peace.");
   return parts.join(" ");
 }

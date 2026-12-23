@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.126–135 · Second thoughts and personal days
+
+- Check the party planner for each hero’s morale over three days. Crews split between neighbouring alignments now lose morale more slowly.
+- Deeds on expeditions and investigation choices can prompt heroes to reconsider their alignment. Review their reasons and the effect on command and trade before deciding on their roster card.
+- See recent requests in each hero’s Story. Personal days, favours and exams have distinct outcomes and letters. Family emergencies are spaced across the guild and within each household.
+- Friends, investigators and prospective retirees have more to say. The advisor now recognises a fully staffed barricade.
+
+[Build notes and checks](docs/M11.135.md)
+
 ## M11.121–125 · Shard clues and Renown
 
 - Find two more pages of the Foreman’s day-book at two and four shard discoveries.

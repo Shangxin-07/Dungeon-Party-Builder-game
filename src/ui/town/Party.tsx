@@ -23,6 +23,7 @@ import { useEffect,useId, useMemo, useState } from "react";
 import { askConfirm } from "../Confirm";
 import { onShowTarget,Fold, nestFold, showFold } from "../Fold";
 import type { Row } from "../../content/types";
+import { OutlookPreview } from "./Outlook";
 import { describeParty, partyAlignment } from "../../sim/alignment";
 import { tiesAmong, tieText } from "../../sim/ties";
 import {
@@ -392,6 +393,7 @@ export function PartyPanel({
         {town.stories?.need&&relevant(town.stories.need.who)&&<div className="small">{town.roster.find(h=>h.id===town.stories!.need!.who)?.name} wants {needWords(town.stories.need)}{underConstruction(town,town.stories.need.kind)?" (under construction)":""} · +3 morale, +1 trust</div>}
       </div>
       <div id="crew-requests"><CrewRequests town={town} act={act} all={all}/></div>
+      {party.length > 0 && <OutlookPreview party={party} leader={town.leader} />}
       {prep && leads.length > 0 && !scouting && !sneaking && !target && (
         <details className="small">
           <summary>Shard leads on floor {floor} · {leads.length}</summary>

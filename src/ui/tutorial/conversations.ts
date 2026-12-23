@@ -1,6 +1,6 @@
 import { storyStep } from "../../sim/town/progression";
 
-import {forecastWords,recentBreaches} from "../../sim/town/read";
+import {postWorkers,forecastWords,recentBreaches} from "../../sim/town/read";
 import { breach } from "../../sim/raid";
 import { repairPlan } from "../../sim/town/forge";
 import {available,canDiscuss,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
@@ -183,12 +183,13 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"rescue-"+help.target,priority:"urgent",title:late ? "Missing below" : "Regroup",
       text:help.text,action:help.label ? help : undefined});
   if (danger && danger.strength > walls) {
+    const full=postWorkers(ix,t,"barricade",away).length>=ix.post("barricade").slots;
     const wave=breach(danger.strength,walls,danger.day,recentBreaches(t));
     add({id:"raid-"+t.day,priority:(danger.estimate??danger.strength)>walls?"urgent":"guide",title:"The wall needs help",
       text:(recentBreaches(t)&&t.day>=15?"They broke through last night. Expect reinforcements if they get through again. ":"")+
         "Tonight’s forecast is " + forecastWords(danger) + " against " + walls + " defence. "+
-        (wave.fatigue ? "At worst, "+wave.name+" · defenders take "+wave.fatigue+" fatigue. " : "")+"Each fit worker on the barricade adds two.",
-      action:jump("Staff barricade","posts","post-barricade")});
+        (wave.fatigue ? "At worst, "+wave.name+" · defenders take "+wave.fatigue+" fatigue. " : "")+(full?"The barricade is fully staffed.":"Each fit worker on the barricade adds two."),
+      action:full?jump("Review defences","pit","wall-plan"):jump("Staff barricade","posts","post-barricade")});
   }
   if (t.camp) {
     const hint = campHint(ix,t);

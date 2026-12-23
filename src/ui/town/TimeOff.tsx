@@ -30,7 +30,7 @@ export function TimeOff({town,h,act}:Props&{h:Hero}){
     {(Object.keys(trips) as Purpose[]).map(k=>{
       const why=blocked(town,h,k);
       return <div key={k}><button className="link small" disabled={!!why} onClick={()=>act(t=>grant(t,h.id,k))}>
-        {trips[k].name} · {trips[k].days} days · back day {town.day+trips[k].days}</button> {why}</div>;
+        {trips[k].name} · {trips[k].days} {trips[k].days===1?"day":"days"} · back day {town.day+trips[k].days}</button> {why}</div>;
     })}
   </details>;
 }
