@@ -2,6 +2,7 @@ import { clerkName } from "./clerk";
 import type { TownState } from "./state";
 export function reservedNames(town: TownState) {
   const taken = new Set([...town.roster, ...town.recruits].map((h) => h.name));
+  for (const loss of town.civilianLosses ?? []) taken.add(loss.person.name);
   for (const r of town.folk?.residents ?? []) taken.add(r.hero.name);
   for (const v of town.evenings?.contacts ?? []) taken.add(v.hero.name);
   if (town.evenings?.visitor) taken.add(town.evenings.visitor.hero.name);

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.160** · [Changes, test scenarios and results](M11.160.md) · **Next up M11.161–165, exceptional breaches and rescue**
+**Current build M11.165** · [Changes, test scenarios and results](M11.165.md) · **Next up M11.166–170, bereavement and recovery**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -32,12 +32,12 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 146–150 | Civilian identities, homes, ages, occupations and a searchable directory | [Notes and checks](M11.150.md) |
 | 151–155 | Age-based personal events, remembered decisions, wedding duty, connected harvest stories and overlapping leave | [Notes and checks](M11.155.md) |
 | 156–160 | Civilian presence, warnings, shelter, evacuation and breach reports | [Notes and checks](M11.160.md) |
+| 161–165 | Exceptional breaches, civilian losses, rescue expeditions and lasting records | [Notes and checks](M11.165.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 161–165 | Allow exceptional breaches to cause civilian casualties or abductions. Give survivors rescue opportunities and explain what happened. |
 | 166–170 | Carry bereavement, recovery and long-term consequences into relationships, requests and diaries. |
 | 171–175 | Generational progression, inheritance and recruitment. Check continuity through retirement, death and resurrection. |
 | 176–185 | Hero and class progression, detailed below. |
@@ -187,7 +187,13 @@ Both guilds survived without hero deaths, with three and four shards and 3,063 a
 
 Check the [breach rules](M11.160.md) against actual nightly reports. In 161–165, restrict any exceptional losses to people present and exposed. Preserve an explanation of what happened and a route to rescue anyone taken.
 
+## M11.165 · When the wall falls
+
+A lost defence with at least 12 through can affect one exposed person. Adult fatalities become possible at 18. See the [eligibility rules and rescue conditions](M11.165.md). In 166–170, carry the same civilian identity, address and rescue crew into recovery. Distinguish uncertainty from confirmed death, including when a family member returns from an expedition later.
+
 ## Next playtest
+
+Compare the same severe breach with and without shelter. Verify the family list, visitor availability and pending letters. Try a retreat before bringing someone home, then check the Pit history and hero diary after reloading. Track how often serious losses occur and whether a return to the Diggings feels worthwhile.
 
 Compare an unstaffed lookout with an informed watch. Send a crew away, shelter one household and evacuate another. Save and reload before dusk. Compare the forecast with the Pit report after an interception, a narrow breach and an overrun. Check names, morale, refunds and the next morning’s available places.
 

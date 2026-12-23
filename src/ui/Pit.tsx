@@ -157,6 +157,13 @@ export function PitPanel({
 
       {town.pit.length > 1 ? <PitHistory nights={town.pit.slice(-30)} /> : null}
 
+      {!!town.civilianLosses?.length && <details>
+        <summary>Civilian losses and rescues</summary>
+        {[...town.civilianLosses].reverse().map(l => <p key={l.day}>
+          Night {l.day} · {l.person.name} ({l.person.relation}) · {l.fate} at {l.address}
+          {l.rescued ? " · rescued by "+l.rescued.by+" on day "+l.rescued.day : l.fate === "taken" ? " · still missing" : ""}
+        </p>)}
+      </details>}
       {town.pit.some(n=>n.safety)&&<details><summary>Household reports</summary>
         {[...town.pit].reverse().map(n=>n.safety&&<p key={n.day}>Night {n.day} · {n.safety.gap} through · {safetySummary(n.safety)}</p>)}
       </details>}

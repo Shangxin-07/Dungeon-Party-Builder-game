@@ -1,3 +1,4 @@
+import { captive, rescueOrder } from "../../sim/town/breach";
 import { ix } from "../game";
 import type { Act } from "./shared";
 import type { TownState } from "../../sim/town/state";
@@ -18,6 +19,7 @@ export function Safety({ town: t, act }: { town: TownState; act: Act }) {
   const groups = households(t);
   const risk = assess(t, w.gap, groups);
   const free = freePlaces(t, groups);
+  const missing = captive(t);
   const last = t.pit.at(-1)?.safety;
   const approaching = t.dungeon.pressure?.pending;
   const alarm = w.gap > 0;
@@ -26,8 +28,14 @@ export function Safety({ town: t, act }: { town: TownState; act: Act }) {
   const alert = alarm || !!t.safety?.orders.length;
   return (
     <>
+      {missing && (
+        <section className="guild-plan">
+          <strong>Rescue {missing.person.name} · {missing.person.relation}</strong>
+          <div>Taken from {missing.address} on night {missing.day}. {rescueOrder}</div>
+        </section>
+      )}
       {last && (
-        <details className="small">
+        <details className="small" open={!!last.loss}>
           <summary>
             Last night ·{" "}
             {last.reached.length
@@ -67,6 +75,10 @@ export function Safety({ town: t, act }: { town: TownState; act: Act }) {
             At most {risk.gap} through the wall with current staffing. {risk.protectedCount}{" "}
             protected and {risk.exposed} exposed in that case.
           </p>
+        )}
+        {alarm && names.length > 0 && (w.blind || w.gap >= 12) && (
+          <p><strong>Danger to civilians.</strong> If the defenders lose with 12 or more through,
+            someone left exposed could be taken. At 18 or more, an adult could be killed.</p>
         )}
         {alarm && names.length > 0 && (
           <p>

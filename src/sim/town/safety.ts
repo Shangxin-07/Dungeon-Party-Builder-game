@@ -18,6 +18,7 @@ export type HouseholdWatch = {
   route?: Route;
 };
 export type NightWatch = {
+  loss?: string;
   day: number;
   gap: number;
   reached: HouseholdWatch[];
@@ -149,7 +150,7 @@ export function resolveSafety(t: TownState, gap: number) {
   return result;
 }
 export function safetySummary(r: NightWatch) {
-  return r.reached.length
+  const summary = r.reached.length
     ? r.protectedCount +
         " protected · " +
         r.exposed +
@@ -170,6 +171,7 @@ export function safetySummary(r: NightWatch) {
           )
           .join(" · ")
     : "No households reached.";
+  return r.loss ? r.loss + " " + summary : summary;
 }
 export function afterSafety(
   ix: Index,
@@ -178,7 +180,7 @@ export function afterSafety(
   away: ReadonlySet<string> = awaySet(t),
 ) {
   if (!r.reached.length) return;
-  news(t, "Households · " + safetySummary(r), r.exposed ? "bad" : "good");
+  if (!r.loss) news(t, "Households · " + safetySummary(r), r.exposed ? "bad" : "good");
   for (const h of t.roster) {
     const known = r.reached.flatMap((g) =>
       g.people.filter((p) => p.connections.includes(h.id)).map((p) => ({ p, g })),
@@ -186,6 +188,7 @@ export function afterSafety(
     if (!known.length) continue;
     const risk = known.filter((x) => !x.g.route);
     if (!risk.length && !away.has(h.id)) nudgeMorale(ix, h, 2, "Loved ones protected", t.day);
+    if (r.loss && t.civilianLosses?.at(-1)?.person.connections.includes(h.id)) continue;
     const { p, g } = risk[0] ?? known[0]!;
     note(
       t,

@@ -298,6 +298,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   },
   // Old reports cannot reliably identify who witnessed each rescue.
   // Personal histories start on the first relevant event. No invented past trips.
+  38: (_ix, old) => ({...old,version:39}),
   37: (_ix, old) => ({...old,version:38}),
   36: (_ix, old) => ({...old,version:37}),
   35: (_ix, old) => {

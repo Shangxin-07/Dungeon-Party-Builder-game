@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 38;
+export const TOWN_VERSION = 39;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -253,6 +253,7 @@ export interface TripReport {
 
 export interface TownState {
   safety?:import("./safety").Plan;
+  civilianLosses?:import("./breach").Loss[];
   precautions?:{due:number;kind:"brace"|"patrol"|"both"};
   wallRecord?:Record<import("../raid").DefenceResult,number> & {damaged:number};
   damageGrade?:Record<string,number>;

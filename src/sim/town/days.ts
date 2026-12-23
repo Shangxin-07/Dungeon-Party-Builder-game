@@ -1,3 +1,4 @@
+import { breach } from "./breach";
 import {resolveSafety,afterSafety} from "./safety";
 import {verdict} from "../raid";
 import {guildNight} from "../pressure";
@@ -220,7 +221,10 @@ export function nightfall(
     }
   }
   if (died) guildFeels(ix, t, { fallenComrades: died }, new Set());
-  if(safety)afterSafety(ix,t,safety,away);
+  if (safety) {
+    breach(t, safety, raid.outcome);
+    afterSafety(ix, t, safety, away);
+  }
   raidSpoils(ix, t, raid);
   book(t, "stolen", -raid.goldStolen);
   t.damaged = [...t.damaged, ...raid.damaged];
