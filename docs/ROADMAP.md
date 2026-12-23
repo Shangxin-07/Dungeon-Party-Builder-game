@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.170** · [Changes, test scenarios and results](M11.170.md) · **Next up M11.171–175, generational progression, inheritance and recruitment**
+**Current build M11.175** · [Changes, test scenarios and results](M11.175.md) · **Next up M11.176–185, hero and class progression**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -34,12 +34,12 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 156–160 | Civilian presence, warnings, shelter, evacuation and breach reports | [Notes and checks](M11.160.md) |
 | 161–165 | Exceptional breaches, civilian losses, rescue expeditions and lasting records | [Notes and checks](M11.165.md) |
 | 166–170 | Bereavement, waiting for news, personal leave, rescuer bonds and lasting memories | [Notes and checks](M11.170.md) |
+| 171–175 | Apprenticeships, adult applicants, family memories, inherited trails and brooches | [Notes and checks](M11.175.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 171–175 | Generational progression, inheritance and recruitment. Check continuity through retirement, death and resurrection. |
 | 176–185 | Hero and class progression, detailed below. |
 | 186–195 | Expand alignment and personality across combat, relationships and long-term decisions. Check distinct voices even for heroes of the same alignment. |
 | 196–205 | Comprehensive story progression from camp to late game. Check continuity, pacing, alternate outcomes and closure. Provisional end of M11. |
@@ -197,7 +197,15 @@ Each connected hero now hears the news on their own return. A missing person can
 
 For 171–175, follow existing civilian IDs through age changes, recruitment and inheritance. Check whether the child who once asked a parent to attend a pageant remembers that decision when grown. A relative still missing should remain unavailable. Keep the record of a rescue or death when a hero retires, dies or returns from the Temple. Keep the class work at 176–185.
 
+## M11.175 · The next generation
+
+Daughters and godchildren can apply at 18. Each keeps the same identity and childhood history. A grown recruit can carry a sponsor’s unfinished trail or completed brooch through death, retirement and resurrection. See [generation rules and checks](M11.175.md).
+
+For 176–185, compare new recruits and adult applicants at the same level and with equivalent kit. Include an inherited brooch in the equipment comparisons. Review whether a second +1 bonus alongside a personal brooch is worthwhile without making family connections essential. At 183–184, revisit how an apprenticeship shapes a class choice and whether a veteran’s successor should get mentoring before retirement.
+
 ## Next playtest
+
+Use a long-running town or a birthday fixture for the generational checks. Compare a pageant attended with one missed. Invite an adult, let the application lapse and invite them again. Check both porter and hero routes. After transferring a brooch, raise its original owner and compare both Story tabs. Keep ordinary day-140 playtests separate from these long-calendar checks.
 
 Split siblings between crews and bring them home on different days. Compare a prolonged search with a rescue before the second sibling returns. Check diary timing, the helper’s identity, overlap with ordinary leave and the month-later reflection after granting or missing the request. Look for repeated family dialogue and check that nobody treats a captive as dead.
 

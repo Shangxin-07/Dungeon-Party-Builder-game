@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.171–175 · The next generation
+
+- Children become apprentices at 13. At 18, look under Looking for work → Next generation to invite a daughter or godchild to apply.
+- Applicants remember a pageant seat, a graduation or the party who rescued them. They keep their name, age and address through recruitment.
+- Open the grown hero’s history to continue a retired or fallen sponsor’s unfinished trail or inherit their personal brooch. The original owner can return through the Temple without duplicating the brooch.
+
 ## M11.166–170 · Life after a raid
 
 - Heroes hear about a death, disappearance or rescue when they come home. Their diaries distinguish waiting for news from mourning someone who died.

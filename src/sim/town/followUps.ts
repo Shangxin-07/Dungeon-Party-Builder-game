@@ -36,7 +36,7 @@ function next(t: TownState, history: readonly Visit[]) {
       lastChild.set(v.personId, v);
   }
   for (const v of history) {
-    if (v.personId && t.people?.[v.personId]?.absence) continue;
+    if (v.personId && (t.people?.[v.personId]?.absence || t.people?.[v.personId]?.joined)) continue;
     if (
       (v.follow && v.follow.event !== "wrist" && v.follow.event !== "heart") ||
       !(v.outcome === "missed" || (v.outcome === "granted" && v.returned !== undefined))

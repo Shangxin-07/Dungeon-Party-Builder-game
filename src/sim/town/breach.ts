@@ -56,10 +56,10 @@ export function breach(t: TownState, r: NightWatch, outcome: RaidReport["outcome
   const loss: Loss = {day:t.day, address, person, fate, reactions:{}};
   if (visitor) {
     if (!fatal) loss.visitor = visitor;
-    t.recruits = t.recruits.filter(h => h.id !== id);
     delete t.evenings!.visitor;
   }
   (t.civilianLosses ??= []).push(loss);
+  t.recruits = t.recruits.filter(h=>h.id!==id);
   status(t, id, fatal ? "deceased" : "missing");
   const p = t.personal;
   if (p) for (const slot of ["need", "following"] as const) {

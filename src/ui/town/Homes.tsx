@@ -89,6 +89,7 @@ function Directory({ town }: { town: TownState }) {
                 {p.life.home !== shown[n - 1]?.life.home && <strong>{p.home?.address}</strong>}
                 <div>
                   {p.name} · {p.age} · {p.work} · {p.relation}
+                  {p.status==="alive" && town.people?.[p.id]?.application && " · Looking for work → Next generation"}
                   {p.status !== "alive" && " · " + p.status + (p.day ? " on day " + p.day : "")}
                 </div>
               </div>

@@ -9,7 +9,7 @@ import type { Hero } from "./hero";
 import type { Index } from "./library";
 import { createRng, hashText } from "./rng";
 
-type Who = Pick<Hero, "id" | "name" | "backstory" | "surname" | "contacts">;
+type Who = Pick<Hero, "id" | "name" | "backstory" | "surname" | "contacts" | "roots">;
 
 export const knownFamily=(h:Who)=>!["temple-orphan","goblin-raised"].includes(h.backstory);
 export function introduce(h:Hero,guest:Hero,relation:string){
@@ -35,6 +35,12 @@ export function tieBetween<H extends Who>(
 ): { tie: TieDef; a: H; b: H } | undefined {
   if (x.id === y.id) return undefined;
   const [p, q] = x.id < y.id ? [x, y] : [y, x];
+  const child = x.roots?.sponsor===y.id ? x : y.roots?.sponsor===x.id ? y : undefined;
+  if (child) {
+    const adult = child===x ? y : x;
+    const tie:TieDef = {id:"family",name:"family",text:"{a} is the "+child.roots!.relation+" of {b}.",between:[[],[]],chance:1};
+    return {tie,a:child,b:adult};
+  }
   const relation=p.contacts?.[q.id]??q.contacts?.[p.id];
   if(relation){
     const tie:TieDef={id:"contact",name:relation,text:"{a} and {b} are "+relation+"s from before the guild.",
@@ -45,7 +51,7 @@ export function tieBetween<H extends Who>(
   for (const tie of ix.lib.ties) {
     // Every tie rolls, fitting or not, so adding one doesn't reshuffle the others.
     const roll = rng.next();
-    if (tie.sameSurname && (!knownFamily(p)||!knownFamily(q)||p.surname !== q.surname ||
+    if (tie.sameSurname && (p.roots||q.roots||!knownFamily(p)||!knownFamily(q)||p.surname !== q.surname ||
       (p.backstory!==q.backstory && [p,q].some(h=>["farmhand","miners-child"].includes(h.backstory))))) continue;
     const [first, second] = tie.between;
     const order: [H, H] | undefined =

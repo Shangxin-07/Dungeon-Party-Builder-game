@@ -1,3 +1,4 @@
+import {candidates,inviteAdult} from "../../sim/town/generations";
 import {HomeLine} from "./Homes";
 import {temperament} from "../../sim/temperament";
 /**
@@ -34,6 +35,7 @@ import { ClassPicker, PointsGrid, useTraining } from "./Training";
 export function Recruits({ town, act }: { town: TownState; act: Act }) {
   const full = town.roster.length >= rosterSize(ix, town);
   const plan = coverage(ix,town);
+  const grown = candidates(town);
   const free = town.freeHires > 0;
   const trained = town.recruits.some((h) => !h.untrained);
   return (
@@ -52,7 +54,7 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
         </>
       }
       defaultOpen={free}
-      summary={`${town.recruits.length} waiting`}
+      summary={`${town.recruits.length} waiting`+(grown.length?" · "+grown.length+" next generation":"")}
     >
       {free ? (
         <p className="small">
@@ -78,6 +80,14 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
         {full ? "Check untrained miners and roster space first." :
           "Aim for a front line and healing in each crew. A cleric can do both."}
       </div>}
+      {!!grown.length && <section className="guild-plan small">
+        <strong>Next generation</strong>
+        <p>Invite someone to apply today. Training and signing cost the usual rates. You can invite them again later.</p>
+        {grown.map(p=><div key={p.id}>
+          <button className="btn small" onClick={()=>act(t=>inviteAdult(ix,t,p.id))}>Invite {p.name} to apply</button>
+          <HomeLine town={town} life={p.life}/>
+        </div>)}
+      </section>}
       <ul className="hero-cards">
         {town.recruits.map((h) => (
           <RecruitCard key={h.id} town={town} recruit={h} act={act} full={full} />
@@ -122,6 +132,11 @@ export function RecruitCard({
   const gold = (n: number) => (n ? `${n} gold` : "free");
   return (
     <li className="hero-card recruit">
+      {h.roots && <div className="guild-plan small">
+        <strong>Next generation · {h.roots.relation} of {h.roots.name}</strong>
+        <HomeLine town={town} life={h.civilian}/>
+        <p>“{h.roots.memory}”</p>
+      </div>}
       {town.evenings?.visitor?.hero.id===h.id && <div className="guild-plan small">
         {town.evenings.visitor.name}’s {town.evenings.visitor.relation} · here through day {town.evenings.visitor.until} · 20 gold off adventurer training
         <HomeLine town={town} life={town.evenings.visitor.hero.civilian}/>

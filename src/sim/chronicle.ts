@@ -124,9 +124,14 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     ][Math.max(0,result.party!.findIndex(x=>x.id===h.id))%6]);
   for(const saved of result.rescued??[])note(t,h.id,"We brought "+saved.name+" out alive.");
   for(const e of result.log)if(e.rivalHero===h.id)note(t,h.id,e.text);
+  if(h.inherited){
+    h.inherited.trips++;
+    h.inherited.kills+=kills;
+  }
   if(life.relic){
     life.relic.trips++;
     life.relic.kills+=kills;
+    rec.bequest = {relic:{...life.relic}};
     if(life.relic.trips===1)note(t,h.id,"First outing wearing "+life.relic.name+".");
   }
   for(const floor of rooms){
@@ -157,6 +162,7 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     delete rec.unfinishedTrail;
     const name=path.name+" · "+h.name+" "+h.surname;
     life.relic={name,bonus:(life.branch??0)%2?alternateBonus[h.backstory]:"attack",day:t.day,trips:0,kills:0};
+    rec.bequest = {relic:{...life.relic}};
     const wheat=h.backstory==="farmhand"&&(life.branch??0)%2===0?
       t.stories?.threads.find(q=>q.key==="farm"&&q.who===h.id&&!q.heir&&q.reply):undefined;
     const ending=wheat?.reply?(wheat.reply.share?

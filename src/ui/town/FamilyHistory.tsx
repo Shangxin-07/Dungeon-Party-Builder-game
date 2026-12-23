@@ -82,6 +82,8 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
                 {x.parent && town.people?.[x.parent]
                   ? "child of " + town.people[x.parent]!.name
                   : x.role}
+                {x.joined && " · signed on day "+x.joined}
+                {x.application && !x.joined && !x.absence && " · eligible to apply"}
                 {x.absence && " · "+x.absence.state}
                 <HomeLine town={town} life={x.life} former={!!x.absence} day={x.absence?.day} />
               </div>
@@ -97,6 +99,8 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
             .map((x) => (
               <div key={x.id}>
                 {x.name} · niece · daughter of {family.names?.[x.parent!] ?? "my sibling"}
+                {x.joined && " · signed on day "+x.joined}
+                {x.application && !x.joined && !x.absence && " · eligible to apply"}
                 {x.absence && " · "+x.absence.state}
                 <HomeLine town={town} life={x.life} former={!!x.absence} day={x.absence?.day} />
               </div>
