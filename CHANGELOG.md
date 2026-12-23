@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.151–155 · Personal events over time
+
+- A child from the pageant can ask for the same person years later. A broken wrist, first heartbreak and graduation happen at different ages.
+- A bell ringer can be called back for the promised wedding. Expect news from the bakery and a first wedding anniversary too.
+- Two heroes can need time off at once. Each keeps their own deadline, decision, return and letter.
+- Second Harvest recovers a little seed. Winter wheat decides where to plant a whole crop.
+
 ## M11.146–150 · Civilian lives and homes
 
 - Open Homes and neighbours in the roster to find relatives and friends by name, occupation or address. See who lives in town, who lives elsewhere and whose whereabouts are uncertain.

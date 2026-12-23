@@ -1,3 +1,4 @@
+import {followRequest} from "./followUps";
 import {active,closeRequest,openVisit} from "./visitHistory";
 import {schedule,nextScene,fullyQualified} from "./leaveCalendar";
 import type {Visit,Connection} from "./people";
@@ -27,7 +28,7 @@ export type Purpose=keyof typeof trips;
 export type Need=Connection & {id:string;kind:Purpose;scene?:number;phrasing?:number;due:number;later:number;next:number;relative?:string};
 export type Leave=Connection & {id:string;kind:Purpose;scene?:number;back:number;requestDay?:number;asked:boolean;returns?:boolean;chance?:number;relative?:string};
 export type Personal={
-  away:Leave[];need?:Need;next:number;serial:number;
+  away:Leave[];need?:Need;following?:Need;lastFollow?:number;next:number;serial:number;
   lastEmergency?:number;nextFamilySlot?:number;
   requests?:Record<string,Visit[]>;
   visits:Record<string,Partial<Record<Purpose,number>>>;
@@ -36,6 +37,13 @@ export type Personal={
   care:number;
   events:{id:string;day:number;title:string;words:string;major:boolean}[];
 };
+export function pendingLeave(t:TownState):Need[]{
+  return [t.personal?.need,t.personal?.following].filter((q):q is Need=>!!q);
+}
+function clearNeed(t:TownState,p:Personal,q:Need,cancelled=false){
+  if(p.following===q)delete p.following;
+  else if(p.need===q){delete p.need;p.next=cancelled?t.day+5:nextRequest(t);}
+}
 function ledger(t:TownState):Personal {
   return t.personal??={away:[],next:t.day,serial:0,visits:{},bereaved:{},care:0,events:[]};
 }
@@ -62,7 +70,7 @@ export function needWords(h:Hero,q:Need,t?:TownState) {
 }
 export function blocked(t:TownState,h:Hero,kind:Purpose){
   if(t.camp||h.untrained||!readyAtHome(h,awaySet(t)))return "Needs to be fit and home";
-  const q=t.personal?.need;
+  const q=pendingLeave(t).find(x=>x.id===h.id);
   if(q?.id===h.id)return q.kind===kind?undefined:"Answer the current request first";
   if(kind==="exam"&&fullyQualified(t,h))return "All qualifications earned";
   const last=t.personal?.visits[h.id]?.[kind];
@@ -74,7 +82,7 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
   const id=h.id;
   const back=t.day+trips[kind].days;
   const scene=q?q.scene??0:nextScene(t,h,kind);
-  const visit:Leave={id,kind,back,asked:!!q,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore};
+  const visit:Leave={id,kind,back,asked:!!q,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
   if(!q)openVisit(t,p,visit,true);
   if(chance!==undefined){
     visit.chance=chance;
@@ -84,7 +92,7 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
   if(entry)visit.requestDay=entry.day;
   p.away.push(visit);
   (p.visits[id]??={})[kind]=t.day;
-  if(q){delete p.need;p.next=nextRequest(t);}
+  if(q)clearNeed(t,p,q);
   t.party=t.party.filter(x=>x!==id);
   if(t.leader===id)delete t.leader;
   return back;
@@ -92,15 +100,15 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
 export function grant(town:TownState,id:string,kind:Purpose){
   const h=town.roster.find(x=>x.id===id);
   if(!h||blocked(town,h,kind))return town;
-  const t=edit(town),p=ledger(t),q=p.need?.id===id?p.need:undefined;
+  const t=edit(town),p=ledger(t),q=pendingLeave(t).find(x=>x.id===id);
   const back=depart(t,p,h,kind,q);
   news(t,h.name+" · "+trips[kind].name+". Back on day "+back+".","story");
   return t;
 }
 export function defer(town:TownState,id:string) {
-  const q=town.personal?.need;
+  const q=pendingLeave(town).find(x=>x.id===id);
   if(!q||q.id!==id||q.next>town.day||q.due<=town.day)return town;
-  const t=edit(town),r=t.personal!.need!;
+  const t=edit(town),r=pendingLeave(t).find(x=>x.id===id)!;
   r.next=t.day+1;
   r.later++;
   const entry=active(t.personal!,id);
@@ -148,8 +156,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   nudgeMorale(ix,h,death?-10:-4,reason,t.day);
   wordSpreads(t,h.id,death?-2:-1,h.name+" · "+reason);
   speak(t,h,death?"A letter edged in black":"Too late",words+" Trust in you "+m.score+".",true);
-  delete p.need;
-  p.next=nextRequest(t);
+  clearNeed(t,p,q);
 }
 
 export function returnChance(t:TownState,id:string){
@@ -207,22 +214,23 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     {
       const letter=letters.shift()!;
       const entry=p.requests?.[h.id]?.find(v=>v.day===letter.requestDay);
-      if(entry)entry.letter=letter.words;
+      if(entry){entry.letter=letter.words;entry.letterDay=t.day;}
       speak(t,h,"A few days later",letter.words);
     }
   }
-  const q=p.need;
-  if(q){
+  for(const q of pendingLeave(t)){
     const h=t.roster.find(x=>x.id===q.id);
     if(!h){
       closeRequest(p,q.id,"cancelled");
       if(q.relative)markKin(t,q.id,q.relative,"unconfirmed");
-      delete p.need;p.next=t.day+5;
+      clearNeed(t,p,q,true);
     }
     else if(h.injuries.length||h.condition!=="ok")q.due++;
     else if(t.day>q.due)miss(ix,t,h,q);
     else if(q.due===t.day)news(t,h.name+" · Last day for leave. "+needWords(h,q,t),"bad");
   }
+  const follow=followRequest(t,p,away);
+  if(follow)news(t,follow.h.name+" · "+needWords(follow.h,follow.q,t),"story");
   const request=schedule(t,p,away);
   if(request&&(request.q.kind!=="family"||opinion(t,request.h.id).score> -5))
     news(t,request.h.name+" · "+needWords(request.h,request.q,t),"story");
@@ -240,7 +248,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     reconcileTrust(t,h);
     const m=opinion(t,h.id),last=m.history[0];
     if(!last||last.day!==t.day-2||Math.abs(m.score)<3)continue;
-    if(p.need?.id===h.id||preoccupied(t,h))continue;
+    if((p.need?.id===h.id||p.following?.id===h.id)||preoccupied(t,h))continue;
     const key="trust/"+h.id;
     if(t.day-(t.sceneCounts?.[key]??-20)<14)continue;
     (t.sceneCounts??={})[key]=t.day;

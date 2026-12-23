@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.150** · [Changes, test scenarios and results](M11.150.md) · **Next up M11.151–155, personal events over time**
+**Current build M11.155** · [Changes, test scenarios and results](M11.155.md) · **Next up M11.156–160, raid exposure, shelters and evacuation**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -30,12 +30,12 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 145d–145g | Shared identities, stable story IDs, named placeholders and household lookups | [Save compatibility](M11.145j.md) |
 | 145h–145j | Visit archive, smaller modules, migration tests and performance measurements | [Benchmark](M11.145j.md#long-campaign-benchmark) |
 | 146–150 | Civilian identities, homes, ages, occupations and a searchable directory | [Notes and checks](M11.150.md) |
+| 151–155 | Age-based personal events, remembered decisions, wedding duty, connected harvest stories and overlapping leave | [Notes and checks](M11.155.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 151–155 | Evolve personal events over believable periods. Remember who asked, whom the request concerned, what the player decided and what happened afterwards. |
 | 156–160 | Show who is exposed during a raid. Give warning and choices about shelters and evacuation. |
 | 161–165 | Allow exceptional breaches to cause civilian casualties or abductions. Give survivors rescue opportunities and explain what happened. |
 | 166–170 | Carry bereavement, recovery and long-term consequences into relationships, requests and diaries. |
@@ -139,7 +139,7 @@ Fresh guided camp in Chromium. The guild opened on day 10. Party A reached floor
 | 141–145 | Three identical supper entries on resurrection and the same painted cup from Dunja to Eleri on days 91 and 105. Added distinct witness responses and gift history per pair. Check reactions to repeat losses. The pageant now records the child and parent and can revisit the player’s decision. |
 | 146–150 | Place named people in town or elsewhere before modelling danger. Keep independent homes for visiting relatives. Check whether the parent, child and household are easy to find after recruitment, departure and reload. |
 | 146–150 UI checks | Commercial deadlines led 36 of 109 recorded briefings. Separate routine offers from urgent personal choices. Retire obsolete memorial prompts (day 106), expose one-trip substitutions and show which party orders will apply. Recheck floor 2 departures after editing floor 1 orders. |
-| 151–155 | Follow Elian’s child contact and Dunja’s promised wedding bell duty. Connect Second Harvest to Winter wheat so players can distinguish recovering seed from deciding its future. Test two simultaneous household needs. The current calendar still offers one request at a time. |
+| 151–155 | Follow Elian’s child contact and Dunja’s promised wedding bell duty. Connect Second Harvest to Winter wheat so players can distinguish recovering seed from deciding its future. Test two simultaneous household needs. At M11.140 the calendar offered one request at a time. See the M11.155 check below. |
 | 156–175 | The day-70 attack breached by 9 and a Temple repair cost 150 gold. The day-98 siege fell from 42 against 32 to 25 against 38. Show how patrols and returning crews protect specific people. Preserve narrow holds on days 109 and 119. |
 | 176–185 | Party A finished at levels 5–7, B at 6. Check XP recovery after resurrection and how readily someone can diagnose Elian’s persistent low morale. Test reserving a finished item for a named wearer. |
 | 186–195 | Three heroes ended at one reason out of three. Nobody changed alignment. Test both cooldowns before lowering thresholds. Explore the impact of rescues, carrying bodies home, protecting civilians and taking advantage of loss. Preserve cross-alignment friendships. |
@@ -163,7 +163,17 @@ In a migrated day-300 save, searching the roster for Nell found a ten-year-old s
 
 For 151–155, use the same person and age when timing a later invitation. Check a missed performance as well as an attended one. Give children time to grow up before graduation or adult milestones. A home is a usual address. In 156–160, account for visitors and absences separately before calculating raid exposure.
 
+## M11.155 · Personal events over time
+
+In a prepared day-300 save, Pell wanted to see Nell on stage while Jessa owed a couple their wedding bells. Deferring Pell and releasing Jessa left Pell’s decision open on both phone and desktop. The history records the earlier choice, the return and when the letter actually arrived.
+
+A [leave-only run](M11.155.md) reached all six new events and five mornings with two requests. Graduation came up once in 3,650 days. Keep the age gates and look for ordinary moments that fit the first season. A full campaign still needs to establish how often players recognise the same people and whether deadlines compete fairly with raids.
+
+For 156–160, distinguish an address from confirmed presence. Check visitors, absent relatives, heroes covering leave and people whose last known location is uncertain. Show who needs help and what evacuation changes before the player commits. Casualties and abductions remain scheduled for 161–165.
+
 ## Next playtest
+
+Watch for a promised wedding after bell trials. Try to cover one household request while another waits. Check both departure warnings, the letter dates and whether Second Harvest and Winter wheat make sense in either order.
 
 Find a household without opening a hero card, then follow a visitor through a departure, recall and hire. Compare the family panel and the directory after a sibling leaves. The M11.140 briefing, party orders and deep silver checks above remain open for a fresh campaign.
 
