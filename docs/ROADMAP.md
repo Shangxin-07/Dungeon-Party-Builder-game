@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.145** · [Changes, test scenarios and results](M11.145.md) · **Next up M11.146–150, civilian lives and homes**
+**Current build M11.145j** · [Changes, test scenarios and results](M11.145j.md) · **Next up M11.146–150, civilian lives and homes**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -26,6 +26,9 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 131–135 | Personal days, request history, emergency spacing and guild dialogue | [Notes and checks](M11.135.md) |
 | 136–140 | Decisions, temporary crews, cage fares, level-up review, workshop orders, personal calendars and alignment pacing | [Notes and checks](M11.140.md) |
 | 141–145 | Persistent households, guardians, friends, parent and child links, leave records and save migration | [Notes and checks](M11.145.md) |
+| 145a–145c | Rescue memories, leave outcomes and gift rotation | [Regression cases](M11.145j.md) |
+| 145d–145g | Shared identities, stable story IDs, named placeholders and household lookups | [Save compatibility](M11.145j.md) |
+| 145h–145j | Visit archive, smaller modules, migration tests and performance measurements | [Benchmark](M11.145j.md#long-campaign-benchmark) |
 
 ## Planned
 
@@ -148,7 +151,15 @@ Gold was 124 on day 30, 174 on day 60, 44 on day 63, 1,193 on day 100 and 1,170 
 
 For the next economy check alongside 146–150, compare targeted expedition guidance against a limited merchant quote after discovery. A hypothetical 100 gold per silver would leave 270 after the upgrade, under two weeks of retainers at 24 per day. Measure delays and the cost of bypassing exploration before introducing a price. No merchant orders or income changes in 141–145.
 
+## M11.145a–145j · Review follow-up
+
+A hero should remember the person and the outcome even when the player offered the time off. The same history now connects the request, return, letter and later invitation. A cancellation leaves the relative’s fate unconfirmed. Preserve those links when adding civilian homes in 146–150.
+
+In the [leave benchmark](M11.145j.md#long-campaign-benchmark), retaining the original request added about 1.8 KB at day 120. By day 3,650, sharing repeated wording reduced total save size by 17% versus M11.145. Recheck this with a full campaign once civilians generate their own history.
+
 ## Next playtest
+
+Offer time off before a request and follow the same child through a second performance and a reload. Check that cancelling an emergency never implies a last goodbye. Watch two eligible friends receive gifts and compare each resurrection memory with the actual rescue log.
 
 Start fresh with the guide and play through day 120. Continue until a named child returns if possible. Compare attending the pageant with missing it across separate saves. Check that the person on the original request, in the family list and in the later letter is the same. Track decisions missed on busy days, deferrals across reload, investigation dates, cover during leave, walking versus riding and manual perks for both crews. Record leave intervals, named relationships, repeated scenes and the specific deeds behind each alignment decision.
 

@@ -1,0 +1,122 @@
+import type { TownState } from "../../sim/town/state";
+import type { Hero } from "../../sim/hero";
+import { visits } from "../../sim/town/visitHistory";
+import { line } from "../../sim/town/episodes";
+import { household } from "../../sim/town/origins";
+
+export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
+  const family = household(town, h.id);
+  const people = Object.values(town.people ?? {});
+  const history = visits(town, h.id);
+  return (
+    <>
+      {" "}
+      {family && (
+        <details>
+          <summary>Family · {family.home} · Friends and connections</summary>
+          {family.members
+            .filter((id) => id !== h.id)
+            .map((id) => (
+              <div key={id}>
+                Sibling ·{" "}
+                {town.roster.find((x) => x.id === id)?.name ??
+                  town.memorial.find((m) => m.heroId === id)?.name ??
+                  family.names?.[id] ??
+                  "Away from the guild"}
+              </div>
+            ))}
+          {Object.entries(family.kin)
+            .filter(
+              ([role, k]) =>
+                family.members.length === 1 ||
+                !["brother", "sister"].includes(role) ||
+                k.state !== "alive",
+            )
+            .map(([role, k]) => (
+              <div key={role}>
+                {k.personId && town.people?.[k.personId]?.name} · {role} · {k.state}
+                {k.day !== undefined ? " · day " + k.day : ""}
+                {family.members
+                  .filter((id) => id !== h.id)
+                  .flatMap((id) =>
+                    visits(town, id)
+                      .filter((v) => v.relative === role)
+                      .map((v) => (
+                        <div key={id + v.day}>
+                          Day {v.day} · {family.names?.[id] ?? "Sibling"} · {v.outcome ?? "waiting"}
+                        </div>
+                      )),
+                  )}
+              </div>
+            ))}
+          {people
+            .filter((x) => x.owner === h.id)
+            .map((x) => (
+              <div key={x.id}>
+                {x.name} ·{" "}
+                {x.parent && town.people?.[x.parent]
+                  ? "child of " + town.people[x.parent]!.name
+                  : x.role}
+              </div>
+            ))}
+          {people
+            .filter(
+              (x) =>
+                x.role === "daughter" &&
+                x.owner &&
+                family.members.includes(x.owner) &&
+                x.owner !== h.id,
+            )
+            .map((x) => (
+              <div key={x.id}>
+                {x.name} · niece · daughter of {family.names?.[x.parent!] ?? "my sibling"}
+              </div>
+            ))}
+          {(town.companions.bonds[h.id] ?? [])
+            .filter((b) => b.connection)
+            .map((b) => (
+              <div key={b.id}>
+                {b.name} · {b.connection}
+              </div>
+            ))}
+          {[...(town.evenings?.contacts ?? []), town.evenings?.visitor].map(
+            (v) =>
+              v?.from === h.id && (
+                <div key={v.hero.id}>
+                  {v.hero.name} · {v.relation}
+                </div>
+              ),
+          )}
+        </details>
+      )}
+      {!!history.length && (
+        <details>
+          <summary>Leave requests · {history.length}</summary>
+          {history
+            .slice()
+            .reverse()
+            .map((q) => (
+              <div key={q.day}>
+                <p>
+                  Day {q.day} ·{" "}
+                  {q.offered
+                    ? "offered time off"
+                    : q.outcome === "left"
+                      ? "left without leave"
+                      : (q.outcome ?? "waiting")}
+                  {q.deferred ? " · asked to wait ×" + q.deferred : ""} · {q.title ?? line(q, 0, town)}
+                </p>
+                {q.report && (
+                  <p>
+                    {q.returned ? "Day " + q.returned + " · " : ""}
+                    {q.report}
+                  </p>
+                )}
+                {q.letter && <p>Later · {q.letter}</p>}
+              </div>
+            ))}
+        </details>
+      )}
+    </>
+  );
+}

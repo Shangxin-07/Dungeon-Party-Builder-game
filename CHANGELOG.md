@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.145a–145j · Household and story maintenance
+
+- Companions only recall a rescue they experienced. Cancelled visits no longer count as goodbyes.
+- Time off you offer now appears alongside requests, including the pageant follow-up.
+- Friends take turns receiving keepsakes. The ledger remembers gifts for each pair.
+- Saved stories keep stable references to people and events. Older visits remain readable in the roster.
+
+[Maintenance notes](docs/M11.145j.md)
+
 ## M11.141–145 · People back home
 
 - Open Story in the roster to meet named relatives, guardians, friends and children. Siblings share family news.

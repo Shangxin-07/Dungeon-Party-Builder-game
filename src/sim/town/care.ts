@@ -33,9 +33,14 @@ function witness(t:TownState,h:Hero,id:string,name:string,used:Set<number>,back=
     ["I mended "+name+"’s pack anyway.","I showed "+name+" the new stitching. My hands wouldn’t stop shaking."]
   ];
   const first=b?.rescues?3:b?.relationship==="friends"?4:h.alignment==="evil"?1:h.alignment==="neutral"?2:0;
-  let i=first;
-  while(used.has(i)&&used.size<lines.length)i=(i+1)%lines.length;
-  if(back)i=b?.mourningLine??i;
+  // A used line can be repeated when the pool runs out. An invented rescue cannot.
+  const eligible=(i:number)=>i!==3||!!b?.rescues;
+  const choices=lines.map((_,n)=>(first+n)%lines.length).filter(eligible);
+  const saved=back?b?.mourningLine:undefined;
+  if(back&&(saved===undefined||!lines[saved]||!eligible(saved)))
+    return voice(h,"I’m just glad "+name+" is here again.",name+" walked out of the Temple. I checked twice.","I’m not bloody crying. "+name+" is back.");
+  const i=saved!==undefined&&lines[saved]&&eligible(saved)?saved:
+    choices.find(n=>!used.has(n))??first;
   if(b&&!back)b.mourningLine=i;
   used.add(i);
   return lines[i]![back?1:0]!;
@@ -47,6 +52,7 @@ export function mournFriend(t:TownState,id:string,name:string) {
     const b=t.companions.bonds[h.id]?.find(x=>x.id===id);
     if(!b||b.relationship==="rivals"||!(b.relationship||b.returns>=3||b.rescues))continue;
     const last=h.memories?.fallen;
+    if(last)delete b.mourningLine;
     const words=last===name?"I watched them bring "+name+" back once. How many more times?":
       last?"First "+last+", now "+name+". I’ve had enough of empty chairs.":
       witness(t,h,id,name,witnesses);

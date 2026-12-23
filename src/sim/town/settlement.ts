@@ -137,28 +137,33 @@ export function spend(ix:Index,t:TownState,h:Hero){
     memory(t,h,"My own kit","I spent "+buyPrice(item)+" of my own gold on "+item.name+".");
     return;
   }
-  const friend=t.companions.bonds[h.id]?.find(b=>b.relationship==="friends"&&!b.abandoned);
-  const x=t.roster.find(p=>p.id===friend?.id);
-  if(friend&&x&&gold>=8&&!awaySet(t).has(x.id)&&x.condition==="ok"){
-    const given=friend.gifts??=[];
-    if(given.length>=7)return;
-    const start=draw(t,"keepsake-gift",7);
-    let gift=start;
-    while(given.includes(gift))gift=(gift+1)%7;
-    given.push(gift);
-    credit(t,h,-4);
-    nudgeMorale(ix,x,3,"A gift",t.day);
-    memory(t,h,"A little something",[
-      "I found a little carved fox for "+x.name+".",
-      x.name+" kept looking at a painted cup. I went back for it.",
-      "A brass clasp for "+x.name+". I wrapped it in a scrap of map.",
-      "I left a new pair of socks on "+x.name+"’s bunk.",
-      x.name+" has a proper dice bag now. I picked the green one.",
-      "I paid the carver to put "+x.name+"’s initials on a whistle.",
-      "I gave "+x.name+" a leather notebook. The first page is for us."
-    ][gift]!+" −4 gold from my purse. +3 morale for "+x.name+".");
-  }
+  if(gold<8)return;
+  const away=awaySet(t);
+  const home=new Map(t.roster.filter(x=>!away.has(x.id)&&x.condition==="ok").map(x=>[x.id,x]));
+  const friend=t.companions.bonds[h.id]?.filter(b=>b.relationship==="friends"&&!b.abandoned&&home.has(b.id)&&
+    (b.gifts?.length??0)<keepsakes.length).sort((a,b)=>(a.gifts?.length??0)-(b.gifts?.length??0))[0];
+  if(!friend)return;
+  const x=home.get(friend.id)!;
+  const given=friend.gifts??=[];
+  let gift=draw(t,"keepsake-gift",keepsakes.length);
+  while(given.includes(gift))gift=(gift+1)%keepsakes.length;
+  given.push(gift);
+  credit(t,h,-4);
+  nudgeMorale(ix,x,3,"A gift",t.day);
+  memory(t,h,"A little something",keepsakes[gift]!(x)+" −4 gold from my purse. +3 morale for "+x.name+".");
 }
+
+// Append only. Gift indices belong to the giver and recipient pair.
+const keepsakes:((x:Hero)=>string)[]=[
+  x=>"I found a little carved fox for "+x.name+".",
+  x=>x.name+" kept looking at a painted cup. I went back for it.",
+  x=>"A brass clasp for "+x.name+". I wrapped it in a scrap of map.",
+  x=>"I left a new pair of socks on "+x.name+"’s bunk.",
+  x=>x.name+" has a proper dice bag now. I picked the green one.",
+  x=>"I paid the carver to put "+x.name+"’s initials on a whistle.",
+  x=>"I gave "+x.name+" a leather notebook. The first page is for us."
+    ];
+
 
 export const trips=(t:TownState,h:Hero)=>t.records[h.id]?.trips??0;
 export const contact=(h:Hero)=>["neighbour","old friend","former companion"][hashText(h.id+"/"+h.name)%3]!;

@@ -22,7 +22,7 @@ export function TimeOff({town,h,act}:Props&{h:Hero}){
   const q=town.personal?.need;
   if(q?.id===h.id)return <div className="guild-plan small">
     <strong>Leave request · day {q.due} deadline</strong>
-    <p>{needWords(h,q)}</p><LeaveChoice town={town} h={h} act={act} q={q}/>
+    <p>{needWords(h,q,town)}</p><LeaveChoice town={town} h={h} act={act} q={q}/>
   </div>;
   return <details className="guild-plan small">
     <summary>Offer time off</summary>

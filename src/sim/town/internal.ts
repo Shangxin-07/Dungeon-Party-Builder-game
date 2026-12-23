@@ -60,16 +60,19 @@ export function roll<T>(town: TownState, use: (rng: Rng) => T): T {
  * write a new report or outing field instead.
  */
 export function edit(town: TownState): TownState {
-  const { trips, lastTrip, outings } = town;
+  const { trips, lastTrip, outings, visitArchive } = town;
   // Placeholders keep every key where it was, so saves come out the same.
   const out = structuredClone({
     ...town,
+    ...(visitArchive ? {visitArchive:undefined}:{}),
     ...(trips ? { trips: [] } : {}),
     ...(lastTrip ? { lastTrip: undefined } : {}),
     ...(outings
       ? { outings: outings.map((o) => ({ ...o, result: null!, party: [], porterParty: [] })) }
       : {}),
   });
+  // Closed histories are append-only. Share their arrays until a new batch is archived.
+  if(visitArchive)out.visitArchive=visitArchive;
   if (trips) out.trips = [...trips];
   if (lastTrip) out.lastTrip = lastTrip;
   outings.forEach((o, i) => {

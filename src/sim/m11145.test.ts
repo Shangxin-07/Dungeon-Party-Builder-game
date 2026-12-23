@@ -34,55 +34,45 @@ function firstShow(seed = 4) {
   t.personal!.need = { ...entry, id, next: 30, due: 34, later: 0 };
   return t;
 }
-it.each(["granted", "missed"])(
-  "revisits the same pageant child after a %s request",
-  (answer) => {
-    let t = firstShow();
-    const id = t.roster[0]!.id,
-      first = t.personal!.need!;
-    t = load(defer(t, id));
-    expect(t.personal!.need!.person).toEqual(first.person);
-    if (answer === "granted") {
-      t = load(grant(t, id, "pastime"));
-      tick(t, 31);
-      expect(t.personal!.requests![id]![0]!.letter).toBeUndefined();
-      tick(t, 37);
-      expect(t.personal!.requests![id]![0]!.letter).toContain(
-        first.person!.name,
-      );
-    } else tick(t, 35);
-    t = load(t);
-    t.personal!.serial = 4;
-    t.personal!.next = 60;
-    t.records[id]!.trips = 4;
-    tick(t, 60);
-    const next = t.personal!.need!;
-    expect(next.person?.id).toBe(first.person!.id);
-    expect(needWords(t.roster[0]!, next)).toContain(
-      answer === "granted" ? "same seat" : "I missed",
-    );
+it.each(["granted", "missed"])("revisits the same pageant child after a %s request", (answer) => {
+  let t = firstShow();
+  const id = t.roster[0]!.id,
+    first = t.personal!.need!;
+  t = load(defer(t, id));
+  expect(t.personal!.need!.personId).toEqual(first.personId);
+  if (answer === "granted") {
     t = load(grant(t, id, "pastime"));
-    tick(t, 61);
-    tick(t, 67);
-    const record = t.personal!.requests![id]!;
-    expect(record[0]!.outcome).toBe(answer);
-    expect(record[0]!.deferred).toBe(1);
-    expect(record[1]!.report).toContain("rustled");
-    expect(record[1]!.letter).toContain("programme");
-  },
-);
+    tick(t, 31);
+    expect(t.personal!.requests![id]![0]!.letter).toBeUndefined();
+    tick(t, 37);
+    expect(t.personal!.requests![id]![0]!.letter).toContain(t.people![first.personId!]!.name);
+  } else tick(t, 35);
+  t = load(t);
+  t.personal!.serial = 4;
+  t.personal!.next = 60;
+  t.records[id]!.trips = 4;
+  tick(t, 60);
+  const next = t.personal!.need!;
+  expect(next.personId).toBe(first.personId);
+  expect(needWords(t.roster[0]!, next, t)).toContain(answer === "granted" ? "same seat" : "I missed");
+  t = load(grant(t, id, "pastime"));
+  tick(t, 61);
+  tick(t, 67);
+  const record = t.personal!.requests![id]!;
+  expect(record[0]!.outcome).toBe(answer);
+  expect(record[0]!.deferred).toBe(1);
+  expect(record[1]!.report).toContain("rustled");
+  expect(record[1]!.letter).toContain("programme");
+});
 it("records both kinds of pageant parent links", () => {
   const roles = new Set<string>();
   for (let i = 1; i <= 15; i++) {
     const t = firstShow(i),
       q = t.personal!.need!,
-      person = q.person!;
+      person = t.people![q.personId!]!;
     roles.add(person.role);
     if (person.role === "daughter") expect(person.parent).toBe(q.id);
-    else
-      expect(household(t, q.id)!.people![person.parent!]!.name).toBe(
-        q.parentName,
-      );
+    else expect(t.people![person.parent!]!.role).toBe("friend");
   }
   expect(roles.size).toBe(2);
 });
@@ -97,15 +87,15 @@ it.each([
   t.records[h.id]!.trips = 3;
   tick(t, 30);
   const need = t.personal!.need!,
-    person = need.person!;
+    person = t.people![need.personId!]!;
   expect(person.role).toBe(role);
-  expect(needWords(h, need)).toContain(person.name);
+  expect(needWords(h, need, t)).toContain(person.name);
   const u = load(grant(t, h.id, "family"));
   tick(u, 33);
   const f = household(u, h.id)!;
   expect(Object.keys(f.kin)).toEqual([role]);
   expect(f.kin[role!]!.state).toBe("farewell");
-  expect(f.kin[role!]!.person).toEqual(person);
+  expect(u.people![f.kin[role!]!.personId!]).toEqual(person);
   expect(pickName(u, [person.name], createRng(5))).not.toBe(person.name);
 });
 it("preserves sibling identity and a missing father when a sibling leaves", () => {
@@ -118,11 +108,11 @@ it("preserves sibling identity and a missing father when a sibling leaves", () =
   const f = household(t, a!.id)!;
   expect(household(t, b!.id)).toBe(f);
   expect(f.kin.father!.state).toBe("missing");
-  const id = f.kin.father!.person!.id;
+  const id = f.kin.father!.personId;
   t.roster = t.roster.filter((h) => h.id !== a!.id);
   const u = load(t);
   syncFamilies(ix, u);
-  expect(household(u, b!.id)!.kin.father!.person!.id).toBe(id);
+  expect(household(u, b!.id)!.kin.father!.personId).toBe(id);
   expect(household(u, b!.id)!.names![a!.id]).toBe(a!.name);
 });
 it("gives an old pending pageant a stable friend and child without rewriting unknown friends", () => {
@@ -130,12 +120,12 @@ it("gives an old pending pageant a stable friend and child without rewriting unk
   const id = t.personal!.need!.id;
   t.version = 33;
   for (const f of t.families!) {
-    delete f.people;
+    delete t.people;
     delete f.names;
-    for (const k of Object.values(f.kin)) delete k.person;
+    for (const k of Object.values(f.kin)) delete k.personId;
   }
-  delete t.personal!.need!.person;
-  delete t.personal!.need!.parentName;
+  delete t.personal!.need!.personId;
+
   t.personal!.requests![id] = [
     { day: 10, kind: "friend", scene: 1, outcome: "granted" },
     { day: 30, kind: "pastime", scene: pageant },
@@ -143,10 +133,10 @@ it("gives an old pending pageant a stable friend and child without rewriting unk
   const u = load(t),
     v = load(u),
     q = v.personal!.need!;
-  expect(q.person!.role).toBe("friend’s child");
-  expect(q.person!.id).toBe(u.personal!.requests![id]![1]!.person!.id);
-  expect(v.personal!.requests![id]![0]!.person).toBeUndefined();
-  expect(line(q, 0)).toContain(q.parentName!);
+  expect(v.people![q.personId!]!.role).toBe("friend’s child");
+  expect(q.personId).toBe(u.personal!.requests![id]![1]!.personId);
+  expect(v.personal!.requests![id]![0]!.personId).toBeUndefined();
+  expect(line(q, 0, v)).toContain(v.people![v.people![q.personId!]!.parent!]!.name);
 });
 it("remembers gifts per pair after a reload and stops charging once all seven were given", () => {
   let t = guild();
@@ -190,14 +180,10 @@ it("gives three friends distinct memories when their companion dies and returns"
       },
     ];
   mournFriend(t, a!.id, a!.name);
-  expect(new Set(rest.map((h) => h.memories!.recent[0]!.words)).size).toBe(
-    rest.length,
-  );
+  expect(new Set(rest.map((h) => h.memories!.recent[0]!.words)).size).toBe(rest.length);
   const u = load(t);
   welcomeBack(u, u.roster[0]!);
-  expect(
-    new Set(u.roster.slice(1).map((h) => h.memories!.recent[0]!.words)).size,
-  ).toBe(rest.length);
+  expect(new Set(u.roster.slice(1).map((h) => h.memories!.recent[0]!.words)).size).toBe(rest.length);
 });
 
 it("keeps named friends distinct from relatives and carries a friend across visits", () => {
@@ -208,13 +194,9 @@ it("keeps named friends distinct from relatives and carries a friend across visi
   connect(t, id, first);
   const u = load(t);
   connect(u, id, next);
-  expect(next.person?.id).toBe(first.person!.id);
-  expect(line(next, 0)).toContain(first.person!.name);
-  expect(
-    Object.values(household(u, id)!.kin).some(
-      (k) => k.person?.id === next.person!.id,
-    ),
-  ).toBe(false);
+  expect(next.personId).toBe(first.personId);
+  expect(line(next, 0, u)).toContain(t.people![first.personId!]!.name);
+  expect(Object.values(household(u, id)!.kin).some((k) => k.personId === next.personId)).toBe(false);
 });
 
 it("keeps appointment history beyond twelve visits and retains a pending request while another hero takes a day", () => {
