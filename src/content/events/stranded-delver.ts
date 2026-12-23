@@ -22,6 +22,7 @@ export default defineEvent({
       ],
     },
     neutral: {
+      compromise: true,
       text: "{hero} throws a line across and leaves the stranger to climb it.",
       effects: [],
     },

@@ -109,6 +109,7 @@ export class BattleBase {
       side: "party",
       row: hero.row,
       heroId: hero.id,
+      character: { motivation:hero.motivation, alignment:hero.alignment },
       stats: sheet.stats,
       derived: sheet.derived,
       passives: sheet.passives,

@@ -1,28 +1,41 @@
 import type { Hero } from "../../sim/hero";
 import { heroSheet } from "../../sim/hero";
 import { partyCommand } from "../../sim/leadership";
-import { partyAlignment, alignmentFacts } from "../../sim/alignment";
+import { partyAlignment } from "../../sim/alignment";
 import { moraleChanges } from "../../sim/morale";
-import { canReflect, consequences, resolveReflection, threshold } from "../../sim/town/convictions";
+import { canReflect, consequences, resolveReflection, threshold, settleDays, crewOutlook } from "../../sim/town/convictions";
 import type { TownState } from "../../sim/town";
 import { ix } from "../game";
 import type { Act } from "./shared";
 
 export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Act }) {
-  const change = town.records[h.id]?.reflection;
-  if (!change) return null;
+  const rec = town.records[h.id];
+  const change = rec?.reflection;
+  const last = rec?.verdict;
+  const until = rec?.reflectAfter ?? 0;
+  const history = last || until > town.day ? (
+    <details className="small">
+      <summary>Last alignment decision{last && " · Day "+last.day+" · "+
+        (last.accepted ? ix.alignment(last.from).name+" → "+ix.alignment(last.considered).name
+                       : "Stayed "+ix.alignment(last.from).name)}
+        {until > town.day && " · settled until day "+until}</summary>
+      {last && <><p>{last.words}</p>{last.reasons.map((r,i)=><p key={i}>Day {r.day} · {r.disputed && "Overruled · "}{r.why}</p>)}</>}
+      {until > town.day && <p>New experiences start counting again on day {until}.</p>}
+    </details>
+  ) : null;
+  if (!change) return history;
   const next = ix.alignment(change.toward);
   const current = ix.alignment(h.alignment);
   const ready = change.reasons.length === threshold;
   return (
-    <details className="small" id={"reflection-"+h.id}>
+    <>{history}<details className="small" id={"reflection-"+h.id}>
       <summary>
         {ready ? "Reconsider alignment" : "Second thoughts"} · {current.name} → {next.name} ·{" "}
         {change.reasons.length}/{threshold}
       </summary>
       {change.reasons.map((r, i) => (
         <p key={i}>
-          Day {r.day} · {r.why}
+          Day {r.day} · {r.disputed && "Overruled · "}{r.why}
         </p>
       ))}
       <p>
@@ -38,7 +51,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
       {ready ? (
         canReflect(town, h) ? (
           <>
-            <p>Changing gives 35 days to settle in. Staying puts the question aside for 45 days. Only new experiences count afterwards.</p>
+            <p>Changing gives {settleDays.change} days to settle in. Staying puts the question aside for {settleDays.stay} days. Only new experiences count afterwards.</p>
             <button onClick={() => act((t) => resolveReflection(t, h.id, false))}>
               Stay {current.name}
             </button>{" "}
@@ -51,15 +64,15 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
         )
       ) : (
         <p>
-          Three reasons open a choice. Being overruled can supply only the first. Contrary deeds remove one reason. Alignment stays the same until
+          Three reasons open a choice. Rescues and carrying bodies home count together as one act of help per trip. Being overruled can supply only the first. Contrary deeds remove one reason. Alignment stays the same until
           you decide.
         </p>
       )}
-    </details>
+    </details></>
   );
 }
 
-export function OutlookPreview({ party, leader }: { party: Hero[]; leader?: string }) {
+export function OutlookPreview({ party, leader, town }: { party: Hero[]; leader?: string; town?: TownState }) {
   const alignment = partyAlignment(ix, party);
   const cmd = partyCommand(ix, party, leader);
   const opts = {
@@ -74,6 +87,7 @@ export function OutlookPreview({ party, leader }: { party: Hero[]; leader?: stri
         willpower and leadership.
       </p>
       {party.map((h) => {
+        const {facts,friend} = crewOutlook(ix,town,party,alignment,h,3);
         const amount = (facts: Parameters<typeof moraleChanges>[2]) => {
           const n = moraleChanges(ix, h, facts, opts).reduce((v, m) => v + m.amount, 0);
           return n > 0 ? "+" + n : String(n);
@@ -81,7 +95,7 @@ export function OutlookPreview({ party, leader }: { party: Hero[]; leader?: stri
         return (
           <p key={h.id}>
             {h.name} ({ix.alignment(h.alignment).name}) · crew{" "}
-            {amount(alignmentFacts(ix, alignment, h, 3))} · Good deed {amount({ goodDeeds: 1 })} · Evil
+            {amount(facts)}{friend && " (one day less friction if "+friend.name+" returns with me)"} · Good deed {amount({ goodDeeds: 1 })} · Evil
             deed {amount({ evilDeeds: 1 })}
           </p>
         );

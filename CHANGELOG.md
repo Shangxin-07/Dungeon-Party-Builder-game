@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.186–195 · Alignment and personality
+
+- Check a hero’s temperament and target preferences on their card. Class tactics come first. Motivation and alignment settle ties between equally healthy enemies.
+- Friends who disagree can ease one day of friction if they both get home. See the effect in the party morale preview.
+- Rescuing people, bringing the dead home, protecting a loved one and finding a middle course can prompt second thoughts. Three reasons open a choice in Roster.
+- Investigators with at least 5 trust can disagree without losing trust if you backed their last case. The decision buttons show what will happen.
+- Revisit a hero’s last alignment decision, their reasons and the day they will start reconsidering in Roster.
+
 ## M11.176–185 · Hero and class balance
 
 - Earn extra expedition XP when taking on deeper floors. Returning veterans still earn at least 75% of the normal share. Retirees can coach junior heroes over three trips.

@@ -1,4 +1,4 @@
-import { investigationDates, choiceEffect, available, canDiscuss, clues, hearthPages, inheritTrail, needsHeir, openTrails, options, pitch, preferred, rewardFor, respond, type Choice } from "../../sim/town/investigations";
+import { investigationDates, choiceEffect, available, canDiscuss, clues, hearthPages, inheritTrail, needsHeir, openTrails, options, pitch, caseTrust, rewardFor, respond, type Choice } from "../../sim/town/investigations";
 import { trail } from "../../sim/chronicle";
 import type { TownState } from "../../sim/town";
 import type { Act } from "../town/shared";
@@ -45,7 +45,7 @@ export function Investigations({town,act}:{town:TownState; act:Act}){
           <p>{h.name} · {pitch(h,town,q)}</p>
           <div className="speaker-nav">{(Object.keys(options) as Choice[]).map(c=>
             <button disabled={!ready} key={c} onClick={()=>act(t=>respond(t,q.floor,h.id,c))}>
-              {options[c].label} · {rewardFor(q.floor,c)} · {preferred(h)===c?"+1":"−1"} trust{choiceEffect(town,h,c)}
+              {options[c].label} · {rewardFor(q.floor,c)} · {caseTrust(town,h,c).label}{choiceEffect(town,h,c)}
             </button>)}</div>
         </>}
         {!q.outcome&&h&&!ready&&<p>Decisions wait until {h.name} is back home and able to talk.</p>}

@@ -1,3 +1,5 @@
+import { temperament } from "../sim/temperament";
+import { priorityText } from "../sim/priorities";
 /**
  * Hero personality and progress in town (M5): morale and why it moved,
  * motivation, likes, favourite building, XP, perks, abilities, and the level-up picker.
@@ -115,7 +117,7 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
       </span>
       <br />
       <span title={al.blurb}>
-        <strong>{al.name}</strong> <span className="muted">· {al.blurb}</span>
+        <strong>{al.name}</strong> <span className="muted">· {al.blurb}</span> <br /><strong>{temperament(hero).name}</strong> · {temperament(hero).description} {priorityText(hero)}
       </span>
       <br />
       {hero.revival && <span>Raised {hero.revival.count}× · last on day {hero.revival.day}. </span>}

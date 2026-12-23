@@ -5,6 +5,7 @@
  * The combat loop never needs to change.
  */
 import type { AbilityDef, DamageType } from "../content/types";
+import { attackChoice } from "./priorities";
 import type { Fighter } from "./combat";
 import type { Index } from "./library";
 import type { Rng } from "./rng";
@@ -224,7 +225,7 @@ function liftMedic(view: BattleView): Action | undefined {
 
 /** Front-liners: go for the biggest threat in reach. */
 registerAi("fighter", (view) => {
-  const threat = (t: Fighter[]) => lowest(t, (f) =>
+  const threat = (t: Fighter[]) => attackChoice(view.self, t, (f) =>
     -Math.max(f.derived.attack, f.abilities.length ? f.derived.spellPower : 0));
   return (
     recover(view, 0.35) ??
@@ -239,7 +240,7 @@ registerAi("fighter", (view) => {
 
 /** Ranged: pick off the most wounded enemy. */
 registerAi("archer", (view) => {
-  const weakest = (t: Fighter[]) => lowest(t, (f) => f.hp);
+  const weakest = (t: Fighter[]) => attackChoice(view.self, t, (f) => f.hp);
   return (
     recover(view, 0.35) ??
     healSelfWithItem(view, 0.35) ??
@@ -297,11 +298,11 @@ registerAi("caster", (view) => {
 
   const singles = damage.filter((a) => a.target === "enemy");
   if (singles.length) {
-    const target = lowest(view.targets(singles[0]!), (f) => f.hp);
+    const target = attackChoice(view.self, view.targets(singles[0]!), (f) => f.hp);
     if (target)
       return { kind: "ability", ability: rightSpell(view, singles, target).id, target: target.uid };
   }
-  const weakest = (t: Fighter[]) => lowest(t, (f) => f.hp);
+  const weakest = (t: Fighter[]) => attackChoice(view.self, t, (f) => f.hp);
   return technique(view, weakest) ?? attack(view, weakest);
 });
 
@@ -317,7 +318,7 @@ registerAi("healer", (view) => {
   if (drink) return drink;
 
   const holy = byTag(view,"martial").find(a=>a.id==="holy-strike");
-  const foe = holy && lowest(view.targets(holy).filter(f=>f.tags.includes("undead")),f=>f.hp);
+  const foe = holy && attackChoice(self,view.targets(holy).filter(f=>f.tags.includes("undead")),f=>f.hp);
   if (holy && foe) return {kind:"ability",ability:holy.id,target:foe.uid};
   const healCost = healReserve(view);
   const flush = self.mana >= self.derived.mana * 0.75;
@@ -329,13 +330,13 @@ registerAi("healer", (view) => {
   );
   if (spell) {
     const targets = view.targets(spell);
-    const undead = lowest(
+    const undead = attackChoice(self,
       targets.filter((t) => t.tags.includes("undead")),
       (f) => f.hp,
     );
-    const target = undead ?? (flush ? lowest(targets, (f) => f.hp) : undefined);
+    const target = undead ?? (flush ? attackChoice(self,targets, (f) => f.hp) : undefined);
     if (target) return { kind: "ability", ability: spell.id, target: target.uid };
   }
-  const weakest = (t: Fighter[]) => lowest(t, (f) => f.hp);
+  const weakest = (t: Fighter[]) => attackChoice(view.self, t, (f) => f.hp);
   return technique(view, weakest) ?? attack(view, weakest);
 });

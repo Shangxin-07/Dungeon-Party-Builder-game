@@ -108,5 +108,6 @@ export function recoverCivilian(t: TownState, trip: Return, crew: string[] = [])
     delete loss.visitor;
   }
   news(t, trip.name + " brought " + person.name + " back alive from the Diggings.", "good");
+  return person;
 
 }
