@@ -456,7 +456,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   }
   tidySearch(ix, t);
 
-  recoverCivilian(t, o);
+  recoverCivilian(t, o, cameHome.map(h => h.id));
   const what = {
     returned: "is back",
     retreated: "turned back early and is home",

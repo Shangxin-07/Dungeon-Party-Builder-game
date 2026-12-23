@@ -1,3 +1,4 @@
+import {aftermath,finishRecovery} from "./aftermath";
 import {followRequest} from "./followUps";
 import {active,closeRequest,openVisit} from "./visitHistory";
 import {schedule,nextScene,fullyQualified} from "./leaveCalendar";
@@ -52,9 +53,9 @@ function nextRequest(t:TownState){
   const intervals=[3,4,5,6,7,9,10,11,13,16];
   return t.day+intervals[draw(t,"request-spacing",intervals.length)]!;
 }
-function speak(t:TownState,h:Hero,title:string,words:string,major=false) {
+function speak(t:TownState,h:Hero,title:string,words:string,major=false,permanent=major) {
   const p=ledger(t);
-  note(t,h.id,words,major);
+  note(t,h.id,words,permanent);
   p.events=[{id:h.id,day:t.day,title,words,major},...p.events].slice(0,32);
   news(t,h.name+" · "+words,major?"bad":"story");
 }
@@ -63,6 +64,7 @@ export function culture(t:TownState){
   return score>=3?"Look after our own":score<=-3?"Orders above all":"Finding our feet";
 }
 export function needWords(h:Hero,q:Need,t?:TownState) {
+  if(q.recovery)return q.recovery.ask+" One day off. Leave by day "+q.due+".";
   const ask=line(q,0,t)+" "+(q.kind==="family"?voice(h,"Please find someone to take my watch.","I need to leave as soon as I can.","Don’t make me bloody beg."):request(h,q.phrasing??(q.scene??0)%5));
   return (q.later?"I’ve asked before. ":"")+ask+" Leave by day "+q.due+
     (q.kind==="family"?" or I’ll miss my last goodbye.":" or I’ll miss my chance.")+
@@ -82,7 +84,7 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
   const id=h.id;
   const back=t.day+trips[kind].days;
   const scene=q?q.scene??0:nextScene(t,h,kind);
-  const visit:Leave={id,kind,back,asked:!!q,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
+  const visit:Leave={id,kind,back,recovery:q?.recovery,asked:!!q,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
   if(!q)openVisit(t,p,visit,true);
   if(chance!==undefined){
     visit.chance=chance;
@@ -121,10 +123,11 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
   const p=ledger(t);
   const record=t.records[h.id];
   const quiet=r.kind==="family"&&!r.relative;
-  const words=quiet?"For three mornings I woke up to the smell of bread instead of lamp oil.":line(r,1,t);
+  if(r.recovery)finishRecovery(t,h.id,r.recovery,true);
+  const words=r.recovery?.home ?? (quiet?"For three mornings I woke up to the smell of bread instead of lamp oil.":line(r,1,t));
   const entry=r.requestDay!==undefined?p.requests?.[h.id]?.find(v=>v.day===r.requestDay):r.asked?active(p,h.id):undefined;
   if(entry){entry.returned=t.day;entry.report=words;}
-  if(record&&!quiet){
+  if(record&&!quiet&&!r.recovery){
     if(r.kind==="exam"&&!record.qualifications?.includes(r.scene??0))
       (record.qualifications??=[]).push(r.scene??0);
     (record.letters??=[]).push({due:t.day+6,words:line(r,3,t),requestDay:entry?.day});
@@ -138,6 +141,13 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
 function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   const p=ledger(t),death=q.kind==="family";
   const entry=closeRequest(p,h.id,"missed");
+  if(q.recovery){
+    finishRecovery(t,h.id,q.recovery,false);
+    if(entry)entry.report=q.recovery.missed;
+    speak(t,h,"A day I needed",q.recovery.missed,true);
+    clearNeed(t,p,q);
+    return;
+  }
   const cost=death?8:3;
   const reason=death?"Missed my "+q.relative+"’s last days":q.kind==="friend"?"Let my friend down":q.kind==="pastime"?"Missed my day out":"Missed the examination";
   const m=betray(t,h.id,"leave",cost,reason);
@@ -208,6 +218,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   }
   p.away=p.away.filter(x=>x.back>t.day);
   const away=awaySet(t);
+  aftermath(ix,t,p,away,speak);
   for(const h of t.roster){
     const letters=t.records[h.id]?.letters;
     if(letters?.length&&letters[0]!.due<=t.day&&readyAtHome(h,away)&&!preoccupied(t,h))
@@ -286,6 +297,16 @@ export function answerLetter(ix:Index,town:TownState,id:string,day:number,invite
 }
 
 export function thoughts(t:TownState,h:Hero) {
+  const loss=t.civilianLosses?.slice().reverse().find(l=>l.reactions?.[h.id]);
+  const r=loss?.reactions?.[h.id];
+  if(loss&&r){
+    const n=loss.person.name;
+    if(loss.fate==="taken"&&!r.reunion)return voice(h,"Has anyone heard from "+n+"?",
+      "I check every party coming up for "+n+".","If you hear a damn thing about "+n+", tell me first.");
+    if(t.day-(r.reunion??r.heard)<4)return r.reunion?
+      "I keep thinking about "+loss.rescued?.by+" bringing "+n+" back.":
+      "I keep thinking of things I meant to tell "+n+".";
+  }
   const m=opinion(t,h.id),relative=t.personal?.bereaved[h.id]?.at(-1);
   if(relative&&m.score<0)return voice(h,
     "I still think about that last letter from my "+relative+". I wish you’d let me go.",

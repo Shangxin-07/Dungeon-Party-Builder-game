@@ -11,6 +11,7 @@ import { awaySet } from "./read";
 import type { Outing, TownState } from "./state";
 
 export type Bond = {
+  support?: {day:number;reason:string};
   id: string; name: string; returns: number; rescues: number;
   last: number; floor: number; lost?: number; savedOn?: number; askedOn?: number;
   gifts?:number[];
@@ -40,7 +41,7 @@ export type Companions = {
   runs?: Record<string,{key:string; count:number}>;
 };
 export const emptyCompanions = (): Companions => ({bonds:{}, requests:[], heard:[]});
-export const trust = (b: Bond) => b.relationship==="rivals" ? 0 : (b.relationship?2:0) + (b.connection?2:0) + (b.drinks??0) + ordeals(b);
+export const trust = (b: Bond) => b.relationship==="rivals" ? 0 : (b.relationship?2:0) + (b.connection?2:0) + (b.drinks??0) + (b.support?1:0) + ordeals(b);
 const keyFor = (ids:string[])=>JSON.stringify([...ids].sort());
 export function crewPlan(ix:Index,t:TownState,ids:string[]) {
   const team=t.roster.filter(h=>ids.includes(h.id));

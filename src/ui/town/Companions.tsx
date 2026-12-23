@@ -139,6 +139,7 @@ export function Memories({town,h,act}:{town:TownState;h:Hero;act?:Act}) {
       {b.relationship && " · "+b.relationship}
               {b.relationship==="mentor"&&<span> · {b.learned?"Mastered "+b.learned:"Lessons together · "+(b.lessons??0)+"/3 successful delves"}</span>}
         {b.relationship==="rivals"&&<span> · Reconcile · {b.truce??0}/{b.abandoned?4:2} successful delves together</span>}
+      {b.support && <><br/>Day {b.support.day} · {b.support.reason}</>}
 {b.connection && <><br/>Introduced at the Tavern · {b.connection}</>}
       {b.drinks && <><br/>Celebrated together · +1 trust</>}
       {b.returns>0 && <><br/>{b.returns} shared {b.returns===1?"return":"returns"}</>}

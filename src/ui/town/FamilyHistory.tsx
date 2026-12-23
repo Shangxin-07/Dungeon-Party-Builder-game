@@ -15,6 +15,18 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
       {family && (
         <details>
           <summary>Family · {family.home} · Friends and connections</summary>
+          {town.civilianLosses?.map(l => {
+            const r = l.reactions?.[h.id];
+            if (!r) return null;
+            return <p key={l.day}>
+              Night {l.day} · {l.person.name} · {l.address} · {l.fate}
+              {" · heard on day "}{r.heard}
+              {l.rescued && r.reunion && " · brought home by "+l.rescued.by+" · heard on day "+r.reunion}
+              {r.supported && " · supported by "+r.supported}
+              {r.choice && " · personal day "+r.choice}
+              {r.remembered && " · remembered on day "+r.remembered}
+            </p>;
+          })}
           {h.civilian && (
             <div>
               Before joining the guild
@@ -70,7 +82,8 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
                 {x.parent && town.people?.[x.parent]
                   ? "child of " + town.people[x.parent]!.name
                   : x.role}
-                <HomeLine town={town} life={x.life} />
+                {x.absence && " · "+x.absence.state}
+                <HomeLine town={town} life={x.life} former={!!x.absence} day={x.absence?.day} />
               </div>
             ))}
           {people
@@ -84,7 +97,8 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
             .map((x) => (
               <div key={x.id}>
                 {x.name} · niece · daughter of {family.names?.[x.parent!] ?? "my sibling"}
-                <HomeLine town={town} life={x.life} />
+                {x.absence && " · "+x.absence.state}
+                <HomeLine town={town} life={x.life} former={!!x.absence} day={x.absence?.day} />
               </div>
             ))}
           {(town.companions.bonds[h.id] ?? [])
