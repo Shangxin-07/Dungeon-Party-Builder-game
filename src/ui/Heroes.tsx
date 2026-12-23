@@ -9,7 +9,9 @@ import { backstoryText } from "../sim/backstory";
 import { epithet } from "../sim/moments";
 import { tieBetween, tieText } from "../sim/ties";
 import { abilitiesAtLevel, abilityCost, knownAbilities, upcomingAbilities } from "../sim/abilities";
-import { classDepth, type Hero } from "../sim/hero";
+import { classSkills, experienceRate, growthFor, practiceBonus, supportStat } from "../sim/progression";
+import { expeditionMentor } from "../sim/town/homecoming";
+import { classDepth, heroSheet, type Hero } from "../sim/hero";
 import { classOptions, levelIn, type ClassOption } from "../sim/levels";
 import { lossFactor } from "../sim/morale";
 import { built, chooseLevelClass, chooseLevelUp, standing, type TownState } from "../sim/town";
@@ -193,18 +195,28 @@ export function describePassives(list: readonly PassiveEffect[]): string {
 }
 
 /** What one class level from here gives: stat gains, per-level bonuses, abilities, milestone. */
-function levelGains(o: ClassOption): string {
+function levelGains(o: ClassOption,hero:Hero): string {
   const next = o.level + 1;
   const parts: string[] = [];
-  const growth = Object.entries(o.cls.growth)
+  const growth = Object.entries(growthFor(hero,o.cls))
     .filter(([, v]) => v)
     .map(([s, v]) => `+${v} ${s}`);
   if (growth.length) parts.push(growth.join(" "));
-  if (o.level && o.cls.perLevel?.length)
-    parts.push(`${describePassives(o.cls.perLevel).replace(/\+([\d.]+)/g, "+$1/level")}`);
+  const stats = {...hero.stats};
+  for(const [s,v] of Object.entries(growthFor(hero,o.cls))) stats[s as Stat]+=v;
+  const before = heroSheet(ix,hero);
+  const after = heroSheet(ix,{...hero,stats,classes:{...hero.classes,[o.cls.id]:next}});
+  const changes = Object.keys(before.derived).flatMap(key=>{
+    const k=key as keyof typeof before.derived;
+    const amount=after.derived[k]-before.derived[k];
+    return amount ? [signed(amount)+" "+key] : [];
+  });
+  if(changes.length)parts.push(changes.join(", "));
+  const skill = classSkills[o.cls.id];
+  if(skill && next<=20 && next%5===0)parts.push("+2 "+skill);
   const learns = abilitiesAtLevel(ix, o.cls.id, next).map((a) => a.name);
   if (learns.length) parts.push(`learns ${learns.join(" and ")}`);
-  if (o.cls.milestones?.[next]) parts.push("milestone perk");
+  if (o.cls.milestones?.[next]) parts.push(o.cls.milestones[next]!.map(id=>ix.perk(id).name).join(" or "));
   return parts.join(" · ");
 }
 
@@ -216,6 +228,7 @@ function levelGains(o: ClassOption): string {
 export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
   if (hero.untrained || hero.porter) return null;
   const opts = classOptions(ix, hero, town ? built(town) : undefined);
+  const mentor = town && expeditionMentor(town,hero);
   const have = opts.filter((o) => o.level).sort((a, b) => b.level - a.level);
   const paths = opts.filter(
     (o) =>
@@ -225,6 +238,10 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
   );
   return (
     <div className="small classes">
+      {town && <p>Floor {town.orders.targetFloor} · {experienceRate(hero.level,town.orders.targetFloor)}% base expedition XP
+        {mentor && " · +10% from "+mentor.name+" ("+(3-(town.records[hero.id]?.lessons??0))+" lessons left)"}
+        <br/>Up to +20% when learning on deeper floors. Up to −25% when more than two levels above a floor.</p>}
+      {Object.entries(hero.practice??{}).map(([skill,days])=><div key={skill}>Post training · {skill} +{practiceBonus(days)} · {days}/30 shifts</div>)}
       {have.map((o) => {
         const bonus = describePassives(classDepth(ix, o.cls.id, o.level));
         const milestone = Object.keys(o.cls.milestones ?? {})
@@ -237,7 +254,9 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
               {o.cls.name} {o.level}
             </strong>
             {bonus ? <span className="muted"> · depth: {bonus}</span> : null}
-            {milestone ? <span className="muted"> · milestone perk at {milestone}</span> : null}
+            {classSkills[o.cls.id] && <span> · {classSkills[o.cls.id]} +{Math.min(8,2*Math.floor(o.level/5))} (every 5 levels to 20)</span>}
+            {milestone ? <span className="muted"> · level {milestone} · {o.cls.milestones![milestone]!.map(id=>ix.perk(id).name).join(" or ")}</span> : null}
+            {supportStat[o.cls.id] && <><br/>{o.cls.mainStats.join(" / ")} · after both reach 30, train {supportStat[o.cls.id]}</>}
           </p>
         );
       })}
@@ -275,15 +294,17 @@ function ClassPicker({ hero, town, act }: { hero: Hero; town: TownState; act: Ac
           {more ? ` ${more} more level-up${more > 1 ? "s" : ""} after this.` : ""}
         </span>
       </h4>
+      <p className="small">Changes below include equipped gear. Advanced and combination classes teach their combat style immediately. The deepest specialisation takes priority.</p>
       {open.some(o=>o.cls.id===hero.classId)&&<button type="button" className="btn" onClick={()=>act(t=>{
         const next=chooseLevelClass(ix,t,hero.id,hero.classId);
         const h=next.roster.find(x=>x.id===hero.id)!;
         const level=h.levelUps[0];
         if(!level||level.level!==up.level||(!level.wants&&level.offers.length))return next;
+        if(ix.cls(hero.classId).milestones?.[levelIn(h,hero.classId)])return next;
         const stat=ix.cls(hero.classId).mainStats.find(s=>h.stats[s]<30);
         if(level.freeStat&&!stat)return next;
         return chooseLevelUp(ix,next,h.id,level.wants,level.freeStat?stat:undefined);
-      })}>Continue {ix.cls(hero.classId).name} · take preferred perk and first available main stat if offered</button>}
+      })}>Continue {ix.cls(hero.classId).name} · take preferred perk and main stat when possible · choose milestones manually</button>}
       <div className="offers" role="group" aria-label="Classes">
         {open.map((o) => (
           <button
@@ -295,7 +316,7 @@ function ClassPicker({ hero, town, act }: { hero: Hero; town: TownState; act: Ac
             <strong>
               {o.cls.name} {o.level ? `${o.level} → ${o.level + 1}` : "(new)"}
             </strong>
-            <span className="small muted">{levelGains(o) || o.cls.blurb}</span>
+            <span className="small muted">{levelGains(o,hero) || o.cls.blurb}</span>
           </button>
         ))}
       </div>
@@ -368,7 +389,7 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
             <option value="">pick a stat…</option>
             {STATS.map((s) => (
               <option key={s} value={s} disabled={hero.stats[s] >= 30}>
-                {s} ({hero.stats[s]})
+                {s} ({hero.stats[s]}) · {statImpact(hero,s)}
               </option>
             ))}
           </select>
@@ -388,4 +409,13 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
       </button>
     </div>
   );
+}
+
+function statImpact(hero:Hero,stat:Stat) {
+  if(hero.stats[stat]>=30)return "capped";
+  const a=heroSheet(ix,hero);
+  const b=heroSheet(ix,{...hero,stats:{...hero.stats,[stat]:hero.stats[stat]+1}});
+  const gains=(from:Record<string,number>,to:Record<string,number>)=>Object.keys(from)
+    .filter(k=>to[k]!>from[k]!).map(k=>"+"+(to[k]!-from[k]!)+" "+k);
+  return [...gains(a.derived,b.derived),...gains(a.skills,b.skills)].join(", ") || "no immediate change";
 }

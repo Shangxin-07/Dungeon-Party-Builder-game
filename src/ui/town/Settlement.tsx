@@ -26,6 +26,7 @@ export function Settlement({town:t,act}:{town:TownState;act:Act}){
       {v.name}’s {v.relation} · {v.hero.name} <button disabled={!!t.evenings?.visitor||t.evenings?.pending?.kind==="invite"||t.roster.length>=rosterSize(ix,t)}
         onClick={()=>act(u=>recallGuest(ix,u,v.hero.id))}>Invite back once · 5 days</button></div>)}
     <p>Invite once per veteran. Retirement timing varies with ambition, injuries, morale and personal goals. Only you can approve it.</p>
+    <p>Retirees coach lower-level heroes in classes they know. Each pupil can earn +10% base expedition XP on three trips while the mentor’s workplace is open.</p>
     <p>Weekly benefits while the building stands · Blacksmith adds one iron band, Innkeeper gives +1 morale at home, Advisor gives +1 to those home with fewer than five trips. A dream job doubles the benefit.</p>
     {t.settlement?.retired.map(({hero,role,day,farewell})=><details key={role} open={ceremony===hero.id}>
       <summary>{hero.name} · {role} since day {day}</summary>

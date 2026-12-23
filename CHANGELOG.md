@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.176–185 · Hero and class balance
+
+- Earn extra expedition XP when taking on deeper floors. Returning veterans still earn at least 75% of the normal share. Retirees can coach junior heroes over three trips.
+- Preview the actual gains from your gear and class choice. Training continues in a supporting stat once both main stats are capped.
+- Fighters can use a healing item to save the last medic. Casters prioritise critical patients and use studied weaknesses. Specialised combat styles apply from the first advanced class level.
+- Class perks get a reserved slot from class level three. Advanced classes get two level-five choices. The quick level-up button leaves milestones to you.
+- Working a post trains a skill every five shifts. See your progress in Posts and the class panel.
+
 ## M11.171–175 · The next generation
 
 - Children become apprentices at 13. At 18, look under Looking for work → Next generation to invite a daughter or godchild to apply.

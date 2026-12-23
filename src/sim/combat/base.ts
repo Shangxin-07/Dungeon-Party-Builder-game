@@ -101,7 +101,6 @@ export class BattleBase {
 
   protected fromHero(hero: Hero): Fighter {
     const sheet = heroSheet(this.ix, hero);
-    const cls = this.ix.cls(hero.classId);
     const weaponDef = hero.equipment.weapon ? this.ix.item(hero.equipment.weapon) : undefined;
     const off = offhandWeapon(this.ix, hero);
     return {
@@ -139,7 +138,9 @@ export class BattleBase {
       abilities: knownAbilityIds(this.ix, hero),
       cooldowns: {},
       used: {},
-      ai: cls.ai,
+      // A combo class teaches its fighting style immediately. Keep the main
+      // class for titles and equipment, even when a prerequisite is deeper.
+      ai: combatStyle(this.ix,hero),
       hp: Math.min(hero.hp, sheet.derived.maxHp),
       mana: Math.min(hero.mana, sheet.derived.mana),
       state: hero.hp > 0 ? "up" : "downed",
@@ -329,4 +330,11 @@ export class BattleBase {
         return undefined;
     }
   }
+}
+
+export function combatStyle(ix: Index,h: Hero) {
+  const specialised=Object.entries(h.classes)
+    .filter(([id,n])=>n>0 && ["advanced","combo"].includes(ix.cls(id).kind??""))
+    .sort((a,b)=>b[1]-a[1])[0];
+  return ix.cls(specialised?.[0]??h.classId).ai;
 }

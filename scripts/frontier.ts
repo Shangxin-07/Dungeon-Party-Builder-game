@@ -1,6 +1,6 @@
 import {fatigueCost} from "../src/sim/fatigue";
 import {STATS} from "../src/content/types";
-// node --import tsx scripts/frontier.ts 100 new,familiar,light,melee 1,2,3,4,5
+// node --import tsx scripts/frontier.ts 100 new,familiar,light,melee,heir,healer 1,2,3,4,5
 import {frontier} from "../src/sim/frontier";
 import {library,heroNames} from "../src/content";
 import {indexLibrary} from "../src/sim/library";
@@ -24,7 +24,7 @@ for(const mode of modes)for(const floor of floors){
   const lift=mode==="walk"?0:mode==="cage"?Math.min(5,floor):floor>=6?Math.min(5,floor-3):0;
   for(let i=1;i<=runs;i++){
     const seed=i*7919+floor,rng=createRng(seed);
-    const crew=createStarterParty(ix,heroNames,rng,["fighter","cleric","scout",mode==="melee"?"fighter":"mage","fighter","cleric","mage","scout"].slice(0,frontier(floor).size));
+    const crew=createStarterParty(ix,heroNames,rng,["fighter","cleric","scout",mode==="melee"?"fighter":mode==="healer"?"cleric":"mage","fighter","cleric","mage","scout"].slice(0,frontier(floor).size));
     for(const h of crew){
       gainXp(ix,h,xpForLevel(ix,level),rng);
       while(h.levelUps.length){
@@ -40,6 +40,9 @@ for(const mode of modes)for(const floor of floors){
         }
         h.pack.push("healing-potion");
       }
+      // Keep the seed, class, stats and equipment fixed for the brooch comparison.
+      if(mode==="heir" && h===crew[0])
+        h.inherited={name:"Family brooch",bonus:"attack",day:1,trips:0,kills:0};
       const d=heroSheet(ix,h).derived;
       h.hp=d.maxHp;h.mana=d.mana;
     }

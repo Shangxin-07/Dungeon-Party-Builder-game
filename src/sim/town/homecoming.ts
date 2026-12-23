@@ -1,3 +1,5 @@
+import { experienceRate } from "../progression";
+import { workplace } from "./settlement";
 import { recoverCivilian } from "./breach";
 import {fatigueCost} from "../fatigue";
 import {trophies,wearGear} from "./forge";
@@ -571,6 +573,12 @@ export function ownResult(o: Outing): ExpeditionResult {
   return (o.result = structuredClone(o.result));
 }
 
+export function expeditionMentor(t: TownState,h: Hero) {
+  if(h.untrained || h.porter || (t.records[h.id]?.lessons??0)>=3)return;
+  return t.settlement?.retired.find(r=>r.hero.level>h.level && r.hero.classes[h.classId] &&
+    built(t)(workplace(r.role)))?.hero;
+}
+
 /** Experience: kills shared by everyone still alive, plus a little per floor. */
 export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
   const killPower = result.kills.reduce((s, id) => s + ix.monster(id).power, 0);
@@ -584,8 +592,16 @@ export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
   const xp: Record<string, number> = {};
   const levels: Record<string, number> = {};
   for (const h of living) {
-    xp[h.id] = Math.round(xpEach);
-    levels[h.id] = roll(t, (rng) => gainXp(ix, h, xpEach, rng, built(t)));
+    const mentor = expeditionMentor(t,h);
+    const rate = experienceRate(h.level,result.deepestFloor) + (mentor ? 10 : 0);
+    const earned = Math.round(xpEach*rate/100);
+    xp[h.id] = earned;
+    if(mentor && earned>0 && t.records[h.id]){
+      const record=t.records[h.id]!;
+      record.lessons=(record.lessons??0)+1;
+      note(t,h.id,mentor.name+" coached me after the trip. +10% base XP · lesson "+record.lessons+"/3.",false);
+    }
+    levels[h.id] = roll(t, (rng) => gainXp(ix, h, earned, rng, built(t)));
   }
   return { xp, levels, xpEach };
 }

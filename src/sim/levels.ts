@@ -7,6 +7,7 @@
  * levels a free stat point too. Heroes never lose a class. Numbers live in
  * content/levels.ts; classes and perks are content.
  */
+import { growthFor } from "./progression";
 import { STATS, type ClassDef, type Stat } from "../content/types";
 import type { Hero, LevelUp, LostLevel, PastLevel } from "./hero";
 import type { Index } from "./library";
@@ -52,9 +53,10 @@ export function perkPool(
 ): { id: string; weight: number }[] {
   const l = ix.lib.levels;
   const special = milestonePerks(ix);
+  const parents = Object.keys(ix.cls(classId).requires?.classLevels ?? {});
   return ix.lib.perks
     .filter((p) => !hero.perks.includes(p.id) && !special.has(p.id))
-    .filter((p) => !p.classes.length || p.classes.includes(classId))
+    .filter((p) => !p.classes.length || p.classes.includes(classId) || parents.some(id=>p.classes.includes(id)))
     .filter((p) => (p.minLevel ?? 2) <= hero.level)
     .map((p) => ({
       id: p.id,
@@ -123,12 +125,16 @@ function rollOffers(ix: Index, hero: Hero, up: LevelUp, rng: Rng): void {
   } else {
     const pool = perkPool(ix, hero, classId);
     while (up.offers.length < ix.lib.levels.perkOffers && pool.length) {
-      let roll = rng.next() * pool.reduce((s, p) => s + p.weight, 0);
+      // From class level three reserve one slot for an eligible class perk.
+      const featured = !up.offers.length && levelIn(hero,classId)>=3
+        ? pool.filter(p=>ix.perk(p.id).classes.length) : [];
+      const choices = featured.length ? featured : pool;
+      let roll = rng.next() * choices.reduce((s, p) => s + p.weight, 0);
       const i = Math.max(
         0,
-        pool.findIndex((p) => (roll -= p.weight) < 0),
+        choices.findIndex((p) => (roll -= p.weight) < 0),
       );
-      up.offers.push(pool.splice(i, 1)[0]!.id);
+      up.offers.push(pool.splice(pool.indexOf(choices[i]!), 1)[0]!.id);
     }
   }
   if (up.offers.length && rng.chance(ix.lib.levels.wantChance)) up.wants = rng.pick(up.offers);
@@ -167,7 +173,7 @@ export function chooseClass(
   const up = hero.levelUps[0]!;
   up.classId = classId;
   hero.classes = { ...hero.classes, [classId]: levelIn(hero, classId) + 1 };
-  const growth = ix.cls(classId).growth;
+  const growth = growthFor(hero,ix.cls(classId));
   const stats = { ...hero.stats } as Record<Stat, number>;
   const gains: Partial<Record<Stat, number>> = {};
   for (const s of STATS) {
@@ -177,6 +183,7 @@ export function chooseClass(
   hero.stats = stats;
   up.gains = gains;
   hero.classId = mainClass(hero);
+  if (up.freeStat && STATS.every(s => stats[s]>=30)) up.freeStat=false;
   rollOffers(ix, hero, up, rng);
 }
 

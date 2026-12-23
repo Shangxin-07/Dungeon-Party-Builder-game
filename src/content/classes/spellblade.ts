@@ -21,5 +21,5 @@ export default defineClass({
     { type: "modifyStat", stat: "attack", amount: 0.3 },
     { type: "modifyStat", stat: "spellPower", amount: 0.3 },
   ],
-  milestones: { 5: ["runed-steel"] },
+  milestones: { 5: ["runed-steel", "mirror-guard"] },
 });

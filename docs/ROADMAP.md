@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.175** · [Changes, test scenarios and results](M11.175.md) · **Next up M11.176–185, hero and class progression**
+**Current build M11.185** · [Changes, test scenarios and results](M11.185.md) · **Next up M11.186–195, alignment and personality**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -35,18 +35,18 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 161–165 | Exceptional breaches, civilian losses, rescue expeditions and lasting records | [Notes and checks](M11.165.md) |
 | 166–170 | Bereavement, waiting for news, personal leave, rescuer bonds and lasting memories | [Notes and checks](M11.170.md) |
 | 171–175 | Apprenticeships, adult applicants, family memories, inherited trails and brooches | [Notes and checks](M11.175.md) |
+| 176–185 | Hero progression, class choices, combat tactics, occupations and veteran coaching | [Notes and simulation results](M11.185.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 176–185 | Hero and class progression, detailed below. |
 | 186–195 | Expand alignment and personality across combat, relationships and long-term decisions. Check distinct voices even for heroes of the same alignment. |
 | 196–205 | Comprehensive story progression from camp to late game. Check continuity, pacing, alternate outcomes and closure. Provisional end of M11. |
 
 ### Original commitments carried forward
 
-The original 76–85 hero block moves to 176–185, 86–95 alignment and personality to 186–195, and 96–105 story progression to 196–205. The earlier focused passes on alignment and stories feed into those full reviews.
+The original hero block shipped in 176–185. Alignment and personality remain at 186–195, with story progression at 196–205. The earlier focused passes on alignment and stories feed into those full reviews.
 
 | M11 | Hero and class work |
 |---|---|
@@ -203,7 +203,13 @@ Daughters and godchildren can apply at 18. Each keeps the same identity and chil
 
 For 176–185, compare new recruits and adult applicants at the same level and with equivalent kit. Include an inherited brooch in the equipment comparisons. Review whether a second +1 bonus alongside a personal brooch is worthwhile without making family connections essential. At 183–184, revisit how an apprenticeship shapes a class choice and whether a veteran’s successor should get mentoring before retirement.
 
+## M11.185 · Hero and class progression
+
+[Simulation results](M11.185.md) show fewer deaths in two-fighter crews, especially when their only healer falls. In 500 first visits per floor with balanced crews, floors 2–4 returned more often than the target and floor 5 had too many retreats. Wipes stayed below 1%. Keep the earned safety of returning veterans. Recheck advanced parties beyond floor 5 before changing monster growth.
+
 ## Next playtest
+
+Record the day each class reaches level 5 and compare a late hire with and without a retired mentor. Check the free stat preview against the actual hero sheet, manual milestone choices, shift credit on leave and a mixed-class hero’s first fight after specialising. Watch whether a fighter spends the last potion on a fallen healer. Compare the floor-5 crossing with a mage and a second fighter.
 
 Use a long-running town or a birthday fixture for the generational checks. Compare a pageant attended with one missed. Invite an adult, let the application lapse and invite them again. Check both porter and hero routes. After transferring a brooch, raise its original owner and compare both Story tabs. Keep ordinary day-140 playtests separate from these long-calendar checks.
 

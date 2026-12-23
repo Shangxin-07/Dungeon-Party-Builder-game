@@ -28,5 +28,5 @@ export default defineClass({
     { type: "modifyStat", stat: "attack", amount: 0.4 },
     { type: "modifyStat", stat: "accuracy", amount: 0.3 },
   ],
-  milestones: { 5: ["killers-eye"] },
+  milestones: { 5: ["killers-eye", "vanishing-act"] },
 });
