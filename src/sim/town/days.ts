@@ -1,3 +1,4 @@
+import {resolveSafety,afterSafety} from "./safety";
 import {verdict} from "../raid";
 import {guildNight} from "../pressure";
 import {operations,reservationMorning} from "./services";
@@ -139,11 +140,14 @@ export function nightfall(
     const grade=attack&&raid.leftover>=12?3:attack&&raid.leftover>=6?2:1;
     (t.damageGrade??={})[id]=grade;
   }
+  const planned=!!t.safety?.orders.length;
+  const safety=t.camp?undefined:resolveSafety(t,raid.leftover);
   t.pit = [
     ...t.pit,
     {
       day: t.day,
       climbed: raid.climbed,
+      ...(safety&&(raid.leftover||attack||planned)?{safety}:{}),
       level: raid.level,
       strength: raid.strength,
       defence: raid.defence,
@@ -166,7 +170,9 @@ export function nightfall(
   const standingDefenders = raid.after.filter((h) => h.condition !== "dead");
   for(const h of standingDefenders){
     const lost=raid.after.filter(x=>x.condition==="dead").map(x=>x.name);
-    note(t,h.id,"I stood at the pit during the raid."+(lost.length?" We lost "+listWords(lost)+".":""));
+    const count=raid.heroKills[h.id]??0;
+    const account=count? "I brought down "+count+" at the pit.":wasDowned(raid.log,h.id)?"I went down holding the gate.":"I held the line at the pit.";
+    note(t,h.id,account+" "+raid.leftover+" strength got past the wall."+(lost.length?" We lost "+listWords(lost)+".":""),!!lost.length);
   }
   const xpEach = standingDefenders.length
     ? (share * ix.lib.levels.xpPerPower * ix.lib.levels.raidXpShare) / standingDefenders.length
@@ -214,6 +220,7 @@ export function nightfall(
     }
   }
   if (died) guildFeels(ix, t, { fallenComrades: died }, new Set());
+  if(safety)afterSafety(ix,t,safety,away);
   raidSpoils(ix, t, raid);
   book(t, "stolen", -raid.goldStolen);
   t.damaged = [...t.damaged, ...raid.damaged];

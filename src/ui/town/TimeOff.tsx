@@ -1,3 +1,4 @@
+import {former} from "../../sim/town/safety";
 import {HomeLine} from "./Homes";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
@@ -11,8 +12,10 @@ type Props={town:TownState;act:Act};
 export function LeaveChoice({town,h,q,act}:Props&{h:Hero;q:Need}){
   const why=blocked(town,h,q.kind);
   const person=q.personId?town.people?.[q.personId]:undefined;
+  const kin=person?town.families?.flatMap(f=>Object.values(f.kin)).find(k=>k.personId===person.id):undefined;
+  const absent=!!kin&&former(kin.state);
   return <>
-    {person&&<div className="small">{person.name} · {person.role}<HomeLine town={town} life={person.life}/></div>}
+    {person&&<div className="small">{person.name} · {person.role}{kin&&kin.state!=="alive"?" · "+kin.state:""}<HomeLine town={town} life={person.life} former={absent} day={absent?kin.day:undefined}/></div>}
     <div className="row-buttons">
       <button className="btn btn-main small" disabled={!!why} onClick={()=>act(t=>grant(t,h.id,q.kind))}>Grant leave · back day {town.day+trips[q.kind].days}</button>
       {q.due>town.day&&q.next<=town.day&&<button className="link small" onClick={()=>act(t=>defer(t,h.id))}>Ask again tomorrow</button>}

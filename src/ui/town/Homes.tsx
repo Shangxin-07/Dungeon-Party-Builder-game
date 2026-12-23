@@ -1,3 +1,4 @@
+import {former as lastKnown} from "../../sim/town/safety";
 import { useState } from "react";
 import type { TownState } from "../../sim/town/state";
 import { address, details, residents, type Life } from "../../sim/town/civilians";
@@ -17,7 +18,7 @@ export function HomeLine({
   const { age, work, home } = details(town, life, day);
   return home ? (
     <div className="small">
-      {former ? "Last known · " : ""}Age {age} · {work} · {address(home)}
+      {former ? "Last known · " : ""}Age {age} · {work} · {former?home.address:address(home)}
     </div>
   ) : null;
 }
@@ -49,7 +50,7 @@ function Directory({ town }: { town: TownState }) {
   const groups = ["In town", "Elsewhere", "Last known"];
   const rows = people
     .map((p) => {
-      const former = !["alive", "dying"].includes(p.status);
+      const former = lastKnown(p.status);
       const { home, work, age } = details(town, p.life, former ? p.day : town.day);
       const group = former ? 2 : home?.local ? 0 : 1;
       return { ...p, group, home, work, age };
