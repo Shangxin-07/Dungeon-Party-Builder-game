@@ -1,3 +1,5 @@
+import { postSkill,practiceBonus } from "../progression";
+import { note } from "../chronicle";
 import { releaseCover } from "./folk";
 /**
  * Posts round the pit and the opening (DESIGN.md §8). Heroes at home can be
@@ -78,7 +80,17 @@ function bank(
 export function workPosts(ix: Index, t: TownState, away: ReadonlySet<string>): void {
   const found: string[] = [];
   for (const p of openPosts(ix, t)) {
-    const workers = postWorkers(ix, t, p.id, away).length + postFolk(ix, t, p.id, away);
+    const crew = postWorkers(ix, t, p.id, away);
+    const skill = postSkill[p.id];
+    if(skill) for(const h of crew) {
+      const log=h.practice??={};
+      const days=log[skill]??0;
+      if(days>=30) continue;
+      log[skill]=days+1;
+      if(practiceBonus(days+1)>practiceBonus(days))
+        note(t,h.id,p.name+" · "+(days+1)+" shifts. +1 "+skill+".",false);
+    }
+    const workers = crew.length + postFolk(ix, t, p.id, away);
     for (const e of p.effects) {
       if (e.type !== "gather") continue;
       for (let i = 0; i < workers * e.rolls; i++)

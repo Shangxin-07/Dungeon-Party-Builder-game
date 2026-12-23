@@ -25,5 +25,5 @@ export default defineClass({
     { type: "modifyStat", stat: "attack", amount: 0.3 },
     { type: "modifyStat", stat: "maxHp", amount: 1 },
   ],
-  milestones: { 5: ["oathkeeper"] },
+  milestones: { 5: ["oathkeeper", "mercy"] },
 });

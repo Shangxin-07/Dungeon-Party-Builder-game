@@ -131,7 +131,9 @@ function technique(
   if (sweep) return { kind: "ability", ability: sweep.id, target: view.targets(sweep)[0]!.uid };
   const single = moves.filter((a) => a.target === "enemy");
   if (!single.length) return undefined;
-  const move = view.rng.pick(single);
+  const signature = single.find(a=>["shadow-strike","holy-strike","flame-blade"].includes(a.id));
+  const finisher = single.find(a=>a.id==="flurry" && view.targets(a).some(f=>hpFraction(f)<0.4));
+  const move = signature ?? finisher ?? view.rng.pick(single);
   const fresh = (f: Fighter) => !statusesOf(move).some((s) => f.statuses.some((x) => x.id === s));
   const targets = view.targets(move).filter(fresh);
   const target = hurts(move) ? choose(targets) : lowest(targets, (f) => -f.hp);
@@ -209,13 +211,26 @@ function damageSpell(view: BattleView, choose: (t: Fighter[]) => Fighter | undef
     : undefined;
 }
 
+/** A fighter can keep the medic alive even in a party without a second caster. */
+function liftMedic(view: BattleView): Action | undefined {
+  if (!view.self.heroId || view.self.side !== "party") return;
+  const healer = (a:Fighter) => a.abilities.some(id=>view.ix.ability(id).tags.includes("heal"));
+  const medic = view.allies.find(a=>a.state==="downed" && healer(a));
+  if (!medic || view.allies.some(a=>a!==view.self && a.state==="up" && healer(a))) return;
+  const item = view.self.pack.find(id=>view.ix.item(id).slot==="consumable" &&
+    view.ix.item(id).use?.some(e=>e.type==="heal"));
+  return item ? {kind:"item",item,target:medic.uid} : undefined;
+}
+
 /** Front-liners: go for the biggest threat in reach. */
 registerAi("fighter", (view) => {
-  const threat = (t: Fighter[]) => lowest(t, (f) => -f.derived.attack);
+  const threat = (t: Fighter[]) => lowest(t, (f) =>
+    -Math.max(f.derived.attack, f.abilities.length ? f.derived.spellPower : 0));
   return (
     recover(view, 0.35) ??
     healSelfWithItem(view, 0.35) ??
     rescueSpell(view) ??
+    liftMedic(view) ??
     technique(view, threat) ??
     damageSpell(view, threat) ??
     attack(view, threat)
@@ -240,12 +255,19 @@ function healSomeone(view: BattleView, below: number): Action | undefined {
   const { allies } = view;
   const heals = priciest(byTag(view, "heal"));
   const hurt = allies.filter((a) => a.state === "up" && hpFraction(a) < below);
+  const down = allies.find(a=>a.state==="downed");
+  const hands = heals.find(a=>a.id==="lay-on-hands");
+  const critical = down ?? lowest(hurt.filter(a=>hpFraction(a)<0.35),hpFraction);
+  if (hands && critical) return {kind:"ability",ability:hands.id,target:critical.uid};
   const group = heals.find((a) => a.target === "all-allies");
+  const single = heals.find(a=>a.target==="ally");
+  if (critical && single && (!group || allies.filter(a=>a.state==="downed").length<2))
+    return {kind:"ability",ability:single.id,target:critical.uid};
   if (group && hurt.length >= 2)
     return { kind: "ability", ability: group.id, target: hurt[0]!.uid };
-  const heal = heals.find((a) => a.target === "ally");
+  const heal = single;
   if (!heal) return undefined;
-  const patient = allies.find((a) => a.state === "downed") ?? lowest(hurt, hpFraction);
+  const patient = down ?? lowest(hurt, hpFraction);
   return patient ? { kind: "ability", ability: heal.id, target: patient.uid } : undefined;
 }
 
@@ -268,7 +290,8 @@ registerAi("caster", (view) => {
     byTag(view, "spell").filter((a) => a.tags.includes("damage") && spare(a)),
   );
 
-  const aoe = damage.find((a) => a.target === "all-enemies");
+  const areas = damage.filter(a=>a.target==="all-enemies");
+  const aoe = areas.find(a=>enemies.some(e=>typesOf(a).some(d=>view.weakTo(e).includes(d)))) ?? areas[0];
   if (aoe && enemies.length >= 2)
     return { kind: "ability", ability: aoe.id, target: enemies[0]!.uid };
 
@@ -293,6 +316,9 @@ registerAi("healer", (view) => {
   const drink = healSelfWithItem(view, 0.3);
   if (drink) return drink;
 
+  const holy = byTag(view,"martial").find(a=>a.id==="holy-strike");
+  const foe = holy && lowest(view.targets(holy).filter(f=>f.tags.includes("undead")),f=>f.hp);
+  if (holy && foe) return {kind:"ability",ability:holy.id,target:foe.uid};
   const healCost = healReserve(view);
   const flush = self.mana >= self.derived.mana * 0.75;
   const spell = byTag(view, "spell").find(

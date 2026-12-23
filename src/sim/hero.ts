@@ -14,6 +14,7 @@ import {
   type StatBlock,
 } from "../content/types";
 import { rollAlignment } from "./alignment";
+import { classSkills, practiceBonus } from "./progression";
 import { rollBackstory } from "./backstory";
 import type { Index } from "./library";
 import { createRng, hashText, pickWeighted, type Rng } from "./rng";
@@ -34,6 +35,7 @@ export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor", 
 export interface Hero {
   roots?: import("./town/generations").Roots;
   inherited?: import("./town/generations").Brooch;
+  practice?: Record<string,number>;
   civilian?: import("./town/civilians").Life;
   legacy?: import("./chronicle").Legacy;
   rival?: import("./chronicle").Rival;
@@ -245,6 +247,14 @@ export function heroPassives(ix: Index, hero: Hero): PassiveEffect[] {
   for (const id of hero.perks) out.push(...ix.perk(id).passives);
   out.push(...ix.backstory(hero.backstory).passives);
   out.push(...depthPassives(ix, hero));
+  for (const [skill,days] of Object.entries(hero.practice ?? {})) {
+    const amount=practiceBonus(days);
+    if(amount)out.push({type:"modifySkill",skill,amount});
+  }
+  for (const [id,level] of Object.entries(hero.classes)) {
+    const skill=classSkills[id];
+    if(skill && level>=5)out.push({type:"modifySkill",skill,amount:Math.min(8,2*Math.floor(level/5))});
+  }
   for (const inj of hero.injuries) out.push(...ix.injury(inj.id).passives);
   out.push(...(fatigueTier(ix, hero)?.passives ?? []));
   // Leading makes a better leader (M7.05).

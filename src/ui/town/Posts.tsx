@@ -1,3 +1,4 @@
+import {postSkill} from "../../sim/progression";
 /**
  * The opening and posts round the pit (DESIGN.md §8). CampPanel tells the
  * story of the mining camp and what's left to build before delving opens.
@@ -183,11 +184,13 @@ export function PostsPanel({ town, act }: { town: TownState; act: Act }) {
                 </span>
               </h3>
               <p className="small">{p.blurb}</p>
+              {postSkill[p.id] && <div className="small">+1 {postSkill[p.id]} every five working shifts · maximum +6</div>}
               {p.campOnly ? <p className="small muted">Only while the camp lasts.</p> : null}
               <ul className="post-heroes small">
                 {on.map((h) => (
                   <li key={h.id}>
                     {h.name}
+                    {postSkill[p.id] && " · "+(h.practice?.[postSkill[p.id]!]??0)+"/30 shifts"}
                     {below.has(h.id)
                       ? " (away, back to it on return)"
                       : fitForPost(h, below)

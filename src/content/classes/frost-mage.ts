@@ -21,5 +21,5 @@ export default defineClass({
     { type: "modifyStat", stat: "spellPower", amount: 0.5 },
     { type: "modifyStat", stat: "mana", amount: 1 },
   ],
-  milestones: { 5: ["winters-heart"] },
+  milestones: { 5: ["winters-heart", "ice-shelf"] },
 });
