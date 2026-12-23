@@ -146,7 +146,7 @@ export function residents(t: TownState) {
           relation: parent
             ? "child of " + parent.name + " · friend of " + owner
             : p.role + " of " + owner,
-          status: "alive",
+          status: p.absence?.state ?? "alive", day: p.absence?.day,
         });
       }
     }

@@ -7,6 +7,7 @@ import type { Purpose } from "./leave";
 import { reservedNames } from "./names";
 
 export type Person = {
+  absence?: {state:"missing" | "deceased"; day:number};
   life?: import("./civilians").Life;
   id: string;
   name: string;
@@ -175,6 +176,7 @@ export function revisit(
   const first = history.find((q) => storyKey(q) === "pageant-tree" && q.personId && !q.encore);
   if (
     !first ||
+    (t && first.personId && t.people?.[first.personId]?.absence) ||
     day - first.day < 28 ||
     (t &&
       first.personId &&

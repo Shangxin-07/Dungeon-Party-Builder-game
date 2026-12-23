@@ -1,3 +1,4 @@
+import {assess,warning} from "./safety";
 import {pendingLeave} from "./leave";
 import {bandPower} from "../pressure";
 import {consequence,opinion as standing} from "./loyalty";
@@ -142,6 +143,14 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   }
   if (tonight && tonight.strength > walls)
     reasons.push("Tonight’s forecast is " + forecastWords(tonight) + " against " + walls + " defence after departure.");
+  if(!t.camp){
+    const w=warning(ix,t,walls,tonight,!tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)?1:0);
+    if(w.blind&&w.gap>0)reasons.push("The miners hear trouble at the pit. Check Civilian safety before leaving.");
+    if(!w.blind&&w.gap>=6){
+      const atRisk=assess(t,w.gap).reached.filter(g=>!g.route).flatMap(g=>g.people.map(p=>p.name));
+      if(atRisk.length)reasons.push("Exposed after departure · "+atRisk.join(", ")+". Review Civilian safety before leaving.");
+    }
+  }
   return reasons;
 }
 

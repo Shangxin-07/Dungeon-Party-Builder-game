@@ -1,3 +1,4 @@
+import {Safety} from "./Safety";
 import {confirmDeparture} from "./departure";
 import {Watch} from "./Council";
 import { GuildDesk } from "./GuildDesk";
@@ -477,6 +478,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           {morning && <span key={town.day}>{morning}</span>}
         </div>
         <Watch town={town} act={act}/>
+        <Safety town={town} act={act}/>
         <ServicesLink town={town}/>
         {!town.camp&&!town.closed&&stalledWorkshops(ix,town).map(id=>
           <button key={id} className="link" onClick={()=>showFold("workshops","bench-"+id)}>

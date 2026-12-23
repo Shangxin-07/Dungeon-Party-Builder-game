@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.155** · [Changes, test scenarios and results](M11.155.md) · **Next up M11.156–160, raid exposure, shelters and evacuation**
+**Current build M11.165** · [Changes, test scenarios and results](M11.165.md) · **Next up M11.166–170, bereavement and recovery**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -31,13 +31,13 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 145h–145j | Visit archive, smaller modules, migration tests and performance measurements | [Benchmark](M11.145j.md#long-campaign-benchmark) |
 | 146–150 | Civilian identities, homes, ages, occupations and a searchable directory | [Notes and checks](M11.150.md) |
 | 151–155 | Age-based personal events, remembered decisions, wedding duty, connected harvest stories and overlapping leave | [Notes and checks](M11.155.md) |
+| 156–160 | Civilian presence, warnings, shelter, evacuation and breach reports | [Notes and checks](M11.160.md) |
+| 161–165 | Exceptional breaches, civilian losses, rescue expeditions and lasting records | [Notes and checks](M11.165.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 156–160 | Show who is exposed during a raid. Give warning and choices about shelters and evacuation. |
-| 161–165 | Allow exceptional breaches to cause civilian casualties or abductions. Give survivors rescue opportunities and explain what happened. |
 | 166–170 | Carry bereavement, recovery and long-term consequences into relationships, requests and diaries. |
 | 171–175 | Generational progression, inheritance and recruitment. Check continuity through retirement, death and resurrection. |
 | 176–185 | Hero and class progression, detailed below. |
@@ -171,7 +171,31 @@ A [leave-only run](M11.155.md) reached all six new events and five mornings with
 
 For 156–160, distinguish an address from confirmed presence. Check visitors, absent relatives, heroes covering leave and people whose last known location is uncertain. Show who needs help and what evacuation changes before the player commits. Casualties and abductions remain scheduled for 161–165.
 
+## M11.155 · Two day-140 playthroughs
+
+Both guilds survived without hero deaths, with three and four shards and 3,063 and 3,139 gold. Keep the named leave follow-ups, bell trial and choices about overlapping leave. Check that a missing person such as Zeb has a last known address wherever a request appears.
+
+| Area | Evidence and follow-up |
+|---|---|
+| Civilian safety | Day 41 brought an unwarned 26 against 9 without a Lookout. On day 70, 38 against 30 caused damage while 38 against 35 spared buildings. Keep a 47 against 46 near miss distinct from a breach that reaches homes. |
+| Defence and money | Compare late raids of 2–13 against about 30 defence after Palisade 3 with earlier sieges. Track floor 4 returns of 430–770, deep silver procurement and worthwhile purchases before changing income. |
+| Decisions | Contracts occupied the advisor on 41 of 141 days in one run. Review priorities, show pending investigations under Decisions and link winch warnings to servicing. |
+| Progression | Follow civilian occupations over time. Check starter recommendations in the class pass and link alignment judgements to particular choices. |
+| Story variety | Track friendship dialogue, painted cups and other gifts, Tavern suppers and shared trails across the guild. Four Training Yard thanks landed together. Check the Holt siblings against the unfamiliar surname backstory. |
+
+## M11.160 · Civilian safety
+
+Check the [breach rules](M11.160.md) against actual nightly reports. In 161–165, restrict any exceptional losses to people present and exposed. Preserve an explanation of what happened and a route to rescue anyone taken.
+
+## M11.165 · When the wall falls
+
+A lost defence with at least 12 through can affect one exposed person. Adult fatalities become possible at 18. See the [eligibility rules and rescue conditions](M11.165.md). In 166–170, carry the same civilian identity, address and rescue crew into recovery. Distinguish uncertainty from confirmed death, including when a family member returns from an expedition later.
+
 ## Next playtest
+
+Compare the same severe breach with and without shelter. Verify the family list, visitor availability and pending letters. Try a retreat before bringing someone home, then check the Pit history and hero diary after reloading. Track how often serious losses occur and whether a return to the Diggings feels worthwhile.
+
+Compare an unstaffed lookout with an informed watch. Send a crew away, shelter one household and evacuate another. Save and reload before dusk. Compare the forecast with the Pit report after an interception, a narrow breach and an overrun. Check names, morale, refunds and the next morning’s available places.
 
 Watch for a promised wedding after bell trials. Try to cover one household request while another waits. Check both departure warnings, the letter dates and whether Second Harvest and Winter wheat make sense in either order.
 

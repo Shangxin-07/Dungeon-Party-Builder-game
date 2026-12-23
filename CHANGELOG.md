@@ -2,6 +2,20 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.161–165 · When the wall falls
+
+- Watch for danger to named civilians when 12 or more strength could break through. Sheltering or evacuating a household keeps its people safe.
+- Losing the fight can leave someone captive in the Diggings. At 18 or more through, an adult can die. A successful defence protects everyone from these losses.
+- Bring one captive home by sending a new expedition to floor 1, defeating at least one monster there and returning without retreating.
+- Read the account in the Pit. Families remember who went missing and which crew brought them home. Affected visits and letters stop.
+
+## M11.156–160 · Raid warnings and civilian safety
+
+- Check Civilian safety before nightfall. Miners warn of danger even without a Lookout. Better intelligence identifies the homes at risk.
+- Shelter a household in the Guild Hall or hire a wagon until dawn. Orders can be cancelled for a full refund before the night passes.
+- Review the actual breach and named households in the Pit. Heroes at home can gain morale when their loved ones are protected.
+- Leave requests now label a missing relative’s address as last known.
+
 ## M11.151–155 · Personal events over time
 
 - A child from the pageant can ask for the same person years later. A broken wrist, first heartbreak and graduation happen at different ages.

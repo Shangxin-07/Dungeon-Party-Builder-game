@@ -2,7 +2,7 @@ import type { TownState } from "./state";
 import type { Need, Leave, Personal } from "./leave";
 import { connect, pageant, revisit, type Visit } from "./people";
 import { line } from "./episodes";
-import { storyKey } from "./leaveStories";
+import { legacy, storyKey } from "./leaveStories";
 
 // Older entries share verbatim lines. Replacing the archive root on append lets
 // ordinary town edits reuse it without mutating earlier saves or undo states.
@@ -65,6 +65,18 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
     q.kind === "pastime" && q.scene === pageant ? revisit(visits(t, id), t.day, t) : undefined;
   if (follow) Object.assign(q, follow, { storyId: "pageant-tree" });
   connect(t, id, q);
+  if (q.personId && t.people?.[q.personId]?.absence && !q.relative) {
+    // Keep the offered leave type. Never invent a replacement parent or child.
+    delete q.personId;
+    delete q.encore;
+    if (q.kind === "friend") {
+      const other = Object.values(t.people ?? {}).find(p => p.owner === id && p.role === "friend" && !p.absence);
+      q.personId = other?.id;
+    } else {
+      q.scene = legacy.pastime.indexOf("boats");
+      q.storyId = "boats";
+    }
+  }
   const { kind, scene, relative, storyId, personId, encore } = q;
   const v: Visit = {
     day: t.day,

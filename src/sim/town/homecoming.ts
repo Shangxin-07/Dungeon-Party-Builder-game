@@ -1,3 +1,4 @@
+import { recoverCivilian } from "./breach";
 import {fatigueCost} from "../fatigue";
 import {trophies,wearGear} from "./forge";
 import { investigateReturn } from "./investigations";
@@ -455,6 +456,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   }
   tidySearch(ix, t);
 
+  recoverCivilian(t, o);
   const what = {
     returned: "is back",
     retreated: "turned back early and is home",
