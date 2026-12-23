@@ -368,7 +368,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       const checks = [];
       const canWalk=()=>base().orders.targetFloor===1&&!base().orders.rescue;
       let walk=canWalk();
-      if(picked.buildings["mine-cage"]&&(picked.orders.targetFloor===1||town.orders.targetFloor===1)){
+      if(picked.buildings["mine-cage"]&&(canWalk()||(prep&&changed.length>0&&picked.orders.targetFloor===1&&!picked.orders.rescue))){
         checks.push({label:"Walk on floor 1 · no floors skipped, no fare or winch wear",
           checked:walk,disabled:()=>!canWalk(),onChange:(v:boolean)=>{walk=v;}});
       }

@@ -2,6 +2,16 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.141–145 · People back home
+
+- Open Story in the roster to meet named relatives, guardians, friends and children. Siblings share family news.
+- Look back at whom a hero asked to visit, what you decided, how it went and the letters that followed.
+- A child who played a tree can invite the same hero back for a speaking part. They remember the empty seat if you missed the first show.
+- Friends remember their gifts. Companions have different things to say about a death and a return from the Temple.
+- Older saves keep their existing family history and pending requests.
+
+[Milestone notes and checks](docs/M11.145.md)
+
 ## M11.136–140 · Decisions, cover and convictions
 
 - Review deadlines in Decisions and handle level-ups together in Roster. Later brings an evening choice back tomorrow.

@@ -139,7 +139,13 @@ export function spend(ix:Index,t:TownState,h:Hero){
   }
   const friend=t.companions.bonds[h.id]?.find(b=>b.relationship==="friends"&&!b.abandoned);
   const x=t.roster.find(p=>p.id===friend?.id);
-  if(x&&gold>=8&&!awaySet(t).has(x.id)&&x.condition==="ok"){
+  if(friend&&x&&gold>=8&&!awaySet(t).has(x.id)&&x.condition==="ok"){
+    const given=friend.gifts??=[];
+    if(given.length>=7)return;
+    const start=draw(t,"keepsake-gift",7);
+    let gift=start;
+    while(given.includes(gift))gift=(gift+1)%7;
+    given.push(gift);
     credit(t,h,-4);
     nudgeMorale(ix,x,3,"A gift",t.day);
     memory(t,h,"A little something",[
@@ -150,7 +156,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
       x.name+" has a proper dice bag now. I picked the green one.",
       "I paid the carver to put "+x.name+"’s initials on a whistle.",
       "I gave "+x.name+" a leather notebook. The first page is for us."
-    ][draw(t,"keepsake-gift",7)]!+" −4 gold from my purse. +3 morale for "+x.name+".");
+    ][gift]!+" −4 gold from my purse. +3 morale for "+x.name+".");
   }
 }
 

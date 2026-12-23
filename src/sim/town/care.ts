@@ -20,14 +20,36 @@ export function rememberDeath(t:TownState,h:Hero) {
   m.deathFloor=floor;
 }
 
+// Each witness has a different place in the same loss. Reuse that detail on return.
+function witness(t:TownState,h:Hero,id:string,name:string,used:Set<number>,back=false){
+  const b=t.companions.bonds[h.id]?.find(x=>x.id===id);
+  const lines=[
+    ["I still leave room for "+name+" beside me at supper.",name+" took their seat at supper again. I still wake up counting heads."],
+    ["I put "+name+"’s share aside. Nobody gets to touch it.","I handed "+name+" every bloody penny. They counted it twice."],
+    ["I took "+name+"’s name off the watch. I can still see the mark.","I put "+name+" back on the watch. In ink this time."],
+    [name+" got me out once. I never paid that back.","I told "+name+" we were square. Neither of us believed it."],
+    ["I keep starting letters to "+name+". I hide them under my pillow.","I let "+name+" read one of the letters. Just one."],
+    ["I can hear "+name+" laughing in the next room. Then I open the door.","I heard that laugh again. This time "+name+" was there."],
+    ["I mended "+name+"’s pack anyway.","I showed "+name+" the new stitching. My hands wouldn’t stop shaking."]
+  ];
+  const first=b?.rescues?3:b?.relationship==="friends"?4:h.alignment==="evil"?1:h.alignment==="neutral"?2:0;
+  let i=first;
+  while(used.has(i)&&used.size<lines.length)i=(i+1)%lines.length;
+  if(back)i=b?.mourningLine??i;
+  if(b&&!back)b.mourningLine=i;
+  used.add(i);
+  return lines[i]![back?1:0]!;
+}
+
 export function mournFriend(t:TownState,id:string,name:string) {
+  const witnesses=new Set<number>();
   for(const h of t.roster) {
     const b=t.companions.bonds[h.id]?.find(x=>x.id===id);
     if(!b||b.relationship==="rivals"||!(b.relationship||b.returns>=3||b.rescues))continue;
     const last=h.memories?.fallen;
     const words=last===name?"I watched them bring "+name+" back once. How many more times?":
       last?"First "+last+", now "+name+". I’ve had enough of empty chairs.":
-      "I still leave room for "+name+" beside me at supper.";
+      witness(t,h,id,name,witnesses);
     const m=recall(h,t.day,words,last?2:1);
     m.losses++;
     m.fallen=name;
@@ -37,10 +59,11 @@ export function mournFriend(t:TownState,id:string,name:string) {
 }
 
 export function welcomeBack(t:TownState,returned:Hero){
+  const witnesses=new Set<number>();
   for(const h of t.roster){
     const m=h.memories;
     if(!m || (m.fallenId?m.fallenId!==returned.id:m.fallen!==returned.name))continue;
-    const words=returned.name+" took their seat at supper again. I still wake up counting heads.";
+    const words=witness(t,h,returned.id,returned.name,witnesses,true);
     recall(h,t.day,words,0);
     delete m.fallen;
     delete m.fallenId;

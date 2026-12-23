@@ -1,3 +1,4 @@
+import {nameHouseholds} from "./people";
 import type {Hero} from "../hero";
 import type {Index} from "../library";
 import {createRng,hashText,pickWeighted} from "../rng";
@@ -24,7 +25,9 @@ export function diversify(ix:Index,t:TownState,h:Hero){
 export type Household={
   members: string[];
   home: string;
-  kin: Record<string,{state:"alive"|"missing"|"dying"|"farewell"|"deceased";day?:number}>;
+  names?:Record<string,string>;
+  people?:Record<string,import("./people").Person>;
+  kin: Record<string,{person?:import("./people").Person;state:"alive"|"missing"|"dying"|"farewell"|"deceased";day?:number}>;
 };
 
 export function household(t:TownState,id:string){
@@ -46,6 +49,7 @@ export function syncFamilies(ix:Index,t:TownState){
       families.push({members:[h.id],home:h.surname,kin});
     }
   }
+  nameHouseholds(t);
   const p=t.personal;
   if(!p)return;
   for(const f of families)for(const id of f.members){
@@ -59,7 +63,7 @@ export function syncFamilies(ix:Index,t:TownState){
 export function markKin(t:TownState,id:string,role:string,state:Household["kin"][string]["state"]){
   const f=household(t,id);
   if(!f||f.kin[role]?.state===state)return;
-  f.kin[role]={state,day:t.day};
+  f.kin[role]={...f.kin[role],state,day:t.day};
   if(state==="farewell"||state==="deceased")
     for(const member of f.members)(t.sceneCounts??={})["quiet/"+member]=t.day;
 }

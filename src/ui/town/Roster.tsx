@@ -767,15 +767,26 @@ function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
   if(!record)return null;
   return <section className="hero-tab small">
     {!h.porter&&!h.untrained&&<>
-      {family&&<details><summary>Family · {family.home}</summary>
-        {family.members.filter(id=>id!==h.id).map(id=><div key={id}>Sibling · {town.roster.find(x=>x.id===id)?.name??town.memorial.find(m=>m.heroId===id)?.name??"Away from the guild"}</div>)}
+      {family&&<details><summary>Family · {family.home} · Friends and connections</summary>
+        {family.members.filter(id=>id!==h.id).map(id=><div key={id}>Sibling · {town.roster.find(x=>x.id===id)?.name??town.memorial.find(m=>m.heroId===id)?.name??family.names?.[id]??"Away from the guild"}</div>)}
         {Object.entries(family.kin).filter(([role,k])=>family.members.length===1||!["brother","sister"].includes(role)||k.state!=="alive").map(([role,k])=>
-          <div key={role}>{role} · {k.state}{k.day!==undefined?" · day "+k.day:""}</div>)}
+          <div key={role}>{k.person?.name} · {role} · {k.state}{k.day!==undefined?" · day "+k.day:""}
+            {family.members.filter(id=>id!==h.id).flatMap(id=>(town.personal?.requests?.[id]??[]).filter(v=>v.relative===role).map(v=>
+              <div key={id+v.day}>Day {v.day} · {family.names?.[id]??"Sibling"} · {v.outcome??"waiting"}</div>))}
+          </div>)}
+        {Object.values(family.people??{}).filter(x=>x.owner===h.id).map(x=>
+          <div key={x.id}>{x.name} · {x.parent&&family.people?.[x.parent]?"child of "+family.people[x.parent]!.name:x.role}</div>)}
+        {Object.values(family.people??{}).filter(x=>x.role==="daughter"&&x.owner!==h.id).map(x=>
+          <div key={x.id}>{x.name} · niece · daughter of {family.names?.[x.parent!]??"my sibling"}</div>)}
+        {(town.companions.bonds[h.id]??[]).filter(b=>b.connection).map(b=><div key={b.id}>{b.name} · {b.connection}</div>)}
+        {[...town.evenings?.contacts??[],town.evenings?.visitor].map(v=>v?.from===h.id&&<div key={v.hero.id}>{v.hero.name} · {v.relation}</div>)}
       </details>}
       {!!town.personal?.requests?.[h.id]?.length && <details>
         <summary>Leave requests · {town.personal.requests[h.id]!.length}</summary>
         {town.personal.requests[h.id]!.slice().reverse().map(q=>
-          <p key={q.day}>Day {q.day} · {q.outcome==="left"?"left without leave":q.outcome??"waiting"} · {line(q,0)}</p>)}
+          <div key={q.day}><p>Day {q.day} · {q.outcome==="left"?"left without leave":q.outcome??"waiting"}{q.deferred?" · asked to wait ×"+q.deferred:""} · {line(q,0)}</p>
+            {q.report&&<p>{q.returned?"Day "+q.returned+" · ":""}{q.report}</p>}
+            {q.letter&&<p>Later · {q.letter}</p>}</div>)}
       </details>}
       {!!record.qualifications?.length&&<div>Qualifications · {record.qualifications.map(i=>qualifications[i]).join(" · ")}</div>}
       {record.paired&&<div><strong>{record.paired.title} · {record.paired.name}</strong> · {record.paired.finished?"Finished on day "+record.paired.finished:record.paired.closed?"Set aside":"Complete a delve together to floor 2 or deeper · +1 trust each"}</div>}

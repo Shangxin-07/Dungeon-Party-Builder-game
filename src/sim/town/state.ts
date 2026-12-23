@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 33;
+export const TOWN_VERSION = 34;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -27,7 +27,7 @@ export interface HeroRecord {
   homeDays?:number;
   projectIndex?:number;
   paired?:{scene:number;title:string;id:string;name:string;day:number;finished?:number;closed?:number};
-  letters?:{due:number;words:string}[];
+  letters?:{due:number;words:string;requestDay?:number}[];
   unfinishedTrail?: {branch?:number; name:string; backstory:string; stage:number; heir?:string; heirName?:string};
   diary?: {day:number; words:string; milestone:boolean}[];
   trips: number;

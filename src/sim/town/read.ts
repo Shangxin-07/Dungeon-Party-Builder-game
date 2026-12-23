@@ -635,8 +635,11 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
     if(refusal)return refusal;
     if(refuses(town,id)&&!objection(ix,town)?.hard)return h.name+" refuses. Choose floor 1 or 2, or negotiate in The party.";
     const inj = h.injuries[0];
-    if (inj)
-      return `${h.name} is out with a ${ix.injury(inj.id).name.toLowerCase()} for ${inj.days} more ${inj.days === 1 ? "day" : "days"}. Rest or swap them out.`;
+    if (inj) {
+      const injury=ix.injury(inj.id).name.toLowerCase();
+      const article=injury==="cracked ribs"?"":/^[aeiou]/.test(injury)?"an ":"a ";
+      return `${h.name} is out with ${article}${injury} for ${inj.days} more ${inj.days === 1 ? "day" : "days"}. Rest or swap them out.`;
+    }
   }
   const protest=objection(ix,town);
   if(protest&&(!protest.agreed||town.gold<protest.price))return protest.reason;

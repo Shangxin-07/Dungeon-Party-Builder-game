@@ -13,6 +13,8 @@ import type { Outing, TownState } from "./state";
 export type Bond = {
   id: string; name: string; returns: number; rescues: number;
   last: number; floor: number; lost?: number; savedOn?: number; askedOn?: number;
+  gifts?:number[];
+  mourningLine?:number;
   doubts?:number; connection?:string; drinks?:number;
   abandoned?:boolean;truce?:number;lessons?:number;learned?:string;
   relationship?:"friends"|"rivals"|"mentor"|"student";

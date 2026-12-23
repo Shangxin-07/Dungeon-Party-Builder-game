@@ -135,7 +135,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   const others=report?.people.filter(p=>p.id!==h.id&&p.state==="dead").map(p=>p.name);
   note(t,h.id,(h.revival.count>1?"I knew the Temple ceiling this time.":"I woke in the Temple.")+
     (others?.length?" I asked after "+others.join(", ")+".":"")+
-    (lost?" I’ll have to earn back "+lost+" level"+(lost===1?"":"s")+".":"")+" Return number "+h.revival.count+".");
+    (lost?" I’ll have to earn back "+lost+" level"+(lost===1?"":"s")+".":""));
   news(
     t,
     `${h.name} is back from the dead${lost ? `, ${lost} level${lost > 1 ? "s" : ""} poorer` : ""}.`,

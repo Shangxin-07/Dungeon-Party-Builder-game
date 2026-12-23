@@ -148,8 +148,32 @@ export function rotate(t:TownState,key:string,size:number){
   counts[key]=n+1;
   return n%size;
 }
-export function line(q:{kind:Scene;scene?:number;relative?:string},i:0|1|2|3){
-  return (episodes[q.kind][q.scene??0]??episodes[q.kind][0]!)[i].replaceAll("@",q.relative??"guardian");
+export function line(q:import("./people").Connection & {kind:Scene;scene?:number;relative?:string},i:0|1|2|3){
+  const name=q.person?.name;
+  const text=(episodes[q.kind][q.scene??0]??episodes[q.kind][0]!)[i].replaceAll("@",q.relative??"guardian");
+  if(!name)return text;
+  if(q.encore)return [
+    q.encore==="attended" ? name+" has a speaking part this time. I’ve been asked to sit in the same seat, so the tree knows where to look." :
+      "I missed "+name+"’s pageant. I’ve been sent another ticket. There’s a seat circled twice in pencil.",
+    name+" forgot the line. I rustled the programme like leaves and it all came back.",
+    "I sent my ticket back to "+name+". I couldn’t bear to leave the seat empty.",
+    name+" sent me a copy of the programme. Under ‘prompt’ it says my name."
+  ][i]!;
+  if(q.kind==="family"){
+    if(i===0)return text.replace("My "+q.relative+" is dying","My "+q.relative+" "+name+" is dying").replace("sit with them","sit with "+name);
+    return text.replace("My "+q.relative,"My "+q.relative+" "+name).replace("my "+q.relative,"my "+q.relative+" "+name);
+  }
+  if(q.person?.role==="friend’s child"||q.person?.role==="daughter"){
+    if(i===0)return (q.parentName?"My friend "+q.parentName+"’s little one, "+name+",":"My daughter "+name)+" is a tree in the pageant. I promised to sit where they can see me.";
+    if(i===3)return "A pressed leaf came in a letter from "+name+". It says ‘To my audience’.";
+  }
+  if(q.person?.role==="friend"){
+    if(i===0)return text.replace(/^(My oldest friend|My friend|A friend)/,"My friend "+name)
+      .replace(/’s (opening|getting|moving)/," is $1").replace("for a friend’s","for "+name+"’s");
+    if(i===3)return text.replace(/^They /,name+" ");
+  }
+  if(q.person?.role==="old tutor")return text.replace("My old tutor","My old tutor "+name).replace("My tutor",name);
+  return text;
 }
 /** Reconstruct a shuffled deck from a stable seed and a saved cursor.
  * Keep the last card stable within a cycle so the next shuffle can check it. */
