@@ -21,6 +21,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  reflectAfter?:number;
   reflection?: import("./convictions").Reflection;
   qualifications?:number[];
   homeDays?:number;
@@ -424,6 +425,8 @@ export interface Workshop {
 }
 
 export interface Job {
+  forJob?:string;
+  held?:Record<string,number>;
   id: string;
   recipe: string;
   done: number;

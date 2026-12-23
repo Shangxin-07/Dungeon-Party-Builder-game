@@ -194,7 +194,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       short: `Level-ups (${ups.length})`,
       text: `${names(ups)} ${plural(ups.length, "has a level", "have levels")} to spend`,
       fold: "roster",
-      target: `level-up-${ups[0]!.id}`,
+      target: "review-upgrades",
       go: "Roster",
       tone: "good",
     });

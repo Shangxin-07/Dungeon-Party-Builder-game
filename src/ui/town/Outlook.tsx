@@ -15,7 +15,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
   const current = ix.alignment(h.alignment);
   const ready = change.reasons.length === threshold;
   return (
-    <details className="small">
+    <details className="small" id={"reflection-"+h.id}>
       <summary>
         {ready ? "Reconsider alignment" : "Second thoughts"} · {current.name} → {next.name} ·{" "}
         {change.reasons.length}/{threshold}
@@ -38,7 +38,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
       {ready ? (
         canReflect(town, h) ? (
           <>
-            <p>Either choice closes this question. A future change needs fresh reasons.</p>
+            <p>Changing gives 35 days to settle in. Staying puts the question aside for 45 days. Only new experiences count afterwards.</p>
             <button onClick={() => act((t) => resolveReflection(t, h.id, false))}>
               Stay {current.name}
             </button>{" "}
@@ -51,7 +51,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
         )
       ) : (
         <p>
-          Three reasons open a choice. Contrary deeds remove one reason. Alignment stays the same until
+          Three reasons open a choice. Being overruled can supply only the first. Contrary deeds remove one reason. Alignment stays the same until
           you decide.
         </p>
       )}

@@ -47,7 +47,7 @@ export interface RoomContext {
   /** Who speaks for the party: the most charming conscious hero of its alignment. */
   leader(): Hero | undefined;
   /** Count a deed (a morale fact such as "goodDeeds") for everyone on the trip. */
-  deed(fact: "goodDeeds" | "evilDeeds"): void;
+  deed(fact: "goodDeeds" | "evilDeeds", memory?:string): void;
   /** Gold that reaches the town after the trip, with a line for the news. */
   gift(gold: number, news: string): void;
 }

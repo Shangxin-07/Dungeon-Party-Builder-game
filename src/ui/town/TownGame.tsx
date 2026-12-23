@@ -366,6 +366,12 @@ export function TownPlay({ initial }: { initial: Game }) {
       const crewKey = [...picked.party].sort().join(",");
       const unsaved = !prep && picked.party.length > 0 && !filedCrew(picked) && !picked.orders.mission;
       const checks = [];
+      const canWalk=()=>base().orders.targetFloor===1&&!base().orders.rescue;
+      let walk=canWalk();
+      if(picked.buildings["mine-cage"]&&(picked.orders.targetFloor===1||town.orders.targetFloor===1)){
+        checks.push({label:"Walk on floor 1 · no floors skipped, no fare or winch wear",
+          checked:walk,disabled:()=>!canWalk(),onChange:(v:boolean)=>{walk=v;}});
+      }
       if (changed.length) {
         if (prep) checks.push({
           label: "Use edited " + changed.join(" and ") + " (floor " + town.orders.targetFloor + ") instead of saved floor " + picked.orders.targetFloor,
@@ -409,7 +415,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       if (gap || risks.length || checks.length) {
         const preview = () => {
           const ready = prepare();
-          const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready)];
+          const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready,walk&&canWalk())];
           const mode = ready.orders.rescue ? " · " + (ready.orders.mission ?? "rescue") : edited ? (keep ? " · update file" : " · this trip only") : "";
           return {
             message: "Send " + (file?.name ?? "this crew") + " to floor " + ready.orders.targetFloor + mode + "?",
@@ -427,7 +433,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       }
       let ready = prepare();
       if (save) ready = addParty(ix, ready);
-      setTown(launch(ix, ready, heroNames));
+      setTown(launch(ix, ready, heroNames,undefined,walk&&canWalk()));
       setError(undefined);
     } catch (e) {
       if (e instanceof TownError) setError(e.message);

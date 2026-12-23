@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.136–140 · Decisions, cover and convictions
+
+- Review deadlines in Decisions and handle level-ups together in Roster. Later brings an evening choice back tomorrow.
+- Arrange temporary cover without changing a saved party. Walk to floor 1 by default to save the fare and winch.
+- Follow individual leave requests on a less predictable calendar. Heroes remember the deeds behind changes of heart and take time before reconsidering.
+- Compare crafted gear, reserve materials and queue a finished item with its components. Organised raids vary in timing.
+
+[Build notes and checks](docs/M11.140.md)
+
 ## M11.126–135 · Second thoughts and personal days
 
 - Check the party planner for each hero’s morale over three days. Crews split between neighbouring alignments now lose morale more slowly.

@@ -8,6 +8,7 @@ export interface Muster {
   siege:boolean;
 }
 export interface Pressure {
+  threshold?:number;
   charge:number;
   waves:number;
   pending?:Muster;
@@ -76,6 +77,7 @@ export function guildNight(ix:Index,d:DungeonState,active:boolean){
   if(m&&m.due<=work.days){
     delete pressure.pending;
     pressure.charge=0;
+    delete pressure.threshold;
     if(power){
       work.floors[m.floor-1]!.population-=Math.min(power,8);
       if(m.allies&&accessible(work,m.allies)&&work.floors[m.allies-1]!.population>=5)
@@ -84,7 +86,9 @@ export function guildNight(ix:Index,d:DungeonState,active:boolean){
     }
   }else if(!m&&candidates.length){
     pressure.charge+=Math.min(1.6,.75+.17*candidates.length);
-    if(pressure.charge>=8){
+    // Hold the mobilisation target steady across forecasts and reloads.
+    pressure.threshold??=6+((pressure.waves*7+work.days+work.floors.reduce((n,f)=>n+f.population,0))%9)*.5;
+    if(pressure.charge>=pressure.threshold){
       const ranked=candidates.sort((a,b)=>Math.min(16,neglect(work,b-1))-Math.min(16,neglect(work,a-1)));
       const floor=ranked[pressure.waves%ranked.length]!;
       const siege=pressure.waves%3===2;

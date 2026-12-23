@@ -24,7 +24,7 @@ const load=(t:ReturnType<typeof guild>)=>importSave(ix,exportSave(t,new Date()))
 it("starts with lighter requests and never repeats a granted final visit",()=>{
   const early=guild(12);
   tick(early);
-  expect(early.personal!.need?.kind).toBe("friend");
+  expect(["friend","exam","pastime"]).toContain(early.personal!.need?.kind);
   const t=guild(),h=t.roster[0]!;
   h.backstory="temple-orphan";
   delete t.families; // Rebuild the household for this forced origin.

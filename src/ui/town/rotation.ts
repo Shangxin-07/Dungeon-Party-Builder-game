@@ -21,7 +21,7 @@ export function joining(ix: Index, t: TownState, h: Hero) {
   const issue = mood.divided || mood.friction || !!mood.mismatched.length;
   const over = nextCommand(ix,{...t, roster:[...t.roster.filter(m => m.id !== h.id), h],
     party:party.map(m => m.id)}).over;
-  const text = mood.divided ? "Divided · everyone loses morale daily" :
+  const text = mood.divided ? describeParty(ix,party) :
     mood.clashing.length ? "Daily morale loss for " + mood.clashing.map(m => m.name).join(", ") :
     describeParty(ix,party) + (mood.friction ? " · Good and Evil friction" : "");
   return { issue: issue || over > 0, text: text + (over > 0 ? " · over command" : "") };
@@ -41,7 +41,7 @@ export function guildFit(ix: Index, t: TownState, h: Hero) {
     .map(([id, n]) => n + " " + ix.alignment(id).name).join(", ");
   const fits: string[] = [];
   const mends: string[] = [];
-  const splits: string[] = [];
+  const splits: string[] = [], clashes:string[]=[];
   const bad = (crew: Hero[]) => { const m = partyAlignment(ix, crew); return m.divided || m.mismatched.length > 0; };
   for (const p of t.parties) {
     const crew = guild.filter((m) => p.heroes.includes(m.id));
@@ -49,20 +49,21 @@ export function guildFit(ix: Index, t: TownState, h: Hero) {
     const before = bad(crew);
     const after = bad([...crew, h]);
     if (!after) (before ? mends : fits).push(p.name);
-    else if (!before) splits.push(p.name);
+    else if (!before) (partyAlignment(ix,[...crew,h]).divided?splits:clashes).push(p.name);
   }
   const same = guild.filter((m) => m.alignment === h.alignment).length;
   const name = ix.alignment(h.alignment).name;
   const parts = [
     fits.length ? "fits " + fits.join(", ") : "",
     mends.length ? "would settle " + mends.join(", ") : "",
+    clashes.length ? "would clash with "+clashes.join(", ") : "",
     splits.length ? "would split " + splits.join(", ") : "",
   ].filter(Boolean).join("; ");
   const text = "Guild with " + h.name + ": " + tally + ". " + (parts ? parts[0]!.toUpperCase() + parts.slice(1) + "." :
     same >= 2 ? "With two other " + name + " heroes, " + (name === "Evil" ? "an " : "a ") + name + " party of four works." :
     same ? "With one other " + name + " hero, a party of three works: two-thirds must share an alignment." :
     "No other " + name + " hero yet: two-thirds of a party must share an alignment.");
-  return { text, issue: !fits.length && !mends.length && (splits.length > 0 || !same) };
+  return { text, issue: !fits.length && !mends.length && (clashes.length>0 || splits.length > 0 || !same) };
 }
 
 export function trained(ix: Index, t: TownState) {

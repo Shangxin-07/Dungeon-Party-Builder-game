@@ -1,4 +1,4 @@
-import { consider, lean, threshold } from "./convictions";
+import { consider, previewReason, threshold } from "./convictions";
 import { draw } from "./episodes";
 import type { Hero } from "../hero";
 import type { TownState } from "./state";
@@ -47,14 +47,19 @@ const studyStats = ["WIL","DEX","WIL","END","INT","PER","END","INT","STR","WIL"]
 export function rewardFor(floor:number,choice:Choice) {
   return choice==="study" ? "+1 "+(studyStats[floor-1]??"WIL")+" for the investigator" : options[choice].reward;
 }
+export function investigationDates(q:Investigation){
+  return ["Opened day "+q.opened,q.accepted!==undefined&&"Approved day "+q.accepted,
+    q.found!==undefined&&"Evidence recovered day "+q.found,q.closed!==undefined&&"Decision made day "+q.closed].filter(Boolean).join(" · ");
+}
 export function preferred(h:Hero):Choice {
   return h.alignment==="good"?"share":h.alignment==="evil"?"sell":"study";
 }
 const direction = {share:"good", study:"neutral", sell:"evil"} as const;
 export function choiceEffect(t:TownState,h:Hero,choice:Choice){
   const old=t.records[h.id]?.reflection;
-  const next=lean(h,old,direction[choice],t.day,"");
-  if(next===old)return "";
+  if((t.records[h.id]?.reflectAfter??0)>t.day)return " · settled until day "+t.records[h.id]!.reflectAfter;
+  const next=previewReason(t,h,direction[choice],"",preferred(h)!==choice);
+  if(next===old)return preferred(h)!==choice?" · no further change of view":"";
   if(!next||next.reasons.length<(old?.reasons.length??0))return " · one fewer doubt";
   return " · toward "+(next.toward==="good"?"Good":next.toward==="evil"?"Evil":"Neutral")+" "+next.reasons.length+"/"+threshold;
 }
@@ -159,7 +164,7 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     const agreed=preferred(h)===action;
     rememberMaster(t,id,agreed?1:-1,title+" · "+options[action].label);
     q.agreed=agreed;
-    consider(t,h,direction[action],title+" · "+options[action].label);
+    consider(t,h,direction[action],title+" · "+options[action].label+(agreed?"":". I wanted to "+options[preferred(h)].label.toLowerCase()+"."),!agreed);
     const replies=agreed?voice(h,
       ["That should help the next crew.","I’ll show the new hands tomorrow.","I know who’ll be glad to see it."],
       ["I’ll enter it in the records.","I’ve cleared a spot on my desk.","I’ll keep the notes with it."],

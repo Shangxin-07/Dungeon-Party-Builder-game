@@ -88,7 +88,7 @@ export class TripBase {
   /** Hero id → floor they last refused to turn back on (once per floor each). */
   protected refused = new Map<string, number>();
   /** Alignment in the dungeon (DESIGN.md §7): deeds done, gifts earned, fights talked out of. */
-  protected deeds = { goodDeeds: 0, evilDeeds: 0 };
+  protected deeds: NonNullable<import("./report").ExpeditionResult["deeds"]> = { goodDeeds: 0, evilDeeds: 0 };
   protected gifts: { gold: number; news: string }[] = [];
   protected parleys = 0;
   /** The trip clock (M7.01): hours since setting off, and hours since the party last slept. */

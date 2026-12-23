@@ -56,6 +56,7 @@ export function launch(
   town: TownState,
   _names: readonly string[],
   name?: string,
+  walk=false,
 ): TownState {
   if (town.closed) throw new TownError("This guild has closed.");
   const why = cantLaunch(ix, town);
@@ -116,7 +117,7 @@ export function launch(
   const camp = forwardCamp(ix, t);
   // Who leads, and how unruly the party is (M7.05, DESIGN.md §17.5).
   const cmd = partyCommand(ix, party, t.leader);
-  const ride=dispatchCage(t,orders.targetFloor);
+  const ride=dispatchCage(t,orders.targetFloor,walk);
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
     openingLoot: t.career ? t.career.launched < 5 : false,
     cover: crew.cover,
