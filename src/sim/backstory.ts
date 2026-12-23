@@ -36,7 +36,8 @@ const details: Record<string,string[]> = {
   "sellsword": ["still checks every contract twice","mended tents for extra pay","keeps a purse of foreign coins","learned dice on picket duty","can sleep in wet armour"],
   "smuggler": ["knows the tides by smell","can tie knots behind a back","still checks for false bottoms","sleeps through a gale","can name every customs boat"],
 };
-export function backstoryText(ix:Index,h:{name:string;backstory:string;id?:string}){
+export function backstoryText(ix:Index,h:{name:string;backstory:string;id?:string;roots?:{origin:string}}){
+  if(h.roots)return h.roots.origin;
   const pool=details[h.backstory];
   const seed=hashText([h.id,h.name,h.backstory].join("/"))>>>0;
   const origin=ix.backstory(h.backstory).text.replaceAll("{name}", h.name);

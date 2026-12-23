@@ -258,7 +258,7 @@ export function retireBlock(t:TownState,h:Hero,role:Role){
 }
 export function successors(t:TownState,id:string){
   const bond=(p:Hero)=>t.companions.bonds[id]?.find(b=>b.id===p.id);
-  const score=(p:Hero)=>{const b=bond(p);return (b?.connection?100:0)+(b?trust(b):0);};
+  const score=(p:Hero)=>{const b=bond(p);return (p.roots?.sponsor===id?200:0)+(b?.connection?100:0)+(b?trust(b):0);};
   return t.roster.filter(p=>p.id!==id&&!p.porter&&!awaySet(t).has(p.id)&&p.condition==="ok").sort((a,b)=>score(b)-score(a));
 }
 export function passOn(town:TownState,owner:string,to:string){

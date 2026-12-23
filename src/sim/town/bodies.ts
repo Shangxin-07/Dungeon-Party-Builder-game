@@ -104,6 +104,8 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   book(t, "temple", -terms.gold-(vigil?500:0));
   useMaterials(t, terms.materials);
   const h = structuredClone(b.hero);
+  const passed=t.records[h.id]?.bequest;
+  if(passed?.heir && h.legacy)delete h.legacy.relic;
   const lost = loseLevels(ix, h, terms.levels-(vigil?1:0));
   h.revival = { count: (b.hero.revival?.count ?? 0) + 1, day: t.day };
   rememberDeath(t,h);
@@ -129,6 +131,11 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
     if(t.sceneCounts)delete t.sceneCounts["paused/"+h.id];
   }
   t.records[h.id] ??= newRecord(t.day);
+  if(passed?.heir)note(t,h.id,passed.heirName+" wears my brooch now. It belongs with them.");
+  for(const x of t.roster)if(x.roots?.sponsor===h.id) {
+    note(t,x.id,h.name+" came back from the Temple. We signed the roll together this morning.");
+    note(t,h.id,x.name+" was on the guild roll when I came back.");
+  }
   const heir=t.records[h.id]?.unfinishedTrail?.heirName;
   if(heir)note(t,h.id,heir+" took up my trail while I was gone. I’ll leave it in their hands.");
   const report=t.lossReports?.find(r=>r.day>=b.died&&r.people.some(p=>p.id===h.id&&p.state==="dead"));

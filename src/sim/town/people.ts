@@ -7,6 +7,9 @@ import type { Purpose } from "./leave";
 import { reservedNames } from "./names";
 
 export type Person = {
+  apprentice?: number;
+  application?: number;
+  joined?: number;
   absence?: {state:"missing" | "deceased"; day:number};
   life?: import("./civilians").Life;
   id: string;

@@ -1,3 +1,4 @@
+import {eligible,signAdult} from "./generations";
 import {syncFamilies} from "./origins";
 import {firstImpression} from "./leadership";
 import { welcomeGuest } from "./evenings";
@@ -60,6 +61,8 @@ export function hire(
   const t = edit(town);
   const i = t.recruits.findIndex((r) => r.id === recruitId);
   if (i < 0) throw new TownError("That recruit has moved on.");
+  if (t.recruits[i]!.roots && (!t.people?.[recruitId] || !eligible(t,t.people[recruitId]!)))
+    throw new TownError("This applicant is unavailable.");
   if (t.roster.length >= rosterSize(ix, t))
     throw new TownError("The roster is full. Upgrade the Guild Hall or dismiss someone.");
   const price = hirePrice(ix, t, t.recruits[i]!);
@@ -79,6 +82,7 @@ export function hire(
   welcomeGuest(t,h);
   firstImpression(ix,t,h);
   t.records[h.id] = newRecord(t.day);
+  signAdult(t,h);
   if (t.party.length < partySlots(ix, t)) t.party.push(h.id);
   return t;
 }
@@ -92,6 +96,8 @@ export function hirePorter(ix: Index, town: TownState, recruitId: string): TownS
   const rules = ix.lib.town.porters;
   const i = t.recruits.findIndex((r) => r.id === recruitId);
   if (i < 0) throw new TownError("That recruit has moved on.");
+  if (t.recruits[i]!.roots && (!t.people?.[recruitId] || !eligible(t,t.people[recruitId]!)))
+    throw new TownError("This applicant is unavailable.");
   if (!t.recruits[i]!.untrained) throw new TownError("A trained hero won't carry bags.");
   if (t.roster.length >= rosterSize(ix, t))
     throw new TownError("The roster is full. Upgrade the Guild Hall or dismiss someone.");
@@ -108,6 +114,7 @@ export function hirePorter(ix: Index, town: TownState, recruitId: string): TownS
   syncFamilies(ix,t);
   welcomeGuest(t,p!);
   t.records[p!.id] = newRecord(t.day);
+  signAdult(t,p!);
   if (t.porters.length < rules.slots) t.porters.push(p!.id);
   return t;
 }

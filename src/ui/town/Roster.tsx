@@ -1,6 +1,7 @@
 import {Homes} from "./Homes";
 import { Reflection } from "./Outlook";
 import { Compare } from "./Forge";
+import {Inheritance} from "./Generations";
 import {FamilyHistory} from "./FamilyHistory";
 import {qualifications} from "../../sim/town/episodes";
 import {bonus, collections, pieces, trail, wearSet} from "../../sim/chronicle";
@@ -770,11 +771,12 @@ function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
   if(!record)return null;
   return <section className="hero-tab small">
     {!h.porter&&!h.untrained&&<>
+      <Inheritance town={town} h={h} act={act}/>
       <FamilyHistory town={town} h={h}/>
       {!!record.qualifications?.length&&<div>Qualifications · {record.qualifications.map(i=>qualifications[i]).join(" · ")}</div>}
       {record.paired&&<div><strong>{record.paired.title} · {record.paired.name}</strong> · {record.paired.finished?"Finished on day "+record.paired.finished:record.paired.closed?"Set aside":"Complete a delve together to floor 2 or deeper · +1 trust each"}</div>}
       <strong>{stage?path.title:"Personal trail"} · {stage}/3</strong>
-      {record.unfinishedTrail?.heir ? <div>{record.unfinishedTrail.heirName} {record.unfinishedTrail.stage===3?"finished":"is following"} this trail.</div> : relic ? <div>
+      {record.bequest?.heir ? <div>{record.bequest.heirName} inherited {record.bequest.relic.name} on day {record.bequest.day}.</div> : record.unfinishedTrail?.heir ? <div>{record.unfinishedTrail.heirName} {record.unfinishedTrail.stage===3?"finished":"is following"} this trail.</div> : relic ? <div>
         <strong>{relic.name}</strong> · Personal brooch · +1 {relic.bonus??"attack"}
         <div>{path.clue} {path.proof} {path.ending}</div>
         <div>Found on day {relic.day} in {ix.floor(path.floor).name} · {relic.trips} trips worn · {relic.kills} kills</div>

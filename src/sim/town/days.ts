@@ -1,3 +1,4 @@
+import { growingUp } from "./generations";
 import { breach } from "./breach";
 import {resolveSafety,afterSafety} from "./safety";
 import {verdict} from "../raid";
@@ -564,6 +565,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   eveningDay(ix,t,names);
   townVisits(ix,t);
   settlementDay(ix,t,town);
+  growingUp(t);
   releaseCover(ix,t);
   maintain(ix,t);
   return t;

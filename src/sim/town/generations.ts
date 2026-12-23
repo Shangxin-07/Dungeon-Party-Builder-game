@@ -1,0 +1,135 @@
+import type { Index } from "../library";
+import { rollRecruit, type Hero } from "../hero";
+import { createRng, hashText } from "../rng";
+import { note, type Legacy } from "../chronicle";
+import { edit, news } from "./internal";
+import type { TownState } from "./state";
+import type { Person } from "./people";
+import { details } from "./civilians";
+import { visits } from "./visitHistory";
+import { storyKey } from "./leaveStories";
+import { awaySet, readyAtHome, stillMissing } from "./read";
+
+export type Roots = {
+  sponsor: string;
+  name: string;
+  relation: string;
+  origin: string;
+  memory: string;
+};
+export type Brooch = NonNullable<Legacy["relic"]>;
+export type Bequest = { relic: Brooch; heir?: string; heirName?: string; day?: number };
+
+function child(p: Person) {
+  return p.role === "daughter" || p.role === "friend’s child";
+}
+
+export function eligible(t: TownState, p: Person) {
+  return !t.closed && !t.camp && !t.freeHires && child(p) && p.owner && p.life &&
+    !p.absence && !p.joined && !t.records[p.id] && details(t,p.life).age >= 18 &&
+    ![t.personal?.need,t.personal?.following,...(t.personal?.away ?? [])]
+      .some(q => q?.personId === p.id);
+}
+
+export function candidates(t: TownState) {
+  return Object.values(t.people ?? {}).filter(p => eligible(t,p) && !t.recruits.some(h => h.id === p.id));
+}
+
+export function growingUp(t: TownState) {
+  if (t.camp || t.closed) return;
+  for (const p of Object.values(t.people ?? {})) {
+    if (!child(p) || !p.life || !p.owner || p.joined || p.absence) continue;
+    const {age,work} = details(t,p.life);
+    if (age >= 13 && !p.apprentice) {
+      p.apprentice = t.day;
+      if (age < 18) {
+        const words = p.name+" started work as an "+work+".";
+        note(t,p.owner,words);
+        news(t,words,"story");
+      }
+    }
+    if (!p.application && eligible(t,p)) {
+      p.application = t.day;
+      const words = p.name+", "+age+", has asked about joining the guild. Looking for work → Next generation.";
+      news(t,words,"story");
+      note(t,p.owner,words);
+    }
+  }
+}
+
+function roots(t: TownState, p: Person): Roots {
+  const sponsor = p.owner!;
+  const family = t.families?.find(f => f.members.includes(sponsor));
+  const name = family?.names?.[sponsor] ?? t.roster.find(h=>h.id===sponsor)?.name ?? "my sponsor";
+  const relation = p.role === "daughter" ? "daughter" : "godchild";
+  const {work,home} = details(t,p.life!);
+  const history = visits(t,sponsor).filter(v=>v.personId===p.id);
+  const pageant = history.find(v => storyKey(v)==="pageant-tree" && !v.encore && !v.follow);
+  const graduation = history.find(v=>v.follow?.event==="graduation");
+  const rescue = t.civilianLosses?.find(l=>l.person.id===p.id && l.rescued)?.rescued;
+  const lines = [];
+  if (pageant?.outcome === "missed") lines.push("I was a tree in the pageant. I could see the empty seat from the stage.");
+  else if (pageant?.returned) lines.push("I was a tree in the pageant. "+name+" waved and I nearly dropped my leaves.");
+  if (graduation?.returned) lines.push(name+" was there when I got my certificate.");
+  if (graduation?.outcome==="missed") lines.push("I saved "+name+" a seat at graduation. Work got in the way.");
+  if (rescue) lines.push(rescue.by+" brought me home from the Diggings. I still remember the way out.");
+  return { sponsor, name, relation,
+    origin:p.name+", "+relation+" of "+name+", trained as a "+work+" at "+home?.address+".",
+    memory:lines.join(" ") || "I know the sound of the shift bell. I want a place on the next watch." };
+}
+
+// A permanent invitation, with a stable application even after the daily refresh.
+export function inviteAdult(ix: Index, town: TownState, id: string) {
+  const p = town.people?.[id];
+  if (!p || !eligible(town,p) || town.recruits.some(h=>h.id===id)) return town;
+  const t = edit(town);
+  const h = rollRecruit(ix,{id,name:p.name},createRng(hashText("grown/"+id+"/"+p.life!.born)));
+  h.roots = roots(t,p);
+  h.civilian = {...p.life!};
+  const family = t.families?.find(f=>f.members.includes(p.owner!));
+  if (p.role==="daughter" && family) h.surname = family.home;
+  h.backstory = ["gardener","dairy hand","beekeeper"].includes(p.life!.trade) ? "hunter" :
+    p.life!.trade==="carter" ? "pilgrim" : "scholar";
+  t.recruits.unshift(h);
+  return t;
+}
+
+export function signAdult(t: TownState, h: Hero) {
+  if (!h.roots) return;
+  const p = t.people![h.id]!;
+  p.joined = t.day;
+  const {sponsor,name,memory} = h.roots;
+  note(t,h.id,memory);
+  note(t,sponsor,h.name+" signed the same roll I did.");
+  news(t,h.name+" · "+memory,"story");
+  const parent = t.roster.find(x=>x.id===sponsor);
+  if (parent) note(t,h.id,"I can finally take a watch alongside "+name+".");
+}
+
+export function bequest(t: TownState,h: Hero) {
+  const id = h.roots?.sponsor;
+  if (!id || t.closed || t.camp || h.untrained || !readyAtHome(h,awaySet(t)) ||
+      stillMissing(t,id) || t.roster.some(x=>x.id===id)) return;
+  const retired = t.settlement?.retired.find(x=>x.hero.id===id);
+  if (!retired && !t.memorial.some(m=>m.heroId===id && m.fate==="dead")) return;
+  const record = t.records[id];
+  if (!record || record.bequest?.heir) return;
+  return retired?.hero.legacy?.relic ?? t.bodies.find(b=>b.hero.id===id)?.hero.legacy?.relic ??
+    record.bequest?.relic;
+}
+
+export function inheritBrooch(town: TownState, id: string) {
+  const heir = town.roster.find(h=>h.id===id);
+  const relic = heir && bequest(town,heir);
+  if (!heir?.roots || !relic) return town;
+  const t = edit(town), source = heir.roots.sponsor;
+  const h = t.roster.find(x=>x.id===id)!;
+  h.inherited = {...relic};
+  t.records[source]!.bequest = {relic:{...relic},heir:id,heirName:h.name,day:t.day};
+  for (const x of [...t.bodies,...(t.settlement?.retired ?? [])])
+    if (x.hero.id===source && x.hero.legacy) delete x.hero.legacy.relic;
+  note(t,id,"I fastened "+heir.roots.name+"’s brooch to my coat. "+relic.name+".");
+  note(t,source,h.name+" inherited "+relic.name+".");
+  news(t,h.name+" inherited "+relic.name+".","story");
+  return t;
+}

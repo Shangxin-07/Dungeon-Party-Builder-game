@@ -113,7 +113,7 @@ export function residents(t: TownState) {
   }[] = [];
   const owned = new Map<string, Person[]>();
   for (const p of Object.values(t.people ?? {}))
-    if (p.owner) {
+    if (p.owner && !p.joined) {
       const list = owned.get(p.owner) ?? [];
       list.push(p);
       owned.set(p.owner, list);

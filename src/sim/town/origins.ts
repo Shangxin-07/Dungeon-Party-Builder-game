@@ -71,7 +71,7 @@ export function syncFamilies(ix: Index, t: TownState) {
       homes.set(h.id, family);
     } else {
       const kin: Household["kin"] = {};
-      const roles =
+      const roles = h.roots ? [] :
         h.backstory === "temple-orphan"
           ? ["temple guardian"]
           : h.backstory === "goblin-raised"
