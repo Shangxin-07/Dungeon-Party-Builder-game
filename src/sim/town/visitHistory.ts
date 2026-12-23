@@ -64,8 +64,8 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
   const follow =
     q.kind === "pastime" && q.scene === pageant ? revisit(visits(t, id), t.day, t) : undefined;
   if (follow) Object.assign(q, follow, { storyId: "pageant-tree" });
-  connect(t, id, q);
-  if (q.personId && t.people?.[q.personId]?.absence && !q.relative) {
+  if (!q.recovery) connect(t, id, q);
+  if (!q.recovery && q.personId && t.people?.[q.personId]?.absence && !q.relative) {
     // Keep the offered leave type. Never invent a replacement parent or child.
     delete q.personId;
     delete q.encore;
@@ -80,6 +80,7 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
   const { kind, scene, relative, storyId, personId, encore } = q;
   const v: Visit = {
     day: t.day,
+    recovery: q.recovery,
     kind,
     scene: scene ?? 0,
     storyId,
@@ -88,7 +89,7 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
     encore,
     follow: q.follow,
     offered: offered || undefined,
-    title: offered && kind === "family" && !relative ? "Quiet visit home" : line(q, 0, t),
+    title: q.recovery?.ask ?? (offered && kind === "family" && !relative ? "Quiet visit home" : line(q, 0, t)),
   };
   ((p.requests ??= {})[id] ??= []).push(v);
   archive(t, id);

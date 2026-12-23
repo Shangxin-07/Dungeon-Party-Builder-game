@@ -298,6 +298,12 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   },
   // Old reports cannot reliably identify who witnessed each rescue.
   // Personal histories start on the first relevant event. No invented past trips.
+  39: (_ix, old) => {
+    const t = old as unknown as TownState;
+    for (const l of t.civilianLosses ?? []) if (l.fate === "taken" && !l.rescued)
+      l.reactions = Object.fromEntries(l.person.connections.map(id => [id, {heard:l.day}]));
+    return {...old,version:40};
+  },
   38: (_ix, old) => ({...old,version:39}),
   37: (_ix, old) => ({...old,version:38}),
   36: (_ix, old) => ({...old,version:37}),

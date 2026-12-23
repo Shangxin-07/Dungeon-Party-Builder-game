@@ -3,7 +3,7 @@ import type { Evenings } from "./evenings";
 import type { NightWatch, PersonAtRisk } from "./safety";
 import type { RaidReport } from "../raid";
 import { hashText } from "../rng";
-import { note } from "../chronicle";
+import type { Reaction } from "./aftermath";
 import { news } from "./internal";
 import { closeRequest } from "./visitHistory";
 
@@ -13,7 +13,8 @@ export type Loss = {
   person: PersonAtRisk;
   fate: "taken" | "killed";
   visitor?: Evenings["visitor"];
-  rescued?: { day: number; by: string };
+  reactions?: Record<string, Reaction>;
+  rescued?: { day: number; by: string; crew?: string[] };
 };
 
 export const captive = (t: TownState) => t.civilianLosses?.find(l => l.fate === "taken" && !l.rescued);
@@ -52,7 +53,7 @@ export function breach(t: TownState, r: NightWatch, outcome: RaidReport["outcome
   const adult = life && t.day - life.born >= 18 * 365;
   const fatal = adult && r.gap >= 18 && hashText(key + "/fate") % 3 === 0;
   const fate = fatal ? "killed" : "taken";
-  const loss: Loss = {day:t.day, address, person, fate};
+  const loss: Loss = {day:t.day, address, person, fate, reactions:{}};
   if (visitor) {
     if (!fatal) loss.visitor = visitor;
     t.recruits = t.recruits.filter(h => h.id !== id);
@@ -79,16 +80,13 @@ export function breach(t: TownState, r: NightWatch, outcome: RaidReport["outcome
     address + ". The wall was breached by " + r.gap + " and nobody got them to safety.";
   r.loss = words;
   news(t, words + (fatal ? "" : " Tracks lead to the Diggings. " + rescueOrder), "bad");
-  for (const hero of person.connections)
-    if (t.roster.some(h => h.id === hero))
-      note(t, hero, fatal ? "They read out the names from " + address + ". I knew " + person.name +
-        " would be on it before they said it." : "They took " + person.name + ". Someone saw them alive at the shaft.", true);
+
 }
 
 type Return = Pick<Outing, "left" | "name"> & {
   result: Pick<Outing["result"], "outcome" | "floorKills" | "orders">;
 };
-export function recoverCivilian(t: TownState, trip: Return) {
+export function recoverCivilian(t: TownState, trip: Return, crew: string[] = []) {
   const loss = captive(t);
   const { outcome, floorKills, orders } = trip.result;
   if (!loss || trip.left <= loss.day || orders.targetFloor !== 1) return;
@@ -97,7 +95,7 @@ export function recoverCivilian(t: TownState, trip: Return) {
     news(t, trip.name + " could not reach " + person.name + ". " + rescueOrder, "story");
     return;
   }
-  loss.rescued = {day:t.day, by:trip.name};
+  loss.rescued = {day:t.day, by:trip.name, crew};
   status(t, person.id, "alive");
   if (loss.visitor && t.evenings) {
     const v = loss.visitor;
@@ -110,7 +108,5 @@ export function recoverCivilian(t: TownState, trip: Return) {
     delete loss.visitor;
   }
   news(t, trip.name + " brought " + person.name + " back alive from the Diggings.", "good");
-  for (const hero of person.connections)
-    if (t.roster.some(h => h.id === hero))
-      note(t, hero, "I heard " + person.name + " asking for me before I saw them. " + trip.name + " brought them home.", true);
+
 }

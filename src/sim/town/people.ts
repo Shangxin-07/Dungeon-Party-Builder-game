@@ -16,6 +16,7 @@ export type Person = {
   parent?: string;
 };
 export type Connection = {
+  recovery?: import("./aftermath").RecoveryVisit;
   follow?: import("./followUps").FollowUp;
   personId?: string;
   storyId?: StoryId;

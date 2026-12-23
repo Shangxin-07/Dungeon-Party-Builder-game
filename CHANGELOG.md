@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.166–170 · Life after a raid
+
+- Heroes hear about a death, disappearance or rescue when they come home. Their diaries distinguish waiting for news from mourning someone who died.
+- Friends can sit with them and returning rescuers can earn a lasting bond.
+- A hero may ask for one paid day to mourn or spend time with someone rescued. The choice affects trust and comes up again weeks later.
+- Family history records who helped, which party brought someone back and how the guild responded.
+
 ## M11.161–165 · When the wall falls
 
 - Watch for danger to named civilians when 12 or more strength could break through. Sheltering or evacuating a household keeps its people safe.

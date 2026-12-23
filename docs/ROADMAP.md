@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.165** · [Changes, test scenarios and results](M11.165.md) · **Next up M11.166–170, bereavement and recovery**
+**Current build M11.170** · [Changes, test scenarios and results](M11.170.md) · **Next up M11.171–175, generational progression, inheritance and recruitment**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -33,12 +33,12 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 151–155 | Age-based personal events, remembered decisions, wedding duty, connected harvest stories and overlapping leave | [Notes and checks](M11.155.md) |
 | 156–160 | Civilian presence, warnings, shelter, evacuation and breach reports | [Notes and checks](M11.160.md) |
 | 161–165 | Exceptional breaches, civilian losses, rescue expeditions and lasting records | [Notes and checks](M11.165.md) |
+| 166–170 | Bereavement, waiting for news, personal leave, rescuer bonds and lasting memories | [Notes and checks](M11.170.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 166–170 | Carry bereavement, recovery and long-term consequences into relationships, requests and diaries. |
 | 171–175 | Generational progression, inheritance and recruitment. Check continuity through retirement, death and resurrection. |
 | 176–185 | Hero and class progression, detailed below. |
 | 186–195 | Expand alignment and personality across combat, relationships and long-term decisions. Check distinct voices even for heroes of the same alignment. |
@@ -191,7 +191,15 @@ Check the [breach rules](M11.160.md) against actual nightly reports. In 161–16
 
 A lost defence with at least 12 through can affect one exposed person. Adult fatalities become possible at 18. See the [eligibility rules and rescue conditions](M11.165.md). In 166–170, carry the same civilian identity, address and rescue crew into recovery. Distinguish uncertainty from confirmed death, including when a family member returns from an expedition later.
 
+## M11.170 · Life after a raid
+
+Each connected hero now hears the news on their own return. A missing person can come home before the hero hears about the raid. The family record preserves the dates, the crew and the outcome of personal leave. [Timing and consequences](M11.170.md) are initial tuning values.
+
+For 171–175, follow existing civilian IDs through age changes, recruitment and inheritance. Check whether the child who once asked a parent to attend a pageant remembers that decision when grown. A relative still missing should remain unavailable. Keep the record of a rescue or death when a hero retires, dies or returns from the Temple. Keep the class work at 176–185.
+
 ## Next playtest
+
+Split siblings between crews and bring them home on different days. Compare a prolonged search with a rescue before the second sibling returns. Check diary timing, the helper’s identity, overlap with ordinary leave and the month-later reflection after granting or missing the request. Look for repeated family dialogue and check that nobody treats a captive as dead.
 
 Compare the same severe breach with and without shelter. Verify the family list, visitor availability and pending letters. Try a retreat before bringing someone home, then check the Pit history and hero diary after reloading. Track how often serious losses occur and whether a return to the Diggings feels worthwhile.
 
