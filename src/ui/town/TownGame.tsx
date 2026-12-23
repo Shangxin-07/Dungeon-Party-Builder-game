@@ -724,10 +724,10 @@ function RenownBadge({ town }: { town: TownState }) {
     .filter(Boolean)
     .join("\n");
   return (
-    <span title={title}>
+    <button className="link" title={title} onClick={() => showFold("hearthstone", "hearthstone-heading")}>
       Renown <strong>{town.renown}</strong>{" "}
       <span className="muted">({rank.name.toLowerCase()})</span>
-    </span>
+    </button>
   );
 }
 

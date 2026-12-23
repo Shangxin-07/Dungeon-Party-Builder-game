@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.121–125 · Shard clues and Renown
+
+- Find two more pages of the Foreman’s day-book at two and four shard discoveries.
+- Tap Renown for the next rank, its benefits and a suggested lead. Check the destination in the party planner for Scouting and hunting requirements.
+- Study the required creatures, then map a shard at a Library desk or pay for survey work. The finished map earns one Renown. A crew still has to bring the shard home.
+
+[Build notes and measurements](docs/M11.125.md)
+
 ## M11.116–120 · Recovery and workshop planning
 
 - Compare a bath for one hero with rooms for the whole guild. The Tavern and Temple show how many nights of rest a purchase saves each hero and each available crew.

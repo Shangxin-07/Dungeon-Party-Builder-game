@@ -544,7 +544,7 @@ export interface RenownRules {
   ranks: readonly RenownRank[];
 }
 
-export type RenownDeed = "shard" | "stone" | "lair" | "contract" | "petition" | "breach" | "core";
+export type RenownDeed = "survey" | "shard" | "stone" | "lair" | "contract" | "petition" | "breach" | "core";
 
 export interface RenownRank {
   at: number;

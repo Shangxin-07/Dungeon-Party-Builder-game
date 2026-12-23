@@ -1,3 +1,5 @@
+import { storyStep } from "../../sim/town/progression";
+
 import {forecastWords,recentBreaches} from "../../sim/town/read";
 import { breach } from "../../sim/raid";
 import { repairPlan } from "../../sim/town/forge";
@@ -210,6 +212,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const found = floors.flatMap(f=>f.shards).filter(s=>s.state==="found").length;
   const need = floors.reduce((n,f)=>n+f.need,0);
   const stones = jump("See shard clues","hearthstone");
+  const step = storyStep(ix,t);
+  const lastFind = Math.max(t.story["the-day-book"] ?? 0, ...Object.values(t.shards).map(s => s.found ?? 0));
+  if (lastFind && t.day-lastFind >= 14 && step.goal && book.dismissed["shard-pause-"+found] === undefined)
+    add({id:"shard-pause-"+found, priority:"guide", title:"A lead from the day-book",
+      text:step.goal+" "+step.text, action:stones});
   if (found) {
     add({id:"first-shard",priority:"story",title:"A piece of the Hearthstone",
       text:"That fragment fits the break in the old ward! Collect a floor’s shards to forge its Seal Stone. We can decide what climbs those stairs. " + found + " of " + need + " found.",action:stones});
@@ -338,7 +345,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if (!forecast(ix,t).length) add({id:"lookout",priority:"guide",title:"See trouble coming",
       text:"Put a fit hero on Lookout for a forecast and one more defence. Sending them below leaves the post empty.",action:jump("Open Lookout","posts","post-lookout")});
     if (found) add({id:"stones",priority:"guide",title:"Hearthstone · "+found+" / "+need,
-      text:"Follow the clues for each floor. Carried shards call for hunts, hidden shards for exploration and Library clues for research.",action:stones});
+      text:step.text,action:stones});
     else if (!t.intel?.[2]) add({id:"explore",priority:"guide",title:"Map the Warrens",
       text:"The richer finds are deeper down. Choose Scout under Mission and set Scout to floor 2. Bring a scout to slip past fights. Check your supplies before leaving.",action:party});
     else add({id:"delve-warrens",priority:"guide",title:"Into the Warrens",

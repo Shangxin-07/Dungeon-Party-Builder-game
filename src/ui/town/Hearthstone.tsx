@@ -5,7 +5,9 @@
  * src/sim/town/shards.ts; where the shards are is content (content/shards/).
  */
 import { askConfirm } from "../Confirm";
-import { Fold } from "../Fold";
+import { storyStep } from "../../sim/town/progression";
+import { renownRank } from "../../sim/town/renown";
+import { Fold, showFold } from "../Fold";
 import {
   cantChooseWay,
   cantMendGateway,
@@ -37,6 +39,9 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
   const floors = shardProgress(ix, town);
   if (!floors.length) return null;
   const found = floors.reduce((n, f) => n + f.shards.filter((x) => x.state === "found").length, 0);
+  const step = storyStep(ix, town);
+  const { rank, next } = renownRank(ix, town.renown);
+  const d = ix.lib.renown.deeds;
   const sealed = Object.keys(town.dungeon.stones).length;
   const need = floors.reduce((n, f) => n + f.need, 0);
   return (
@@ -45,6 +50,20 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
       title="The Hearthstone"
       summary={`${found} of ${need} shards found${sealed ? `, ${sealed} ${sealed === 1 ? "floor" : "floors"} sealed` : ""}`}
     >
+      <div className="guild-plan small">
+        <strong>{step.goal || (sealed < floors.length ? "Set a Seal Stone for another page" : "The next lead")}</strong>
+        <p>{step.text}</p>
+        <button onClick={() => showFold(step.fold, step.fold + "-heading")}>
+          Open {step.fold.replaceAll("-", " ")}
+        </button>
+      </div>
+      <details className="small">
+        <summary>{rank.name} · {next ? (next.at - town.renown) + " Renown to " + next.name : "Highest rank"}</summary>
+        <p>{rank.summary} {next && "At " + next.at + " Renown · " + next.summary}</p>
+        Map a shard +{d.survey} · Bring one home +{d.shard} · Set a Seal Stone +{d.stone} ·
+        Lair +{d.lair} · Contract +{d.contract} · Petition +{d.petition} · Core +{d.core} ·
+        Gateway breach {d.breach}
+      </details>
       <p className="small muted">
         The miners cracked the warding stone under the Old Delve, and its shards blew up through the
         floors. Gather all of a floor's shards to forge its Seal Stone (cleansed at the Temple, or

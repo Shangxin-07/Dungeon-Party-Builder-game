@@ -36,7 +36,7 @@ import { knownMonsters, monsterNeeds, monsterTier, TIER_NAMES } from "../researc
 export { monsterNeeds, monsterTier, researchTiers, TIER_NAMES } from "../research";
 import { type Desk, type ShelfItem, type TownState, TownError } from "./state";
 import { standing, built, findHero, total } from "./read";
-import { edit, listWords, news, roll } from "./internal";
+import { book, edit, listWords, news, roll } from "./internal";
 import { leaveBench } from "./workshops";
 import { shardPlaces, stoneName } from "../shards";
 import { shardStudyOpen, studyShard } from "./shards";
@@ -125,7 +125,7 @@ export function researchTopics(ix: Index, town: TownState): Topic[] {
     if (source.kind !== "library" || !shardStudyOpen(ix, town, id)) continue;
     shards.push({
       id: `shard:${id}`,
-      name: `Where a ${ix.item(set.item).name} lies`,
+      name: `Where a ${ix.item(set.item).name} lies · floor ${source.floor}`,
       kind: "shard",
       points: town.shards[id]?.points ?? 0,
       need: source.points,
@@ -298,4 +298,35 @@ export function studyDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
 export function tidyDesks(t: TownState): void {
   if (!t.research) return;
   t.research.desks = t.research.desks.filter((d) => findHero(t, d.hero));
+}
+
+// A paid alternative to desk time. The guild still has to study every
+// prerequisite and send a party to collect the fragment in person.
+export function surveyQuote(ix: Index, t: TownState, id: string) {
+  const topic = researchTopics(ix, t).find((q) => q.kind === "shard" && q.id === "shard:" + id);
+  const points = topic ? Math.min(20, Math.round((topic.need - topic.points) * 10) / 10) : 0;
+  const gold = Math.ceil(points * 3);
+  const blocked =
+    t.camp || t.closed || !researchDesks(ix, t)
+      ? "Needs a working Library"
+      : !topic || points <= 0
+        ? "No open survey"
+        : t.services?.lesson === t.day
+          ? "Research commissioned today"
+          : t.gold < gold
+            ? "Short of gold"
+            : undefined;
+  return { points, gold, blocked };
+}
+
+export function commissionSurvey(ix: Index, town: TownState, id: string) {
+  const { points, gold, blocked } = surveyQuote(ix, town, id);
+  if (blocked) throw new TownError(blocked);
+  const t = edit(town);
+  (t.services ??= {}).lesson = t.day;
+  book(t, "services", -gold);
+  const { set } = shardPlaces(ix).get(id)!;
+  news(t, ix.item(set.item).name + " survey · +" + points + " points · " + gold + " gold.", "good");
+  studyShard(ix, t, id, points);
+  return t;
 }

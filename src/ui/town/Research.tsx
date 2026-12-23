@@ -3,6 +3,7 @@
  * what they study, how far each topic has got, and what finishing it gives.
  * Worked out in src/sim/town/research.ts.
  */
+import { commissionSurvey, surveyQuote } from "../../sim/town/research";
 import { Fold } from "../Fold";
 import {
   assignDesk,
@@ -167,7 +168,11 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
                     </>
                   )}
                 </td>
-                <td className="small">{x.unlocks}</td>
+                <td className="small">{x.unlocks}
+                  {x.kind === "shard" && desks > 0 && (
+                    <Survey town={town} act={act} id={x.id.slice(6)} />
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -178,5 +183,21 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
         </p>
       )}
     </Fold>
+  );
+}
+
+function Survey({ town, act, id }: { town: TownState; act: Act; id: string }) {
+  const q = surveyQuote(ix, town, id);
+  return (
+    <div>
+      <button disabled={!!q.blocked} onClick={() => act((t) => commissionSurvey(ix, t, id))}>
+        Commission survey · +{q.points} for {q.gold} gold
+      </button>
+      <div>
+        {q.blocked && <strong>{q.blocked}. </strong>}
+        Shares today’s research commission. Desk work is free. Finish the map for +
+        {ix.lib.renown.deeds.survey} Renown.
+      </div>
+    </div>
   );
 }
