@@ -32,6 +32,7 @@ export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor" | "acce
 export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor", "accessory"];
 
 export interface Hero {
+  civilian?: import("./town/civilians").Life;
   legacy?: import("./chronicle").Legacy;
   rival?: import("./chronicle").Rival;
   memories?: {

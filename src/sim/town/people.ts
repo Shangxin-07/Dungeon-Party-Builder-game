@@ -1,3 +1,4 @@
+import { housePerson, populateHomes } from "./civilians";
 import { hashText } from "../rng";
 import type { TownState } from "./state";
 import { storyKey, type StoryId } from "./leaveStories";
@@ -6,6 +7,7 @@ import type { Purpose } from "./leave";
 import { reservedNames } from "./names";
 
 export type Person = {
+  life?: import("./civilians").Life;
   id: string;
   name: string;
   role: string;
@@ -71,7 +73,11 @@ function newPerson(
   }
 }
 
-type Request = Connection & { kind: Purpose; scene?: number; relative?: string };
+type Request = Connection & {
+  kind: Purpose;
+  scene?: number;
+  relative?: string;
+};
 export function connect(t: TownState, id: string, q: Request, legacy = false) {
   const key = (q.storyId = storyKey(q));
   const f = t.families?.find((f) => f.members.includes(id));
@@ -80,7 +86,9 @@ export function connect(t: TownState, id: string, q: Request, legacy = false) {
   let used: Set<string> | undefined;
   function link(label: string, role: string, parent?: string) {
     const pid = id + "/" + label;
-    return (people[pid] ?? newPerson(t, pid, role, (used ??= reservedNames(t)), id, parent)).id;
+    const p = people[pid] ?? newPerson(t, pid, role, (used ??= reservedNames(t)), id, parent);
+    housePerson(t, p, role === "daughter" ? "family/" + f!.members[0] : undefined);
+    return p.id;
   }
   if (q.relative) q.personId = f.kin[q.relative]?.personId;
   else if (q.kind === "friend" || key === "portrait") {
@@ -126,7 +134,9 @@ export function nameHouseholds(t: TownState) {
       if (name) (f.names ??= {})[id] = name;
     }
   }
+  populateHomes(t);
 }
+
 export function recoverLinks(t: TownState) {
   const p = t.personal;
   if (!p) return;

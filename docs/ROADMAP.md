@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.145j** · [Changes, test scenarios and results](M11.145j.md) · **Next up M11.146–150, civilian lives and homes**
+**Current build M11.150** · [Changes, test scenarios and results](M11.150.md) · **Next up M11.151–155, personal events over time**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -29,12 +29,12 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 145a–145c | Rescue memories, leave outcomes and gift rotation | [Regression cases](M11.145j.md) |
 | 145d–145g | Shared identities, stable story IDs, named placeholders and household lookups | [Save compatibility](M11.145j.md) |
 | 145h–145j | Visit archive, smaller modules, migration tests and performance measurements | [Benchmark](M11.145j.md#long-campaign-benchmark) |
+| 146–150 | Civilian identities, homes, ages, occupations and a searchable directory | [Notes and checks](M11.150.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 146–150 | Give civilians stable identities, homes, ages and occupations. Establish who lives in town and who is elsewhere. |
 | 151–155 | Evolve personal events over believable periods. Remember who asked, whom the request concerned, what the player decided and what happened afterwards. |
 | 156–160 | Show who is exposed during a raid. Give warning and choices about shelters and evacuation. |
 | 161–165 | Allow exceptional breaches to cause civilian casualties or abductions. Give survivors rescue opportunities and explain what happened. |
@@ -157,7 +157,15 @@ A hero should remember the person and the outcome even when the player offered t
 
 In the [leave benchmark](M11.145j.md#long-campaign-benchmark), retaining the original request added about 1.8 KB at day 120. By day 3,650, sharing repeated wording reduced total save size by 17% versus M11.145. Recheck this with a full campaign once civilians generate their own history.
 
+## M11.150 · Civilian lives and homes
+
+In a migrated day-300 save, searching the roster for Nell found a ten-year-old schoolchild at 2 The Steps with a link to her parent Ailsa. The pageant request still remembered the seat from her first performance. Checked at phone and desktop widths.
+
+For 151–155, use the same person and age when timing a later invitation. Check a missed performance as well as an attended one. Give children time to grow up before graduation or adult milestones. A home is a usual address. In 156–160, account for visitors and absences separately before calculating raid exposure.
+
 ## Next playtest
+
+Find a household without opening a hero card, then follow a visitor through a departure, recall and hire. Compare the family panel and the directory after a sibling leaves. The M11.140 briefing, party orders and deep silver checks above remain open for a fresh campaign.
 
 Offer time off before a request and follow the same child through a second performance and a reload. Check that cancelling an emergency never implies a last goodbye. Watch two eligible friends receive gifts and compare each resurrection memory with the actual rescue log.
 

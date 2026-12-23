@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.146–150 · Civilian lives and homes
+
+- Open Homes and neighbours in the roster to find relatives and friends by name, occupation or address. See who lives in town, who lives elsewhere and whose whereabouts are uncertain.
+- Family histories and leave requests show the same people and homes. Children grow from school to apprenticeships and adult trades.
+- Invited visitors retain their home address through a return visit or recruitment. Existing saves receive profiles when loaded.
+
 ## M11.145a–145j · Household and story maintenance
 
 - Companions only recall a rescue they experienced. Cancelled visits no longer count as goodbyes.

@@ -1,3 +1,4 @@
+import {HomeLine} from "./Homes";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
 import {answerLetter,blocked,defer,grant,needWords,trips,type Need,type Purpose} from "../../sim/town/leave";
@@ -9,7 +10,9 @@ import type {Act} from "./shared";
 type Props={town:TownState;act:Act};
 export function LeaveChoice({town,h,q,act}:Props&{h:Hero;q:Need}){
   const why=blocked(town,h,q.kind);
+  const person=q.personId?town.people?.[q.personId]:undefined;
   return <>
+    {person&&<div className="small">{person.name} · {person.role}<HomeLine town={town} life={person.life}/></div>}
     <div className="row-buttons">
       <button className="btn btn-main small" disabled={!!why} onClick={()=>act(t=>grant(t,h.id,q.kind))}>Grant leave · back day {town.day+trips[q.kind].days}</button>
       {q.due>town.day&&q.next<=town.day&&<button className="link small" onClick={()=>act(t=>defer(t,h.id))}>Ask again tomorrow</button>}

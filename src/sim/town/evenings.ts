@@ -1,3 +1,4 @@
+import {houseGuest} from "./civilians";
 import {diversify} from "./origins";
 import { preoccupied } from "./mood";
 import {draw,rotate} from "./episodes";
@@ -89,7 +90,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     const v=s.visitor;
     if(t.day>v.until){
       t.recruits=t.recruits.filter(h=>h.id!==v.hero.id);
-      if(!v.recalled)(s.contacts??=[]).push(v);
+      (s.contacts??=[]).push(v);
       delete s.visitor;
       report(t,"Moving on",v.hero.name+" left to look for work elsewhere.");
     }else if(!t.recruits.some(h=>h.id===v.hero.id)) t.recruits.unshift(v.hero);
@@ -379,6 +380,7 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
     if(!choice){
       const guest=structuredClone(e.guest!);
       s.visitor={hero:guest,from:h.id,name:h.name,relation:e.relation!,until:t.day+4};
+      houseGuest(t);
       t.recruits.unshift(guest);
       result=guest.name+" is looking for work through day "+s.visitor.until+". Choose a class and sign them under Looking for work.";
     }else result=h.name+" sent word that the guild has no vacancy.";
@@ -391,6 +393,7 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
 export function welcomeGuest(t:TownState,h:Hero){
   const v=t.evenings?.visitor;
   if(!v||v.hero.id!==h.id)return;
+  if(v.hero.civilian)h.civilian=v.hero.civilian;
   delete t.evenings!.visitor;
   const sponsor=t.roster.find(x=>x.id===v.from);
   if(!sponsor)return;

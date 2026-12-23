@@ -1,3 +1,4 @@
+import {HomeLine} from "./Homes";
 import {temperament} from "../../sim/temperament";
 /**
  * Today's recruits and hiring them.
@@ -123,6 +124,7 @@ export function RecruitCard({
     <li className="hero-card recruit">
       {town.evenings?.visitor?.hero.id===h.id && <div className="guild-plan small">
         {town.evenings.visitor.name}’s {town.evenings.visitor.relation} · here through day {town.evenings.visitor.until} · 20 gold off adventurer training
+        <HomeLine town={town} life={town.evenings.visitor.hero.civilian}/>
       </div>}
       <div className="recruit-head">
         <Portrait hero={hero} size={44} />
