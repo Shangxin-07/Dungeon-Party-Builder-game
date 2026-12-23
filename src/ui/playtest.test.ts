@@ -74,7 +74,7 @@ describe("a recruit against the whole guild", () => {
     t = addParty(ix, t);
     const recruit = { ...t.roster[3]!, id: "new", name: "Newcomer", alignment: "good" };
     expect(guildFit(ix, t, recruit)?.text).toMatch(/Fits Party A/);
-    expect(guildFit(ix, t, { ...recruit, alignment: "evil" })?.text).toMatch(/Would split Party A\./);
+    expect(guildFit(ix, t, { ...recruit, alignment: "evil" })?.text).toMatch(/Would clash with Party A\./);
     expect(guildFit(ix, t, recruit)?.text).toMatch(/^Guild with Newcomer: \d+ Good/);
     // One Good and one Neutral is divided; a second Good settles it.
     t.parties[0]!.heroes = [t.roster[0]!.id, t.roster[3]!.id];

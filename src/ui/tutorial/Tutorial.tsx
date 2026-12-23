@@ -5,7 +5,8 @@ import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
 import {Inbox,category,unreadMail} from "./Inbox";
 import type { Act } from "../town/shared";
-import { chooseEvening, pauseReason } from "../../sim/town/evenings";
+import { decisions } from "./conversations";
+import { deferEvening, chooseEvening, pauseReason } from "../../sim/town/evenings";
 import { GuildBook, Farewell } from "./GuildBook";
 import { Reply } from "../town/Companions";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -121,7 +122,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   const evening=town.evenings?.pending;
   const unavailable=evening && pauseReason(town,evening);
   const outstanding=town.companions.requests.filter(q=>!q.answered).length;
-  const [panel,setPanel] = useState<"investigations"|"inbox"|"journal"|"requests"|"options">();
+  const [panel,setPanel] = useState<"decisions"|"investigations"|"inbox"|"journal"|"requests"|"options">();
   const [selected,select] = useState<string>();
   const [pinned,pin] = useState<string>();
   const [hidden,hide] = useState(false);
@@ -156,10 +157,11 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   const queue: Speech[] = tour ? [
     ...messages.filter(m=>m.priority==="urgent"),
     {id:"tour",priority:"guide",title:tour.title,text:tour.text},
-    ...messages.filter(m=>m.priority==="story" || (m.hero && m.priority!=="urgent"))
+    ...messages.filter(m=>m.priority!=="urgent" && (m.priority==="story" || m.hero || m.investigation || m.request || m.due!==undefined || m.id.startsWith("perks-")))
   ] : [...messages];
   if (!queue.some(m=>!m.hero)) queue.push({id:"quiet",priority:"guide",title:"The ledger is clear",
     text:"Nothing pressing just now. Check your orders and the lookout before nightfall."});
+  const tasks=decisions(ix,town,queue);
   const first = queue[0]!;
   const urgent = first.priority==="urgent";
   const chosen = queue.find(m=>m.id===selected);
@@ -339,7 +341,16 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
         </div>
         {!tucked && <>
           <div className="speaker-bubble">
-            {panel==="investigations"?<>
+            {panel==="decisions"?<>
+              <strong>Decisions</strong>
+              {!tasks.length&&<p>No decisions waiting.</p>}
+              {tasks.map(({m,due})=><p key={m.id}>
+                <button className="link" onClick={()=>{pin(undefined);browse(m.id);}}>
+                  {due!==undefined?(due<=town.day?"Today":"By day "+due)+" · ":m.priority==="urgent"?"Urgent · ":""}
+                  {m.hero&&!m.title.includes(m.hero.name)?m.hero.name+" · ":""}{m.title}
+                </button>
+              </p>)}
+            </>:panel==="investigations"?<>
               <button className="link" onClick={()=>setPanel(undefined)}>Back to advisor</button>
               <Investigations town={town} act={act}/>
             </>:panel==="inbox"?<Inbox queue={queue} book={book} open={id=>{pin(undefined);browse(id);}}/>:panel==="journal" || panel==="requests" ?
@@ -382,7 +393,9 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
                     onClick={()=>{act(t=>chooseEvening(ix,t,evening.day,i));select(undefined);pin(undefined);}}>
                     {label}{i===2 && evening.kind==="tavern" && hero?.alignment==="neutral" && town.outings.length>0 &&
                       " · Falling barrels risk +10 fatigue for a returning hero"}</button>)}
-                <button className="link small" onClick={()=>cycle(1)}>Later</button>
+                {town.day<evening.day+2&&<button className="link small" onClick={()=>{
+                  act(t=>deferEvening(t,evening.day));select(undefined);pin(undefined);
+                }}>Later · tomorrow</button>}
               </> : current.request ? <Reply gold={town.gold} q={current.request} act={act} portrait/> : <div className="row-buttons">
                 {current.action && <button className="btn btn-main small" onClick={()=>{
                   const a=current.action!;
@@ -395,9 +408,10 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
             </>}
           </div>
           <div className="speaker-tools">
+            {(tasks.length>0||panel==="decisions")&&<button className="link" onClick={()=>toggle("decisions")}>{panel==="decisions"?"Back":"Decisions ("+tasks.length+")"}</button>}
             <button className="link" onClick={()=>toggle("inbox")}>{panel==="inbox"?"Back":"Inbox ("+queue.filter(m=>unreadMail(book,m)).length+" new)"}</button>
             <button className="link" onClick={()=>{pin(undefined);browse(advisor?.id);}}>Advisor</button>
-            {evening && (!current.evening||panel) && <button className="link" onClick={()=>browse("evening-"+evening.day)}>Town event</button>}
+            {evening && queue.some(m=>m.evening) && (!current.evening||panel) && <button className="link" onClick={()=>browse("evening-"+evening.day)}>Town event</button>}
             {(outstanding>0 || panel==="requests") && <button className="link" onClick={()=>toggle("requests")}>{panel==="requests"?"Back":"Requests ("+outstanding+")"}</button>}
             {(pending>0||panel==="investigations")&&<button className="link" onClick={()=>toggle("investigations")}>{panel==="investigations"?"Back":"Investigations"}</button>}
             <button className="link" onClick={()=>toggle("journal")}>{panel==="journal"?"Back":pending?"Journal · "+pending+" to review":"Journal"}</button>

@@ -107,10 +107,13 @@ it.each(["share", "study", "sell"] as const)(
         history: [],
       };
       t.investigations!.push(q);
-      expect(choiceEffect(t, h, action)).toContain(floor + "/3");
+      expect(choiceEffect(t, h, action)).toContain(floor===1?"1/3":"no further change");
       t = respond(t, floor, h.id, action);
       expect(respond(t, floor, h.id, action)).toBe(t);
     }
+    expect(t.records[h.id]!.reflection?.reasons).toHaveLength(1);
+    expect(resolveReflection(t,h.id,true)).toBe(t);
+    for(let n=0;n<2;n++)tripOutlook(t,h,action==="sell"?{evilDeeds:1,goodDeeds:0}:{evilDeeds:0,goodDeeds:1});
     t = resolveReflection(copy(t), h.id, true);
     expect(t.roster[0]!.alignment).toBe({ share: "good", study: "neutral", sell: "evil" }[action]);
     expect(recollection(t, t.roster[0]!, t.investigations![2]!)).toContain("disagreed");

@@ -82,6 +82,7 @@ export function Roster({
   const home = town.roster.filter((h) => !absent.has(h.id));
   const away = town.roster.length - home.length;
   const [sort, setSort] = useRosterSort();
+  const upgrades=home.filter(h=>h.levelUps.length);
   const groups = sortRoster(ix, town, home, sort);
   // A hero listed twice (in two parties) keeps the page id on their first card only.
   const seen = new Set<string>();
@@ -105,6 +106,14 @@ export function Roster({
       }
       summary={`${town.roster.length} in the guild${away ? `, ${away} away` : ""}`}
     >
+      {upgrades.length>0&&<details id="review-upgrades">
+        <summary>Review all level-ups · {upgrades.length} {upgrades.length===1?"hero":"heroes"}</summary>
+        <p className="small">Everyone at home with upgrades waiting. Completed heroes drop off this list.</p>
+        {upgrades.map(h=><section key={h.id}>
+          <strong>{h.name} · {ix.cls(h.classId).name} · {h.levelUps.length} waiting</strong>
+          <LevelUpPicker key={h.levelUps[0]!.level} hero={h} town={town} act={act}/>
+        </section>)}
+      </details>}
       {town.personal?.away.map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
       {party}
       {!town.camp && <Settlement town={town} act={act}/>}

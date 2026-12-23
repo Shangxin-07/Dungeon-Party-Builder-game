@@ -1,4 +1,4 @@
-import { choiceEffect, available, canDiscuss, clues, hearthPages, inheritTrail, needsHeir, openTrails, options, pitch, preferred, rewardFor, respond, type Choice } from "../../sim/town/investigations";
+import { investigationDates, choiceEffect, available, canDiscuss, clues, hearthPages, inheritTrail, needsHeir, openTrails, options, pitch, preferred, rewardFor, respond, type Choice } from "../../sim/town/investigations";
 import { trail } from "../../sim/chronicle";
 import type { TownState } from "../../sim/town";
 import type { Act } from "../town/shared";
@@ -28,8 +28,8 @@ export function Investigations({town,act}:{town:TownState; act:Act}){
       const ready=h&&canDiscuss(town,h);
       return <section key={q.floor}>
         <strong>{clue[0]} · {ix.floor(q.floor).name}</strong>
-        <div>Opened by {q.origin} on day {q.opened}{q.origin!==q.name?" · Now with "+q.name:""}</div>
-        {q.outcome?<p>Day {q.closed} · {options[q.outcome].label} · {q.reward??options[q.outcome].reward}</p>:
+        <div>{q.origin} · {investigationDates(q)}{q.origin!==q.name?" · Now with "+q.name:""}</div>
+        {q.outcome?<p>{options[q.outcome].label} · {q.reward??options[q.outcome].reward}</p>:
         needsHeir(town,q)?<>
           <p>Choose a successor. The evidence stays with the investigation.</p>
           <div className="speaker-nav">{candidates.map(x=><button key={x.id}

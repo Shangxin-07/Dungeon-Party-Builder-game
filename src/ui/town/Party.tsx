@@ -414,7 +414,7 @@ export function PartyPanel({
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
           <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
         {ride.depth>0&&<div className={ride.blocked?"warn":""}>
-          {ride.blocked?ride.blocked+" · walking":ride.mode+" cage · "+ride.cost+" gold return · "+
+          {ride.blocked?ride.blocked+" · walking":floor===1&&!town.orders.rescue?"Walk free by default · cage skips no floors · optional ride "+ride.cost+" gold":ride.mode+" cage · "+ride.cost+" gold return · "+
             Math.min(ride.lift,floor-1)+(Math.min(ride.lift,floor-1)===1?" floor":" floors")+" skipped each way"}
           {" "}<button className="link" onClick={()=>showFold("buildings",town.damaged.includes("mine-cage")?"building-mine-cage":"cage-controls")}>Manage cage</button>
         </div>}
@@ -900,7 +900,12 @@ export function PartiesOnFile({
         crew.length===p.heroes.length+p.porters.length && crew.every(h=>readyForRotation(ix,town,h)))
         rested.push({name:p.name,fatigue:Math.max(...crew.map(h=>h.fatigue))});
     }
+    const leave=town.personal?.away.filter(r=>[...p.heroes,...p.porters].includes(r.id))??[];
+    const cover=leave.length>0&&partyOnFile(town,slot).heroes.some(h=>readyForRotation(ix,town,h));
     return [
+      ...(cover?[<button key={"cover-"+slot} type="button" className="btn small"
+        onClick={()=>{act(t=>pickAvailable(ix,t,slot));showFold("party","party-check");}}>
+        {p.name} · pick available for one trip</button>]:[]),
       <button
         key={slot}
         type="button"
@@ -1092,8 +1097,14 @@ export function PartiesOnFile({
                 {partial&&<div className="small">
                   <button className="btn small" onClick={()=>{act(t=>pickAvailable(ix,t,slot));showFold("party","party-check");}}>Pick available · {available.length}/{heroes.length}</button>{" "}
                   Add substitutes or send this crew. {p.name} stays on file.
+                  {absent.length>0&&<div>One-trip replacements{" "}
+                    {town.roster.filter(h=>!p.heroes.includes(h.id)&&!h.porter&&!h.untrained&&readyForRotation(ix,town,h)).map(h=>
+                      <button key={h.id} className="btn small" onClick={()=>{
+                        act(t=>toggleParty(ix,pickAvailable(ix,t,slot),h.id));showFold("party","party-check");
+                      }}>Use {h.name} · {ix.cls(h.classId).name}</button>)}
+                  </div>}
                 </div>}
-                {locked ? <span className="warn">{[...(out?["Away below with "+out.name]:[]),...absent.map(r=>town.roster.find(h=>h.id===r.id)?.name+" on leave until day "+r.back)].join(" · ")} · saved crew locked</span> : drifted ? (
+                {locked ? <span className="warn">{[...(out?["Away below with "+out.name]:[]),...absent.map(r=>town.roster.find(h=>h.id===r.id)?.name+" on leave until day "+r.back)].join(" · ")} · saved lineup protected</span> : drifted ? (
                   <span className="warn">
                     These heroes are picked with other {drift.join(", ")}. Pick restores the saved version. Update changes it.
                   </span>

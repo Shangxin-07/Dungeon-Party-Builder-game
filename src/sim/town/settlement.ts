@@ -90,7 +90,14 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
       nudgeMorale(ix,h,-3,"Forbidden pages",t.day);
       return say("The chained folio",x.name+" read the cipher. "+voice(h,"I wish we’d left it locked.","That’s my handwriting. How?","I know what it costs now.")+" I lost 3 morale."+discovery);
     }
-    return say("Two sets of notes",x.name+" traced the drawings while I translated the margins."+discovery);
+    return say("Two sets of notes",[
+      x.name+" traced the drawings while I translated the margins.",
+      "I read the measurements aloud. "+x.name+" stopped me at the third one. A copying error.",
+      x.name+" and I each drew what we remembered. The differences were useful.",
+      "There was a second column under the binding. "+x.name+" spotted it.",
+      "I spent the evening arguing with "+x.name+" over a single footprint. We checked the casts.",
+      x.name+" held the lamp behind the page. The old ink showed through."
+    ][draw(t,"paired-study",6)]!+discovery);
   }
   if(roll%5===0&&!s.careful){
     h.injuries.push({id:"twisted-ankle",days:1});
@@ -107,7 +114,13 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
     return say("After drills",teacher.name+" will teach "+(teacher===h?x:h).name+" footwork. Return together three times for a permanent lesson.");
   }
   both(2,"Sparring");
-  return say("Blunted blades",x.name+" and I practised until the lamps went out. Both +2 morale.");
+  return say("Blunted blades",[
+    x.name+" and I practised until the lamps went out.",
+    "I finally got past "+x.name+"’s guard. Once.",
+    x.name+" chalked the edge of a wooden blade. I’ll need a clean shirt.",
+    "I tried to teach "+x.name+" a feint. By supper I was falling for it.",
+    x.name+" and I worked on footwork. We’ve worn a circle in the sand."
+  ][draw(t,"paired-training",5)]!+" Both +2 morale.");
 }
 
 export function spend(ix:Index,t:TownState,h:Hero){
@@ -129,7 +142,15 @@ export function spend(ix:Index,t:TownState,h:Hero){
   if(x&&gold>=8&&!awaySet(t).has(x.id)&&x.condition==="ok"){
     credit(t,h,-4);
     nudgeMorale(ix,x,3,"A gift",t.day);
-    memory(t,h,"A little something","I spent 4 gold on a carved keepsake for "+x.name+". +3 morale for "+x.name+".");
+    memory(t,h,"A little something",[
+      "I found a little carved fox for "+x.name+".",
+      x.name+" kept looking at a painted cup. I went back for it.",
+      "A brass clasp for "+x.name+". I wrapped it in a scrap of map.",
+      "I left a new pair of socks on "+x.name+"’s bunk.",
+      x.name+" has a proper dice bag now. I picked the green one.",
+      "I paid the carver to put "+x.name+"’s initials on a whistle.",
+      "I gave "+x.name+" a leather notebook. The first page is for us."
+    ][draw(t,"keepsake-gift",7)]!+" −4 gold from my purse. +3 morale for "+x.name+".");
   }
 }
 
@@ -207,7 +228,10 @@ export function obligations(t:TownState,h:Hero){
   for(const v of t.stories?.tributes??[])if(v.who===h.id&&!v.done)add("Finish tribute for "+v.name,"party","personal-goals");
   for(const q of unfinished(t,h.id))if(q.stage==="found"||q.chapter==="found")add("Choose the reward for "+tales[q.key].title,"party","personal-goals");
   const e=t.evenings;
-  if(e?.pending&&[e.pending.who,e.pending.other].includes(h.id))add("Answer "+e.pending.title,"event");
+  if(e?.pending&&[e.pending.who,e.pending.other].includes(h.id)){
+    if((e.pending.remindOn??0)>t.day)add("Town decision deferred until tomorrow","news");
+    else add("Answer "+e.pending.title,"event");
+  }
   if(e?.visitor?.from===h.id)add("Sign "+e.visitor.hero.name+" or wait until day "+(e.visitor.until+1),"recruits");
   if(e?.later?.who===h.id)add("Wait for town event on day "+e.later.day,"news");
   return list;

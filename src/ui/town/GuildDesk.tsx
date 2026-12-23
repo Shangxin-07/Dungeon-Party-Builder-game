@@ -26,7 +26,7 @@ export function GuildDesk({ town, act }: { town: TownState; act: Act }) {
     <div className="guild-plan small">
       <button className="link" onClick={()=>showFold("posts","posts-heading")}>Posts · {posts.length?posts.map(p=>
         p.name+" "+(postWorkers(ix,town,p.id,away).length+postFolk(ix,town,p.id,away))+"/"+((town.posts[p.id]?.length??0)+postFolk(ix,town,p.id,away))).join(" · "):"unassigned"}</button>
-      {!!levels.length&&<> · Level up {levels.map(h=><button className="link" key={h.id}
+      {!!levels.length&&<> · <button className="link" onClick={()=>showFold("roster","review-upgrades")}>Review all level-ups ({levels.length})</button>{" "}{levels.map(h=><button className="link" key={h.id}
         onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name} (L{h.level})</button>)}</>}
       <details id="payroll" open={raises.length>0||undefined}>
         <summary>Payroll · {bill} gold/day · {owedTotal(town)} owed · {raises.length} raise requests</summary>

@@ -74,7 +74,7 @@ export function endurance(ix:Index,t:TownState) {
     "Scouting doesn’t clear the route. Save healing for "+climb+" or turn back earlier.";
 }
 
-export function departureRisks(ix: Index, t: TownState): string[] {
+export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   const heroes = t.roster.filter(h => t.party.includes(h.id));
   if (!heroes.length) return [];
   const floor = t.orders.targetFloor;
@@ -120,8 +120,9 @@ export function departureRisks(ix: Index, t: TownState): string[] {
   const worn = heroes.filter(h => h.hp <= maxHp(ix,h) / 2 || fatigueTier(ix,h));
   if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
   const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
-  const ride=cagePlan(t);
-  if(ride.depth)reasons.push(ride.blocked?ride.blocked+". The crew will walk.":"Mine Cage · "+ride.mode+" · "+ride.cost+" gold return. "+(t.gold-ride.cost)+" gold left.");
+  const ride=cagePlan(t,floor,walk);
+  if(walk&&floor===1&&ride.depth)reasons.push("Walking · no fare or winch wear.");
+  else if(ride.depth)reasons.push(ride.blocked?ride.blocked+". The crew will walk.":"Mine Cage · "+ride.mode+" · "+ride.cost+" gold return. "+(t.gold-ride.cost)+" gold left.");
   const m=t.dungeon.pressure?.pending;
   if(m){
     const when=m.due-t.dungeon.days;

@@ -115,7 +115,8 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     news(t,h.name+" · "+words,"story");
   };
   note(t,h.id,`Trip ${rec.trips} · Floor ${result.deepestFloor} · ${kills} ${kills===1?"kill":"kills"}. `+
-    (result.outcome==="retreated"?"We turned back.":"We made it home."),rec.trips===1);
+    (result.outcome==="retreated"?"We turned back.":result.party?.some(x=>x.condition==="dead")?"We came home short.":
+      [ "We made it home.","Daylight again.","I’ll sleep well tonight.","I signed us back in.","Time to clean the kit.","I can still hear the echo.","Back above ground.","I’ve shaken the grit out of my boots." ][draw(t,"trip-home/"+h.id,8)]!),rec.trips===1);
   for(const lost of result.party??[])if(lost.condition==="dead")
     note(t,h.id,lost.name+" died on our trip. I kept looking back for them.");
   for(const saved of result.rescued??[])note(t,h.id,"We brought "+saved.name+" out alive.");

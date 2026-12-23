@@ -1,4 +1,6 @@
-import {componentPlan,queueComponents,batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
+import {EQUIP_SLOTS} from "../../sim/hero";
+import {describeItem} from "./shared";
+import {queueChain,chainQuote,waitingOnParts,componentPlan,queueComponents,batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
 import { Forge } from "./Forge";
 import { Enchant } from "./Enchant";
 import { availableBenches } from "../../sim/town/workshops";
@@ -41,6 +43,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   const working = open.reduce((n, id) => n + (town.workshops[id]?.queue.length
     ? benches(ix, town, id) - availableBenches(ix, town, id) + benchFolk(ix, town, id) : 0), 0);
   const queued = open.reduce((n, id) => n + (town.workshops[id]?.queue.length ?? 0), 0);
+  const idle=open.filter(id=>town.workshops[id]?.workers.length&&!town.workshops[id]?.queue.length);
   const rules = ix.lib.workshops;
   return (
     <Fold
@@ -48,7 +51,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
       title="Workshops"
       summary={
         open.length
-          ? `${working} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued`
+          ? `${working} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued${idle.length?" · idle workers at "+idle.map(id=>ix.building(id).name).join(", "):""}`
           : "build a Sawmill, Blacksmith or Apothecary"
       }
     >
@@ -182,13 +185,13 @@ function Shop({
               <li key={job.id}>
                 <ItemIcon id={r.makes} size={18} /> {recipeWords(ix, r)}:{" "}
                 {Math.round((job.done / r.work) * 100)}%,{" "}
-                <span className="muted">{days(total)}</span>{" "}
+                <span className="muted">{waitingOnParts(ix,job)?"waiting for reserved parts":days(total)}{job.forJob?" · reserved for final job":""}</span>{" "}
                 <button
                   type="button"
                   className="link small"
                   onClick={() => act((t) => cancelJob(ix, t, id, job.id))}
                 >
-                  call off
+                  {job.forJob||job.held?"Cancel linked order":"call off"}
                 </button>
               </li>
             );
@@ -239,6 +242,8 @@ function RecipeList({
         const why = ready ? cantQueue(ix, town, id, r.id) : undefined;
         const name = recipeWords(ix, r);
         const plan=ready&&!stones?componentPlan(ix,town,r.id):undefined;
+        const chain=plan?.jobs.length?chainQuote(ix,town,r.id):undefined;
+        const item=ix.item(r.makes),slot=EQUIP_SLOTS.find(s=>s===item.slot);
         const batch=stones?0:Math.min(3,batchLimit(ix,town,id,r.id));
         return (
           <li key={r.id} className={`recipe${ready && !why ? "" : " recipe-off"}`}>
@@ -263,6 +268,13 @@ function RecipeList({
               {stones ? `Floor ${stoneFloor(r)}` : `Make ${name}`}
             </button>
             <span className="recipe-cost">
+              {slot&&<details><summary>Compare {item.name} with current gear</summary>
+                <p>{item.name} · {describeItem(item)}</p>
+                {town.roster.filter(h=>!h.porter&&!h.untrained).map(h=>{
+                  const worn=h.equipment[slot];
+                  return <div key={h.id}>{h.name} · {worn?ix.item(worn).name+" · "+describeItem(ix.item(worn)):"Empty slot"}</div>;
+                })}
+              </details>}
               {batch>1&&<button type="button" onClick={()=>act(t=>queueBatch(ix,t,id,r.id,batch))}>
                 Queue {batch} jobs · {batch*(r.count??1)} out · {batch*(r.gold??0)} gold
               </button>}
@@ -279,7 +291,14 @@ function RecipeList({
                     Queue missing components · {plan.cost} gold{plan.blocked?" · "+plan.blocked:""}
                   </button>
                 </>}
-                <div>Order the final job separately once materials arrive. Nothing is reserved.</div>
+                <div>Components alone go into stores. Order the final job separately.</div>
+                {chain&&<>
+                  <MaterialChips cost={chain.inputs} gold={chain.total}/>
+                  <button type="button" disabled={!!chain.blocked} onClick={()=>act(t=>queueChain(ix,t,r.id))}>
+                    Reserve parts and finish automatically · {chain.total} gold{chain.blocked?" · "+chain.blocked:""}
+                  </button>
+                  <p>Pay now. Keep each workshop staffed. Cancelling any linked job refunds unfinished jobs and returns held parts. Finished work stays paid.</p>
+                </>}
               </details>}
               <MaterialChips cost={r.materials} gold={r.gold} short={stones} />
               <span className="muted">

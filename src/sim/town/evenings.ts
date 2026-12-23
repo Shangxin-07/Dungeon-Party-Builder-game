@@ -24,7 +24,7 @@ export const volumes=[
   [["Call in the debt · 3 timber now","wood"],["Arrange delivery · 4 timber in two days","help"],["Auction the deed · 10 gold","gold"]]
 ] as const;
 type Kind="social"|"tavern"|"library"|"invite"|"gift";
-type Event={volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
+type Event={remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
@@ -113,7 +113,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   if(tavern&&pairs.length)kinds.push("tavern");
   if(library)kinds.push("library");
   if(!s.visitor&&t.roster.length<rosterSize(ix,t)&&t.day-(t.sceneCounts?.inviteDay??-10)>=10&&names.length&&friendly.length&&tavern)kinds.push("invite");
-  if(loyal.length)kinds.push("gift");
+  if(loyal.length&&t.day-(t.sceneCounts?.lastFavour??-20)>=15)kinds.push("gift");
   const social=pairs.filter(({b})=>b.returns>=3&&!b.abandoned&&(!b.relationship||b.relationship==="rivals"));
   if(s.recent.length&&social.length&&(tavern||library))kinds.push("social");
   if(!kinds.length)return;
@@ -192,6 +192,17 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.title="A builder’s last bid";
       e.text="A timber merchant owes the bearer of this deed a favour. The ink is fading fast.";
     }
+    if((t.sceneCounts?.book??0)>5){
+      const subject=e.monster?" The notes mention the "+ix.monster(e.monster).name+".":"";
+      const [title,words]=[
+        ["The left-handed guard","A fencing pupil drew every stroke backwards. There’s a verse below the sketch. The letters won’t stay still."],
+        ["An unsigned confession","A letter fell from a book of footwork. There’s a confession inside, if the writing on the seal is true."],
+        ["The second reflection","The mirror in this book moves a heartbeat before I do. It just caught a blow I didn’t see coming."],
+        ["The night nurse","A strip of clean linen marks the night rota. Some patients asked for their names to be struck out."],
+        ["The timber bond","This deed entitles the bearer to timber from the old yards. The yard master honours the signature."]
+      ][volume]!;
+      e.title=title!;e.text=words!+subject;
+    }
     e.text+=voice(h," Can we share what we learn?"," I’ll check the fine print."," Nobody else touches it.");
     e.choices=volume===0?[e.monster?"Copy the sketch · +12 research":"Bind the book · +2 morale",
       h.technique?"Teach the guard · +3 morale to those at home":"Practise the guard · +1 attack in two days",
@@ -222,7 +233,16 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   }else{
     e.title="A favour returned";
     const kept=[...t.companions.requests].reverse().find(q=>q.who===h.id && q.state==="together" && q.agreed);
-    e.text=(kept?"You sent me with "+kept.name+". I owe you one. ":"You’ve kept faith with me. ")+"I can lend a hand or share my supplies.";
+    (t.sceneCounts??={}).lastFavour=t.day;
+    e.text=(kept?"You sent me with "+kept.name+". ":"")+[
+      "You made time for me. I’ve a free afternoon and a full pack. What needs doing?",
+      "I can bring in wood or spare a couple of bandages. Which would help?",
+      "You’ve kept faith with me. I can lend a hand or share my supplies.",
+      "I owe you a turn. Shall I take the cart out or sort out dressings?",
+      "I finished my chores early. I can fetch timber or leave supplies at the hall.",
+      "I’d like to put something back into the guild. What are we short of?",
+      "The timber yard opens at dawn. I can go, unless you’d prefer something from my pack."
+    ][draw(t,"favour-offer",7)]!;
     e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
   }
   if(e.text===s.lastText&&kind==="library"&&e.volume===0){
@@ -267,6 +287,12 @@ function afterHours(t:TownState,h:Hero,pair:string,roll:number){
   });
   state.wigs={until:t.day+1,donors};
   return pair+" tipped a potion into the well. Everyone at home woke up wearing someone else’s hair. Hats off through day "+(t.day+1)+" while the potion wears off.";
+}
+
+export function deferEvening(t:TownState,day:number){
+  const e=t.evenings?.pending;
+  if(!e||day!==e.day||t.day>=day+2||t.closed)return t;
+  return {...t,evenings:{...t.evenings!,pending:{...e,remindOn:t.day+1}}};
 }
 
 export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){

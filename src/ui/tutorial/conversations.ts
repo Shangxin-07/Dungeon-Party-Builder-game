@@ -3,7 +3,7 @@ import { storyStep } from "../../sim/town/progression";
 import {postWorkers,forecastWords,recentBreaches} from "../../sim/town/read";
 import { breach } from "../../sim/raid";
 import { repairPlan } from "../../sim/town/forge";
-import {available,canDiscuss,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
+import {available,canDiscuss,investigationDates,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
 import {preoccupied} from "../../sim/town/mood";
 import {letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
@@ -33,7 +33,7 @@ export type Speech = {
   investigation?:Investigation; leave?:Need; letter?:ExitCard; major?:boolean;
   id: string; title: string; text: string; hero?: Hero;
   request?: Request;
-  evening?:boolean;
+  evening?:boolean; due?:number;
   priority: "urgent" | "story" | "guide" | "request" | "chatter";
   action?: { label: string; fold: string; target: string };
 };
@@ -54,6 +54,26 @@ const rank = { urgent: 0, story: 1, guide: 2, request: 3, chatter: 4 };
 
 /** Only public knowledge. Future chapters can add their own lines here without
  * owning a popup, manipulating time, or touching the expedition RNG. */
+function payWords(h:Hero,t:TownState){
+  const ask=h.raiseAsk!;
+  const amount=ask.kind==="share"?(ask.amount===.5?"half a share":ask.amount+" shares")+" more per haul":ask.amount+" more gold per day";
+  const lines=h.alignment==="evil"
+    ?["I’m worth ","I want ","You can bloody well afford ","My price is "]
+    :h.alignment==="good"?["Could we manage ","I’ve taken on more work. Could I ask for ","Could I have ","Can we find room in the books for "]
+    :["I’ve checked the going rate. How about ","Can we agree on ","Could we settle on ","Could you spare "];
+  return lines[(t.roster.indexOf(h)+ask.day)%lines.length]+amount+(h.alignment==="evil"?".":"?");
+}
+
+export function decisions(ix:Index,t:TownState,queue:Speech[]){
+  return queue.flatMap(m=>{
+    const raise=m.id.startsWith("morale-") && m.hero?.raiseAsk;
+    const due=m.due??m.leave?.due??m.request?.deadline??(m.evening&&t.evenings?.pending?t.evenings.pending.day+2:
+      raise?t.day+ix.lib.town.raises.patienceDays-(raise.waited??0)-1:undefined);
+    if(!(due!==undefined||(m.priority==="urgent"&&m.action)||m.id.startsWith("tale-")||m.request||m.leave||m.evening||m.investigation||m.letter||raise||m.id.startsWith("perks-")||m.id.startsWith("reflect-")))return [];
+    return [{m,due,rank:due??(m.priority==="urgent"?t.day:Infinity)}];
+  }).sort((a,b)=>a.rank-b.rank||Number(b.m.priority==="urgent")-Number(a.m.priority==="urgent"));
+}
+
 export function conversations(ix: Index, t: TownState, chatter = true): Speech[] {
   const book = ledgerFor(t);
   const messages: Speech[] = [];
@@ -95,7 +115,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   if(perks.length&&!t.camp)add({id:"perks-"+perks.map(h=>h.id+"-"+h.level).join("-"),priority:"guide",
     title:"Choose level upgrades",text:perks.map(h=>h.name+" (level "+h.level+")").join(", ")+
       ". Choose their upgrades before the next expedition. Check milestone perks at level five.",
-    action:jump("Choose upgrades","roster","level-up-"+perks[0]!.id)});
+    action:jump("Choose upgrades","roster","review-upgrades")});
   const losses = t.trips.filter(trip => trip.back === t.day && casualties(trip));
   if (losses.length&&!t.lossReports?.some(r=>r.day===t.day)) add({ id:"casualties-"+t.day, priority:"urgent", title:"Losses below",
     text:losses.map(trip => (trip.name ?? "Party")+" · "+casualties(trip)).join(". ") +
@@ -144,6 +164,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"memory-trust-"+h.id+"-"+event.day,priority:"story",hero:h,title:event.title,
       text:event.words,action:jump("Review trust","roster")});
   }
+  for(const h of home)if(t.records[h.id]?.reflection?.reasons.length===3)
+    add({id:"reflect-"+h.id+"-"+t.records[h.id]!.reflection!.reasons.at(-1)!.day,priority:"request",hero:h,
+      title:"Reconsider alignment",text:"I’ve had time to think. Could we talk about what happened?",
+      action:jump("Review reasons","roster","reflection-"+h.id)});
   for(const q of t.investigations??[]){
     if(q.outcome)continue;
     const hero=t.roster.find(x=>x.id===q.owner);
@@ -155,7 +179,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       priority:"request",hero,investigation:q,
       title:clues[q.floor-1]![0]+" · Floor "+q.floor,
       text:inherit?q.name+" left field notes. Choose someone to carry on.":
-        (q.history.at(-1)??"")+(found?"":" Approve, then send "+q.name+" back to a room on floor "+q.floor+". No deadline.")});
+        investigationDates(q)+" · "+(q.history.at(-1)??"").replace(/^Day [0-9]+ · /,"")+(found?"":" Approve, then send "+q.name+" back to a room on floor "+q.floor+". No deadline.")});
   }
   const timeOff=t.personal?.need;
   const applicant=timeOff&&t.roster.find(h=>h.id===timeOff.id);
@@ -171,11 +195,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id,priority:e.major&&t.day===e.day?"urgent":"story",hero:h,title:e.title,text:e.words,major:e.major});
   }
   const deliveries=t.offers.filter(o=>o.taken&&o.until>t.day&&o.until<=t.day+2);
-  if(deliveries.length)add({id:"offers-soon-"+t.day,priority:"request",title:"Delivery coming due",
+  if(deliveries.length)add({id:"offers-soon-"+t.day,due:Math.min(...deliveries.map(o=>o.until)),priority:"request",title:"Delivery coming due",
     text:"Contract delivery due on day "+Math.min(...deliveries.map(o=>o.until))+". Check the goods before dispatch.",
     action:jump("Review contracts","offers","offer-decisions")});
   const closing = t.offers.filter(o => o.until === t.day);
-  if (closing.length) add({ id:"offers-"+t.day, priority:"urgent", title:"Last chance to decide",
+  if (closing.length) add({ id:"offers-"+t.day,due:t.day, priority:"urgent", title:"Last chance to decide",
     text:"Due today · " + closing.map(o => o.taken ? "contract delivery" : ix.offer(o.def).kind).join(", ") + ".",
     action:jump("Review offers","offers","offer-decisions") });
   const help = recovery(ix,t);
@@ -247,7 +271,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     title:shortPay ? "Short of wages" : debt ? "Set aside the shares" : "Less than two days of pay",
     text:"We have " + t.gold + " gold. " + (debt ? debt + " in outstanding shares comes out automatically before wages. " : "") +
       "Retainers cost " + bill + " if everyone here stays home." +
-      (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." : " That leaves " + (t.gold-debt-bill) + " gold."),
+      (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." + (t.haul.length?" Review the unsettled haul before advancing. Sell enough to cover the shortfall.":"") : " That leaves " + (t.gold-debt-bill) + " gold."),
     action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
   for(const exit of [...(t.companions.exits??[])].reverse()) {
     if(exit.letter==="return"||exit.letter==="rival")add({
@@ -257,7 +281,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       title:exit.hero.name+" left the guild",text:exit.words});
   }
   const event=t.evenings?.pending;
-  if(event) add({id:"evening-"+event.day,priority:"story",hero:t.roster.find(x=>x.id===event.who),
+  if(event && (event.remindOn??0)<=t.day) add({id:"evening-"+event.day,priority:"story",hero:t.roster.find(x=>x.id===event.who),
     title:event.title,text:event.text,evening:true});
   const protest=objection(ix,t);
   if(protest&&!protest.agreed)add({id:"protest-"+protest.key,hero:protest.h,priority:"urgent",
@@ -359,10 +383,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     text:"Three of four sharing an alignment give a party its direction. Good and Evil can clash. Check each recruit against the selected crew.",action:party});
   const weak = gearCheck(ix,t.orders.targetFloor,crew);
   for (const h of workers) {
-    if (t.companions.requests.some(q=>q.who===h.id && !q.answered)) continue;
+    if (!h.raiseAsk&&t.companions.requests.some(q=>q.who===h.id && !q.answered)) continue;
     const card = jump("See "+h.name,"hero-"+h.id,"hero-card-"+h.id);
-    if (h.raiseAsk || isLow(ix,h)) add({id:"morale-"+h.id,priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
-      text:h.raiseAsk?"Could we settle my pay before the next trip?":"I’m finding it hard to keep going. Could we talk before I go back down?",action:card});
+    if (h.raiseAsk || isLow(ix,h)) add({id:"morale-"+h.id+(h.raiseAsk?"-"+h.raiseAsk.day:""),priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
+      text:h.raiseAsk?payWords(h,t):"I’m finding it hard to keep going. Could we talk before I go back down?",action:card});
     if (!t.outings.length && crew.includes(h) && weak.some(w=>w.hero===h.id)) add({id:"gear-"+h.id+"-"+t.orders.targetFloor,priority:"request",hero:h,title:"Gear for the next trip",
       text:"Could you check my kit for floor "+t.orders.targetFloor+"? I’d like to come back in one piece.",action:party});
     const id = "wish-"+h.id+"-"+h.favourite;

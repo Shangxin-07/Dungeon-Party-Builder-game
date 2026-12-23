@@ -9,13 +9,13 @@ export const fortifyPrice=450;
 export const servicePrice=(t:TownState)=>[0,40,90,130,160,200][t.buildings["mine-cage"]??0]??0;
 export const fare=(landing:number,emergency=false)=>Math.ceil(([0,5,12,20,25,32][landing]??0)*(emergency?1.5:1));
 
-export function cagePlan(t:TownState,floor=t.orders.targetFloor){
+export function cagePlan(t:TownState,floor=t.orders.targetFloor,walk=false){
   const depth=t.buildings["mine-cage"]??0;
   const mode=t.cage?.mode??"operational";
   const trips=t.cage?.trips??0;
   const emergency=mode==="emergency";
   const cost=fare(Math.min(depth,floor),emergency);
-  const blocked=!depth?"Build the Mine Cage":t.damaged.includes("mine-cage")?"Repair the Mine Cage":
+  const blocked=walk&&floor===1?"Walking this trip · no fare or winch wear":!depth?"Build the Mine Cage":t.damaged.includes("mine-cage")?"Repair the Mine Cage":
     mode==="sealed"?"Shaft sealed":trips>=serviceInterval?"Winch needs service":
     t.gold<cost?"Short of operating gold":undefined;
   return {depth,mode,trips,cost,blocked,lift:blocked?0:depth,emergency:emergency&&!blocked};
@@ -50,8 +50,8 @@ export function setCage(town:TownState,action:Mode|"service"|"fortify"){
   return t;
 }
 
-export function dispatchCage(t:TownState,floor=t.orders.targetFloor){
-  const ride=cagePlan(t,floor);
+export function dispatchCage(t:TownState,floor=t.orders.targetFloor,walk=false){
+  const ride=cagePlan(t,floor,walk);
   if(ride.lift){
     book(t,"passage",-ride.cost);
     const c=t.cage??={mode:ride.mode,trips:0};

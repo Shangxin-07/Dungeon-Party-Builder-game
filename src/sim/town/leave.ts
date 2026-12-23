@@ -36,6 +36,11 @@ export type Personal={
 function ledger(t:TownState):Personal {
   return t.personal??={away:[],next:t.day,serial:0,visits:{},bereaved:{},care:0,events:[]};
 }
+// A separate calendar avoids moving the expedition random stream.
+function nextRequest(t:TownState){
+  const intervals=[3,4,5,6,7,9,10,11,13,16];
+  return t.day+intervals[draw(t,"request-spacing",intervals.length)]!;
+}
 function closeRequest(p:Personal,id:string,outcome:"granted"|"missed"|"left"){
   const entry=p.requests?.[id]?.at(-1);
   if(entry&&!entry.outcome)entry.outcome=outcome;
@@ -74,7 +79,7 @@ export function grant(town:TownState,id:string,kind:Purpose){
   const scene=q?q.scene??0:nextScene(t,h,kind);
   p.away.push({id,kind,back,asked:!!q,relative:q?.relative,scene});
   (p.visits[id]??={})[kind]=t.day;
-  if(q){closeRequest(p,id,"granted");delete p.need;p.next=t.day+8;}
+  if(q){closeRequest(p,id,"granted");delete p.need;p.next=nextRequest(t);}
   t.party=t.party.filter(x=>x!==id);
   if(t.leader===id)delete t.leader;
   news(t,h.name+" · "+trips[kind].name+". Back on day "+back+".","story");
@@ -127,7 +132,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   wordSpreads(t,h.id,death?-2:-1,h.name+" · "+reason);
   speak(t,h,death?"A letter edged in black":"Too late",words+" Trust in you "+m.score+".",true);
   delete p.need;
-  p.next=t.day+8;
+  p.next=nextRequest(t);
 }
 
 export function returnChance(t:TownState,id:string){
@@ -143,7 +148,7 @@ function leaveWithoutAsking(t:TownState,h:Hero,q:Need) {
   if(t.leader===h.id)delete t.leader;
   (p.visits[h.id]??={}).family=t.day;
   delete p.need;
-  p.next=t.day+8;
+  p.next=nextRequest(t);
   speak(t,h,"An empty bunk",voice(h,"Please forgive me. I couldn’t risk being told to wait.",
     "I’ve gone home. I wasn’t going to ask permission this time.","I know what your word is worth. Don’t follow me.")+
     " My "+q.relative+" is dying. · Expect word by day "+back+". Chance of returning · "+returnChance(t,h.id)+"% based on peak trust.",true);
@@ -220,8 +225,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     else if(q.due===t.day)news(t,h.name+" · Last day for leave. "+needWords(h,q),"bad");
   }
   if(!p.need&&t.day>=p.next){
-    // Reserve occasional family slots. The opening teaches favours and
-    // qualifications. Vary the later order without consuming expedition RNG.
+    // Store the opening choice across mornings with no eligible speaker.
     const opening = ["family","friend","exam","friend","pastime"] as const;
     // Store a future opportunity, so waiting a day or reloading cannot reroll it.
     if(p.serial>0)p.nextFamilySlot??=Math.max(5,p.serial)+draw(t,"family-window",9);
@@ -229,7 +233,8 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     const lastEmergency=Math.max(p.lastEmergency??-100,...(t.families??[]).flatMap(f=>
       Object.values(f.kin).map(k=>k.state==="alive"||k.state==="missing"?-100:k.day??-100)));
     const recent=(id:string)=>p.requests?.[id]?.at(-1)?.day??-100;
-    const first=opening[p.serial]??(p.serial>=p.nextFamilySlot!?"family":"friend");
+    const debut=p.serial===0&&t.day<25?ordinary[(t.sceneCounts??={})["opening-kind"]??=draw(t,"opening",ordinary.length)]:undefined;
+    const first=debut??opening[p.serial]??(p.serial>=p.nextFamilySlot!?"family":"friend");
     const start=p.serial>4&&first!=="family" ? (t.sceneCounts?.["ordinary-next"]??0) : -1;
     const order:Purpose[]=start<0 ? [first,...ordinary.filter(k=>k!==first)] :
       ordinary.map((_,i)=>ordinary[(start+i)%ordinary.length]!);
@@ -252,8 +257,8 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
         if(history.length>12)history.shift();
         if(kind!=="family")
           (t.sceneCounts??={})["ordinary-next"]=(ordinary.indexOf(kind)+1+draw(t,"ordinary-order",6)%2)%ordinary.length;
-        if(first==="family")p.nextFamilySlot=p.serial+5+draw(t,"family-window",9);
-        p.serial+=p.serial===0&&kind!=="family"?2:1;
+        if(first==="family"||p.serial===0)p.nextFamilySlot=p.serial+5+draw(t,"family-window",9);
+        p.serial=p.serial===0&&kind!=="family"?5:p.serial+1;
         if(kind!=="family"||opinion(t,h.id).score> -5)news(t,h.name+" · "+needWords(h,p.need),"story");
         break;
       }

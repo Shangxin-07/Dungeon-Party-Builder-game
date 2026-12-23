@@ -139,10 +139,16 @@ export function cancelJob(ix: Index, town: TownState, shopId: string, jobId: str
   const shop = t.workshops[shopId];
   const job = shop?.queue.find((j) => j.id === jobId);
   if (!shop || !job) throw new TownError("That job isn't in the queue.");
-  const r = ix.recipe(job.recipe);
-  shop.queue = shop.queue.filter((j) => j !== job);
-  addMaterials(t, r.materials);
-  book(t, "crafting", r.gold ?? 0);
+  const final=job.forJob??job.id;
+  for(const w of Object.values(t.workshops)){
+    w.queue=w.queue.filter(j=>{
+      if(j.id!==final&&j.forJob!==final)return true;
+      const recipe=ix.recipe(j.recipe);
+      addMaterials(t,j.held??recipe.materials);
+      book(t,"crafting",recipe.gold??0);
+      return false;
+    });
+  }
   return t;
 }
 
@@ -253,7 +259,7 @@ export function queueDays(ix: Index, town: TownState, shopId: string, away: Read
 export function workshopDay(ix: Index, t: TownState, away: ReadonlySet<string>): Set<string> {
   const worked = new Set<string>();
   for (const [shopId, w] of Object.entries(t.workshops)) {
-    if (!w.queue.length) continue;
+    if (!w.queue.length || waitingOnParts(ix,w.queue[0]!)) continue;
     const workers = hands(ix, t, shopId, away);
     if (!workers.length) continue;
     const made: RecipeDef[] = [];
@@ -263,6 +269,7 @@ export function workshopDay(ix: Index, t: TownState, away: ReadonlySet<string>):
       let left = 1;
       while (left > 0 && w.queue.length) {
         const job: Job = w.queue[0]!;
+        if(waitingOnParts(ix,job))break;
         const r = ix.recipe(job.recipe);
         const rate = h.rate(r);
         const need = r.work - job.done;
@@ -272,7 +279,14 @@ export function workshopDay(ix: Index, t: TownState, away: ReadonlySet<string>):
         } else {
           left -= need / rate;
           w.queue.shift();
-          finish(ix, t, r);
+          const parent=job.forJob&&Object.values(t.workshops).flatMap(s=>s.queue).find(j=>j.id===job.forJob);
+          if(parent&&parent.held){
+            const need=ix.recipe(parent.recipe).materials[r.makes]??0;
+            const reserved=parent.held[r.makes]??0;
+            const amount=Math.min(need-reserved,r.count??1);
+            parent.held[r.makes]=reserved+amount;
+            if(amount<(r.count??1))addMaterials(t,{[r.makes]:(r.count??1)-amount});
+          }else finish(ix,t,r);
           made.push(r);
         }
       }
@@ -318,7 +332,7 @@ export function componentPlan(ix:Index,t:TownState,recipe:string){
     const source=ix.lib.recipes.find(r=>r.makes===id);
     const queued=Object.values(t.workshops).flatMap(s=>s.queue).reduce((sum,job)=>{
       const r=ix.recipe(job.recipe);
-      return sum+(r.makes===id?r.count??1:0);
+      return sum+(!job.forJob&&r.makes===id?r.count??1:0);
     },0);
     const batches=source?Math.ceil(Math.max(0,need-have-queued)/(source.count??1)):0;
     return {id,need,have,queued,source,batches};
@@ -348,6 +362,45 @@ export function componentPlan(ix:Index,t:TownState,recipe:string){
   if(cost>t.gold)blocked??="Short of gold.";
   if(!jobs.length)blocked??="No components to queue.";
   return {rows,jobs,inputs,cost,total:cost+(target.gold??0),blocked};
+}
+
+export function waitingOnParts(ix:Index,job:Job){
+  return !!job.held&&Object.entries(ix.recipe(job.recipe).materials).some(([id,n])=>(job.held![id]??0)<n);
+}
+
+// Only link new jobs. Existing orders can still be cancelled independently.
+export function chainQuote(ix:Index,t:TownState,recipe:string){
+  const plan=componentPlan(ix,t,recipe),r=ix.recipe(recipe);
+  const held:Record<string,number>={},inputs={...plan.inputs};
+  let blocked=plan.blocked;
+  for(const row of plan.rows){
+    if(row.have<row.need&&row.queued)blocked??="Wait for the existing component order.";
+    const n=row.source?Math.min(row.have,row.need):row.need;
+    held[row.id]=n;
+    inputs[row.id]=(inputs[row.id]??0)+n;
+  }
+  const missing=materialsShort(ix,t,inputs);
+  if(missing)blocked??="Short of "+missing+".";
+  if(plan.total>t.gold)blocked??="Short of gold for the final job.";
+  if(!benches(ix,t,r.workshop)||(t.buildings[r.workshop]??0)<(r.level??1))blocked??="Final workshop unavailable.";
+  if(shopOf(t,r.workshop).queue.length+plan.jobs.filter(j=>j.workshop===r.workshop).length>=ix.lib.workshops.queue)
+    blocked??="Leave space for the final job.";
+  return {blocked,inputs,held,total:plan.total,jobs:plan.jobs};
+}
+export function queueChain(ix:Index,town:TownState,recipe:string){
+  const q=chainQuote(ix,town,recipe);
+  if(q.blocked)throw new TownError(q.blocked);
+  const r=ix.recipe(recipe);
+  const t=edit(town);
+  const final:Job={id:"j"+t.nextThingId++,recipe,held:q.held,done:0};
+  useMaterials(t,q.inputs);
+  book(t,"crafting",-q.total);
+  for(const j of q.jobs){
+    const w=t.workshops[j.workshop]??=shopOf(t,j.workshop);
+    w.queue.push({id:"j"+t.nextThingId++,recipe:j.id,done:0,forJob:final.id});
+  }
+  (t.workshops[r.workshop]??=shopOf(t,r.workshop)).queue.push(final);
+  return t;
 }
 
 export function queueComponents(ix:Index,t:TownState,recipe:string){
