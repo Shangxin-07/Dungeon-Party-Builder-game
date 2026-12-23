@@ -1,5 +1,6 @@
+import { Reflection } from "./Outlook";
 import { Compare } from "./Forge";
-import {qualifications} from "../../sim/town/episodes";
+import {qualifications,line} from "../../sim/town/episodes";
 import {bonus, collections, pieces, trail, wearSet} from "../../sim/chronicle";
 import {TimeOff} from "./TimeOff";
 import {trips} from "../../sim/town/leave";
@@ -311,6 +312,7 @@ export function HeroCard({
           ].join(" · ")}
         </p>
       ) : null}
+      <Reflection town={town} h={h} act={act} />
       <TimeOff town={town} h={h} act={act}/>
       <Memories town={town} h={h} act={act} />
       {open ? null : <KitStrip hero={h} slots={sheet.derived.carrySlots} />}
@@ -760,6 +762,11 @@ function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
         {family.members.filter(id=>id!==h.id).map(id=><div key={id}>Sibling · {town.roster.find(x=>x.id===id)?.name??town.memorial.find(m=>m.heroId===id)?.name??"Away from the guild"}</div>)}
         {Object.entries(family.kin).filter(([role,k])=>family.members.length===1||!["brother","sister"].includes(role)||k.state!=="alive").map(([role,k])=>
           <div key={role}>{role} · {k.state}{k.day!==undefined?" · day "+k.day:""}</div>)}
+      </details>}
+      {!!town.personal?.requests?.[h.id]?.length && <details>
+        <summary>Leave requests · {town.personal.requests[h.id]!.length}</summary>
+        {town.personal.requests[h.id]!.slice().reverse().map(q=>
+          <p key={q.day}>Day {q.day} · {q.outcome==="left"?"left without leave":q.outcome??"waiting"} · {line(q,0)}</p>)}
       </details>}
       {!!record.qualifications?.length&&<div>Qualifications · {record.qualifications.map(i=>qualifications[i]).join(" · ")}</div>}
       {record.paired&&<div><strong>{record.paired.title} · {record.paired.name}</strong> · {record.paired.finished?"Finished on day "+record.paired.finished:record.paired.closed?"Set aside":"Complete a delve together to floor 2 or deeper · +1 trust each"}</div>}

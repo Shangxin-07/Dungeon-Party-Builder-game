@@ -12,7 +12,8 @@ import { noteShards } from "./shards";
 import { type ExpeditionResult } from "../expedition";
 import { afterLeading, partyCommand } from "../leadership";
 import { learnFromKills } from "./research";
-import { partyAlignment } from "../alignment";
+import { tripOutlook } from "./convictions";
+import { partyAlignment, alignmentFacts } from "../alignment";
 import { fatigueTier, heroSheet, type Hero } from "../hero";
 import { risenName } from "../fallen";
 import { gainXp } from "../levels";
@@ -319,6 +320,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     const h = findHero(t, left.id);
     if (!h || !result.party.some((p) => p.id === h.id && p.condition !== "dead")) continue;
     chronicle(ix,t,h,result,kills[h.id]??0);
+    tripOutlook(t, h, result.deeds);
     investigateReturn(t,h,visitedRooms);
     const prevDeepest = before[h.id]?.deepest ?? 0;
     const prevSeen = before[h.id]?.seen ?? [];
@@ -345,14 +347,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
       levelUp: levels[h.id] ?? 0,
       sentTired: fatigueTier(ix, left) ? 1 : 0,
       injured: injuries[h.id]?.length ? 1 : 0,
-      alignmentClash: aligned.clashing.some((x) => x.id === h.id) ? tripDays : 0,
-      partyDivided: aligned.divided ? tripDays : 0,
-      goodEvilFriction:
-        aligned.friction &&
-        !aligned.clashing.some((x) => x.id === h.id) &&
-        Math.abs(ix.alignment(h.alignment).position) >= 1
-          ? tripDays
-          : 0,
+      ...alignmentFacts(ix, aligned, h, tripDays),
       foughtRisen: knewRisen(left),
       goodDeeds: result.deeds?.goodDeeds ?? 0,
       evilDeeds: result.deeds?.evilDeeds ?? 0,

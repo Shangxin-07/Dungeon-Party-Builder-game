@@ -1,3 +1,5 @@
+import { consider, lean, threshold } from "./convictions";
+import { draw } from "./episodes";
 import type { Hero } from "../hero";
 import type { TownState } from "./state";
 import { note, collections, trail } from "../chronicle";
@@ -17,6 +19,7 @@ export interface Investigation {
   accepted?: number;
   found?: number;
   outcome?: Choice;
+  agreed?: boolean;
   reward?: string;
   closed?: number;
   history: string[];
@@ -47,6 +50,14 @@ export function rewardFor(floor:number,choice:Choice) {
 export function preferred(h:Hero):Choice {
   return h.alignment==="good"?"share":h.alignment==="evil"?"sell":"study";
 }
+const direction = {share:"good", study:"neutral", sell:"evil"} as const;
+export function choiceEffect(t:TownState,h:Hero,choice:Choice){
+  const old=t.records[h.id]?.reflection;
+  const next=lean(h,old,direction[choice],t.day,"");
+  if(next===old)return "";
+  if(!next||next.reasons.length<(old?.reasons.length??0))return " · one fewer doubt";
+  return " · toward "+(next.toward==="good"?"Good":next.toward==="evil"?"Evil":"Neutral")+" "+next.reasons.length+"/"+threshold;
+}
 export function pitch(h:Hero,t?:TownState,q?:Investigation){
   const i=(t?.sceneCounts?.["case/"+q?.floor]??0)%5;
   return voice(h,
@@ -62,7 +73,7 @@ export function recollection(t:TownState,h:Hero,q:Investigation){
   const title="“"+clues[prior.floor-1]![0]+"”";
   if(!prior.outcome)return "We’re still deciding what to do about "+title+". ";
   const result={share:"went to the town",study:"stayed with us",sell:"went to the collector"}[prior.outcome];
-  return title+" "+result+". "+(prior.outcome===preferred(h)?"You backed me then. ":"We disagreed that time. ");
+  return title+" "+result+". "+((prior.agreed??(prior.outcome===preferred(h)))?"You backed me then. ":"We disagreed that time. ");
 }
 // Permission and conclusions can be discussed at a sickbed.
 export function canDiscuss(t:TownState,h:Hero){
@@ -147,7 +158,23 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     if(action==="sell")book(t,"sold",18);
     const agreed=preferred(h)===action;
     rememberMaster(t,id,agreed?1:-1,title+" · "+options[action].label);
-    record(t,q,options[action].end+" "+(pursuits[t.sceneCounts?.["case/"+floor]??-1]?.[2]??"")+(agreed?(h.alignment==="evil"?" You heard me.":h.alignment==="good"?" That should help the next crew.":" I’ll enter it in the records."):" I wish you’d listened."));
+    q.agreed=agreed;
+    consider(t,h,direction[action],title+" · "+options[action].label);
+    const replies=agreed?voice(h,
+      ["That should help the next crew.","I’ll show the new hands tomorrow.","I know who’ll be glad to see it."],
+      ["I’ll enter it in the records.","I’ve cleared a spot on my desk.","I’ll keep the notes with it."],
+      ["You heard me.","A bloody good deal.","I’ll count it twice."]):
+      voice(h,["I hoped everyone could see it.","I’ll tell the neighbours myself.","I’d have shared it."],
+        ["I wanted another look.","I’m keeping my rough notes.","That leaves a few questions."],
+        ["There goes my bloody commission.","I had a buyer lined up.","Damn. That was worth money."]);
+    const reply=replies[draw(t,"case-reply/"+h.alignment+"/"+agreed,replies.length)]!;
+    const route=pursuits[t.sceneCounts?.["case/"+floor]??-1];
+    const endings={
+      share:[options.share.end,"The town sent two timbers in thanks. They want me to tell the story at supper.","Two timbers arrived with a thank-you note signed by half the street.","The neighbours sent wood. A child asked if I’d show the find to her class.","They’ve put it by the door for all to see. We got timber for our trouble."],
+      study:["I drew what I saw before anyone could tell me what to think.","My notes run to six pages. The useful bit fits on my cuff.","I tried explaining it to the night watch. Halfway through I understood it myself.","I had to cross out my first three guesses. The fourth held up.","I filed the account under my own name."],
+      sell:[options.sell.end,"The collector counted out eighteen coins on the table.","The collector left a receipt with no name on it.","Eighteen gold, and the buyer wanted the wrapping too.","I watched the collector lock it away before I took the money."],
+    }[action];
+    record(t,q,[endings[draw(t,"case-ending/"+action,endings.length)],route?.[2],reply].filter(Boolean).join(" "));
   }
   return t;
 }

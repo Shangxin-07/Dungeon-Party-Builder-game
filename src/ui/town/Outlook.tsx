@@ -1,0 +1,91 @@
+import type { Hero } from "../../sim/hero";
+import { heroSheet } from "../../sim/hero";
+import { partyCommand } from "../../sim/leadership";
+import { partyAlignment, alignmentFacts } from "../../sim/alignment";
+import { moraleChanges } from "../../sim/morale";
+import { canReflect, consequences, resolveReflection, threshold } from "../../sim/town/convictions";
+import type { TownState } from "../../sim/town";
+import { ix } from "../game";
+import type { Act } from "./shared";
+
+export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Act }) {
+  const change = town.records[h.id]?.reflection;
+  if (!change) return null;
+  const next = ix.alignment(change.toward);
+  const current = ix.alignment(h.alignment);
+  const ready = change.reasons.length === threshold;
+  return (
+    <details className="small">
+      <summary>
+        {ready ? "Reconsider alignment" : "Second thoughts"} · {current.name} → {next.name} ·{" "}
+        {change.reasons.length}/{threshold}
+      </summary>
+      {change.reasons.map((r, i) => (
+        <p key={i}>
+          Day {r.day} · {r.why}
+        </p>
+      ))}
+      <p>
+        {next.name} · {next.blurb}{" "}
+        {next.rules
+          .filter((r) => ["goodDeeds", "evilDeeds"].includes(r.fact))
+          .map((r) => r.reason + " " + (r.amount > 0 ? "+" : "") + r.amount)
+          .join(" · ")}
+      </p>
+      {consequences(ix, town, h, change.toward).map((s, i) => (
+        <p key={i}>{s}</p>
+      ))}
+      {ready ? (
+        canReflect(town, h) ? (
+          <>
+            <p>Either choice closes this question. A future change needs fresh reasons.</p>
+            <button onClick={() => act((t) => resolveReflection(t, h.id, false))}>
+              Stay {current.name}
+            </button>{" "}
+            <button onClick={() => act((t) => resolveReflection(t, h.id, true))}>
+              Become {next.name}
+            </button>
+          </>
+        ) : (
+          <p>Decide when {h.name} is fit and home.</p>
+        )
+      ) : (
+        <p>
+          Three reasons open a choice. Contrary deeds remove one reason. Alignment stays the same until
+          you decide.
+        </p>
+      )}
+    </details>
+  );
+}
+
+export function OutlookPreview({ party, leader }: { party: Hero[]; leader?: string }) {
+  const alignment = partyAlignment(ix, party);
+  const cmd = partyCommand(ix, party, leader);
+  const opts = {
+    leaderCha: cmd.leader ? Math.max(10, heroSheet(ix, cmd.leader).stats.CHA) : 10,
+    leaderLoss: cmd.moraleLoss,
+  };
+  return (
+    <details className="small">
+      <summary>Alignment · morale over three days</summary>
+      <p>
+        Estimated morale from travelling together, then the separate effect of one deed. Includes
+        willpower and leadership.
+      </p>
+      {party.map((h) => {
+        const amount = (facts: Parameters<typeof moraleChanges>[2]) => {
+          const n = moraleChanges(ix, h, facts, opts).reduce((v, m) => v + m.amount, 0);
+          return n > 0 ? "+" + n : String(n);
+        };
+        return (
+          <p key={h.id}>
+            {h.name} ({ix.alignment(h.alignment).name}) · crew{" "}
+            {amount(alignmentFacts(ix, alignment, h, 3))} · Good deed {amount({ goodDeeds: 1 })} · Evil
+            deed {amount({ evilDeeds: 1 })}
+          </p>
+        );
+      })}
+    </details>
+  );
+}

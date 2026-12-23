@@ -1,3 +1,4 @@
+import {draw} from "./episodes";
 import {preoccupied} from "./mood";
 import {diversify} from "./origins";
 import {disposition} from "./routes";
@@ -293,12 +294,21 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
       voice(h,"Could I write to my ","I know someone. My ","Make room for my ")+contact(h)+
       (h.alignment==="good"?"?":".")+" Roster → Life in town to invite them.");
     }
-    if(now>=retireAt(t,h)&&!life(t).announced?.includes(h.id)&&t.sceneCounts?.retirementDay!==t.day){
+    if(now>=retireAt(t,h)&&!life(t).announced?.includes(h.id)&&t.day-(t.sceneCounts?.retirementDay??-7)>=7){
       (t.sceneCounts??={}).retirementDay=t.day;
       (life(t).announced??=[]).push(h.id);
-      memory(t,h,"After the pit",
-      voice(h,"I’d love a chance to serve as ","Someday I could be your ","I’ve earned the post of ")+
-      callings[h.id]+". I’ll keep delving until you approve retirement in Roster → Life in town.");
+      const role=callings[h.id]!;
+      const details={
+        Blacksmith:["I know which buckles break in the dark.","I’d teach the apprentices to make a hinge that doesn’t sing.","I’ve been drawing a better grip for a wet hand.","I want to stamp my name on a blade.","I’d like to see a blade I made come home all nicked up."],
+        Innkeeper:["I know who needs supper left by the fire.","I’ve got a place picked out for the long table.","I’d keep one quiet room for the night watch.","I want to learn how to make that black bread.","I’d put hooks by the door for wet cloaks."],
+        Advisor:["I’ve kept every map we came home with.","I’d tell new hands about the sounds you hear in the dark.","I know what it costs to turn back.","I’d sit up with the families when a crew is late.","I’ve started writing down the signs of a bad roof."]
+      }[role];
+      const lead=voice(h,
+        ["I could still help as ", "I think I’d be useful as ","When I hang up my pack, I’d like to be ","I’d like to stay here as ","I could look after the others as "],
+        ["I’m thinking of a job as ","I’ve been thinking about becoming your ","I’ve been learning the work of the ","One day I might make a decent ","Keep me in mind for "],
+        ["I’ve earned the post of ","When I’m bloody well ready, I want to be ","I’m after a better job. Make me ","I’d be wasted anywhere but here as ","I’ll be damned if I leave. I could be "]);
+      memory(t,h,"After the pit",lead[draw(t,"ambition/"+h.alignment,lead.length)]+role+
+        ". "+details[draw(t,"ambition-detail/"+role,details.length)]);
     }
   }
   if(t.day%7===0&&crew.length)spend(ix,t,crew[(t.day/7)%crew.length]!);

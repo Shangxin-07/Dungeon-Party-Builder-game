@@ -184,7 +184,9 @@ Everyone also gets morale from using a liked weapon, and loses it from a dislike
 > - **Black Market** (180 gold, 3 days): `BuildingDef.dealsWith: ["evil"]`, so it only works while the guild has an Evil hero on its books. It fences the haul for 8 points more (`fence` effect, still capped at the haggling max) and sells unholy gear. With no Evil hero the Buildings panel shows it as shut.
 > - **Balance:** event rooms (weight 1.5) would have thinned out the fights, so the Occupied chamber went from weight 6 to 7; fights per trip are back where they were (`npm run balance`: floor 3 with "below 30% HP" 27% home, 24% wiped, was 28%/27%). Gold from trips is up about 3-6% in the days bot (gifts, the fence), and the bot now builds the Black Market too.
 
-Every hero is **Good**, **Neutral** or **Evil**. Alignment is shown when recruiting and never changes on its own (perks or events might shift it later).
+Every hero is **Good**, **Neutral** or **Evil**. Alignment is shown when recruiting and never changes on its own. From M11.135, three reasons from expeditions or investigations open a choice on the roster. Only the player can confirm a change, one step at a time through Neutral.
+
+A divided crew of neighbouring alignments loses one base morale per started pair of days. With Good and Evil both present, division still costs one per day and the extremes also feel friction. See [the morale preview and examples](M11.135.md).
 
 ### Party alignment
 

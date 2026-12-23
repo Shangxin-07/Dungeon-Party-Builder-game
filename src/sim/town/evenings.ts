@@ -207,9 +207,16 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.relation=s.lastRelation=introduce(h,guest,rng.pick(options));
     e.guest=guest;
     e.title="Someone I know";
-    e.text="My "+e.relation+" "+name+" is looking for work. "+(e.relation==="cousin"?"I still owe them a birthday present. ":
-      e.relation==="neighbour"?"We used to pass supper over the fence. ":
-      e.relation==="former companion"?"They once walked ten miles carrying my pack. ":["They taught me to cheat at cards. ","We buried a tin of pennies together. Neither of us remembers where. ","They gave me my first decent boots. ","They can mend a lantern in the dark. ","They still owe me a bowl of soup. "][draw(t,"old-friend",5)])+voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
+    const memories:Record<string,string[]>={
+      cousin:["I still owe them a birthday present.","We hid from the speeches at every wedding.","They taught me how to whistle through my fingers.","We used to steal the crusts off cooling pies."],
+      neighbour:["We used to pass supper over the fence.","We shared a key to the well house.","Their cat used to sleep on my windowsill.","I could tell the time by their kettle."],
+      "former companion":["They once walked ten miles carrying my pack.","I learnt to sleep on the road with them on watch.","We once crossed a river on a door.","They found me in a whiteout by the sound of my teeth."],
+      "old friend":["They taught me to cheat at cards.","We buried a tin of pennies together. Neither of us remembers where.","They gave me my first decent boots.","They can mend a lantern in the dark.","They still owe me a bowl of soup."]
+    };
+    const pool=memories[e.relation]??memories["old friend"]!;
+    const detail=pool[draw(t,"invitation/"+e.relation,pool.length)]!;
+    e.text="My "+e.relation+" "+name+" is looking for work. "+detail+" "+
+      voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
     if(t.roster.length>=rosterSize(ix,t))e.text+=" The roster is full. We’ll need space to sign them.";
     e.choices=["Invite · 5 days to decide · 20 gold off signing","Decline without penalty"];
   }else{
