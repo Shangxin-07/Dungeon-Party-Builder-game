@@ -79,12 +79,13 @@ export function shardStudyOpen(ix: Index, town: TownState, id: string): boolean 
 /** Research points into finding a shard; news when the Library works out where it is. */
 export function studyShard(ix: Index, t: TownState, id: string, points: number): void {
   const { source } = shardPlace(ix, id);
-  if (source.kind !== "library" || points <= 0) return;
+  if (source.kind !== "library" || points <= 0 || !shardStudyOpen(ix, t, id)) return;
   const now = Math.round(((t.shards[id]?.points ?? 0) + points) * 10) / 10;
   t.shards[id] = { ...t.shards[id], points: now };
   if (now >= source.points) {
     t.shards[id] = { ...t.shards[id], lead: t.day };
-    news(t, source.lead, "good");
+    gainRenown(ix, t, "survey");
+    news(t, source.lead + " · +" + ix.lib.renown.deeds.survey + " Renown for mapping the shard.", "good");
   }
 }
 
@@ -109,7 +110,6 @@ export function shardProgress(
   ix: Index,
   town: TownState,
 ): { set: ShardSetDef; held: number; need: number; shards: ShardStatus[] }[] {
-  const below = takenBelow(town);
   const open = ix.lib.shards.filter((set) => shardSetOpen(town.dungeon.floors.length, set));
   return open.map((set) => ({
     set,
@@ -120,7 +120,7 @@ export function shardProgress(
       const base = { id: source.id, kind: source.kind, floor: source.floor };
       if (s?.found !== undefined)
         return { ...base, state: "found", day: s.found, text: foundWords(ix, source) };
-      if (below.has(source.id)) return { ...base, state: "open", text: source.hint };
+      // Even a lead being carried home stays public until the report arrives.
       if (source.kind === "library") {
         if (s?.lead !== undefined)
           return {
@@ -130,7 +130,7 @@ export function shardProgress(
             text: `The Library has marked where it lies on floor ${source.floor}. The next party through can dig it out.`,
           };
         const ready = shardStudyOpen(ix, town, source.id);
-        const names = source.monsters.map((m) => ix.monster(m).name);
+        const names = source.monsters.filter((m) => monsterTier(ix, town, m) < 2).map((m) => ix.monster(m).name);
         return {
           ...base,
           state: "open",

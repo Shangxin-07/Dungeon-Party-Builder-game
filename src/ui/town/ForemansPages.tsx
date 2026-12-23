@@ -12,7 +12,7 @@ export function ForemansPagesPanel({ town }: { town: TownState }) {
   const read = storySoFar(ix, town);
   if (!read.length) return null;
   const all = chapters(ix).length;
-  const newest = [...read].reverse();
+  const newest = [...read].reverse().sort((a,b)=>b.day-a.day);
   return (
     <Fold
       id="foremans-pages"

@@ -74,6 +74,7 @@ import { KitStrip } from "./Roster";
 import { SlimBars } from "./SlimBars";
 import { ix } from "../game";
 import type { Hero } from "../../sim/hero";
+import { floorClues } from "../../sim/town/progression";
 import { preparation } from "./advice";
 import { ScoutingReport } from "../Report";
 import { stoneOf } from "../../sim/shards";
@@ -266,6 +267,8 @@ export function PartyPanel({
   const bestScout = party
     .map((h) => ({ name: h.name, value: heroSheet(ix, h).skills.scouting ?? 0 }))
     .sort((a, b) => b.value - a.value)[0];
+  const levels = party.reduce((n, h) => n + h.level, 0);
+  const leads = floorClues(ix, town, floor, levels);
   const sr = ix.lib.scouting;
   const slipChance = Math.min(
     sr.slipMax,
@@ -389,6 +392,16 @@ export function PartyPanel({
         {town.stories?.need&&relevant(town.stories.need.who)&&<div className="small">{town.roster.find(h=>h.id===town.stories!.need!.who)?.name} wants {needWords(town.stories.need)}{underConstruction(town,town.stories.need.kind)?" (under construction)":""} · +3 morale, +1 trust</div>}
       </div>
       <div id="crew-requests"><CrewRequests town={town} act={act} all={all}/></div>
+      {prep && leads.length > 0 && !scouting && !sneaking && !target && (
+        <details className="small">
+          <summary>Shard leads on floor {floor} · {leads.length}</summary>
+          Selected crew · {levels} combined levels · best Scouting {bestScout?.value ?? 0}
+          {leads.map(s => <p key={s.id}>{s.text}</p>)}
+          <button className="link" onClick={() => showFold("hearthstone", "hearthstone-heading")}>
+            All shard clues and Renown
+          </button>
+        </details>
+      )}
       {prep && <div className="guild-plan small" id="party-check">
         <strong>Floor {floor} · {prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}

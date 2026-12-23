@@ -1,5 +1,8 @@
+import {commissionSurvey,researchTopics,surveyQuote} from "../src/sim/town/research";
+import {shardSetOpen} from "../src/sim/shards";
 import {careOffers,buyCare} from "../src/sim/town/recovery";
-import {commission,heldItem,collectItem,reserveItem,reservationOffer,fieldRepair} from "../src/sim/town/services";
+import {monsterTier} from "../src/sim/research";
+import {quote,commission,heldItem,collectItem,reserveItem,reservationOffer,fieldRepair} from "../src/sim/town/services";
 import {reconstruction} from "../src/sim/town/buildings";
 import {dependency} from "../src/sim/town/buildings";
 import {awaySet} from "../src/sim/town/read";
@@ -588,10 +591,26 @@ function step(t: TownState): TownState {
   // sight for days, a lone hero sent after them was a common way to lose a guild).
   if (t.party.length < Math.min(2, partySlots(ix, t))) return rest(ix, t, heroNames);
   const site2 = t.sites.find((s) => s.id === t.orders.rescue);
+  let destination=Math.max(targetFloor(t),site2?.floor??0);
+  let hunt=clear;
+  // Optional policy using only published discoveries, study and crew levels.
+  // No previews of unreported trips or hidden monster populations.
+  if(flag("follow-clues")&&!t.orders.rescue){
+    const sources=ix.lib.shards.filter(s=>shardSetOpen(t.dungeon.floors.length,s))
+      .flatMap(s=>s.shards).filter(s=>s.floor<=destination&&t.shards[s.id]?.found===undefined);
+    const lead=sources.find(s=>t.shards[s.id]?.lead!==undefined);
+    const levels=t.party.reduce((sum,id)=>sum+(findHero(t,id)?.level??0),0);
+    const bearer=sources.find(s=>s.kind==="bearer"&&levels>=s.stand);
+    if(lead)destination=lead.floor;
+    else if(!flag("no-hunts")&&bearer&&(t.career?.launched??0)%3===2){
+      destination=bearer.floor;
+      hunt=100;
+    }
+  }
   t = setOrders(ix, t, {
     ...t.orders,
-    targetFloor: Math.max(targetFloor(t), site2?.floor ?? 0),
-    clearPercent: clear || undefined,
+    targetFloor: destination,
+    clearPercent: hunt || undefined,
   });
   if (sealStairs && !t.orders.rescue) {
     const floor = t.orders.targetFloor;
@@ -659,6 +678,9 @@ const goldAt: Record<number, number[]> = {};
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
   let smithGold = 0;
+  const progress:object[]=[];
+  let lastFind=0,lastSnapshot=0,lessonGold=0,surveyGold=0;
+  const rankDays:Record<number,number>={};
   // --care tracks mornings before any service purchase. --buy-care spends
   // only on shorter rest, with seven full payrolls and arrears protected.
   const care={tavernDays:0,templeDays:0,tavernBuys:0,templeBuys:0,gold:0,heroNights:0};
@@ -718,6 +740,37 @@ function play(seed: number, print: boolean) {
           if(slot==="inn")care.tavernBuys++;else care.templeBuys++;
           care.gold+=q.price;
           care.heroNights+=nights;
+        }
+      }
+    }
+    if(flag("progress")&&!t.camp){
+      for(const rank of ix.lib.renown.ranks)if(t.renown>=rank.at)rankDays[rank.at]??=t.day;
+      const finds=Object.values(t.shards).flatMap(s=>s.found===undefined?[]:[s.found]);
+      lastFind=Math.max(lastFind,...finds);
+      if([30,60,90,days].includes(t.day)&&lastSnapshot!==t.day){lastSnapshot=t.day;progress.push({
+        day:t.day,shards:finds.length,renown:t.renown,pages:Object.keys(t.story).length,
+        dryDays:t.day-(lastFind||t.story["the-day-book"]||t.day),
+        leads:Object.values(t.shards).filter(s=>s.lead!==undefined).length,
+      });}
+    }
+    if(flag("follow-clues")&&!t.camp&&t.buildings.library){
+      const topic=researchTopics(ix,t).find(q=>q.kind==="shard");
+      if(topic){
+        const id=topic.id.slice(6),q=surveyQuote(ix,t,id);
+        if(!q.blocked&&t.gold>=q.gold+7*retainerBill(ix,{...t,outings:[]})){
+          t=commissionSurvey(ix,t,id);
+          surveyGold+=q.gold;
+        }
+      }else{
+        const missing=ix.lib.shards.filter(s=>shardSetOpen(t.dungeon.floors.length,s))
+          .flatMap(s=>s.shards).flatMap(s=>s.kind==="library"&&t.shards[s.id]?.lead===undefined&&t.shards[s.id]?.found===undefined?s.monsters:[]);
+        const id=missing.find(m=>monsterTier(ix,t,m)<2&&!quote(ix,t,"lesson",m).blocked);
+        if(id){
+          const cost=quote(ix,t,"lesson",id).price;
+          if(t.gold>=cost+7*retainerBill(ix,{...t,outings:[]})){
+            t=commission(ix,t,"lesson",id);
+            lessonGold+=cost;
+          }
         }
       }
     }
@@ -794,6 +847,7 @@ function play(seed: number, print: boolean) {
       gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
+  if(flag("progress"))console.log("Progress",JSON.stringify({seed,policy,rankDays,lessonGold,surveyGold,progress,losses:t.memorial.length}));
   if(flag("care"))console.log("Recovery",JSON.stringify({seed,day:t.day,...care,finalGold:t.gold}));
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,
     fallen:t.memorial.map(m=>[m.day,m.floor,m.fate]),firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")

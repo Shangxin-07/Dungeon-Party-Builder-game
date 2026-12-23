@@ -158,6 +158,8 @@ import offerRules from "./offers";
 import renownRules from "./renown";
 import digRules from "./digging";
 import theDayBook from "./story/the-day-book";
+import sampleBag from "./story/the-sample-bag";
+import bellRope from "./story/the-bell-rope";
 import firstShard from "./story/first-shard";
 import diggingsSealed from "./story/diggings-sealed";
 import warrensSealed from "./story/warrens-sealed";
@@ -1382,6 +1384,8 @@ export const library: Library = {
   story: [
     theDayBook,
     firstShard,
+    sampleBag,
+    bellRope,
     diggingsSealed,
     warrensSealed,
     boneHallsSealed,
