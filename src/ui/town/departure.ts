@@ -1,0 +1,171 @@
+import {
+  addParty,
+  fileDrift,
+  fileGap,
+  filedCrew,
+  freePartyName,
+  saveParty,
+} from "../../sim/town/parties";
+import { kitParty } from "../../sim/town/gear";
+import { launch, packSupplies, type TownState } from "../../sim/town";
+import { departureRisks } from "../../sim/town/career";
+import { askConfirm } from "../Confirm";
+import { campaignNames as heroNames } from "../../content/names";
+import { sameIds } from "./Party";
+import { ix } from "../game";
+import { showFold } from "../Fold";
+
+export async function confirmDeparture(
+  town: TownState,
+  setTown: (t: TownState) => void,
+  offeredSave: Set<string>,
+  prep?: (t: TownState) => TownState,
+  fromSlot?: number,
+) {
+  const picked = prep ? prep(town) : town;
+  const slot = fromSlot ?? town.parties.findIndex((p) => sameIds(p.heroes, picked.party));
+  const file = slot >= 0 ? town.parties[slot]! : undefined;
+  // The same crew is picked with other orders or porters than its card:
+  // a send from file would quietly drop them, a plain send leaves the card behind.
+  const selected = sameIds(town.party, picked.party);
+  const explicit = !prep || sameIds(town.editedFor ?? [], picked.party);
+  const changed =
+    file && selected && explicit && !town.orders.rescue
+      ? fileDrift(ix, town, file).filter((d) => d !== "leader")
+      : [];
+  let edited = changed.length > 0;
+  let keep = false;
+  const base = () => (edited ? town : picked);
+  // A crew that would go with empty or weak slots the store room or the
+  // Market can fill (playtest 2026-12-20: a resurrected cleric went back
+  // down with no armour) gets Kit out as a ticked box, like the supplies.
+  let kit = true;
+  const kitted = kitParty(ix, base());
+  const kitLines = base().party.flatMap((id) => {
+    const before = base().roster.find((h) => h.id === id)!;
+    const after = kitted.roster.find((h) => h.id === id)!;
+    const items = Object.entries(after.equipment)
+      .filter(([slot, item]) => before.equipment[slot as keyof typeof before.equipment] !== item)
+      .map(([, item]) => ix.item(item).name);
+    return items.length ? [before.name + " · " + items.join(", ")] : [];
+  });
+  const kitCost = base().gold - kitted.gold;
+  const gap = file && !town.orders.rescue ? fileGap(ix, town, slot) : undefined;
+  let pack = true;
+  const packed = packSupplies(ix, base());
+  const added = packed.roster.flatMap((h) => {
+    const before = base().roster.find((x) => x.id === h.id)!;
+    return h.pack.slice(before.pack.length);
+  });
+  const cost = base().gold - packed.gold;
+  const risks = departureRisks(ix, added.length ? packed : base());
+  let save = false;
+  const crewKey = [...picked.party].sort().join(",");
+  const unsaved = !prep && picked.party.length > 0 && !filedCrew(picked) && !picked.orders.mission;
+  const checks = [];
+  const canWalk = () => base().orders.targetFloor === 1 && !base().orders.rescue;
+  let walk = canWalk();
+  if (
+    picked.buildings["mine-cage"] &&
+    (canWalk() ||
+      (prep && changed.length > 0 && picked.orders.targetFloor === 1 && !picked.orders.rescue))
+  ) {
+    checks.push({
+      label: "Walk on floor 1 · no floors skipped, no fare or winch wear",
+      checked: walk,
+      disabled: () => !canWalk(),
+      onChange: (v: boolean) => {
+        walk = v;
+      },
+    });
+  }
+  if (changed.length) {
+    if (prep)
+      checks.push({
+        label:
+          "Use edited " +
+          changed.join(" and ") +
+          " (floor " +
+          town.orders.targetFloor +
+          ") instead of saved floor " +
+          picked.orders.targetFloor,
+        checked: true,
+        onChange: (v: boolean) => {
+          edited = v;
+        },
+      });
+    checks.push({
+      label: "Save these edits to " + file!.name + " for future trips",
+      disabled: () => !edited,
+      onChange: (v: boolean) => {
+        keep = v;
+      },
+    });
+  }
+  if (kitLines.length)
+    checks.push({
+      label: `Kit out first: ${kitLines.join("; ")} (${kitCost ? kitCost + " gold" : "from the store room"})`,
+      checked: true,
+      onChange: (v: boolean) => {
+        kit = v;
+      },
+    });
+  if (added.length) {
+    const counts = new Map<string, number>();
+    for (const id of added) counts.set(id, (counts.get(id) ?? 0) + 1);
+    const what = [...counts].map(([id, n]) => ix.item(id).name + (n > 1 ? " ×" + n : "")).join(", ");
+    checks.push({
+      label: `Pack the usual supplies first: ${what} (${cost ? cost + " gold" : "from the store room"})`,
+      checked: true,
+      onChange: (v: boolean) => {
+        pack = v;
+      },
+    });
+  }
+  const offerSave = unsaved && !offeredSave.has(crewKey);
+  if (offerSave)
+    checks.push({
+      label: "Save this crew as " + freePartyName(picked) + " before departure",
+      onChange: (v: boolean) => {
+        save = v;
+      },
+    });
+  if (unsaved) offeredSave.add(crewKey);
+  const prepare = () => {
+    let crew = edited && keep ? saveParty(ix, town, slot) : base();
+    if (kit && kitLines.length) crew = kitParty(ix, crew);
+    return pack && added.length ? packSupplies(ix, crew) : crew;
+  };
+  if (gap || risks.length || checks.length) {
+    const preview = () => {
+      const ready = prepare();
+      const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready, walk && canWalk())];
+      const mode = ready.orders.rescue
+        ? " · " + (ready.orders.mission ?? "rescue")
+        : edited
+          ? keep
+            ? " · update file"
+            : " · this trip only"
+          : "";
+      return {
+        message:
+          "Send " + (file?.name ?? "this crew") + " to floor " + ready.orders.targetFloor + mode + "?",
+        notes,
+        danger: !!notes.length,
+        ok: notes.length ? "Send anyway" : "Send party",
+      };
+    };
+    const yes = await askConfirm({ ...preview(), preview, checks, cancel: "Review party" });
+    if (!yes) {
+      // "Review party" loads the crew it was about (playtest 2026-12-20:
+      // from a party on file it used to leave the builder empty).
+      if (prep && !sameIds(town.party, picked.party)) setTown(picked);
+      showFold("party", "party-check");
+      return;
+    }
+  }
+  let ready = prepare();
+  if (save) ready = addParty(ix, ready);
+  setTown(launch(ix, ready, heroNames, undefined, walk && canWalk()));
+  return true;
+}

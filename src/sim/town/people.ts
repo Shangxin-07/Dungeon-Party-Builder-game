@@ -1,6 +1,7 @@
 import { hashText } from "../rng";
 import type { TownState } from "./state";
-import type { Household } from "./origins";
+import { storyKey, type StoryId } from "./leaveStories";
+export { pageant } from "./leaveStories";
 import type { Purpose } from "./leave";
 import { reservedNames } from "./names";
 
@@ -12,12 +13,14 @@ export type Person = {
   parent?: string;
 };
 export type Connection = {
-  person?: Person;
-  parentName?: string;
+  personId?: string;
+  storyId?: StoryId;
   encore?: "attended" | "missed";
 };
 export type Visit = Connection & {
   day: number;
+  offered?: boolean;
+  title?: string;
   kind: Purpose;
   scene: number;
   relative?: string;
@@ -40,6 +43,7 @@ function newPerson(
   t: TownState,
   id: string,
   role: string,
+  used: Set<string>,
   owner?: string,
   parent?: string,
 ): Person {
@@ -48,9 +52,8 @@ function newPerson(
     : ["mother", "sister", "daughter"].includes(role)
       ? women
       : [...women, ...men];
-  const start =
-    hashText(id + "/" + (t.advisor?.seed ?? t.seed) + "/" + role) % pool.length;
-  const used = reservedNames(t);
+  const start = hashText(id + "/" + (t.advisor?.seed ?? t.seed) + "/" + role) % pool.length;
+
   for (let i = 0; ; i++) {
     const suffix =
       i < pool.length
@@ -61,73 +64,65 @@ function newPerson(
           ] +
           (i >= 8 * pool.length ? " " + Math.floor(i / pool.length) : "");
     const name = pool[(start + i) % pool.length]! + suffix;
-    if (!used.has(name)) return { id, name, role, owner, parent };
+    if (!used.has(name)) {
+      used.add(name);
+      return ((t.people ??= {})[id] = { id, name, role, owner, parent });
+    }
   }
-}
-export const pageant = 13;
-function friend(
-  f: Household,
-  t: TownState,
-  id: string,
-  key: string,
-  role: string,
-  parent?: string,
-) {
-  const people = (f.people ??= {});
-  const pid = id + "/" + key;
-  return (people[pid] ??= newPerson(t, pid, role, id, parent));
 }
 
-type Request = Connection & {
-  kind: Purpose;
-  scene?: number;
-  relative?: string;
-};
+type Request = Connection & { kind: Purpose; scene?: number; relative?: string };
 export function connect(t: TownState, id: string, q: Request, legacy = false) {
-  const f = t.families?.find((x) => x.members.includes(id));
-  if (!f || q.person) return;
-  if (q.relative) {
-    q.person = f.kin[q.relative]?.person;
-    return;
+  const key = (q.storyId = storyKey(q));
+  const f = t.families?.find((f) => f.members.includes(id));
+  if (!f || q.personId) return;
+  const people = (t.people ??= {});
+  let used: Set<string> | undefined;
+  function link(label: string, role: string, parent?: string) {
+    const pid = id + "/" + label;
+    return (people[pid] ?? newPerson(t, pid, role, (used ??= reservedNames(t)), id, parent)).id;
   }
-  const scene = q.scene ?? 0;
-  if (q.kind === "friend" || (q.kind === "pastime" && scene === 15)) {
-    // Keep a small circle. Different trades need not all belong to one friend.
-    q.person = friend(f, t, id, "friend-" + (scene % 3), "friend");
-  } else if (q.kind === "pastime") {
-    if (scene === 6) q.person = friend(f, t, id, "tutor", "old tutor");
-    if (scene === 1) q.person = f.kin.father?.person;
-    if (scene === pageant) {
-      // Preserve the explicitly stated parent of every pre-145 pageant.
-      const own =
-        !legacy &&
-        !f.people?.[id + "/godchild"] &&
-        hashText(id + f.home) % 3 === 0;
-      const parent = own ? undefined : friend(f, t, id, "friend-0", "friend");
-      q.person = friend(
-        f,
-        t,
-        id,
-        own ? "daughter" : "godchild",
-        own ? "daughter" : "friend’s child",
-        parent?.id ?? id,
-      );
-      if (parent) q.parentName = parent.name;
-    }
+  if (q.relative) q.personId = f.kin[q.relative]?.personId;
+  else if (q.kind === "friend" || key === "portrait") {
+    const circle: Partial<Record<StoryId, number>> = {
+      bakery: 1,
+      ferry: 1,
+      moving: 1,
+      bridge: 1,
+      wedding: 2,
+      mill: 2,
+      honey: 2,
+    };
+    q.personId = link("friend-" + (circle[key] ?? 0), "friend");
+  } else if (key === "tutor") q.personId = link("tutor", "old tutor");
+  else if (key === "father-tally") q.personId = f.kin.father?.personId;
+  else if (key === "pageant-tree") {
+    const own = !legacy && !people[id + "/godchild"] && hashText(id + f.home) % 3 === 0;
+    q.personId = own
+      ? link("daughter", "daughter", id)
+      : link("godchild", "friend’s child", link("friend-0", "friend"));
   }
 }
 
 export function nameHouseholds(t: TownState) {
+  let used: Set<string> | undefined;
+  const names = new Map<string, string>();
+  for (const x of [...(t.companions.exits ?? []), ...(t.settlement?.retired ?? [])])
+    names.set(x.hero.id, x.hero.name);
+  for (const m of t.memorial) if (m.heroId) names.set(m.heroId, m.name);
+  for (const h of t.roster) names.set(h.id, h.name);
   for (const f of t.families ?? []) {
     for (const [role, k] of Object.entries(f.kin)) {
-      k.person ??= newPerson(t, f.members[0] + "/kin/" + role, role);
+      if (k.personId && t.people?.[k.personId]) continue;
+      const pid = f.members[0] + "/kin/" + role;
+      k.personId = (
+        t.people?.[pid]?.role === role
+          ? t.people[pid]
+          : newPerson(t, pid, role, (used ??= reservedNames(t)))
+      ).id;
     }
     for (const id of f.members) {
-      const name =
-        t.roster.find((h) => h.id === id)?.name ??
-        t.memorial.find((m) => m.heroId === id)?.name ??
-        t.settlement?.retired.find((r) => r.hero.id === id)?.hero.name ??
-        t.companions.exits?.find((r) => r.hero.id === id)?.hero.name;
+      const name = names.get(id);
       if (name) (f.names ??= {})[id] = name;
     }
   }
@@ -138,10 +133,7 @@ export function recoverLinks(t: TownState) {
   for (const [id, visits] of Object.entries(p.requests ?? {})) {
     for (const q of visits) {
       // Historical unnamed friends cannot reliably be identified.
-      if (
-        q.relative ||
-        (q.kind === "pastime" && [1, 6, pageant].includes(q.scene))
-      )
+      if (q.relative || ["father-tally", "tutor", "pageant-tree"].includes(storyKey(q)))
         connect(t, id, q, true);
     }
   }
@@ -156,18 +148,15 @@ export function recoverLinks(t: TownState) {
       ("asked" in q ? q.asked : !entry.outcome)
     )
       Object.assign(entry, {
-        person: q.person,
-        parentName: q.parentName,
+        personId: q.personId,
         deferred: "later" in q ? q.later : undefined,
       });
   }
 }
 
 // A second invitation uses the original child's identity and the actual decision.
-export function revisit(history: Visit[], day: number): Connection | undefined {
-  const first = history.find(
-    (q) => q.kind === "pastime" && q.scene === pageant && q.person && !q.encore,
-  );
+export function revisit(history: readonly Visit[], day: number): Connection | undefined {
+  const first = history.find((q) => storyKey(q) === "pageant-tree" && q.personId && !q.encore);
   if (
     !first ||
     day - first.day < 28 ||
@@ -176,8 +165,7 @@ export function revisit(history: Visit[], day: number): Connection | undefined {
   )
     return;
   return {
-    person: first.person,
-    parentName: first.parentName,
+    personId: first.personId,
     encore: first.outcome === "granted" ? "attended" : "missed",
   };
 }

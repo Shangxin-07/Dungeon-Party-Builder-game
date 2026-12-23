@@ -186,7 +186,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   if(timeOff&&applicant&&!away.has(applicant.id)&&t.day>=timeOff.next)add({
     id:"leave-"+timeOff.id+"-"+timeOff.due+"-"+timeOff.later+"-"+(t.day===timeOff.due?"last":"open"),
     priority:timeOff.kind==="family"||timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
-    title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff)});
+    title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff,t)});
   for(const e of t.personal?.events??[]){
     const h=t.roster.find(x=>x.id===e.id);
     if(!h||t.day-e.day>3)continue;

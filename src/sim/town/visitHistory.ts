@@ -1,0 +1,97 @@
+import type { TownState } from "./state";
+import type { Need, Leave, Personal } from "./leave";
+import { connect, pageant, revisit, type Visit } from "./people";
+import { line } from "./episodes";
+import { storyKey } from "./leaveStories";
+
+// Older entries share verbatim lines. Replacing the archive root on append lets
+// ordinary town edits reuse it without mutating earlier saves or undo states.
+type Closed = Omit<Visit, "title" | "report" | "letter"> & {
+  title?: number;
+  report?: number;
+  letter?: number;
+};
+export type Archive = {
+  readonly text: readonly string[];
+  readonly byHero: Readonly<Record<string, readonly Closed[]>>;
+};
+export function visits(t: TownState, id: string): readonly Visit[] {
+  const current = t.personal?.requests?.[id] ?? [];
+  const old = t.visitArchive;
+  if (!old?.byHero[id]) return current;
+  const read = (i?: number) => (i === undefined ? undefined : old.text[i]);
+  return [
+    ...old.byHero[id].map((v) => ({
+      ...v,
+      title: read(v.title),
+      report: read(v.report),
+      letter: read(v.letter),
+    })),
+    ...current,
+  ];
+}
+// Leave the current tail mutable. Keep outstanding correspondence in it too.
+export function archive(t: TownState, id: string) {
+  const live = t.personal?.requests?.[id];
+  if (!live || live.length <= 24) return;
+  const pending = new Set(t.records[id]?.letters?.map((x) => x.requestDay));
+  let count = 0;
+  while (count < live.length - 16 && live[count]?.outcome && !pending.has(live[count]!.day)) count++;
+  if (count) {
+    const text = [...(t.visitArchive?.text ?? [])];
+    const index = new Map(text.map((s, i) => [s, i]));
+    function intern(s?: string) {
+      if (s === undefined) return;
+      const known = index.get(s);
+      if (known !== undefined) return known;
+      index.set(s, text.length);
+      return text.push(s) - 1;
+    }
+    const byHero = { ...t.visitArchive?.byHero };
+    const rows = live
+      .splice(0, count)
+      .map((v) => ({
+        ...v,
+        title: intern(v.title),
+        report: intern(v.report),
+        letter: intern(v.letter),
+      }));
+    byHero[id] = [...(byHero[id] ?? []), ...rows];
+    t.visitArchive = { text, byHero };
+  }
+}
+export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = false) {
+  const id = q.id;
+  const follow =
+    q.kind === "pastime" && q.scene === pageant ? revisit(visits(t, id), t.day) : undefined;
+  if (follow) Object.assign(q, follow, { storyId: "pageant-tree" });
+  connect(t, id, q);
+  const { kind, scene, relative, storyId, personId, encore } = q;
+  const v: Visit = {
+    day: t.day,
+    kind,
+    scene: scene ?? 0,
+    storyId,
+    relative,
+    personId,
+    encore,
+    offered: offered || undefined,
+    title: offered && kind === "family" && !relative ? "Quiet visit home" : line(q, 0, t),
+  };
+  ((p.requests ??= {})[id] ??= []).push(v);
+  archive(t, id);
+  return v;
+}
+
+export function active(p: Personal, id: string) {
+  return p.requests?.[id]?.at(-1);
+}
+export function closeRequest(p: Personal, id: string, outcome: NonNullable<Visit["outcome"]>) {
+  const v = active(p, id);
+  if (!v || v.outcome) return;
+  v.outcome = outcome;
+  return v;
+}
+export function sawPageant(t: TownState, id: string) {
+  return visits(t, id).some((v) => storyKey(v) === "pageant-tree");
+}

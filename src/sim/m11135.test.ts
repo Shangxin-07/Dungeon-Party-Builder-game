@@ -135,10 +135,10 @@ it.each(origins)("ties the personal day and letter to %s across saves", (origin)
   t = copy(grant(t, h.id, "pastime"));
   t.day++;
   tick(t);
-  expect(t.personal!.events[0]!.words).toBe(line(q, 1));
+  expect(t.personal!.events[0]!.words).toBe(line(q, 1,t));
   t.day += 6;
   tick(t);
-  expect(t.personal!.events[0]!.words).toBe(line(q, 3));
+  expect(t.personal!.events[0]!.words).toBe(line(q, 3,t));
   expect(t.personal!.requests?.[h.id]?.[0]?.outcome).toBe("granted");
 });
 

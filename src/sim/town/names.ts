@@ -25,10 +25,8 @@ export function reservedNames(town: TownState) {
   }
   taken.add(clerkName(town.advisor?.seed ?? town.seed));
 
+  for(const person of Object.values(town.people??{}))taken.add(person.name);
   for (const f of town.families ?? []) {
-    for (const k of Object.values(f.kin))
-      if (k.person) taken.add(k.person.name);
-    for (const person of Object.values(f.people ?? {})) taken.add(person.name);
     for (const member of Object.values(f.names ?? {})) taken.add(member);
   }
   return taken;
