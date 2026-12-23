@@ -1,7 +1,7 @@
 import {HomeLine} from "./Homes";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
-import {answerLetter,blocked,defer,grant,needWords,trips,type Need,type Purpose} from "../../sim/town/leave";
+import {pendingLeave,answerLetter,blocked,defer,grant,needWords,trips,type Need,type Purpose} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
 import {rosterSize} from "../../sim/town/read";
 import {ix} from "../game";
@@ -22,7 +22,7 @@ export function LeaveChoice({town,h,q,act}:Props&{h:Hero;q:Need}){
 }
 export function TimeOff({town,h,act}:Props&{h:Hero}){
   if(town.camp||h.untrained||h.porter)return null;
-  const q=town.personal?.need;
+  const q=pendingLeave(town).find(x=>x.id===h.id);
   if(q?.id===h.id)return <div className="guild-plan small">
     <strong>Leave request · day {q.due} deadline</strong>
     <p>{needWords(h,q,town)}</p><LeaveChoice town={town} h={h} act={act} q={q}/>

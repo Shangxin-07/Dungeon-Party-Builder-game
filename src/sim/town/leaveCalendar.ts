@@ -1,3 +1,4 @@
+import { legacy, storyKey } from "./leaveStories";
 import type { Hero } from "../hero";
 import type { TownState } from "./state";
 import type { Purpose, Personal } from "./leave";
@@ -23,7 +24,7 @@ export function nextScene(t: TownState, h: Hero, kind: Purpose) {
   const done = t.records[h.id]?.qualifications ?? [];
   const counts = (t.sceneCounts ??= {});
   if (kind === "pastime") {
-    if (revisit(visits(t, h.id), t.day)) return pageant;
+    if (revisit(visits(t, h.id), t.day, t)) return pageant;
     const at = origins.indexOf(h.backstory);
     if (at >= 0 && !counts["origin-day/" + at]) {
       counts["origin-day/" + at] = 1;
@@ -35,7 +36,17 @@ export function nextScene(t: TownState, h: Hero, kind: Purpose) {
     return shared;
   }
   const index = draw(t, "leave-" + kind, size);
-  if (kind !== "exam") return index;
+  if (kind === "friend") {
+    // A friend's first wedding and bakery opening are not repeatable errands.
+    const previous = visits(t, h.id);
+    for (let i = 0; i < size; i++) {
+      const slot = (index + i) % size;
+      const key = legacy.friend[slot]!;
+      if ((key !== "wedding" && key !== "bakery") || !previous.some((v) => storyKey(v) === key))
+        return slot;
+    }
+    return index;
+  }
   for (let i = 0; i < size; i++) if (!done.includes((index + i) % size)) return (index + i) % size;
   return index;
 }
@@ -62,7 +73,8 @@ export function schedule(t: TownState, p: Personal, away: ReturnType<typeof away
       p.serial === 0 && t.day < 25
         ? ordinary[((t.sceneCounts ??= {})["opening-kind"] ??= draw(t, "opening", ordinary.length))]
         : undefined;
-    const first = debut ?? opening[p.serial] ?? (p.serial >= p.nextFamilySlot! ? "family" : "friend");
+    const first =
+      debut ?? opening[p.serial] ?? (p.serial >= p.nextFamilySlot! ? "family" : "friend");
     const start = p.serial > 4 && first !== "family" ? (t.sceneCounts?.["ordinary-next"] ?? 0) : -1;
     const order: Purpose[] =
       start < 0
@@ -72,6 +84,7 @@ export function schedule(t: TownState, p: Personal, away: ReturnType<typeof away
       if (kind === "family" && (t.day < 25 || t.day - lastEmergency < 45)) continue;
       const eligible = t.roster.filter(
         (h) =>
+          h.id !== p.following?.id &&
           readyAtHome(h, away) &&
           !h.untrained &&
           !h.porter &&

@@ -5,7 +5,7 @@ import { breach } from "../../sim/raid";
 import { repairPlan } from "../../sim/town/forge";
 import {available,canDiscuss,investigationDates,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
 import {preoccupied} from "../../sim/town/mood";
-import {letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
+import {pendingLeave,letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
 import { voice as returnVoice } from "../../sim/town/voice";
 import { casualties } from "../town/casualties";
@@ -181,12 +181,13 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       text:inherit?q.name+" left field notes. Choose someone to carry on.":
         investigationDates(q)+" · "+(q.history.at(-1)??"").replace(/^Day [0-9]+ · /,"")+(found?"":" Approve, then send "+q.name+" back to a room on floor "+q.floor+". No deadline.")});
   }
-  const timeOff=t.personal?.need;
-  const applicant=timeOff&&t.roster.find(h=>h.id===timeOff.id);
-  if(timeOff&&applicant&&!away.has(applicant.id)&&t.day>=timeOff.next)add({
-    id:"leave-"+timeOff.id+"-"+timeOff.due+"-"+timeOff.later+"-"+(t.day===timeOff.due?"last":"open"),
-    priority:timeOff.kind==="family"||timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
-    title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff,t)});
+  for(const timeOff of pendingLeave(t)){
+    const applicant=t.roster.find(h=>h.id===timeOff.id);
+    if(applicant&&!away.has(applicant.id)&&t.day>=timeOff.next)add({
+      id:"leave-"+timeOff.id+"-"+timeOff.due+"-"+timeOff.later+"-"+(t.day===timeOff.due?"last":"open"),
+      priority:timeOff.kind==="family"||timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
+      title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff,t)});
+  }
   for(const e of t.personal?.events??[]){
     const h=t.roster.find(x=>x.id===e.id);
     if(!h||t.day-e.day>3)continue;

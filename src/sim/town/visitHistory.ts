@@ -36,7 +36,8 @@ export function archive(t: TownState, id: string) {
   if (!live || live.length <= 24) return;
   const pending = new Set(t.records[id]?.letters?.map((x) => x.requestDay));
   let count = 0;
-  while (count < live.length - 16 && live[count]?.outcome && !pending.has(live[count]!.day)) count++;
+  while (count < live.length - 16 && live[count]?.outcome && !pending.has(live[count]!.day))
+    count++;
   if (count) {
     const text = [...(t.visitArchive?.text ?? [])];
     const index = new Map(text.map((s, i) => [s, i]));
@@ -48,14 +49,12 @@ export function archive(t: TownState, id: string) {
       return text.push(s) - 1;
     }
     const byHero = { ...t.visitArchive?.byHero };
-    const rows = live
-      .splice(0, count)
-      .map((v) => ({
-        ...v,
-        title: intern(v.title),
-        report: intern(v.report),
-        letter: intern(v.letter),
-      }));
+    const rows = live.splice(0, count).map((v) => ({
+      ...v,
+      title: intern(v.title),
+      report: intern(v.report),
+      letter: intern(v.letter),
+    }));
     byHero[id] = [...(byHero[id] ?? []), ...rows];
     t.visitArchive = { text, byHero };
   }
@@ -63,7 +62,7 @@ export function archive(t: TownState, id: string) {
 export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = false) {
   const id = q.id;
   const follow =
-    q.kind === "pastime" && q.scene === pageant ? revisit(visits(t, id), t.day) : undefined;
+    q.kind === "pastime" && q.scene === pageant ? revisit(visits(t, id), t.day, t) : undefined;
   if (follow) Object.assign(q, follow, { storyId: "pageant-tree" });
   connect(t, id, q);
   const { kind, scene, relative, storyId, personId, encore } = q;
@@ -75,6 +74,7 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
     relative,
     personId,
     encore,
+    follow: q.follow,
     offered: offered || undefined,
     title: offered && kind === "family" && !relative ? "Quiet visit home" : line(q, 0, t),
   };

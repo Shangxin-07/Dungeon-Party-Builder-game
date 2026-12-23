@@ -51,7 +51,7 @@ const endings:Record<string,string>={
   "miners-child":"I found Dad’s winch pin. The others scratched their thanks into the brass.",
   "disgraced-noble":"I sent the mould to the magistrate. The real debts are mine to pay.",
   deserter:"I rubbed out the trail behind them. Nobody else will find that patrol.",
-  farmhand:"I sent the seed home. We might get two crops this year.",
+  farmhand:"I sent a handful of seed home. Enough to save the strain. A whole field will take more.",
   "grave-digger":"I carved the name into the headstone before supper.",
   hunter:"I covered their tracks. Let the little one grow.",
   pilgrim:"I left a button too. My coat hangs a little crooked now.",
@@ -157,7 +157,12 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     delete rec.unfinishedTrail;
     const name=path.name+" · "+h.name+" "+h.surname;
     life.relic={name,bonus:(life.branch??0)%2?alternateBonus[h.backstory]:"attack",day:t.day,trips:0,kills:0};
-    announce(path.ending+" "+[
+    const wheat=h.backstory==="farmhand"&&(life.branch??0)%2===0?
+      t.stories?.threads.find(q=>q.key==="farm"&&q.who===h.id&&!q.heir&&q.reply):undefined;
+    const ending=wheat?.reply?(wheat.reply.share?
+      "The winter wheat went to the guild plot. I saved a handful for home, too.":
+      "We’d already set the winter wheat aside for home. Now there’s a handful in reserve if the first sowing fails."):path.ending;
+    announce(ending+" "+[
       "I wear "+path.name+" to remember it by.","I pinned "+path.name+" inside my coat, next to my heart.",
       "I showed the others "+path.name+" over supper. Even the cook stopped to listen.",
       "I almost left "+path.name+" behind. I’m glad I didn’t.","When I close my hand around "+path.name+", I’m back there."

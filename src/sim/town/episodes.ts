@@ -1,3 +1,4 @@
+import {followWords} from "./followWords";
 import type { Hero } from "../hero";
 import { createRng, hashText } from "../rng";
 import type { TownState } from "./state";
@@ -49,6 +50,7 @@ export function line(
 ) {
   const person = q.personId ? t?.people?.[q.personId] : undefined;
   const name = person?.name;
+  if(q.follow)return followWords(q.follow,name??"My friend",i);
   const parent = person?.parent ? t?.people?.[person.parent]?.name : undefined;
   if (q.encore && name)
     return [

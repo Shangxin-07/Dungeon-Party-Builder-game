@@ -15,6 +15,7 @@ export type Person = {
   parent?: string;
 };
 export type Connection = {
+  follow?: import("./followUps").FollowUp;
   personId?: string;
   storyId?: StoryId;
   encore?: "attended" | "missed";
@@ -31,6 +32,7 @@ export type Visit = Connection & {
   returned?: number;
   report?: string;
   letter?: string;
+  letterDay?: number;
 };
 const women =
   "Ailsa Bess Carys Della Enid Fenna Gwen Hilda Isolde Jess Kitta Lotte Morwen Nell Orla Pella Runa Sybil Tilda Una Verity Willa Ysold Zella".split(
@@ -165,11 +167,18 @@ export function recoverLinks(t: TownState) {
 }
 
 // A second invitation uses the original child's identity and the actual decision.
-export function revisit(history: readonly Visit[], day: number): Connection | undefined {
+export function revisit(
+  history: readonly Visit[],
+  day: number,
+  t?: TownState,
+): Connection | undefined {
   const first = history.find((q) => storyKey(q) === "pageant-tree" && q.personId && !q.encore);
   if (
     !first ||
     day - first.day < 28 ||
+    (t &&
+      first.personId &&
+      day >= (t.people?.[first.personId]?.life?.born ?? Infinity) + 13 * 365) ||
     history.some((q) => q.encore) ||
     !(first.outcome === "granted" || first.outcome === "missed")
   )

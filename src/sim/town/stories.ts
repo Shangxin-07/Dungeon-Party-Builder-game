@@ -92,6 +92,10 @@ export function inheritedWords(q:Thread,text:string){
 }
 export function words(h:Hero,q:Thread){
   const a=tales[q.key];
+  if(q.key==="farm"&&!q.heir&&h.legacy?.stage===3&&(h.legacy.branch??0)%2===0){
+    if(q.stage==="offer")return "Second Harvest got a handful of seed home. The winter wheat is still growing under the lamps. Can we go back for enough to sow a field?";
+    if(q.stage==="found")return "We’ve saved the strain. Now we’ve enough winter wheat for one plot. Does it go home with the first handful, or do we plant it here?";
+  }
   if(q.stage==="found")return inheritedWords(q,a.find)+" "+voice(h,"May I keep it?","Your call, boss.","It belongs to me.");
   if(q.stage==="search")return (q.miss?"Day "+q.miss+" · We turned back before we could search. ":"")+"Complete a normal delve to floor "+a.floor+" or deeper with "+h.name+" without retreating.";
   return a.clue+" "+voice(h,"Will you help me look?","I’d like to check.","Send me down there.")+" "+temperament(h).line;
@@ -206,6 +210,8 @@ export function decideStory(ix:Index,town:TownState,id:string,choice:"accept"|"k
     for(const x of t.roster)if(!awaySet(t).has(x.id))nudgeMorale(ix,x,6,a.title,t.day);
     q.ending=a.share+" · +6 morale at home";
   }
+  if(q.key==="farm"&&!q.heir&&h.legacy?.stage===3&&(h.legacy.branch??0)%2===0)
+    q.ending="After Second Harvest · "+q.ending;
   const path=chosen(t,q);
   if(path)q.ending=path.action+" · "+q.ending;
   rememberMaster(t,h.id,1,a.title);

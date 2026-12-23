@@ -115,6 +115,11 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
               <div key={q.day}>
                 <p>
                   Day {q.day} ·{" "}
+                  {q.follow && (
+                    <>
+                      From day {q.follow.day} ({q.follow.decision}) ·{" "}
+                    </>
+                  )}
                   {q.offered
                     ? "offered time off"
                     : q.outcome === "left"
@@ -129,7 +134,11 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
                     {q.report}
                   </p>
                 )}
-                {q.letter && <p>Later · {q.letter}</p>}
+                {q.letter && (
+                  <p>
+                    {q.letterDay ? "Day " + q.letterDay : "Later"} · {q.letter}
+                  </p>
+                )}
               </div>
             ))}
         </details>
