@@ -1,3 +1,4 @@
+import {connect,revisit,pageant,type Visit,type Connection} from "./people";
 import {household,markKin,syncFamilies} from "./origins";
 import { preoccupied } from "./mood";
 import {episodes,line,request,draw,origins} from "./episodes";
@@ -21,12 +22,12 @@ export const trips={
   exam:{name:"Sit an exam",days:4}
 };
 export type Purpose=keyof typeof trips;
-export type Need={id:string;kind:Purpose;scene?:number;phrasing?:number;due:number;later:number;next:number;relative?:string};
-export type Leave={id:string;kind:Purpose;scene?:number;back:number;asked:boolean;returns?:boolean;chance?:number;relative?:string};
+export type Need=Connection & {id:string;kind:Purpose;scene?:number;phrasing?:number;due:number;later:number;next:number;relative?:string};
+export type Leave=Connection & {id:string;kind:Purpose;scene?:number;back:number;asked:boolean;returns?:boolean;chance?:number;relative?:string};
 export type Personal={
   away:Leave[];need?:Need;next:number;serial:number;
   lastEmergency?:number;nextFamilySlot?:number;
-  requests?:Record<string,{day:number;kind:Purpose;scene:number;relative?:string;outcome?:"granted"|"missed"|"left"}[]>;
+  requests?:Record<string,Visit[]>;
   visits:Record<string,Partial<Record<Purpose,number>>>;
   goodbyes?: Record<string,string[]>;
   bereaved:Record<string,string[]>;
@@ -77,7 +78,9 @@ export function grant(town:TownState,id:string,kind:Purpose){
   const t=edit(town),p=ledger(t),q=p.need?.id===id?p.need:undefined;
   const back=t.day+trips[kind].days;
   const scene=q?q.scene??0:nextScene(t,h,kind);
-  p.away.push({id,kind,back,asked:!!q,relative:q?.relative,scene});
+  const visit:Leave={id,kind,back,asked:!!q,relative:q?.relative,scene,person:q?.person,parentName:q?.parentName,encore:q?.encore};
+  connect(t,id,visit);
+  p.away.push(visit);
   (p.visits[id]??={})[kind]=t.day;
   if(q){closeRequest(p,id,"granted");delete p.need;p.next=nextRequest(t);}
   t.party=t.party.filter(x=>x!==id);
@@ -91,6 +94,8 @@ export function defer(town:TownState,id:string) {
   const t=edit(town),r=t.personal!.need!;
   r.next=t.day+1;
   r.later++;
+  const entry=t.personal!.requests?.[id]?.at(-1);
+  if(entry&&!entry.outcome)entry.deferred=r.later;
   news(t,"Asked "+t.roster.find(x=>x.id===id)?.name+" to wait. Last day to leave · "+r.due+".","bad");
   return t;
 }
@@ -100,10 +105,12 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
   const record=t.records[h.id];
   const quiet=r.kind==="family"&&!r.relative;
   const words=quiet?"For three mornings I woke up to the smell of bread instead of lamp oil.":line(r,1);
+  const entry=r.asked?p.requests?.[h.id]?.at(-1):undefined;
+  if(entry){entry.returned=t.day;entry.report=words;}
   if(record&&!quiet){
     if(r.kind==="exam"&&!record.qualifications?.includes(r.scene??0))
       (record.qualifications??=[]).push(r.scene??0);
-    (record.letters??=[]).push({due:t.day+6,words:line(r,3)});
+    (record.letters??=[]).push({due:t.day+6,words:line(r,3),requestDay:entry?.day});
   }
   nudgeMorale(ix,h,4,trips[r.kind].name,t.day);
   if(!r.asked)rememberMaster(t,h.id,1,"Gave me time without being asked · "+trips[r.kind].name);
@@ -128,6 +135,8 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
     "My "+q.relative+" died yesterday. I kept telling them I’d be there. I believed you’d let me go.",
     "You piece of shit. I even asked nicely. My "+q.relative+" died while you kept me here. I didn’t get to say goodbye."):
     line(q,2);
+  const entry=p.requests?.[h.id]?.at(-1);
+  if(entry)entry.report=words;
   nudgeMorale(ix,h,death?-10:-4,reason,t.day);
   wordSpreads(t,h.id,death?-2:-1,h.name+" · "+reason);
   speak(t,h,death?"A letter edged in black":"Too late",words+" Trust in you "+m.score+".",true);
@@ -143,7 +152,7 @@ function leaveWithoutAsking(t:TownState,h:Hero,q:Need) {
   const back=t.day+trips.family.days;
   closeRequest(p,h.id,"left");
   const chance=returnChance(t,h.id);
-  p.away.push({id:h.id,kind:"family",back,asked:true,scene:q.scene,relative:q.relative,chance,returns:roll(t,rng=>rng.next()*100<chance)});
+  p.away.push({id:h.id,kind:"family",person:q.person,back,asked:true,scene:q.scene,relative:q.relative,chance,returns:roll(t,rng=>rng.next()*100<chance)});
   t.party=t.party.filter(id=>id!==h.id);
   if(t.leader===h.id)delete t.leader;
   (p.visits[h.id]??={}).family=t.day;
@@ -171,7 +180,9 @@ function nextScene(t:TownState,h:Hero,kind:Purpose){
       counts["origin-day/"+at]=1;
       return at;
     }
-    return origins.length+draw(t,"leave-pastime",size-origins.length);
+    const shared=origins.length+draw(t,"leave-pastime",size-origins.length);
+    if(shared===pageant&&t.personal?.requests?.[h.id]?.some(v=>v.kind==="pastime"&&v.scene===pageant))return shared+1;
+    return shared;
   }
   const index=draw(t,"leave-"+kind,size);
   if(kind!=="exam")return index;
@@ -189,6 +200,10 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     (t.sceneCounts??={})["rest/"+h.id]=t.day;
     if(r.relative)markKin(t,h.id,r.relative,"farewell");
     if(r.relative) ((p.goodbyes??={})[h.id]??=[]).push(r.relative);
+    if(r.returns!==undefined){
+      const entry=p.requests?.[r.id]?.at(-1);
+      if(entry){entry.report=r.returns?"Came back on my own terms.":"Stayed with family.";if(r.returns)entry.returned=t.day;}
+    }
     if(r.returns===false){
       quit(h);
       tidyWork(t);
@@ -210,14 +225,20 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   for(const h of t.roster){
     const letters=t.records[h.id]?.letters;
     if(letters?.length&&letters[0]!.due<=t.day&&readyAtHome(h,away)&&!preoccupied(t,h))
-      speak(t,h,"A few days later",letters.shift()!.words);
+    {
+      const letter=letters.shift()!;
+      const entry=p.requests?.[h.id]?.find(v=>v.day===letter.requestDay);
+      if(entry)entry.letter=letter.words;
+      speak(t,h,"A few days later",letter.words);
+    }
   }
   const q=p.need;
   if(q){
     const h=t.roster.find(x=>x.id===q.id);
     if(!h){
       const entry=p.requests?.[q.id]?.at(-1);
-      if(entry&&!entry.outcome)p.requests![q.id]!.pop();
+      if(entry&&!entry.outcome)entry.outcome="cancelled";
+      if(q.relative)markKin(t,q.id,q.relative,"farewell");
       delete p.need;p.next=t.day+5;
     }
     else if(h.injuries.length||h.condition!=="ok")q.due++;
@@ -251,10 +272,13 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
         const kin=relatives(t,h);
         const relative=kind==="family"?kin[p.serial%kin.length]:undefined;
         if(relative){p.lastEmergency=t.day;markKin(t,h.id,relative,"dying");}
-        p.need={id:h.id,kind,scene:nextScene(t,h,kind),phrasing:kind==="family"?undefined:draw(t,"leave-words/"+h.alignment,5),relative,due:t.day+4,next:t.day,later:0};
         const history=(p.requests??={})[h.id]??=[];
-        history.push({day:t.day,kind,scene:p.need.scene!,relative});
-        if(history.length>12)history.shift();
+        const follow=kind==="pastime"?revisit(history,t.day):undefined;
+        p.need={id:h.id,kind,scene:follow?pageant:nextScene(t,h,kind),...follow,
+          phrasing:kind==="family"?undefined:draw(t,"leave-words/"+h.alignment,5),relative,due:t.day+4,next:t.day,later:0};
+        connect(t,h.id,p.need);
+        const {person,parentName,encore,scene}=p.need;
+        history.push({day:t.day,kind,scene:scene!,relative,person,parentName,encore});
         if(kind!=="family")
           (t.sceneCounts??={})["ordinary-next"]=(ordinary.indexOf(kind)+1+draw(t,"ordinary-order",6)%2)%ordinary.length;
         if(first==="family"||p.serial===0)p.nextFamilySlot=p.serial+5+draw(t,"family-window",9);

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.140** · [Changes, test scenarios and results](M11.140.md) · **Next up M11.141–145, families, guardians and friends**
+**Current build M11.145** · [Changes, test scenarios and results](M11.145.md) · **Next up M11.146–150, civilian lives and homes**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -25,12 +25,12 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 126–130 | Alignment costs, morale preview and voluntary changes after repeated decisions | [Notes and checks](M11.135.md) |
 | 131–135 | Personal days, request history, emergency spacing and guild dialogue | [Notes and checks](M11.135.md) |
 | 136–140 | Decisions, temporary crews, cage fares, level-up review, workshop orders, personal calendars and alignment pacing | [Notes and checks](M11.140.md) |
+| 141–145 | Persistent households, guardians, friends, parent and child links, leave records and save migration | [Notes and checks](M11.145.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 141–145 | Persistent family trees, guardians, friends and other links outside the guild. Reconcile existing relationships and save history. |
 | 146–150 | Give civilians stable identities, homes, ages and occupations. Establish who lives in town and who is elsewhere. |
 | 151–155 | Evolve personal events over believable periods. Remember who asked, whom the request concerned, what the player decided and what happened afterwards. |
 | 156–160 | Show who is exposed during a raid. Give warning and choices about shelters and evacuation. |
@@ -116,10 +116,40 @@ All 13 leave requests were granted, including one family emergency. The roof ope
 | 186–195 | Check how long conviction changes take, whether personal ties matter and whether disagreement can coexist with loyalty. |
 | 196–205 | Count repeated premises as well as identical lines across books, pay, favours, study and homecomings. Verify distinct voices across several guilds. |
 
-Gold fell to 12 on day 42 and ended at 2,229 after sales, with 36 defence and 28 gold in daily costs. Stores held 87 iron ore, 68 timber and only one deep silver. Keep income steady. Alongside 141–145, compare a priced merchant order for a specific shortage with obtaining it through expeditions. Avoid blanket ore deliveries that remove the reason to descend.
+Gold fell to 12 on day 42 and ended at 2,229 after sales, with 36 defence and 28 gold in daily costs. Stores held 87 iron ore, 68 timber and only one deep silver. Keep income steady. See the M11.140 shortage review below for the merchant order comparison. Avoid blanket ore deliveries that remove the reason to descend.
+
+## M11.140 day 120 · UI playthrough
+
+Fresh guided camp in Chromium. The guild opened on day 10. Party A reached floor 4 on day 114 and returned again on day 119. Party B reached floor 2. Seven heroes finished with four shards and 8 Renown. Dunja died on day 54 and returned four days later. These observations are from M11.140, before the [M11.141–145 changes](M11.145.md).
+
+### What to preserve
+
+- **Ordinary lives.** Twelve requests included one dying relative. Elian sat where a friend's child could see him from the stage on day 113–114. The tree waved back. A pressed leaf arrived on day 120. Other highlights were Eleri’s third-place pumpkin, Bruna’s crooked honey jar and Iona’s rubbing of her father’s tally. No guild reward needed.
+- **Relationships across alignment.** Eleri and Juno disagreed over whom to save on day 18. Juno held the lantern on day 20, Eleri covered the last hour of watch on day 21 and they sat together after Dunja’s death. Their disagreement made the friendship more convincing.
+- **Consequences.** Juno remembered thirteen returns with Dunja. The Temple charged 180 gold and three bone dust. Dunja lost two levels and earned her way back to level 5. The old memorial message acknowledged her return. Keep the memory and retire stale prompts.
+- **Everyday controls.** Later returned the Library choice on its deadline. Bruna covered Iona’s ferry visit without overwriting Party A. The sawmill and forge made an iron shield in one night, and Bruna could equip it on departure. Temple care shortened Dunja’s recovery in time for a second floor 4 trip.
+
+### Findings and follow-up checks
+
+| When | Evidence and action |
+|---|---|
+| 141–145 | Three identical supper entries on resurrection and the same painted cup from Dunja to Eleri on days 91 and 105. Added distinct witness responses and gift history per pair. Check reactions to repeat losses. The pageant now records the child and parent and can revisit the player’s decision. |
+| 146–150 | Place named people in town or elsewhere before modelling danger. Keep independent homes for visiting relatives. Check whether the parent, child and household are easy to find after recruitment, departure and reload. |
+| 146–150 UI checks | Commercial deadlines led 36 of 109 recorded briefings. Separate routine offers from urgent personal choices. Retire obsolete memorial prompts (day 106), expose one-trip substitutions and show which party orders will apply. Recheck floor 2 departures after editing floor 1 orders. |
+| 151–155 | Follow Elian’s child contact and Dunja’s promised wedding bell duty. Connect Second Harvest to Winter wheat so players can distinguish recovering seed from deciding its future. Test two simultaneous household needs. The current calendar still offers one request at a time. |
+| 156–175 | The day-70 attack breached by 9 and a Temple repair cost 150 gold. The day-98 siege fell from 42 against 32 to 25 against 38. Show how patrols and returning crews protect specific people. Preserve narrow holds on days 109 and 119. |
+| 176–185 | Party A finished at levels 5–7, B at 6. Check XP recovery after resurrection and how readily someone can diagnose Elian’s persistent low morale. Test reserving a finished item for a named wearer. |
+| 186–195 | Three heroes ended at one reason out of three. Nobody changed alignment. Test both cooldowns before lowering thresholds. Explore the impact of rescues, carrying bodies home, protecting civilians and taking advantage of loss. Preserve cross-alignment friendships. |
+| 196–205 | Seven diaries had 22 echoes, 21 returns above ground and 17 “We made it home” endings. Use details from the trip or leave a factual entry. Fencing books on days 25/79 and sealed letters on days 39/86 repeated choices and rewards. Vary the outcomes too. |
+
+### Shortage review
+
+Gold was 124 on day 30, 174 on day 60, 44 on day 63, 1,193 on day 100 and 1,170 on day 120. The guild held 94 iron ore, 44 silk and zero deep silver. Cage 2 cost 500 gold, ten ore and four silver. Even after paying the gold price, 670 gold would remain. Cutting income would leave the same material shortage.
+
+For the next economy check alongside 146–150, compare targeted expedition guidance against a limited merchant quote after discovery. A hypothetical 100 gold per silver would leave 270 after the upgrade, under two weeks of retainers at 24 per day. Measure delays and the cost of bypassing exploration before introducing a price. No merchant orders or income changes in 141–145.
 
 ## Next playtest
 
-Start fresh with the guide and play through day 120. Track decisions missed on busy days, deferrals across reload, investigation dates, cover during leave, walking versus riding and manual perks for both crews. Record leave intervals, named relationships, repeated scenes and the specific deeds behind each alignment decision.
+Start fresh with the guide and play through day 120. Continue until a named child returns if possible. Compare attending the pageant with missing it across separate saves. Check that the person on the original request, in the family list and in the later letter is the same. Track decisions missed on busy days, deferrals across reload, investigation dates, cover during leave, walking versus riding and manual perks for both crews. Record leave intervals, named relationships, repeated scenes and the specific deeds behind each alignment decision.
 
 Record balances on days 30, 60, 100 and 120, sales, reserves after payroll and missed wages. Compare a specialist reservation with a linked workshop order. Check when Temple and Tavern services change a departure. Try both siege preparations, patrols and a major repair. Reconcile the forecast with the report, especially when a passing patrol intervenes or a deep floor is still out of reach.

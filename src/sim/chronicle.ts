@@ -118,7 +118,10 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     (result.outcome==="retreated"?"We turned back.":result.party?.some(x=>x.condition==="dead")?"We came home short.":
       [ "We made it home.","Daylight again.","I’ll sleep well tonight.","I signed us back in.","Time to clean the kit.","I can still hear the echo.","Back above ground.","I’ve shaken the grit out of my boots." ][draw(t,"trip-home/"+h.id,8)]!),rec.trips===1);
   for(const lost of result.party??[])if(lost.condition==="dead")
-    note(t,h.id,lost.name+" died on our trip. I kept looking back for them.");
+    note(t,h.id,lost.name+" died on our trip. "+[
+      "I kept looking back for them.", "I counted the packs twice at the gate.", "I had to tell the clerk. I made them put the pen down first.",
+      "Nobody spoke on the way up.", "I still have the last bit of bread we shared.", "I wish I could remember the last thing I said."
+    ][Math.max(0,result.party!.findIndex(x=>x.id===h.id))%6]);
   for(const saved of result.rescued??[])note(t,h.id,"We brought "+saved.name+" out alive.");
   for(const e of result.log)if(e.rivalHero===h.id)note(t,h.id,e.text);
   if(life.relic){

@@ -55,8 +55,8 @@ it("keeps historical grief and fear but updates the current memory",()=>{
   mournFriend(t,b.id,b.name);
   welcomeBack(t,b);
   expect(a.memories?.fear).toBe(1);
-  expect(a.memories?.recent[0]?.words).toContain("again");
-  expect(t.records[a.id]?.diary?.some(e=>e.words.includes("leave room"))).toBe(true);
+  expect(a.memories?.recent[0]?.words).toContain("I let "+b.name+" read one of the letters");
+  expect(t.records[a.id]?.diary?.some(e=>e.words.includes("I keep starting letters to "+b.name))).toBe(true);
 });
 it("the survivor remembers both casualties and rescues",()=>{
   const t=guild(),{a,b}=bond(t),result=visit(1);

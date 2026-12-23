@@ -1,5 +1,5 @@
 import {diversify,syncFamilies} from "./origins";
-import { clerkName } from "./clerk";
+import { reservedNames } from "./names";
 import { emptyCompanions } from "./companions";
 /**
  * Starting a town, and the daily crop of recruits.
@@ -16,22 +16,7 @@ import { kitOut } from "./gear";
 import { storyDay } from "./story";
 
 export function pickName(town: TownState, names: readonly string[], rng: Rng): string {
-  const taken = new Set([...town.roster, ...town.recruits].map((h) => h.name));
-  for (const r of town.folk?.residents ?? []) taken.add(r.hero.name);
-  for(const v of town.evenings?.contacts??[])taken.add(v.hero.name);
-  if(town.evenings?.visitor)taken.add(town.evenings.visitor.hero.name);
-  if(town.evenings?.pending?.guest)taken.add(town.evenings.pending.guest.name);
-  for(const site of town.sites)for(const x of site.trapped)taken.add(x.hero.name);
-  for(const x of [...town.memorial,...town.departed])taken.add(x.name);
-  for(const x of [...town.settlement?.retired??[],...town.companions.exits??[]])taken.add(x.hero.name);
-  for(const o of town.offers)if(o.hero)taken.add(o.hero.name);
-  for(const r of Object.values(town.records))if(r.unfinishedTrail)taken.add(r.unfinishedTrail.name);
-  for(const body of town.bodies) taken.add(body.hero.name);
-  for(const q of town.stories?.threads??[]){
-    taken.add(q.name);
-    if(q.heirName)taken.add(q.heirName);
-  }
-  taken.add(clerkName(town.advisor?.seed ?? town.seed));
+  const taken=reservedNames(town);
   if(!names.length)names=["Visitor"];
   const free = names.filter((n) => !taken.has(n));
   if (free.length) return rng.pick(free);
