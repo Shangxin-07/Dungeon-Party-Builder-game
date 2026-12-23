@@ -22,7 +22,7 @@ export function Settlement({town:t,act}:{town:TownState;act:Act}){
     <summary>Life in town · savings & ambitions{crew.some(h=>trips(t,h)>=retireAt(t,h))?" · retirement":""}{ready?" · "+ready+" can invite someone":""}</summary>
     <p>Pay and shares go into personal purses. Each week one person can buy missing kit or give a friend a gift. Your treasury is untouched.</p>
     <label><input type="checkbox" checked={!!t.settlement?.careful} onChange={()=>act(toggleCare)}/> Quiet outings · no wagers, forbidden reading or sparring injuries on routine visits</label>
-    {t.evenings?.contacts?.filter(v=>crew.some(h=>h.id===v.from)).map(v=><div key={v.hero.id}>
+    {t.evenings?.contacts?.filter(v=>!v.recalled&&crew.some(h=>h.id===v.from)).map(v=><div key={v.hero.id}>
       {v.name}’s {v.relation} · {v.hero.name} <button disabled={!!t.evenings?.visitor||t.evenings?.pending?.kind==="invite"||t.roster.length>=rosterSize(ix,t)}
         onClick={()=>act(u=>recallGuest(ix,u,v.hero.id))}>Invite back once · 5 days</button></div>)}
     <p>Invite once per veteran. Retirement timing varies with ambition, injuries, morale and personal goals. Only you can approve it.</p>

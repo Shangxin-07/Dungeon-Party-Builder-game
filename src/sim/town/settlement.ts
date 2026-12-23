@@ -1,3 +1,4 @@
+import {houseGuest} from "./civilians";
 import {draw} from "./episodes";
 import {preoccupied} from "./mood";
 import {diversify} from "./origins";
@@ -193,6 +194,7 @@ export function callFriend(ix:Index,town:TownState,id:string,names:readonly stri
   t.evenings??={last:-10,recent:[],speakers:[],log:[]};
   (t.sceneCounts??={}).inviteDay=t.day;
   t.evenings.visitor={hero:guest,from:id,name:h.name,relation,until:t.day+4};
+  houseGuest(t);
   t.recruits.unshift(guest);
   life(t).called.push(id);
   memory(t,h,"A letter home","My "+relation+" "+guest.name+" is looking for work through day "+(t.day+4)+". 20 gold off signing.");

@@ -1,3 +1,4 @@
+import {Homes} from "./Homes";
 import { Reflection } from "./Outlook";
 import { Compare } from "./Forge";
 import {FamilyHistory} from "./FamilyHistory";
@@ -117,6 +118,7 @@ export function Roster({
       </details>}
       {town.personal?.away.map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
       {party}
+      <Homes town={town}/>
       {!town.camp && <Settlement town={town} act={act}/>}
       {home.length ? (
         <ul className="hero-cards">

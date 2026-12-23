@@ -1,3 +1,4 @@
+import {populateHomes} from "./town/civilians";
 import {migratePeople} from "./town/migratePeople";
 import {recoverLinks} from "./town/people";
 import {syncFamilies} from "./town/origins";
@@ -297,6 +298,10 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   },
   // Old reports cannot reliably identify who witnessed each rescue.
   // Personal histories start on the first relevant event. No invented past trips.
+  35: (_ix, old) => {
+    populateHomes(old as unknown as TownState);
+    return {...old,version:36};
+  },
   34: (ix,old) => {
     migratePeople(ix,old as unknown as TownState);
     return {...old,version:35};

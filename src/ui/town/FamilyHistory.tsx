@@ -1,3 +1,4 @@
+import { HomeLine } from "./Homes";
 import type { TownState } from "../../sim/town/state";
 import type { Hero } from "../../sim/hero";
 import { visits } from "../../sim/town/visitHistory";
@@ -14,6 +15,12 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
       {family && (
         <details>
           <summary>Family · {family.home} · Friends and connections</summary>
+          {h.civilian && (
+            <div>
+              Before joining the guild
+              <HomeLine town={town} life={h.civilian} />
+            </div>
+          )}
           {family.members
             .filter((id) => id !== h.id)
             .map((id) => (
@@ -36,6 +43,12 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
               <div key={role}>
                 {k.personId && town.people?.[k.personId]?.name} · {role} · {k.state}
                 {k.day !== undefined ? " · day " + k.day : ""}
+                <HomeLine
+                  town={town}
+                  life={town.people?.[k.personId ?? ""]?.life}
+                  former={k.state !== "alive" && k.state !== "dying"}
+                  day={k.day}
+                />
                 {family.members
                   .filter((id) => id !== h.id)
                   .flatMap((id) =>
@@ -57,6 +70,7 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
                 {x.parent && town.people?.[x.parent]
                   ? "child of " + town.people[x.parent]!.name
                   : x.role}
+                <HomeLine town={town} life={x.life} />
               </div>
             ))}
           {people
@@ -70,6 +84,7 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
             .map((x) => (
               <div key={x.id}>
                 {x.name} · niece · daughter of {family.names?.[x.parent!] ?? "my sibling"}
+                <HomeLine town={town} life={x.life} />
               </div>
             ))}
           {(town.companions.bonds[h.id] ?? [])
@@ -84,6 +99,7 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
               v?.from === h.id && (
                 <div key={v.hero.id}>
                   {v.hero.name} · {v.relation}
+                  <HomeLine town={town} life={v.hero.civilian} />
                 </div>
               ),
           )}
@@ -104,7 +120,8 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
                     : q.outcome === "left"
                       ? "left without leave"
                       : (q.outcome ?? "waiting")}
-                  {q.deferred ? " · asked to wait ×" + q.deferred : ""} · {q.title ?? line(q, 0, town)}
+                  {q.deferred ? " · asked to wait ×" + q.deferred : ""} ·{" "}
+                  {q.title ?? line(q, 0, town)}
                 </p>
                 {q.report && (
                   <p>
