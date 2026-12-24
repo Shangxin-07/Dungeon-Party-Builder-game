@@ -15,7 +15,15 @@ const pairs=[
   ["The way back","found a map with no landmarks","found a compass etched with a map legend",
    "We marked the safe turns in chalk. The last arrow points straight home."],
   ["A song in parts","found a score with no words","found the verses sewn inside a fiddle case",
-   "We played the tune at supper. By the third verse everyone knew the chorus."]
+   "We played the tune at supper. By the third verse everyone knew the chorus."],
+  ["A pocket of stars","found a pierced tin lantern","found its little wheel of glass",
+   "We lit it in the bunkroom. For once we slept under the stars."],
+  ["The missing hour","found the hands of a clock","found a dial with thirteen marks",
+   "We hung it over the door. The extra hour is ours for cards."],
+  ["A narrow crossing","found a little clay boat","found two clay figures with oars",
+   "We floated them in the trough. They made the far bank before we did."],
+  ["The last stitch","found a sampler with a bare corner","found a needle threaded in gold",
+   "We stitched our initials in the gap. Mine are upside down."]
 ] as const;
 
 // The pair has its own objective. Neither personal trail nor its inheritance depends on this.

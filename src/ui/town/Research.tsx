@@ -1,3 +1,4 @@
+import { knownMonsters } from "../../sim/research";
 /**
  * Research at the Library (M7.07, DESIGN.md §17.7): who's at the desks and
  * what they study, how far each topic has got, and what finishing it gives.
@@ -24,6 +25,7 @@ const pts = (n: number) => String(Math.round(n * 10) / 10);
 
 export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
   const desks = researchDesks(ix, town);
+  const met=knownMonsters(town,false);
   const r = town.research;
   const topics = researchTopics(ix, town);
   const open = topics.filter((x) => !x.done);
@@ -57,7 +59,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
           : "build a Library to start"
       }
     >
-      {fieldCases(ix,town).map(q=><p className="small" key={q.id}>
+      {fieldCases(ix,town).map(q=><p id={"field-"+q.id} className="small" key={q.id}>
         Missing shard evidence · floor {q.floor} · {Math.min(3,q.count)}/3 successful non-rescue trips with this as the deepest floor.{" "}
         <button disabled={q.count<3} onClick={()=>act(t=>investigateReports(ix,t,q.id))}>
           Investigate {ix.monster(q.id).name}
@@ -161,7 +163,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
                       ? "on the shelf"
                       : x.kind === "shard"
                         ? "a shard"
-                        : TIER_NAMES[x.tier ?? 1]!.toLowerCase()}
+                        : x.tier===1 && !met.has(x.id.slice(8)) ? "field report" : TIER_NAMES[x.tier ?? 1]!.toLowerCase()}
                   </span>
                 </td>
                 <td className="small">

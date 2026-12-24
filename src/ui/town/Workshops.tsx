@@ -1,3 +1,4 @@
+import { stalledWorkshops } from "../../sim/town/workshops";
 import {EQUIP_SLOTS} from "../../sim/hero";
 import {describeItem} from "./shared";
 import {queueChain,chainQuote,waitingOnParts,componentPlan,queueComponents,batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
@@ -43,6 +44,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   const working = open.reduce((n, id) => n + (town.workshops[id]?.queue.length
     ? benches(ix, town, id) - availableBenches(ix, town, id) + benchFolk(ix, town, id) : 0), 0);
   const queued = open.reduce((n, id) => n + (town.workshops[id]?.queue.length ?? 0), 0);
+  const stalled=stalledWorkshops(ix,town).map(id=>ix.building(id).name);
   const idle=open.filter(id=>town.workshops[id]?.workers.length&&!town.workshops[id]?.queue.length);
   const rules = ix.lib.workshops;
   return (
@@ -51,7 +53,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
       title="Workshops"
       summary={
         open.length
-          ? `${working} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued${idle.length?" · idle workers at "+idle.map(id=>ix.building(id).name).join(", "):""}`
+          ? `${stalled.length?"Needs a worker · "+stalled.join(", ")+" · ":""}${working} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued${idle.length?" · idle workers at "+idle.map(id=>ix.building(id).name).join(", "):""}`
           : "build a Sawmill, Blacksmith or Apothecary"
       }
     >
@@ -96,7 +98,7 @@ function Shop({
   const eta = queueDays(ix, town, id, below);
   const cover=eta[0]===Infinity?reliefWorker(ix,town,id):undefined;
   const free = town.roster
-    .filter((h) => !benchOf(town, h.id) && canWork(h, below) && !h.untrained)
+    .filter((h) => !benchOf(town, h.id) && canWork(h, below))
     .sort((a, b) => (front ? workRate(ix, b, front) - workRate(ix, a, front) : 0));
   let total = 0;
   const all = recipesAt(ix, town, id);

@@ -55,6 +55,8 @@ it("records a real homecoming and preserves firsts across diary rollover",()=>{
 it.each(library.backstories.map(b=>b.id))("follows %s through distinct expeditions and retains gear",story=>{
   const t=guild(),h=t.roster[0]!;
   h.backstory=story;
+  // This test exercises the original attack relic. Other tests cover both campaign orders.
+  h.legacy={stage:0,sets:{},branch:0};
   const path=trail(h);
   const visit=(...floors:number[])=>chronicle(ix,t,h,{
     outcome:"returned",deepestFloor:Math.max(...floors),

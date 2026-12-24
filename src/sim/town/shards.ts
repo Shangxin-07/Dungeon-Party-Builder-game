@@ -197,3 +197,16 @@ function foundWords(ix: Index, source: ShardSource): string {
   if (source.kind === "cache") return `Found hidden on floor ${source.floor}.`;
   return `Dug out on floor ${source.floor}, where the Library said.`;
 }
+
+/** Keep later discoveries from moving the goalposts for the first stone. */
+export function shardSummary(floors:ReturnType<typeof shardProgress>) {
+  const totals = new Map<string,{found:number;need:number}>();
+  for (const f of floors) {
+    const stone=stoneName(f.set);
+    const row=totals.get(stone) ?? {found:0,need:0};
+    row.need+=f.need;
+    row.found+=f.shards.filter(x=>x.state==="found").length;
+    totals.set(stone,row);
+  }
+  return [...totals].map(([stone,x])=>stone+" · "+x.found+" of "+x.need+" shards found").join(" · ");
+}

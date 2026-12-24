@@ -213,7 +213,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.title=e.monster?"The book behind the shelf":"The nameless manual";
     e.text="Someone hid a fencing manual in the Library. "+(e.monster?"There’s a sketch of the "+ix.monster(e.monster).name+" in the margin. ":"")+"The last page is writing my name.";
     const index=rotate(t,"book",5+shelf.length);
-    const volume=e.volume=index<5 ? index : index-index%5+draw(t,"shelf-"+Math.floor(index/5),5);
+    const volume=e.volume=index-index%5+draw(t,"shelf-"+Math.floor(index/5),5);
     if(volume===1){
       e.title="Ink under the binding";
       e.text="There’s a letter sewn into the spine of this old drill book. "+

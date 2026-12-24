@@ -77,7 +77,9 @@ it.each(library.backstories.map(b=>b.id))("two distinct %s trails keep the corre
     for(let i=0;i<2;i++)chronicle(ix,saved,h,visit(path.floor),0);
     expect(h.legacy?.relic?.name).toContain(path.name);
   }
-  expect(["accuracy","initiative","resist","evasion"]).toContain(saved.roster[1]?.legacy?.relic?.bonus);
+  const bonuses=saved.roster.slice(0,2).map(h=>h.legacy?.relic?.bonus);
+  expect(bonuses.filter(b=>b==="attack")).toHaveLength(1);
+  expect(["accuracy","initiative","resist","evasion"]).toContain(bonuses.find(b=>b!=="attack"));
 });
 it("the heir finishes the second version of a dead hero’s trail",()=>{
   const t=guild(),{a,b}=bond(t);

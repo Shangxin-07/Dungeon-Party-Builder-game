@@ -67,7 +67,7 @@ export function floorWay(ix:Index,stone:string,floor:number){
   const gift=gifts[floor];
   if(!way || !gift)return way;
   const [name,text,effect]=gift;
-  return {...way,blessing:{name,text:way.blessing.text+" "+text,effects:[...way.blessing.effects,effect]}};
+  return {...way,blessing:{name,text:text+" Also grants "+way.blessing.name+".",effects:[...way.blessing.effects,effect]}};
 }
 
 /** The gateways holding now, and the blessing each gives. Breached ones give nothing. */

@@ -1,3 +1,5 @@
+import { shardSummary } from "../../sim/town/shards";
+import { fieldCases } from "../../sim/town/research";
 import { useMemo, useState } from "react";
 import { compareSettings, maintenance, reinforce, gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
 import { huntHint } from "../../sim/town/shards";
@@ -41,21 +43,24 @@ const KIND = { bearer: "Carried", cache: "Hidden", library: "Library" } as const
 export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
   const floors = shardProgress(ix, town);
   if (!floors.length) return null;
-  const found = floors.reduce((n, f) => n + f.shards.filter((x) => x.state === "found").length, 0);
+  const progress=shardSummary(floors);
   const step = storyStep(ix, town);
   const { rank, next } = renownRank(ix, town.renown);
   const d = ix.lib.renown.deeds;
   const sealed = Object.keys(town.dungeon.stones).length;
-  const need = floors.reduce((n, f) => n + f.need, 0);
+
   return (
     <Fold
       id="hearthstone"
       title="The Hearthstone"
-      summary={`${found} of ${need} shards found${sealed ? `, ${sealed} ${sealed === 1 ? "floor" : "floors"} sealed` : ""}`}
+      summary={`${progress}${sealed ? `, ${sealed} ${sealed === 1 ? "floor" : "floors"} sealed` : ""}`}
     >
       <div className="guild-plan small">
         <strong>{step.goal || (sealed < floors.length ? "Set a Seal Stone for another page" : "The next lead")}</strong>
         <p>{step.text}</p>
+        {fieldCases(ix,town).map(q=><button key={q.id} className="link" onClick={()=>showFold("research","field-"+q.id)}>
+          Missing shard · {ix.monster(q.id).name} · floor {q.floor} · {q.count>=3?"Investigate field reports":q.count+"/3 successful trips"} → Library
+        </button>)}
         {step.missing && step.missing.length>1 && <details>
           <summary>Other missing shards for floor {step.floor} ({step.missing.length-1})</summary>
           {step.missing.slice(1).map((s,i)=><p key={i}>{s.text}</p>)}
@@ -333,8 +338,12 @@ export function Gateway({ town, floor, act }: { town: TownState; floor: number; 
         <p className={g.damaged ? "muted" : undefined}>
           Blessing, <strong>{g.way.blessing.name}</strong>
           {g.damaged ? " (lost while it's breached)" : ""}: {g.way.blessing.text}
+
         </p>
       ) : null}
+      {g.way && floor>1 && <details><summary>Forging benefits · {stoneOf(ix,g.stone)?.way?.blessing.name}</summary>
+        {stoneOf(ix,g.stone)?.way?.blessing.text}
+      </details>}
       {g.damaged ? (
         <p className="bad">
           Breached: it stands open, whatever it's set to, until it's mended (

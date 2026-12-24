@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.250a–250n · The last descent
+
+- Put a fit porter to work at half pace. The morning briefing flags a stalled queue even before settlers arrive.
+- Saved crews can welcome a returning member back into an unchanged selection. Skipping the opening provides a Palisade, Gate and timber while keeping your first hires free.
+- Heroes remember a second loss after a resurrection. Companion requests leave more room between trips. Friends, readers and recruits draw on a wider range of stories.
+- Follow missing shard evidence directly to the Library. Each stone has its own shard total. Compare the local blessing with the benefits of the forging path.
+- Confirm the order to shut down a heart before leaving. The Hearthborn has a stronger escort. The return report and ending remember the outcome and the cost.
+
 ## M11.226–250 · Keeping the stairs safe
 
 - Reinforce a gateway before it breaks. Compare the effect of Shut, Trickle and Open over five nights, including what happens to the gateway above.

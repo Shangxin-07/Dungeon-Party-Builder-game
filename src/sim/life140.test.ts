@@ -1,3 +1,4 @@
+import {draw} from "./town/episodes";
 import {it,expect} from "vitest";
 import {heroNames,library} from "../content";
 import {campaignNames} from "../content/names";
@@ -132,7 +133,10 @@ it("the ledger can supply bandages and cannot be claimed twice",()=>{
   const t=guild();
   t.buildings.library=1;
   t.records[t.roster[0]!.id]!.trips=1;
-  t.sceneCounts={book:3};
+  for(let i=0;i<5;i++){
+    t.sceneCounts={book:i,"shelf-0":i};
+    if(draw(structuredClone(t),"shelf-0",5)===3)break;
+  }
   eveningDay(ix,t,heroNames);
   expect(t.evenings?.pending?.volume).toBe(3);
   const u=chooseEvening(ix,t,t.day,0);

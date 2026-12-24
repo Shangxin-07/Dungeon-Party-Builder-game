@@ -50,6 +50,12 @@ export function line(
 ) {
   const person = q.personId ? t?.people?.[q.personId] : undefined;
   const name = person?.name;
+  if(q.follow?.event==="bells" && q.alternate) return [
+    "Two old ringers are getting married. They’ve asked me to take the smallest bell.",
+    "They tugged the ropes on their way out, still holding hands. We rang till dark.",
+    "I heard the little bell come in late. I knew exactly where I’d have been standing.",
+    "They’ve sent me the ribbon from the little bell. I tied it round my wrist."
+  ][i]!;
   if(q.follow)return followWords(q.follow,name??"My friend",i);
   const parent = person?.parent ? t?.people?.[person.parent]?.name : undefined;
   if (q.encore && name)

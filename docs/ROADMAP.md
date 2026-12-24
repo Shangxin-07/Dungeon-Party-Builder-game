@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M11.250 release candidate** · [Changes and campaign checks](M11.250.md) · **Next up · Guided playthrough to the final choice**
+**M11.250n · Implemented locally** · [Closeout and guardian comparison](M11.250n.md) · **Next up · Crew-size checks and guided playthrough to the final choice**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -45,6 +45,9 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 236–240 | Morning priorities, decision deadlines, dated news, workshop cover and clearer controls | [UI checks](M11.250.md) |
 | 241–245 | Day-500 policy comparisons, full gateway chain, combat and both endings | [Campaign evidence](M11.250.md#matched-campaign-comparison) |
 | 246–250 | Review, performance, compatibility, help, changelog and release preparation | [Reproduction](M11.250.md#reproduction) |
+| 250a–250e | Porter staffing, stalled work, saved crews, research wording and skipping the opening | [Staffing and UI](M11.250n.md#implementation-and-checks) |
+| 250f–250i | Campaign variation, guild memory, companion pacing and grief after resurrection | [Narrative checks](M11.250n.md#implementation-and-checks) |
+| 250j–250n | Heart orders, act totals, guardian simulations, iron bands and save compatibility | [Guardian evidence](M11.250n.md#guardian-comparison) |
 
 ## M11.216–225 · Reviewed in two day-250 campaigns
 
@@ -260,7 +263,13 @@ Both players trusted the forecasts. One finished with two active gateways, two r
 
 ## M11.250 · Balance release candidate
 
-The scheduled implementation ends at 250. Three matched simulations completed 500 nights. The aggressive policy left 34 memorial entries. The expansion policy placed four stones but finished with the fourth breached. Late cash accumulation, repeated prompts and endgame staffing remain risks. [Results and limits](M11.250.md#matched-campaign-comparison)
+The numbered balance pass ended at 250. Three matched simulations completed 500 nights. The aggressive policy left 34 memorial entries. The expansion policy placed four stones but finished with the fourth breached. Late cash accumulation, repeated prompts and endgame staffing remain risks. [Results and limits](M11.250.md#matched-campaign-comparison)
+
+## M11.250n · Act One feedback and closeout
+
+The guided M11.250 campaign shut off the Hearthstone on day 178. One hero survived the last descent. An independent tester skipped the opening and finished on day 272 with eight heroes and no deaths. Both kept all four gateways intact. Their final treasuries were 1,074 and 1,423 gold respectively. Keep gold generation and gateway pressure steady.
+
+The [250a–250n checklist](M11.250n.md) closes the implementation pass. Deployment and playtest sign-off remain open. The matched simulations show a clear risk for five and six heroes and no losses for eight. Revisit the escort if the extra losses fall exclusively on smaller crews. Compare first-day workshop staffing, iron band availability and repeat dialogue across saves.
 
 ## Next playtest
 

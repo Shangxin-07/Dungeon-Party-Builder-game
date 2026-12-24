@@ -483,7 +483,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <ServicesLink town={town}/>
         {!town.camp&&!town.closed&&stalledWorkshops(ix,town).map(id=>
           <button key={id} className="link" onClick={()=>showFold("workshops","bench-"+id)}>
-            {ix.building(id).name} · queue needs a worker
+            <strong className="warn">{ix.building(id).name} · {ix.recipe(town.workshops[id]!.queue[0]!.recipe).name} paused · Assign hero or porter</strong>
           </button>)}
         {town.reservation&&<button className="link" onClick={()=>showFold("buildings","town-services")}>
           Reserved gear · collect by day {town.reservation.until} or lose {town.reservation.deposit} gold

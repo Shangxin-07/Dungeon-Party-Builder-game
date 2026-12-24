@@ -1,3 +1,4 @@
+import { draw } from "./episodes";
 import { nameHouseholds } from "./people";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
@@ -37,6 +38,7 @@ export function diversify(ix: Index, t: TownState, h: Hero) {
       (x) => x.weight,
     ).id;
   counts["origin/" + h.backstory] = first.total + 1;
+  h.originDetail=draw(t,"origin-detail/"+h.backstory,5);
   return h;
 }
 

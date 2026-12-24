@@ -1,3 +1,4 @@
+import { rememberLineup } from "./lineup";
 import { huntRelief } from "./gateways";
 import { experienceRate } from "../progression";
 import { workplace } from "./settlement";
@@ -471,6 +472,10 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     const filed = t.parties.find(p => p.heroes.length === o.heroes.length && p.heroes.every(id => o.heroes.includes(id)));
     if (filed && !t.orders.rescue) t.orders = structuredClone(filed.orders);
     t.party = o.heroes.filter(ready);
+    delete t.restoreCrew;
+    if(filed && t.party.length<o.heroes.length){
+      rememberLineup(t,o.heroes,o.leader);
+    }
     t.porters = o.porters.filter(ready);
     if (o.leader && t.party.includes(o.leader)) t.leader = o.leader;
   }

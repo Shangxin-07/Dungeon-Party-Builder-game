@@ -1,3 +1,4 @@
+import { refill } from "./lineup";
 import { resolveLoss } from "./lossReport";
 import {note} from "../chronicle";
 import {rememberDeath,welcomeBack} from "./care";
@@ -120,6 +121,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   h.hp = Math.max(1, Math.round((maxHp(ix, h) * ix.lib.fallen.resurrectedHpPercent) / 100));
   applyMorale(ix, h, { resurrected: 1 }, t.day);
   t.roster.push(h);
+  refill(ix,t);
   t.bodies = t.bodies.filter((x) => x !== b);
   t.memorial = t.memorial.filter((m) => m.heroId !== h.id);
   for(const v of t.stories?.tributes??[])if(v.fallen===h.id&&!v.ending){

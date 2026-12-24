@@ -16,7 +16,7 @@ export default defineCoreRules({
   // The Foreman's last page says where he'll be waiting.
   revealedBy: "flooded-shafts-sealed",
   guardian: "hearthborn",
-  escort: 0.5,
+  escort: 1,
   walkHours: 2,
   shutHours: 6,
   text: {

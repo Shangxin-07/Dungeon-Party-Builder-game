@@ -95,6 +95,9 @@ function ActOneEnding({ town }: { town: TownState }) {
   const [closed, setClosed] = useState(() => closedFor().includes(id));
   if (!shut || closed) return null;
   const last = endingPage(ix,town,ix.lib.hearts[0]!.id);
+  const final=town.trips.find(x=>!x.account && x.result.core?.shut && x.result.core.heart===ix.lib.hearts[0]!.id);
+  const lost=final?.result.party.filter(h=>h.condition==="dead").map(h=>h.name) ?? [];
+  const living=final?.result.party.filter(h=>h.condition!=="dead").map(h=>h.name) ?? [];
   const fallen = town.memorial.length;
   const close = () => {
     closeEnding(id);
@@ -109,7 +112,7 @@ function ActOneEnding({ town }: { town: TownState }) {
       </p>
       <ul className="small">
         <li>
-          {Object.keys(town.dungeon.stones).length} floors sealed, every shard of the Hearthstone
+          {Object.keys(town.dungeon.stones).filter(n=>Number(n)<ix.lib.hearts[0]!.floor).length} floors sealed, every shard of the Hearthstone
           found.
         </li>
         <li>
@@ -121,6 +124,8 @@ function ActOneEnding({ town }: { town: TownState }) {
             : "Nobody on the memorial."}
         </li>
       </ul>
+      {final && <p>{lost.length ? (living.length===1 ? living[0]+" came back alone. " : "We read the names at the gate. ")+
+        "We lost "+lost.join(", ")+" on the last descent." : "Every hero who went to the heart came home."}</p>}
       {last ? (
         <div className="foreman-page">
           {last.page.split(/\n\s*\n/).map((para, j) => (

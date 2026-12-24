@@ -108,17 +108,17 @@ export function CampPanel({ town, act }: { town: TownState; act: Act }) {
               if (
                 !(await askConfirm({
                   message:
-                    "Skip the opening? You'll start with a Guild Hall and proper kit instead.",
+                    "Skip the opening? Start with a Guild Hall, Palisade, Gate and eight timber. Choose your recruits and kit them out.",
                   ok: "Skip it",
                 }))
               )
                 return;
-              act((t) => newTown(ix, heroNames, t.seed));
+              act((t) => newTown(ix, heroNames, t.seed, {skipOpening:true}));
             }}
           >
             Skip the opening
           </button>{" "}
-          <span className="muted">and start with a Guild Hall, ready to delve.</span>
+          <span className="muted">and choose your first crew behind finished walls.</span>
         </p>
       ) : null}
     </Fold>

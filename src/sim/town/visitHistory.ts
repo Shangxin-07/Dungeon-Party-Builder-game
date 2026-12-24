@@ -78,7 +78,8 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
     }
   }
   const { kind, scene, relative, storyId, personId, encore } = q;
-  if(storyId&&alternatives[storyId])q.alternate=!!draw(t,"telling/"+storyId,2);
+  if(q.follow?.event==="bells") q.alternate=!!draw(t,"telling/wedding",2);
+  else if(!q.follow && storyId && alternatives[storyId]) q.alternate=!!draw(t,"telling/"+storyId,2);
   const v: Visit = {
     day: t.day,
     alternate:q.alternate,

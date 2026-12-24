@@ -44,7 +44,7 @@ function witness(t:TownState,h:Hero,id:string,name:string,used:Set<number>,back=
   if(back&&(saved===undefined||!lines[saved]||!eligible(saved)))
     return voice(h,"I’m just glad "+name+" is here again.",name+" walked out of the Temple. I checked twice.","I’m not bloody crying. "+name+" is back.");
   const i=saved!==undefined&&lines[saved]&&eligible(saved)?saved:
-    choices.find(n=>!used.has(n))??choices[0]!;
+    choices.find(n=>n!==b?.mourningLine&&!used.has(n))??choices.find(n=>n!==b?.mourningLine)??choices[0]!;
   if(b&&!back)b.mourningLine=i;
   used.add(i);
   return lines[i]![back?1:0]!;

@@ -1,3 +1,4 @@
+import { refill } from "./lineup";
 import { growingUp } from "./generations";
 import { breach } from "./breach";
 import {resolveSafety,afterSafety} from "./safety";
@@ -577,6 +578,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   growingUp(t);
   releaseCover(ix,t);
   maintain(ix,t);
+  refill(ix,t);
   return t;
 }
 
