@@ -78,3 +78,11 @@
 }
 .town-panes:has(> .ending) { display:block; overflow-y:auto; }
 .fold-actions .btn:has(.crew-mix) { white-space:normal; max-width:100%; text-align:left; }
+.crew-check { display:block; margin-top:.25em; font-size:.92em; }
+.duty-list { flex:1 0 100%; min-width:0; }
+.duty-list summary {
+  display:list-item; cursor:pointer; line-height:1.45; min-height:44px;
+  padding:10px; background:#142335; border:1px solid #756045; border-radius:6px; color:#ffda95;
+}
+.duty-list > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:6px; margin-top:6px; }
+.duty-list button { text-align:left; }

@@ -1,3 +1,4 @@
+import { formationRisk, rescueTiming } from "./overviewStatus";
 import { Badge, Mix } from "../town/Alignment";
 import { bearerTrails } from "../../sim/town/shards";
 import { choices as storyChoices, chosen } from "../../sim/town/routes";
@@ -814,18 +815,23 @@ export function SendButton({
 }) {
   const why = cantLaunch(ix, town);
   const hint = useId();
+  const heroes=town.roster.filter(h=>town.party.includes(h.id));
+  const risk=formationRisk(heroes,town.orders.mission==="rescue");
+  const timing=town.orders.mission==="rescue"?rescueTiming(town):undefined;
+  const note=[risk,timing?.text,why].filter(Boolean).join(" · ");
   return (
     <span className="launch-control">
       <button
         type="button"
         className="btn btn-main"
         disabled={!!why}
-        aria-describedby={why ? hint : undefined}
+        aria-describedby={note ? hint : undefined}
         onClick={() => onLaunch()}
       >
         Send them down
       </button>
-      {why ? <span id={hint} className="small launch-reason">{why}</span> :
+      {note && <span id={hint} className="small launch-reason">{note}</span>}
+      {!why&&
         <button type="button" className="link small" onClick={() => showFold("party", "party-check")}>
           Review readiness
         </button>}
@@ -875,7 +881,9 @@ export function PartiesOnFile({
   // One-click sends, usable with the list folded away.
   const quick = slots.flatMap((slot) => {
     const p = savedParty(town, slot)!;
-    if (!partyOnFile(town, slot).heroes.length) return [];
+    const lineup=partyOnFile(town,slot).heroes;
+    if (!lineup.length) return [];
+    const risk=formationRisk(lineup,town.orders.mission==="rescue");
     let why: string | undefined;
     try {
       why = cantLaunch(ix, pickParty(ix, town, slot));
@@ -904,8 +912,9 @@ export function PartiesOnFile({
         title={why}
         onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
       >
-        Send {p.name}{why&&<span className="blocked"> · {why}</span>}
-        <Mix heroes={partyOnFile(town,slot).heroes} compact/>
+        Send {p.name}{town.orders.rescue&&(town.orders.mission==="rescue"?" · Rescue":" · Recovery")}{why&&<span className="blocked"> · {why}</span>}
+        {risk&&!why&&<span className="warn crew-check">{risk}</span>}
+        <Mix heroes={lineup} compact/>
       </button>,
     ];
   });
@@ -981,7 +990,7 @@ export function PartiesOnFile({
               {issues[0]}{issues.length>1 ? " · +" + (issues.length-1) + " more" : ""} · Pick to review
             </span>
           ) : heroes.length ? (
-            <span className="good">{gap?"Vacancy · review before sending":"Ready for floor "+p.orders.targetFloor+"."}</span>
+            <span className="good">{gap?"Vacancy · review before sending":town.orders.rescue?"Review search orders":"Ready for floor "+p.orders.targetFloor+"."}</span>
           ) : (
             <span className="muted">Nobody from it is left in the guild.</span>
           );
@@ -1052,6 +1061,7 @@ export function PartiesOnFile({
                   </button>
                 </span>
               </div>
+              {!out&&<div className="warn">{formationRisk(heroes,town.orders.mission==="rescue")}</div>}
               <Mix heroes={heroes}/>
               <div className="party-row-faces">
                 {heroes.map((h) => (

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.15 · Guild inbox and correspondence** · [Audit and three town concepts](M12.1.md) · **Next up · M12.16–20, crew readiness, staffing, gates and reports**
+**M12.20 · Crews and town duties** · [Audit and three town concepts](M12.1.md) · **Next up · M12.21–25, player testing and art brief**
 
 ## M12 · Bringing the world to life
 
@@ -36,12 +36,18 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 - **13 · Guild inbox** · Search by speaker or wording. Browse Decisions, Stories, Paused, Advice and Archive. Filter stories to unread letters without losing access to earlier ones.
 - **14 · Answer in context** · Open the relevant speaker, investigation or inherited trail. Answers from the Journal update the same queue. Keep portraits and alignment visible when choosing a reply.
 - **15 · Rereading** · Keep up to 240 past letters alongside the existing conversation journal. Preserve the original wording even when a player responds elsewhere. Older saves can open the archive using their existing journal entries.
-- **16–20** · Connect crew readiness, staffing, gates and reports to the overview. Check rescue and solo departure warnings.
+- **16 · Crew readiness** · Show rested and fit adventurers, vacancies, losses and formation warnings beside saved crew portraits. Open the crew on file or follow an active expedition to its expected return date.
+- **17 · Staffing** · Expand Staffing to see who is working each post and which jobs are running. Morning orders flag paused jobs and suggest cover when available. The paused Blacksmith landmark opens its bench. Review the worker before assigning them.
+- **18 · Gate watch** · Show breaches first, then danger and estimated time remaining. Expand Stores & gates for the full list. Each gateway opens its own controls.
+- **19 · Return reports** · Prioritise losses from today’s returns. Link each report to its own debrief and keep the haul shortcut separate. Partial accounts reveal only what the witness reported. Stack loot choices on narrow screens.
+- **20 · Search and departure** · Link known survivors to the correct site. Compare the earliest supply deadline with arrival using the current Mine Cage. Warn about solo trips and exposed back rows before confirmation. Review party keeps the crew home.
 - **21–25** · Test with new and experienced players. Measure unaided alignment recognition, time to first correct action, navigation errors and lost context before approving the art brief.
 
-### M12.15 · Screen checks
+### M12.20 · Screen checks
 
 Run `npm run build` followed by `npm run test:layout` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser reads the local production build in an isolated profile. CI runs the same checks after building. The phone test searches for one of two investigations, approves it, checks the count and rereads the letter after reloading. It answers the second through the Journal and checks the archive again.
+
+At phone and 4K sizes, use the Blacksmith landmark to cover a stalled job, return to the same landmark, inspect Staffing, visit the breached gate and cancel a solo departure. On the phone also open a report, check the haul choices and review a last-day rescue without dispatching the hero.
 
 | CSS viewport | Review priority |
 |---|---|
@@ -50,7 +56,7 @@ Run `npm run build` followed by `npm run test:layout` with Chrome installed, or 
 | 1366 × 768, 1920 × 1080 | Open a saved crew or the Blacksmith, then return to the originating control. Check the laptop at 200% text size. |
 | 2560 × 1440, 3840 × 2160 | Read crew alignment beside the town. Check larger faces at both a scaled desktop width and native 4K. |
 
-**Field checks still due** · A day-100 save was visually reviewed in Chromium at phone, laptop and 4K sizes. Ask the two testers to check actual hardware, including system scaling, phone browser controls and the on-screen keyboard. Cover mass casualties at high zoom, workshop staffing, long lists of decisions and any remaining hover-only information during M12.11–25.
+**Field checks still due** · A day-100 save was visually reviewed in Chromium at phone, laptop and 4K sizes. Ask the two testers to check actual hardware, including system scaling, phone browser controls and the on-screen keyboard. Cover mass casualties at high zoom, workshop staffing, long lists of decisions and any remaining hover-only information during M12.21–25.
 
 ## M11 · Closed at M11.250n
 

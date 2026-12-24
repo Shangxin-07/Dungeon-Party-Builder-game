@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.16–20 · Crews and town duties
+
+- Review fit adventurers, vacancies, missing front rows and solo trips before departure. See when a crew is expected back.
+- Find a paused Blacksmith from the valley, review a replacement worker and check posts and workshops under Staffing.
+- See the most urgent gateway first. Expand Stores & gates for every seal.
+- Open a return report or rescue site directly. Compare the estimated arrival with the survivors’ remaining supplies. Narrow screens show loot choices beneath each item.
+
 ## M12.11–15 · Guild inbox
 
 - Morning orders, the advisor and Journal share a decision list. Check deadlines separately from unread stories and paused choices.

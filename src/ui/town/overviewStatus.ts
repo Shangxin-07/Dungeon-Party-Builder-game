@@ -1,0 +1,56 @@
+import type { Hero } from "../../sim/hero";
+import type { Index } from "../../sim/library";
+import { awaySet, openPosts, postFolk, postWorkers, rescueSite, type TownState } from "../../sim/town";
+import { rescueArrival } from "../../sim/town/cage";
+import { gatewaysNow } from "../../sim/town/gateways";
+import { readyForRotation } from "../../sim/town/parties";
+import { openWorkshops, queueDays, reliefWorker } from "../../sim/town/workshops";
+
+export function formationRisk(heroes:readonly Hero[],rescue=false){
+  if(!heroes.length)return "";
+  return [heroes.length===1?(rescue?"Solo rescue":"Solo trip")+" · nobody can help if "+heroes[0]!.name+" falls":"",
+    heroes.some(h=>h.row==="front")?"":"No front row"].filter(Boolean).join(" · ");
+}
+
+export function crewReadiness(ix:Index,t:TownState,slot:number,heroes:Hero[]){
+  const p=t.parties[slot]!;
+  const missing=p.heroes.filter(id=>!heroes.some(h=>h.id===id));
+  const fallen=missing.filter(id=>t.bodies.some(b=>b.hero.id===id)||t.memorial.some(m=>m.heroId===id&&m.fate!=="lost")).length;
+  const vacant=missing.length-fallen+(p.former?.filter(x=>!x.replacement&&!missing.includes(x.id)).length??0);
+  const ready=heroes.filter(h=>readyForRotation(ix,t,h)).length;
+  return [ready+"/"+heroes.length+" rested and fit",fallen&&fallen+" fallen",vacant&&vacant+" absent or vacant"].filter(Boolean).join(" · ");
+}
+
+// Never read a hidden site to predict an overdue party's fate.
+export function rescueTiming(t:TownState,site=rescueSite(t)){
+  if(!site||site.unknown||site.outing||!site.trapped.length)return;
+  const arrival=rescueArrival(t,site.floor);
+  const first=Math.min(...site.trapped.map(x=>x.until));
+  const names=site.trapped.filter(x=>x.until===first).map(x=>x.hero.name);
+  return {first,late:arrival>first,text:names.join(", ")+" · supplies through day "+first+
+    " · estimated arrival day "+arrival+(arrival>first?" · likely too late":arrival===first?" · last day of supplies":"")};
+}
+
+export function gateWatch(ix:Index,t:TownState){
+  const rank=["Breached","Urgent","At risk","Watch","Holding","Open"];
+  return gatewaysNow(ix,t).sort((a,b)=>rank.indexOf(a.alert)-rank.indexOf(b.alert)||a.days-b.days||b.percent-a.percent);
+}
+
+export function staffing(ix:Index,t:TownState){
+  const away=awaySet(t);
+  const posts=openPosts(ix,t).map(p=>{
+    const folk=postFolk(ix,t,p.id,away);
+    const workers=postWorkers(ix,t,p.id,away);
+    return {id:p.id,name:p.name,working:workers.length+folk,slots:p.slots,
+      names:[...workers.map(h=>h.name),...(folk?[folk+" townsfolk"]:[])].join(", ")};
+  });
+  const shops=openWorkshops(ix,t).map(id=>{
+    const job=t.workshops[id]?.queue[0];
+    const days=queueDays(ix,t,id,away)[0];
+    const paused=days===Infinity;
+    const spare=paused?reliefWorker(ix,t,id)?.spare.name:undefined;
+    return {id,name:ix.building(id).name,paused,job:job&&ix.recipe(job.recipe).name,
+      status:paused?(spare?"Review cover · "+spare:"Review staffing"):!days?"No orders":days<=1?"Due tonight":"~"+Math.ceil(days)+" days"};
+  });
+  return {posts,shops};
+}
