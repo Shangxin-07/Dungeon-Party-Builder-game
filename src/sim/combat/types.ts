@@ -23,6 +23,7 @@ export interface Fighter {
   side: Side;
   row: Row;
   heroId?: string;
+  character?: { motivation:string; alignment:string };
   monsterId?: string;
   /** A risen guild mate fighting for the dungeon (DESIGN.md §10). */
   risenId?: string;

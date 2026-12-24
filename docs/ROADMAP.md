@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.185** · [Changes, test scenarios and results](M11.185.md) · **Next up M11.186–195, alignment and personality**
+**Current build M11.195** · [Changes and simulation results](M11.195.md) · **Next up M11.196–205, story progression**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -36,17 +36,17 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 166–170 | Bereavement, waiting for news, personal leave, rescuer bonds and lasting memories | [Notes and checks](M11.170.md) |
 | 171–175 | Apprenticeships, adult applicants, family memories, inherited trails and brooches | [Notes and checks](M11.175.md) |
 | 176–185 | Hero progression, class choices, combat tactics, occupations and veteran coaching | [Notes and simulation results](M11.185.md) |
+| 186–195 | Alignment, combat preferences, friendship, moral choices and lasting decisions | [Notes and simulation results](M11.195.md) |
 
 ## Planned
 
 | M11 | Player experience and checks |
 |---|---|
-| 186–195 | Expand alignment and personality across combat, relationships and long-term decisions. Check distinct voices even for heroes of the same alignment. |
 | 196–205 | Comprehensive story progression from camp to late game. Check continuity, pacing, alternate outcomes and closure. Provisional end of M11. |
 
 ### Original commitments carried forward
 
-The original hero block shipped in 176–185. Alignment and personality remain at 186–195, with story progression at 196–205. The earlier focused passes on alignment and stories feed into those full reviews.
+Hero progression took 176–185 and alignment and personality followed in 186–195. The next review covers story progression at 196–205.
 
 | M11 | Hero and class work |
 |---|---|
@@ -207,7 +207,13 @@ For 176–185, compare new recruits and adult applicants at the same level and w
 
 [Simulation results](M11.185.md) show fewer deaths in two-fighter crews, especially when their only healer falls. In 500 first visits per floor with balanced crews, floors 2–4 returned more often than the target and floor 5 had too many retreats. Wipes stayed below 1%. Keep the earned safety of returning veterans. Recheck advanced parties beyond floor 5 before changing monster growth.
 
+## M11.195 · Alignment and personality
+
+[Controlled floor-one simulations](M11.195.md) put 26 of 400 heroes with generated starting alignments at a decision within 16 trips. With an imposed Neutral majority, 70 of 100 Good and 70 of 100 Evil dissenters reached a decision, up from zero before explicit compromises. These are opportunities to reconsider, not actual changes. Keep three reasons and the 35/45-day cooldowns while checking the effect of everyday life in a full campaign.
+
 ## Next playtest
+
+Follow two friends across an alignment split. Compare the morale preview with the return report, and watch a trusted investigator disagree after being backed. Check that rescued people and threatened households appear by name and that losing someone never produces a cheerful safety response. Look for repeated reasons and similar voices. For 196–205, follow the same choices through later stories, including what happens after a hero chooses to stay.
 
 Record the day each class reaches level 5 and compare a late hire with and without a retired mentor. Check the free stat preview against the actual hero sheet, manual milestone choices, shift credit on leave and a mixed-class hero’s first fight after specialising. Watch whether a fighter spends the last potion on a fallen healer. Compare the floor-5 crossing with a mage and a second fighter.
 

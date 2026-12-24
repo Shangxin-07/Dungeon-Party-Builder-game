@@ -14,7 +14,8 @@ export default defineEvent({
       effects: [{ type: "deed", fact: "goodDeeds" }],
     },
     neutral: {
-      text: "{hero} shouts it off into the dark and the party gets on with it.",
+      compromise: true,
+      text: "“You keep your purse. Leave the blade.” {hero} lets the goblin go and kicks the weapon down a crack.",
       effects: [],
     },
     evil: {

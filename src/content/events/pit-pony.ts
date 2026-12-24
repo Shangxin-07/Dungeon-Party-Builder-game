@@ -14,6 +14,7 @@ export default defineEvent({
       effects: [{ type: "deed", fact: "goodDeeds" }],
     },
     neutral: {
+      compromise: true,
       text: "{hero} cuts the harness off it so it won't snag, and leaves it be.",
       effects: [{ type: "loot", table: "pony-tack", from: "off its harness" }],
     },

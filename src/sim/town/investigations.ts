@@ -5,7 +5,7 @@ import type { TownState } from "./state";
 import { note, collections, trail } from "../chronicle";
 import { awaySet, readyAtHome, stillMissing } from "./read";
 import { book, edit, news } from "./internal";
-import { rememberMaster } from "./loyalty";
+import { opinion, rememberMaster } from "./loyalty";
 import {approach,pursuits} from "./threads";
 import { voice } from "./voice";
 
@@ -20,6 +20,7 @@ export interface Investigation {
   found?: number;
   outcome?: Choice;
   agreed?: boolean;
+  decisionOrder?: number;
   reward?: string;
   closed?: number;
   history: string[];
@@ -55,6 +56,18 @@ export function preferred(h:Hero):Choice {
   return h.alignment==="good"?"share":h.alignment==="evil"?"sell":"study";
 }
 const direction = {share:"good", study:"neutral", sell:"evil"} as const;
+// Same-day cases may be settled in either order. A previous agreement buys
+// latitude only once, and only with the investigator who earned that trust.
+export function caseTrust(t:TownState,h:Hero,choice:Choice) {
+  const score=opinion(t,h.id).score;
+  if(preferred(h)===choice)
+    return {delta:score>=10?0:1,label:score>=10?"trust at maximum":"+1 trust"};
+  const last=t.investigations?.filter(q=>q.owner===h.id && q.outcome)
+    .sort((a,b)=>(b.closed??0)-(a.closed??0) || (b.decisionOrder??0)-(a.decisionOrder??0))[0];
+  if(score>=5 && last?.agreed)
+    return {delta:0,label:"trust holds · backed last time", backed:clues[last.floor-1]![0]};
+  return {delta:score<=-30?0:-1,label:score<=-30?"trust at minimum":"−1 trust"};
+}
 export function choiceEffect(t:TownState,h:Hero,choice:Choice){
   const old=t.records[h.id]?.reflection;
   if((t.records[h.id]?.reflectAfter??0)>t.day)return " · settled until day "+t.records[h.id]!.reflectAfter;
@@ -73,7 +86,7 @@ export function pitch(h:Hero,t?:TownState,q?:Investigation){
 
 export function recollection(t:TownState,h:Hero,q:Investigation){
   const prior=(t.investigations??[]).filter(x=>x!==q&&x.owner===h.id&&x.found!==undefined)
-    .sort((a,b)=>(b.closed??b.found!)-(a.closed??a.found!))[0];
+    .sort((a,b)=>(b.closed??b.found!)-(a.closed??a.found!) || (b.decisionOrder??0)-(a.decisionOrder??0))[0];
   if(!prior)return "";
   const title="“"+clues[prior.floor-1]![0]+"”";
   if(!prior.outcome)return "We’re still deciding what to do about "+title+". ";
@@ -152,6 +165,8 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     record(t,q,"I have permission to investigate “"+title+"” on floor "+floor+".");
   }else{
     if(q.found===undefined||!Object.hasOwn(options,action))return town;
+    const trust=caseTrust(t,h,action);
+    q.decisionOrder=t.investigations!.filter(x=>x.outcome).length+1;
     q.outcome=action;
     q.closed=t.day;
     if(action==="share")t.materials.timber=(t.materials.timber??0)+2;
@@ -162,7 +177,7 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     }
     if(action==="sell")book(t,"sold",18);
     const agreed=preferred(h)===action;
-    rememberMaster(t,id,agreed?1:-1,title+" · "+options[action].label);
+    rememberMaster(t,id,trust.delta,title+" · "+options[action].label);
     q.agreed=agreed;
     consider(t,h,direction[action],title+" · "+options[action].label+(agreed?"":". I wanted to "+options[preferred(h)].label.toLowerCase()+"."),!agreed);
     const replies=agreed?voice(h,
@@ -172,7 +187,10 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
       voice(h,["I hoped everyone could see it.","I’ll tell the neighbours myself.","I’d have shared it."],
         ["I wanted another look.","I’m keeping my rough notes.","That leaves a few questions."],
         ["There goes my bloody commission.","I had a buyer lined up.","Damn. That was worth money."]);
-    const reply=replies[draw(t,"case-reply/"+h.alignment+"/"+agreed,replies.length)]!;
+    const reply=trust.backed ? voice(h,
+      "You listened about “"+trust.backed+"”. I can give you a hearing too.",
+      "I still disagree. I remember you backed me on “"+trust.backed+"”.",
+      "You backed me on “"+trust.backed+"”. I’ll let this one bloody slide.") : replies[draw(t,"case-reply/"+h.alignment+"/"+agreed,replies.length)]!;
     const route=pursuits[t.sceneCounts?.["case/"+floor]??-1];
     const endings={
       share:[options.share.end,"The town sent two timbers in thanks. They want me to tell the story at supper.","Two timbers arrived with a thank-you note signed by half the street.","The neighbours sent wood. A child asked if I’d show the find to her class.","They’ve put it by the door for all to see. We got timber for our trouble."],

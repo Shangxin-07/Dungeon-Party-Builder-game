@@ -6,6 +6,7 @@ import { awaySet, defence, forecast, standing } from "./read";
 import { guildNight } from "../pressure";
 import { shaftRisk } from "./cage";
 import { note } from "../chronicle";
+import { consider } from "./convictions";
 import { nudgeMorale } from "../morale";
 
 type Route = "shelter" | "wagon";
@@ -190,6 +191,9 @@ export function afterSafety(
     if (!risk.length && !away.has(h.id)) nudgeMorale(ix, h, 2, "Loved ones protected", t.day);
     if (r.loss && t.civilianLosses?.at(-1)?.person.connections.includes(h.id)) continue;
     const { p, g } = risk[0] ?? known[0]!;
+    if (g.route && !away.has(h.id) && h.condition==="ok")
+      consider(t,h,"good","When the raid reached "+g.address+", "+p.name+
+        (g.route==="wagon"?" was already on the wagon.":" had a place in the Hall."));
     note(
       t,
       h.id,

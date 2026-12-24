@@ -46,6 +46,8 @@ export interface RoomContext {
   alignment(): string;
   /** Who speaks for the party: the most charming conscious hero of its alignment. */
   leader(): Hero | undefined;
+  /** Remember a deliberate compromise without awarding a morale fact. */
+  compromise?(memory: string): void;
   /** Count a deed (a morale fact such as "goodDeeds") for everyone on the trip. */
   deed(fact: "goodDeeds" | "evilDeeds", memory?:string): void;
   /** Gold that reaches the town after the trip, with a line for the news. */

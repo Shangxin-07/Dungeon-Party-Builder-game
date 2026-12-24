@@ -106,6 +106,8 @@ export interface EventDef {
 }
 
 export interface EventOutcome {
+  /** A deliberate middle course, distinct from ignoring a room. */
+  compromise?: boolean;
   /** Logged when it happens. {hero} is whoever takes the lead. */
   text: string;
   effects: readonly EventEffect[];

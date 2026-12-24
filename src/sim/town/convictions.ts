@@ -1,6 +1,8 @@
+import { verdictWords } from "./voice";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
-import { describeParty } from "../alignment";
+import { doubt } from "../priorities";
+import { describeParty, alignmentFacts, type PartyAlignment } from "../alignment";
 import { partyCommand } from "../leadership";
 import { note } from "../chronicle";
 import { awaySet, readyAtHome, willDeal } from "./read";
@@ -9,6 +11,8 @@ import type { TownState } from "./state";
 
 export type Outlook = "good" | "neutral" | "evil";
 export const threshold = 3;
+export const settleDays = { change:35, stay:45 };
+export type Verdict = { day:number; from:string; considered:Outlook; accepted:boolean; reasons:Reflection["reasons"]; words:string };
 export type Reflection = {
   toward: Outlook;
   reasons: { day: number; why: string; disputed?: boolean }[];
@@ -51,30 +55,51 @@ export function consider(t: TownState, h: Hero, toward: Outlook, why: string, di
     delete rec.reflection;
     return;
   }
+  if (!rec.reflection) note(t,h.id,doubt(h)+" "+why,false);
   rec.reflection = change;
   if (change.reasons.length === threshold) {
     news(t, h.name + " is reconsidering their alignment. Review their reasons in Roster.", "story");
     note(t, h.id, "I’m having second thoughts. " + why, false);
   }
 }
-export function tripOutlook(
-  t: TownState,
-  h: Hero,
-  deeds?: import("../expedition").ExpeditionResult["deeds"],
-) {
-  if (!deeds || deeds.goodDeeds === deeds.evilDeeds) return;
-  const good = deeds.goodDeeds > deeds.evilDeeds;
-  consider(
-    t,
-    h,
-    good ? "good" : "evil",
-    "Trip " +
-      t.records[h.id]!.trips +
-      " · " +
-      (deeds.memories?.[good ? "goodDeeds" : "evilDeeds"] ??
-        (good ? "We chose to help." : "We put ourselves first.")),
-  );
+// Only an established friend who comes back can soften an opposed split.
+// Preserve the divided-party cost, command requirements and reactions to deeds.
+export function crewOutlook(ix:Index, t:TownState|undefined, party:readonly Hero[], p:PartyAlignment, h:Hero, days:number) {
+  const facts=alignmentFacts(ix,p,h,days);
+  const bonds=t?.companions.bonds[h.id];
+  const friend=(facts.alignmentClash || facts.goodEvilFriction) && bonds
+    ? party.find(x=>x.id!==h.id && x.alignment!=="neutral" && x.alignment!==h.alignment &&
+      bonds.some(b=>b.id===x.id && b.relationship==="friends"))
+    : undefined;
+  if(friend) {
+    if(facts.alignmentClash) facts.alignmentClash--;
+    else facts.goodEvilFriction--;
+  }
+  return {facts,friend};
 }
+
+type Trip = import("../expedition").ExpeditionResult;
+export function tripOutlook(
+  t:TownState, h:Hero, deeds?:Trip["deeds"],
+  recovery?:Pick<Trip,"rescued"|"bodies">, civilian?:string,
+) {
+  const helped:string[]=[];
+  if(civilian) helped.push("We brought "+civilian+" back from the Diggings.");
+  if(recovery?.rescued.length) helped.push("We rescued "+recovery.rescued.map(x=>x.name).join(", ")+".");
+  if(recovery?.bodies.length) helped.push("We carried home the dead · "+recovery.bodies.map(x=>x.hero.name).join(", ")+".");
+  // One recovery effort regardless of headcount. A selfish deed can offset it.
+  const balance=(deeds?.goodDeeds??0)-(deeds?.evilDeeds??0)+(helped.length?1:0);
+  if(!balance) {
+    if(deeds?.compromise && !deeds.goodDeeds && !deeds.evilDeeds && !helped.length)
+      consider(t,h,"neutral","Trip "+t.records[h.id]!.trips+" · "+deeds.compromise);
+    return;
+  }
+  const good=balance>0;
+  const memory=deeds?.memories?.[good?"goodDeeds":"evilDeeds"];
+  const why=good && helped.length ? helped.join(" ") : memory ?? (good?"We chose to help.":"We put ourselves first.");
+  consider(t,h,good?"good":"evil","Trip "+t.records[h.id]!.trips+" · "+why);
+}
+
 export function canReflect(t: TownState, h: Hero) {
   return (
     !t.closed &&
@@ -95,20 +120,10 @@ export function resolveReflection(town: TownState, id: string, accept: boolean) 
   const words = accept
     ? "My alignment changed from " + label(was) + " to " + label(h.alignment) + "."
     : "I’ve thought it over. I’m still " + label(was) + ".";
-  const decision = accept
-    ? h.alignment === "good"
-      ? "Next time someone needs help, I want to be the first to stop."
-      : h.alignment === "evil"
-        ? "I’m done paying for other people’s good intentions. I’ll take my cut."
-        : was === "evil"
-          ? "I don’t have to bloody like them to give them a fair deal."
-          : "I can’t save everyone. Sometimes I have to get my own crew home."
-    : was === "good"
-      ? "I’d still stop to help. I know that much."
-      : was === "evil"
-        ? "I know what I’m worth. That hasn’t bloody changed."
-        : "I’ll keep judging each job on its merits.";
-  rec.reflectAfter = t.day + (accept ? 35 : 45);
+  const decision = verdictWords(h,accept);
+  rec.reflectAfter = t.day + (accept ? settleDays.change : settleDays.stay);
+  rec.verdict = { day:t.day, from:was, considered:rec.reflection!.toward,
+    accepted:accept, reasons:rec.reflection!.reasons, words:decision };
   note(
     t,
     id,

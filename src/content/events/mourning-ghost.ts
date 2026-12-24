@@ -17,6 +17,7 @@ export default defineEvent({
       ],
     },
     neutral: {
+      compromise: true,
       text: "{hero} leaves a coin in the niche, and the party goes quietly by.",
       effects: [],
     },

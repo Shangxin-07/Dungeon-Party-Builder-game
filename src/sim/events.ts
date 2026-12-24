@@ -51,6 +51,7 @@ export function runEvent(ctx: RoomContext, event: EventDef): void {
   const lead = ctx.leader();
   const memory=outcome.text.replaceAll("{hero}", lead?.name ?? "Someone");
   ctx.log("event",memory);
+  if (align === "neutral" && outcome.compromise) ctx.compromise?.(memory);
   for (const effect of outcome.effects) {
     if (effect.chance !== undefined && !ctx.rng.chance(effect.chance)) continue;
     const handler = registry.get(effect.type);

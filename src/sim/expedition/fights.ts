@@ -44,6 +44,7 @@ export class TripFights extends TripCare {
       findLoot: (t, from) => this.findLoot(t, from, true),
       alignment: () => this.alignmentNow(),
       leader: () => this.leader(),
+      compromise: memory => { this.deeds.compromise ??= memory; },
       deed: (fact,memory) => {
         this.deeds[fact]++;
         if(memory)(this.deeds.memories??={})[fact]=memory;

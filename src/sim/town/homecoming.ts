@@ -15,8 +15,8 @@ import { noteShards } from "./shards";
 import { type ExpeditionResult } from "../expedition";
 import { afterLeading, partyCommand } from "../leadership";
 import { learnFromKills } from "./research";
-import { tripOutlook } from "./convictions";
-import { partyAlignment, alignmentFacts } from "../alignment";
+import { tripOutlook, crewOutlook } from "./convictions";
+import { partyAlignment } from "../alignment";
 import { fatigueTier, heroSheet, type Hero } from "../hero";
 import { risenName } from "../fallen";
 import { gainXp } from "../levels";
@@ -313,17 +313,19 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const leaderLoss = cmd.moraleLoss;
   const tripDays = Math.max(1, result.days);
   const aligned = partyAlignment(ix, party);
+  const cameHome = party
+    .map((left) => findHero(t, left.id))
+    .filter((h): h is Hero => !!h && result.party.some((p) => p.id === h.id && p.condition !== "dead"));
   const knewRisen = (h: Hero) =>
     result.risenMet.filter((id) => {
       const r = risenBefore.get(id);
       return !!r && (before[h.id]?.joined ?? Infinity) <= r.body.died;
     }).length;
   const visitedRooms = new Set(result.log.filter(e=>e.kind==="room").map(e=>e.floor));
-  for (const left of party) {
-    const h = findHero(t, left.id);
-    if (!h || !result.party.some((p) => p.id === h.id && p.condition !== "dead")) continue;
+  for (const h of cameHome) {
+    const left = party.find(x=>x.id===h.id)!;
     chronicle(ix,t,h,result,kills[h.id]??0);
-    tripOutlook(t, h, result.deeds);
+
     investigateReturn(t,h,visitedRooms);
     const prevDeepest = before[h.id]?.deepest ?? 0;
     const prevSeen = before[h.id]?.seen ?? [];
@@ -350,7 +352,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
       levelUp: levels[h.id] ?? 0,
       sentTired: fatigueTier(ix, left) ? 1 : 0,
       injured: injuries[h.id]?.length ? 1 : 0,
-      ...alignmentFacts(ix, aligned, h, tripDays),
+      ...crewOutlook(ix,t,cameHome,aligned,h,tripDays).facts,
       foughtRisen: knewRisen(left),
       goodDeeds: result.deeds?.goodDeeds ?? 0,
       evilDeeds: result.deeds?.evilDeeds ?? 0,
@@ -373,9 +375,6 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     }
   }
   // Ties between heroes (M8.32): how it felt to go down with each other.
-  const cameHome = party
-    .map((left) => findHero(t, left.id))
-    .filter((h): h is Hero => !!h && result.party.some((p) => p.id === h.id && p.condition !== "dead"));
   if (!result.orders.mission && !result.orders.rescue && result.orders.retreat.kind !== "never" &&
       cameHome.length===o.heroes.length && result.party.every(h=>h.condition!=="dead"))
     recover(t,cameHome,startDay);
@@ -458,7 +457,8 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   }
   tidySearch(ix, t);
 
-  recoverCivilian(t, o, cameHome.map(h => h.id));
+  const saved = recoverCivilian(t, o, cameHome.map(h => h.id));
+  for (const h of cameHome) tripOutlook(t,h,result.deeds,result,saved?.name);
   const what = {
     returned: "is back",
     retreated: "turned back early and is home",
