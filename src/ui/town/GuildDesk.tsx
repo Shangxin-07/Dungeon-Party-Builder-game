@@ -16,11 +16,11 @@ export function GuildDesk({ town, act }: { town: TownState; act: Act }) {
     {reports.filter(r=>!r.read).map(r=><section className="guild-plan" key={r.id} aria-label="Casualty report">
       <strong className="warn">Day {r.day} · {r.party} · Casualty report</strong>
       <div style={{display:"flex",flexWrap:"wrap",gap:12}}>
-        {r.people.map(h=><div key={h.id}><Portrait hero={h} size={44}/> {h.name} · {h.state}</div>)}
+        {r.people.map(h=><div key={h.id}><Portrait hero={h} size={44}/> {h.name} · {h.resolved??h.state}</div>)}
       </div>
       <p>{r.account}</p>
-      {town.sites.some(s=>!s.outing)&&<button onClick={()=>showFold("lost","lost-heading")}>Plan a search</button>}
-      {!!town.bodies.length&&<button onClick={()=>showFold("fallen","fallen-heading")}>Raise or bury</button>}
+      {r.people.some(p=>!p.resolved&&p.state!=="dead")&&town.sites.some(s=>!s.outing)&&<button onClick={()=>showFold("lost","lost-heading")}>Plan a search</button>}
+      {town.bodies.some(b=>r.people.some(p=>!p.resolved&&p.id===b.hero.id))&&<button onClick={()=>showFold("fallen","fallen-heading")}>Raise or bury</button>}
       <button onClick={()=>act(t=>({...t,lossReports:t.lossReports?.map(x=>x.id===r.id?{...x,read:true}:x)}))}>Acknowledge</button>
     </section>)}
     <div className="guild-plan small">

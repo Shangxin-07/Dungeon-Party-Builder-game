@@ -4,7 +4,7 @@ import { createRng, hashText } from "../rng";
 import type { TownState } from "./state";
 import { voice } from "./voice";
 
-import { legacy, stories, storyKey } from "./leaveStories";
+import { alternatives, legacy, stories, storyKey } from "./leaveStories";
 import type { Scene } from "./leaveStories";
 export type { Scene } from "./leaveStories";
 export const origins = [
@@ -78,7 +78,8 @@ export function line(
         : "My daughter " + name,
     from: name ? " from " + name : "",
   };
-  return stories[storyKey(q)][i].replace(/\{(\w+)\}/g, (_, key: string) => vars[key]!);
+  const key=storyKey(q);
+  return ((q.alternate&&alternatives[key])||stories[key])[i].replace(/\{(\w+)\}/g, (_, key: string) => vars[key]!);
 }
 /** Reconstruct a shuffled deck from a stable seed and a saved cursor.
  * Keep the last card stable within a cycle so the next shuffle can check it. */
@@ -127,3 +128,18 @@ export const request = (h: Hero, i: number) =>
       "Don’t send anyone after me.",
     ][i]!,
   );
+
+
+/** Guild-wide wording history. Only consume when creating an event, never on render.
+ * Compare the reusable text before inserting names. Oldest eligible line wins
+ * once the whole pool has been heard. */
+export function fragment(t:TownState,key:string,lines:readonly string[]){
+  const recent=t.recentFragments??=[];
+  const start=draw(t,"fragment/"+key,lines.length);
+  const ordered=[...lines.slice(start),...lines.slice(0,start)];
+  const normal=(s:string)=>s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ");
+  const chosen=ordered.reduce((a,b)=>recent.indexOf(normal(b))<recent.indexOf(normal(a))?b:a);
+  const id=normal(chosen);
+  t.recentFragments=[...recent.filter(x=>x!==id),id].slice(-96);
+  return chosen;
+}

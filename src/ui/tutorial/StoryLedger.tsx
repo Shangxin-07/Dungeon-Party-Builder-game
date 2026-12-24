@@ -33,6 +33,11 @@ export function StoryLedger({town,close}:{town:TownState;close:()=>void}) {
       {seal.raised?.map(day=><div key={day}>Raised on day {day}</div>)}
       {seal.mended?.map(day=><div key={day}>Mended on day {day}</div>)}
     </section>)}
+    {town.lossReports?.map(r=><details key={r.id}>
+      <summary>Day {r.day} · {r.party} · {r.people.map(p=>p.name).join(", ")}</summary>
+      <p>{r.account}</p>
+      {r.people.map(p=><p key={p.id}>{p.name} · {p.state}{p.resolved?" → "+p.resolved:""}</p>)}
+    </details>)}
     <h4>People back home</h4>
     {!owners.size && <p>When someone asks for time away, their story will appear here.</p>}
     {[...owners].map(id=>{

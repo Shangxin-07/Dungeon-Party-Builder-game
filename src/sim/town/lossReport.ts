@@ -4,7 +4,7 @@ import type { Outing, TownState } from "./state";
 
 export type LossReport = {
   id:string; day:number; party:string; account:string; read?:boolean;
-  people:(Pick<Hero,"id"|"name"|"classId"|"alignment"> & {state:"missing"|"dead"|"trapped"})[];
+  people:(Pick<Hero,"id"|"name"|"classId"|"alignment"> & {resolved?:string;state:"missing"|"dead"|"trapped"})[];
 };
 
 // Called when news reaches town. A silent expedition has no public combat log.
@@ -34,5 +34,15 @@ export function recordLoss(t:TownState,o:Outing,people:LossReport["people"],floo
       (b.connection||b.returns>=3||b.relationship==="friends")));
     if(friends.length) note(t,h.id,"We read out "+dead.length+" names from "+o.name+
       ". I kept listening for "+friends.map(f=>f.name).join(" and ")+" to answer.");
+  }
+}
+
+/** Retain the original report and resolve each person separately. */
+export function resolveLoss(t:TownState,id:string,what:string){
+  for(const report of t.lossReports??[]){
+    const p=report.people.find(x=>x.id===id&&!x.resolved);
+    if(!p)continue;
+    p.resolved=what+" on day "+t.day;
+    if(report.people.every(x=>x.resolved))report.read=true;
   }
 }

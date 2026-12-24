@@ -14,6 +14,7 @@ export const legacy = {
     "honey",
     "letters",
     "bridge",
+    "kites","orchard","flute","dog","pottery","lanterns","swim","quilt",
   ],
   pastime: [
     "temple-door",
@@ -145,6 +146,54 @@ export const stories: Record<StoryId, Episode> = {
     "We made it across. Coming back was easier.",
     "They went the long way round again.",
     "A note came today. ‘I crossed it alone.’",
+  ],
+  kites: [
+    "My friend{who} built a kite big enough for two people to fly. I’ve got the other reel.",
+    "We got it above the church. Coming down cost us a chimney pot.",
+    "It’s still folded behind the door. The wind was perfect.",
+    "A twist of red paper came today. We’re building a smaller one.",
+  ],
+  orchard: [
+    "My friend{who} needs someone at the bottom of the apple ladder. I get all the bruised ones.",
+    "We filled every basket and both our hats.",
+    "They picked what they could reach. The birds got the rest.",
+    "An apple arrived wrapped in a note. ‘This one grew where you carved our initials.’",
+  ],
+  flute: [
+    "My friend{who} is playing in public for the first time. I promised to sit where they can see me.",
+    "They missed the first note. I missed the start of the applause. Call it even.",
+    "I heard they watched the door through the whole first piece.",
+    "I’ve got a ticket for next time. Same seat.",
+  ],
+  dog: [
+    "My friend{who} took in an old dog. We’re going to teach it the way home.",
+    "It led us straight to the butcher. We tried twice.",
+    "They walked the lane alone. I’d saved a bone.",
+    "A muddy paw print came in the post. Apparently that means thank you.",
+  ],
+  pottery: [
+    "My friend{who} booked us a turn at the potter’s wheel. I’ve always wanted to try.",
+    "We made a very short vase. It holds a very short flower.",
+    "They gave my turn to a little girl. She made a horse.",
+    "The vase survived the kiln. I’m growing cress in it.",
+  ],
+  lanterns: [
+    "My friend{who} wants to float lanterns on the river tonight. We did it every year till I came here.",
+    "Ours got stuck in the reeds. We sat beside it till the light went out.",
+    "I watched for lights from the hill. Too far away.",
+    "They’ve sent me the frame. There’s still a snail on it.",
+  ],
+  swim: [
+    "My friend{who} wants to learn to float. I promised I’d stay in the shallows with them.",
+    "I took my hands away and they stayed up. Neither of us said a word.",
+    "They sat on the bank with their feet in the water. I should’ve been there.",
+    "A note came. ‘All the way to the white stone and back.’",
+  ],
+  quilt: [
+    "My friend{who} is making a quilt out of old shirts. I’ve got a sleeve to add.",
+    "My stitches wander a bit. They put my square in the middle.",
+    "The quilt’s finished. My sleeve is still in my pack.",
+    "A little patch arrived for my coat. It matches the quilt.",
   ],
   survey: [
     "The surveyors are testing apprentices. I’ve been drawing maps after watch.",
@@ -295,3 +344,31 @@ export function storyKey(q: { kind: Scene; scene?: number; storyId?: StoryId }):
   return q.storyId ?? legacy[q.kind][q.scene ?? 0] ?? legacy[q.kind][0];
 }
 export const pageant = legacy.pastime.indexOf("pageant-tree");
+
+// A second telling stays attached to the request, even across a reload.
+export const alternatives:Partial<Record<StoryId,Episode>>={
+  roof:[
+    "My friend{who} has a leak right over the bed. I said I’d bring my ladder.",
+    "We found the hole by daylight. You could see the sky through it from the pillow.",
+    "They moved the bed into the kitchen. I still have their ladder.",
+    "A note came folded round a rusty nail. ‘Found the culprit.’"
+  ],
+  bakery:[
+    "My friend{who} opens the bakery tomorrow. I promised to mind the counter.",
+    "I sold the first bun to the baker’s mum. She queued twice.",
+    "They had to close the counter every time a batch came out.",
+    "They’ve framed the first copper. I can see my thumbprint on it."
+  ],
+  ferry:[
+    "My friend{who} needs a hand painting the ferry before the river rises.",
+    "We painted right over the old name. We kept the little bird beside it.",
+    "They got one side painted. It depends which bank you’re on now.",
+    "There’s a blue feather in the envelope. They’ve named the ferry after the bird."
+  ],
+  bells:[
+    "The ringers are testing us in pairs. My partner’s been counting aloud in their sleep.",
+    "We passed. Halfway through we both stopped counting and just listened.",
+    "My partner rang with a stranger. I owe them an apology.",
+    "I’ve been given the market bell on Fridays. I’m practising with a saucepan."
+  ]
+};

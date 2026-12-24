@@ -579,6 +579,10 @@ export function usualHours(
     );
     hours += tunnels * (time.hunt + time.fight.hours);
   }
+  if(!orders.rescue&&!orders.mission){
+    if(orders.bearer)hours+=time.hunt+time.fight.hours;
+    if(orders.stone||orders.core)hours+=time.fight.hours;
+  }
   // Sealing the stairs (M7.16).
   const seal = sealOf(orders);
   if (seal) hours += ix.barricade(seal).hours; // cantSeal keeps it off the bottom floor

@@ -1,3 +1,4 @@
+import { benchWarnings, coverBench } from "../../sim/town/workshops";
 import { stoneOrder } from "../../sim/expedition";
 import { shardPlace } from "../../sim/shards";
 import {
@@ -133,8 +134,18 @@ export async function confirmDeparture(
       },
     });
   if (unsaved) offeredSave.add(crewKey);
+  const cover=new Set<ReturnType<typeof benchWarnings>[number]>();
+  for(const plan of benchWarnings(ix,base())){
+    if(!plan.replacement)continue;
+    checks.push({
+      label:"Reassign the "+ix.building(plan.id).name+" bench to "+plan.replacement.name+" until changed",
+      disabled:()=>!benchWarnings(ix,base()).some(x=>x.id===plan.id&&x.worker===plan.worker&&x.replacement?.id===plan.replacement?.id),
+      onChange:(v:boolean)=>{if(v)cover.add(plan);else cover.delete(plan);}
+    });
+  }
   const prepare = () => {
     let crew = edited && keep ? saveParty(ix, town, slot) : base();
+    for(const plan of cover)crew=coverBench(ix,crew,plan);
     if (kit && kitLines.length) crew = kitParty(ix, crew);
     return pack && added.length ? packSupplies(ix, crew) : crew;
   };

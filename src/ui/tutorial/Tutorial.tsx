@@ -6,7 +6,7 @@ import {trainMiners} from "../../sim/town";
 import {Inbox,category,unreadMail} from "./Inbox";
 import type { Act } from "../town/shared";
 import { decisions } from "./conversations";
-import { deferEvening, chooseEvening, pauseReason } from "../../sim/town/evenings";
+import { eveningDue, deferEvening, chooseEvening, pauseReason } from "../../sim/town/evenings";
 import { GuildBook, Farewell } from "./GuildBook";
 import { Reply } from "../town/Companions";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -347,6 +347,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
               {tasks.map(({m,due})=><p key={m.id}>
                 <button className="link" onClick={()=>{pin(undefined);browse(m.id);}}>
                   {due!==undefined?(due<=town.day?"Today":"By day "+due)+" · ":m.priority==="urgent"?"Urgent · ":""}
+                  {m.evening&&evening&&pauseReason(town,evening)?"Paused · ":""}
                   {m.hero&&!m.title.includes(m.hero.name)?m.hero.name+" · ":""}{m.title}
                 </button>
               </p>)}
@@ -386,14 +387,14 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
               </> : current.leave&&hero?<LeaveChoice town={town} h={hero} act={act} q={current.leave}/> :
               current.letter?<LetterChoice town={town} act={act} card={current.letter}/> :
               current.evening && evening ? <>
-                <div className="muted small">Decide by day {evening.day+2} · No penalty for passing</div>
+                <div className="muted small">{unavailable?"Decision paused":"Decide by day "+eveningDue(evening)} · No penalty for passing</div>
                 {unavailable&&<p>{unavailable}</p>}{evening.choices.map((label,i)=>
                   <button className="btn small" style={{display:"block",whiteSpace:"normal",textAlign:"left",marginTop:5}}
                     key={i} disabled={!!unavailable || (i===0 && town.gold<(evening.cost??0))}
                     onClick={()=>{act(t=>chooseEvening(ix,t,evening.day,i));select(undefined);pin(undefined);}}>
                     {label}{i===2 && evening.kind==="tavern" && hero?.alignment==="neutral" && town.outings.length>0 &&
                       " · Falling barrels risk +10 fatigue for a returning hero"}</button>)}
-                {town.day<evening.day+2&&<button className="link small" onClick={()=>{
+                {town.day<eveningDue(evening)&&<button className="link small" onClick={()=>{
                   act(t=>deferEvening(t,evening.day));select(undefined);pin(undefined);
                 }}>Later · tomorrow</button>}
               </> : current.request ? <Reply gold={town.gold} q={current.request} act={act} portrait/> : <div className="row-buttons">

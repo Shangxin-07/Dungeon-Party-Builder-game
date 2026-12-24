@@ -47,7 +47,7 @@ import { sealHome } from "./seals";
 import { stoneNews } from "./stones";
 import { coreNews } from "./core";
 import { landAllKills } from "./launch";
-import { recordLoss } from "./lossReport";
+import { recordLoss, resolveLoss } from "./lossReport";
 import { note as lossNote } from "../chronicle";
 import { hearOfLoss } from "./lost";
 import { deserterReturns, grudgeHolders, holdGrudges } from "./deserters";
@@ -68,8 +68,14 @@ export function heroKills(
 
 /** Back on the roster (a rescued hero, maybe given up for lost): off the memorial too. */
 export function returnHero(t: TownState, h: Hero): void {
+  resolveLoss(t,h.id,"Returned");
   const i = t.roster.findIndex((x) => x.id === h.id);
-  if (i >= 0) t.roster[i] = structuredClone(h);
+  if (i >= 0) {
+    // The expedition snapshot predates any news of friends lost or raised in town.
+    const memories=t.roster[i]!.memories;
+    t.roster[i] = structuredClone(h);
+    if(memories)t.roster[i]!.memories=memories;
+  }
   else t.roster.push(structuredClone(h));
   t.memorial = t.memorial.filter((m) => !(m.heroId === h.id && m.fate === "lost"));
   t.records[h.id] ??= newRecord(t.day);
@@ -141,6 +147,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     visited.unknown=undefined;
     visited.heard=t.day;
     for(const b of visited.bodies){
+      resolveLoss(t,b.hero.id,"Found dead");
       const m=t.memorial.find(x=>x.heroId===b.hero.id);
       if(m)Object.assign(m,{day:b.died,floor:visited.floor,fate:"dead"});
       lossNote(t,b.hero.id,o.name+" found my remains on floor "+visited.floor+".");
@@ -247,6 +254,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   t.sites = t.sites.filter((s) => s.trapped.length || s.items.length || s.bodies.length);
   const rescued = result.rescued;
   for (const h of rescued) {
+    resolveLoss(t,h.id,"Rescued");
     returnHero(t, h);
     note(t,h.id,o.name+" came looking for me. I made it out.");
   }

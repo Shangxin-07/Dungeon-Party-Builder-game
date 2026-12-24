@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.215** · [Changes and campaign checks](M11.215.md) · **Next up · M11.216–220, loss, return and expedition planning**
+**Current build M11.225** · [Changes and campaign checks](M11.225.md) · **Next up · M11 day-200 UI review**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -39,14 +39,15 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 186–195 | Alignment, combat preferences, friendship, moral choices and lasting decisions | [Notes and simulation results](M11.195.md) |
 | 196–205 | Story progression, seal guidance, family and Library continuity, alternate endings | [Notes and campaign checks](M11.205.md) |
 | 206–215 | Gateway forecasts and supplies, bearer trails, seal missions, blessings and history | [Notes and campaign checks](M11.215.md) |
+| 216–225 | Crew losses and returns, decision clocks, workshop cover, expedition planning, dialogue and campaign review | [Notes and campaign checks](M11.225.md) |
 
-## Planned through M11.225
+## M11.216–225 · Implemented and ready for player review
 
 | Milestone | Work | How to check it |
 | --- | --- | --- |
 | 216 | Relationship-aware bereavement and group losses | Lose three crew together. A surviving friend should remember each person without setting three identical empty chairs. |
 | 217 | Resurrection, crew history and casualty messages | Raise a founding miner. Keep the death and the return in order, resolve stale alerts and check what their companions remember. |
-| 218 | Investigation deadlines | Pause while the investigator is genuinely unavailable. Preserve remaining decision time across a return and reload. |
+| 218 | Decision deadlines | Library investigation leads already wait indefinitely. Send a reader away on the last day of a timed choice and check that a reload preserves their time to decide. |
 | 219 | Workshop staffing at departure | Warn before a saved crew takes the last worker off a Seal Stone. Name the job and offer a replacement or a deliberate pause. |
 | 220 | Long expeditions and rescue readiness | Compare the predicted return with travel, hunting, cage use and a retreat. Explain who can attempt a rescue and when. |
 | 221 | Guild-wide dialogue history | Track repeated fragments separately from whole lines. Check the Library’s fine print and the well-water ending across speakers. |
@@ -244,7 +245,13 @@ Players could follow the seal recipe. The second run saw a 74-day estimate colla
 
 [Implementation notes and repeatable checks](M11.215.md) cover the forecast, the three-step trail and the record of each seal. Gold generation and repair prices are unchanged.
 
+## M11.225 · Five simulated guilds through day 200
+
+All five finished with two working gateways. The second needed two repairs in each run. The median closing balance was 4,638 gold, considerably more than the 187 and 1,700 in the two human M11.205 runs. Compare discretionary spending, guild size and floor income in a fresh UI run before adjusting payouts. The test policy made 172 evening decisions. Within individual campaigns 41 titles recurred, though no complete prompt matched exactly. A changed name can hide a repeated line. [Review data and scope](M11.225.md)
+
 ## Next playtest
+
+Start a fresh camp and play to day 200. Keep a list of recognisable phrases across speakers and campaigns. Leave a timed choice until the last day, send the reader away and check the decision on return. Try leaving a Seal Stone bench uncovered, then replay with a substitute. Compare the search estimate with a real rescue. Follow a multi-hero loss through revival and check who remembers whom. Check both endings separately using late saves.
 
 Play from camp with the guide. Try three scouts or 50% hunts, challenge a mapped bearer from a saved crew, then set the first two stones. Check the confirmation, crew names, blessings and plank after reloading. Leave one gate Shut and compare the forecast with the breach. Try Trickle on the other, hunt below it and compare the revised estimate. Use the gateway to order parts, staff a bench, mend and raise. Record how long and how much gold this takes alongside a second seal.
 

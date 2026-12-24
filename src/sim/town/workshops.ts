@@ -1,3 +1,4 @@
+import { onTownDuty } from "./loyalty";
 /**
  * Workshops (M7.14, DESIGN.md §18.1): buildings that make things over days.
  * The Blacksmith forges, the Apothecary brews, the Sawmill saws. Each has
@@ -207,8 +208,7 @@ export const canWork = (h: Hero, away: ReadonlySet<string>) =>
   !away.has(h.id) && h.condition === "ok" && h.hp > 0 && !h.injuries.length;
 
 /** Townsfolk at a workshop's benches today (M7.15): in the seats the heroes leave. */
-export function availableBenches(ix: Index, town: TownState, shopId: string) {
-  const away = awaySet(town);
+export function availableBenches(ix: Index, town: TownState, shopId: string, away:ReadonlySet<string>=awaySet(town)) {
   const busy = shopOf(town, shopId).workers.filter(id => {
     const h = findHero(town, id);
     return h && canWork(h, away);
@@ -216,8 +216,8 @@ export function availableBenches(ix: Index, town: TownState, shopId: string) {
   return Math.max(0, benches(ix, town, shopId) - busy.length);
 }
 
-export function benchFolk(ix: Index, town: TownState, shopId: string): number {
-  const seats = availableBenches(ix, town, shopId);
+export function benchFolk(ix: Index, town: TownState, shopId: string, away:ReadonlySet<string>=awaySet(town)): number {
+  const seats = availableBenches(ix, town, shopId, away);
   return Math.min(town.folk.jobs[`workshop:${shopId}`] ?? 0, Math.max(0, seats));
 }
 
@@ -234,7 +234,7 @@ function hands(
     .map((id) => findHero(town, id))
     .filter((h): h is Hero => !!h && canWork(h, away))
     .map((h) => ({ hero: h, rate: (r: RecipeDef) => workRate(ix, h, r) }));
-  const folk = Array.from({ length: benchFolk(ix, town, shopId) }, () => ({
+  const folk = Array.from({ length: benchFolk(ix, town, shopId, away) }, () => ({
     rate: () => ix.lib.workshops.settler,
   }));
   const multiplier=toolRate(town,shopId);
@@ -415,4 +415,32 @@ export function queueComponents(ix:Index,t:TownState,recipe:string){
 export function stalledWorkshops(ix:Index,t:TownState){
   const away=awaySet(t);
   return openWorkshops(ix,t).filter(id=>queueDays(ix,t,id,away)[0]===Infinity);
+}
+
+
+/** Preview the actual selected crew, including porters and any civilian cover. */
+export function benchWarnings(ix:Index,t:TownState) {
+  const away=awaySet(t);
+  const leaving=new Set([...t.party,...t.porters]);
+  const remaining=new Set([...away,...leaving]);
+  const spare=t.roster.filter(h=>!h.untrained&&!onTownDuty(t,h)&&canWork(h,remaining));
+  return openWorkshops(ix,t).flatMap(id=>{
+    const w=shopOf(t,id), job=w.queue[0];
+    if(!job || hands(ix,t,id,remaining).length)return [];
+    const workers=hands(ix,t,id,away).flatMap(y=>y.hero&&leaving.has(y.hero.id)?[y.hero]:[]);
+    const worker=workers[0]?.id;
+    if(!worker)return [];
+    const recipe=ix.recipe(job.recipe);
+    const replacement=spare.shift();
+    return [{id,worker,replacement,job:job.id,warning:ix.building(id).name+" · "+
+      recipeWords(ix,recipe)+" pauses when "+workers.map(x=>x.name).join(", ")+
+      (workers.length===1?" leaves.":" leave.")+" Nobody will be working the bench."}];
+  });
+}
+
+export function coverBench(ix:Index,t:TownState,plan:ReturnType<typeof benchWarnings>[number]){
+  const next=plan.replacement;
+  if(!next||onTownDuty(t,next)||t.party.includes(next.id)||t.porters.includes(next.id)||
+    !benchWarnings(ix,t).some(x=>x.id===plan.id&&x.job===plan.job&&x.worker===plan.worker))return t;
+  return assignBench(ix,assignBench(ix,t,plan.worker,undefined),next.id,plan.id);
 }

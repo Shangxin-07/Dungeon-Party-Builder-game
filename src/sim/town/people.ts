@@ -19,6 +19,7 @@ export type Person = {
   parent?: string;
 };
 export type Connection = {
+  alternate?:boolean;
   recovery?: import("./aftermath").RecoveryVisit;
   follow?: import("./followUps").FollowUp;
   personId?: string;
@@ -100,6 +101,7 @@ export function connect(t: TownState, id: string, q: Request, legacy = false) {
   if (q.relative) q.personId = f.kin[q.relative]?.personId;
   else if (q.kind === "friend" || key === "portrait") {
     const circle: Partial<Record<StoryId, number>> = {
+      quilt: 1, dog: 1, swim: 2, flute: 2, lanterns: 2,
       bakery: 1,
       ferry: 1,
       moving: 1,

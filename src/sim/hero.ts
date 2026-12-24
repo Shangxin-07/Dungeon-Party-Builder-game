@@ -40,7 +40,7 @@ export interface Hero {
   legacy?: import("./chronicle").Legacy;
   rival?: import("./chronicle").Rival;
   memories?: {
-    fear: number; orders: number; losses: number; fallen?: string; fallenId?:string; deathFloor?: number;
+    fear: number; orders: number; losses: number; fallen?: string; fallenId?:string; absent?:Record<string,string>; deathFloor?: number;
     recent: { day: number; words: string }[];
   };
   revival?: { count: number; day: number; rushed?: boolean };

@@ -79,6 +79,11 @@ export function shiftBoard(t:TownState) {
   lines.push("The plank went up inside the Guild Hall. They hung the new slate beside it. Nobody wanted to wipe the old one clean.");
   if(t.story["first-shard"]!==undefined)
     lines.push("The first fragment left a scorch mark on the plank. The chalk inside the mark shines in the dark.");
+  for(const miner of shift){
+    for(const entry of t.records[miner.id]?.returnsFromDeath??[])
+      lines.push("Day "+entry.died+" · "+miner.name+" fell"+(entry.party?" with "+entry.party:"")+
+        ". Day "+entry.day+" · The watch chalked their name back in.");
+  }
   for(const {floor,seal} of sealHistory(t)){
     const miners=shift.filter(h=>seal.crew?.includes(h.name)).map(h=>h.name);
     lines.push("Day "+seal.day+" · A brass nail marks floor "+floor+"."+

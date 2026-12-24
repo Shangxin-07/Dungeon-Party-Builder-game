@@ -370,6 +370,12 @@ export function sitesNight(ix: Index, t: TownState): void {
 function diesAtSite(ix: Index, t: TownState, site: LostSite, h: Hero): void {
   site.items.push(...gearOf(ix, h));
   site.bodies.push(newBody(t, h, t.day, site.floor));
+  if(!site.outing&&!site.unknown){
+    for(const report of t.lossReports??[]){
+      const p=report.people.find(x=>x.id===h.id&&!x.resolved&&x.state!=="dead");
+      if(p){p.state="dead";report.read=false;report.account+=" "+h.name+" died on day "+t.day+".";}
+    }
+  }
   if (site.outing) return;
   remember(t, {
     heroId: h.id,
