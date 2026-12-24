@@ -1,3 +1,4 @@
+import { Badge, Mix } from "../town/Alignment";
 import { bearerTrails } from "../../sim/town/shards";
 import { choices as storyChoices, chosen } from "../../sim/town/routes";
 import { lossesOnFile, replacements, fillLoss } from "../../sim/town/relief";
@@ -58,7 +59,6 @@ import {
   savedParty,
   cancelRescue,
   rescueTarget,
-  outingOf,
   setOrders,
   barricadeChoices,
   materialWords,
@@ -77,7 +77,7 @@ import { SlimBars } from "./SlimBars";
 import { ix } from "../game";
 import type { Hero } from "../../sim/hero";
 import { floorClues } from "../../sim/town/progression";
-import { preparation } from "./advice";
+import { preparation, filedReadiness } from "./advice";
 import { ScoutingReport } from "../Report";
 import { stoneOf } from "../../sim/shards";
 import { heartOn, heartState } from "../../sim/dungeon";
@@ -282,7 +282,6 @@ export function PartyPanel({
   const protest=objection(ix,town);
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
-  const alignTrouble = align && (align.divided || align.mismatched.length || align.friction);
   const daysOff = Math.max(0,...party.map(h=>restDays(ix,h,town)));
   const unscouted = !town.intel?.[floor] && floor > 1 && !scouting;
   // The alignment line above already says what's wrong with the mix.
@@ -304,16 +303,8 @@ export function PartyPanel({
         <>
           The party{" "}
           <span className="muted">
-            ({party.length} {party.length === 1 ? "hero" : "heroes"}
-            {align ? (
-              <>
-                ,{" "}
-                <span style={{ color: outline }}>
-                  {align.alignment ? align.alignment.name : "divided"}
-                </span>
-              </>
-            ) : null}
-            )
+            ({party.length} {party.length === 1 ? "hero" : "heroes"})
+            <Mix heroes={party}/>
           </span>
         </>
       }
@@ -470,6 +461,7 @@ export function PartyPanel({
                       {cmd.leader?.id === h.id ? <span className="lead-badge">Leader</span> : null}
                     </span>
                     <div className="tile-top">
+                      <Badge hero={h}/>
                       <div className="fh-head">
                         <strong>{h.name}</strong>
                         <span className="muted small">{heroTitle(ix, h, true)}</span>
@@ -509,14 +501,6 @@ export function PartyPanel({
         ))}
       </div>
       {party.length ? <LeaderLine town={town} act={act} /> : null}
-      {alignTrouble ? (
-        <p
-          className="small warn"
-          title="Two-thirds of the party set its alignment; everyone else should be within one step (Good and Evil are two apart). Clashes cost morale every day down there."
-        >
-          {alignText.replace(/^Party alignment: [^.]*\.\s*/, "")}
-        </p>
-      ) : null}
       {tiesAmong(ix, party).length ? (
         <p className="small muted party-ties">
           Ties:{" "}
@@ -921,6 +905,7 @@ export function PartiesOnFile({
         onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
       >
         Send {p.name}
+        <Mix heroes={partyOnFile(town,slot).heroes} compact/>
       </button>,
     ];
   });
@@ -970,20 +955,7 @@ export function PartiesOnFile({
       <ul className="party-rows">
         {slots.map((slot) => {
           const p = savedParty(town, slot)!;
-          const { heroes, porters } = partyOnFile(town, slot);
-          let why: string | undefined;
-          let issues: string[] = [];
-          const out = [...heroes,...porters].map((h) => outingOf(town, h.id)).find(Boolean);
-          if (out) why = `Away below with ${out.name}.`;
-          else if (heroes.length) {
-            try {
-              const picked = pickParty(ix, town, slot);
-              why = cantLaunch(ix, picked);
-              issues = preparation(ix,picked,heroes).issues;
-            } catch (e) {
-              why = (e as Error).message;
-            }
-          }
+          const {heroes,porters,out,why,issues}=filedReadiness(ix,town,slot);
           const locked=filedAway(town,slot);
           const available=heroes.filter(h=>readyForRotation(ix,town,h));
           const partial=available.length>0&&(available.length<heroes.length||porters.some(h=>!readyForRotation(ix,town,h)));
@@ -1016,6 +988,7 @@ export function PartiesOnFile({
           return (
             <li
               key={slot}
+              id={"filed-"+slot}
               className={`party-row${current ? " in-party" : ""}${heroes.length ? " party-outlined" : ""}`}
               style={heroes.length ? { borderColor: partyOutline(heroes) } : undefined}
             >
@@ -1079,10 +1052,11 @@ export function PartiesOnFile({
                   </button>
                 </span>
               </div>
+              <Mix heroes={heroes}/>
               <div className="party-row-faces">
                 {heroes.map((h) => (
                   <span key={h.id} title={`${h.name}, ${heroTitle(ix, h, true)}`}>
-                    <Portrait hero={h} size={30} />
+                    <Portrait hero={h} size={30} /><Badge hero={h} mini/>
                   </span>
                 ))}
                 {porters.map((h) => (

@@ -1,3 +1,4 @@
+import { describeParty, partyAlignment } from "../alignment";
 import { benchWarnings } from "./workshops";
 import {assess,warning} from "./safety";
 import {pendingLeave} from "./leave";
@@ -116,6 +117,8 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   else if (!reserve.length) reasons.push("No fit adventurer will remain for a rescue.");
   if (t.orders.retreat.kind === "never") reasons.push("Orders forbid retreat even at low health.");
   if(dangerous(t)) reasons.push("Trust · "+heroes.map(h=>orderWarning(t,h)).join(", ")+". No more last stands until a safe return (two for Cautious). Reputation −1.");
+  const mix = partyAlignment(ix,heroes);
+  if (mix.divided || mix.friction) reasons.push(describeParty(ix,heroes));
   const noFront = !heroes.some(h => h.row === "front");
   const noHealing = !heroes.some(h => h.pack.some(id => ix.item(id).tags.includes("heal")));
   reasons.push(...equipmentAdvice(ix, floor, heroes));

@@ -1,3 +1,4 @@
+import { cantLaunch, outingOf, partyOnFile, pickParty } from "../../sim/town";
 import {healingBonus} from "../../sim/town/read";
 import {reconstruction,dependency} from "../../sim/town/buildings";
 import {rescueArrival} from "../../sim/town/cage";
@@ -232,4 +233,23 @@ export function pushDeeper(ix: Index, t: TownState) {
   if (!aimed) return;
   const next = ix.floor(floor + 1);
   return { floor, next: floor + 1, name: next.name, kills, scouted: !!t.intel[floor + 1] };
+}
+
+/** Show the same readiness on the town overview and the saved crew itself. */
+export function filedReadiness(ix: Index, town: TownState, slot: number) {
+  const { heroes, porters } = partyOnFile(town, slot);
+  let why: string | undefined;
+  let issues: string[] = [];
+  const out = [...heroes,...porters].map((h) => outingOf(town, h.id)).find(Boolean);
+  if (out) why = `Away below with ${out.name}.`;
+  else if (heroes.length) {
+    try {
+      const picked = pickParty(ix, town, slot);
+      why = cantLaunch(ix, picked);
+      issues = preparation(ix,picked,heroes).issues;
+    } catch (e) {
+      why = (e as Error).message;
+    }
+  }
+  return { heroes, porters, out, why, issues };
 }

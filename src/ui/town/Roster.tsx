@@ -1,3 +1,4 @@
+import { Badge } from "../town/Alignment";
 import {Homes} from "./Homes";
 import { Reflection } from "./Outlook";
 import { Compare } from "./Forge";
@@ -301,7 +302,7 @@ export function HeroCard({
       >
         <Portrait hero={h} size={44} />
         <span className="hero-heading">
-          <h3>{h.name}</h3>
+          <h3>{h.name} <Badge hero={h}/></h3>
           <span className="muted small">
             {h.porter ? "Porter" : heroTitle(ix, h)}
             {town.camp ? "" : `, ${retainer(ix, h)}g/day at home`}
@@ -366,7 +367,7 @@ export function HeroCard({
           </button>
         </div>
       ) : null}
-      {preview && !miner && <div className={preview.issue ? "small warn" : "small muted"}>If added · {preview.text}</div>}
+      {preview && !miner && <div className={preview.issue ? "small warn" : "small muted"}>{"removing" in preview?"If removed":"If added"} · {preview.text}</div>}
       <div className="hero-actions">
         <button
           type="button"

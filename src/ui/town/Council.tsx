@@ -31,7 +31,10 @@ export function Watch({town:t,act}:Props){
   return <section className="guild-plan small" aria-label="Raid preparations">
     <strong>{m.siege?"Siege":"Raid"} · {when?"day "+(t.day+when):"tonight"} · {ix.floor(m.floor).name}</strong>
     {m.allies?" with "+ix.floor(m.allies).name:""}
-    <div>War band now {total} · defence with current crew {wall} · {home.length} fit defenders</div>
+    <div className="wall-margin"><b>{total} attack</b> vs <b>{wall} defence</b>
+      <strong className={total>wall?"warn":"good"}>{total>wall?(total-wall)+" short":wall===total?"Even":(wall-total)+" spare"}</strong>
+    </div>
+    <div>{home.length} fit defenders</div>
     <div>Both preparations can be used. Only fit heroes at home count towards the watch.</div>
     <div>Kill at least three on floor {m.floor} to weaken the band, or block its route.
       {m.siege?" A breach of 6 or more can damage a building even if you win.":""}</div>

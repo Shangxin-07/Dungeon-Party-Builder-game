@@ -4,7 +4,7 @@ import { showFold } from "../Fold";
 import { ix } from "../game";
 import type { Act } from "./shared";
 
-export function GuildDesk({ town, act }: { town: TownState; act: Act }) {
+export function GuildDesk({ town, act, reportsOnly }: { reportsOnly?:boolean; town: TownState; act: Act }) {
   const away=awaySet(town);
   const home=town.roster.filter(h=>!away.has(h.id));
   const raises=home.filter(h=>h.raiseAsk);
@@ -23,7 +23,7 @@ export function GuildDesk({ town, act }: { town: TownState; act: Act }) {
       {town.bodies.some(b=>r.people.some(p=>!p.resolved&&p.id===b.hero.id))&&<button onClick={()=>showFold("fallen","fallen-heading")}>Raise or bury</button>}
       <button onClick={()=>act(t=>({...t,lossReports:t.lossReports?.map(x=>x.id===r.id?{...x,read:true}:x)}))}>Acknowledge</button>
     </section>)}
-    <div className="guild-plan small">
+    {!reportsOnly&&<div className="guild-plan small">
       <button className="link" onClick={()=>showFold("posts","posts-heading")}>Posts · {posts.length?posts.map(p=>
         p.name+" "+(postWorkers(ix,town,p.id,away).length+postFolk(ix,town,p.id,away))+"/"+((town.posts[p.id]?.length??0)+postFolk(ix,town,p.id,away))).join(" · "):"unassigned"}</button>
       {!!levels.length&&<> · <button className="link" onClick={()=>showFold("roster","review-upgrades")}>Review all level-ups ({levels.length})</button>{" "}{levels.map(h=><button className="link" key={h.id}
@@ -42,6 +42,6 @@ export function GuildDesk({ town, act }: { town: TownState; act: Act }) {
       </details>
       {!!reports.length&&<details><summary>Casualty records</summary>{reports.map(r=><p key={r.id}>
         Day {r.day} · {r.party} · {r.people.map(h=>h.name+" ("+h.state+")").join(", ")} · {r.account}</p>)}</details>}
-    </div>
+    </div>}
   </>;
 }
