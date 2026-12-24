@@ -1,0 +1,156 @@
+/* Use the available CSS width and the player's reading size. A 4K panel at
+   150% OS scaling already reports 2560 CSS pixels. Don't apply devicePixelRatio. */
+#root { container: layout / inline-size; }
+:root[data-width="adaptive"] .page-town { max-width: 3600px; }
+.page-town { --face-size:clamp(48px,4vw,120px); overflow-wrap:anywhere; }
+.page-town :is(button,select,input,fieldset,summary) { max-width:100%; }
+.page-town :is(fieldset,.fold-head > *, .town-pane,.town-resources,.town-grid,.town-scene,.orders-desk,.town-middle) { min-width:0; }
+.page-town :is(.btn, .link, .seg button, .tabs button, .fold-toggle) { white-space:normal; overflow-wrap:anywhere; }
+.page-town :is(.btn,.seg button,.tabs button,.menu-burger,.menu-close) { min-height:36px; }
+.page-town :is(.btn,.link,.fold-toggle,.menu-list button,summary,select):focus-visible {
+  outline: 3px solid #9adbf5; outline-offset:1px;
+}
+.page-town button:disabled { opacity:.78; cursor:not-allowed; }
+.blocked { color:#ffd29a; }
+.page-town .town-resources > span { white-space:normal; }
+.townbar .store-toggle { margin-left:0; }
+.townbar .next-day .btn { background:#efbf71; color:#271c0f; border-color:#f8d394; font-weight:700; min-height:44px; }
+.townbar .next-day .btn-idle { background:#773334; color:#fff1df; border-color:#d8816c; }
+#guild-store:not([hidden]) {
+  display:flex; flex-wrap:wrap; gap:.45rem 1rem; align-items:baseline; flex:1 0 100%;
+  border-top:1px solid #665136; padding:.5rem 0; font-size:.9rem; max-height:28dvh; overflow:auto;
+}
+#guild-store .store-chips {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  width:100%; gap:.3rem; border:0; padding:0;
+}
+#guild-store .material-chip { gap:6px; min-width:0; }
+#guild-store .none:not([open]) { opacity:.75; }
+#guild-store summary { cursor:pointer; }
+#guild-store details { min-width:0; }
+#guild-store .material-chip strong { color:#ffd598; }
+.renown-info summary { cursor:pointer; color:var(--accent); }
+.renown-info[open] { white-space:pre-line; }
+.town-scene { position:relative; }
+.town-scene .scene-toggle { position:absolute; bottom:8px; left:8px; z-index:1; background:#101722ed; font-size:.85rem; }
+.town-scene.hide .scene-toggle { position:static; margin-bottom:6px; }
+.town-scene.hide .valley { background:none; aspect-ratio:auto; display:flex; flex-wrap:wrap; gap:.5rem; border:none; box-shadow:none; }
+.town-scene.hide .valley button { position:static; transform:none; flex:auto; }
+.portraits .portrait, .hero-toggle .portrait, .orders-desk .letter .portrait {
+  width:var(--face-size) !important; height:var(--face-size) !important; flex:none;
+}
+.portraits .creed.mini { top:calc(var(--face-size) - 1.1em); right:-.35em; }
+.portraits>span { max-width:100%; }
+.filed-crews { grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); }
+.gear-choices { display:grid; gap:.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+.gear-choices > div { min-width:0; padding:.5rem; border:1px solid var(--border); border-radius:6px; }
+.gear-choices h5 { margin:0 0 .4rem; font-size:.9rem; color:var(--accent); }
+
+/* A long alert stack must leave space for the panes below it. */
+@container layout (min-width:1200px) and (min-width:75rem) {
+  .town-panes:not(.is-home) .town-top { flex:none; overflow:auto; max-height:32dvh; }
+  .town-panes:not(.is-home) .townbar { position:sticky; top:0; z-index:2; }
+  .town-panes:not(.is-home) .town-top:has(#guild-store:not([hidden])) .townbar { position:static; }
+  .page-town .town-grid { grid-template-columns:minmax(0,27fr) minmax(0,46fr) minmax(0,27fr); }
+  .town-grid .town-folk { max-height:min(40vh,40%); }
+  .town-grid .speaker { max-height:48%; }
+}
+@container layout (width >= 2200px) and (width >= 105rem) {
+  .living-town { gap:1rem; grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); }
+  .orders-desk { padding:1.25rem; gap:.75rem; }
+  .orders-desk button { padding:.85rem 1rem; }
+  .living-town .filed-crews { grid-template-columns:repeat(auto-fit,minmax(min(100%,36rem),1fr)); }
+  .living-town .valley button { padding:.7rem 1.35rem; }
+  .page-town .town-grid { grid-template-columns:minmax(0,31fr) minmax(0,40fr) minmax(0,29fr); gap:1rem; }
+}
+@container layout (width < 1200px) or (width < 75rem) {
+  .page-town { padding:10px clamp(8px,2vw,18px) 5rem; }
+  .page-town .speaker, .page-town .phone-tabs { position:static; max-height:none; }
+  .town-pane *, .town-panes [tabindex="-1"] { scroll-margin-block:1rem 5rem; }
+  .town-panes .phone-tabs { flex-wrap:wrap; overflow:visible; }
+  .phone-tabs button { flex:auto; padding:6px; }
+  .town-panes.is-home { overflow:visible; }
+  .page-town .town-pane { min-width:0; }
+}
+@container layout (width < 781px) or (width < 49rem) {
+  .page-town .masthead { gap:4px 8px; }
+  .page-town .masthead h1 { flex:1 1 55%; font-size:min(1.25rem,5.4vw); }
+  .masthead .eyebrow { font-size:0; }
+  .masthead .version { font-size:.8rem; }
+  .masthead .tabs { flex-wrap:wrap; flex:1 1 auto; }
+  .page-town .destinations {
+    position:fixed; inset:auto 0 0; z-index:30; flex-wrap:nowrap; gap:4px;
+    padding:5px 6px max(6px,env(safe-area-inset-bottom)); border-top:1px solid #957645;
+  }
+  .page-town .destinations button { min-width:0; min-height:46px; padding:2px; font-size:min(1.05rem,4.8vw); }
+  .town-panes { padding-bottom:env(safe-area-inset-bottom); }
+  .townbar { gap:6px; }
+  .townbar .town-resources { gap:3px 10px; flex:1 1 100%; }
+  .townbar .next-day button { width:100%; }
+  .living-town .town-scene .scene-toggle { position:static; width:100%; margin-bottom:6px; }
+  .town-scene.show .valley { min-height:210px; }
+  .town-scene.show .valley button { font-size:min(.95rem,4vw); min-height:44px; }
+  .orders-desk { grid-template-columns:minmax(0,1fr); }
+  .page-town .hero-cards { grid-template-columns:minmax(0,1fr); }
+  .page-town .recipe { grid-template-columns:28px minmax(0,1fr); }
+  .recipe .recipe-cost { grid-column:1/-1; }
+}
+@media (pointer:coarse), (max-width: 900px) {
+  .page-town :is(.btn,.link,.seg button,.tabs button,.menu-burger,.menu-close,.menu-list button,select,summary,.fold-toggle,.town-links button,.orders-desk button) {
+    min-height:44px;
+  }
+  .page-town :is(.menu-burger,.menu-close) { min-width:44px; }
+  .page-town .menu-choice label { display:flex; align-items:center; min-height:44px; gap:8px; }
+}
+@media (max-height:480px) {
+  .destinations { position:static; }
+  .page-town .townbar { position:static !important; }
+}
+
+/* Native modal semantics include focus containment, Escape and return focus. */
+body:has(dialog[open]) { overflow:hidden; }
+dialog:is(.menu-backdrop,.confirm-backdrop,.inbox-backdrop) {
+  margin:0; padding:12px; width:100%; height:100%; max-width:none; max-height:none;
+  color:var(--text); border:0; background:none; overflow:auto;
+}
+dialog[open]:is(.menu-backdrop,.confirm-backdrop,.inbox-backdrop) { display:flex; align-items:center; justify-content:center; }
+dialog:not([open]) { display:none; }
+dialog::backdrop { background:#080b11b8; }
+dialog .menu-panel { position:relative; inset:auto; width:min(44rem,100%); max-height:100%; }
+.menu-list { width:10rem; }
+.menu-body h2 { padding-right:44px; }
+.menu-body select { max-width:100%; font:inherit; }
+dialog .confirm-box {
+  display:flex; flex-direction:column; width:min(36rem,100%); max-height:100%; padding:0; overflow:hidden;
+}
+.confirm-copy { overflow:auto; padding:1rem; overscroll-behavior:contain; }
+.confirm-box .row-buttons { flex:none; margin:0; gap:.5rem; padding:.6rem; border-top:1px solid var(--border); }
+.confirm-box .row-buttons button { min-height:44px; flex:auto; }
+@container layout (width < 36rem) {
+  dialog .menu-panel { flex-direction:column; }
+  dialog .menu-list { flex-direction:row; flex-wrap:wrap; width:100%; border:0; max-height:32dvh; }
+  .menu-body { padding:10px; }
+}
+@media (max-height:480px) {
+  dialog .menu-panel { flex-direction:row; }
+  dialog .menu-list { width:30%; max-height:none; flex-wrap:nowrap; flex-direction:column; }
+}
+
+/* Keep crews in sight alongside the painted valley. */
+@container layout (width >= 781px) and (width >= 49rem) {
+  .living-town { grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr); grid-template-rows:auto 1fr auto; }
+  .town-scene { grid-row:1/3; }
+  .living-town .filed-crews { grid-column:2; grid-row:2; grid-template-columns:minmax(0,1fr); }
+  .living-town .town-links { grid-row:3; }
+  .town-scene .scene-toggle { top:8px; bottom:auto; }
+  .living-town:has(.town-scene.hide) { grid-template-rows:auto 1fr; }
+  .living-town:has(.town-scene.hide) .town-scene { grid-row:1; }
+  .living-town:has(.town-scene.hide) .filed-crews { grid-column:1; }
+  .living-town:has(.town-scene.hide) .orders-desk { grid-column:2; grid-row:1/3; align-self:start; }
+}
+@container layout (width < 781px) or (width < 49rem) {
+  .page-town .masthead .tabs button, .page-town .tut-restart { font-size:min(1rem,4.5vw); padding:4px 8px; }
+  .townbar .store-toggle { min-height:44px; }
+  .page-town .townbar .next-day { flex:1 1 auto; }
+  .town-panes.is-home .guild-alert { max-height:none; }
+}

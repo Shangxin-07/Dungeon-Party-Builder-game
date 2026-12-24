@@ -1,5 +1,5 @@
 import { StoryLedger } from "./StoryLedger";
-import {pendingInvestigations} from "../../sim/town/investigations";
+import {openInbox} from "./Inbox";
 import {Investigations} from "./Investigations";
 import type {Act} from "../town/shared";
 import {culture} from "../../sim/town/leave";
@@ -32,11 +32,11 @@ export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requ
   const [tab,select]=useState<typeof tabs[number]>(requests?"Outstanding":"All");
   const list=town.companions.requests.filter(q=>!q.answered).sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity));
   const journal=ledgerFor(town).journal.filter(l=>tab==="All"||l.id.startsWith("crew-"));
-  const pending=pendingInvestigations(town);
+
   const decisions=town.companions.decisions??[];
   return <>
-    <strong>Conversation journal</strong>
-    <div className="speaker-nav">{tabs.map(x=><button key={x} aria-pressed={tab===x} onClick={()=>select(x)}>{x}{x==="Investigations"&&pending>0?" ("+pending+")":""}</button>)}</div>
+    <strong>Conversation journal</strong> <button onClick={()=>openInbox("Archive")}>Search archive</button>
+    <div className="speaker-nav">{tabs.map(x=><button key={x} aria-pressed={tab===x} onClick={()=>select(x)}>{x==="Decisions"?"Past decisions":x}</button>)}</div>
     <div key={tab} className="guild-book">
     {tab==="Story so far"?<StoryLedger town={town} close={close}/>:tab==="Investigations"?<Investigations town={town} act={act}/>:tab==="Reputation"?<>
       <p>Guild culture · <strong>{culture(town)}</strong></p>

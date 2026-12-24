@@ -112,12 +112,12 @@ export function Compare({town,act,h}:Props & {h:Hero}) {
     }
     const shop = !town.camp ? shopUpgrade(ix,town,h.id,slot) : undefined;
     if (!spare && !shop) return null;
-    return <div key={slot}>
-      <h5>{SLOT_NAMES[slot]} · equipped</h5>
-      {worn ? <Details id={worn}/> : "Empty"}
-      {spare && <><Details id={spare}/><button onClick={()=>act(t=>equip(ix,t,h.id,spare!))}>Equip from store</button></>}
-      {shop && <><Details id={shop}/><button disabled={town.gold<buyPrice(ix.item(shop))}
-        onClick={()=>act(t=>buyAndEquip(ix,t,h.id,shop))}>Buy & equip · {buyPrice(ix.item(shop))} gold</button></>}
+    return <div className="gear-choices" key={slot}>
+      <div><h5>{SLOT_NAMES[slot]} · equipped</h5>
+      {worn ? <Details id={worn}/> : "Empty"}</div>
+      {spare && <div><h5>In store</h5><Details id={spare}/><button onClick={()=>act(t=>equip(ix,t,h.id,spare!))}>Equip from store</button></div>}
+      {shop && <div><h5>At market</h5><Details id={shop}/><button disabled={town.gold<buyPrice(ix.item(shop))}
+        onClick={()=>act(t=>buyAndEquip(ix,t,h.id,shop))}>Buy & equip · {buyPrice(ix.item(shop))} gold</button>{town.gold<buyPrice(ix.item(shop))&&<p className="warn">Short of {buyPrice(ix.item(shop))-town.gold} gold.</p>}</div>}
     </div>;
   }).filter(Boolean);
   return rows.length ? <details><summary>Compare upgrades · {rows.length}</summary>

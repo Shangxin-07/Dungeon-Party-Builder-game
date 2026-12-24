@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.5 · Living Town prototype** · [Audit and three town concepts](M12.1.md) · **Next up · M12.6–10, common controls**
+**M12.15 · Guild inbox and correspondence** · [Audit and three town concepts](M12.1.md) · **Next up · M12.16–20, crew readiness, staffing, gates and reports**
 
 ## M12 · Bringing the world to life
 
@@ -26,11 +26,31 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 - **3 · Navigation** · Town, Guild, Pit and Journal lead into the existing detailed panels. Landmarks, notices, reports, letters and saved crews open their targets. Town restores focus to the originating overview button when it remains available.
 - **4 · Alignment** · The original face layers and seeds are unchanged. Show sun, scales and thorn with alignment names, crew counts, add/remove previews and morale risks at dispatch. A cohesive Evil crew receives no alignment penalty.
 - **5 · Letters and defence** · Borrow the Ledger’s parchment for correspondence and the Watch Desk’s attack, defence and margin for a pending raid. Keep casualty actions available above the map. Render checks cover quiet mornings, sieges, multiple losses, saved crews and alignment changes.
-- **Follow-up checks** · Walk through an old save on desktop and phone. Verify landmark placement, touch targets, guide behaviour, scroll and keyboard focus after a crew or workshop visit. Check the mass casualty layout at high zoom. Detailed panes retain their existing secondary tabs during the prototype.
-- **6–10** · Establish a consistent status bar, day control, buttons, text scale and panel behaviour across widths.
-- **11–15** · Unify deadlines, decisions and inbox counts. Keep stories available after their actions resolve.
+- **6 · Reading size and layout** · Menu → Video offers automatic scaling and 80%, 100%, 125%, 150%, 175% and 200%. Adaptive width uses up to 3,600 CSS pixels. The centred and full-width options remain available. Crowded panes switch to tabs as reading size increases.
+- **7 · Resources and time** · Keep day, gold, payroll, roster, defence, gate conditions and Next day together. Stores expands to named materials, descriptions, construction times, food and renown. Review detailed gate information from its status button.
+- **8 · Controls** · Larger touch targets, visible keyboard focus and inline reasons for blocked actions including defence, camp trades, building upgrades and saved departures. Equipment comparisons stack or sit alongside one another as space allows.
+- **9 · Navigation and dialogs** · Bottom navigation on phones, larger composite faces and crew cards beside the valley on wide screens. Hide the painting while keeping the landmarks. The device remembers Stores and illustration choices. Native dialogs restore focus and keep confirmation actions outside the scrolling text.
+- **10 · Layout regression checks** · [Chromium checks](../scripts/layout.ts) cover the opening, saved guild, Stores, Blacksmith, crew selection and return focus. Test reading sizes, keyboard cancellation, touch and reloading preferences. See the screen matrix below.
+- **11 · One decision per request** · The overview, briefing, advisor and inbox share one list. Reading a request leaves it open until the player answers it.
+- **12 · Deadlines** · Show due dates consistently. Separate paused choices from decisions the player can act on and explain what needs to change.
+- **13 · Guild inbox** · Search by speaker or wording. Browse Decisions, Stories, Paused, Advice and Archive. Filter stories to unread letters without losing access to earlier ones.
+- **14 · Answer in context** · Open the relevant speaker, investigation or inherited trail. Answers from the Journal update the same queue. Keep portraits and alignment visible when choosing a reply.
+- **15 · Rereading** · Keep up to 240 past letters alongside the existing conversation journal. Preserve the original wording even when a player responds elsewhere. Older saves can open the archive using their existing journal entries.
 - **16–20** · Connect crew readiness, staffing, gates and reports to the overview. Check rescue and solo departure warnings.
 - **21–25** · Test with new and experienced players. Measure unaided alignment recognition, time to first correct action, navigation errors and lost context before approving the art brief.
+
+### M12.15 · Screen checks
+
+Run `npm run build` followed by `npm run test:layout` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser reads the local production build in an isolated profile. CI runs the same checks after building. The phone test searches for one of two investigations, approves it, checks the count and rereads the letter after reloading. It answers the second through the Journal and checks the archive again.
+
+| CSS viewport | Review priority |
+|---|---|
+| 360 × 800, 390 × 844 | Read the header, tap Stores and reach each destination without sideways page scrolling. |
+| 844 × 390, 768 × 1024 | Keep narrow panes tabbed and let notices scroll away. |
+| 1366 × 768, 1920 × 1080 | Open a saved crew or the Blacksmith, then return to the originating control. Check the laptop at 200% text size. |
+| 2560 × 1440, 3840 × 2160 | Read crew alignment beside the town. Check larger faces at both a scaled desktop width and native 4K. |
+
+**Field checks still due** · A day-100 save was visually reviewed in Chromium at phone, laptop and 4K sizes. Ask the two testers to check actual hardware, including system scaling, phone browser controls and the on-screen keyboard. Cover mass casualties at high zoom, workshop staffing, long lists of decisions and any remaining hover-only information during M12.11–25.
 
 ## M11 · Closed at M11.250n
 

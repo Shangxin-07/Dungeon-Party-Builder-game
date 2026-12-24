@@ -1,15 +1,17 @@
+import { Modal } from "./Controls";
 /**
  * The game menu (M9.23): a burger by the game's name, holding saving,
  * loading, settings and About. The save slots belong to the town being
  * played, so the town fills those two sections in itself (<MenuSaves />,
  * through a portal); outside the town they say where to find them.
  */
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Changelog } from "./Changelog";
 import { askConfirm } from "./Confirm";
 import { BUILD_COMMIT, GAME_VERSION } from "../version";
 import {
+  SCALES, interfaceScale, setScale,
   PAGE_WIDTHS,
   pageWidth,
   setPageWidth,
@@ -55,15 +57,6 @@ export function MenuRoot({ children }: { children: ReactNode }) {
   const [section, setSection] = useState<MenuSection>();
   const [host, setHost] = useState<HTMLElement | null>(null);
   const close = () => setSection(undefined);
-  useEffect(() => {
-    if (!section) return;
-    const key = (e: KeyboardEvent) => {
-      // An open "are you sure?" takes the Escape for itself.
-      if (e.key === "Escape" && !document.querySelector(".confirm-backdrop")) close();
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [section]);
   const isSaves = section === "save" || section === "load";
   return (
     <Ctx.Provider value={{ section, setSection, host: isSaves ? host : null, setHost, close }}>
@@ -98,9 +91,8 @@ export function MenuBurger({
         </svg>
       </button>
       {section ? (
-        <>
-          <div className="menu-backdrop" onClick={close} />
-          <div className="menu-panel" role="dialog" aria-label="Menu">
+        <Modal kind="menu" name="Menu" close={close}>
+          <div className="menu-panel">
             <nav className="menu-list" aria-label="Menu sections">
               {MENU_SECTIONS.map((s) => (
                 <button
@@ -151,7 +143,7 @@ export function MenuBurger({
               {section === "about" ? <AboutSection /> : null}
             </div>
           </div>
-        </>
+        </Modal>
       ) : null}
     </>
   );
@@ -220,10 +212,21 @@ function ConfigSection({ onTutorial }: { onTutorial: () => void }) {
 }
 
 function VideoSection() {
+  const [scale, pickScale] = useState(() => interfaceScale());
   const [speed, setSpeed] = useState<Speed>(watchSpeed);
   const [width, setWidth] = useState<PageWidth>(pageWidth);
   return (
     <>
+      <label className="menu-row">Interface scale{" "}
+        <select value={scale} onChange={e=>{
+          const next=interfaceScale(e.target.value);
+          pickScale(next);
+          setScale(next);
+        }}>
+          {SCALES.map(s=><option key={s} value={s}>{s==="auto"?"Automatic":s+"%"}</option>)}
+        </select>
+      </label>
+      <p className="small muted">Automatic enlarges text on very wide screens. Larger text switches crowded panes to tabs. Settings stay on this device.</p>
       <fieldset className="menu-row menu-choice">
         <legend>Page width</legend>
         {(Object.keys(PAGE_WIDTHS) as PageWidth[]).map((w) => (
@@ -241,8 +244,7 @@ function VideoSection() {
           </label>
         ))}
         <span className="muted small">
-          On a very wide screen the whole window lets the guild, the centre and the buildings spread
-          out instead of leaving empty space at the sides.
+          Adaptive uses extra space for the town and crew portraits on large displays.
         </span>
       </fieldset>
       <label className="menu-row">

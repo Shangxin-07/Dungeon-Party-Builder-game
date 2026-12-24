@@ -1,5 +1,7 @@
 import { useMemo } from "react";
-import { morningMessages, decisions } from "../tutorial/conversations";
+import { mailbox } from "../tutorial/mail";
+import { openInbox } from "../tutorial/Inbox";
+import { deadline } from "../tutorial/conversations";
 import { ix } from "../game";
 import { stalledWorkshops } from "../../sim/town/workshops";
 import type { TownState } from "../../sim/town";
@@ -12,7 +14,7 @@ import type { Need } from "./needs";
 export function Briefing({town,needs,risk}:{town:TownState;needs:Need[];risk?:string}) {
   const trips=town.trips.filter(t=>t.back===town.day);
   const promises=town.companions.requests.filter(q=>pending(q) && (q.state==="apart"||q.state==="accepted"));
-  const deadlines=useMemo(()=>decisions(ix,town,morningMessages(ix,town))
+  const deadlines=useMemo(()=>mailbox(ix,town).tasks
     .filter(x=>x.due!==undefined && x.due<=town.day+1),[town]);
   const today=deadlines.filter(x=>(x.due??Infinity)<=town.day).length;
   const stalled=stalledWorkshops(ix,town);
@@ -26,8 +28,8 @@ export function Briefing({town,needs,risk}:{town:TownState;needs:Need[];risk?:st
       {promises.length?" · "+promises.length+" promise"+(promises.length===1?"":"s"):""}</summary>
     {risk && <button className="link" onClick={()=>showFold("pit","wall-plan")}>{risk}</button>}
     {section("Safety",group(["lost","bodies","losses","outing"]))}
-    {deadlines.length>0 && <button className="link" onClick={()=>window.dispatchEvent(new Event("dpb-decisions"))}>
-      Review decisions · {deadlines.map(({m,due})=>((due??Infinity)<=town.day?"Today":"Tomorrow")+" — "+m.title).join(" · ")}
+    {deadlines.length>0 && <button className="link" onClick={()=>openInbox()}>
+      Review decisions · {deadlines.map(d=>deadline(town.day,d)+" — "+d.m.title).join(" · ")}
     </button>}
     {section("Crew and supplies",group(["raises","levelups","restock","haul"]))}
     {trips.map(t=><button key={t.seed+":"+(t.account?.by??"")} className="link" onClick={()=>showFold("back","trip-"+tripKey(t))}>

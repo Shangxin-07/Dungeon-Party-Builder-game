@@ -8,7 +8,7 @@ import { storyStep } from "../../sim/town/progression";
 import {postWorkers,forecastWords,recentBreaches} from "../../sim/town/read";
 import { breach } from "../../sim/raid";
 import { repairPlan } from "../../sim/town/forge";
-import {available,canDiscuss,investigationDates,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
+import {openTrails,available,canDiscuss,investigationDates,clues,needsHeir,type Investigation} from "../../sim/town/investigations";
 import {preoccupied} from "../../sim/town/mood";
 import {pendingLeave,letterWords,needWords as leaveWords,type Need} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
@@ -35,7 +35,7 @@ import { campHint } from "./guide";
 export type Ledger = NonNullable<TownState["advisor"]>;
 export type Line = Ledger["journal"][number];
 export type Speech = {
-  investigation?:Investigation; leave?:Need; letter?:ExitCard; major?:boolean;
+  trailId?:string; investigation?:Investigation; leave?:Need; letter?:ExitCard; major?:boolean;
   id: string; title: string; text: string; hero?: Hero;
   request?: Request;
   evening?:boolean; due?:number;
@@ -69,14 +69,37 @@ function payWords(h:Hero,t:TownState){
   return lines[(t.records[h.id]?.payLine??ask.day)%lines.length]+amount+(h.alignment==="evil"?".":"?");
 }
 
+/** A reminder may change wording or urgency without becoming a second decision. */
+export function decisionKey(m:Speech) {
+  if(m.request) return "companion:"+m.request.id;
+  if(m.investigation) return "investigation:"+m.investigation.floor;
+  if(m.leave) return "leave:"+m.leave.id;
+  if(m.evening) return "evening";
+  return m.id;
+}
+
 export function decisions(ix:Index,t:TownState,queue:Speech[]){
-  return queue.flatMap(m=>{
+  const rows=queue.flatMap(m=>{
     const raise=m.id.startsWith("morale-") && m.hero?.raiseAsk;
-    const due=m.due??m.leave?.due??m.request?.deadline??(m.evening&&t.evenings?.pending?(pauseReason(t,t.evenings.pending)?undefined:eveningDue(t.evenings.pending)):
+    const event=m.evening && t.evenings?.pending;
+    const paused=event ? pauseReason(t,event) :
+      m.leave && m.hero && (m.hero.injuries.length || m.hero.condition!=="ok") ? m.hero.name+" needs to recover." : undefined;
+    const due=paused?undefined:m.due??m.leave?.due??m.request?.deadline??(event?eveningDue(event):
       raise?t.day+ix.lib.town.raises.patienceDays-(raise.waited??0)-1:undefined);
-    if(!(due!==undefined||(m.priority==="urgent"&&m.action)||m.id.startsWith("tale-")||m.request||m.leave||m.evening||m.investigation||m.letter||raise||m.id.startsWith("perks-")||m.id.startsWith("reflect-")))return [];
-    return [{m,due,rank:due??(m.priority==="urgent"?t.day:Infinity)}];
+    if(!(due!==undefined||(m.priority==="urgent"&&m.action)||m.id.startsWith("tale-")||m.request||m.leave||m.evening||m.investigation||m.trailId||m.letter||raise||m.id.startsWith("perks-")||m.id.startsWith("reflect-")))return [];
+    return [{key:decisionKey(m),m,due,paused,rank:due??(m.priority==="urgent"?t.day:Infinity)}];
   }).sort((a,b)=>a.rank-b.rank||Number(b.m.priority==="urgent")-Number(a.m.priority==="urgent"));
+  const seen=new Set<string>();
+  return rows.filter(row=>!seen.has(row.key)&&seen.add(row.key));
+}
+
+export type Decision=ReturnType<typeof decisions>[number];
+
+export function deadline(day:number,{due,paused,m}:Decision) {
+  if(paused) return "Paused · "+paused;
+  if(due===undefined) return m.priority==="urgent"?"Urgent":"No deadline";
+  if(due<=day) return "Due today";
+  return (due===day+1?"Tomorrow · day ":"By day ")+due;
 }
 
 // Both the briefing and advisor read the same immutable UI snapshot. Simulation
@@ -186,6 +209,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"reflect-"+h.id+"-"+t.records[h.id]!.reflection!.reasons.at(-1)!.day,priority:"request",hero:h,
       title:"Reconsider alignment",text:"I’ve had time to think. Could we talk about what happened?",
       action:jump("Review reasons","roster","reflection-"+h.id)});
+  if(home.some(h=>available(t,h))) for(const {id,q,canPass} of openTrails(t)){
+    if(canPass)add({id:"inherit-trail-"+id,trailId:id,priority:"request",
+      title:q.name+"’s unfinished trail",text:"Choose someone to carry on the search."});
+  }
   for(const q of t.investigations??[]){
     if(q.outcome)continue;
     const hero=t.roster.find(x=>x.id===q.owner);

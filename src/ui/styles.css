@@ -2518,7 +2518,7 @@ sup.down {
   min-width: 0;
 }
 
-@media (max-width: 1199px) {
+@container layout (width < 1200px) or (width < 75rem) {
   .centre-tabs {
     display: none;
   }
@@ -2528,10 +2528,10 @@ sup.down {
   }
 }
 
-@media (min-width: 1200px) {
+@container layout (min-width: 1200px) and (min-width: 75rem) {
   .page-town {
     max-width: 2200px;
-    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     padding: 10px 16px 0;
@@ -2614,7 +2614,7 @@ sup.down {
 }
 
 /* Phones and narrow windows: the bar scrolls away, the tabs stay at the top. */
-@media (max-width: 1199px) {
+@container layout (width < 1200px) or (width < 75rem) {
   .town-panes .town-top {
     position: static;
     margin-bottom: 0;
@@ -2726,7 +2726,7 @@ sup.down {
   margin-top: 0;
 }
 
-@media (max-width: 1199px) {
+@container layout (width < 1200px) or (width < 75rem) {
   .town-grid {
     display: flex;
     flex-direction: column;
@@ -2761,7 +2761,7 @@ sup.down {
   }
 }
 
-@media (min-width: 1200px) {
+@container layout (min-width: 1200px) and (min-width: 75rem) {
   .town-middle {
     min-height: 0;
     min-width: 0;
@@ -3563,16 +3563,13 @@ sup.down {
    scroll. Absolutely placed bits inside a pane (screen-reader labels, face
    parts, counts) used to take the page as their box and stretch it far below
    the window, so a wheel or a jump scrolled the whole page into blank space. */
-@media (min-width: 1200px) {
+@container layout (min-width: 1200px) and (min-width: 75rem) {
   .town-pane,
   .town-folk {
     position: relative;
   }
 
-  html:has(.page-town),
-  body:has(.page-town) {
-    overflow: hidden;
-  }
+  .page-town { overflow: auto; }
 }
 
 /* M9.19: the game's own "are you sure?" dialog, over everything (the tutorial too). */
@@ -3901,7 +3898,7 @@ sup.down {
 .speaker.compact { padding: 4px 8px; }
 .speaker.compact .portrait { width: 38px !important; height: 38px !important; }
 .speaker.compact .speaker-head > .link { align-self: center; }
-@media (min-width: 1200px) {
+@container layout (min-width: 1200px) and (min-width: 75rem) {
   .guild-column { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
   .guild-column .town-left { flex: 1; }
   .speaker { max-height: min(55%, 410px); overflow-y: auto; flex: none; }
@@ -3911,7 +3908,7 @@ sup.down {
   .speaker-bubble { padding: 6px 8px; margin-top: 7px; line-height: 1.3; }
   .speaker-tools { margin-top: 4px; }
 }
-@media (max-width: 1199px) {
+@container layout (width < 1200px) or (width < 75rem) {
   .speaker { position: sticky; top: 0; z-index: 15; overflow-y: auto; max-height: 42dvh; }
   .speaker:not(.compact) .portrait { width: 64px !important; height: 64px !important; }
   .speaker-bubble { margin-top: 7px; }

@@ -904,7 +904,7 @@ export function PartiesOnFile({
         title={why}
         onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
       >
-        Send {p.name}
+        Send {p.name}{why&&<span className="blocked"> · {why}</span>}
         <Mix heroes={partyOnFile(town,slot).heroes} compact/>
       </button>,
     ];

@@ -1,3 +1,4 @@
+import { Action } from "../Controls";
 import {Recovery} from "./Recovery";
 import {heldItem,collectItem,reservationOffer,reserveItem} from "../../sim/town/services";
 import {retainerBill,owedTotal} from "../../sim/town/read";
@@ -40,8 +41,8 @@ export function Watch({town:t,act}:Props){
       {m.siege?" A breach of 6 or more can damage a building even if you win.":""}</div>
     {t.precautions&&<div><strong>{[braced&&"Braced",watch&&"Watch hired"].filter(Boolean).join(" and ")} · +{bonus} on the attack night</strong></div>}
     {!braced&&
-      <button disabled={(t.materials.timber??0)<3} onClick={()=>act(s=>prepare(s,"brace"))}>Brace gate · 3 timber · +5</button>}{" "}{!watch&&
-      <button disabled={t.gold<40||!home.length} onClick={()=>act(s=>prepare(s,"patrol"))}>Muster watch · 40 gold · +2 per fit hero at home, up to 6</button>
+      <Action reason={(t.materials.timber??0)<3?"Short of timber":undefined} onClick={()=>act(s=>prepare(s,"brace"))}>Brace gate · 3 timber · +5</Action>}{" "}{!watch&&
+      <Action reason={!home.length?"No fit defenders":t.gold<40?"Short of gold":undefined} onClick={()=>act(s=>prepare(s,"patrol"))}>Muster watch · 40 gold · +2 per fit hero at home, up to 6</Action>
     }
     <details><summary>Who can hold the wall?</summary>
       {home.map(h=>h.name).join(", ")||"No defenders"} · heroes who leave cannot help.
@@ -79,8 +80,8 @@ export function Council({town:t,act}:Props){
   const offer=reservationOffer(ix,t),held=heldItem(ix,t);
   function order(kind:Order,label:string,id=""){
     const q=quote(ix,t,kind,id);
-    return <button disabled={!!q.blocked} title={q.blocked} onClick={()=>act(s=>commission(ix,s,kind,id))}>
-      {label} · {q.price} gold{q.blocked?" · "+q.blocked:""}</button>;
+    return <Action reason={q.blocked} onClick={()=>act(s=>commission(ix,s,kind,id))}>
+      {label} · {q.price} gold</Action>;
   }
   return <details id="town-services" className="guild-plan small">
     <summary>Town services · upkeep {7*upkeep(t)} gold/week{held?" · reserved until day "+held.until:""}{t.day>=22?" · "+shop.name:""}</summary>

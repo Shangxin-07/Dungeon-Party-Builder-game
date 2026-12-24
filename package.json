@@ -13,7 +13,8 @@
     "fight": "tsx scripts/fight.ts",
     "balance": "tsx scripts/balance.ts",
     "expedition": "tsx scripts/expedition.ts",
-    "days": "tsx scripts/days.ts"
+    "days": "tsx scripts/days.ts",
+    "test:layout": "node --import tsx scripts/layout.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -24,6 +25,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "playwright-core": "1.57.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",

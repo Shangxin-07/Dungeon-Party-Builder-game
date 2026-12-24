@@ -4,15 +4,16 @@ import {respond,pendingInvestigations} from "../../sim/town/investigations";
 import {LeaveChoice,LetterChoice} from "../town/TimeOff";
 import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
-import {Inbox,category,unreadMail} from "./Inbox";
+import {openInbox} from "./Inbox";
+import {category,inboxSummary,mailbox,speakerName} from "./mail";
 import type { Act } from "../town/shared";
-import { decisions } from "./conversations";
+import { deadline } from "./conversations";
 import { eveningDue, deferEvening, chooseEvening, pauseReason } from "../../sim/town/evenings";
 import { GuildBook, Farewell } from "./GuildBook";
 import { Reply } from "../town/Companions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdvisorPortrait, Portrait } from "../art/Portrait";
-import { clerkName, morningMessages, ledgerFor, note, type Ledger, type Speech } from "./conversations";
+import { morningMessages, ledgerFor, note, type Ledger, type Speech } from "./conversations";
 import { readStored, writeStored } from "../stored";
 import { showFold } from "../Fold";
 import { tutorialSteps, type TutorialStep } from "../../content/tutorial";
@@ -123,7 +124,7 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
   const evening=town.evenings?.pending;
   const unavailable=evening && pauseReason(town,evening);
   const outstanding=town.companions.requests.filter(q=>!q.answered).length;
-  const [panel,setPanel] = useState<"decisions"|"investigations"|"inbox"|"journal"|"requests"|"options">();
+  const [panel,setPanel] = useState<"investigations"|"journal"|"requests"|"options">();
   const [selected,select] = useState<string>();
   const [pinned,pin] = useState<string>();
   const [hidden,hide] = useState(false);
@@ -155,26 +156,27 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
     todo: "Then choose them under Work the seam.",
   } : hint;
   const messages = useMemo(()=>morningMessages(ix,town).filter(m=>chatter||m.priority!=="chatter"),[town,chatter]);
+  const mail=mailbox(ix,town);
+  const {tasks,paused,unread}=mail;
   const queue: Speech[] = tour ? [
     ...messages.filter(m=>m.priority==="urgent"),
     {id:"tour",priority:"guide",title:tour.title,text:tour.text},
-    ...messages.filter(m=>m.priority!=="urgent" && (m.priority==="story" || m.hero || m.investigation || m.request || m.due!==undefined || m.id.startsWith("perks-")))
+    ...messages.filter(m=>m.priority!=="urgent")
   ] : [...messages];
   if (!queue.some(m=>!m.hero)) queue.push({id:"quiet",priority:"guide",title:"The ledger is clear",
     text:"Nothing pressing just now. Check your orders and the lookout before nightfall."});
-  const tasks=decisions(ix,town,queue);
   const first = queue[0]!;
   const urgent = first.priority==="urgent";
   const chosen = queue.find(m=>m.id===selected);
   const fixed = queue.find(m=>(m.hero?.id ?? "advisor")===pinned);
   const current = chosen ?? (urgent || first.id.startsWith("crew-exit-") ? first : fixed ?? first);
-  const unread=queue.filter(m=>m.id!==current.id&&unreadMail(book,m));
+  const task=[...tasks,...paused].find(d=>d.m.id===current.id);
   const lane = queue.filter(m => category(m) === category(current) && (m.id !== "quiet" || m === current));
   const pos = lane.indexOf(current);
   const hero = current.hero;
   const exit=town.companions.exits?.find(x=>current.id==="crew-exit-"+x.hero.id+"-"+x.day);
   const retiredAdvisor=town.settlement?.retired.find(r=>r.role==="Advisor")?.hero;
-  const name = hero?.name ?? retiredAdvisor?.name ?? (clerkName(book.seed)+(town.roster.some(h=>h.name===clerkName(book.seed))?" the Elder":""));
+  const name = speakerName(town,current);
   const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
     name, title:current.title, text:current.text };
   const pending=pendingInvestigations(town);
@@ -207,21 +209,14 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
     return ()=>window.removeEventListener("dpb-review-evening",review);
   },[evening]);
   useEffect(()=>{
-    const review=()=>{
-      setPanel("decisions");hide(false);expand(true);
-      speakerBox.current?.scrollIntoView({block:"nearest"});
-    };
-    window.addEventListener("dpb-decisions",review);
-    return ()=>window.removeEventListener("dpb-decisions",review);
-  },[]);
-  useEffect(()=>{
     const read=(e:Event)=>{
       const id=(e as CustomEvent<string>).detail;
       pin(undefined);
-      if(id) browse(id);
-      else if(tasks.length) {setPanel("decisions");hide(false);expand(true);}
-      else browse(advisor?.id);
-      speakerBox.current?.focus();
+      browse(id||advisor?.id);
+      requestAnimationFrame(()=>{
+        speakerBox.current?.focus({preventScroll:true});
+        speakerBox.current?.scrollIntoView({block:"nearest"});
+      });
     };
     window.addEventListener("dpb-letter",read);
     return ()=>window.removeEventListener("dpb-letter",read);
@@ -346,39 +341,20 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
             <strong>{name}</strong> {hero&&<Badge hero={hero}/>}
             <span className="muted">{hero ? ix.cls(hero.classId).name + " · L" + hero.level + " · " + hero.morale + " morale" :
               town.camp ? "Camp clerk" : "Guild Advisor"}</span>
-            {!!unread.length&&<button className="link small" onClick={()=>browse(unread[0]!.id)}>{unread.length} unread · {unread[0]!.title}</button>}
-            {!tucked && <div>{[...new Set(queue.map(category))].map(section=>{
-              const group=queue.filter(m=>category(m)===section);
-              return <button key={section} className="link small" aria-pressed={category(current)===section}
-                onClick={()=>browse((group.find(m=>unreadMail(book,m))??group[0]!).id)}>{section} ({group.length}) </button>;
-            })}</div>}
-            {!tucked && <div className="speaker-nav">
-              <button aria-label="Previous message" disabled={lane.length<2} onClick={()=>cycle(-1)}>‹</button>
-              <span>{category(current)} {pos+1}/{lane.length}</span>
-              <button aria-label="Next message" disabled={lane.length<2} onClick={()=>cycle(1)}>›</button>
-              <button aria-pressed={pinned===speaker} onClick={()=>pin(pinned===speaker ? undefined : speaker)}>
-                {pinned===speaker ? "Unpin" : "Pin"}</button>
-            </div>}
+            {!panel&&task&&<strong className="mail-deadline">{deadline(town.day,task)}</strong>}
+            <button className="link small" onClick={()=>openInbox(tasks.length?"Decisions":unread.length?"Stories":paused.length?"Paused":"Advice")}>
+              Inbox · {inboxSummary(mail)}
+            </button>
           </div>
           <button className="link small" onClick={()=>tucked ? browse(current.id) : hide(true)}>
             {tucked ? "Listen ("+queue.length+")" : "Hide"}</button>
         </div>
         {!tucked && <>
           <div className="speaker-bubble">
-            {panel==="decisions"?<>
-              <strong>Decisions</strong>
-              {!tasks.length&&<p>No decisions waiting.</p>}
-              {tasks.map(({m,due})=><p key={m.id}>
-                <button className="link" onClick={()=>{pin(undefined);browse(m.id);}}>
-                  {due!==undefined?(due<=town.day?"Today":"By day "+due)+" · ":m.priority==="urgent"?"Urgent · ":""}
-                  {m.evening&&evening&&pauseReason(town,evening)?"Paused · ":""}
-                  {m.hero&&!m.title.includes(m.hero.name)?m.hero.name+" · ":""}{m.title}
-                </button>
-              </p>)}
-            </>:panel==="investigations"?<>
+            {panel==="investigations"?<>
               <button className="link" onClick={()=>setPanel(undefined)}>Back to advisor</button>
               <Investigations town={town} act={act}/>
-            </>:panel==="inbox"?<Inbox queue={queue} book={book} open={id=>{pin(undefined);browse(id);}}/>:panel==="journal" || panel==="requests" ?
+            </>:panel==="journal" || panel==="requests" ?
               <GuildBook act={act} key={panel} town={town} requests={panel==="requests"} close={()=>setPanel(undefined)}/> : panel==="options" ? <>
               <strong>How can I help?</strong>
               <p>Guided walks you through the first delve. Advisory offers suggestions. Silent waits for you, except in danger.</p>
@@ -403,22 +379,23 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
                   </button>
                   <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
                 </div>
-              </> : current.investigation?<>
-                {hero&&current.investigation.accepted===undefined&&<button className="btn btn-main small"
-                  onClick={()=>{act(t=>respond(t,current.investigation!.floor,hero.id,"accept"));select(undefined);pin(undefined);}}>Approve investigation · floor {current.investigation.floor}</button>}
+              </> : current.trailId?<Investigations town={town} act={act} trailId={current.trailId}/> :
+              current.investigation?<>
+                {hero&&current.investigation.accepted===undefined&&!current.id.endsWith("-inherit")?<button className="btn btn-main small"
+                  onClick={()=>{act(t=>respond(t,current.investigation!.floor,hero.id,"accept"));select(undefined);pin(undefined);}}>Approve investigation · floor {current.investigation.floor}</button>:<Investigations town={town} act={act} floor={current.investigation.floor}/>}
                 <button className="btn small" onClick={()=>toggle("investigations")}>Review investigations</button>
                 <button className="link small" onClick={()=>{remember(note(book,line,true));select(undefined);pin(undefined);}}>Remind me later</button>
               </> : current.leave&&hero?<LeaveChoice town={town} h={hero} act={act} q={current.leave}/> :
               current.letter?<LetterChoice town={town} act={act} card={current.letter}/> :
               current.evening && evening ? <>
-                <div className="muted small">{unavailable?"Decision paused":"Decide by day "+eveningDue(evening)} · No penalty for passing</div>
-                {unavailable&&<p>{unavailable}</p>}{evening.choices.map((label,i)=>
+                <div className="muted small">No penalty for passing</div>
+                {evening.choices.map((label,i)=>
                   <button className="btn small" style={{display:"block",whiteSpace:"normal",textAlign:"left",marginTop:5}}
                     key={i} disabled={!!unavailable || (i===0 && town.gold<(evening.cost??0))}
                     onClick={()=>{act(t=>chooseEvening(ix,t,evening.day,i));select(undefined);pin(undefined);}}>
                     {label}{i===2 && evening.kind==="tavern" && hero?.alignment==="neutral" && town.outings.length>0 &&
                       " · Falling barrels risk +10 fatigue for a returning hero"}</button>)}
-                {town.day<eveningDue(evening)&&<button className="link small" onClick={()=>{
+                {!unavailable&&town.day<eveningDue(evening)&&<button className="link small" onClick={()=>{
                   act(t=>deferEvening(t,evening.day));select(undefined);pin(undefined);
                 }}>Later · tomorrow</button>}
               </> : current.request ? <Reply gold={town.gold} q={current.request} act={act} portrait/> : <div className="row-buttons">
@@ -426,20 +403,25 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
                   const a=current.action!;
                   showFold(a.fold,a.target);
                 }}>{current.action.label}</button>}
-                {current.id!=="quiet" && <button className="link small" onClick={()=>{
+                {current.id!=="quiet" && !task && <button className="link small" onClick={()=>{
                   remember(note(book,line,true)); select(undefined);pin(undefined);
                 }}>{current.priority==="story"?"Got it":"Dismiss"}</button>}
               </div>}
             </>}
           </div>
+            {!panel && <div className="speaker-nav">
+              <button aria-label="Previous message" disabled={lane.length<2} onClick={()=>cycle(-1)}>‹</button>
+              <span>{category(current)} {pos+1}/{lane.length}</span>
+              <button aria-label="Next message" disabled={lane.length<2} onClick={()=>cycle(1)}>›</button>
+              <button aria-pressed={pinned===speaker} onClick={()=>pin(pinned===speaker ? undefined : speaker)}>
+                {pinned===speaker ? "Unpin" : "Pin"}</button>
+            </div>}
           <div className="speaker-tools">
-            {(tasks.length>0||panel==="decisions")&&<button className="link" onClick={()=>toggle("decisions")}>{panel==="decisions"?"Back":"Decisions ("+tasks.length+")"}</button>}
-            <button className="link" onClick={()=>toggle("inbox")}>{panel==="inbox"?"Back":"Inbox ("+queue.filter(m=>unreadMail(book,m)).length+" new)"}</button>
             <button className="link" onClick={()=>{pin(undefined);browse(advisor?.id);}}>Advisor</button>
             {evening && queue.some(m=>m.evening) && (!current.evening||panel) && <button className="link" onClick={()=>browse("evening-"+evening.day)}>Town event</button>}
-            {(outstanding>0 || panel==="requests") && <button className="link" onClick={()=>toggle("requests")}>{panel==="requests"?"Back":"Requests ("+outstanding+")"}</button>}
+            {(outstanding>0 || panel==="requests") && <button className="link" onClick={()=>toggle("requests")}>{panel==="requests"?"Back":"Promises"}</button>}
             {(pending>0||panel==="investigations")&&<button className="link" onClick={()=>toggle("investigations")}>{panel==="investigations"?"Back":"Investigations"}</button>}
-            <button className="link" onClick={()=>toggle("journal")}>{panel==="journal"?"Back":pending?"Journal · "+pending+" to review":"Journal"}</button>
+            <button className="link" onClick={()=>toggle("journal")}>{panel==="journal"?"Back":"Journal"}</button>
             <button className="link" onClick={()=>toggle("options")}>{panel==="options"?"Back":mode+" ⚙"}</button>
           </div>
         </>}
