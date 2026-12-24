@@ -1,3 +1,4 @@
+import { Modal } from "./Controls";
 /**
  * In-game "are you sure?" dialogs (M9.19), instead of the browser's own
  * confirm(), which looks foreign and can be switched off by the player. Call
@@ -57,11 +58,6 @@ export function ConfirmHost() {
   useEffect(() => {
     if (!pending) return;
     (pending.danger ? cancelRef : okRef).current?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close(false);
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
   }, [request]);
   if (!pending) return null;
   function close(yes: boolean) {
@@ -69,14 +65,9 @@ export function ConfirmHost() {
     setPending(undefined);
   }
   return (
-    <div className="confirm-backdrop" onClick={() => close(false)}>
-      <div
-        className="confirm-box"
-        role="alertdialog"
-        aria-modal="true"
-        aria-label={pending.message}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Modal kind="confirm" name={pending.message} close={()=>close(false)}>
+      <div className="confirm-box">
+        <div className="confirm-copy">
         <p>{pending.message}</p>
         {pending.notes?.length ? (
           <ul className="small confirm-notes">
@@ -100,6 +91,7 @@ export function ConfirmHost() {
             {c.label}
           </label>
         ))}
+        </div>
         <div className="row-buttons">
           <button
             ref={okRef}
@@ -114,6 +106,6 @@ export function ConfirmHost() {
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 }

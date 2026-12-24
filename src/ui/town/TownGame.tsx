@@ -195,7 +195,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   };
   // The tab picked on a phone, and the centre pane's tab on a wide screen.
   // Both remembered in this browser only.
-  const [tab, setTab] = useStoredChoice<TabId>(LAYOUT_KEYS.tab, isTab, "town");
+  const [tab, setTab] = useStoredChoice<TabId>(LAYOUT_KEYS.tab, isTab, town.camp ? "guild" : "town");
   const [centre, setCentre] = useStoredChoice<CentreTab>(
     LAYOUT_KEYS.centre,
     (t) => isTab(t) && isCentre(t),
@@ -205,7 +205,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const [overview,setOverview]=useState(true);
   const origin=useRef<HTMLButtonElement|null>(null);
   const pickTab = (t: TabId) => {
-    setOverview(false);
+    if (!town.camp) setOverview(false);
     setTab(t);
     if (isCentre(t)) setCentre(t);
   };
@@ -484,7 +484,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       onKeyDownCapture={(e) => busy(e.target)}
     >
       {!town.camp&&!crisis&&<nav className="destinations" aria-label="Destinations">
-        <button aria-current={home?"page":undefined} onClick={returnHome}>Town</button>
+        <button aria-current={home||tab==="town"||tab==="works"?"page":undefined} onClick={returnHome}>Town</button>
         <button aria-current={!home&&tab==="guild"?"page":undefined} onClick={()=>showFold("roster","roster-heading")}>Guild</button>
         <button aria-current={!home&&(tab==="pit"||tab==="debrief")?"page":undefined} onClick={()=>showFold("pit","pit-heading")}>Pit</button>
         <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>showFold("needs","needs-heading")}>Journal</button>
@@ -553,7 +553,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
       {!town.camp&&!crisis&&<div hidden={!home} key={slot} onClickCapture={e=>{origin.current=(e.target as Element).closest("button");}}>
-        <Overview town={town} needs={needs} read={read}/>
+        <Overview town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
       </div>}
       <div className="town-grid" key={"details-"+slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
@@ -619,32 +619,33 @@ export function TownPlay({ initial }: { initial: Game }) {
 
 /**
  * The guild's store of materials (DESIGN.md §8) in the town bar (M9.00): an
- * icon and a count each, the name and what it's for on hover. Every material
+ * icon, count and name with a disclosure for the material’s use. Every material
  * is shown, so players learn what exists; shards only once one is found.
  */
 function StoreChips({ town }: { town: TownState }) {
   const shown = materials.filter((m) => (!m.id.startsWith("shard-") && m.value > 0) || town.materials[m.id]);
   return (
-    <span className="store-chips" aria-label="The guild's store">
+    <div className="store-chips" aria-label="The guild's store">
       {shown.map((m) => {
         const n = town.materials[m.id] ?? 0;
         return (
-          <span
-            key={m.id}
-            className={`material-chip${n ? "" : " none"}`}
-            title={`${m.name}: ${m.blurb}`}
-          >
-            <ItemIcon id={m.id} size={20} />
-            <strong>{n}</strong>
-            <span className="sr-only"> {m.name.toLowerCase()}</span>
-          </span>
+          <details key={m.id} className={n ? undefined : "none"}>
+            <summary title={m.blurb}>
+              <span className="material-chip">
+                <ItemIcon id={m.id} size={20} />
+                <strong>{n}</strong>
+                <span>{m.name}</span>
+              </span>
+            </summary>
+            {m.blurb}
+          </details>
         );
       })}
-    </span>
+    </div>
   );
 }
 
-/** The guild's Renown (M8.19) in the town bar: the number, the rank, and what's next on hover. */
+/** The guild's Renown (M8.19) in the town bar: expand the rank for the next milestone. */
 function RenownBadge({ town }: { town: TownState }) {
   const { rank, next } = renownRank(ix, town.renown);
   const title = [
@@ -655,10 +656,12 @@ function RenownBadge({ town }: { town: TownState }) {
     .filter(Boolean)
     .join("\n");
   return (
-    <button className="link" title={title} onClick={() => showFold("hearthstone", "hearthstone-heading")}>
+    <details className="renown-info"><summary>
       Renown <strong>{town.renown}</strong>{" "}
       <span className="muted">({rank.name.toLowerCase()})</span>
-    </button>
+    </summary>{title}
+      <button className="link" onClick={()=>showFold("hearthstone","hearthstone-heading")}>Hearthstone</button>
+    </details>
   );
 }
 
@@ -672,6 +675,8 @@ export function TownBar({
   idle?: boolean;
   onNextDay: () => void;
 }) {
+  const [stores,setStores]=useStoredChoice<"open"|"closed">(LAYOUT_KEYS.stores,s=>s==="open"||s==="closed","closed");
+  const expanded=stores==="open";
   return (
     <div className="townbar">
       <div className="town-resources">
@@ -691,26 +696,13 @@ export function TownBar({
       <span>
         Roster <strong>{town.roster.length}</strong>/{rosterSize(ix, town)}
       </span>
-      {town.folk.count || foodGrown(ix, town) ? (
-        <span title="Townsfolk, and the food in store (M7.15)">
-          Townsfolk <strong>{town.folk.count}</strong>/{housing(ix, town)}, food{" "}
-          <strong>{town.folk.food}</strong>
-        </span>
-      ) : null}
-      {town.camp ? <span>At the mining camp</span> : <RenownBadge town={town} />}
       <button type="button" className="link" title="See the forecast and defence upgrades"
         onClick={() => showFold("pit", "wall-plan")}>
         Defence <strong>{defence(ix, town, awaySet(town))}</strong>
       </button>
-      {town.construction.length ? (
-        <span
-          title={town.construction
-            .map((c) => `${ix.building(c.building).name}: ${c.daysLeft}d`)
-            .join(", ")}
-        >
-          Under construction <strong>{town.construction.length}</strong>
-        </span>
-      ) : null}
+      {town.construction.length>0&&<button className="link" onClick={()=>showFold("buildings","buildings-heading")}>
+        Building · {town.construction.length}
+      </button>}
       {town.damaged.length ? (
         <span className="damaged-note">{town.damaged.length} damaged</span>
       ) : null}
@@ -721,9 +713,21 @@ export function TownBar({
             g.setting+" · "+g.percent+"%"+(g.setting==="open"?"":" · "+g.alert+(Number.isFinite(g.days)?" · ~"+g.days+"d":""))}
         </button>
       ))}
-      <StoreChips town={town} />
       </div>
+      <button className="btn small store-toggle" aria-expanded={expanded} aria-controls="guild-store"
+        onClick={()=>setStores(expanded?"closed":"open")}>Stores {expanded?"−":"+"}</button>
       <NextDay idle={!!idle} onNextDay={onNextDay} />
+      <section id="guild-store" aria-label="Guild stores" hidden={!expanded}>
+      {town.folk.count || foodGrown(ix, town) ? (
+        <span title="Townsfolk, and the food in store (M7.15)">
+          Townsfolk <strong>{town.folk.count}</strong>/{housing(ix, town)}, food{" "}
+          <strong>{town.folk.food}</strong>
+        </span>
+      ) : null}
+      {town.camp ? <span>At the mining camp</span> : <RenownBadge town={town} />}
+      {town.construction.map(c=><span key={c.building}>{ix.building(c.building).name} · {c.daysLeft}d left</span>)}
+      <StoreChips town={town} />
+      </section>
       {town.outings.map((o) => {
         const line = awayLine(town, o);
         return (

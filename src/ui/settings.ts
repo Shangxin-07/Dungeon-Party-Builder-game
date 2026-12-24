@@ -38,21 +38,39 @@ export function resetLayout() {
  * How wide the town may spread (M9.24). "normal" stops at 2200px and centres
  * the rest; "full" fills any screen, for very wide monitors.
  */
-export const PAGE_WIDTHS = { normal: "Up to 2200 px, centred", full: "The whole window" } as const;
+export const PAGE_WIDTHS = { adaptive: "Adaptive", normal: "Up to 2200 px, centred", full: "The whole window" } as const;
 export type PageWidth = keyof typeof PAGE_WIDTHS;
 
-export const pageWidth = (): PageWidth => (get(WIDTH_KEY) === "full" ? "full" : "normal");
+export function pageWidth(): PageWidth {
+  const width = get(WIDTH_KEY);
+  return width === "normal" || width === "full" ? width : "adaptive";
+}
 
 /** Put the page width on <html> (data-width), where the stylesheet reads it. */
 export function applyPageWidth(w: PageWidth = pageWidth()) {
-  if (w === "full") document.documentElement.dataset.width = "full";
-  else delete document.documentElement.dataset.width;
+  document.documentElement.dataset.width = w;
 }
 
 export function setPageWidth(w: PageWidth) {
-  set(WIDTH_KEY, w === "full" ? w : null);
+  set(WIDTH_KEY, w === "adaptive" ? null : w);
   applyPageWidth(w);
 }
 
 /** How the roster is sorted (M9.26), as one of ROSTER_SORTS' keys ("hired" when unset). */
 export const ROSTER_SORT_KEY = "dpb-ui-roster-sort";
+
+// Reading preferences belong to the device. Never bake a monitor's zoom into a save.
+export const SCALES = ["auto", "80", "100", "125", "150", "175", "200"] as const;
+export type Scale = typeof SCALES[number];
+const SCALE_KEY = "dpb-ui-scale";
+export function interfaceScale(value = get(SCALE_KEY)): Scale {
+  return SCALES.find(s => s === value) ?? "auto";
+}
+export function applyScale(value = interfaceScale()) {
+  document.documentElement.style.fontSize = value === "auto"
+    ? "clamp(100%, 0.625vw, 150%)" : value + "%";
+}
+export function setScale(value: Scale) {
+  set(SCALE_KEY, value === "auto" ? null : value);
+  applyScale(value);
+}

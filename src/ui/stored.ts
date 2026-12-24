@@ -8,6 +8,8 @@ import { useState } from "react";
 
 /** The keys that only remember where the screen was left (Menu > Config > Reset layout). */
 export const LAYOUT_KEYS = {
+  stores: "dpb-ui-stores",
+  valley: "dpb-ui-valley",
   open: "dpb-ui-open",
   paneOpen: "dpb-ui-pane-open",
   tab: "dpb-ui-tab",

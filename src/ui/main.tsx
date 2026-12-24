@@ -2,9 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
-import { applyPageWidth } from "./settings";
+import "./responsive.css";
+import { applyPageWidth, applyScale } from "./settings";
 
 applyPageWidth();
+applyScale();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root element missing from index.html");

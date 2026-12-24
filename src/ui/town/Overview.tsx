@@ -9,6 +9,7 @@ import type { Need } from "./needs";
 import { ServicesLink } from "./Recovery";
 import { tripKey } from "./shared";
 import "./overview.css";
+import { LAYOUT_KEYS, useStoredChoice } from "../stored";
 
 const destinations = [
   ["Guild Hall","party","hall"],["Mine","pit","mine"],
@@ -36,16 +37,22 @@ function Crews({town}:{town:TownState}) {
 }
 
 export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id?:string)=>void}) {
+  const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const tasks=decisions(ix,town,morningMessages(ix,town));
   const letter=tasks[0];
   const reports=town.trips.filter(t=>t.back===town.day);
   const orders=needs.filter(n=>n.fold!=="back"||!reports.length)
     .sort((a,b)=>Number(b.tone==="warn")-Number(a.tone==="warn"));
   return <div className="living-town">
-    <div className="valley">
+    <div className={"town-scene "+picture}>
+      <button className="scene-toggle" aria-expanded={picture==="show"} aria-controls="valley"
+        onClick={()=>setPicture(picture==="show"?"hide":"show")}>
+        {picture==="show"?"Hide illustration":"Show illustration"}
+      </button>
+      <div className="valley" id="valley">
       {destinations.map(([label,fold,style,target])=>
         <button key={style} className={style} onClick={()=>showFold(fold,target??fold+"-heading")}>{label}</button>)}
-    </div>
+    </div></div>
     <section className="orders-desk">
       <h2>Morning orders</h2>
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>

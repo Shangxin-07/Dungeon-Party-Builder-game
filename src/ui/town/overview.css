@@ -1,5 +1,5 @@
 .town-panes.is-home { display:block; overflow-y:auto; scrollbar-gutter:stable; }
-.is-home .town-grid, .is-home .phone-tabs, .is-home .store-chips { display:none; }
+.is-home .town-grid, .is-home .phone-tabs { display:none; }
 .town-panes.is-home .town-top { position:static; }
 .destinations, .town-links { display:flex; gap:5px; flex-wrap:wrap; padding:5px 0; }
 .destinations { position:sticky; top:0; z-index:3; background:var(--bg); }
@@ -59,12 +59,12 @@
 .crew-mix .warn { flex-basis:100%; }
 .wall-margin { font:1.15rem Georgia,serif; }
 .wall-margin strong { padding:4px 10px; border:1px solid; border-radius:4px; }
-@media(max-width:1199px) {
+@container layout (width < 1200px) or (width < 75rem) {
   .town-panes.is-home { overflow:visible; }
   .destinations ~ .phone-tabs { top:52px; }
   .town-panes [tabindex="-1"] { scroll-margin-top:110px; }
 }
-@media(max-width:780px) {
+@container layout (width < 781px) or (width < 49rem) {
   .living-town { display:flex; flex-direction:column; align-items:stretch; }
   .orders-desk { order:-2; padding:10px; gap:5px; }
   .filed-crews { order:-1; }

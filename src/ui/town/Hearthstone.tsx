@@ -211,6 +211,7 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
             >
               {way.name}
             </button>
+            {why&&<span className="small warn"> {why}</span>}
           </div>
         );
       })}

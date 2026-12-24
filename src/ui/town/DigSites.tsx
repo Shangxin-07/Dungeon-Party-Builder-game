@@ -76,7 +76,7 @@ export function DigSitesPanel({ town, act }: { town: TownState; act: Act }) {
                     >
                       {site?.level ? "Raise it" : "Dig it"}
                     </button>
-                    {why && !/Not enough gold|Short of/.test(why) ? (
+                    {why ? (
                       <span className="muted"> {why}</span>
                     ) : null}
                   </div>

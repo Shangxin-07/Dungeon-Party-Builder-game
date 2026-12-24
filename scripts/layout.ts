@@ -1,0 +1,111 @@
+/// <reference lib="dom" />
+/// <reference lib="dom.iterable" />
+/** Browser checks against the production build. Only an isolated browser profile is used. */
+import assert from "node:assert/strict";
+import {resolve,sep} from "node:path";
+import { chromium } from "playwright-core";
+import { heroNames, library } from "../src/content";
+import { indexLibrary } from "../src/sim/library";
+import { addParty, autoStart, newTown } from "../src/sim/town";
+import { exportSave } from "../src/sim/save";
+
+const screens = [[360,800],[390,844],[844,390],[768,1024],[1366,768],[1920,1080],[2560,1440],[3840,2160]] as const;
+const ix=indexLibrary(library);
+const t=autoStart(ix,newTown(ix,heroNames,4));
+t.party=t.roster.slice(0,3).map(h=>h.id);
+const save=exportSave(addParty(ix,t,"First shift"),new Date(0));
+const browser=await chromium.launch(process.env.CHROME_PATH?
+  {executablePath:process.env.CHROME_PATH}:{channel:"chrome"});
+try {
+  const page=await browser.newPage({viewport:{width:360,height:800},hasTouch:true,reducedMotion:"reduce"});
+  page.setDefaultTimeout(25000);
+  const errors:string[]=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  // Route only the compiled app. No server, external services or live saves required.
+  const root=resolve("dist");
+  await page.route("**/*",route=>{
+    const url=new URL(route.request().url());
+    const path=resolve(root,"."+(url.pathname==="/" ? "/index.html":url.pathname));
+    return url.host==="game.test" && path.startsWith(root+sep) ? route.fulfill({path}) : route.abort();
+  });
+  await page.goto("http://game.test/");
+  const nav=page.locator(".destinations");
+  const video=async()=>{
+    await page.locator(".menu-burger").click();
+    await page.locator(".menu-list").getByText("Video",{exact:true}).click();
+  };
+  async function fits(label:string) {
+    const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(".town-panes,.town-top,.town-pane,.living-town,.menu-body,.confirm-box,.orders-desk,.filed-crews")].filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.clientWidth,e.scrollWidth]));
+    assert.deepEqual(overflow,[],label);
+  }
+  await page.locator(".townbar").waitFor();
+  await fits("camp");
+  await page.locator(".phone-tabs button").first().tap();
+  const camp=page.locator("#camp-heading button");
+  if(await camp.getAttribute("aria-expanded")==="false") await camp.click();
+  await page.getByText("Skip the opening",{exact:true}).click();
+  await page.getByRole("alertdialog").waitFor();
+  await fits("confirmation");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.getByRole("alertdialog").count(),0);
+  await page.getByText("Skip the opening",{exact:true}).tap();
+  await page.getByRole("button",{name:"Skip it",exact:true}).click();
+  await nav.waitFor();
+  await page.evaluate(raw=>localStorage.setItem("dpb-slot-1",raw),save);
+  await page.reload();
+  await nav.waitFor();
+  for (const [width,height] of screens) {
+    await page.setViewportSize({width,height});
+    await page.locator(".filed-crews .portrait").first().waitFor();
+    await fits("town "+width);
+    const size=await page.locator(".filed-crews .portrait").first().boundingBox();
+    assert.ok(size && size.width >= (width>=2560?96:48));
+    if(width<500) {
+      const bar=await nav.boundingBox();
+      assert.ok(bar && Math.abs(bar.y+bar.height-height)<2);
+    }
+    await page.locator(".store-toggle").tap();
+    await page.locator("#guild-store").waitFor();
+    await fits("stores "+width);
+    if(width===360) {
+      const material=page.locator(".store-chips details").first();
+      await material.locator("summary").tap();
+      assert.ok(await material.evaluate(e=>e.hasAttribute("open")));
+    }
+    await page.locator(".store-toggle").click();
+    await page.locator(".valley .smith").click();
+    await page.locator("#building-blacksmith").waitFor();
+    await fits("buildings "+width);
+    await nav.getByText("Town",{exact:true}).click();
+    await page.waitForFunction(()=>document.activeElement?.matches(".valley .smith"));
+    await page.locator(".filed-crews button").first().click();
+    await page.locator("#filed-0").waitFor();
+    await fits("crew "+width);
+    await nav.getByText("Town",{exact:true}).click();
+    console.log(width+" × "+height+" passed");
+  }
+  await page.setViewportSize({width:390,height:844});
+  await video();
+  const scale=page.getByLabel("Interface scale");
+  for(const value of ["80","100","125","150","175","200"]) {
+    await scale.selectOption(value);
+    await fits("scale "+value);
+  }
+  await page.keyboard.press("Escape");
+  await page.locator(".scene-toggle").click();
+  await page.locator(".store-toggle").click();
+  await page.reload();
+  await nav.waitFor();
+  assert.equal(await page.locator(".scene-toggle").getAttribute("aria-expanded"),"false");
+  assert.equal(await page.locator(".store-toggle").getAttribute("aria-expanded"),"true");
+  assert.equal(await page.evaluate(()=>document.documentElement.style.fontSize),"200%");
+  await fits("restored");
+  await page.setViewportSize({width:1366,height:768});
+  await nav.getByText("Guild",{exact:true}).click();
+  assert.ok(await page.locator(".phone-tabs").isVisible(),"200% should switch laptop panes to tabs");
+  await fits("large type on laptop");
+  assert.deepEqual(errors,[]);
+  console.log("Scale, dialog and saved preferences passed");
+} finally {
+  await browser.close();
+}

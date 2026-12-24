@@ -187,6 +187,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                         {short ? `: short of ${short}` : ""}.
                       </p>
                     ) : null}
+                    {town.gold<next.cost&&<p className="small warn">Short of {next.cost-town.gold} gold.</p>}
                     {fame ? <p className="small warn">{fame}</p> : null}
                     <button
                       type="button"

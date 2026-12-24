@@ -1,3 +1,4 @@
+import { Action } from "../Controls";
 import {postSkill} from "../../sim/progression";
 /**
  * The opening and posts round the pit (DESIGN.md §8). CampPanel tells the
@@ -72,21 +73,16 @@ export function CampPanel({ town, act }: { town: TownState; act: Act }) {
         <p className="small">
           The miners will swap:{" "}
           {ix.lib.opening.trades.map((d, i) => (
-            <button
+            <Action
               key={i}
               type="button"
               className="btn"
               id={`camp-trade-${i}`}
-              disabled={!!materialsShort(ix, town, d.give)}
-              title={
-                materialsShort(ix, town, d.give)
-                  ? `Short of ${materialsShort(ix, town, d.give)}.`
-                  : undefined
-              }
+              reason={materialsShort(ix,town,d.give) ? "Short of "+materialsShort(ix,town,d.give) : undefined}
               onClick={() => act((t) => trade(ix, t, i))}
             >
               {materialWords(ix, d.give)} for {materialWords(ix, d.get)}
-            </button>
+            </Action>
           ))}{" "}
           <span className="muted">
             Store: {materialWords(ix, town.materials) || "nothing yet"}.
