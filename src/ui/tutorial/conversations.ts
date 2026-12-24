@@ -58,10 +58,10 @@ function payWords(h:Hero,t:TownState){
   const ask=h.raiseAsk!;
   const amount=ask.kind==="share"?(ask.amount===.5?"half a share":ask.amount+" shares")+" more per haul":ask.amount+" more gold per day";
   const lines=h.alignment==="evil"
-    ?["I’m worth ","I want ","You can bloody well afford ","My price is "]
-    :h.alignment==="good"?["Could we manage ","I’ve taken on more work. Could I ask for ","Could I have ","Can we find room in the books for "]
-    :["I’ve checked the going rate. How about ","Can we agree on ","Could we settle on ","Could you spare "];
-  return lines[(t.roster.indexOf(h)+ask.day)%lines.length]+amount+(h.alignment==="evil"?".":"?");
+    ?["I’m worth ","I want ","You can bloody well afford ","My price is ","I’m done working cheap. Make it ","The pit can keep its bloody praise. I’ll take "]
+    :h.alignment==="good"?["Could we manage ","I’ve taken on more work. Could I ask for ","Could I have ","Can we find room in the books for ","When you settle the next accounts, could you allow me ","Could we put my training to work for "]
+    :["I’ve checked the going rate. How about ","Can we agree on ","Could we settle on ","Could you spare ","I’d like to revise my terms. How about ","I’ve done the figures. Can you manage "];
+  return lines[(t.records[h.id]?.payLine??ask.day)%lines.length]+amount+(h.alignment==="evil"?".":"?");
 }
 
 export function decisions(ix:Index,t:TownState,queue:Speech[]){
@@ -240,8 +240,8 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const stones = jump("See shard clues","hearthstone");
   const step = storyStep(ix,t);
   const lastFind = Math.max(t.story["the-day-book"] ?? 0, ...Object.values(t.shards).map(s => s.found ?? 0));
-  if (lastFind && t.day-lastFind >= 14 && step.goal && book.dismissed["shard-pause-"+found] === undefined)
-    add({id:"shard-pause-"+found, priority:"guide", title:"A lead from the day-book",
+  if (lastFind && step.floor && t.day-lastFind >= 14 && step.goal && book.dismissed["shard-pause-"+found+"-"+step.floor] === undefined)
+    add({id:"shard-pause-"+found+"-"+step.floor, priority:"guide", title:"A lead from the day-book",
       text:step.goal+" "+step.text, action:stones});
   if (found) {
     add({id:"first-shard",priority:"story",title:"A piece of the Hearthstone",

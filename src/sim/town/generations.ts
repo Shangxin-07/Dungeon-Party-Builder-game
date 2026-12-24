@@ -65,6 +65,7 @@ function roots(t: TownState, p: Person): Roots {
   const {work,home} = details(t,p.life!);
   const history = visits(t,sponsor).filter(v=>v.personId===p.id);
   const pageant = history.find(v => storyKey(v)==="pageant-tree" && !v.encore && !v.follow);
+  const frame = history.find(v=>v.follow?.event==="frame");
   const graduation = history.find(v=>v.follow?.event==="graduation");
   const rescue = t.civilianLosses?.find(l=>l.person.id===p.id && l.rescued)?.rescued;
   const lines = [];
@@ -72,6 +73,8 @@ function roots(t: TownState, p: Person): Roots {
   else if (pageant?.returned) lines.push("I was a tree in the pageant. "+name+" waved and I nearly dropped my leaves.");
   if (graduation?.returned) lines.push(name+" was there when I got my certificate.");
   if (graduation?.outcome==="missed") lines.push("I saved "+name+" a seat at graduation. Work got in the way.");
+  if (frame?.returned) lines.push(name+" helped me hang the certificate. We still blame the house for the angle.");
+  if (frame?.outcome==="missed") lines.push("I hung it myself in the end. I had to borrow a hammer.");
   if (rescue) lines.push(rescue.by+" brought me home from the Diggings. I still remember the way out.");
   return { sponsor, name, relation,
     origin:p.name+", "+relation+" of "+name+", trained as a "+work+" at "+home?.address+".",

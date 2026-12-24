@@ -4,7 +4,10 @@ import { shardPlace, stoneOf } from "../shards";
 import { standing } from "./read";
 import { shardProgress, type ShardStatus } from "./shards";
 import type { TownState } from "./state";
-import { benches } from "./workshops";
+import { benches, costWords } from "./workshops";
+import { sealStoneId } from "../../content/types";
+import { heartState } from "../dungeon";
+import { currentHeart, coreBlockers, heartWay } from "./core";
 import { chapters } from "./story";
 
 interface Step {
@@ -73,7 +76,35 @@ export function floorClues(ix: Index, t: TownState, floor: number, levels: numbe
       .map((s) => ({ id: s.id, ...clue(ix, t, s, levels) })),
   );
 }
-export function storyStep(ix: Index, t: TownState) {
+interface StoryStep {
+  goal: string;
+  text: string;
+  fold: string;
+  floor?: number;
+  missing?: Step[];
+}
+
+export function storyStep(ix: Index, t: TownState): StoryStep {
+  if (t.camp) return { goal:"Hold the camp", text:"Keep the miners safe and open the guild to begin the Foreman’s day-book.", fold:"camp" };
+  const heart = currentHeart(ix,t);
+  const state = heartState(t.dungeon,heart.id);
+  if (state.shut) {
+    const way = heartWay(t,heart);
+    return way ? { goal:way.ending.title, text:way.ending.text, fold:"foremans-pages" }
+      : { goal:"The last decision", text:"Compare mending and binding the stone below. The choice is permanent.", fold:"hearthstone" };
+  }
+  const blockers = coreBlockers(ix,t,heart);
+  const breach = blockers.find(b=>t.dungeon.stones[b.floor]?.damaged);
+  if (breach) return {
+    goal:"Restore the gateway on floor "+breach.floor,
+    text:"Mend the breached gateway below "+ix.floor(breach.floor).name+" before attempting the heart.",
+    fold:"hearthstone", floor:breach.floor,
+  };
+  if (!blockers.length) return {
+    goal:state.reached ? "Return to the heart" : "The way to the heart is open",
+    text:"Send a party to floor "+heart.floor+" with orders to reach the heart of the "+heart.stone+".",
+    fold:"party",
+  };
   const floors = shardProgress(ix, t);
   const count = floors.flatMap((f) => f.shards).filter((s) => s.state === "found").length;
   const page = chapters(ix).find((c) => c.when.kind === "shards" && t.story[c.id] === undefined);
@@ -93,63 +124,47 @@ export function storyStep(ix: Index, t: TownState) {
     ...t.memorial.map((m) => m.record.deepest),
   );
   const levels = t.roster.filter((h) => t.party.includes(h.id)).reduce((n, h) => n + h.level, 0);
-  const options: Step[] = [];
+  const routes: (StoryStep & { rank:number; left:number; priority:number })[] = [];
   for (const { set, held, need, shards } of floors) {
     const floor = set.floor;
-    if (t.dungeon.stones[floor]) continue;
-    const stone = (id: string) => stoneOf(ix, id)?.set.floor === floor;
-    if (Object.keys(t.materials).some((id) => t.materials[id] && stone(id)))
-      return {
-        goal,
-        fold: "party",
-        text:
-          "The Seal Stone is ready. Send a strong party to floor " +
-          floor +
-          " with orders to set it on the stairs. The floor below will fight back.",
-      };
-    if (held >= need)
-      return {
-        goal,
-        fold: ix.lib.sealing.ways.some((w) => benches(ix, t, w.workshop)) ? "workshops" : "buildings",
-        text:
-          "All floor " + floor + " shards are home. Forge the Seal Stone at the Temple or Black Market.",
-      };
-    if (Object.values(t.workshops).some((w) => w.queue.some((j) => stone(ix.recipe(j.recipe).makes))))
-      return {
-        goal,
-        fold: "workshops",
-        text: "The floor " + floor + " Seal Stone is queued. Check the bench has a worker.",
-      };
-    const remaining = shards.filter((s) => s.state !== "found");
-    if (!remaining.length)
-      options.push({
-        priority: 4,
-        fold: t.sites.some((s) => !s.outing)
-          ? "lost"
-          : t.outings.length
-            ? "away"
-            : "party",
-        text:
-          "Floor " +
-          floor +
-          " is short of materials despite every discovery. Check outstanding trips and recovery sites.",
-      });
-    for (const s of remaining) {
-      const step = clue(ix, t, s, levels);
-      if (s.floor <= depth || (step.fold !== "party" && floor <= depth)) options.push(step);
-      else if (s.floor === depth + 1)
-        options.push({
-          ...step,
-          priority: 8,
-          text: "When ready for a deeper trip, consider this lead. " + step.text,
-        });
+    if (t.dungeon.stones[floor] || floor >= heart.floor) continue;
+    const stone = (id:string) => stoneOf(ix,id)?.set.floor === floor;
+    const name = "Floor "+floor+" · "+ix.floor(floor).name;
+    const route = (rank:number, stage:string, fold:string, text:string, missing:Step[]=[]) => {
+      routes.push({rank, floor, left:need-held, priority:missing[0]?.priority??0,
+        goal:name+" · "+stage, fold, text, missing});
+    };
+    if (Object.keys(t.materials).some(id=>t.materials[id] && stone(id))) {
+      route(0,"Seal Stone ready","party","Send a strong party to floor "+floor+" with orders to set the stone on the stairs. The floor below will fight back.");
+    } else if (t.outings.some(o=>o.result.orders.stone && stone(o.result.orders.stone))) {
+      route(1,"Stone on expedition","away","Wait for the crew’s report before sending another stone.");
+    } else if (Object.values(t.workshops).some(w=>w.queue.some(j=>stone(ix.recipe(j.recipe).makes)))) {
+      route(2,"Seal Stone queued","workshops","Check the bench has a worker.");
+    } else if (held >= need) {
+      route(3,"All shards home",ix.lib.sealing.ways.some(w=>benches(ix,t,w.workshop))?"workshops":"buildings",
+        "Forge the Seal Stone at the Temple or Black Market. It takes "+
+        costWords(ix,ix.recipe(sealStoneId(set,ix.lib.sealing.ways[0]!.id)))+
+        ". See Seal stones → Component plan in the workshop to order missing parts.");
+    } else {
+      const missing = shards.filter(s=>s.state!=="found").map(s=>{
+        const step = clue(ix,t,s,levels);
+        if (s.floor<=depth || step.fold!=="party") return step;
+        return {...step, priority:8+s.floor-depth, text:"When ready for a deeper trip, consider this lead. "+step.text};
+      }).sort((a,b)=>a.priority-b.priority);
+      const next = missing[0];
+      const stage = held+"/"+need+" shards in store";
+      if (!next) {
+        route(4,stage,t.sites.length?"lost":t.outings.length?"away":"party",
+          "All shards were discovered. Check outstanding trips and recovery sites for the missing materials.");
+      } else {
+        route(4,stage,next.fold,next.text,missing);
+      }
     }
   }
-  return {
-    goal,
-    ...(options.sort((a, b) => a.priority - b.priority)[0] ?? {
-      fold: "foremans-pages",
-      text: "Review the Foreman’s pages for the way to the heart.",
-    }),
-  };
+  // Finish work in progress before starting another set. When equally close,
+  // prefer a lead the selected crew can follow at its current depth.
+  const best = routes.sort((a,b)=>a.rank-b.rank || a.left-b.left || a.priority-b.priority || a.floor!-b.floor!)[0];
+  if (!best) return {goal,fold:"foremans-pages",text:"Review the Foreman’s pages for the way to the heart."};
+  return {floor:best.floor, fold:best.fold, text:best.text, missing:best.missing,
+    goal:[best.goal, goal.trim()].filter(Boolean).join(" · ")};
 }

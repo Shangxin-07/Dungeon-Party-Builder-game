@@ -1,3 +1,5 @@
+import { benefit, previousReading, shelf, type Reading } from "./books";
+import { note } from "../chronicle";
 import {houseGuest} from "./civilians";
 import {diversify} from "./origins";
 import { preoccupied } from "./mood";
@@ -29,6 +31,7 @@ type Event={remindOn?:number;volume?:number;day:number;kind:Kind;who:string;othe
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
+  readings?: Record<number,Reading>;
   contacts?:NonNullable<Evenings["visitor"]>[];
   lastRelation?:string;
   lastText?:string;
@@ -160,9 +163,16 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.title=h.morale<35?"One quiet corner":"A round for the survivors";
     e.text=b.name+" saved us a table after floor "+b.floor+". "+(h.morale<35?"I don’t want to talk about what we saw. I just don’t want to be alone.":voice(h,"Could we raise a glass to everyone who made it home?","The fiddler wants to know how late we’re staying.","I won the bet. You’re buying."));
     if(s.recent.includes(kind)&&h.morale>=35){
-      e.title="One more verse";
-      e.text=b.name+" has taught the fiddler a song about our last trip. "+
-        voice(h,"There’s a verse for everyone who got us out.","I swear the beast gets bigger every verse.","I sound magnificent. Make sure the fiddler gets paid.");
+      const [title,invitation]=[
+        ["One more verse"," taught the fiddler a song about our last trip. "+voice(h,"There’s a verse for everyone who got us out.","I swear the beast gets bigger every verse.","I sound magnificent. Make sure the fiddler gets paid.")],
+        ["The disputed map"," drew our route in spilled beer. We disagree about the stairs. Bring a clean tablecloth."],
+        ["A game of spoons"," has challenged me to a game of spoons. Neither of us knows the rules."],
+        ["A little privacy"," found a table behind the barrels. We could have an evening without talking shop."],
+        ["The last dumpling"," saved the last dumpling under a cup. We’re drawing lots for it."],
+        ["Two left feet"," reckons a few lessons will make a dancer of me. I’ve asked for sturdy boots."]
+      ][draw(t,"return-supper",6)]!;
+      e.title=title!;
+      e.text=b.name+invitation!;
     }
     if(h.morale>=35&&e.title!=="One more verse")e.text+=h.alignment==="good"?" We promised to repaint the sign after supper. Anyone got a brush?":h.alignment==="neutral"?
       " How far do you reckon an empty barrel would bounce?":" Does the well water taste odd to you?";
@@ -173,7 +183,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     if(subjects.length)e.monster=rng.pick(subjects);
     e.title=e.monster?"The book behind the shelf":"The nameless manual";
     e.text="Someone hid a fencing manual in the Library. "+(e.monster?"There’s a sketch of the "+ix.monster(e.monster).name+" in the margin. ":"")+"The last page is writing my name.";
-    const volume=e.volume=rotate(t,"book",5);
+    const index=rotate(t,"book",5+shelf.length);
+    const volume=e.volume=index<5 ? index : index-index%5+draw(t,"shelf-"+Math.floor(index/5),5);
     if(volume===1){
       e.title="Ink under the binding";
       e.text="There’s a letter sewn into the spine of this old drill book. "+
@@ -193,19 +204,15 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.title="A builder’s last bid";
       e.text="A timber merchant owes the bearer of this deed a favour. The ink is fading fast.";
     }
-    if((t.sceneCounts?.book??0)>5){
-      const subject=e.monster?" The notes mention the "+ix.monster(e.monster).name+".":"";
-      const [title,words]=[
-        ["The left-handed guard","A fencing pupil drew every stroke backwards. There’s a verse below the sketch. The letters won’t stay still."],
-        ["An unsigned confession","A letter fell from a book of footwork. There’s a confession inside, if the writing on the seal is true."],
-        ["The second reflection","The mirror in this book moves a heartbeat before I do. It just caught a blow I didn’t see coming."],
-        ["The night nurse","A strip of clean linen marks the night rota. Some patients asked for their names to be struck out."],
-        ["The timber bond","This deed entitles the bearer to timber from the old yards. The yard master honours the signature."]
-      ][volume]!;
-      e.title=title!;e.text=words!+subject;
+    const sequel=shelf[volume-5];
+    if(sequel) {
+      e.title=sequel.title;
+      e.text=sequel.text;
+      delete e.monster;
     }
+    e.text=previousReading(t,volume)+e.text;
     e.text+=voice(h," Can we share what we learn?"," I’ll check the fine print."," Nobody else touches it.");
-    e.choices=volume===0?[e.monster?"Copy the sketch · +12 research":"Bind the book · +2 morale",
+    e.choices=sequel ? sequel.options.map(([label,effect])=>label+" · "+benefit[effect]) : volume===0?[e.monster?"Copy the sketch · +12 research":"Bind the book · +2 morale",
       h.technique?"Teach the guard · +3 morale to those at home":"Practise the guard · +1 attack in two days",
       "Read aloud"+(h.livingInk?" · +5 morale or curse (1 in 4)":" · +1 INT or a curse (1 in 4)")]:
       volumes[volume-1]!.map(([label])=>label);
@@ -242,8 +249,11 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       "I owe you a turn. Shall I take the cart out or sort out dressings?",
       "I finished my chores early. I can fetch timber or leave supplies at the hall.",
       "I’d like to put something back into the guild. What are we short of?",
-      "The timber yard opens at dawn. I can go, unless you’d prefer something from my pack."
-    ][draw(t,"favour-offer",7)]!;
+      "The timber yard opens at dawn. I can go, unless you’d prefer something from my pack.",
+      "I patched up the handcart. Want me to try it out or stock the infirmary?",
+      "The woodman owes me a lift. I could take him up on it, or bring over clean linen.",
+      "I’ve a bundle of dressings here and a standing offer from the sawmill. Pick one."
+    ][draw(t,"favour-offer",10)]!;
     e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
   }
   if(e.text===s.lastText&&kind==="library"&&e.volume===0){
@@ -342,7 +352,15 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
     }
   }else if(e.kind==="library"){
     // Older pending events keep exactly the effects they advertised.
-    const option=volumes[(e.volume??0)-1]?.[choice];
+    const volume=e.volume??0;
+    const sequel=shelf[volume-5]?.options[choice];
+    const option=sequel ? [sequel[0]+" · "+benefit[sequel[1]],sequel[1]] as const : volumes[volume-1]?.[choice];
+    if(sequel && option?.[0]!==e.choices[choice])return town;
+    const remember=(words:string)=>{
+      const choiceText=e.choices[choice]!.split(" · ")[0]!;
+      (s.readings??={})[volume]={day:t.day,who:h.id,name:h.name,title:e.title,choice:choiceText,words};
+      note(t,h.id,e.title+" · "+choiceText+". "+words,false);
+    };
     if(option&&option[0]===e.choices[choice]){
       const [label,effect]=option;
       result=h.name+" · "+label+".";
@@ -361,6 +379,8 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
           else{morale(h,8);result=h.name+" faced the reflection. +8 morale.";}
           break;
       }
+      remember(sequel?.[2]??result);
+      if(sequel)result+=" "+sequel[2];
       report(t,e.title,result,bad);
       return t;
     }
@@ -376,6 +396,7 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
     else if(e.roll<=25){later("nightmare");bad=true;result=h.name+" is cursed. Nightmares will cost 30 fatigue on day "+(t.day+2)+" or on return.";}
     else if(h.livingInk){morale(h,5);result=h.name+" knew the words this time. +5 morale.";}
     else{h.livingInk=true;h.stats={...h.stats,INT:h.stats.INT+1};result=h.name+" deciphered the enchantment. +1 INT.";}
+    remember(result);
   }else if(e.kind==="invite"){
     if(!choice){
       const guest=structuredClone(e.guest!);

@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.196–205 · Story progression
+
+- Follow the first shift from the mining camp to the last stone. The watch keeps the original names even after the roster changes.
+- See the closest seal, missing shards and next step in the Hearthstone panel. Order missing components from the workshop’s Seal stones section.
+- Open Journal → Story so far to revisit decisions, family letters and Library discoveries. A graduate may ask for help hanging the certificate.
+- Ten more Library books revisit earlier discoveries. Pay requests, study, favours and Tavern evenings have more variety. Routine diary entries stick to the facts.
+- Heroes can recall an earlier alignment decision after the settling period. The Foreman’s page count reflects the ending you can earn.
+
 ## M11.186–195 · Alignment and personality
 
 - Check a hero’s temperament and target preferences on their card. Class tactics come first. Motivation and alignment settle ties between equally healthy enemies.

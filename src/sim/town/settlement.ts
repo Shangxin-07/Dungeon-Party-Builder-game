@@ -97,8 +97,12 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
       x.name+" and I each drew what we remembered. The differences were useful.",
       "There was a second column under the binding. "+x.name+" spotted it.",
       "I spent the evening arguing with "+x.name+" over a single footprint. We checked the casts.",
-      x.name+" held the lamp behind the page. The old ink showed through."
-    ][draw(t,"paired-study",6)]!+discovery);
+      x.name+" held the lamp behind the page. The old ink showed through.",
+      x.name+" made a clay model. I had to turn it upside down before it made sense.",
+      "I laid out the scraps in date order. "+x.name+" put them in floor order instead.",
+      x.name+" borrowed the cook’s scales. We weighed every sample twice.",
+      "I folded the map along its old creases. "+x.name+" found a whole tunnel in the fold."
+    ][draw(t,"paired-study",10)]!+discovery);
   }
   if(roll%5===0&&!s.careful){
     h.injuries.push({id:"twisted-ankle",days:1});

@@ -300,6 +300,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   // Personal histories start on the first relevant event. No invented past trips.
   41: (_ix, old) => ({...old,version:42}),
   42: (_ix, old) => ({...old,version:43}),
+  43: (_ix, old) => ({...old,version:44}),
   40: (_ix, old) => {
     const t = old as unknown as TownState;
     for (const h of [...t.roster, ...t.bodies.map(b=>b.hero), ...(t.settlement?.retired ?? []).map(r=>r.hero)]) {

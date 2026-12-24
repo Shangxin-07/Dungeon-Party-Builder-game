@@ -4,14 +4,18 @@
  * Foreman's day-book that came with it. Chapters are content/story/;
  * src/sim/town/story.ts opens them.
  */
-import { Fold } from "../Fold";
-import { chapters, storySoFar, type TownState } from "../../sim/town";
+import { pageCount, shiftBoard } from "../../sim/town/story";
+import { storyStep } from "../../sim/town/progression";
+import { Fold, showFold } from "../Fold";
+import { storySoFar, type TownState } from "../../sim/town";
 import { ix } from "../game";
 
 export function ForemansPagesPanel({ town }: { town: TownState }) {
   const read = storySoFar(ix, town);
   if (!read.length) return null;
-  const all = chapters(ix).length;
+  const all = pageCount(ix);
+  const step = storyStep(ix,town);
+  const board = shiftBoard(town);
   const newest = [...read].reverse().sort((a,b)=>b.day-a.day);
   return (
     <Fold
@@ -23,6 +27,14 @@ export function ForemansPagesPanel({ town }: { town: TownState }) {
         Pages of the old mine foreman's day-book, left for the guild as it goes deeper. Whoever
         leaves them knows what the guild has done.
       </p>
+      {board.length>0 && <details>
+        <summary>The first shift · The watch board</summary>
+        {board.map(line=><p key={line}>{line}</p>)}
+      </details>}
+      {read.length < all && <section className="guild-plan small">
+        <strong>{step.goal}</strong><p>{step.text}</p>
+        <button onClick={()=>showFold("hearthstone","hearthstone-heading")}>See the Hearthstone</button>
+      </section>}
       {newest.map(({ chapter, day }, i) => (
         <details key={chapter.id} open={i === 0}>
           <summary>
@@ -35,11 +47,6 @@ export function ForemansPagesPanel({ town }: { town: TownState }) {
           </div>
         </details>
       ))}
-      {read.length < all ? (
-        <p className="small muted">
-          More pages are out there. Find the Hearthstone's shards and seal the floors.
-        </p>
-      ) : null}
     </Fold>
   );
 }

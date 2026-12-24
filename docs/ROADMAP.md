@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.195** · [Changes and simulation results](M11.195.md) · **Next up M11.196–205, story progression**
+**Current build M11.205** · [Changes and campaign checks](M11.205.md) · **Next up · M11 playtest and review**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -37,16 +37,15 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 171–175 | Apprenticeships, adult applicants, family memories, inherited trails and brooches | [Notes and checks](M11.175.md) |
 | 176–185 | Hero progression, class choices, combat tactics, occupations and veteran coaching | [Notes and simulation results](M11.185.md) |
 | 186–195 | Alignment, combat preferences, friendship, moral choices and lasting decisions | [Notes and simulation results](M11.195.md) |
+| 196–205 | Story progression, seal guidance, family and Library continuity, alternate endings | [Notes and campaign checks](M11.205.md) |
 
-## Planned
+## Next review
 
-| M11 | Player experience and checks |
-|---|---|
-| 196–205 | Comprehensive story progression from camp to late game. Check continuity, pacing, alternate outcomes and closure. Provisional end of M11. |
+M11.205 is the provisional end of the balance pass. Play a fresh guild through the first seal and use late saves to check both endings before deciding what still needs work.
 
 ### Original commitments carried forward
 
-Hero progression took 176–185 and alignment and personality followed in 186–195. The next review covers story progression at 196–205.
+Hero progression took 176–185, alignment and personality took 186–195, and story progression took 196–205.
 
 | M11 | Hero and class work |
 |---|---|
@@ -211,9 +210,15 @@ For 176–185, compare new recruits and adult applicants at the same level and w
 
 [Controlled floor-one simulations](M11.195.md) put 26 of 400 heroes with generated starting alignments at a decision within 16 trips. With an imposed Neutral majority, 70 of 100 Good and 70 of 100 Evil dissenters reached a decision, up from zero before explicit compromises. These are opportunities to reconsider, not actual changes. Keep three reasons and the 35/45-day cooldowns while checking the effect of everyday life in a full campaign.
 
+## M11.205 · Story progression
+
+The shift board carries the original miners’ names through both endings. Journal → Story so far connects requests and letters to the person involved. The Hearthstone guide follows the nearest seal through manufacturing, placement and repair. [Campaign checks](M11.205.md) cover five seeds and both endings in separate tests.
+
+The first seal went up between days 78 and 107, with a median of day 85. All five gateways had breached by day 140. The test policy stops maintaining gateways after the first placement. Check whether a player notices the breach, understands the repair and can afford it alongside the next stone.
+
 ## Next playtest
 
-Follow two friends across an alignment split. Compare the morale preview with the return report, and watch a trusted investigator disagree after being backed. Check that rescued people and threatened households appear by name and that losing someone never produces a cheerful safety response. Look for repeated reasons and similar voices. For 196–205, follow the same choices through later stories, including what happens after a hero chooses to stay.
+Follow two friends across an alignment split. Compare the morale preview with the return report, and watch a trusted investigator disagree after being backed. Check that rescued people and threatened households appear by name and that losing someone never produces a cheerful safety response. Look for repeated reasons and similar voices. Follow the same choices through later stories, including what happens after a hero chooses to stay.
 
 Record the day each class reaches level 5 and compare a late hire with and without a retired mentor. Check the free stat preview against the actual hero sheet, manual milestone choices, shift credit on leave and a mixed-class hero’s first fight after specialising. Watch whether a fighter spends the last potion on a fallen healer. Compare the floor-5 crossing with a mage and a second fighter.
 
@@ -234,3 +239,5 @@ Offer time off before a request and follow the same child through a second perfo
 Start fresh with the guide and play through day 120. Continue until a named child returns if possible. Compare attending the pageant with missing it across separate saves. Check that the person on the original request, in the family list and in the later letter is the same. Track decisions missed on busy days, deferrals across reload, investigation dates, cover during leave, walking versus riding and manual perks for both crews. Record leave intervals, named relationships, repeated scenes and the specific deeds behind each alignment decision.
 
 Record balances on days 30, 60, 100 and 120, sales, reserves after payroll and missed wages. Compare a specialist reservation with a linked workshop order. Check when Temple and Tavern services change a departure. Try both siege preparations, patrols and a major repair. Reconcile the forecast with the report, especially when a passing patrol intervenes or a deep floor is still out of reach.
+
+Compare the first ten Library visits across two guilds. Count repeated situations separately from identical words. Check whether homecoming diaries convey the trip, whether a graduate remembers a missed ceremony and whether the shift board still means something after a founder dies or retires.

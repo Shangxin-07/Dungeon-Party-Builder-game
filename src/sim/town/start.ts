@@ -168,6 +168,7 @@ export function newTown(
     t.roster.push(h);
     t.records[h.id] = newRecord(t.day);
   });
+  t.firstShift=t.roster.map(({id,name})=>({id,name}));
   t.recruits = [];
   syncFamilies(ix,t);
   for (const h of t.roster) t = kitOut(ix, t, h.id, false);

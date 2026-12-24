@@ -12,7 +12,7 @@ import type { TownState } from "./state";
 export type Outlook = "good" | "neutral" | "evil";
 export const threshold = 3;
 export const settleDays = { change:35, stay:45 };
-export type Verdict = { day:number; from:string; considered:Outlook; accepted:boolean; reasons:Reflection["reasons"]; words:string };
+export type Verdict = { revisited?:number; day:number; from:string; considered:Outlook; accepted:boolean; reasons:Reflection["reasons"]; words:string };
 export type Reflection = {
   toward: Outlook;
   reasons: { day: number; why: string; disputed?: boolean }[];
@@ -49,13 +49,22 @@ export function previewReason(t: TownState, h: Hero, toward: Outlook, why: strin
 export function consider(t: TownState, h: Hero, toward: Outlook, why: string, disputed = false) {
   const rec = t.records[h.id];
   if (!rec || h.untrained || h.porter) return;
+  const last=rec.verdict;
+  // One personal callback after settling in, even for someone who chose to stay.
+  if(last && !disputed && last.revisited===undefined && t.day>=(rec.reflectAfter??0)) {
+    last.revisited=t.day;
+    const earlier=last.reasons.at(-1)?.why;
+    const words=last.accepted ? "I changed my mind on day "+last.day+"." : "I stood by my answer on day "+last.day+".";
+    note(t,h.id,words+(earlier?" I remember why. "+earlier:"")+" Today · "+why+
+      (toward===h.alignment?" I’d give the same answer.":" I’m thinking it over again."),false);
+  }
   const change = previewReason(t, h, toward, why, disputed);
   if (change === rec.reflection) return;
   if (!change) {
     delete rec.reflection;
     return;
   }
-  if (!rec.reflection) note(t,h.id,doubt(h)+" "+why,false);
+  if (!rec.reflection && last?.revisited!==t.day) note(t,h.id,doubt(h)+" "+why,false);
   rec.reflection = change;
   if (change.reasons.length === threshold) {
     news(t, h.name + " is reconsidering their alignment. Review their reasons in Roster.", "story");
