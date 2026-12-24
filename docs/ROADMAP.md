@@ -1,6 +1,40 @@
 # Dungeon Party Builder · Living roadmap
 
-**M11.250n · Implemented locally** · [Closeout and guardian comparison](M11.250n.md) · **Next up · Crew-size checks and guided playthrough to the final choice**
+**M12.5 · Living Town prototype** · [Audit and three town concepts](M12.1.md) · **Next up · M12.6–10, common controls**
+
+## M12 · Bringing the world to life
+
+A player opening a mature guild should recognise tonight’s biggest risk, who is home and whose answer is due within five seconds. A quiet day should leave room for the people who live here. Keep the heroes autonomous underground and preserve access to the simulation’s detail.
+
+**Design commitments from M12.1** · Keep the existing layered portrait generator, range of features and recognisable saved faces. Give alignment equal prominence with name and class from recruitment through dispatch. Keep core actions and consequences visible when details are closed. [Prototype and acceptance checks](M12.1.md#portrait-identity-and-alignment)
+
+| M12 | Work | How we will judge it |
+|---|---|---|
+| 1 | [UI audit and three town overview mockups](M12.1.md) · complete | Compare one morning under three visual directions. Living Town (B) selected, with personal letters from A and the siege comparison from C. |
+| 2–25 | Interface foundations | Prototype the overview, navigation, common controls, decision inbox, shortcuts, compact view and return paths. Resolve a stalled bench and find the same crew again on phone and desktop. |
+| 26–50 | Visual identity | Agree typography, colour, portrait, equipment, building and bestiary treatments. Test real labels and contrast before producing a full asset set. |
+| 51–75 | Living town | Evolve the interactive map from camp to established settlement. Show upgrades, workers, damage, the cage and graves. Every destination also works from a list. |
+| 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
+| 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
+| 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
+| 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
+| 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
+
+### First implementation sequence
+
+- **2 · Living Town** · Implemented a post-camp home screen. The valley is a painted navigation backdrop. Town map still shows the actual settlement. Morning orders and crews precede the illustration on narrow screens.
+- **3 · Navigation** · Town, Guild, Pit and Journal lead into the existing detailed panels. Landmarks, notices, reports, letters and saved crews open their targets. Town restores focus to the originating overview button when it remains available.
+- **4 · Alignment** · The original face layers and seeds are unchanged. Show sun, scales and thorn with alignment names, crew counts, add/remove previews and morale risks at dispatch. A cohesive Evil crew receives no alignment penalty.
+- **5 · Letters and defence** · Borrow the Ledger’s parchment for correspondence and the Watch Desk’s attack, defence and margin for a pending raid. Keep casualty actions available above the map. Render checks cover quiet mornings, sieges, multiple losses, saved crews and alignment changes.
+- **Follow-up checks** · Walk through an old save on desktop and phone. Verify landmark placement, touch targets, guide behaviour, scroll and keyboard focus after a crew or workshop visit. Check the mass casualty layout at high zoom. Detailed panes retain their existing secondary tabs during the prototype.
+- **6–10** · Establish a consistent status bar, day control, buttons, text scale and panel behaviour across widths.
+- **11–15** · Unify deadlines, decisions and inbox counts. Keep stories available after their actions resolve.
+- **16–20** · Connect crew readiness, staffing, gates and reports to the overview. Check rescue and solo departure warnings.
+- **21–25** · Test with new and experienced players. Measure unaided alignment recognition, time to first correct action, navigation errors and lost context before approving the art brief.
+
+## M11 · Closed at M11.250n
+
+[Closeout and guardian comparison](M11.250n.md) · Published build 1f72f3f observed during M12.1. Retain crew-size comparisons and later-act playthroughs as regression scenarios.
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -8,7 +42,7 @@ M11 is the balance pass. A guild should be able to survive a bad week and still 
 
 At the start of a batch, check its scope here. On completion, link the implementation notes and record what the player actually experienced, the test setup and the remaining risks. Keep published numbers stable. If work moves, record both ranges and keep the displaced work on the schedule. Mark a build as released only after deployment. A simulation result is evidence for tuning, not a playtest sign-off.
 
-## Implemented
+## M11 implementation history
 
 | M11 | Scope | Evidence |
 |---|---|---|
@@ -269,9 +303,9 @@ The numbered balance pass ended at 250. Three matched simulations completed 500 
 
 The guided M11.250 campaign shut off the Hearthstone on day 178. One hero survived the last descent. An independent tester skipped the opening and finished on day 272 with eight heroes and no deaths. Both kept all four gateways intact. Their final treasuries were 1,074 and 1,423 gold respectively. Keep gold generation and gateway pressure steady.
 
-The [250a–250n checklist](M11.250n.md) closes the implementation pass. Deployment and playtest sign-off remain open. The matched simulations show a clear risk for five and six heroes and no losses for eight. Revisit the escort if the extra losses fall exclusively on smaller crews. Compare first-day workshop staffing, iron band availability and repeat dialogue across saves.
+The [250a–250n checklist](M11.250n.md) closes the implementation pass. The build is deployed. Later-act playtest coverage remains open. The matched simulations show a clear risk for five and six heroes and no losses for eight. Revisit the escort if the extra losses fall exclusively on smaller crews. Compare first-day workshop staffing, iron band availability and repeat dialogue across saves.
 
-## Next playtest
+## M11 regression playtest
 
 Start a fresh guided camp. Follow the Hearthstone on floor 5, the Coalstone on 7 and the Emberstone on 10. Keep a save before the final choice and play out both outcomes separately. Record the cost and timing of each seal, the pressure passed upstairs, missed wages, shortages, successful rescues and memorable callbacks. Check the briefing and replacement controls on a narrow screen. Verify early warnings against actual outcomes and compare the ending ledger after reload. Record the deployed build before release sign-off.
 

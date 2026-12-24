@@ -1,3 +1,4 @@
+import { Badge } from "../town/Alignment";
 import { Investigations } from "./Investigations";
 import {respond,pendingInvestigations} from "../../sim/town/investigations";
 import {LeaveChoice,LetterChoice} from "../town/TimeOff";
@@ -109,7 +110,7 @@ type Mode = "Guided" | "Advisory" | "Silent";
 const MODE = "dpb-ui-advisor";
 const CHAT = "dpb-ui-chatter";
 
-export function Tutorial({ town, act, remember,slot }: { slot:number; town: TownState; act: Act; remember: (book: Ledger) => void }) {
+export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:boolean; slot:number; town: TownState; act: Act; remember: (book: Ledger) => void }) {
   const [stored, setStored] = useState(()=>loadProgress(slot));
   const [mode, setMode] = useState<Mode>(() => {
     const pref = readStored(MODE+"-"+slot) ?? readStored(MODE);
@@ -178,7 +179,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
     name, title:current.title, text:current.text };
   const pending=pendingInvestigations(town);
   const tucked = hidden || (mode==="Silent" && !open && !urgent);
-  const step = current.id==="tour" && !tucked && !panel ? tour : undefined;
+  const step = !inactive && current.id==="tour" && !tucked && !panel ? tour : undefined;
   const browse = (id?: string) => {
     select(id);
     expand(true);
@@ -194,8 +195,8 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   },[first.id]);
   useEffect(()=>{ if (!pinned) { select(undefined); expand(false); } },[town.day]);
   useEffect(()=>{
-    if (!tucked && !panel && current.id!=="quiet") remember(note(book,line));
-  },[line.id,line.title,tucked,panel]);
+    if (!inactive && !tucked && !panel && current.id!=="quiet") remember(note(book,line));
+  },[line.id,line.title,tucked,panel,inactive]);
   useEffect(()=>{
     if(panel==="requests" && !outstanding) setPanel(undefined);
   },[outstanding,panel]);
@@ -213,6 +214,18 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
     window.addEventListener("dpb-decisions",review);
     return ()=>window.removeEventListener("dpb-decisions",review);
   },[]);
+  useEffect(()=>{
+    const read=(e:Event)=>{
+      const id=(e as CustomEvent<string>).detail;
+      pin(undefined);
+      if(id) browse(id);
+      else if(tasks.length) {setPanel("decisions");hide(false);expand(true);}
+      else browse(advisor?.id);
+      speakerBox.current?.focus();
+    };
+    window.addEventListener("dpb-letter",read);
+    return ()=>window.removeEventListener("dpb-letter",read);
+  });
   const reveal = () => {
     if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
   };
@@ -241,10 +254,13 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
   });
 
   useEffect(()=>{ if (tour) hide(false); },[tour?.id]);
+  // Returning from Town to a particular landmark should not redirect to the guide.
+  const wasInactive=useRef(inactive);
   // Each new step: open its panel (switching tab) and bring its target into view.
   useEffect(() => {
-    if (!step) return;
-    if (tucked) return;
+    const resuming=wasInactive.current;
+    wasInactive.current=inactive;
+    if (!step || resuming || tucked) return;
     reveal();
     let tries = 0;
     let frame = requestAnimationFrame(function look() {
@@ -256,7 +272,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [step?.id, step?.fold, step?.target, tucked]);
+  }, [step?.id, step?.fold, step?.target, tucked, inactive]);
 
   // Follow the target as the page scrolls, resizes and redraws.
   const [seen, setSeen] = useState<Seen>({});
@@ -319,7 +335,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
           {away.dir === "down" ? "↓" : "↑"}
         </div>
       ) : null}
-      <section ref={speakerBox} className={"speaker" + (current.major?" moment":"") + (tucked ? " compact" : "")} aria-label="Guild conversations">
+      <section tabIndex={-1} ref={speakerBox} className={"speaker" + (current.major?" moment":"") + (tucked ? " compact" : "")} aria-label="Guild conversations">
         <div className="speaker-head">
           <button className="speaker-face" title={tucked ? "Listen" : "Next conversation"}
             aria-label={tucked ? "Listen to "+name : "Next conversation"}
@@ -327,7 +343,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
             {hero ? <Portrait hero={hero} size={96}/> : retiredAdvisor ? <Portrait hero={retiredAdvisor} size={96}/> : <AdvisorPortrait seed={book.seed} name={name}/>}
           </button>
           <div className="speaker-name">
-            <strong>{name}</strong>
+            <strong>{name}</strong> {hero&&<Badge hero={hero}/>}
             <span className="muted">{hero ? ix.cls(hero.classId).name + " · L" + hero.level + " · " + hero.morale + " morale" :
               town.camp ? "Camp clerk" : "Guild Advisor"}</span>
             {!!unread.length&&<button className="link small" onClick={()=>browse(unread[0]!.id)}>{unread.length} unread · {unread[0]!.title}</button>}
@@ -372,7 +388,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
               <label><input type="checkbox" checked={chatter} onChange={()=>{writeStored(CHAT,chatter?"off":"on");setChatter(!chatter);}}/> Incidental chatter</label>
             </> : <>
               <strong className={current.priority==="urgent"?"warn":""}>{current.title}</strong>
-              <p>{current.text}</p>
+              <p className={current.letter||current.leave?"ledger-page":undefined}>{current.text}</p>
               {(!panel && !hero && tutorialChecks.minersLeft(ix,town) && (step?.target?.includes(".train-box") || current.id==="first" || step?.id==="party")) &&
                 <button className="btn small" onClick={()=>act(t=>trainMiners(ix,t))}>Pick for me · train remaining miners</button>}
               {exit && <Farewell card={exit}/>}

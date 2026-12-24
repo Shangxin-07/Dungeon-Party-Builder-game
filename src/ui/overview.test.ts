@@ -1,0 +1,78 @@
+import { createElement as el } from "react";
+import { it, expect } from "vitest";
+import { renderToStaticMarkup as render } from "react-dom/server";
+import { heroNames } from "../content";
+import { autoStart, newTown, addParty } from "../sim/town";
+import { departureRisks } from "../sim/town/career";
+import { ix } from "./game";
+import { Overview } from "./town/Overview";
+import { Watch } from "./town/Council";
+import { GuildDesk } from "./town/GuildDesk";
+import { Mix } from "./town/Alignment";
+import { joining } from "./town/rotation";
+
+const fresh=()=>autoStart(ix,newTown(ix,heroNames,4));
+const noop=()=>{};
+
+it("shows landmarks and a first crew action on a quiet morning",()=>{
+  const town=fresh();
+  town.parties=[];
+  const page=render(el(Overview,{town,read:noop,needs:[]}));
+  for(const label of ["Guild Hall","Blacksmith","Mine","Defences","Build your first crew"]) expect(page).toContain(label);
+  expect(render(el(Watch,{town,act:noop}))).toBe("");
+});
+
+it("compares the siege with the current wall and keeps both responses",()=>{
+  const t=fresh();
+  t.dungeon.floors[1]!.population=35;
+  t.dungeon.pressure={charge:9,waves:2,pending:{floor:2,allies:3,siege:true,due:t.dungeon.days}};
+  const page=render(el(Watch,{town:t,act:noop}));
+  expect(page).toMatch(/Siege · tonight/);
+  expect(page).toMatch(/\d+ attack.*\d+ defence.*\d+ short/);
+  expect(page).toContain("Brace gate");
+  expect(page).toContain("Muster watch");
+});
+
+it("keeps each name and acknowledgement visible for multiple casualties",()=>{
+  const town=fresh();
+  const people=town.roster.slice(0,3).map(h=>({...h,state:"dead" as const}));
+  town.lossReports=[{id:"outing",day:town.day,party:"Party A",account:"The stairs fell.",people}];
+  const page=render(el(GuildDesk,{reportsOnly:true,town,act:noop}));
+  expect(people).toHaveLength(3);
+  for(const h of people) expect(page).toContain(h.name);
+  expect(page).toContain("Acknowledge");
+  expect(page).not.toContain("Payroll");
+});
+
+it("distinguishes a Good majority from a safe crew even without colour",()=>{
+  const town=fresh();
+  const heroes=town.roster.slice(0,3);
+  town.party=heroes.map(h=>h.id);
+  for(const h of heroes) h.alignment="good";
+  const last=heroes[2]!;
+  last.alignment="evil";
+  const page=render(el(Mix,{heroes}));
+  expect(page).toContain("Good crew");
+  expect(page).toContain(last.name+" (Evil) clashes");
+  expect(departureRisks(ix,town).join(" ")).toContain("2 base morale");
+  expect(joining(ix,town,last)?.issue).toBe(false);
+  last.alignment="neutral";
+  expect(render(el(Mix,{heroes}))).toContain("Neutral");
+  expect(departureRisks(ix,town).join(" ")).not.toContain("clashes");
+  for(const h of heroes) h.alignment="evil";
+  expect(render(el(Mix,{heroes}))).not.toContain("warn");
+});
+
+it("renders the saved lineup, with each name and emblem, without changing orders",()=>{
+  const t=fresh();
+  t.party=t.roster.slice(0,3).map(h=>h.id);
+  const town=addParty(ix,t,"Night watch");
+  const before=JSON.stringify(town);
+  const page=render(el(Overview,{town,needs:[],read:noop}));
+  expect(page).toContain("Night watch");
+  for(const h of town.roster.slice(0,3)){
+    expect(page).toContain(h.name);
+    expect(page).toContain("creed "+h.alignment+" mini");
+  }
+  expect(JSON.stringify(town)).toEqual(before);
+});

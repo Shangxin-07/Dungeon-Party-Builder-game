@@ -15,7 +15,13 @@ export function payrollAfter(ix: Index, t: TownState) {
 
 export function joining(ix: Index, t: TownState, h: Hero) {
   const crew = t.roster.filter(m => t.party.includes(m.id));
-  if (!crew.length || h.porter || t.camp || t.party.includes(h.id)) return;
+  if (!crew.length || h.porter || t.camp) return;
+  if (t.party.includes(h.id)) {
+    const remaining=crew.filter(m=>m.id!==h.id);
+    if (!remaining.length) return;
+    const mix=partyAlignment(ix,remaining);
+    return {removing:true, issue:mix.divided||mix.friction, text:describeParty(ix,remaining)};
+  }
   const party = [...crew,h];
   const mood = partyAlignment(ix,party);
   const issue = mood.divided || mood.friction || !!mood.mismatched.length;

@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.2–5 · Living Town
+
+- Start the guild day in the valley. Open a landmark, a crew or a letter and use Town to return.
+- Compare an incoming war band with the wall before committing defenders. Review casualties and rescue options on arrival.
+- See each hero’s alignment alongside their familiar face. Check the crew mix and morale consequences before changing the lineup or confirming departure.
+
 ## M11.250a–250n · The last descent
 
 - Put a fit porter to work at half pace. The morning briefing flags a stalled queue even before settlers arrive.

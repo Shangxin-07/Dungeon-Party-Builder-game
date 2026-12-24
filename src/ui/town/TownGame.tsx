@@ -75,6 +75,7 @@ import { OffersPanel } from "./Offers";
 import { LAYOUT_KEYS, useStoredChoice } from "../stored";
 import { foldTab, isCentre, needsByTab, needsYou, TABS, type CentreTab, type TabId } from "./needs";
 import { FoldGroup, onOpenFold, showFold } from "../Fold";
+import { Overview } from "./Overview";
 import { Tutorial } from "../tutorial/Tutorial";
 import { idleWarnOn, setIdleWarn } from "../settings";
 import { MenuSaves } from "../Menu";
@@ -201,7 +202,10 @@ export function TownPlay({ initial }: { initial: Game }) {
     "town",
   );
   const centreRef = useRef<HTMLDivElement>(null);
+  const [overview,setOverview]=useState(true);
+  const origin=useRef<HTMLButtonElement|null>(null);
   const pickTab = (t: TabId) => {
+    setOverview(false);
     setTab(t);
     if (isCentre(t)) setCentre(t);
   };
@@ -209,6 +213,21 @@ export function TownPlay({ initial }: { initial: Game }) {
   const [deferred, setDeferred] = useState(false);
   const crisis = insolvency(ix, town);
   useEffect(() => { if (!crisis) setDeferred(false); }, [!!crisis, slot]);
+  const home=overview&&!town.camp&&!watching&&!crisis;
+  function returnHome() {
+    setWatching(false);
+    setOverview(true);
+    requestAnimationFrame(()=>{
+      const target=origin.current?.isConnected?origin.current:document.querySelector<HTMLElement>(".destinations button");
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:"nearest"});
+    });
+  }
+  function read(id?:string) {
+    setWatching(false);
+    pickTab("guild");
+    requestAnimationFrame(()=>window.dispatchEvent(new CustomEvent("dpb-letter",{detail:id})));
+  }
   const help = crisis ? undefined : recovery(ix, town);
   const risk = pressure(ix, town);
   // Opening a panel from elsewhere (the map, the needs-you list) goes to its tab.
@@ -228,7 +247,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const lastHeard = useRef({ slot, heard });
   useEffect(() => {
     const was = lastHeard.current;
-    if (heard && was.slot === slot && heard !== was.heard) pickTab("debrief");
+    if (!home && heard && was.slot === slot && heard !== was.heard) pickTab("debrief");
     lastHeard.current = { slot, heard };
   }, [slot, heard]);
   const toTop = () => {
@@ -411,6 +430,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       {centre === "news" ? (
         <>
+          {!town.camp&&<button className="btn" onClick={()=>read()}>Letters &amp; decisions</button>}
           <NeedsYou needs={needs} />
           {town.camp ? null : <OffersPanel town={town} act={act} />}
           <TalkPanel town={town} />
@@ -428,6 +448,8 @@ export function TownPlay({ initial }: { initial: Game }) {
 
   const switchGame = (n: number, t: TownState) => {
     setGame({ slot: n, town: t });
+    setOverview(true);
+    origin.current=null;
     setDeferred(false);
     setMorning("");
     setIdle(false);
@@ -456,11 +478,17 @@ export function TownPlay({ initial }: { initial: Game }) {
   );
   return (
     <section
-      className="town town-panes"
+      className={"town town-panes"+(home?" is-home":"")}
       aria-label="Town"
       onPointerDownCapture={(e) => busy(e.target)}
       onKeyDownCapture={(e) => busy(e.target)}
     >
+      {!town.camp&&!crisis&&<nav className="destinations" aria-label="Destinations">
+        <button aria-current={home?"page":undefined} onClick={returnHome}>Town</button>
+        <button aria-current={!home&&tab==="guild"?"page":undefined} onClick={()=>showFold("roster","roster-heading")}>Guild</button>
+        <button aria-current={!home&&(tab==="pit"||tab==="debrief")?"page":undefined} onClick={()=>showFold("pit","pit-heading")}>Pit</button>
+        <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>showFold("needs","needs-heading")}>Journal</button>
+      </nav>}
       <div className="town-top">
         <TownBar
           town={town}
@@ -480,7 +508,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         </div>
         <Watch town={town} act={act}/>
         <Safety town={town} act={act}/>
-        <ServicesLink town={town}/>
+        {!home&&<ServicesLink town={town}/>}
         {!town.camp&&!town.closed&&stalledWorkshops(ix,town).map(id=>
           <button key={id} className="link" onClick={()=>showFold("workshops","bench-"+id)}>
             <strong className="warn">{ix.building(id).name} · {ix.recipe(town.workshops[id]!.queue[0]!.recipe).name} paused · Assign hero or porter</strong>
@@ -488,8 +516,8 @@ export function TownPlay({ initial }: { initial: Game }) {
         {town.reservation&&<button className="link" onClick={()=>showFold("buildings","town-services")}>
           Reserved gear · collect by day {town.reservation.until} or lose {town.reservation.deposit} gold
         </button>}
-        {!town.camp && <GuildDesk town={town} act={act}/>}
-        {!town.camp && <Briefing town={town} needs={needs} risk={risk}/>}
+        {!town.camp && <GuildDesk town={town} act={act} reportsOnly={home}/>}
+        {!home && !town.camp && <Briefing town={town} needs={needs} risk={risk}/>}
         {crisis && <button className="btn small" onClick={() => setDeferred(false)}>
           {crisis.available ? "Review volunteers or close guild" : "Review insolvency"}
         </button>}
@@ -524,10 +552,13 @@ export function TownPlay({ initial }: { initial: Game }) {
         </p>
       ) : null}
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
-      <div className="town-grid" key={slot}>
+      {!town.camp&&!crisis&&<div hidden={!home} key={slot} onClickCapture={e=>{origin.current=(e.target as Element).closest("button");}}>
+        <Overview town={town} needs={needs} read={read}/>
+      </div>}
+      <div className="town-grid" key={"details-"+slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
         <div className="guild-column">
-          {!watching && !crisis && <Tutorial key={slot} slot={slot} town={town} act={act} remember={advisor =>
+          {!watching && !crisis && <Tutorial inactive={home} key={slot} slot={slot} town={town} act={act} remember={advisor =>
             setGame(g => g.town === town ? { ...g, town: { ...town, advisor } } : g)
           } />}
         <div className={paneClass("left")} aria-label="The guild">

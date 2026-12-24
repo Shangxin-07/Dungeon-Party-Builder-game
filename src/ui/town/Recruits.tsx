@@ -1,3 +1,4 @@
+import { Badge } from "../town/Alignment";
 import {candidates,inviteAdult} from "../../sim/town/generations";
 import {HomeLine} from "./Homes";
 import {temperament} from "../../sim/temperament";
@@ -145,13 +146,12 @@ export function RecruitCard({
         <Portrait hero={hero} size={44} />
         <span className="hero-heading">
           <h3>
-            {h.name} {h.surname}
+            {h.name} {h.surname} <Badge hero={h}/>
           </h3>
           <span className="muted small">
             {h.untrained ? (town.camp ? "untrained, signs as a miner" : "untrained") : cls.name}
             {!town.camp && Math.abs(town.leadership?.score??0)>=2 &&
               <div>Guild reputation · starts with {town.leadership!.score>0?"+1":"−1"} trust in you</div>}
-            {town.camp && " · " + ix.alignment(h.alignment).name}
             {" · "}morale {h.morale} {mood(ix, h)}
           </span>
         </span>

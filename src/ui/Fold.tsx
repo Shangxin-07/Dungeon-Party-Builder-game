@@ -89,7 +89,9 @@ export function showFold(fold: string, target: string) {
     }
     if (el instanceof HTMLDetailsElement) el.open=true;
     const action = el.querySelector<HTMLElement>(".damaged-note + button") ?? el;
-    action.scrollIntoView({ behavior: "smooth", block: action.offsetHeight > 350 ? "start" : "center" });
+    if(action.tabIndex<0) action.tabIndex=-1;
+    action.focus({preventScroll:true});
+    action.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches?"instant":"smooth", block: action.offsetHeight > 350 ? "start" : "center" });
     action.classList.remove("flash");
     void action.getBoundingClientRect();
     action.classList.add("flash");
