@@ -15,7 +15,7 @@ export const theName = (name: string) => (/^the /i.test(name) ? name : `the ${na
 
 /** Every monster anyone in the guild (living, departed or dead) has met. */
 export function knownMonsters(town: TownState): Set<string> {
-  const out = new Set<string>();
+  const out = new Set<string>(town.fieldwork?.reports);
   for (const r of Object.values(town.records)) for (const m of r.seen) out.add(m);
   for (const m of town.memorial) for (const s of m.record.seen) out.add(s);
   return out;

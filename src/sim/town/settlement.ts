@@ -1,5 +1,5 @@
 import {houseGuest} from "./civilians";
-import {draw} from "./episodes";
+import {draw,fragment} from "./episodes";
 import {preoccupied} from "./mood";
 import {diversify} from "./origins";
 import {disposition} from "./routes";
@@ -65,7 +65,12 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
     if(roll%4===0&&!s.careful&&Math.min(savings(t,h),savings(t,x))>=3){
       const winner=roll%8===0?h:x,loser=winner===h?x:h;
       credit(t,loser,-3);credit(t,winner,3);
-      return say("Last throw",(winner===h?"I won 3 gold from "+x.name:x.name+" won 3 gold from me")+" at dice. "+voice(h,"We shared the last pie.","Double or nothing next week.","Loaded? Prove it."));
+      return say("Last throw",(winner===h?"I won 3 gold from "+x.name:x.name+" won 3 gold from me")+" at dice. "+fragment(t,"dice",[
+        voice(h,"We shared the last pie.","Double or nothing next week.","Loaded? Prove it."),
+        "We used a boot for a cup. The dice still smell.","One die rolled into the soup. Six, apparently.",
+        "Our referee fell asleep halfway through.","We had to count the spots by candlelight.",
+        "We played on a tray across our knees.","The whole table put money on the wrong one."
+      ]));
     }
     if(roll%4===1&&free){
       rival();both(-2,"Tavern argument");
@@ -73,11 +78,16 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
     }
     if(roll%4===2){
       nudgeMorale(ix,x,3,"Tavern champion",t.day);
-      return say("The copper cup",x.name+" beat me at skittles. The cup leaks but nobody cares. "+x.name+" +3 morale.");
+      return say("The copper cup",x.name+" beat me at skittles. "+cupStory(t)+" "+x.name+" +3 morale.");
     }
     if(free)a.relationship=b.relationship="friends";
     both(2,"A shared table");
-    return say("A shared table",x.name+" kept a seat for me by the fire. "+(free?"We’re friends now. ":"")+"Both +2 morale.");
+    return say("A shared table",x.name+fragment(t,"shared-table",[
+      " kept a seat for me by the fire. "," made room on the windowsill. We ate with our feet outside. ",
+      " saved me the crisp corner of the pie. "," caught me drawing faces in the spilled ale. ",
+      " put my mug on the warm side of the hearth. "," shared the last spoon with me. ",
+      " showed me how to fold a napkin into a rat. "," talked me into trying pickled pears. "
+    ])+(free?"We’re friends now. ":"")+"Both +2 morale.");
   }
   if(site==="library"){
     const subjects=[...knownMonsters(t)].filter(id=>monsterTier(ix,t,id)<3);
@@ -159,6 +169,22 @@ export function spend(ix:Index,t:TownState,h:Hero){
 }
 
 // Seven purchases per pair still cap the cost at 28 gold. Append only. Gift indices belong to the giver and recipient pair.
+export function cupStory(t:TownState){
+  const counts=t.sceneCounts??={};
+  const n=counts.cup??0;
+  counts.cup=n+1;
+  return [
+    "The cup leaks but nobody cares.",
+    "Someone put a saucer under the cup. It won a prize of its own.",
+    "The smith soldered the leak. Now we all miss the little puddle.",
+    "They offered us a new trophy. We voted to keep the old one."
+  ][n]??fragment(t,"cup",[
+    "The saucer goes to whoever finishes last.","We polished the cup with a sleeve. The solder shines brighter than the brass.",
+    "We drank from the cup in turns.","We scratched another name on the base.",
+    "They let me carry the cup back to its shelf.","The cup’s got a dent exactly the shape of my thumb."
+  ]);
+}
+
 const keepsakes:((x:Hero)=>string)[]=[
   x=>"I found a little carved fox for "+x.name+".",
   x=>x.name+" kept looking at a painted cup. I went back for it.",
@@ -176,7 +202,15 @@ const keepsakes:((x:Hero)=>string)[]=[
   x=>"A brass button for "+x.name+". The tailor sewed it on for free.",
   x=>"I got "+x.name+" a folding spoon. They’ve already pinched my soup.",
   x=>"I found a pocket mirror for "+x.name+". We can see round corners now.",
-  x=>x.name+" liked the little wooden badger. I bought it while they were looking away."
+  x=>x.name+" liked the little wooden badger. I bought it while they were looking away.",
+  x=>"A pair of felt soles for "+x.name+". I cut them to size on the stairs.",
+  x=>x.name+" has a square of blue glass now. Hold it up to a lamp and it’s morning.",
+  x=>"I paid for a stamp of "+x.name+"’s thumbprint in brass.",
+  x=>x.name+" can stop using string as a belt. I found a buckle shaped like a trout.",
+  x=>"I had a wooden hen made for "+x.name+". Squeeze the tail and it pecks.",
+  x=>"Six pear drops for "+x.name+". One for every pocket.",
+  x=>x.name+" laughed at the tiny broom. It’s for sweeping crumbs out of a pack.",
+  x=>"I got "+x.name+" a pair of bone needles. The eyes are big enough to see by firelight."
     ];
 
 

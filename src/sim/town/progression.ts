@@ -1,6 +1,7 @@
 import type { Index } from "../library";
 import { knownMonsters, monsterTier, monsterNeeds } from "../research";
 import { shardPlace, stoneOf } from "../shards";
+import { fieldCases } from "./research";
 import { standing } from "./read";
 import { huntHint, shardProgress, type ShardStatus } from "./shards";
 import type { TownState } from "./state";
@@ -35,7 +36,9 @@ function clue(ix: Index, t: TownState, s: ShardStatus, levels: number): Step {
   const missing = source.monsters.filter((m) => monsterTier(ix, t, m) < 2);
   const known=knownMonsters(t);
   const met = missing.find((m) => known.has(m) && monsterTier(ix, t, m,known) === 1);
-  if (missing.length && !met)
+  if (missing.length && !met) {
+    const ready=fieldCases(ix,t).find(x=>missing.includes(x.id)&&x.count>=3);
+    if(ready)return {priority:2,fold:"research",text:where+"Investigate "+ix.monster(ready.id).name+" in the floor "+ready.floor+" field reports, then assign a researcher."};
     return trip(
       6,
       "The Library needs reports of " +
@@ -44,8 +47,9 @@ function clue(ix: Index, t: TownState, s: ShardStatus, levels: number): Step {
           const floor=Math.ceil(monster.variant?.minLevel??0);
           return monster.name+(floor && floor<=t.dungeon.floors.length ? " (try floor "+floor+" · "+ix.floor(floor).name+")":"");
         }).join(" and ") +
-        " before it can map this shard. Encounter the monster to unlock its desk topic. Partial research alone does not unlock it.",
+        " before it can map this shard. Encounter it or investigate three successful returns in Library research. Then study it.",
     );
+  }
   const work = met
     ? "Study " +
       ix.monster(met).name +

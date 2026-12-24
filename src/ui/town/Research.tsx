@@ -3,7 +3,7 @@
  * what they study, how far each topic has got, and what finishing it gives.
  * Worked out in src/sim/town/research.ts.
  */
-import { commissionSurvey, surveyQuote } from "../../sim/town/research";
+import { fieldCases, investigateReports, commissionSurvey, surveyQuote } from "../../sim/town/research";
 import { Fold } from "../Fold";
 import {
   assignDesk,
@@ -57,6 +57,12 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
           : "build a Library to start"
       }
     >
+      {fieldCases(ix,town).map(q=><p className="small" key={q.id}>
+        Missing shard evidence · floor {q.floor} · {Math.min(3,q.count)}/3 successful non-rescue trips with this as the deepest floor.{" "}
+        <button disabled={q.count<3} onClick={()=>act(t=>investigateReports(ix,t,q.id))}>
+          Investigate {ix.monster(q.id).name}
+        </button> Unlocks the desk topic. Study still required.
+      </p>)}
       <p className="small muted">
         Heroes at a Library desk study instead of delving: every day they add points (more for a
         sharp mind and good Lore, more again for the Knowledge-minded) and earn a little XP. Every

@@ -444,3 +444,26 @@ export function coverBench(ix:Index,t:TownState,plan:ReturnType<typeof benchWarn
     !benchWarnings(ix,t).some(x=>x.id===plan.id&&x.job===plan.job&&x.worker===plan.worker))return t;
   return assignBench(ix,assignBench(ix,t,plan.worker,undefined),next.id,plan.id);
 }
+
+// Choose only idle hands for the shortcut. Moving a worker off another duty
+// remains a deliberate choice in the full staffing controls.
+export function reliefWorker(ix:Index,t:TownState,id:string){
+  const job=shopOf(t,id).queue[0];
+  const away=awaySet(t);
+  if(!job || !benches(ix,t,id) || hands(ix,t,id,away).length)return;
+  const recipe=ix.recipe(job.recipe);
+  const spare=t.roster.filter(h=>!h.untrained && !onTownDuty(t,h) && canWork(h,away))
+    .sort((a,b)=>workRate(ix,b,recipe)-workRate(ix,a,recipe))[0];
+  if(!spare)return;
+  const workers=shopOf(t,id).workers;
+  const release=workers.length>=benches(ix,t,id)?workers[0]:undefined;
+  if(workers.length>benches(ix,t,id))return;
+  return {spare,release,job:job.id};
+}
+
+export function staffPausedBench(ix:Index,t:TownState,id:string,job:string,hero:string){
+  const plan=reliefWorker(ix,t,id);
+  if(!plan || plan.job!==job || plan.spare.id!==hero)return t;
+  const state=plan.release?assignBench(ix,t,plan.release,undefined):t;
+  return assignBench(ix,state,hero,id);
+}

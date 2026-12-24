@@ -138,7 +138,13 @@ export function fragment(t:TownState,key:string,lines:readonly string[]){
   const start=draw(t,"fragment/"+key,lines.length);
   const ordered=[...lines.slice(start),...lines.slice(0,start)];
   const normal=(s:string)=>s.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ");
-  const chosen=ordered.reduce((a,b)=>recent.indexOf(normal(b))<recent.indexOf(normal(a))?b:a);
+  // Only scan as far as the first unheard line. On exhaustion use the oldest.
+  let chosen=ordered[0]!, oldest=Infinity;
+  for(const line of ordered){
+    const position=recent.indexOf(normal(line));
+    if(position<oldest){chosen=line;oldest=position;}
+    if(position===-1)break;
+  }
   const id=normal(chosen);
   t.recentFragments=[...recent.filter(x=>x!==id),id].slice(-96);
   return chosen;

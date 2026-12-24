@@ -1,3 +1,5 @@
+import { fieldCases, investigateReports } from "../src/sim/town/research";
+import { maintenance, reinforce } from "../src/sim/town/gateways";
 import {storyStep} from "../src/sim/town/progression";
 import {commissionSurvey,researchTopics,surveyQuote} from "../src/sim/town/research";
 import {shardSetOpen} from "../src/sim/shards";
@@ -166,10 +168,10 @@ const deepestFloor = Math.max(...library.floors.map((f) => f.depth));
  * party averages (level 2-3: floor 2, 4-5: floor 3, 6-7: floor 4, 8+: floor 5).
  */
 function targetFloor(t: TownState): number {
-  if (policy !== "climb") return Number(policy);
+  if (policy !== "climb" && policy !== "push") return Number(policy);
   const heroes = t.party.map((id) => findHero(t, id)).filter((h) => !!h);
   const avg = heroes.reduce((s, h) => s + h.level, 0) / Math.max(1, heroes.length);
-  return Math.max(1, Math.min(deepestFloor, 1 + Math.floor(avg / 2)));
+  return Math.max(1, Math.min(deepestFloor, 1 + Math.floor(avg / (policy === "push" ? 1.5 : 2))));
 }
 // A player who builds each facility but delays upgrades.
 const firstLevels = flag("first-levels");
@@ -585,6 +587,13 @@ function step(t: TownState): TownState {
   }
   t = manPosts(t);
   t = sawPlanks(t);
+  if(flag("expansion") && !t.camp){
+    for(const q of fieldCases(ix,t))if(q.count>=3)t=investigateReports(ix,t,q.id);
+    for(const g of gatewaysNow(ix,t)){
+      const q=maintenance(ix,t,g.floor);
+      if(g.percent>=70 && !q.blocked && t.gold>=q.gold+7*retainerBill(ix,t))t=reinforce(ix,t,g.floor);
+    }
+  }
   if(flag("maintain") && !t.camp){
     for(const g of gatewaysNow(ix,t)){
       const reserve=7*retainerBill(ix,t);
@@ -599,7 +608,7 @@ function step(t: TownState): TownState {
   }
   if (flag("first-stone") && (flag("maintain")||!Object.keys(t.dungeon.stones).length) && !t.camp) {
     const goal=storyStep(ix,t);
-    const set=flag("maintain")?ix.lib.shards.find(s=>s.floor<=2&&!t.dungeon.stones[s.floor]&&(t.materials[s.item]??0)>=s.shards.length):ix.lib.shards.find(s=>s.floor===goal.floor);
+    const set=flag("maintain")?ix.lib.shards.find(s=>s.floor<=(flag("expansion")?t.dungeon.floors.length-1:2)&&!t.dungeon.stones[s.floor]&&(t.materials[s.item]??0)>=s.shards.length):ix.lib.shards.find(s=>s.floor===goal.floor);
     if(set && (t.materials[set.item]??0)>=set.shards.length) {
       const recipe=sealStoneId(set,"cleansed");
       const quote=chainQuote(ix,t,recipe);
@@ -624,12 +633,12 @@ function step(t: TownState): TownState {
     const h = findHero(t, id)!;
     return fit(h) && !fatigueTier(ix, h) && !h.injuries.length;
   });
-  if (!ready || cantLaunch(ix, t)) return rest(ix, t, heroNames);
+  if (!ready) return rest(ix, t, heroNames);
   // Nobody goes down alone: wait for recruits (M7.02: with parties out of
   // sight for days, a lone hero sent after them was a common way to lose a guild).
   if (t.party.length < Math.min(2, partySlots(ix, t))) return rest(ix, t, heroNames);
   const site2 = t.sites.find((s) => s.id === t.orders.rescue);
-  let destination=Math.max(targetFloor(t),site2?.floor??0);
+  let destination=Math.min(t.dungeon.floors.length,Math.max(targetFloor(t),site2?.floor??0));
   let hunt=clear;
   // Optional policy using only published discoveries, study and crew levels.
   // No previews of unreported trips or hidden monster populations.
@@ -668,6 +677,15 @@ function step(t: TownState): TownState {
       t = setOrders(ix, t, order);
       tally.seals++;
     }
+  }
+  // Recheck the actual destination. A crew willing to leave on yesterday's
+  // orders can refuse today's deeper trip. Never override a refusal or rescue.
+  if (cantLaunch(ix,t)) {
+    if (t.orders.rescue || t.orders.mission || t.orders.targetFloor <= 2)
+      return rest(ix,t,heroNames);
+    t=setOrders(ix,t,{...t.orders,targetFloor:2,bearer:undefined,clearPercent:undefined,
+      seal:undefined,stone:undefined,core:undefined,lair:undefined});
+    if (cantLaunch(ix,t)) return rest(ix,t,heroNames);
   }
   if (nextCommand(ix, t).over > 0) tally.overCommand++;
   return launch(ix, t, heroNames);
@@ -725,7 +743,7 @@ const goldAt: Record<number, number[]> = {};
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
   let smithGold = 0;
-  const audit={idle:0,choices:0,repeats:0,raised:tally.resurrected,rescued:tally.rescued};
+  const audit={midGold:0,idle:0,choices:0,repeats:0,raised:tally.resurrected,rescued:tally.rescued};
   const scenes=new Set<string>();
   const titles=new Set<string>();
   let repeatTitles=0;
@@ -772,6 +790,7 @@ function play(seed: number, print: boolean) {
         t=next;
       }
     }
+    if(t.day===250)audit.midGold=t.gold;
     const wasCamp = t.camp;
     if(flag("investigate")){
       t=answerInvestigations(t);
@@ -929,7 +948,7 @@ function play(seed: number, print: boolean) {
       gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
-  if(flag("review"))console.log("Review",JSON.stringify({seed,...audit,repeatTitles,raised:tally.resurrected-audit.raised,
+  if(flag("review"))console.log("Review",JSON.stringify({seed,policy,unpaid:unpaidDays.size,...audit,repeatTitles,raised:tally.resurrected-audit.raised,
     rescued:tally.rescued-audit.rescued,memorial:t.memorial.length,gold:t.gold,
     spent:[...books.values()].reduce((n,l)=>n+Math.max(0,-l.amount),0),
     seals:Object.entries(t.dungeon.stones).map(([floor,s])=>({floor,day:s.day,mends:s.mended?.length??0,damaged:s.damaged}))}));

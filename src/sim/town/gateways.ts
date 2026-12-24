@@ -166,7 +166,7 @@ export function gatewayAlert(percent:number, damaged:boolean, open:boolean, days
   if(open) return "Open";
   if(percent>=95 || days<=2) return "Urgent";
   if(percent>=80 || days<=5) return "At risk";
-  if(percent>=60 || days<=10) return "Watch";
+  if(percent>=60 || (days<=10 && percent>=15)) return "Watch";
   return "Holding";
 }
 
@@ -216,4 +216,51 @@ export function gatewayNews(
       "bad",
     );
   }
+}
+
+// A maintenance crew can reset 35% of the load before the stone breaks.
+export function maintenance(ix:Index,t:TownState,floor:number) {
+  const s=gateway(t,floor), repair=mendCost(ix,s);
+  const materials=Object.fromEntries(Object.entries(repair.materials??{}).map(([id,n])=>[id, Math.ceil(n/2)]));
+  const gold=Math.ceil(repair.gold/2), limit=gatewayLimit(ix,s);
+  const short=materialsShort(ix,t,materials);
+  const blocked=s.damaged?"Mend the breach first.":s.strain<limit*.35?"Available from 35% strain.":
+    s.serviced===t.day?"Already reinforced today.":t.gold<gold?"Not enough gold.":short?"Short of "+short+".":undefined;
+  return {gold, materials, blocked, relief:limit*.35};
+}
+
+export function reinforce(ix:Index,t:TownState,floor:number){
+  const q=maintenance(ix,t,floor);
+  if(q.blocked)throw new TownError(q.blocked);
+  return change(t,floor,(s,next)=>{
+    book(next,"repairs",-q.gold);
+    useMaterials(next,q.materials);
+    s.strain=Math.max(0,Math.round((s.strain-q.relief)*100)/100);
+    s.serviced=t.day;
+    news(next,"Floor "+floor+" gateway reinforced. Strain down 35 percentage points.","good");
+  });
+}
+
+// Award the relief once, at homecoming. Daily kills already reduce population.
+export function huntRelief(ix:Index,t:TownState,floor:number,kills:number) {
+  const s=t.dungeon.stones[floor-1];
+  if(!s || s.damaged || !s.strain || kills<3)return;
+  const limit=gatewayLimit(ix,s);
+  const before=Math.floor(100*s.strain/limit);
+  s.strain=Math.max(0,s.strain-Math.min(6,kills*.5));
+  news(t,"Hunt on floor "+floor+" cleared the stairs. Gate "+(floor-1)+" strain fell from "+before+"% to "+Math.floor(100*s.strain/limit)+"%.","good");
+}
+
+// Simulate only on demand. Keep the live town, raid log and forecast cache intact.
+export function compareSettings(ix:Index,t:TownState,floor:number){
+  const current=gateway(t,floor);
+  const levels=[floor,floor-1].filter(n=>t.dungeon.stones[n]);
+  return (["shut","trickle","open"] as const).map(setting=>{
+    let d={...t.dungeon,stones:{...t.dungeon.stones,[floor]:{...current,setting}}};
+    for(let night=0;night<5;night++)d=guildNight(ix,d,true).dungeon;
+    return {setting,stairs:levels.map(n=>{
+      const s=d.stones[n]!;
+      return {floor:n,damaged:s.damaged,percent:Math.floor(100*s.strain/gatewayLimit(ix,s))};
+    })};
+  });
 }

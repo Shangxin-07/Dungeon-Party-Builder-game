@@ -347,6 +347,42 @@ export const pageant = legacy.pastime.indexOf("pageant-tree");
 
 // A second telling stays attached to the request, even across a reload.
 export const alternatives:Partial<Record<StoryId,Episode>>={
+  clerk:[
+    "There’s one place at the records desk. I have to read a page that’s been through a flood.",
+    "I found the missing name in the blotting paper. They let me stamp the page.",
+    "They gave the place to the next reader. I still wonder whose name was missing.",
+    "My seal arrived wrapped in the page I rescued."
+  ],
+  metal:[
+    "The graders want us to sort ore by the sound it makes. I’ve been tapping stones all week.",
+    "I shut my eyes for the last sample. Pure copper. I’m a grader now.",
+    "They held the test without me. Everything in my pockets still rings.",
+    "They sent my first sample back with a little brass tick on it."
+  ],
+  skating:[
+    "They’re lighting the pond with lanterns tonight. I want to skate right through the reflections.",
+    "For one turn I had a little moon under each foot.",
+    "I got there after the lanterns went out. Just circles of wax on the ice.",
+    "I found a ribbon from the lanterns caught in my skate."
+  ],
+  pumpkin:[
+    "My pumpkin’s too wide for the garden gate. I want to be there when they weigh it.",
+    "We took the gate off its hinges. Third place. First for the size of the hole we left.",
+    "They cut it into quarters to get it out. You can’t enter a quarter.",
+    "They sent me a paper twist of seeds. I’ll plant outside the gate this time."
+  ],
+  honey:[
+    "My friend{who} needs someone steady to carry the first comb down the hill.",
+    "We walked sideways the whole way. Didn’t lose a drop.",
+    "They carried it alone. There’s a sticky trail halfway down the lane.",
+    "{sender} made me a candle from the wax. It smells of clover."
+  ],
+  daffodils:[
+    "My patch of daffodils is coming up. I want to clear the weeds round the old stones.",
+    "I found a name under the moss. I said it aloud before I went home.",
+    "The weeds got away from me. I hope the flowers found the light.",
+    "Someone’s cleaned the stone beside mine. The whole row is coming back."
+  ],
   roof:[
     "My friend{who} has a leak right over the bed. I said I’d bring my ladder.",
     "We found the hole by daylight. You could see the sky through it from the pillow.",

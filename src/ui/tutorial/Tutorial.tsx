@@ -11,7 +11,7 @@ import { GuildBook, Farewell } from "./GuildBook";
 import { Reply } from "../town/Companions";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdvisorPortrait, Portrait } from "../art/Portrait";
-import { clerkName, conversations, ledgerFor, note, type Ledger, type Speech } from "./conversations";
+import { clerkName, morningMessages, ledgerFor, note, type Ledger, type Speech } from "./conversations";
 import { readStored, writeStored } from "../stored";
 import { showFold } from "../Fold";
 import { tutorialSteps, type TutorialStep } from "../../content/tutorial";
@@ -153,7 +153,7 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
     text: "Under Salvage crew, click stand down beside " + worker + " or another fit miner. This frees them without dismissing them.",
     todo: "Then choose them under Work the seam.",
   } : hint;
-  const messages = useMemo(()=>conversations(ix,town,chatter),[town,chatter]);
+  const messages = useMemo(()=>morningMessages(ix,town).filter(m=>chatter||m.priority!=="chatter"),[town,chatter]);
   const queue: Speech[] = tour ? [
     ...messages.filter(m=>m.priority==="urgent"),
     {id:"tour",priority:"guide",title:tour.title,text:tour.text},
@@ -205,6 +205,14 @@ export function Tutorial({ town, act, remember,slot }: { slot:number; town: Town
     window.addEventListener("dpb-review-evening",review);
     return ()=>window.removeEventListener("dpb-review-evening",review);
   },[evening]);
+  useEffect(()=>{
+    const review=()=>{
+      setPanel("decisions");hide(false);expand(true);
+      speakerBox.current?.scrollIntoView({block:"nearest"});
+    };
+    window.addEventListener("dpb-decisions",review);
+    return ()=>window.removeEventListener("dpb-decisions",review);
+  },[]);
   const reveal = () => {
     if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
   };

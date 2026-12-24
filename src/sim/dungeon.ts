@@ -87,6 +87,7 @@ export interface StoneSeal {
   reported?: number;
   crew?: string[];
   mended?: number[];
+  serviced?: number;
   raised?: number[];
   /** How much it lets up (M8.18). A new gateway is Shut. */
   setting: GatewaySetting;

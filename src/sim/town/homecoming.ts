@@ -1,3 +1,4 @@
+import { huntRelief } from "./gateways";
 import { experienceRate } from "../progression";
 import { workplace } from "./settlement";
 import { recoverCivilian } from "./breach";
@@ -14,7 +15,7 @@ import { rememberCrew } from "./companions";
 import { noteShards } from "./shards";
 import { type ExpeditionResult } from "../expedition";
 import { afterLeading, partyCommand } from "../leadership";
-import { learnFromKills } from "./research";
+import { fieldHistory, learnFromKills } from "./research";
 import { tripOutlook, crewOutlook } from "./convictions";
 import { partyAlignment } from "../alignment";
 import { fatigueTier, heroSheet, type Hero } from "../hero";
@@ -127,6 +128,16 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const risenBefore = new Map(t.risen.map((r) => [r.id, r]));
   t.outings = t.outings.filter((x) => x !== o);
   landAllKills(t, o);
+  if(result.outcome==="returned" && !result.orders.rescue){
+    t.fieldwork=fieldHistory(t);
+    const visits=t.fieldwork.returns;
+    const depth=result.deepestFloor;
+    visits[depth]=(visits[depth]??0)+1;
+  }
+  if(result.outcome==="returned" && result.orders.clearPercent && !result.orders.mission && !result.orders.rescue){
+    const floor=result.orders.targetFloor;
+    huntRelief(ix,t,floor,result.floorKills[floor]??0);
+  }
   sealHome(ix, t, o);
   stoneNews(ix, t, o);
   coreNews(ix, t, o);

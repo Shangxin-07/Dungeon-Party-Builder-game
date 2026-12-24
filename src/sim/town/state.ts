@@ -258,6 +258,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  fieldwork?: { returns: Record<number,number>; reports: string[] };
   safety?:import("./safety").Plan;
   civilianLosses?:import("./breach").Loss[];
   precautions?:{due:number;kind:"brace"|"patrol"|"both"};

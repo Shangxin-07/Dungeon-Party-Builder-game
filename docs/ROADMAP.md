@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**Current build M11.225** · [Changes and campaign checks](M11.225.md) · **Next up · M11 day-200 UI review**
+**M11.250 release candidate** · [Changes and campaign checks](M11.250.md) · **Next up · Guided playthrough to the final choice**
 
 M11 is the balance pass. A guild should be able to survive a bad week and still have choices left to make after a good one. Heroes should lead lives the player can get to know.
 
@@ -40,8 +40,13 @@ At the start of a batch, check its scope here. On completion, link the implement
 | 196–205 | Story progression, seal guidance, family and Library continuity, alternate endings | [Notes and campaign checks](M11.205.md) |
 | 206–215 | Gateway forecasts and supplies, bearer trails, seal missions, blessings and history | [Notes and campaign checks](M11.215.md) |
 | 216–225 | Crew losses and returns, decision clocks, workshop cover, expedition planning, dialogue and campaign review | [Notes and campaign checks](M11.225.md) |
+| 226–230 | Preventative maintenance, hunt relief, five-night gateway comparisons, warning thresholds and field investigations | [Gateway checks](M11.250.md) |
+| 231–235 | Relationships, shared vigils, leave, Library volumes, favours and evolving Tavern stories | [Narrative checks](M11.250.md) |
+| 236–240 | Morning priorities, decision deadlines, dated news, workshop cover and clearer controls | [UI checks](M11.250.md) |
+| 241–245 | Day-500 policy comparisons, full gateway chain, combat and both endings | [Campaign evidence](M11.250.md#matched-campaign-comparison) |
+| 246–250 | Review, performance, compatibility, help, changelog and release preparation | [Reproduction](M11.250.md#reproduction) |
 
-## M11.216–225 · Implemented and ready for player review
+## M11.216–225 · Reviewed in two day-250 campaigns
 
 | Milestone | Work | How to check it |
 | --- | --- | --- |
@@ -249,7 +254,19 @@ Players could follow the seal recipe. The second run saw a 74-day estimate colla
 
 All five finished with two working gateways. The second needed two repairs in each run. The median closing balance was 4,638 gold, considerably more than the 187 and 1,700 in the two human M11.205 runs. Compare discretionary spending, guild size and floor income in a fresh UI run before adjusting payouts. The test policy made 172 evening decisions. Within individual campaigns 41 titles recurred, though no complete prompt matched exactly. A changed name can hide a repeated line. [Review data and scope](M11.225.md)
 
+## M11.225 · Two day-250 UI campaigns
+
+Both players trusted the forecasts. One finished with two active gateways, two resurrections and 5,478 gold. The independent tester finished with three gateways, no deaths and 1,540 gold. Their late-game spending and mid-game shortages argue for keeping payouts unchanged while comparing longer runs. Both saw everyday dialogue recur. Shared grief, the pageant encore and a rescue remembered by a companion showed why continuity matters. [Findings and resulting changes](M11.250.md#m11225-evidence)
+
+## M11.250 · Balance release candidate
+
+The scheduled implementation ends at 250. Three matched simulations completed 500 nights. The aggressive policy left 34 memorial entries. The expansion policy placed four stones but finished with the fourth breached. Late cash accumulation, repeated prompts and endgame staffing remain risks. [Results and limits](M11.250.md#matched-campaign-comparison)
+
 ## Next playtest
+
+Start a fresh guided camp. Follow the Hearthstone on floor 5, the Coalstone on 7 and the Emberstone on 10. Keep a save before the final choice and play out both outcomes separately. Record the cost and timing of each seal, the pressure passed upstairs, missed wages, shortages, successful rescues and memorable callbacks. Check the briefing and replacement controls on a narrow screen. Verify early warnings against actual outcomes and compare the ending ledger after reload. Record the deployed build before release sign-off.
+
+### Earlier playtest scenarios retained for regression
 
 Start a fresh camp and play to day 200. Keep a list of recognisable phrases across speakers and campaigns. Leave a timed choice until the last day, send the reader away and check the decision on return. Try leaving a Seal Stone bench uncovered, then replay with a substitute. Compare the search estimate with a real rescue. Follow a multi-hero loss through revival and check who remembers whom. Check both endings separately using late saves.
 
