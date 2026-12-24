@@ -109,11 +109,11 @@
 
 /* Native modal semantics include focus containment, Escape and return focus. */
 body:has(dialog[open]) { overflow:hidden; }
-dialog:is(.menu-backdrop,.confirm-backdrop) {
+dialog:is(.menu-backdrop,.confirm-backdrop,.inbox-backdrop) {
   margin:0; padding:12px; width:100%; height:100%; max-width:none; max-height:none;
   color:var(--text); border:0; background:none; overflow:auto;
 }
-dialog[open]:is(.menu-backdrop,.confirm-backdrop) { display:flex; align-items:center; justify-content:center; }
+dialog[open]:is(.menu-backdrop,.confirm-backdrop,.inbox-backdrop) { display:flex; align-items:center; justify-content:center; }
 dialog:not([open]) { display:none; }
 dialog::backdrop { background:#080b11b8; }
 dialog .menu-panel { position:relative; inset:auto; width:min(44rem,100%); max-height:100%; }

@@ -9,7 +9,7 @@ export function Action({reason,children,...props}:Omit<ComponentProps<"button">,
 
 /** The browser makes the background inert, including a menu beneath a confirmation. */
 export function Modal({name,close,children,kind}:{
-  name:string;close:()=>void;children:ReactNode;kind:"menu"|"confirm";
+  name:string;close:()=>void;children:ReactNode;kind:"menu"|"confirm"|"inbox";
 }) {
   const ref=useRef<HTMLDialogElement>(null);
   useLayoutEffect(()=>{

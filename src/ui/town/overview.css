@@ -46,14 +46,14 @@
 .filed-crews button { min-width:0; padding:12px; }
 .portraits, .crew-mix, .wall-margin { display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; margin:6px 0; }
 .portraits > span { position:relative; display:grid; justify-items:center; font-size:.87rem; gap:4px; }
-.town-panes .creed {
+:is(.town-panes,.mailbox) .creed {
   display:inline-flex; gap:4px; align-items:center; border-radius:5px; border:1px solid;
   padding:2px 5px; font:bold .86rem/1.1 system-ui,sans-serif; vertical-align:middle;
 }
 .creed.good { color:#ffdf81; background:#443116; }
 .creed.neutral { color:#e2ebff; background:#303e55; }
 .creed.evil { color:#ffabb9; background:#511828; }
-.town-panes .creed.mini { padding:2px; font-size:1rem; }
+:is(.town-panes,.mailbox) .creed.mini { padding:2px; font-size:1rem; }
 .portraits .creed.mini { position:absolute; top:24px; right:-7px; }
 .crew-mix { font-size:.91rem; font-weight:400; white-space:normal; }
 .crew-mix .warn { flex-basis:100%; }

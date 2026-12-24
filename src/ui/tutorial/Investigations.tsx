@@ -4,17 +4,17 @@ import type { TownState } from "../../sim/town";
 import type { Act } from "../town/shared";
 import { ix } from "../game";
 
-export function Investigations({town,act}:{town:TownState; act:Act}){
+export function Investigations({town,act,floor,trailId}:{town:TownState; act:Act;floor?:number;trailId?:string}){
   const pages=hearthPages(town);
   const candidates=town.roster.filter(h=>available(town,h));
   const cases=town.investigations??[];
   return <>
-    <strong>The town above the Hearthstone</strong>
+    {!floor&&!trailId&&<><strong>The town above the Hearthstone</strong>
     {pages.length?<details open={cases.every(q=>q.outcome)}>
       <summary>From the town ledger · {pages.length} {pages.length===1?"entry":"entries"}</summary>
       {pages.map(page=><p key={page}>{page}</p>)}
-    </details>:<p>Explore the pit and bring the crew home to hear what they discovered.</p>}
-    {openTrails(town).map(({id,q,canPass})=><section key={id}>
+    </details>:<p>Explore the pit and bring the crew home to hear what they discovered.</p>}</>}
+    {openTrails(town).filter(x=>!floor&&(!trailId||x.id===trailId)).map(({id,q,canPass})=><section key={id}>
       <strong>{trail(q).title} · {q.name}’s trail</strong>
       {q.stage===3?<p>{q.heirName} brought “{trail(q).name}” back to the guild hall.</p>:<>
         <p>{q.heirName??q.name} · {3-q.stage} more {q.stage===2?"visit":"visits"} to floor {trail(q).floor} · +1 trust on completion</p>
@@ -22,7 +22,7 @@ export function Investigations({town,act}:{town:TownState; act:Act}){
           <button key={h.id} onClick={()=>act(t=>inheritTrail(t,id,h.id))}>Pass to {h.name}</button>)}</div>}
       </>}
     </section>)}
-    {[...cases].sort((a,b)=>Number(!!a.outcome)-Number(!!b.outcome)).map(q=>{
+    {cases.filter(q=>!trailId&&(!floor||q.floor===floor)).sort((a,b)=>Number(!!a.outcome)-Number(!!b.outcome)).map(q=>{
       const h=town.roster.find(x=>x.id===q.owner);
       const clue=clues[q.floor-1]!;
       const ready=h&&canDiscuss(town,h);

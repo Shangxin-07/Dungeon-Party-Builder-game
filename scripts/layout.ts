@@ -7,12 +7,14 @@ import { chromium } from "playwright-core";
 import { heroNames, library } from "../src/content";
 import { indexLibrary } from "../src/sim/library";
 import { addParty, autoStart, newTown } from "../src/sim/town";
+import { investigateReturn } from "../src/sim/town/investigations";
 import { exportSave } from "../src/sim/save";
 
 const screens = [[360,800],[390,844],[844,390],[768,1024],[1366,768],[1920,1080],[2560,1440],[3840,2160]] as const;
 const ix=indexLibrary(library);
 const t=autoStart(ix,newTown(ix,heroNames,4));
 t.party=t.roster.slice(0,3).map(h=>h.id);
+investigateReturn(t,t.roster[0]!,new Set([1,2]));
 const save=exportSave(addParty(ix,t,"First shift"),new Date(0));
 const browser=await chromium.launch(process.env.CHROME_PATH?
   {executablePath:process.env.CHROME_PATH}:{channel:"chrome"});
@@ -35,7 +37,7 @@ try {
     await page.locator(".menu-list").getByText("Video",{exact:true}).click();
   };
   async function fits(label:string) {
-    const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(".town-panes,.town-top,.town-pane,.living-town,.menu-body,.confirm-box,.orders-desk,.filed-crews")].filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.clientWidth,e.scrollWidth]));
+    const overflow=await page.evaluate(()=>[document.documentElement,...document.querySelectorAll(".mailbox,.mail-list,.town-panes,.town-top,.town-pane,.living-town,.menu-body,.confirm-box,.orders-desk,.filed-crews")].filter(e=>e.clientWidth && e.scrollWidth>e.clientWidth+1).map(e=>[e.className,e.clientWidth,e.scrollWidth]));
     assert.deepEqual(overflow,[],label);
   }
   await page.locator(".townbar").waitFor();
@@ -54,6 +56,43 @@ try {
   await page.evaluate(raw=>localStorage.setItem("dpb-slot-1",raw),save);
   await page.reload();
   await nav.waitFor();
+  const decisions=page.locator(".orders-desk button").filter({hasText:"Decisions ("});
+  const inbox=page.getByRole("dialog",{name:"Guild inbox"});
+  await decisions.tap();
+  await fits("phone inbox");
+  const count=await inbox.locator(".mail-row").count();
+  assert.ok(count>=2);
+  assert.ok((await decisions.innerText()).includes("("+count+")"));
+  await inbox.getByRole("searchbox").fill("Floor 2");
+  await inbox.locator(".mail-row").filter({hasText:"Floor 2"}).first().tap();
+  await page.getByText("Approve investigation · floor 2",{exact:true}).tap();
+  await nav.getByText("Town",{exact:true}).tap();
+  await decisions.tap();
+  assert.equal(await inbox.locator(".mail-row").count(),count-1);
+  await inbox.getByText("Archive",{exact:true}).tap();
+  await inbox.locator("summary").filter({hasText:"Floor 2"}).first().tap();
+  assert.equal(await inbox.locator("details[open] button").count(),0);
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await decisions.tap();
+  assert.equal(await inbox.locator(".mail-row").count(),count-1);
+  await inbox.getByText("Archive",{exact:true}).tap();
+  await inbox.locator("summary").filter({hasText:"Floor 2"}).first().waitFor();
+  await inbox.getByText("Close",{exact:true}).tap();
+  await nav.getByText("Journal",{exact:true}).tap();
+  await page.locator("#inbox-link").tap();
+  assert.equal(await inbox.locator(".mail-row").count(),count-1);
+  await inbox.getByText("Close",{exact:true}).tap();
+  await page.locator(".speaker-tools").getByRole("button",{name:"Journal",exact:true}).tap();
+  await page.locator(".speaker-bubble").getByRole("button",{name:"Investigations",exact:true}).tap();
+  await page.locator(".guild-book").getByText("Approve investigation · floor 1",{exact:true}).tap();
+  await nav.getByText("Town",{exact:true}).tap();
+  await decisions.tap();
+  assert.equal(await inbox.locator(".mail-row").count(),count-2);
+  await inbox.getByText("Archive",{exact:true}).tap();
+  await inbox.locator("summary").filter({hasText:"Floor 1"}).first().waitFor();
+  await inbox.getByText("Close",{exact:true}).tap();
+  console.log("Inbox, investigation and archive passed");
   for (const [width,height] of screens) {
     await page.setViewportSize({width,height});
     await page.locator(".filed-crews .portrait").first().waitFor();

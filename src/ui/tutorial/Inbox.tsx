@@ -1,49 +1,64 @@
-import {useState} from "react";
-import type {Speech,Ledger} from "./conversations";
+import { useState } from "react";
+import type { TownState } from "../../sim/town";
+import { readStored } from "../stored";
+import { Modal } from "../Controls";
+import { Portrait } from "../art/Portrait";
+import { ix } from "../game";
+import { Badge } from "../town/Alignment";
+import { deadline, ledgerFor } from "./conversations";
+import { history, mailbox, speakerName } from "./mail";
+import "./inbox.css";
 
-const sections=["Urgent","Personal","Guidance","Chatter"] as const;
-export function category(m:Speech){
-  if (m.priority === "urgent") return "Urgent";
-  if (m.priority === "chatter") return "Chatter";
-  if (m.hero || m.request || m.evening || m.priority === "request" || m.priority === "story") return "Personal";
-  return "Guidance";
+export { category, seen, unreadMail } from "./mail";
+export type Shelf="Decisions"|"Stories"|"Paused"|"Advice"|"Archive";
+export function openInbox(shelf:Shelf="Decisions") {
+  window.dispatchEvent(new CustomEvent("dpb-inbox",{detail:shelf}));
 }
-export function seen(book:Ledger,m:Speech) {
-  return book.journal.some(x=>(m.id==="tour"?x.id.startsWith("tour-"):x.id===m.id)&&x.text===m.text);
-}
-export function unreadMail(book:Ledger,m:Speech) {
-  return (category(m)==="Urgent"||category(m)==="Personal")&&!seen(book,m);
-}
-export function Inbox({queue,book,open}:{queue:Speech[];book:Ledger;open:(id:string)=>void}){
-  const items=queue.filter(m=>m.id!=="quiet");
-  const [section,set]=useState(()=>sections.find(s=>items.some(m=>category(m)===s&&unreadMail(book,m)))??sections.find(s=>items.some(m=>category(m)===s))??"Guidance");
-  const [onlyUnread,filter]=useState(false);
-  const waiting=items.filter(m=>unreadMail(book,m));
-  const rows=(onlyUnread?waiting:items).filter(m=>category(m)===section).sort((a,b)=>
-    Number(b.priority==="urgent")-Number(a.priority==="urgent")||Number(seen(book,a))-Number(seen(book,b)));
-  const groups=new Map<string,Speech[]>();
-  for(const m of rows) {
-    const key=m.hero?.id??m.id;
-    groups.set(key,[...(groups.get(key)??[]),m]);
-  }
-  return <>
-    <strong>Inbox</strong> <button className="link small" aria-pressed={onlyUnread}
-      onClick={()=>{filter(!onlyUnread);if(!onlyUnread&&waiting.length)set(category(waiting[0]!));}}>
-      {onlyUnread?"Show all":"Unread only ("+waiting.length+")"}</button>
-    <div className="speaker-nav" style={{flexWrap:"wrap"}}>{sections.map(s=><button key={s} aria-pressed={section===s}
-      onClick={()=>set(s)}>{s} · {(onlyUnread?waiting:items).filter(m=>category(m)===s).length}</button>)}</div>
-    <div className="guild-book" key={section}>
-      {!rows.length&&<p>Nothing waiting here.</p>}
-      {Array.from(groups,([key,messages])=><section key={key}>
-        {messages.length>1&&<strong>{messages[0]!.hero?.name} · {messages.length} messages</strong>}
-        {messages.map(m=><div key={m.id}>
-        <button className="link small" style={{textAlign:"left",whiteSpace:"normal"}} onClick={()=>open(m.id)}>
-          {m.evening?"Timed · ":""}{m.priority==="urgent"?"Urgent · ":unreadMail(book,m)?"New · ":""}{m.hero?.name??"Advisor"} · {m.title}
-        </button>
-        <div className="muted small">{m.text.length>86?m.text.slice(0,83)+"…":m.text}</div>
-        </div>)}
-      </section>)}
-    </div>
-    <small>Unread counts urgent and personal messages. Past conversations are in Journal.</small>
-  </>;
+
+export function Inbox({town,initial,read,close}:{
+  town:TownState;initial:Shelf;read:(id:string)=>void;close:()=>void;
+}) {
+  const [shelf,setShelf]=useState(initial);
+  const [search,find]=useState("");
+  const [onlyNew,toggle]=useState(false);
+  const {tasks,paused,stories,unread,advice}=mailbox(ix,town);
+  const chatter=readStored("dpb-ui-chatter")!=="off";
+  const rows=shelf==="Advice"?advice.filter(m=>chatter||m.priority!=="chatter").map(m=>({m,label:m.action?.label??"Advice"})):
+    shelf==="Stories" ? (onlyNew?unread:[...unread,...stories.filter(m=>!unread.includes(m))]).map(m=>({m,label:unread.includes(m)?"New":"Read"})) :
+    (shelf==="Paused"?paused:tasks).map(d=>({m:d.m,label:deadline(town.day,d)}));
+  const matches=(...fields:string[])=>fields.join(" ").toLowerCase().includes(search.trim().toLowerCase());
+  const letters=rows.filter(({m})=>matches(speakerName(town,m),m.title,m.text));
+  const past=shelf==="Archive"?history(ledgerFor(town)).filter(l=>matches(l.name,l.title,l.text)):[];
+  const tabs:Record<Shelf,string>={
+    Decisions:"Decisions ("+tasks.length+")", Stories:"Stories ("+unread.length+" new)",
+    Paused:"Paused ("+paused.length+")", Advice:"Advice", Archive:"Archive"
+  };
+  return <Modal name="Guild inbox" kind="inbox" close={close}>
+    <section className="mailbox">
+      <header><h2>Guild inbox · Day {town.day}</h2><button className="btn" onClick={close}>Close</button></header>
+      <nav aria-label="Inbox sections">
+        {(Object.keys(tabs) as Shelf[]).map(s=><button key={s} aria-pressed={shelf===s}
+          onClick={()=>{setShelf(s);find("");toggle(false);}}>{tabs[s]}</button>)}
+      </nav>
+      <div className="mail-list" key={shelf}>
+        <label>Search <input type="search" value={search} placeholder="Name or words" onChange={e=>find(e.target.value)}/></label>
+        {shelf==="Stories"&&<label><input type="checkbox" checked={onlyNew} onChange={e=>toggle(e.target.checked)}/> New only</label>}
+        {shelf==="Archive"?<>
+          <p className="muted small">Recent correspondence and conversations · read only</p>
+          {past.map((l,i)=><details key={l.id+l.day+i}>
+            <summary>Day {l.day} · {l.name} · {l.title}</summary><p className="ledger-page">{l.text}</p>
+          </details>)}
+        </>:letters.map(({m,label})=>
+          <button className="mail-row" key={m.id} onClick={()=>read(m.id)}>
+            {m.hero&&<Portrait hero={m.hero} size={52}/>}
+            <span><strong>{speakerName(town,m)}</strong> {m.hero&&<Badge hero={m.hero}/>}
+              <span className="mail-title">{m.title}</span>
+              <span className="small">{label}</span>
+            </span>
+          </button>)}
+        {!(shelf==="Archive"?past:letters).length&&<p>{search.trim()?"No matches in this section.":
+          shelf==="Decisions"?"No decisions waiting.":shelf==="Paused"?"No choices on hold.":"No messages here."}</p>}
+      </div>
+    </section>
+  </Modal>;
 }

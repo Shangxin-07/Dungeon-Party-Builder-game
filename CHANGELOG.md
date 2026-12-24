@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.11–15 · Guild inbox
+
+- Morning orders, the advisor and Journal share a decision list. Check deadlines separately from unread stories and paused choices.
+- Search by name or phrase, open an investigation directly and choose who inherits unfinished work.
+- Read past correspondence in the archive, including letters answered elsewhere. Archived messages carry no action buttons.
+
 ## M12.6–10 · From phone to 4K
 
 - Adjust interface scale in Menu → Video. Adaptive width and larger portraits use the space on wide monitors.

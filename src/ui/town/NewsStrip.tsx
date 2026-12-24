@@ -51,7 +51,7 @@ export function NewsStrip({
           </button>
         ))}
         {!needs.length && !latest.length ? (
-          <span className="news-strip-quiet muted small">Nothing is waiting on you.</span>
+          <span className="news-strip-quiet muted small">No town news.</span>
         ) : null}
       </span>
       <button type="button" className="news-chip news-chip-all" onClick={onAll}>

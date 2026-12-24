@@ -2,7 +2,9 @@ import type { TownState } from "../../sim/town";
 import { Portrait } from "../art/Portrait";
 import { showFold } from "../Fold";
 import { ix } from "../game";
-import { decisions, morningMessages } from "../tutorial/conversations";
+import { deadline } from "../tutorial/conversations";
+import { mailbox } from "../tutorial/mail";
+import { openInbox } from "../tutorial/Inbox";
 import { Badge, Mix } from "./Alignment";
 import { filedReadiness } from "./advice";
 import type { Need } from "./needs";
@@ -38,7 +40,7 @@ function Crews({town}:{town:TownState}) {
 
 export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id?:string)=>void}) {
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
-  const tasks=decisions(ix,town,morningMessages(ix,town));
+  const {tasks,paused,unread}=mailbox(ix,town);
   const letter=tasks[0];
   const reports=town.trips.filter(t=>t.back===town.day);
   const orders=needs.filter(n=>n.fold!=="back"||!reports.length)
@@ -62,9 +64,11 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
       {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}
       {letter&&<button className="letter" onClick={()=>read(letter.m.id)}>
         {letter.m.hero&&<><Portrait hero={letter.m.hero} size={44}/><strong>{letter.m.hero.name}</strong> <Badge hero={letter.m.hero}/></>}
-        <span>{letter.m.title}{letter.due!==undefined && (letter.due<=town.day?" · Due today":" · Day "+letter.due)} →</span>
+        <span>{letter.m.title} · {deadline(town.day,letter)} →</span>
       </button>}
-      <button onClick={()=>read()}>{tasks.length?"Decisions ("+tasks.length+")":"Visit the advisor"} →</button>
+      <button onClick={()=>openInbox()}>Decisions ({tasks.length}){paused.length>0&&" · "+paused.length+" paused"} →</button>
+      <button onClick={()=>openInbox("Stories")}>Stories ({unread.length} new) →</button>
+      <button onClick={()=>read()}>Visit the advisor →</button>
     </section>
     <Crews town={town}/>
     <nav className="town-links" aria-label="Town shortcuts">

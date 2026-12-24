@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.10 · Responsive interface foundations** · [Audit and three town concepts](M12.1.md) · **Next up · M12.11–15, decisions and correspondence**
+**M12.15 · Guild inbox and correspondence** · [Audit and three town concepts](M12.1.md) · **Next up · M12.16–20, crew readiness, staffing, gates and reports**
 
 ## M12 · Bringing the world to life
 
@@ -31,13 +31,17 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 - **8 · Controls** · Larger touch targets, visible keyboard focus and inline reasons for blocked actions including defence, camp trades, building upgrades and saved departures. Equipment comparisons stack or sit alongside one another as space allows.
 - **9 · Navigation and dialogs** · Bottom navigation on phones, larger composite faces and crew cards beside the valley on wide screens. Hide the painting while keeping the landmarks. The device remembers Stores and illustration choices. Native dialogs restore focus and keep confirmation actions outside the scrolling text.
 - **10 · Layout regression checks** · [Chromium checks](../scripts/layout.ts) cover the opening, saved guild, Stores, Blacksmith, crew selection and return focus. Test reading sizes, keyboard cancellation, touch and reloading preferences. See the screen matrix below.
-- **11–15** · Unify deadlines, decisions and inbox counts. Keep stories available after their actions resolve.
+- **11 · One decision per request** · The overview, briefing, advisor and inbox share one list. Reading a request leaves it open until the player answers it.
+- **12 · Deadlines** · Show due dates consistently. Separate paused choices from decisions the player can act on and explain what needs to change.
+- **13 · Guild inbox** · Search by speaker or wording. Browse Decisions, Stories, Paused, Advice and Archive. Filter stories to unread letters without losing access to earlier ones.
+- **14 · Answer in context** · Open the relevant speaker, investigation or inherited trail. Answers from the Journal update the same queue. Keep portraits and alignment visible when choosing a reply.
+- **15 · Rereading** · Keep up to 240 past letters alongside the existing conversation journal. Preserve the original wording even when a player responds elsewhere. Older saves can open the archive using their existing journal entries.
 - **16–20** · Connect crew readiness, staffing, gates and reports to the overview. Check rescue and solo departure warnings.
 - **21–25** · Test with new and experienced players. Measure unaided alignment recognition, time to first correct action, navigation errors and lost context before approving the art brief.
 
-### M12.10 · Screen checks
+### M12.15 · Screen checks
 
-Run `npm run build` followed by `npm run test:layout` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser reads the local production build in an isolated profile. CI runs the same checks after building.
+Run `npm run build` followed by `npm run test:layout` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser reads the local production build in an isolated profile. CI runs the same checks after building. The phone test searches for one of two investigations, approves it, checks the count and rereads the letter after reloading. It answers the second through the Journal and checks the archive again.
 
 | CSS viewport | Review priority |
 |---|---|

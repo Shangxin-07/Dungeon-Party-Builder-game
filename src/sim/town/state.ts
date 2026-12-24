@@ -292,6 +292,8 @@ export interface TownState {
   advisor?: {
     seed: number;
     journal: { day: number; id: string; name: string; title: string; text: string }[];
+    /** Read-only correspondence retained when a message leaves the live inbox. */
+    archive?: { day: number; id: string; name: string; title: string; text: string }[];
     dismissed: Record<string, number>;
   };
   volunteersDay?: number;
