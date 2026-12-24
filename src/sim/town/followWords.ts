@@ -52,6 +52,13 @@ export function followWords(f: FollowUp, n: string, i: 0 | 1 | 2 | 3) {
       "I’ve asked " + n + " to read the certificate out to me when I next get home.",
       n + " sent the ribbon from the certificate. I’ve tied it round my wrist.",
     ],
+    frame: [
+      (missed ? "I missed graduation. " : "I was there for the applause. ") +
+        n+" wants a hand hanging the certificate. I’ve been asked to bring a hammer and keep my opinions about the wallpaper to myself.",
+      n+" held the frame. I held the nail. It’s crooked, and we’ve agreed it’s the house.",
+      n+" got it up without me. I’d set the hammer by my boots.",
+      "A drawing from "+n+". The walls lean one way and the frame leans the other. Underneath it says ‘Perfectly level.’",
+    ],
     anniversary: [
       (missed ? "I missed the wedding. " : "I signed the wedding register. ") +
         n +

@@ -114,9 +114,15 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
     note(t,h.id,words);
     news(t,h.name+" · "+words,"story");
   };
-  note(t,h.id,`Trip ${rec.trips} · Floor ${result.deepestFloor} · ${kills} ${kills===1?"kill":"kills"}. `+
-    (result.outcome==="retreated"?"We turned back.":result.party?.some(x=>x.condition==="dead")?"We came home short.":
-      [ "We made it home.","Daylight again.","I’ll sleep well tonight.","I signed us back in.","Time to clean the kit.","I can still hear the echo.","Back above ground.","I’ve shaken the grit out of my boots." ][draw(t,"trip-home/"+h.id,8)]!),rec.trips===1);
+  // Leave ordinary shifts factual. Record the reported outcome even on a retreat.
+  const details = [
+    result.outcome==="retreated" ? "We turned back." : "",
+    result.stoneSet ? "We set the Seal Stone below floor "+result.stoneSet.floor+"." : "",
+    result.core ? (result.core.shut ? "We stilled the heart." : "We reached the heart.") : "",
+    result.shards?.length ? "Shards found · "+result.shards.length+"." : "",
+    result.bodies?.length ? "We carried home the dead · "+result.bodies.map(b=>b.hero.name).join(", ")+"." : "",
+  ].filter(Boolean);
+  note(t,h.id,[`Trip ${rec.trips} · Floor ${result.deepestFloor} · ${kills} ${kills===1?"kill":"kills"}.`,...details].join(" "),rec.trips===1);
   for(const lost of result.party??[])if(lost.condition==="dead")
     note(t,h.id,lost.name+" died on our trip. "+[
       "I kept looking back for them.", "I counted the packs twice at the gate.", "I had to tell the clerk. I made them put the pen down first.",

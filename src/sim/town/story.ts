@@ -56,3 +56,36 @@ export const floorReveals = (ix: Index, town: TownState, floor: number): string[
   storySoFar(ix, town)
     .filter((s) => s.chapter.reveal?.floor === floor)
     .map((s) => s.chapter.reveal!.text);
+
+// Different fates of a single heart occupy one place in the day-book.
+export function pageCount(ix:Index) {
+  return new Set(chapters(ix).map(c=>c.when.kind==="way"?"way/"+c.when.heart:c.id)).size;
+}
+
+export function endingPage(ix:Index,t:TownState,heart:string,way?:string) {
+  return storySoFar(ix,t).find(({chapter:{when}})=>way
+    ? when.kind==="way" && when.heart===heart && when.way===way
+    : when.kind==="core" && when.shut && (when.heart??ix.lib.hearts[0]!.id)===heart
+  )?.chapter;
+}
+
+// The names belong to the original shift. Never reconstruct them from a later roster.
+export function shiftBoard(t:TownState) {
+  const shift=t.firstShift;
+  if(!shift?.length) return [];
+  const names=shift.map(h=>h.name).join(", ");
+  const lines=["The first shift · "+names+". Someone chalked the names on a loose plank so the watch could count everyone back in."];
+  if(t.camp) return lines;
+  lines.push("The plank went up inside the Guild Hall. They hung the new slate beside it. Nobody wanted to wipe the old one clean.");
+  if(t.story["first-shard"]!==undefined)
+    lines.push("The first fragment left a scorch mark on the plank. The chalk inside the mark shines in the dark.");
+  if(t.story["the-heart-stilled"]!==undefined)
+    lines.push("When the first heart stopped, a name showed through under the chalk. Tamm. The watch moved the lantern closer.");
+  if(t.story["coalstone-stilled"]!==undefined)
+    lines.push("A strip of black stone now holds the chalk. The watch carved a notch for the hand that reaches for it without looking.");
+  if(t.story["emberstone-mended"]!==undefined)
+    lines.push("The names went dark at last. Someone traced each one in fresh chalk. There’s a drawing of a house underneath, with a window for every hand on that first shift.");
+  else if(t.story["emberstone-bound"]!==undefined)
+    lines.push("The old scorch mark is warm enough to dry wet gloves. The watch put up hooks, one under each name. The night shift still counts everyone back in.");
+  return lines;
+}

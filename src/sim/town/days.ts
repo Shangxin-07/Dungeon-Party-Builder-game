@@ -11,6 +11,7 @@ import {leaveDay} from "./leave";
 import {settlementDay} from "./settlement";
 import {tributeDay,townVisits} from "./legacy";
 import {personalDay} from "./stories";
+import { draw } from "./episodes";
 import { eveningDay } from "./evenings";
 import { leaveGuild, tidyWork } from "./leaving";
 import { farewell } from "./loyalty";
@@ -471,6 +472,8 @@ export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = n
       continue;
     }
     if (h.level < h.payLevel + r.everyLevels) continue;
+    const record=t.records[h.id];
+    if(record) record.payLine=draw(t,"pay/"+h.alignment,6);
     // Gold heroes want a bigger cut of the haul (M7.12); the rest a bigger retainer.
     if (h.motivation === "gold" && !h.porter) {
       h.raiseAsk = { amount: r.share, day: t.day, waited: 0, kind: "share" };

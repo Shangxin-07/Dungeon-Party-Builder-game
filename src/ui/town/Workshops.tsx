@@ -241,7 +241,7 @@ function RecipeList({
       {recipes.map(({ recipe: r, ready }) => {
         const why = ready ? cantQueue(ix, town, id, r.id) : undefined;
         const name = recipeWords(ix, r);
-        const plan=ready&&!stones?componentPlan(ix,town,r.id):undefined;
+        const plan=ready?componentPlan(ix,town,r.id):undefined;
         const chain=plan?.jobs.length?chainQuote(ix,town,r.id):undefined;
         const item=ix.item(r.makes),slot=EQUIP_SLOTS.find(s=>s===item.slot);
         const batch=stones?0:Math.min(3,batchLimit(ix,town,id,r.id));

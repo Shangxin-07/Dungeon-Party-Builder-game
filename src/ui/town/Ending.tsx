@@ -6,7 +6,8 @@
  * (localStorage), not the save.
  */
 import { useState } from "react";
-import { heartWay, renownRank, storySoFar, type TownState } from "../../sim/town";
+import { endingPage, shiftBoard } from "../../sim/town/story";
+import { heartWay, renownRank, type TownState } from "../../sim/town";
 import { ix } from "../game";
 import { heartState } from "../../sim/dungeon";
 import { readStoredJson, writeStoredJson } from "../stored";
@@ -53,12 +54,13 @@ function WayEnding({ town }: { town: TownState }) {
   const id = way ? `${town.seed}:${heart!.id}:${way.id}:${day}` : "";
   const [closed, setClosed] = useState(() => closedFor().includes(id));
   if (!way || closed) return null;
-  const last = storySoFar(ix, town).at(-1)?.chapter;
+  const last = endingPage(ix,town,heart!.id,way.id);
   return (
     <section className="ending" aria-label="The ending">
       <h2>{way.ending.title}</h2>
       <p>{way.ending.text}</p>
       <Record town={town} />
+      {town.firstShift && <p>{shiftBoard(town).at(-1)}</p>}
       {last ? (
         <div className="foreman-page">
           {last.page.split(/\n\s*\n/).map((para, j) => (
@@ -92,7 +94,7 @@ function ActOneEnding({ town }: { town: TownState }) {
   const id = shut ? `${town.seed}:${shut.day}` : "";
   const [closed, setClosed] = useState(() => closedFor().includes(id));
   if (!shut || closed) return null;
-  const last = storySoFar(ix, town).at(-1)?.chapter;
+  const last = endingPage(ix,town,ix.lib.hearts[0]!.id);
   const fallen = town.memorial.length;
   const close = () => {
     closeEnding(id);
@@ -127,7 +129,7 @@ function ActOneEnding({ town }: { town: TownState }) {
         </div>
       ) : null}
       <p className="small muted">
-        The town is yours. What's left below is all there will ever be: hunt it out, or leave it be.
+        The upper floors have stopped breeding. Read “The stair below” in the Foreman’s pages to see where the miners broke through.
       </p>
       <button type="button" className="btn btn-main" onClick={close}>
         Keep playing

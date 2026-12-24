@@ -53,8 +53,13 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
       <div className="guild-plan small">
         <strong>{step.goal || (sealed < floors.length ? "Set a Seal Stone for another page" : "The next lead")}</strong>
         <p>{step.text}</p>
-        <button onClick={() => showFold(step.fold, step.fold + "-heading")}>
-          Open {step.fold.replaceAll("-", " ")}
+        {step.missing && step.missing.length>1 && <details>
+          <summary>Other missing shards for floor {step.floor} ({step.missing.length-1})</summary>
+          {step.missing.slice(1).map((s,i)=><p key={i}>{s.text}</p>)}
+        </details>}
+        <button onClick={() => showFold(step.fold, step.fold==="hearthstone"
+          ? step.floor ? "seal-"+step.floor : "final-way" : step.fold + "-heading")}>
+          {step.fold==="hearthstone" ? step.floor?"See damaged gateway":"Compare endings" : "Open "+step.fold.replaceAll("-", " ")}
         </button>
       </div>
       <details className="small">
@@ -74,7 +79,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
         one, and it won't stand and fight with a party that isn't seasoned enough.
       </p>
       {floors.map(({ set, held: have, need: n, shards }) => (
-        <div key={set.id} className="shard-floor">
+        <div key={set.id} id={"seal-"+set.floor} className="shard-floor">
           <h4>
             Floor {set.floor}: {ix.floor(set.floor).name}
             {set.stone ? ` (shards of the ${set.stone})` : ""}{" "}
@@ -115,7 +120,7 @@ function CoreLine({ town, heart, act }: { town: TownState; heart: CoreRules; act
   const blockers = coreBlockers(ix, town, heart);
   const below = town.dungeon.floors.length > floor;
   return (
-    <div className="shard-floor">
+    <div id={heart.ways?"final-way":undefined} className="shard-floor">
       <h4>
         The heart of the {heart.stone}, floor {floor}: {ix.floor(floor).name}{" "}
         <span className={shut ? "good small" : "warn small"}>

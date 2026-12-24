@@ -8,7 +8,7 @@ import { preoccupied } from "./mood";
 import { readyAtHome, type awaySet } from "./read";
 
 export type FollowUp = {
-  event: "bells" | "wrist" | "heart" | "graduation" | "anniversary" | "loaf";
+  event: "bells" | "wrist" | "heart" | "graduation" | "frame" | "anniversary" | "loaf";
   previous?: "wrist" | "heart";
   day: number;
   decision: "granted" | "missed" | "offered";
@@ -36,7 +36,15 @@ function next(t: TownState, history: readonly Visit[]) {
       lastChild.set(v.personId, v);
   }
   for (const v of history) {
-    if (v.personId && (t.people?.[v.personId]?.absence || t.people?.[v.personId]?.joined)) continue;
+    if (v.personId && (!t.people?.[v.personId] || t.people[v.personId]!.absence || t.people[v.personId]!.joined)) continue;
+    if (v.follow?.event==="graduation" && v.personId && t.people?.[v.personId]?.life &&
+        (v.outcome==="missed" || (v.outcome==="granted" && v.returned!==undefined))) {
+      const due=(v.returned??v.day)+30;
+      if(t.day>=due && t.day<=due+90 &&
+          !history.some(other=>other.personId===v.personId && other.follow?.event==="frame"))
+        candidates.push({source:v,event:"frame",due});
+      continue;
+    }
     if (
       (v.follow && v.follow.event !== "wrist" && v.follow.event !== "heart") ||
       !(v.outcome === "missed" || (v.outcome === "granted" && v.returned !== undefined))

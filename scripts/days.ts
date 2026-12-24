@@ -1,3 +1,4 @@
+import {storyStep} from "../src/sim/town/progression";
 import {commissionSurvey,researchTopics,surveyQuote} from "../src/sim/town/research";
 import {shardSetOpen} from "../src/sim/shards";
 import {careOffers,buyCare} from "../src/sim/town/recovery";
@@ -6,7 +7,9 @@ import {quote,commission,heldItem,collectItem,reserveItem,reservationOffer,field
 import {reconstruction} from "../src/sim/town/buildings";
 import {dependency} from "../src/sim/town/buildings";
 import {awaySet} from "../src/sim/town/read";
-import {canWork} from "../src/sim/town/workshops";
+import {sealStoneId} from "../src/content/types";
+import {setStone} from "../src/sim/town/stones";
+import {cantQueue,canWork,chainQuote,queueChain,benchOf} from "../src/sim/town/workshops";
 /**
  * Play a town for a few weeks with a simple bot and print what the dungeon
  * does day by day: population and monster level per floor, what climbs out
@@ -418,7 +421,7 @@ function step(t: TownState): TownState {
     // The Temple and Graveyard only once there's a body waiting for them.
     const waiting = t.bodies.length > 0;
     const more = library.buildings
-      .filter((b) => waiting || (flag("care") && b.id==="temple") || !FALLEN_BUILDINGS.includes(b.id))
+      .filter((b) => waiting || ((flag("care") || flag("first-stone")) && b.id==="temple") || !FALLEN_BUILDINGS.includes(b.id))
       .map((b) => ({ id: b.id, lvl: nextLevel(ix, t, b.id) }))
       .filter(buildable)
       .sort((a, b) => a.lvl!.cost - b.lvl!.cost)[0];
@@ -578,6 +581,25 @@ function step(t: TownState): TownState {
   }
   t = manPosts(t);
   t = sawPlanks(t);
+  if (flag("first-stone") && !Object.keys(t.dungeon.stones).length && !t.camp) {
+    const goal=storyStep(ix,t);
+    const set=ix.lib.shards.find(s=>s.floor===goal.floor);
+    if(set && (t.materials[set.item]??0)>=set.shards.length) {
+      const recipe=sealStoneId(set,"cleansed");
+      const quote=chainQuote(ix,t,recipe);
+      if(t.gold>=quote.total+7*retainerBill(ix,t)) {
+        const shop=ix.recipe(recipe).workshop;
+        if(!quote.jobs.length && !cantQueue(ix,t,shop,recipe)) t=queueJob(ix,t,shop,recipe);
+        else if(!quote.blocked) t=queueChain(ix,t,recipe);
+      }
+    }
+    const away=awaySet(t);
+    for(const [shop,w] of Object.entries(t.workshops)) {
+      if(!w.queue.length || shop==="sawmill" || w.workers.length>=benches(ix,t,shop))continue;
+      const worker=t.roster.find(h=>!h.untrained && !t.party.includes(h.id) && !benchOf(t,h.id) && canWork(h,away));
+      if(worker)t=assignBench(ix,t,worker.id,shop);
+    }
+  }
   t = placeFolk(t);
   t = answerOffers(t);
   if (policy === "idle") return rest(ix, t, heroNames);
@@ -612,7 +634,11 @@ function step(t: TownState): TownState {
     targetFloor: destination,
     clearPercent: hunt || undefined,
   });
-  if (sealStairs && !t.orders.rescue) {
+  if(flag("first-stone") && !t.orders.rescue && !Object.keys(t.dungeon.stones).length) {
+    const id=ix.lib.shards.map(set=>sealStoneId(set,"cleansed")).find(id=>t.materials[id]);
+    if(id) t=setStone(ix,t,id);
+  }
+  if (sealStairs && !t.orders.rescue && !t.orders.stone) {
     const floor = t.orders.targetFloor;
     const left = sealsNow(ix, t).find((x) => x.floor === floor)?.days ?? 0;
     const out = t.outings.some((o) => o.result.orders.seal);
@@ -679,6 +705,7 @@ function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
   let smithGold = 0;
   const progress:object[]=[];
+  const first:Record<string,object>={};
   let lastFind=0,lastSnapshot=0,lessonGold=0,surveyGold=0;
   const rankDays:Record<number,number>={};
   // --care tracks mornings before any service purchase. --buy-care spends
@@ -747,8 +774,13 @@ function play(seed: number, print: boolean) {
       for(const rank of ix.lib.renown.ranks)if(t.renown>=rank.at)rankDays[rank.at]??=t.day;
       const finds=Object.values(t.shards).flatMap(s=>s.found===undefined?[]:[s.found]);
       lastFind=Math.max(lastFind,...finds);
+      const depth=Math.max(0,...Object.values(t.records).map(r=>r.deepest));
+      const stage={day:t.day,depth,renown:t.renown,pages:Object.keys(t.story).length,shards:finds.length};
+      if(finds.length)first.discovery??=stage;
+      if(ix.lib.shards.some(set=>(t.materials[set.item]??0)>=set.shards.length))first.fullSet??=stage;
+      if(Object.keys(t.dungeon.stones).length)first.sealed??=stage;
       if([30,60,90,days].includes(t.day)&&lastSnapshot!==t.day){lastSnapshot=t.day;progress.push({
-        day:t.day,shards:finds.length,renown:t.renown,pages:Object.keys(t.story).length,
+        ...stage,next:storyStep(ix,t).goal,
         dryDays:t.day-(lastFind||t.story["the-day-book"]||t.day),
         leads:Object.values(t.shards).filter(s=>s.lead!==undefined).length,
       });}
@@ -847,7 +879,7 @@ function play(seed: number, print: boolean) {
       gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
-  if(flag("progress"))console.log("Progress",JSON.stringify({seed,policy,rankDays,lessonGold,surveyGold,progress,losses:t.memorial.length}));
+  if(flag("progress"))console.log("Progress",JSON.stringify({seed,policy,rankDays,lessonGold,surveyGold,progress,first,losses:t.memorial.length}));
   if(flag("care"))console.log("Recovery",JSON.stringify({seed,day:t.day,...care,finalGold:t.gold}));
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,
     fallen:t.memorial.map(m=>[m.day,m.floor,m.fate]),firstLevels,unpaidDays:[...unpaidDays],ledger:[...books.values()],losses:t.memorial.length,raids:[...nights.values()].filter(n=>n.outcome!=="held")

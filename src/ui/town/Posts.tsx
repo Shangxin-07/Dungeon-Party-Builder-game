@@ -35,11 +35,14 @@ export const costWords = (gold: number, materials?: Readonly<Record<string, numb
   ) || "nothing";
 
 /** While the guild holds the mining camp: what happened, and what's left to build. */
+import { shiftBoard } from "../../sim/town/story";
+
 export function CampPanel({ town, act }: { town: TownState; act: Act }) {
   if (!town.camp) return null;
   const needs = campNeeds(ix, town);
   return (
     <Fold id="camp" title="The mining camp" className="camp" defaultOpen>
+      {town.firstShift && <p className="small reveal">{shiftBoard(town)[0]}</p>}
       <p>
         The miners broke into a dungeon. A Pit Gate buys time to gather timber for the Palisade.
         The guild opens once the Palisade and Guild Hall are standing. Then the seam closes,
