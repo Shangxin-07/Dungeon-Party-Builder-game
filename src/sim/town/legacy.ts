@@ -1,4 +1,4 @@
-import {draw} from "./episodes";
+import {fragment,draw} from "./episodes";
 import {chosen} from "./routes";
 import {note} from "../chronicle";
 import {mournFriend} from "./care";
@@ -68,8 +68,11 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
           memory(t,h,"A truce",need===4?"Four trips since the desertion. "+friend.name+" stayed beside me every time. I can forgive that.":friend.name+[
             " held the lantern for me all the way out. Twice now. I’m done keeping score.",
             " waited for me at the last turning. I’d have walked straight past it.",
-            " offered me the last mouthful of water. We shared it."
-          ][draw(t,"truce",3)]+" We’ll cover each other again.");
+            " offered me the last mouthful of water. We shared it.",
+            " checked my rope before their own. I checked theirs.",
+            " picked the thorns out of my sleeve. We both apologised.",
+            " saved the last joke for me. It was dreadful. I laughed anyway."
+          ][draw(t,"truce",6)]+" We’ll cover each other again.");
         }
       }else if(!b.relationship&&!other.relationship&&b.returns>=4&&h.id<friend.id){
         if(h.alignment!==friend.alignment&&h.alignment!=="neutral"&&friend.alignment!=="neutral"&&b.returns>=4){
@@ -78,12 +81,22 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
           memory(t,h,"A falling out",friend.name+[
             " and I can’t agree who deserves saving.",
             " and I had it out over leaving the slowest behind.",
-            " and I nearly came to blows about who gets the last bandage."
-          ][draw(t,"falling-out",3)]+" We won’t cover each other. Two clean delves together could mend this.");
+            " and I nearly came to blows about who gets the last bandage.",
+            " won’t wait for stragglers. We argued all the way up.",
+            " thinks the strong should get first pick of the food. We can’t agree.",
+            " and I had words about pocketing a dead hand’s last coin."
+          ][draw(t,"falling-out",6)]+" We won’t cover each other. Two clean delves together could mend this.");
         }else if(b.returns>=6){
           other.relationship=b.relationship="friends";
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
-          memory(t,h,"Old hands",friend.name+[" knows when I need a hand before I do."," keeps a spare wick for my lamp."," can tell what I’m thinking by the way I hold my pack."," knows exactly when to make me laugh."," and I can take a watch together without saying a word."][draw(t,"friendship",5)]+" We’re friends.");
+          memory(t,h,"Old hands",friend.name+fragment(t,"friendship",[
+            " knows when I need a hand before I do."," keeps a spare wick for my lamp.",
+            " can tell what I’m thinking by the way I hold my pack."," knows exactly when to make me laugh.",
+            " and I can take a watch together without saying a word."," has learnt to lip-read my worst jokes.",
+            " knocked twice on my door. That’s our signal for a walk."," knows which boot gives me trouble.",
+            " waits at the last step so we come out together."," taught me the tune we whistle at blind corners.",
+            " has started signing us up for the same watch."," knows I hate the dark. Never mentions it."
+          ])+(b.rescues?" I trust them with my life.":" We’re friends."));
         }
       }
     }
@@ -103,21 +116,24 @@ const keepsakes:Record<keyof typeof tales,string>={
   kin:"I’ll have to tell the family down in the Warrens.",
   shrine:"I’d like to put a stone on the steps."
 };
-function heir(t:TownState,id:string){
+function heir(t:TownState,id:string,spoken=new Set<string>()){
   const score=(h:Hero)=>{
     const b=t.companions.bonds[h.id]?.find(x=>x.id===id);
     return b?b.returns+3*b.rescues+(b.relationship?5:0)+(b.connection?2:0):0;
   };
-  return t.roster.filter(h=>!h.porter&&h.condition!=="dead").sort((a,b)=>score(b)-score(a))[0];
+  return t.roster.filter(h=>!h.porter&&h.condition!=="dead").sort((a,b)=>score(b)-score(a)||Number(spoken.has(a.id))-Number(spoken.has(b.id)))[0];
 }
 export function tributeDay(ix:Index,t:TownState,previous:TownState){
   const away=awaySet(t);
+  const spoken=new Set<string>();
   for(const m of t.memorial){
     const id=m.heroId;
     if(!id||m.fate!=="dead"||previous.memorial.some(x=>x.heroId===id&&x.fate==="dead"))continue;
     const s:NonNullable<TownState["stories"]>=t.stories??={threads:[]};
     mournFriend(t,id,m.name);
-    const h=heir(t,id);
+    const h=heir(t,id,spoken);
+    const again=h&&spoken.has(h.id)&&t.memorial.some(x=>x.heroId!==id&&x.fate==="dead");
+    if(h)spoken.add(h.id);
     const q=s.threads.find(x=>x.who===id&&x.stage!=="done");
     const b=h&&t.companions.bonds[h.id]?.find(x=>x.id===id);
     const risk=m.cause==="raid"?undefined:s.risks?.[id];
@@ -126,10 +142,13 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
       b?.relationship==="rivals"?"I thought I wanted the last word with "+m.name+". I didn’t. ":
       q?"I’ve been sorting through "+m.name+"’s things. ":
       b?.returns===2?"Twice I walked home with "+m.name+". I kept looking back on the stairs today. ":
-      b?.returns?"I came home with "+m.name+" "+b.returns+(b.returns===1?" time. ":" times. "):m.name+"’s chair is empty. ")+
+      b?.returns?"I came home with "+m.name+" "+b.returns+(b.returns===1?" time. ":" times. "):m.name+fragment(t,"tribute",["’s chair is empty. "," left a coat on the peg. I can’t move it. "," still has a tick beside their name on the slate. "," should be here for the roll call. "," won’t need waking for the watch. "]))+
       (q?keepsakes[q.key]+" "+voice(h,"May I finish the search?","Let me see this through.","This is mine to settle."):
       voice(h,"Can we do something for them?","What do we do with their things?","Somebody’s going to pay."));
-    const words=line+(risk?" You sent "+m.name+" "+risk+". You knew the risk.":"");
+    const words=(again&&!q&&!guilt?("And "+m.name+". "+[
+      "I can’t take in another name today.","We’ll have to tell the others together.","Give me a moment before we go on.",
+      "Someone help me gather up their things.","I’m staying for the whole roll call."
+    ][draw(t,"roll-call",5)]):line)+(risk?" You sent "+m.name+" "+risk+". You knew the risk.":"");
     (s.tributes??=[]).push({risk,guilt,id:id+"-"+t.day,day:t.day,fallen:id,name:m.name,who:h?.id,floor:Math.max(1,m.floor),words});
     news(t,words,"story");
   }
@@ -175,7 +194,11 @@ export function tribute(ix:Index,town:TownState,id:string,path:Path){
   if(!v||!h||v.ending||v.path||awaySet(t).has(h.id)||path==="finish"&&!tributeQuest(t,v))return town;
   v.path=path;
   if(path==="honour"){
-    v.ending=h.name+" set a place for "+v.name+" at supper. Everyone at home gained 3 morale.";
+    const prior=t.stories?.tributes?.some(x=>x!==v&&x.day===v.day&&x.path==="honour");
+    v.ending=(prior?h.name+fragment(t,"shared-supper",[
+      " told a story over supper about "," led the toast at supper for "," passed round a sketch at supper of ",
+      " asked for a minute’s silence at supper for "," saved the last song at supper for "
+    ])+v.name:h.name+" set a place for "+v.name+" at supper")+". Everyone at home gained 3 morale.";
     v.done=t.day;
     const away=awaySet(t);
     for(const x of t.roster)if(!away.has(x.id))nudgeMorale(ix,x,3,"Remembering "+v.name,t.day);

@@ -44,6 +44,8 @@ export function setLeader(_ix: Index, town: TownState, heroId: string): TownStat
 }
 
 export function setOrders(_ix: Index, town: TownState, orders: StandingOrders): TownState {
+  if(orders.bearer && (town.orders.targetFloor!==orders.targetFloor || orders.mission || orders.seal || orders.stone || orders.core || orders.lair || orders.rescue))
+    orders={...orders,bearer:undefined};
   return { ...town, orders, editedFor: [...town.party] };
 }
 
@@ -88,7 +90,7 @@ export function saveParty(_ix: Index, town: TownState, slot: number, name?: stri
   const t = edit(town);
   delete t.editedFor;
   // Sealing the stairs (M7.16) is a one-off: it isn't kept on file.
-  const { seal: _seal, ...orders } = ordinaryOrders(t.orders);
+  const { seal: _seal, stone: _stone, bearer: _bearer, ...orders } = ordinaryOrders(t.orders);
   const old = t.parties[slot];
   t.parties[slot] = {
     name: name?.trim() || old?.name || freePartyName(t),
@@ -211,6 +213,7 @@ export function planRescue(
   if (outing && town.day <= outing.expected)
     throw new TownError(`${outing.name} isn't due back until day ${outing.expected}.`);
   const t = { ...town, orders: { ...town.orders, rescue: id, mission } };
+  delete t.orders.bearer;
   // A desperate last stand should not silently become the rescue crew’s orders.
   if(t.orders.retreat.kind==="never")t.orders.retreat={kind:"hero-hp-below",percent:30};
   const floor = searchFloor(t) ?? 1;
@@ -230,6 +233,7 @@ export function sameOrders(onFile: StandingOrders, next: StandingOrders): boolea
     JSON.stringify(a.retreat) === JSON.stringify(b.retreat) &&
     a.loot === b.loot &&
     (a.clearPercent ?? 0) === (b.clearPercent ?? 0) &&
+    a.stone === b.stone && a.bearer === b.bearer &&
     a.mission === b.mission &&
     a.lair === b.lair
   );

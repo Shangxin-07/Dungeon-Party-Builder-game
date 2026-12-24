@@ -325,6 +325,24 @@ export class Expedition extends TripRescue {
     this.buildSeal();
     if (this.wiped) return this.finish("wiped");
     if (this.withdrawal || this.fledFrom) return this.withdraw();
+    // A mapped trail replaces random extra hunting. Only a still-available
+    // shard can be challenged. The usual conscious-level check runs in fight.
+    const id=this.orders.bearer;
+    if(id && this.extras.shards?.includes(id) && !this.orders.mission && !this.orders.rescue && !this.orders.clearPercent){
+      const {source}=shardPlace(this.ix,id);
+      if(source.kind==="bearer" && source.floor===this.depth && !this.shardsFound.includes(id)){
+        if(this.retreatReason())return this.goHome("retreated");
+        this.pass(this.ix.lib.time.hunt);
+        this.roomNo++;
+        this.roomsVisited++;
+        this.emit("room","The last trail mark leads into the shard-bearer's den.");
+        this.bearerOut=id;
+        this.fight([source.monster],{cornered:true});
+        if(this.wiped)return this.finish("wiped");
+        if(this.withdrawal || this.fledFrom)return this.withdraw();
+        this.betweenRooms();
+      }
+    }
     const hunted = this.hunt();
     if (hunted) return hunted;
     this.roomNo = 0;

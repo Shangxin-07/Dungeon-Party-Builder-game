@@ -1,3 +1,4 @@
+import { benchWarnings } from "./workshops";
 import {assess,warning} from "./safety";
 import {pendingLeave} from "./leave";
 import {bandPower} from "../pressure";
@@ -12,7 +13,7 @@ import { edit, news } from "./internal";
 import {cagePlan,shaftRisk} from "./cage";
 import {startFloor} from "../expedition/clock";
 import {forwardCamp} from "./digging";
-import { usualHours, liftFloors, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
+import { usualDays, usualHours, liftFloors, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
 import { makeHero } from "./start";
 import { newRecord, TownError, type TownState } from "./state";
 
@@ -92,7 +93,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
     if (speaker && pending(q) && (q.state==="accepted" || q.state==="apart") && !meetsGoal(q,t.party,floor) && !waitingFor(t,q))
       reasons.push("You promised "+speaker.name+" a trip with "+q.name+(q.target?" targeting floor "+q.target+" or deeper":"")+(q.state==="apart"?". This trip won’t repair it.":". Sending now breaks that promise. Trust drops to "+consequence(standing(t,q.who),"promise",5)+"."));
   }
-  const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id));
+  const reserve = readyHeroes(ix,t).filter(h => !t.party.includes(h.id)&&!t.porters.includes(h.id));
   if (reasons.length > 1) reasons.splice(0, reasons.length, "Promises · " + reasons.join(" "));
   for (const h of t.roster) {
     const r = h.revival;
@@ -104,6 +105,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
     if(applicant)reasons.push(applicant.name+" needs leave by day "+leave.due+
       (leave.kind==="family"?". Sending them away risks missing their last goodbye.":". This trip could cost them their chance."));
   }
+  reasons.push(...benchWarnings(ix,t).map(x=>x.warning));
   const risk=endurance(ix,t);
   if(risk)reasons.push(risk);
   const levels = heroes.filter(h => h.levelUps.length);
@@ -124,6 +126,16 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
   const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
   const ride=cagePlan(t,floor,walk);
+  if(floor>=3 || t.orders.clearPercent || t.orders.bearer || t.orders.rescue || t.orders.stone){
+    const camp=forwardCamp(ix,t);
+    const days=usualDays(ix,t.orders,ride.lift,camp,ride.emergency);
+    const walkDays=usualDays(ix,t.orders,0,camp,false);
+    const ordinary=usualDays(ix,{...t.orders,clearPercent:undefined,bearer:undefined},ride.lift,camp,ride.emergency);
+    reasons.push("Expected home day "+(t.day+days)+(ride.lift?" · walking instead, day "+(t.day+walkDays):"")+
+      (t.orders.clearPercent||t.orders.bearer?" · without the hunt, day "+(t.day+ordinary):"")+
+      ". Retreat can shorten the trip. Search from day "+(t.day+days+1)+" if overdue."+
+      (reserve.length?" Fit reserve now · "+reserve.map(h=>h.name).join(", ")+".":""));
+  }
   if(walk&&floor===1&&ride.depth)reasons.push("Walking · no fare or winch wear.");
   else if(ride.depth)reasons.push(ride.blocked?ride.blocked+". The crew will walk.":"Mine Cage · "+ride.mode+" · "+ride.cost+" gold return. "+(t.gold-ride.cost)+" gold left.");
   const m=t.dungeon.pressure?.pending;

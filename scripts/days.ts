@@ -8,6 +8,10 @@ import {reconstruction} from "../src/sim/town/buildings";
 import {dependency} from "../src/sim/town/buildings";
 import {awaySet} from "../src/sim/town/read";
 import {sealStoneId} from "../src/content/types";
+import {gatewayParts,queueGatewayParts,cantMendGateway,mendGateway,setGateway} from "../src/sim/town/gateways";
+import {chooseEvening} from "../src/sim/town/evenings";
+import {gatewaysNow} from "../src/sim/town/gateways";
+import {bearerTrails,cantChallenge} from "../src/sim/town/shards";
 import {setStone} from "../src/sim/town/stones";
 import {cantQueue,canWork,chainQuote,queueChain,benchOf} from "../src/sim/town/workshops";
 /**
@@ -581,9 +585,21 @@ function step(t: TownState): TownState {
   }
   t = manPosts(t);
   t = sawPlanks(t);
-  if (flag("first-stone") && !Object.keys(t.dungeon.stones).length && !t.camp) {
+  if(flag("maintain") && !t.camp){
+    for(const g of gatewaysNow(ix,t)){
+      const reserve=7*retainerBill(ix,t);
+      if(g.damaged){
+        const plan=gatewayParts(ix,t,g.floor);
+        if(plan&&t.gold>=reserve+plan.total){
+          if(!cantMendGateway(ix,t,g.floor))t=mendGateway(ix,t,g.floor);
+          else if(!plan.blocked)t=queueGatewayParts(ix,t,g.floor);
+        }
+      }else if(g.setting==="shut"&&g.percent>=60)t=setGateway(ix,t,g.floor,"trickle");
+    }
+  }
+  if (flag("first-stone") && (flag("maintain")||!Object.keys(t.dungeon.stones).length) && !t.camp) {
     const goal=storyStep(ix,t);
-    const set=ix.lib.shards.find(s=>s.floor===goal.floor);
+    const set=flag("maintain")?ix.lib.shards.find(s=>s.floor<=2&&!t.dungeon.stones[s.floor]&&(t.materials[s.item]??0)>=s.shards.length):ix.lib.shards.find(s=>s.floor===goal.floor);
     if(set && (t.materials[set.item]??0)>=set.shards.length) {
       const recipe=sealStoneId(set,"cleansed");
       const quote=chainQuote(ix,t,recipe);
@@ -634,8 +650,13 @@ function step(t: TownState): TownState {
     targetFloor: destination,
     clearPercent: hunt || undefined,
   });
-  if(flag("first-stone") && !t.orders.rescue && !Object.keys(t.dungeon.stones).length) {
-    const id=ix.lib.shards.map(set=>sealStoneId(set,"cleansed")).find(id=>t.materials[id]);
+  if(flag("follow-clues") && !t.orders.rescue && !t.orders.mission) {
+    const trail=bearerTrails(ix,t,destination).find(tr=>tr.tracks>=3 &&
+      !cantChallenge(ix,t,{...t.orders,clearPercent:undefined,bearer:tr.id}));
+    if(trail)t=setOrders(ix,t,{...t.orders,clearPercent:undefined,bearer:trail.id});
+  }
+  if(flag("first-stone") && !t.orders.rescue && (!Object.keys(t.dungeon.stones).length || flag("maintain"))) {
+    const id=ix.lib.shards.filter(s=>!t.dungeon.stones[s.floor]).map(set=>sealStoneId(set,"cleansed")).find(id=>t.materials[id]);
     if(id) t=setStone(ix,t,id);
   }
   if (sealStairs && !t.orders.rescue && !t.orders.stone) {
@@ -704,6 +725,10 @@ const goldAt: Record<number, number[]> = {};
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
   let smithGold = 0;
+  const audit={idle:0,choices:0,repeats:0,raised:tally.resurrected,rescued:tally.rescued};
+  const scenes=new Set<string>();
+  const titles=new Set<string>();
+  let repeatTitles=0;
   const progress:object[]=[];
   const first:Record<string,object>={};
   let lastFind=0,lastSnapshot=0,lessonGold=0,surveyGold=0;
@@ -735,6 +760,18 @@ function play(seed: number, print: boolean) {
   while (t.day <= days) {
     const key = (x: TripReport) => `${x.seed}:${x.account?.by ?? ""}`;
     const heard = new Set(t.trips.map(key));
+    if(flag("review")&&t.evenings?.pending){
+      const e=t.evenings.pending;
+      const next=chooseEvening(ix,t,e.day,e.cost&&e.cost>t.gold?1:0);
+      if(next!==t){
+        audit.choices++;
+        if(scenes.has(e.text))audit.repeats++;
+        if(titles.has(e.title))repeatTitles++;
+        titles.add(e.title);
+        scenes.add(e.text);
+        t=next;
+      }
+    }
     const wasCamp = t.camp;
     if(flag("investigate")){
       t=answerInvestigations(t);
@@ -778,6 +815,16 @@ function play(seed: number, print: boolean) {
       const stage={day:t.day,depth,renown:t.renown,pages:Object.keys(t.story).length,shards:finds.length};
       if(finds.length)first.discovery??=stage;
       if(ix.lib.shards.some(set=>(t.materials[set.item]??0)>=set.shards.length))first.fullSet??=stage;
+      // At first placement, fork a copy and let the town run without new
+      // orders. Compare this with the active campaign, where hunts can help.
+      if(flag("gateway-check") && !first.sealed && Object.keys(t.dungeon.stones).length){
+        const g=gatewaysNow(ix,t)[0]!;
+        let idle=structuredClone(t);
+        while(!idle.closed && !idle.dungeon.stones[g.floor]?.damaged && idle.day<t.day+90)
+          idle=rest(ix,idle,heroNames);
+        first.gateway={floor:g.floor,estimate:g.days,observed:idle.dungeon.stones[g.floor]?.damaged?idle.day-t.day:null};
+      }
+      if(Object.values(t.dungeon.stones).some(s=>s.damaged))first.breach??=stage;
       if(Object.keys(t.dungeon.stones).length)first.sealed??=stage;
       if([30,60,90,days].includes(t.day)&&lastSnapshot!==t.day){lastSnapshot=t.day;progress.push({
         ...stage,next:storyStep(ix,t).goal,
@@ -806,7 +853,10 @@ function play(seed: number, print: boolean) {
         }
       }
     }
+    const start=t.day;
+    const idle=flag("review")&&!t.camp&&!t.outings.length;
     t = step(t);
+    if(idle&&t.day>start&&!t.outings.length&&!t.trips.some(r=>r.day===start))audit.idle++;
     if(flag("metrics"))for(const n of t.pit)nights.set(n.day,n);
     const store = { ...t.materials };
     t = settleByRule(ix, t, haulRule);
@@ -879,6 +929,10 @@ function play(seed: number, print: boolean) {
       gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
+  if(flag("review"))console.log("Review",JSON.stringify({seed,...audit,repeatTitles,raised:tally.resurrected-audit.raised,
+    rescued:tally.rescued-audit.rescued,memorial:t.memorial.length,gold:t.gold,
+    spent:[...books.values()].reduce((n,l)=>n+Math.max(0,-l.amount),0),
+    seals:Object.entries(t.dungeon.stones).map(([floor,s])=>({floor,day:s.day,mends:s.mended?.length??0,damaged:s.damaged}))}));
   if(flag("progress"))console.log("Progress",JSON.stringify({seed,policy,rankDays,lessonGold,surveyGold,progress,first,losses:t.memorial.length}));
   if(flag("care"))console.log("Recovery",JSON.stringify({seed,day:t.day,...care,finalGold:t.gold}));
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,

@@ -84,6 +84,10 @@ export interface StoneSeal {
   /** Town day it was set, and who set it. */
   day: number;
   by?: string;
+  reported?: number;
+  crew?: string[];
+  mended?: number[];
+  raised?: number[];
   /** How much it lets up (M8.18). A new gateway is Shut. */
   setting: GatewaySetting;
   /** How hard the floor below is leaning on it; it breaches at its level's limit. */
@@ -364,23 +368,6 @@ function gatewayDay(
   f.population -= up;
   const warn = limit * g.warnAt;
   return { up, ...(before < warn && s.strain >= warn ? { strained: true } : {}) };
-}
-
-/**
- * Days until a gateway breaches if the floor below stays as it is now
- * (M8.18): a guess, since the floor below only gets fuller. Infinity if
- * nothing strains it.
- */
-export function gatewayDays(ix: Index, d: DungeonState, above: number): number {
-  const s = d.stones[above];
-  if (!s || s.damaged || s.setting === "open") return Infinity;
-  const g = ix.lib.sealing.gateway;
-  const below = d.floors[above];
-  const cap = ix.floor(above + 1).capacity;
-  const trickle = s.setting === "trickle";
-  const over = (below?.population ?? 0) - (trickle ? g.trickle.perDay : 0) - cap;
-  const press = over * g.strainPerMonster * (trickle ? g.trickle.strain : 1);
-  return press > 0 ? Math.ceil((gatewayLimit(ix, s) - s.strain) / press) : Infinity;
 }
 
 /**

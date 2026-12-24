@@ -1,3 +1,5 @@
+import { sealHistory } from "../../sim/town/story";
+import { floorWay } from "../../sim/town/renown";
 import type { TownState } from "../../sim/town";
 import { visits } from "../../sim/town/visitHistory";
 import { shiftBoard } from "../../sim/town/story";
@@ -24,6 +26,18 @@ export function StoryLedger({town,close}:{town:TownState;close:()=>void}) {
     </section>
     {board.length>0 && <details><summary>The first shift</summary>
       {board.map(line=><p key={line}>{line}</p>)}</details>}
+    {sealHistory(town).map(({floor,seal})=><section key={floor}>
+      <strong>Day {seal.day} · {ix.item(seal.stone).name} set by {seal.by??"the guild"}</strong>
+      {seal.crew && <p>{seal.crew.join(", ")}</p>}
+      <p>{floorWay(ix,seal.stone,floor)?.blessing.name} · Level {seal.level} · {seal.damaged?"Breached":seal.setting}</p>
+      {seal.raised?.map(day=><div key={day}>Raised on day {day}</div>)}
+      {seal.mended?.map(day=><div key={day}>Mended on day {day}</div>)}
+    </section>)}
+    {town.lossReports?.map(r=><details key={r.id}>
+      <summary>Day {r.day} · {r.party} · {r.people.map(p=>p.name).join(", ")}</summary>
+      <p>{r.account}</p>
+      {r.people.map(p=><p key={p.id}>{p.name} · {p.state}{p.resolved?" → "+p.resolved:""}</p>)}
+    </details>)}
     <h4>People back home</h4>
     {!owners.size && <p>When someone asks for time away, their story will appear here.</p>}
     {[...owners].map(id=>{

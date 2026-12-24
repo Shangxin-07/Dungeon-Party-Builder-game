@@ -193,6 +193,8 @@ describe("stairs shut for good", () => {
     expect(result.stoneSet).toBeTruthy();
     {
       expect(out.dungeon.stones[1]?.stone).toBe(STONE);
+      expect(out.dungeon.stones[1]?.crew).toEqual(s.roster.slice(0,4).map(h=>h.name));
+      expect(out.dungeon.stones[1]?.reported).toBe(out.day);
       expect(out.news.some((n) => /Its gateway is Shut/.test(n.text))).toBe(true);
       // M8.19: the valley hears of it.
       expect(out.renown).toBeGreaterThanOrEqual(library.renown.deeds.stone);

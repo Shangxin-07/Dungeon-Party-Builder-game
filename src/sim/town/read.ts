@@ -1,3 +1,4 @@
+import { cantChallenge } from "./shards";
 import {fitDefenders} from "../raid";
 import {guildNight} from "../pressure";
 import {cagePlan,shaftRisk,rescueArrival} from "./cage";
@@ -578,6 +579,10 @@ export function usualHours(
     );
     hours += tunnels * (time.hunt + time.fight.hours);
   }
+  if(!orders.rescue&&!orders.mission){
+    if(orders.bearer)hours+=time.hunt+time.fight.hours;
+    if(orders.stone||orders.core)hours+=time.fight.hours;
+  }
   // Sealing the stairs (M7.16).
   const seal = sealOf(orders);
   if (seal) hours += ix.barricade(seal).hours; // cantSeal keeps it off the bottom floor
@@ -656,6 +661,7 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
       return `The ${ix.monster(def.monster).name} is dead: there's nothing to sneak past.`;
   }
   return (
+    cantChallenge(ix,town) ??
     cantSeal(ix, town, town.orders) ??
     cantStone(ix, town, town.orders) ??
     cantCore(ix, town, town.orders)

@@ -1,4 +1,4 @@
-import {rescueArrival} from "../../sim/town/cage";
+import {cagePlan,rescueArrival} from "../../sim/town/cage";
 import { rescueCrew, prepareSearch } from "../../sim/town/relief";
 import { fatigueTier } from "../../sim/hero";
 /**
@@ -156,6 +156,12 @@ export function SearchButtons({
   return (
     <div className="guild-plan small">
       <div>Search to floor {floor} · {fit.length} fit at home · {selected.length} selected</div>
+      {floor && fit.length>0 && <div>Leaving today · estimated arrival day {rescueArrival(town,floor)}
+        {cagePlan(town,floor).emergency?" · emergency extraction":cagePlan(town,floor).lift?" · by cage":" · on foot"}.
+        {site&&!site.unknown&&site.trapped.map(x=><div key={x.hero.id} className={x.until<rescueArrival(town,floor)?"warn":""}>
+          {x.hero.name} · supplies through day {x.until}{x.until<rescueArrival(town,floor)?" · likely too late":""}
+        </div>)}
+      </div>}
       {!fit.length && <div className="warn">Nobody can leave yet. Use Next day to wait for news.</div>}
       {fit.length === 1 && <div className="warn">A lone rescuer can also go missing.</div>}
       {crew.length > 0 && <details>

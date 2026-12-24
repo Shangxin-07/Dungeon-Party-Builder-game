@@ -1,3 +1,7 @@
+import { eveningDue, pauseReason } from "../../sim/town/evenings";
+import { sealCelebration } from "../../sim/town/stones";
+import { huntHint } from "../../sim/town/shards";
+import { gatewaysNow } from "../../sim/town/gateways";
 import { storyStep } from "../../sim/town/progression";
 
 import {postWorkers,forecastWords,recentBreaches} from "../../sim/town/read";
@@ -67,7 +71,7 @@ function payWords(h:Hero,t:TownState){
 export function decisions(ix:Index,t:TownState,queue:Speech[]){
   return queue.flatMap(m=>{
     const raise=m.id.startsWith("morale-") && m.hero?.raiseAsk;
-    const due=m.due??m.leave?.due??m.request?.deadline??(m.evening&&t.evenings?.pending?t.evenings.pending.day+2:
+    const due=m.due??m.leave?.due??m.request?.deadline??(m.evening&&t.evenings?.pending?(pauseReason(t,t.evenings.pending)?undefined:eveningDue(t.evenings.pending)):
       raise?t.day+ix.lib.town.raises.patienceDays-(raise.waited??0)-1:undefined);
     if(!(due!==undefined||(m.priority==="urgent"&&m.action)||m.id.startsWith("tale-")||m.request||m.leave||m.evening||m.investigation||m.letter||raise||m.id.startsWith("perks-")||m.id.startsWith("reflect-")))return [];
     return [{m,due,rank:due??(m.priority==="urgent"?t.day:Infinity)}];
@@ -82,7 +86,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if (day !== undefined && (s.priority === "story" || t.day - day <
       (s.priority === "urgent" ? 1 : s.investigation || s.priority === "guide" ? 3 : 7))) return;
     // Retire read, informational memories on the next morning. Decisions stay live.
-    if((s.id.startsWith("memory-")||s.id.startsWith("raised-"))&&s.priority==="story"&&
+    if((s.id.startsWith("bond-")||s.id.startsWith("memory-")||s.id.startsWith("raised-"))&&s.priority==="story"&&
       book.journal.some(l=>l.id===s.id&&l.text===s.text&&l.day<t.day))return;
     if(s.hero&&preoccupied(t,s.hero)&&(s.priority==="chatter"||s.evening||s.id.startsWith("thanks-")||s.id.startsWith("bond-")))return;
     if (!chatter && s.priority === "chatter") return;
@@ -91,11 +95,13 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     messages.push(s);
   }
   const order=(m:Speech)=>m.id.startsWith("casualties-")?-13:
+    m.evening&&t.evenings?.pending&&pauseReason(t,t.evenings.pending)?12:
     m.leave?.kind==="family"?-12.8:
+    m.evening&&t.evenings?.pending&&eveningDue(t.evenings.pending)<=t.day?-10.5:
     m.major&&m.priority==="urgent"?-12.5:
     m.id.startsWith("rescue-")||m.id.startsWith("raid-")?-12:m.id.startsWith("raised-") && m.priority==="urgent"?-11:m.id.startsWith("offers-soon-")?-8.1:m.id.startsWith("offers-")?-9.5:m.priority==="urgent"?-10:m.id.startsWith("crew-exit-")?-9:
     m.id.startsWith("perks-")?-7:m.investigation?-7.5:m.id==="smith-maintenance"?-6.5:
-    m.evening&&t.evenings?.pending?.day===t.day-2?-8:m.id.startsWith("tribute-")?-7:
+    m.id.startsWith("tribute-")?-7:
     m.id.startsWith("tale-")&&m.id.endsWith("found")?-6:m.evening?-5:
     m.id.startsWith("letter-")?-4:m.id.startsWith("bond-")?1.5:rank[m.priority];
   const weight=(s:Speech)=>order(s)+(s.priority==="story"&&!s.evening&&!s.request&&
@@ -207,6 +213,19 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   if (help && (late || !home.length || t.sites.some(s=>!s.outing && !s.visitor && s.trapped.length)))
     add({id:"rescue-"+help.target,priority:"urgent",title:late ? "Missing below" : "Regroup",
       text:help.text,action:help.label ? help : undefined});
+  for(const g of gatewaysNow(ix,t)){
+    const reported=t.dungeon.stones[g.floor]?.reported;
+    if(reported!==undefined && t.day-reported<=3 && !g.damaged)
+      add({id:"set-stone-"+g.floor,priority:"story",major:true,title:ix.floor(g.floor).name+" sealed · "+g.way?.blessing.name,
+        text:sealCelebration(g.floor)+" "+g.way?.blessing.text,action:jump("See the gateway","hearthstone","seal-"+g.floor)});
+    if(g.alert==="Open" || g.alert==="Holding") continue;
+    add({id:"gateway-"+g.floor+"-"+g.alert,priority:g.alert==="Watch"?"guide":"urgent",
+      major:g.damaged || g.alert==="Urgent",title:"Floor "+g.floor+" gateway · "+g.alert,
+      text:g.damaged?"The stairs stand open. Mend the gateway to restore its blessing.":
+        g.percent+"% strain. "+(Number.isFinite(g.days)?"Breach in about "+g.days+" nights without intervention. ":"")+
+        "Hunt floor "+(g.floor+1)+", raise the gateway or open it to relieve pressure.",
+      action:jump(g.damaged?"Plan repairs":"Review gateway","hearthstone","seal-"+g.floor)});
+  }
   if (danger && danger.strength > walls) {
     const full=postWorkers(ix,t,"barricade",away).length>=ix.post("barricade").slots;
     const wave=breach(danger.strength,walls,danger.day,recentBreaches(t));
@@ -252,10 +271,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if (trip && !trip.account && trip.result.orders.clearPercent && bearer?.kind==="bearer") {
       const levels = crew.reduce((s,h)=>s+h.level,0);
       add({id:"hunt-"+depth, priority:"guide", title:"Hunting a shard-bearer",
-        text:"The bearer may appear only while hunting with at most " + Math.round(bearer.below*100) +
-          "% of the floor’s capacity left. " + (levels < bearer.stand ?
-          "Bring " + bearer.stand + " combined levels of conscious heroes to stand and fight. Selected now: " + levels + "." :
-          "Even a successful hunt can miss them. Try another hunt or follow a different clue."), action:stones});
+        text:huntHint(t.shards[bearer.id]?.tracks??0,bearer.stand,ix.monster(bearer.monster).name)+" Selected now: "+levels+".", action:stones});
     }
   }
   const chapters = ix.lib.story.filter(c=>t.story[c.id] !== undefined)
@@ -290,7 +306,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const goals=jump("Review personal goals","party","personal-goals");
   for(const v of t.stories?.tributes??[]){
     const hero=home.find(h=>h.id===v.who);
-    if(hero&&(!v.path||v.ending))add({id:"tribute-"+v.id+(v.ending?"-done":""),priority:"story",
+    if(hero&&!t.roster.some(x=>x.id===v.fallen)&&(!v.path||v.ending))add({id:"tribute-"+v.id+(v.ending?"-done":""),priority:"story",
       hero,title:"Remembering "+v.name,text:v.ending??v.words,action:goals});
   }
   const memories=t.stories?.memories??[];

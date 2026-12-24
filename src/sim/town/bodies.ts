@@ -1,3 +1,4 @@
+import { resolveLoss } from "./lossReport";
 import {note} from "../chronicle";
 import {rememberDeath,welcomeBack} from "./care";
 /**
@@ -109,6 +110,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   const lost = loseLevels(ix, h, terms.levels-(vigil?1:0));
   h.revival = { count: (b.hero.revival?.count ?? 0) + 1, day: t.day };
   rememberDeath(t,h);
+  for(const bonds of Object.values(t.companions.bonds))for(const bond of bonds)if(bond.id===h.id)delete bond.lost;
   welcomeBack(t,h);
   h.condition = "ok";
   h.mana = 0;
@@ -139,7 +141,9 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   const heir=t.records[h.id]?.unfinishedTrail?.heirName;
   if(heir)note(t,h.id,heir+" took up my trail while I was gone. I’ll leave it in their hands.");
   const report=t.lossReports?.find(r=>r.day>=b.died&&r.people.some(p=>p.id===h.id&&p.state==="dead"));
-  const others=report?.people.filter(p=>p.id!==h.id&&p.state==="dead").map(p=>p.name);
+  (t.records[h.id]!.returnsFromDeath??=[]).push({day:t.day,died:b.died,party:report?.party});
+  resolveLoss(t,h.id,"Raised");
+  const others=report?.people.filter(p=>p.id!==h.id&&p.state==="dead"&&!p.resolved).map(p=>p.name);
   note(t,h.id,(h.revival.count>1?"I knew the Temple ceiling this time.":"I woke in the Temple.")+
     (others?.length?" I asked after "+others.join(", ")+".":"")+
     (lost?" I’ll have to earn back "+lost+" level"+(lost===1?"":"s")+".":""));
@@ -166,6 +170,7 @@ export function bury(ix: Index, town: TownState, bodyId: string): TownState {
   const t = edit(town);
   const b = t.bodies.find((x) => x.id === bodyId);
   if (!b) throw new TownError("That body isn't in town.");
+  resolveLoss(t,b.hero.id,"Buried");
   book(t, "burials", -cost);
   t.bodies = t.bodies.filter((x) => x !== b);
   for (const m of t.memorial) if (m.heroId === b.hero.id) m.buried = t.day;

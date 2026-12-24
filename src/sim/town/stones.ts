@@ -1,3 +1,5 @@
+import { note } from "../chronicle";
+import { floorWay } from "./renown";
 /**
  * Seal Stones (M8.17, DESIGN.md §20): the stairs shut for good. A floor's
  * shards are forged into its stone at the Temple (cleansed) or the Black
@@ -23,6 +25,7 @@ import { guildFeels } from "./days";
 /** Pick a Seal Stone for the next party to set, or none. The party goes to the floor it seals. */
 export function setStone(ix: Index, town: TownState, stone: string | undefined): TownState {
   const t = edit(town);
+  t.editedFor=[...t.party];
   if (!stone) {
     delete t.orders.stone;
     return t;
@@ -31,6 +34,7 @@ export function setStone(ix: Index, town: TownState, stone: string | undefined):
   if (!place) throw new TownError("That isn't a Seal Stone.");
   t.orders = { ...t.orders, stone, targetFloor: place.set.floor };
   // The stone shuts the stairs for good: no barricade needed as well.
+  delete t.orders.bearer;
   delete t.orders.seal;
   delete t.orders.core;
   return t;
@@ -75,6 +79,7 @@ export function placeStone(_ix: Index, t: TownState, o: Outing, all = false): vo
     [s.floor]: {
       stone: s.stone,
       day: o.left + s.day,
+      crew: o.party.filter(h=>!o.result.deserters?.some(d=>d.id===h.id)).map(h=>h.name),
       by: o.name,
       // A new gateway (M8.18) is Shut, at level 1.
       setting: "shut" as const,
@@ -99,12 +104,30 @@ export function stoneNews(ix: Index, t: TownState, o: Outing): void {
   placeStone(ix, t, o, true);
   const place = stoneOf(ix, s.stone);
   if (!place) return;
+  const seal=t.dungeon.stones[s.floor]!;
+  if(seal.reported!==undefined)return;
+  t.dungeon={...t.dungeon,stones:{...t.dungeon.stones,[s.floor]:{...seal,reported:t.day}}};
+  for(const h of o.result.party)if(h.condition!=="dead" && !o.result.deserters?.some(d=>d.id===h.id))
+    note(t,h.id,"I was there when we set the "+ix.item(s.stone).name+" below "+ix.floor(s.floor).name+".");
   news(
     t,
     `${o.name} set the ${ix.item(s.stone).name} on the stairs below floor ${s.floor}. ` +
-      `Its gateway is Shut: nothing comes up unless the town lets it (the Hearthstone panel).`,
+      (seal.setting==="shut" && !seal.damaged?"Its gateway is Shut. ":"")+sealCelebration(s.floor)+" "+floorWay(ix,s.stone,s.floor)!.blessing.name+" lasts while the gateway holds.",
     "good",
   );
   guildFeels(ix, t, { [place.way.fact]: 1 }, new Set());
   gainRenown(ix, t, "stone");
 }
+
+const celebrations=[
+  "The first watch pours a round. For once the alarm bell rings for us.",
+  "Children run the length of the palisade beating a goblin march on pots.",
+  "The gravedigger sets nine candles in the window. None blows out.",
+  "The pump crew hangs a dry pair of boots over the Guild Hall door.",
+  "Old miners bring their tally tags to supper and lay them in a circle.",
+  "The watch dances up the steps in pairs, armour and all.",
+  "The smith banks the fire. Tonight the apprentices lead the singing.",
+  "Prisms in the taproom windows scatter little rainbows across the tables.",
+  "The last night shift walks home under a roof of sparks.",
+];
+export const sealCelebration=(floor:number)=>celebrations[floor-1]??"The watch raises a cheer.";

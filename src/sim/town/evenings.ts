@@ -1,3 +1,4 @@
+import {fragment} from "./episodes";
 import { benefit, previousReading, shelf, type Reading } from "./books";
 import { note } from "../chronicle";
 import {houseGuest} from "./civilians";
@@ -27,7 +28,7 @@ export const volumes=[
   [["Call in the debt · 3 timber now","wood"],["Arrange delivery · 4 timber in two days","help"],["Auction the deed · 10 gold","gold"]]
 ] as const;
 type Kind="social"|"tavern"|"library"|"invite"|"gift";
-type Event={remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
+type Event={wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
@@ -52,6 +53,7 @@ const available=(t:TownState)=> {
   const away=awaySet(t);
   return t.roster.filter(h=>readyAtHome(h,away));
 };
+export const eveningDue=(e:Event)=>e.day+2+(e.paused??0);
 export function pauseReason(t:TownState,e:Event){
   if(e.kind==="social"&&!standing(t,"tavern")&&!standing(t,"library")) return "Repair the Tavern or Library first";
   if((e.kind==="tavern"||e.kind==="library")&&!standing(t,e.kind)) return "Building needs repair";
@@ -100,7 +102,18 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   }
   if(s.pending){
     const e=s.pending;
-    if(!t.roster.some(h=>(e.who===h.id||e.other===h.id)&&preoccupied(t,h))&&t.day<=e.day+2&&[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id)))return;
+    const present=[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id));
+    if(present){
+      const blocked=pauseReason(t,e);
+      // Charge at most one decision day per morning. The first morning
+      // back is playable even when they left on the last decision day.
+      if(blocked || e.wasPaused){
+        if(e.checked!==t.day && t.day>e.day)e.paused=(e.paused??0)+1;
+        e.checked=t.day;
+        e.wasPaused=!!blocked;
+      }
+      if(blocked||t.day<=eveningDue(e))return;
+    }
     delete s.pending;
     report(t,e.title,"The opportunity passed without a decision.");
   }
@@ -143,10 +156,18 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
         ["No warning"," kicked loose stone down on me without a shout."],
         ["The wrong turn"," wiped out my chalk marks on the way back."],
         ["A heavy pack"," dumped the wet rope in my pack again."],
-        ["Out of earshot"," keeps racing ahead until nobody can hear a warning."]
-      ][draw(t,"quarrel",5)]!;
+        ["Out of earshot"," keeps racing ahead until nobody can hear a warning."],
+        ["A knot too far"," keeps untying my safety line to show me the right knot."],
+        ["Watch money"," wants paying to take the last watch. I took theirs for free."],
+        ["A matter of inches"," tried to squeeze past me on a ledge. I’m still shaking."],
+        ["Chalk dust"," drew a skull on my pack. The new hands think I’m cursed."],
+        ["The short straw"," has drawn the long straw six times. Let me see those sleeves."]
+      ][draw(t,"quarrel",10)]!;
       e.title=title!;
-      e.text=b.name+line!+" "+voice(h,"Could we talk it through?","We need a rule about that.","I’m done covering for that idiot.");
+      e.text=b.name+line!+" "+fragment(t,"argument",voice(h,
+        ["Could we talk it through?","I’d rather settle this before anyone gets hurt.","Will you hear us both out?"],
+        ["We need a rule about that.","I want a witness this time.","How would you settle it?"],
+        ["I’m done covering for that idiot.","Sort it out before I bloody well do.","I’ve had enough of this shit."]));
       e.choices=["Hear both sides · become friends","Take my side · rivals lose mutual cover, I gain 1 trust in you"];
     }else if(h.level!==x.level||e.roll>50){
       e.social="lesson"; e.title="A spare hour";
@@ -162,20 +183,28 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.other=b.id;
     e.title=h.morale<35?"One quiet corner":"A round for the survivors";
     e.text=b.name+" saved us a table after floor "+b.floor+". "+(h.morale<35?"I don’t want to talk about what we saw. I just don’t want to be alone.":voice(h,"Could we raise a glass to everyone who made it home?","The fiddler wants to know how late we’re staying.","I won the bet. You’re buying."));
-    if(s.recent.includes(kind)&&h.morale>=35){
+    if((b.drinks||s.recent.includes(kind))&&h.morale>=35){
       const [title,invitation]=[
         ["One more verse"," taught the fiddler a song about our last trip. "+voice(h,"There’s a verse for everyone who got us out.","I swear the beast gets bigger every verse.","I sound magnificent. Make sure the fiddler gets paid.")],
         ["The disputed map"," drew our route in spilled beer. We disagree about the stairs. Bring a clean tablecloth."],
         ["A game of spoons"," has challenged me to a game of spoons. Neither of us knows the rules."],
         ["A little privacy"," found a table behind the barrels. We could have an evening without talking shop."],
         ["The last dumpling"," saved the last dumpling under a cup. We’re drawing lots for it."],
-        ["Two left feet"," reckons a few lessons will make a dancer of me. I’ve asked for sturdy boots."]
-      ][draw(t,"return-supper",6)]!;
+        ["Two left feet"," reckons a few lessons will make a dancer of me. I’ve asked for sturdy boots."],
+        ["A borrowed fiddle"," found a fiddle with one string. We’ve got a bet on whether anyone can name the tune."],
+        ["The old menu"," found last winter’s prices scratched into the table. We’re trying our luck."],
+        ["The long bench"," wants to invite the new hands over. We can shuffle up a bit."],
+        ["A pocket of salt"," bet me a drink I couldn’t balance an egg on its end. I know a trick."],
+        ["Second helpings"," got the cook to make the stew we talked about on floor "+b.floor+"."],
+        ["An honest measure"," reckons my mug holds more. We’re going to need several careful tests."]
+      ][draw(t,"return-supper",12)]!;
       e.title=title!;
       e.text=b.name+invitation!;
     }
-    if(h.morale>=35&&e.title!=="One more verse")e.text+=h.alignment==="good"?" We promised to repaint the sign after supper. Anyone got a brush?":h.alignment==="neutral"?
-      " How far do you reckon an empty barrel would bounce?":" Does the well water taste odd to you?";
+    if(h.morale>=35&&b.rescues&&!b.drinks)e.text+=" "+fragment(t,"rescue-supper",[
+      "I’ve owed them a drink since the rescue.","We never did get a proper supper after that rescue.",
+      "Last time we talked about that rescue we both cried. Let’s see if we can laugh this time."
+    ]);
     e.cost=12;
     e.choices=["Buy supper · 12 gold · both +4 morale"+(b.drinks?"":", closer friends"),"Quiet drink · both +1 morale","Let them celebrate · 25% brawl, 5% fire"];
   }else if(kind==="library"){
@@ -211,7 +240,11 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       delete e.monster;
     }
     e.text=previousReading(t,volume)+e.text;
-    e.text+=voice(h," Can we share what we learn?"," I’ll check the fine print."," Nobody else touches it.");
+    // Let most books speak for themselves. Keep the reader’s aside separate.
+    if(draw(t,"reader-aside",3)===0)e.text+=" "+fragment(t,"reader",voice(h,
+      ["Can we share what we learn?","I’ll leave a copy for the next shift.","Could we read it together?","I know someone who’d love this.","I’ll get a second lamp."],
+      ["I’ll check the fine print.","I want to compare the handwriting.","Let me put a marker here.","Give me an hour with it.","Where’s my reading glass?"],
+      ["Nobody else touches it.","Finders keepers.","I’m getting first bloody look.","I’ll decide who sees the rest.","Hands off my page."]));
     e.choices=sequel ? sequel.options.map(([label,effect])=>label+" · "+benefit[effect]) : volume===0?[e.monster?"Copy the sketch · +12 research":"Bind the book · +2 morale",
       h.technique?"Teach the guard · +3 morale to those at home":"Practise the guard · +1 attack in two days",
       "Read aloud"+(h.livingInk?" · +5 morale or curse (1 in 4)":" · +1 INT or a curse (1 in 4)")]:
@@ -302,7 +335,7 @@ function afterHours(t:TownState,h:Hero,pair:string,roll:number){
 
 export function deferEvening(t:TownState,day:number){
   const e=t.evenings?.pending;
-  if(!e||day!==e.day||t.day>=day+2||t.closed)return t;
+  if(!e||day!==e.day||t.day>=eveningDue(e)||t.closed)return t;
   return {...t,evenings:{...t.evenings!,pending:{...e,remindOn:t.day+1}}};
 }
 

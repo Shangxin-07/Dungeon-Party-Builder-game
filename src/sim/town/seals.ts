@@ -24,7 +24,7 @@ const aBarricade = (name: string) => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${n
 export function setSeal(ix: Index, town: TownState, barricade: string | undefined): TownState {
   if (barricade) ix.barricade(barricade);
   const t = edit(town);
-  if (barricade) t.orders = { ...t.orders, seal: barricade };
+  if (barricade) t.orders = { ...t.orders, bearer: undefined, seal: barricade };
   else delete t.orders.seal;
   return t;
 }

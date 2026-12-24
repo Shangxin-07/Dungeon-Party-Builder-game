@@ -65,7 +65,7 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
     if(roll%4===0&&!s.careful&&Math.min(savings(t,h),savings(t,x))>=3){
       const winner=roll%8===0?h:x,loser=winner===h?x:h;
       credit(t,loser,-3);credit(t,winner,3);
-      return say("Last throw",winner.name+" won 3 gold from "+loser.name+" at dice. "+voice(h,"We shared the last pie.","Double or nothing next week.","Loaded? Prove it."));
+      return say("Last throw",(winner===h?"I won 3 gold from "+x.name:x.name+" won 3 gold from me")+" at dice. "+voice(h,"We shared the last pie.","Double or nothing next week.","Loaded? Prove it."));
     }
     if(roll%4===1&&free){
       rival();both(-2,"Tavern argument");
@@ -116,7 +116,7 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
     const teacher=(t.records[h.id]?.trips??0)>=(t.records[x.id]?.trips??0)?h:x;
     a.relationship=teacher===h?"student":"mentor";
     b.relationship=teacher===h?"mentor":"student";
-    return say("After drills",teacher.name+" will teach "+(teacher===h?x:h).name+" footwork. Return together three times for a permanent lesson.");
+    return say("After drills",(teacher===h?"I’ll teach "+x.name:x.name+" will teach me")+" footwork. Return together three times for a permanent lesson.");
   }
   both(2,"Sparring");
   return say("Blunted blades",[
@@ -146,7 +146,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
   const away=awaySet(t);
   const home=new Map(t.roster.filter(x=>!away.has(x.id)&&x.condition==="ok").map(x=>[x.id,x]));
   const friend=t.companions.bonds[h.id]?.filter(b=>b.relationship==="friends"&&!b.abandoned&&home.has(b.id)&&
-    (b.gifts?.length??0)<keepsakes.length).sort((a,b)=>(a.gifts?.length??0)-(b.gifts?.length??0))[0];
+    (b.gifts?.length??0)<7).sort((a,b)=>(a.gifts?.length??0)-(b.gifts?.length??0))[0];
   if(!friend)return;
   const x=home.get(friend.id)!;
   const given=friend.gifts??=[];
@@ -158,7 +158,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
   memory(t,h,"A little something",keepsakes[gift]!(x)+" −4 gold from my purse. +3 morale for "+x.name+".");
 }
 
-// Append only. Gift indices belong to the giver and recipient pair.
+// Seven purchases per pair still cap the cost at 28 gold. Append only. Gift indices belong to the giver and recipient pair.
 const keepsakes:((x:Hero)=>string)[]=[
   x=>"I found a little carved fox for "+x.name+".",
   x=>x.name+" kept looking at a painted cup. I went back for it.",
@@ -166,7 +166,17 @@ const keepsakes:((x:Hero)=>string)[]=[
   x=>"I left a new pair of socks on "+x.name+"’s bunk.",
   x=>x.name+" has a proper dice bag now. I picked the green one.",
   x=>"I paid the carver to put "+x.name+"’s initials on a whistle.",
-  x=>"I gave "+x.name+" a leather notebook. The first page is for us."
+  x=>"I gave "+x.name+" a leather notebook. The first page is for us.",
+  x=>"I bought "+x.name+" a thumb guard. No more split nails.",
+  x=>x.name+" always borrows my comb. Now we’ve got one each.",
+  x=>"A little tin for "+x.name+" to keep the chalk dry.",
+  x=>"I slipped a packet of candied ginger into "+x.name+"’s pocket.",
+  x=>x.name+" got the last blue scarf on the stall. I got a hug.",
+  x=>"I had a second mug made for "+x.name+". Same crooked handle as mine.",
+  x=>"A brass button for "+x.name+". The tailor sewed it on for free.",
+  x=>"I got "+x.name+" a folding spoon. They’ve already pinched my soup.",
+  x=>"I found a pocket mirror for "+x.name+". We can see round corners now.",
+  x=>x.name+" liked the little wooden badger. I bought it while they were looking away."
     ];
 
 

@@ -13,6 +13,8 @@ import { findHero, outingOf } from "./read";
 export const NEWS_LENGTH = 32;
 
 export function news(t: TownState, text: string, tone?: News["tone"]): void {
+  // Routine stories are also recorded in diaries. Never coalesce transactions or danger.
+  if(tone==="story" && t.news.some(n=>n.tone===tone && n.text===text && t.day-n.day<=1))return;
   t.news = [...t.news, { day: t.day, text, tone }].slice(-NEWS_LENGTH);
 }
 

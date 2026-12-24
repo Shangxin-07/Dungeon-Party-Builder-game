@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 44;
+export const TOWN_VERSION = 46;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -21,6 +21,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  returnsFromDeath?:{day:number;died:number;party?:string}[];
   payLine?:number;
   lessons?: number;
   bequest?: import("./generations").Bequest;
@@ -53,6 +54,7 @@ export interface Trapped {
 
 /** What the guild has done about one of the Hearthstone's shards (DESIGN.md §20). */
 export interface ShardFind {
+  tracks?: number;
   /** Day a party found it (it may still be below, if that party was lost). */
   found?: number;
   /** Library shards: research points so far, and the day the Library worked out where it is. */
@@ -274,6 +276,7 @@ export interface TownState {
   people?:Record<string,import("./people").Person>;
   visitArchive?:import("./visitHistory").Archive;
   families?:import("./origins").Household[];
+  recentFragments?:string[];
   sceneCounts?:Record<string,number>;
   settlement?: import("./settlement").Settlement;
   investigations?: import("./investigations").Investigation[];

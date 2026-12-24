@@ -1,3 +1,4 @@
+import { gatewaysNow } from "../../sim/town/gateways";
 import {Safety} from "./Safety";
 import {confirmDeparture} from "./departure";
 import {Watch} from "./Council";
@@ -682,6 +683,13 @@ export function TownBar({
       {town.damaged.length ? (
         <span className="damaged-note">{town.damaged.length} damaged</span>
       ) : null}
+      {gatewaysNow(ix,town).map(g => (
+        <button key={g.floor} type="button" className={"link "+(g.damaged || g.alert==="Urgent" ? "bad" : g.alert==="At risk" || g.alert==="Watch" ? "warn" : "")}
+          onClick={()=>showFold("hearthstone","seal-"+g.floor)}>
+          Gate {g.floor} · {g.damaged ? "Breached · Mend" :
+            g.setting+" · "+g.percent+"%"+(g.setting==="open"?"":" · "+g.alert+(Number.isFinite(g.days)?" · ~"+g.days+"d":""))}
+        </button>
+      ))}
       <StoreChips town={town} />
       </div>
       <NextDay idle={!!idle} onNextDay={onNextDay} />

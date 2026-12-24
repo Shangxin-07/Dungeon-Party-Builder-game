@@ -137,7 +137,7 @@ describe("blessings", () => {
     const t = fresh();
     const b = withStones(t, { 2: gate(BOUND) });
     expect(fence(ix, b)).toBe(fence(ix, t) + 5);
-    expect(defence(ix, b)).toBe(defence(ix, t) + 4);
+    expect(defence(ix, b)).toBe(defence(ix, t) + 4 + 1); // Bound plus Warren watch
     expect(boundSeals(ix, b)).toBe(1);
   });
 

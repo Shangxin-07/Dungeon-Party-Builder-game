@@ -2,6 +2,20 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.216–225 · Remembering the crew
+
+- Companions remember each loss separately. A return from the Temple resolves that hero’s casualty notice. The watch board records when a founding miner fell and came back.
+- Timed choices pause when someone is unavailable. Long trips show a return estimate and when to send help. Check for stalled workshop jobs and offer a spare hand before sending a saved crew.
+- New gifts, friendships, arguments and Tavern evenings draw from shared guild history. More everyday requests include learning to float, helping with a quilt or sitting in the front row at a friend’s first performance.
+- The advisor favours decisions due today. Routine story news skips consecutive duplicates. Campaign checks follow two gateways through day 200.
+
+## M11.206–215 · Holding the stairs
+
+- Watch each gateway from the town bar. The estimate now projects up to 90 nights of dungeon growth and migration. Open the gate’s panel to order missing parts and find the benches.
+- Follow a shard-bearer through three scouting trips or qualifying hunts. Choose a one-trip challenge under Hunt once the lair is mapped. A longer hunt can still find it early.
+- See the forging path on the button and the seal order before departure. Read the result in the debrief and revisit the crew, blessing, repairs and upgrades in Journal → Story so far.
+- Each floor has its own celebration. The first shift’s board records the stairs held, and the Foreman’s marginal notes appear between chapters.
+
 ## M11.196–205 · Story progression
 
 - Follow the first shift from the mining camp to the last stone. The watch keeps the original names even after the roster changes.

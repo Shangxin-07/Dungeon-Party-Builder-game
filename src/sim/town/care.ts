@@ -30,17 +30,21 @@ function witness(t:TownState,h:Hero,id:string,name:string,used:Set<number>,back=
     [name+" got me out once. I never paid that back.","I told "+name+" we were square. Neither of us believed it."],
     ["I keep starting letters to "+name+". I hide them under my pillow.","I let "+name+" read one of the letters. Just one."],
     ["I can hear "+name+" laughing in the next room. Then I open the door.","I heard that laugh again. This time "+name+" was there."],
-    ["I mended "+name+"’s pack anyway.","I showed "+name+" the new stitching. My hands wouldn’t stop shaking."]
+    ["I mended "+name+"’s pack anyway.","I showed "+name+" the new stitching. My hands wouldn’t stop shaking."],
+    ["I had a better answer for "+name+" this time. Now there’s nobody to argue with.","I got two words out before "+name+" interrupted. Gods, I missed that."],
+    ["I can still feel "+name+" correcting my grip.","I put the sword in "+name+"’s hand. Show me again, I said."],
+    ["I’d worked out what to teach "+name+" next.","I asked "+name+" to show me the last move we practised. They remembered."],
+    [name+" knew me before the guild. Who else remembers those days?",name+" called me by my old nickname. I’ll let it pass this once."]
   ];
-  const first=b?.rescues?3:b?.relationship==="friends"?4:h.alignment==="evil"?1:h.alignment==="neutral"?2:0;
+  const first=b?.relationship==="rivals"?7:b?.relationship==="mentor"?8:b?.relationship==="student"?9:b?.connection?10:b?.rescues?3:b?.relationship==="friends"?4:h.alignment==="evil"?1:h.alignment==="neutral"?2:0;
   // A used line can be repeated when the pool runs out. An invented rescue cannot.
-  const eligible=(i:number)=>i!==3||!!b?.rescues;
+  const eligible=(i:number)=>i>=7?i===first:i!==3||!!b?.rescues;
   const choices=lines.map((_,n)=>(first+n)%lines.length).filter(eligible);
   const saved=back?b?.mourningLine:undefined;
   if(back&&(saved===undefined||!lines[saved]||!eligible(saved)))
     return voice(h,"I’m just glad "+name+" is here again.",name+" walked out of the Temple. I checked twice.","I’m not bloody crying. "+name+" is back.");
   const i=saved!==undefined&&lines[saved]&&eligible(saved)?saved:
-    choices.find(n=>!used.has(n))??first;
+    choices.find(n=>!used.has(n))??choices[0]!;
   if(b&&!back)b.mourningLine=i;
   used.add(i);
   return lines[i]![back?1:0]!;
@@ -50,13 +54,16 @@ export function mournFriend(t:TownState,id:string,name:string) {
   const witnesses=new Set<number>();
   for(const h of t.roster) {
     const b=t.companions.bonds[h.id]?.find(x=>x.id===id);
-    if(!b||b.relationship==="rivals"||!(b.relationship||b.returns>=3||b.rescues))continue;
+    if(!b||!(b.relationship||b.connection||b.returns>=3||b.rescues))continue;
     const last=h.memories?.fallen;
-    if(last)delete b.mourningLine;
-    const words=last===name?"I watched them bring "+name+" back once. How many more times?":
-      last?"First "+last+", now "+name+". I’ve had enough of empty chairs.":
+    const losses={...h.memories?.absent};
+    if(h.memories?.fallenId && last)losses[h.memories.fallenId]=last;
+    for(const bond of t.companions.bonds[h.id]??[])
+      if(losses[bond.id] && bond.mourningLine!==undefined)witnesses.add(bond.mourningLine);
+    const words=h.memories?.fallenId===id?"I watched them bring "+name+" back once. How many more times?":
       witness(t,h,id,name,witnesses);
     const m=recall(h,t.day,words,last?2:1);
+    m.absent={...losses,[id]:name};
     m.losses++;
     m.fallen=name;
     m.fallenId=id;
@@ -68,11 +75,13 @@ export function welcomeBack(t:TownState,returned:Hero){
   const witnesses=new Set<number>();
   for(const h of t.roster){
     const m=h.memories;
-    if(!m || (m.fallenId?m.fallenId!==returned.id:m.fallen!==returned.name))continue;
+    if(!m || (!m.absent?.[returned.id] && (m.fallenId?m.fallenId!==returned.id:m.fallen!==returned.name)))continue;
     const words=witness(t,h,returned.id,returned.name,witnesses,true);
     recall(h,t.day,words,0);
-    delete m.fallen;
-    delete m.fallenId;
+    if(m.absent)delete m.absent[returned.id];
+    const remaining=Object.entries(m.absent??{}).at(-1);
+    m.fallenId=remaining?.[0];
+    m.fallen=remaining?.[1];
     note(t,h.id,words);
   }
 }
