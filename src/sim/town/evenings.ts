@@ -28,7 +28,7 @@ export const volumes=[
   [["Call in the debt · 3 timber now","wood"],["Arrange delivery · 4 timber in two days","help"],["Auction the deed · 10 gold","gold"]]
 ] as const;
 type Kind="social"|"tavern"|"library"|"invite"|"gift";
-type Event={wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
+type Event={favour?:"rest"|"bench";wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
@@ -288,6 +288,26 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       "I’ve a bundle of dressings here and a standing offer from the sawmill. Pick one."
     ][draw(t,"favour-offer",10)]!;
     e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
+    const offer=rotate(t,"favour-work",3);
+    if(offer===1){
+      e.favour="rest";
+      e.title="My turn on the rota";
+      e.text=fragment(t,"rota-help",[
+        "I can take the early chores. Or I can get the whole table laughing again.",
+        "I owe the others a lie-in. Unless you think we could use a proper supper?",
+        "I’ve got a spare morning and a good story. Which would help more?"
+      ]);
+      e.choices=["Cover chores · fit heroes at home −5 fatigue","Host supper · fit heroes at home +2 morale"];
+    }else if(offer===2){
+      e.favour="bench";
+      e.title="Offcuts";
+      e.text=fragment(t,"bench-help",[
+        "I’ve been saving the sound bits of wood. Shall I plane them down or make something for the children?",
+        "There’s enough timber left for a toy boat. Or two good boards, if we need them.",
+        "I can square up a couple of planks before tea. The little ones have put in an order for a puppet, too."
+      ]);
+      e.choices=["Make two planks · +2 planks","Make a toy · +1 trust"];
+    }
   }
   if(e.text===s.lastText&&kind==="library"&&e.volume===0){
     e.title="A page out of place";
@@ -438,6 +458,16 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
       t.recruits.unshift(guest);
       result=guest.name+" is looking for work through day "+s.visitor.until+". Choose a class and sign them under Looking for work.";
     }else result=h.name+" sent word that the guild has no vacancy.";
+  }else if(e.favour==="rest"){
+    for(const x of available(t)){
+      if(choice===0)x.fatigue=Math.max(0,x.fatigue-5);
+      else morale(x,2);
+    }
+    result=h.name+(choice===0?" did the chores before the first bell. Fit heroes at home −5 fatigue.":" held court over supper. Fit heroes at home +2 morale.");
+  }else if(e.favour==="bench"){
+    if(choice===0)t.materials.planks=(t.materials.planks??0)+2;
+    else rememberMaster(t,h.id,1,e.title);
+    result=h.name+(choice===0?" stacked two new planks by the door.":" spent the afternoon making toys. +1 trust.");
   }else if(choice===0){later("help");result=h.name+" will bring timber on day "+(t.day+2)+" or on return.";}
   else{t.stash.push("bandages","bandages");result=h.name+" left two rolls of bandages in the store room.";}
   report(t,e.title,result,bad);

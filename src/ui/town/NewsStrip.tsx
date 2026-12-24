@@ -19,10 +19,7 @@ export function NewsStrip({
 }) {
   // The latest day's news, newest first, a few at most.
   const day = town.news.at(-1)?.day;
-  const today = town.news
-    .filter((n) => n.day === day)
-    .reverse()
-    .slice(0, 4);
+  const latest = town.news.filter(n=>n.day===day).slice(-4).reverse();
   return (
     <nav className="news-strip" aria-label="News">
       <strong className="news-strip-name">News</strong>
@@ -38,7 +35,7 @@ export function NewsStrip({
             {n.short}
           </button>
         ))}
-        {today.map((n, i) => (
+        {latest.map((n, i) => (
           <button
             key={`news-${i}`}
             type="button"
@@ -50,10 +47,10 @@ export function NewsStrip({
               else showFold("talk", "news-line-" + i);
             }}
           >
-            {n.text}
+            {n.day===town.day?"Today":"Earlier · day "+n.day} · {n.text}
           </button>
         ))}
-        {!needs.length && !today.length ? (
+        {!needs.length && !latest.length ? (
           <span className="news-strip-quiet muted small">Nothing is waiting on you.</span>
         ) : null}
       </span>

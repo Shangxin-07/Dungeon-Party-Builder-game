@@ -90,6 +90,10 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
           other.relationship=b.relationship="friends";
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
           memory(t,h,"Old hands",friend.name+fragment(t,"friendship",[
+            " taps a rhythm on my shield when I start to panic."," always swaps me the heel of the loaf.",
+            " can find my laugh in a crowded room."," calls the long way home our shortcut.",
+            " has learnt to undo my pack with one hand."," keeps the worst jokes for the climb back.",
+            " waited on the stairs while I found the words."," makes two cups of tea without asking.",
             " knows when I need a hand before I do."," keeps a spare wick for my lamp.",
             " can tell what I’m thinking by the way I hold my pack."," knows exactly when to make me laugh.",
             " and I can take a watch together without saying a word."," has learnt to lip-read my worst jokes.",
@@ -240,13 +244,28 @@ export function rememberOrders(ix:Index,t:TownState,party:Hero[]){
   }
 }
 
+// Two mourners from one loss report share a night, not two mirrored notices.
+function sharedWatch(ix:Index,t:TownState,v:Tribute,h:Hero,x:Hero){
+  if(v.guilt||v.risk||h.condition!=="ok")return false;
+  const other=t.stories?.tributes?.find(w=>w.who===x.id && w.day===v.day && w.floor===v.floor &&
+    w.grieved && !w.comforted && !w.guilt && !w.risk && !t.roster.some(a=>a.id===w.fallen));
+  if(!other)return false;
+  v.comforted=other.comforted=t.day;
+  nudgeMorale(ix,h,2,"Comforted by "+x.name,t.day);
+  nudgeMorale(ix,x,2,"Comforted by "+h.name,t.day);
+  const names=v.name+" and "+other.name;
+  memory(t,h,"Keeping watch",x.name+" sat with me until dawn. We told stories about "+names+". Both +2 morale.");
+  note(t,x.id,"I stayed up with "+h.name+". We tried to remember the first time we met "+other.name+".",true);
+  return true;
+}
+
 function mourn(ix:Index,t:TownState,v:Tribute,h:Hero,away:Set<string>){
   if(!v.grieved)return;
   if(!v.comforted&&t.day>=v.day+3){
     const friends=t.roster.filter(x=>!x.porter&&x.id!==h.id&&!away.has(x.id)&&x.condition==="ok"&&
       !t.companions.bonds[h.id]?.some(b=>b.id===x.id&&b.relationship==="rivals"));
     const x=friends.find(x=>t.companions.bonds[h.id]?.some(b=>b.id===x.id&&b.returns))??friends[0];
-    if(x){
+    if(x && !sharedWatch(ix,t,v,h,x)){
       v.comforted=t.day;
       nudgeMorale(ix,h,2,"Comforted by "+x.name,t.day);
       memory(t,h,"Keeping watch",x.name+" sat with me until dawn. "+(v.guilt?"I finally said it out loud. I wish it had been me.":v.risk?"I still think we could have brought "+v.name+" home.":"We told every story we knew about "+v.name+".")+" +2 morale.");

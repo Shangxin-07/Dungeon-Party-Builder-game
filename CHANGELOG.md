@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.226–250 · Keeping the stairs safe
+
+- Reinforce a gateway before it breaks. Compare the effect of Shut, Trickle and Open over five nights, including what happens to the gateway above.
+- A completed hunt with at least three kills on the target floor relieves pressure at the stairs above it. After three successful visits to the same depth, investigate field reports in the Library to identify missing shard research topics.
+- Heroes share a vigil after a group loss. The Tavern remembers its leaky skittles trophy, friends bring new gifts, and returned favours can cover chores, feed the crew or make toys.
+- Read five more Library volumes and look for new tellings of familiar days off. The morning briefing flags deadlines, the news strip dates older stories and a stalled bench can offer a replacement.
+- Tested the gateway chain, both final choices and older saves. Gold rewards are unchanged.
+
 ## M11.216–225 · Remembering the crew
 
 - Companions remember each loss separately. A return from the Temple resolves that hero’s casualty notice. The watch board records when a founding miner fell and came back.

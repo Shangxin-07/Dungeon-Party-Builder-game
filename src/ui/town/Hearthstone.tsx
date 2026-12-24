@@ -1,4 +1,5 @@
-import { gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
+import { useMemo, useState } from "react";
+import { compareSettings, maintenance, reinforce, gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
 import { huntHint } from "../../sim/town/shards";
 /**
  * The Hearthstone's shards (DESIGN.md §20): for each floor that can be sealed,
@@ -298,6 +299,19 @@ function bearerName(s: ShardStatus, town: TownState): string | undefined {
 
 const SETTINGS: GatewaySetting[] = ["shut", "trickle", "open"];
 
+function PressurePreview({town,floor}:{town:TownState;floor:number}){
+  const [open,setOpen]=useState(false);
+  const preview=useMemo(()=>open?compareSettings(ix,town,floor):[],[open,town,floor]);
+  return <details onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>Compare strain in five nights</summary>
+    <p>Assumes no new hunts, repairs or other changes to orders.</p>
+    {preview.map(row=><div key={row.setting}>
+      <strong>{ix.lib.sealing.gateway.settings[row.setting].name}</strong>{" · "}
+      {row.stairs.map(s=>"Gate "+s.floor+" "+(s.damaged?"breached":s.percent+"%")).join(" · ")}
+    </div>)}
+  </details>;
+}
+
 /** A set stone's gateway (M8.18): its setting, strain, level and mending. */
 export function Gateway({ town, floor, act }: { town: TownState; floor: number; act: Act }) {
   const g = gatewaysNow(ix, town).find((x) => x.floor === floor);
@@ -306,6 +320,7 @@ export function Gateway({ town, floor, act }: { town: TownState; floor: number; 
   const next = nextGatewayLevel(ix, town, floor);
   const cantRaise = cantRaiseGateway(ix, town, floor);
   const cantMend = cantMendGateway(ix, town, floor);
+  const upkeep=maintenance(ix,town,floor);
   const plan=gatewayParts(ix,town,floor);
   const stone = town.dungeon.stones[floor]!;
   return (
@@ -352,7 +367,7 @@ export function Gateway({ town, floor, act }: { town: TownState; floor: number; 
       <p className="muted">{g.damaged ? "After mending: "+rules.settings[g.setting].name : rules.settings[g.setting].blurb}</p>
       {g.damaged ? null : (
         <p>
-          Strain <progress max={g.limit} value={Math.min(g.strain, g.limit)} />{" "}
+          Strain <progress aria-label={"Gate "+floor+" strain"} max={g.limit} value={Math.min(g.strain, g.limit)} />{" "}
           <span className={g.percent >= rules.warnAt * 100 ? "warn" : undefined}>{g.percent}%</span>
           <span className="muted">
             {g.setting==="open" ? " · Open relieves strain" : !Number.isFinite(g.days)
@@ -362,6 +377,15 @@ export function Gateway({ town, floor, act }: { town: TownState; floor: number; 
           </span>
         </p>
       )}
+      {!g.damaged && <>
+        <p>Hunt floor {floor+1} and return safely with at least three kills there to reduce strain by up to {Math.round(600/g.limit)} percentage points. Pressure can still grow during the trip.</p>
+        <p className="warn">Opening relieves strain but lets monsters climb to floor {floor}.
+          {floor>1 && town.dungeon.stones[floor-1] ? " Gate "+(floor-1)+" may strain faster." : " They may reach the town."}</p>
+        <PressurePreview town={town} floor={floor}/>
+        <p><button disabled={!!upkeep.blocked} onClick={()=>act(t=>reinforce(ix,t,floor))}>
+          Reinforce · {gatewayCostWords(ix,upkeep)}
+        </button> −35 percentage points · once a day. {upkeep.blocked}</p>
+      </>}
       {next && !g.damaged ? (
         <p>
           Level {g.level + 1}: {next.summary} ({gatewayCostWords(ix, next)}){" "}

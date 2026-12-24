@@ -78,6 +78,17 @@ export function decisions(ix:Index,t:TownState,queue:Speech[]){
   }).sort((a,b)=>a.rank-b.rank||Number(b.m.priority==="urgent")-Number(a.m.priority==="urgent"));
 }
 
+// Both the briefing and advisor read the same immutable UI snapshot. Simulation
+// callers that mutate test towns use conversations directly.
+const speechCache=new WeakMap<TownState,{ix:Index; messages:Speech[]}>();
+export function morningMessages(ix:Index,t:TownState){
+  const saved=speechCache.get(t);
+  if(saved?.ix===ix)return saved.messages;
+  const messages=conversations(ix,t);
+  speechCache.set(t,{ix,messages});
+  return messages;
+}
+
 export function conversations(ix: Index, t: TownState, chatter = true): Speech[] {
   const book = ledgerFor(t);
   const messages: Speech[] = [];
@@ -222,8 +233,9 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"gateway-"+g.floor+"-"+g.alert,priority:g.alert==="Watch"?"guide":"urgent",
       major:g.damaged || g.alert==="Urgent",title:"Floor "+g.floor+" gateway · "+g.alert,
       text:g.damaged?"The stairs stand open. Mend the gateway to restore its blessing.":
-        g.percent+"% strain. "+(Number.isFinite(g.days)?"Breach in about "+g.days+" nights without intervention. ":"")+
-        "Hunt floor "+(g.floor+1)+", raise the gateway or open it to relieve pressure.",
+        g.percent+"% strain. "+(Number.isFinite(g.days)?"Breach in about "+g.days+" night"+(g.days===1?"":"s")+" without intervention. ":"")+
+        (g.level<ix.lib.sealing.gateway.levels.length?"Raise for lasting protection. ":"")+
+        "Reinforce from 35% or hunt floor "+(g.floor+1)+". Opening shifts pressure "+(g.floor>1?"up to floor "+g.floor+".":"toward town."),
       action:jump(g.damaged?"Plan repairs":"Review gateway","hearthstone","seal-"+g.floor)});
   }
   if (danger && danger.strength > walls) {
@@ -261,10 +273,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const lastFind = Math.max(t.story["the-day-book"] ?? 0, ...Object.values(t.shards).map(s => s.found ?? 0));
   if (lastFind && step.floor && t.day-lastFind >= 14 && step.goal && book.dismissed["shard-pause-"+found+"-"+step.floor] === undefined)
     add({id:"shard-pause-"+found+"-"+step.floor, priority:"guide", title:"A lead from the day-book",
-      text:step.goal+" "+step.text, action:stones});
+      text:step.goal+" "+step.text, action:step.fold==="research"?jump("Open research","research"):stones});
   if (found) {
     add({id:"first-shard",priority:"story",title:"A piece of the Hearthstone",
-      text:"That fragment fits the break in the old ward! Collect a floor’s shards to forge its Seal Stone. We can decide what climbs those stairs. " + found + " of " + need + " found.",action:stones});
+      text:"That fragment fits the break in the old ward! Collect a floor’s shards to forge its Seal Stone. Research can identify elusive monsters from three successful returns to the same depth. Once the stone is set, compare gateway settings before opening the stairs. " + found + " of " + need + " found.",action:stones});
     const trip = t.trips.at(-1);
     const depth = trip?.result.orders.targetFloor;
     const bearer = floors.flatMap(f=>f.set.shards).find(s=>s.kind==="bearer" && s.floor===depth && !t.shards[s.id]?.found);

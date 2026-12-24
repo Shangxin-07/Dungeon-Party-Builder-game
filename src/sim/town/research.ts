@@ -1,3 +1,4 @@
+import { shardSetOpen } from "../shards";
 /**
  * Research at the Library (M7.07, DESIGN.md §17.7). High-INT heroes study in
  * town instead of delving: each one at a research desk adds points every day
@@ -329,4 +330,49 @@ export function commissionSurvey(ix: Index, town: TownState, id: string) {
   news(t, ix.item(set.item).name + " survey · +" + points + " points · " + gold + " gold.", "good");
   studyShard(ix, t, id, points);
   return t;
+}
+
+// Older saves can use the reports still in the debrief list. Capture them
+// before the first new return pushes an older report out of that list.
+export function fieldHistory(t:TownState):NonNullable<TownState["fieldwork"]>{
+  if(t.fieldwork)return t.fieldwork;
+  const returns:Record<number,number>={};
+  for(const {result:r} of t.trips){
+    if(r.outcome==="returned" && !r.orders.rescue)
+      returns[r.deepestFloor]=(returns[r.deepestFloor]??0)+1;
+  }
+  return {returns,reports:[]};
+}
+
+// Archivists can identify elusive variants from three independent field reports.
+// The file opens a desk topic without awarding a kill, study points or a sighting.
+export function fieldCases(ix:Index,t:TownState) {
+  if(!researchDesks(ix,t)) return [];
+  const known=knownMonsters(t);
+  const history=fieldHistory(t);
+  const cases=new Map<string,{id:string;floor:number;count:number}>();
+  for(const set of ix.lib.shards){
+    if(!shardSetOpen(t.dungeon.floors.length,set))continue;
+    for(const clue of set.shards){
+      if(clue.kind!=="library" || t.shards[clue.id]?.found!==undefined || t.shards[clue.id]?.lead!==undefined)continue;
+      for(const id of clue.monsters){
+        if(known.has(id))continue;
+        const floor=Math.ceil(ix.monster(id).variant?.minLevel??clue.floor);
+        if(floor>t.dungeon.floors.length)continue;
+        const count=history.returns[floor]??0;
+        if(!cases.has(id)||count>cases.get(id)!.count)cases.set(id,{id,floor,count});
+      }
+    }
+  }
+  return [...cases.values()];
+}
+
+export function investigateReports(ix:Index,t:TownState,id:string){
+  const q=fieldCases(ix,t).find(x=>x.id===id);
+  if(!q || q.count<3)throw new TownError("Requires three successful returns from the indicated floor and a working Library.");
+  const next=edit(t);
+  next.fieldwork=fieldHistory(next);
+  next.fieldwork.reports.push(id);
+  news(next,"The Library identified "+ix.monster(id).name+" in the floor "+q.floor+" reports. Assign a researcher to study it.","good");
+  return next;
 }

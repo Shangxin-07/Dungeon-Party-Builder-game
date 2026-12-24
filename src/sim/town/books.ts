@@ -89,6 +89,46 @@ export const shelf: readonly Book[] = [
       ["Make a rubbing for myself","courage","I can feel the dents through the paper."],
       ["Ask the yard to send the spare beams","help","The foreman put our name on the next load."]
     ]
+  },{
+    title:"The pencilled inch",
+    text:"There’s a mark above the last measurement. Someone stood on tiptoe. The child’s grown now and wants it rubbed out.",
+    options:[
+      ["Hand over the eraser","trust","They kept it after all."],
+      ["Mark our own heights","feast","The tallest mark belongs to a hat."],
+      ["Copy the scale for the yard","wood","The joiner paid in offcuts."]
+    ]
+  },{
+    title:"A letter for either door",
+    text:"A child at the house with two numbers has written to the moon. The address is quite precise.",
+    options:[
+      ["Deliver it to the lookout","courage","The moon got it just before dawn."],
+      ["Make a paper moon","rest","We spent the afternoon cutting out stars."],
+      ["Put a reply under each door","trust","They wrote back to both moons."]
+    ]
+  },{
+    title:"Rootstock",
+    text:"Pressed between the orchard plans is a slip of pear wood. It’s still green under the bark.",
+    options:[
+      ["Take it to the grafter","gold","He paid for the cutting and kept the page."],
+      ["Plant it by the bunks","relief","I sat with my back against the warm wall afterwards."],
+      ["Find the orchard keeper","help","She offered a cart of winter pruning."]
+    ]
+  },{
+    title:"An empty chair in the band",
+    text:"The fiddler left a blank bar in the score. A note in the margin asks for a sound from home.",
+    options:[
+      ["Tap out the mine bell","courage","My hands remembered the all-clear."],
+      ["Ask the cooks","feast","A wooden spoon on a pot. That was home for half the room."],
+      ["Leave it silent","relief","I could hear the rain on the roof."]
+    ]
+  },{
+    title:"The apprentice’s thumb",
+    text:"Someone has made a rubbing of the smallest mark on the stair. Its owner wants to sign again, this time with a name.",
+    options:[
+      ["Hold the lamp","trust","It took all evening. Every letter is straight."],
+      ["Give them the afternoon","rest","We took turns on the landing."],
+      ["Trade the rubbing for supplies","linen","The archivist wrapped it in clean linen and gave us the rest."]
+    ]
   }
 ];
 

@@ -665,6 +665,8 @@ export function PartyPanel({
             </select>
           </label>
         )}
+        {!!town.orders.clearPercent && town.dungeon.stones[floor-1] && !town.dungeon.stones[floor-1]!.damaged &&
+          !scouting && !sneaking && !target && <p className="small">Gate {floor-1} · finish the hunt with at least three kills on floor {floor} to relieve strain. The gate can still breach while you’re away.</p>}
         {canSeal && !shut ? (
           <label
             className="wide"

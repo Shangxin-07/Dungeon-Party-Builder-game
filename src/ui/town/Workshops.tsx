@@ -3,7 +3,7 @@ import {describeItem} from "./shared";
 import {queueChain,chainQuote,waitingOnParts,componentPlan,queueComponents,batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
 import { Forge } from "./Forge";
 import { Enchant } from "./Enchant";
-import { availableBenches } from "../../sim/town/workshops";
+import { reliefWorker, staffPausedBench, availableBenches } from "../../sim/town/workshops";
 import { benchFolk } from "../../sim/town";
 /**
  * Workshops (M7.14, DESIGN.md §18.1): who works each bench, what's queued and
@@ -94,6 +94,7 @@ function Shop({
   const settlers = benchFolk(ix, town, id);
   const front = shop.queue[0] ? ix.recipe(shop.queue[0].recipe) : undefined;
   const eta = queueDays(ix, town, id, below);
+  const cover=eta[0]===Infinity?reliefWorker(ix,town,id):undefined;
   const free = town.roster
     .filter((h) => !benchOf(town, h.id) && canWork(h, below) && !h.untrained)
     .sort((a, b) => (front ? workRate(ix, b, front) - workRate(ix, a, front) : 0));
@@ -119,6 +120,12 @@ function Shop({
           {seats - availableBenches(ix, town, id) + settlers}/{seats} {seats === 1 ? "bench" : "benches"}
         </span>
       </h3>
+      {front && <p className="small">
+        {recipeWords(ix,front)} · {eta[0]===Infinity?"Paused · no active worker":"Expected day "+(town.day+Math.ceil(eta[0]!))}
+        {cover && <button className="btn small" onClick={()=>act(t=>staffPausedBench(ix,t,id,cover.job,cover.spare.id))}>
+          {cover.release?"Replace "+town.roster.find(h=>h.id===cover.release)?.name+" with ":"Assign "}{cover.spare.name} until reassigned
+        </button>}
+      </p>}
       {tools==="Installed"?<p>Precision tools · +50% output per worker</p>:
         (town.buildings[id]??0)>=2&&<details className="small"><summary>Precision tools · +50% work per day{tools?" · "+tools:""}</summary>
           <MaterialChips cost={toolCost.materials} gold={toolCost.gold}/>
@@ -146,7 +153,7 @@ function Shop({
                   className="link small"
                   onClick={() => act((t) => assignBench(ix, t, h.id, undefined))}
                 >
-                  off the bench
+                  Remove {h.name} from bench
                 </button>
               </span>
             );
