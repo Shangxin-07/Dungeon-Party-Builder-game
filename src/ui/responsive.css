@@ -154,3 +154,22 @@ dialog .confirm-box {
   .page-town .townbar .next-day { flex:1 1 auto; }
   .town-panes.is-home .guild-alert { max-height:none; }
 }
+
+/* Keep every haul choice in the debrief pane, including at large reading sizes. */
+.haul-choices { container-type:inline-size; }
+.haul-choices .row-buttons > * { min-width:0; max-width:100%; white-space:normal; }
+.haul-choices select { max-width:100%; }
+.haul-choices .choice-name { display:none; }
+@container (width < 42rem) {
+  .haul-choices .haul thead { display:none; }
+  .haul-choices .haul tbody { display:grid; gap:.6rem; }
+  .haul-choices .haul tr {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));
+    border:1px solid #756045; border-radius:6px; padding:.35rem;
+  }
+  .haul-choices .haul td { min-width:0; white-space:normal; overflow-wrap:anywhere; }
+  .haul-choices .haul td:nth-child(-n+2) { grid-column:1/-1; }
+  .haul-choices .haul td:empty { display:none; }
+  .haul-choices .haul label { display:block; min-height:44px; white-space:normal; padding:.25rem; }
+  .haul-choices .choice-name { display:inline; text-transform:capitalize; }
+}

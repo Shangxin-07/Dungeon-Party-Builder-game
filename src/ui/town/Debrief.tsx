@@ -503,11 +503,12 @@ function HaulChoices({ town, act, choices, setPicked }: {
                 <input
                   type="radio"
                   name={`haul-${h.id}`}
+                  aria-label={ix.item(h.item).name+" · "+c+" · "+label}
                   checked={choice(h) === c}
                   disabled={disabled}
                   onChange={() => setPicked((p) => ({ ...p, [h.id]: c }))}
                 />{" "}
-                {label}
+                <strong className="choice-name">{c} · </strong>{label}
               </label>
             );
             return (

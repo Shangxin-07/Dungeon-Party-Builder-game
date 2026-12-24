@@ -27,3 +27,11 @@ export function heartReport(t:TripReport) {
   return heart.stone+" still beating · "+(r.kills.includes(heart.guardian)
     ? "guardian slain but the chamber was not secured" : "guardian held");
 }
+
+export function reportLine(t:TripReport){
+  if(t.account)return "Partial account · "+t.account.by+" left on floor "+t.account.floor;
+  const rescued=t.result.rescued?.map(h=>h.name).join(", ");
+  const outcome={returned:"Orders carried out",retreated:"Turned back",wiped:"Party fell",holed:"Holed up below"}[t.result.outcome];
+  return [heartReport(t),casualties(t),rescued&&"Rescued · "+rescued].filter(Boolean).join(" · ")||
+    "Floor "+t.result.deepestFloor+" · "+outcome+" · "+(t.coins??t.goldEarned)+" gold";
+}

@@ -38,7 +38,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
           const planned = town.orders.rescue === s.id;
           if (s.unknown)
             return (
-              <li key={s.id} className={`site${planned ? " planned" : ""}`}>
+              <li key={s.id} id={"site-"+s.id} className={`site${planned ? " planned" : ""}`}>
                 <h3>
                   {s.party ?? "A party"}, lost on the way to floor {s.heading ?? s.floor}{" "}
                   <span className="muted small">(given up for lost)</span>
@@ -59,7 +59,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
           const gear = s.items.filter((i) => i.keep).length;
           const loot = s.items.length - gear;
           return (
-            <li key={s.id} className={`site${planned ? " planned" : ""}`}>
+            <li key={s.id} id={"site-"+s.id} className={`site${planned ? " planned" : ""}`}>
               <h3>
                 Floor {s.floor}, {s.room ? `room ${s.room}` : "on the way back up"}{" "}
                 <span className="muted small">(fell on day {s.day})</span>

@@ -6,6 +6,9 @@ import { deadline } from "../tutorial/conversations";
 import { mailbox } from "../tutorial/mail";
 import { openInbox } from "../tutorial/Inbox";
 import { Badge, Mix } from "./Alignment";
+import { awayLine } from "./Away";
+import { crewReadiness, formationRisk, rescueTiming, staffing } from "./overviewStatus";
+import { casualties, reportLine } from "./casualties";
 import { filedReadiness } from "./advice";
 import type { Need } from "./needs";
 import { ServicesLink } from "./Recovery";
@@ -22,11 +25,17 @@ function Crews({town}:{town:TownState}) {
   return <section className="filed-crews" aria-label="Crews">
     {town.parties.map((p,slot)=>{
       const {heroes,out,why,issues}=filedReadiness(ix,town,slot);
-      const status=why || issues[0] || (!heroes.length || p.former?.some(f=>!f.replacement)
-        ? "Vacancy · review crew" : "Ready · floor "+p.orders.targetFloor);
+      const risk=out?"":formationRisk(heroes,town.orders.mission==="rescue");
+      const trip=out&&awayLine(town,out);
+      const gap=!heroes.length||heroes.length<p.heroes.length||p.former?.some(f=>!f.replacement);
+      const warning=why||risk||issues[0]||(gap?"Vacancy · review crew":"");
+      const mission=town.orders.rescue?(town.orders.mission==="rescue"?"Rescue":"Recovery")+" orders · ":"";
+      const status=trip?.text||mission+(warning||(mission?"Review search":"Ready · floor "+p.orders.targetFloor));
       return <button key={slot} onClick={()=>out?showFold("away","outing-"+out.id):
         showFold("parties-on-file","filed-"+slot)}>
-        <span><strong>{p.name}</strong> · {status}</span>
+        <span><strong>{p.name}</strong> · <span className={trip?trip.tone:warning?"warn":"good"}>{status}</span></span>
+        {!out&&<span className="crew-check">{crewReadiness(ix,town,slot,heroes)} · Review crew →</span>}
+        {why&&risk&&<span className="warn">{risk}</span>}
         <span className="portraits">{heroes.map(h=><span key={h.id}>
           <Portrait hero={h} size={42}/><Badge hero={h} mini/>{h.name}
         </span>)}</span>
@@ -42,8 +51,14 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const {tasks,paused,unread}=mailbox(ix,town);
   const letter=tasks[0];
-  const reports=town.trips.filter(t=>t.back===town.day);
-  const orders=needs.filter(n=>n.fold!=="back"||!reports.length)
+  const {shops,posts}=staffing(ix,town);
+  const smith=shops.find(s=>s.id==="blacksmith"&&s.paused);
+  const rescue=town.sites.flatMap(site=>{
+    const timing=!site.visitor&&rescueTiming(town,site);
+    return timing?[{...timing,site}]:[];
+  }).sort((a,b)=>a.first-b.first);
+  const reports=town.trips.filter(t=>t.back===town.day).sort((a,b)=>Number(!!casualties(b))-Number(!!casualties(a)));
+  const orders=needs.filter(n=>(n.key!=="losses"||!reports.length)&&(n.key!=="lost"||!rescue.length))
     .sort((a,b)=>Number(b.tone==="warn")-Number(a.tone==="warn"));
   return <div className="living-town">
     <div className={"town-scene "+picture}>
@@ -53,12 +68,17 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
       </button>
       <div className="valley" id="valley">
       {destinations.map(([label,fold,style,target])=>
-        <button key={style} className={style} onClick={()=>showFold(fold,target??fold+"-heading")}>{label}</button>)}
+        <button key={style} className={style} onClick={()=>style==="smith"&&smith?showFold("workshops","bench-blacksmith"):showFold(fold,target??fold+"-heading")}>{label}
+          {style==="smith"&&smith&&<strong className="warn crew-check">Paused</strong>}</button>)}
     </div></div>
     <section className="orders-desk">
       <h2>Morning orders</h2>
+      {rescue.map(r=><button key={r.site.id} onClick={()=>showFold("lost","site-"+r.site.id)}>
+        <strong className="warn">Rescue · floor {r.site.floor}</strong> · {r.text} →</button>)}
+      {shops.filter(s=>s.paused).map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
+        <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
-        {t.name || "Expedition"} · Read return report →</button>)}
+        <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t)} · Read report →</button>)}
       {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
         <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
       {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}
@@ -72,6 +92,13 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
     </section>
     <Crews town={town}/>
     <nav className="town-links" aria-label="Town shortcuts">
+      <details className="duty-list">
+        <summary>Staffing · {posts.reduce((n,p)=>n+p.working,0)} on posts · {shops.filter(s=>s.job&&!s.paused).length} workshops running</summary>
+        <div>{posts.map(p=><button key={p.id} onClick={()=>showFold("posts","post-"+p.id)}>
+          {p.name} · {p.working}/{p.slots}{p.names&&" · "+p.names} →</button>)}
+        {shops.map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
+          {s.name} · {s.paused&&<strong className="warn">Paused · </strong>}{s.job&&s.job+" · "}{s.status} →</button>)}</div>
+      </details>
       <ServicesLink town={town}/>
       {[["Town map","townmap"],["Buildings","buildings"],["Posts","posts"],["Workshops","workshops"],
         ["Market","market"],["Research","research"],["Townsfolk","folk"],["Recruits","recruits"],...(town.trips.length||town.haul.length?[["Reports","back"]]:[]),

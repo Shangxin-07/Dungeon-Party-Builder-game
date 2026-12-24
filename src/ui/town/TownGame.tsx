@@ -1,6 +1,6 @@
 import { Inbox, openInbox, type Shelf } from "../tutorial/Inbox";
 import { inboxSummary, mailbox, preserveMail } from "../tutorial/mail";
-import { gatewaysNow } from "../../sim/town/gateways";
+import { gateWatch } from "./overviewStatus";
 import {Safety} from "./Safety";
 import {confirmDeparture} from "./departure";
 import {Watch} from "./Council";
@@ -522,7 +522,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <Watch town={town} act={act}/>
         <Safety town={town} act={act}/>
         {!home&&<ServicesLink town={town}/>}
-        {!town.camp&&!town.closed&&stalledWorkshops(ix,town).map(id=>
+        {!home&&!town.camp&&!town.closed&&stalledWorkshops(ix,town).map(id=>
           <button key={id} className="link" onClick={()=>showFold("workshops","bench-"+id)}>
             <strong className="warn">{ix.building(id).name} · {ix.recipe(town.workshops[id]!.queue[0]!.recipe).name} paused · Assign hero or porter</strong>
           </button>)}
@@ -691,6 +691,7 @@ export function TownBar({
 }) {
   const [stores,setStores]=useStoredChoice<"open"|"closed">(LAYOUT_KEYS.stores,s=>s==="open"||s==="closed","closed");
   const expanded=stores==="open";
+  const gates=gateWatch(ix,town);
   return (
     <div className="townbar">
       <div className="town-resources">
@@ -720,7 +721,7 @@ export function TownBar({
       {town.damaged.length ? (
         <span className="damaged-note">{town.damaged.length} damaged</span>
       ) : null}
-      {gatewaysNow(ix,town).map(g => (
+      {gates.slice(0,expanded?gates.length:1).map(g => (
         <button key={g.floor} type="button" className={"link "+(g.damaged || g.alert==="Urgent" ? "bad" : g.alert==="At risk" || g.alert==="Watch" ? "warn" : "")}
           onClick={()=>showFold("hearthstone","seal-"+g.floor)}>
           Gate {g.floor} · {g.damaged ? "Breached · Mend" :
@@ -729,7 +730,7 @@ export function TownBar({
       ))}
       </div>
       <button className="btn small store-toggle" aria-expanded={expanded} aria-controls="guild-store"
-        onClick={()=>setStores(expanded?"closed":"open")}>Stores {expanded?"−":"+"}</button>
+        onClick={()=>setStores(expanded?"closed":"open")}>Stores{gates.length>1?" & gates ("+gates.length+")":""} {expanded?"−":"+"}</button>
       <NextDay idle={!!idle} onNextDay={onNextDay} />
       <section id="guild-store" aria-label="Guild stores" hidden={!expanded}>
       {town.folk.count || foodGrown(ix, town) ? (
