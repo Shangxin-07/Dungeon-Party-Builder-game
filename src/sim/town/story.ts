@@ -79,6 +79,11 @@ export function shiftBoard(t:TownState) {
   lines.push("The plank went up inside the Guild Hall. They hung the new slate beside it. Nobody wanted to wipe the old one clean.");
   if(t.story["first-shard"]!==undefined)
     lines.push("The first fragment left a scorch mark on the plank. The chalk inside the mark shines in the dark.");
+  for(const {floor,seal} of sealHistory(t)){
+    const miners=shift.filter(h=>seal.crew?.includes(h.name)).map(h=>h.name);
+    lines.push("Day "+seal.day+" · A brass nail marks floor "+floor+"."+
+      (miners.length?" Beside it, the first shift’s marks — "+miners.join(", ")+".":""));
+  }
   if(t.story["the-heart-stilled"]!==undefined)
     lines.push("When the first heart stopped, a name showed through under the chalk. Tamm. The watch moved the lantern closer.");
   if(t.story["coalstone-stilled"]!==undefined)
@@ -88,4 +93,25 @@ export function shiftBoard(t:TownState) {
   else if(t.story["emberstone-bound"]!==undefined)
     lines.push("The old scorch mark is warm enough to dry wet gloves. The watch put up hooks, one under each name. The night shift still counts everyone back in.");
   return lines;
+}
+
+export function sealHistory(t:TownState){
+  return Object.entries(t.dungeon.stones)
+    .filter(([,s])=>s.reported!==undefined || !s.crew)
+    .map(([f,seal])=>({floor:Number(f),seal})).sort((a,b)=>a.seal.day-b.seal.day);
+}
+
+/** Marginalia survive news expiry and don't change chapter completion. */
+export function foremanNotes(t:TownState){
+  const dates=Object.values(t.shards).flatMap(s=>s.found===undefined?[]:[s.found]).sort((a,b)=>a-b);
+  const notes:[number|undefined,string][]=[
+    [dates[1],"Two pieces. Tamm wouldn’t let me put them together until he’d drawn the edges."],
+    [dates[4],"Five now. The men argue over which way up the marks go. Turn the lamp down and they all point home."],
+    [dates[6],"The seventh has a thumbprint in it. The stone was soft when somebody pressed it."],
+    [dates[7],"Number eight fits the notch in my desk. I cut that notch myself, yesterday."],
+    [dates[10],"Eleven. Found the missing tally in my son’s best handwriting. He swears he never went below."],
+    [dates[13],"One gap left in the rubbing. I know the shape of it so well I can feel it in my pocket."],
+    [sealHistory(t).flatMap(s=>s.seal.mended??[]).sort((a,b)=>a-b)[0],"First repair. We left the seam showing so the next watch knows where to look."],
+  ];
+  return notes.flatMap(([day,text])=>day===undefined?[]:[{day,text}]).sort((a,b)=>b.day-a.day);
 }

@@ -38,6 +38,52 @@ export function openShards(ix: Index, town: TownState): string[] {
   return out;
 }
 
+export const trailStages = ["No tracks", "Tracks found", "Territory narrowed", "Lair mapped"] as const;
+
+export function bearerTrails(ix:Index, t:TownState, floor:number) {
+  const trails=[];
+  for(const [id,{set,source}] of shardPlaces(ix)) {
+    if(source.kind!=="bearer" || source.floor!==floor || !shardSetOpen(t.dungeon.floors.length,set)
+      || t.shards[id]?.found!==undefined) continue;
+    const tracks=t.shards[id]?.tracks??0;
+    trails.push({id,source,tracks,name:ix.monster(source.monster).name});
+  }
+  return trails;
+}
+
+export function huntHint(tracks:number,stand:number,name:string) {
+  const intro=trailStages[tracks]+" ("+tracks+"/3). ";
+  return intro+(tracks>=3 ? "More orders → Hunt → Challenge "+name+". " :
+    "Scout or thin it out by at least 50% to advance one step on return. Try 75% for an earlier encounter. ")+
+    "It takes "+stand+" combined levels of conscious heroes to face the bearer. Longer hunts risk exhaustion.";
+}
+
+export function cantChallenge(ix:Index,t:TownState,o=t.orders) {
+  if(!o.bearer)return;
+  const trail=bearerTrails(ix,t,o.targetFloor).find(row=>row.id===o.bearer);
+  if(!trail || trail.id!==o.bearer || trail.tracks<3 || o.mission || o.rescue || o.lair || o.stone || o.seal || o.core || o.clearPercent)
+    return "Choose a mapped bearer on a normal delve without other special orders.";
+  if(t.outings.some(a=>a.result.orders.bearer===o.bearer) || shardTaken(t,o.bearer))
+    return "Wait for the crew on this trail to report back.";
+  const levels=t.roster.reduce((n,h)=>n+(t.party.includes(h.id)?h.level:0),0);
+  if(levels<trail.source.stand)return "Bring at least "+trail.source.stand+" combined levels to challenge "+trail.name+".";
+}
+
+function trackHunt(ix:Index,t:TownState,r:ExpeditionResult) {
+  const o=r.orders;
+  if(!o || o.rescue || o.lair || o.stone || o.seal || o.core || o.bearer || r.deepestFloor<o.targetFloor) return;
+  const scout=o.mission==="scout" && r.outcome==="returned";
+  const hunt=!o.mission && (o.clearPercent??0)>=50 && (r.huntRooms>0 || r.outcome==="returned");
+  if(!scout && !hunt)return;
+  for(const trail of bearerTrails(ix,t,o.targetFloor)){
+    if(trail.tracks>=3)continue;
+    const tracks=trail.tracks+1;
+    t.shards[trail.id]={...t.shards[trail.id],tracks};
+    news(t,"Floor "+o.targetFloor+" · "+trailStages[tracks]+" ("+tracks+"/3). "+
+      (tracks===3?"Challenge "+trail.name+" under More orders → Hunt.":"Scout again or hunt 50% or more to follow the trail."),"story");
+  }
+}
+
 /** How many of this floor's shards are in the store room. */
 export const shardsHeld = (town: TownState, set: ShardSetDef) => town.materials[set.item] ?? 0;
 
@@ -51,6 +97,7 @@ export function noteShards(ix: Index, t: TownState, result: ExpeditionResult, ho
     t.shards[id] = { ...t.shards[id], found: t.day };
   }
   if (!home) return;
+  trackHunt(ix,t,result);
   // The valley hears of every shard the guild brings home (M8.19).
   gainRenown(ix, t, "shard", (result.shards ?? []).filter((id) => shardPlaces(ix).has(id)).length);
   const sets = new Set((result.shards ?? []).flatMap((id) => shardPlaces(ix).get(id)?.set ?? []));

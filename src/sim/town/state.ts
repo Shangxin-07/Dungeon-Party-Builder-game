@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 44;
+export const TOWN_VERSION = 45;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -53,6 +53,7 @@ export interface Trapped {
 
 /** What the guild has done about one of the Hearthstone's shards (DESIGN.md §20). */
 export interface ShardFind {
+  tracks?: number;
   /** Day a party found it (it may still be below, if that party was lost). */
   found?: number;
   /** Library shards: research points so far, and the day the Library worked out where it is. */

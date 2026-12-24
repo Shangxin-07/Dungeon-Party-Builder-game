@@ -4,7 +4,7 @@
  * Foreman's day-book that came with it. Chapters are content/story/;
  * src/sim/town/story.ts opens them.
  */
-import { pageCount, shiftBoard } from "../../sim/town/story";
+import { foremanNotes, pageCount, shiftBoard } from "../../sim/town/story";
 import { storyStep } from "../../sim/town/progression";
 import { Fold, showFold } from "../Fold";
 import { storySoFar, type TownState } from "../../sim/town";
@@ -31,6 +31,7 @@ export function ForemansPagesPanel({ town }: { town: TownState }) {
         <summary>The first shift · The watch board</summary>
         {board.map(line=><p key={line}>{line}</p>)}
       </details>}
+      {foremanNotes(town).map(({day,text})=><p className="small" key={text}><strong>Day {day} · In the margin</strong> {text}</p>)}
       {read.length < all && <section className="guild-plan small">
         <strong>{step.goal}</strong><p>{step.text}</p>
         <button onClick={()=>showFold("hearthstone","hearthstone-heading")}>See the Hearthstone</button>

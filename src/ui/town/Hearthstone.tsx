@@ -1,3 +1,5 @@
+import { gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
+import { huntHint } from "../../sim/town/shards";
 /**
  * The Hearthstone's shards (DESIGN.md §20): for each floor that can be sealed,
  * how many of its shards are in the store room, how many its Seal Stone
@@ -75,8 +77,9 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
         bound at the Black Market), then send a party to set it on the stairs below that floor: the
         floor below fights back, but once it's set, the stone is a gateway: you choose what comes up
         those stairs. Every gateway that holds blesses the town, and every seal spreads the guild's
-        name. Shard-bearers keep to the back tunnels: only a party hunting a thinned-out floor meets
-        one, and it won't stand and fight with a party that isn't seasoned enough.
+        name. Scout or hunt at least 50% to map a bearer’s lair in three trips.
+        A 75% hunt gives more chances to meet it early. Once mapped, choose Challenge under Hunt.
+        A crew short on conscious levels will back away.
       </p>
       {floors.map(({ set, held: have, need: n, shards }) => (
         <div key={set.id} id={"seal-"+set.floor} className="shard-floor">
@@ -287,20 +290,23 @@ function bearerName(s: ShardStatus, town: TownState): string | undefined {
   const met =
     Object.values(town.records).some((r) => r.seen.includes(source.monster)) ||
     town.memorial.some((m) => m.record.seen.includes(source.monster));
-  if (!met) return undefined;
-  return `${ix.monster(source.monster).name} carries it. Hunt floor ${source.floor} down to ${Math.round(source.below * 100)}% and send heroes with at least ${source.stand} levels between them.`;
+  const tracks=town.shards[s.id]?.tracks??0;
+  if (!met && !tracks) return s.text+" "+huntHint(tracks,source.stand,"");
+  const name=ix.monster(source.monster).name;
+  return (met || tracks===3 ? name+" carries it. " : "") + huntHint(tracks,source.stand,name);
 }
 
 const SETTINGS: GatewaySetting[] = ["shut", "trickle", "open"];
 
 /** A set stone's gateway (M8.18): its setting, strain, level and mending. */
-function Gateway({ town, floor, act }: { town: TownState; floor: number; act: Act }) {
+export function Gateway({ town, floor, act }: { town: TownState; floor: number; act: Act }) {
   const g = gatewaysNow(ix, town).find((x) => x.floor === floor);
   if (!g) return null;
   const rules = ix.lib.sealing.gateway;
   const next = nextGatewayLevel(ix, town, floor);
   const cantRaise = cantRaiseGateway(ix, town, floor);
   const cantMend = cantMendGateway(ix, town, floor);
+  const plan=gatewayParts(ix,town,floor);
   const stone = town.dungeon.stones[floor]!;
   return (
     <div className="gateway small">
@@ -328,6 +334,7 @@ function Gateway({ town, floor, act }: { town: TownState; floor: number; act: Ac
           </button>
         </p>
       ) : null}
+      {g.damaged && cantMend && <p className="warn">{cantMend}</p>}
       <div className="seg" role="group" aria-label={`Gateway below floor ${floor}`}>
         {SETTINGS.map((k) => (
           <button
@@ -342,19 +349,20 @@ function Gateway({ town, floor, act }: { town: TownState; floor: number; act: Ac
           </button>
         ))}
       </div>
-      <p className="muted">{rules.settings[g.setting].blurb}</p>
+      <p className="muted">{g.damaged ? "After mending: "+rules.settings[g.setting].name : rules.settings[g.setting].blurb}</p>
       {g.damaged ? null : (
         <p>
           Strain <progress max={g.limit} value={Math.min(g.strain, g.limit)} />{" "}
           <span className={g.percent >= rules.warnAt * 100 ? "warn" : undefined}>{g.percent}%</span>
           <span className="muted">
-            {g.days === Infinity
-              ? ", nothing leaning on it"
-              : `, about ${g.days} ${g.days === 1 ? "day" : "days"} to a breach if floor ${floor + 1} stays as full`}
+            {g.setting==="open" ? " · Open relieves strain" : !Number.isFinite(g.days)
+              ? " · No breach projected within 90 nights"
+              : " · "+g.alert+" · About "+g.days+" night"+(g.days===1?"":"s")+" to breach without intervention"}
+            {g.setting!=="open" && " · Includes breeding and migration. Hunts and changed orders can shift this."}
           </span>
         </p>
       )}
-      {next ? (
+      {next && !g.damaged ? (
         <p>
           Level {g.level + 1}: {next.summary} ({gatewayCostWords(ix, next)}){" "}
           <button
@@ -364,9 +372,24 @@ function Gateway({ town, floor, act }: { town: TownState; floor: number; act: Ac
             onClick={() => act((t) => raiseGateway(ix, t, floor))}
           >
             Raise it
-          </button>
+          </button> {cantRaise && <span className="warn">{cantRaise}</span>}
         </p>
       ) : null}
+      {plan && plan.rows.some(r=>r.have<r.need) && <div className="guild-plan">
+        <strong>{g.damaged?"Repair":"Upgrade"} supplies</strong>
+        {plan.rows.map(({id,need,have,queued,source})=><div key={id}>
+          {ix.item(id).name} · {have}/{need} in store · {queued} queued{" "}
+          {source && <button className="btn small" onClick={()=>showFold("workshops","bench-"+source.workshop)}>
+            {ix.building(source.workshop).name} staffing
+          </button>}
+        </div>)}
+        {plan.jobs.length>0 && <>
+          <button className="btn small" disabled={!!plan.blocked} onClick={()=>act(t=>queueGatewayParts(ix,t,floor))}>
+            Queue missing parts · {gatewayCostWords(ix,{gold:plan.cost,materials:plan.inputs})}
+          </button>
+          <div>{plan.blocked} Return here to {g.damaged?"mend":"raise"} it once the parts are ready.</div>
+        </>}
+      </div>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { cantChallenge } from "./shards";
 import {fitDefenders} from "../raid";
 import {guildNight} from "../pressure";
 import {cagePlan,shaftRisk,rescueArrival} from "./cage";
@@ -656,6 +657,7 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
       return `The ${ix.monster(def.monster).name} is dead: there's nothing to sneak past.`;
   }
   return (
+    cantChallenge(ix,town) ??
     cantSeal(ix, town, town.orders) ??
     cantStone(ix, town, town.orders) ??
     cantCore(ix, town, town.orders)

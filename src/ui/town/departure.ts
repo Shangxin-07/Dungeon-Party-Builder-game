@@ -1,3 +1,5 @@
+import { stoneOrder } from "../../sim/expedition";
+import { shardPlace } from "../../sim/shards";
 import {
   addParty,
   fileDrift,
@@ -95,7 +97,7 @@ export async function confirmDeparture(
         },
       });
     checks.push({
-      label: "Save these edits to " + file!.name + " for future trips",
+      label: "Save these edits to " + file!.name + " for future trips" + (town.orders.stone || town.orders.bearer ? " (seal and challenge orders apply once)" : ""),
       disabled: () => !edited,
       onChange: (v: boolean) => {
         keep = v;
@@ -136,10 +138,15 @@ export async function confirmDeparture(
     if (kit && kitLines.length) crew = kitParty(ix, crew);
     return pack && added.length ? packSupplies(ix, crew) : crew;
   };
-  if (gap || risks.length || checks.length) {
+  if (gap || risks.length || checks.length || stoneOrder(base().orders) || base().orders.bearer) {
     const preview = () => {
       const ready = prepare();
       const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready, walk && canWalk())];
+      const stone=stoneOrder(ready.orders);
+      const {bearer}=ready.orders;
+      const source=bearer && shardPlace(ix,bearer).source;
+      if(stone)notes.unshift("Set the "+ix.item(stone).name+" on the stairs. Expect a surge from below. A new gateway starts Shut and can breach under pressure.");
+      if(source && source.kind==="bearer")notes.unshift("Challenge "+ix.monster(source.monster).name+" after walking the floor. The crew needs "+source.stand+" conscious levels to fight.");
       const mode = ready.orders.rescue
         ? " · " + (ready.orders.mission ?? "rescue")
         : edited

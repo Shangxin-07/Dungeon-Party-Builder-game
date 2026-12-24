@@ -1,3 +1,4 @@
+import { bearerTrails } from "../../sim/town/shards";
 import { choices as storyChoices, chosen } from "../../sim/town/routes";
 import { lossesOnFile, replacements, fillLoss } from "../../sim/town/relief";
 import { confirmKit } from "./kitPreview";
@@ -268,6 +269,7 @@ export function PartyPanel({
   const bestScout = party
     .map((h) => ({ name: h.name, value: heroSheet(ix, h).skills.scouting ?? 0 }))
     .sort((a, b) => b.value - a.value)[0];
+  const challenges=town.orders.lair || town.orders.stone || town.orders.core || town.orders.seal ? [] : bearerTrails(ix,town,floor).filter(row=>row.tracks>=3);
   const levels = party.reduce((n, h) => n + h.level, 0);
   const leads = floorClues(ix, town, floor, levels);
   const sr = ix.lib.scouting;
@@ -642,16 +644,18 @@ export function PartyPanel({
           >
             Hunt{" "}
             <select
-              value={town.orders.clearPercent ?? 0}
+              value={town.orders.bearer ?? town.orders.clearPercent ?? 0}
               onChange={(e) =>
                 act((t) =>
                   setOrders(ix, t, {
                     ...t.orders,
+                    bearer: challenges.find(row=>row.id===e.target.value)?.id,
                     clearPercent: Number(e.target.value) || undefined,
                   }),
                 )
               }
             >
+              {challenges.map(challenge=><option key={challenge.id} value={challenge.id}>Challenge {challenge.name} · {challenge.source.stand} levels · one trip</option>)}
               <option value={0}>just walk it</option>
               {[25, 50, 75, 100].map((p) => (
                 <option key={p} value={p}>
@@ -683,9 +687,9 @@ export function PartyPanel({
                 <option
                   key={id}
                   value={`stone:${id}`}
-                  title="Shut the stairs for good. The floor below sends everything it can up the stairs to stop it."
+                  title="Set a gateway that can breach under pressure. Be ready for a surge from below."
                 >
-                  shut them for good: the {ix.item(id).name}
+                  set a gateway: the {ix.item(id).name}
                 </option>
               ))}
               {barricadeChoices(ix, town).map(({ barricade: b, why }) => (
@@ -754,7 +758,7 @@ export function PartyPanel({
         <p className="mission small">
           Setting the {ix.item(town.orders.stone).name}: after floor {floor} is walked, the party
           sets it on the stairs below. The floor below will send everything it can up the stairs at
-          once, and there's no slipping away. Win, and nothing comes up those stairs again; lose or
+          once, and there's no slipping away. Win to control the gateway. Pressure can breach it. Lose or
           run, and the stone stays in the packs.
         </p>
       ) : null}

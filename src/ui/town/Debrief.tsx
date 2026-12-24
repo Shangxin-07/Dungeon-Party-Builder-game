@@ -1,3 +1,5 @@
+import { floorWay } from "../../sim/town/renown";
+import { sealCelebration } from "../../sim/town/stones";
 import {fatigueCost} from "../../sim/fatigue";
 import { runeHits, runeTotals } from "../../sim/equipment";
 /**
@@ -8,7 +10,7 @@ import { runeHits, runeTotals } from "../../sim/equipment";
  */
 import { onShowTarget } from "../Fold";
 import { useLayoutEffect, useState } from "react";
-import { timeBelow } from "../../sim/expedition";
+import { stoneOrder, timeBelow } from "../../sim/expedition";
 import {
   HAUL_RULES,
   haulPlan,
@@ -170,6 +172,14 @@ function Debrief({
   const net = balance?.net === undefined ? undefined : balance.net + expected;
   return (
     <div className="tally">
+      {r.orders.bearer && <p className="guild-plan">
+        {r.shards?.includes(r.orders.bearer) ? "Challenge won · Check the haul for the shard." :
+          "Challenge unfinished · The lair stays mapped for another attempt."}
+      </p>}
+      {r.stoneSet ? <section className="guild-plan good">
+        <strong>{ix.floor(r.stoneSet.floor).name} sealed · {ix.item(r.stoneSet.stone).name}</strong>
+        <p>{sealCelebration(r.stoneSet.floor)} {floorWay(ix,r.stoneSet.stone,r.stoneSet.floor)?.blessing.name} applies while the gateway holds. Check strain in the Hearthstone panel.</p>
+      </section> : stoneOrder(r.orders) && <p className="warn">Seal not set · The stairs remain unguarded by this stone. Check the returning packs or the lost party site.</p>}
       {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong> · Check the Pit for recovery and the fallen.</p>}
       {balance && <div className="guild-plan small">
         <strong>{net === undefined ? "Sale history unavailable" :

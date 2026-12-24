@@ -1,3 +1,7 @@
+import { planMaterials, queueJob } from "./workshops";
+import { floorWay } from "./renown";
+import { guildNight } from "../pressure";
+import type { DungeonState } from "../dungeon";
 /**
  * Gateways (M8.18, DESIGN.md §20): a set Seal Stone holds the stairs below
  * its floor, and the town chooses how much it lets up.
@@ -14,9 +18,8 @@
  * The dungeon side is in src/sim/dungeon.ts.
  */
 import type { GatewaySetting } from "../../content/types";
-import { gatewayDays, gatewayLimit, type StoneSeal } from "../dungeon";
+import { gatewayLimit, type StoneSeal } from "../dungeon";
 import type { Index } from "../library";
-import { stoneOf } from "../shards";
 import { type TownState, TownError } from "./state";
 import { book, edit, news, useMaterials } from "./internal";
 import { materialsShort, materialWords } from "./read";
@@ -72,6 +75,7 @@ export function raiseGateway(ix: Index, town: TownState, floor: number): TownSta
     const next = ix.lib.sealing.gateway.levels[s.level]!;
     useMaterials(t, next.materials);
     if (next.gold) book(t, "built", -next.gold);
+    s.raised = [...(s.raised ?? []), t.day];
     s.level += 1;
   });
 }
@@ -91,6 +95,18 @@ export function cantMendGateway(ix: Index, town: TownState, floor: number): stri
 export const mendCost = (ix: Index, s: StoneSeal) =>
   ix.lib.sealing.gateway.levels[s.level - 1]!.repair;
 
+export function gatewayParts(ix:Index,t:TownState,floor:number) {
+  const s=t.dungeon.stones[floor];
+  const cost=s && (s.damaged ? mendCost(ix,s) : nextGatewayLevel(ix,t,floor));
+  return cost && planMaterials(ix,t,{...cost,materials:cost.materials??{}});
+}
+
+export function queueGatewayParts(ix:Index,t:TownState,floor:number) {
+  const plan=gatewayParts(ix,t,floor);
+  if(!plan || plan.blocked) throw new TownError(plan?.blocked??"No gateway work available.");
+  return plan.jobs.reduce((state,r)=>queueJob(ix,state,r.workshop,r.id),t);
+}
+
 /** Mend a breached gateway: it holds again, as it was set. */
 export function mendGateway(ix: Index, town: TownState, floor: number): TownState {
   const why = cantMendGateway(ix, town, floor);
@@ -99,6 +115,8 @@ export function mendGateway(ix: Index, town: TownState, floor: number): TownStat
     const cost = mendCost(ix, s);
     useMaterials(t, cost.materials);
     book(t, "repairs", -cost.gold);
+    s.mended = [...(s.mended ?? []), t.day];
+    news(t, "The gateway below floor " + floor + " holds again. Its blessing has returned.", "good");
     s.damaged = false;
     s.strain = 0;
   });
@@ -120,23 +138,57 @@ export function gatewayCostWords(
   return gold && mats ? `${gold}, ${mats}` : gold || mats || "nothing";
 }
 
+// Project all stairs together. A deeper breach can change the flow upstairs.
+// Share a single projection across the header, advisor and individual panels.
+export const forecastHorizon = 90;
+const forecasts = new WeakMap<DungeonState, {ix:Index; key:string; days:Map<number,number>}>();
+function projection(ix:Index, dungeon:DungeonState) {
+  if(!Object.keys(dungeon.stones).length)return new Map<number,number>();
+  const key=JSON.stringify(dungeon);
+  const old=forecasts.get(dungeon);
+  if(old?.ix===ix && old.key===key) return old.days;
+  const days=new Map<number,number>();
+  const pending=Object.entries(dungeon.stones).filter(([,s])=>!s.damaged && s.setting!=="open");
+  let model=dungeon;
+  for(let night=1;night<=forecastHorizon && days.size<pending.length;night++){
+    model=guildNight(ix,model,true).dungeon;
+    for(const [floor] of pending){
+      const f=Number(floor);
+      if(!days.has(f) && model.stones[f]?.damaged) days.set(f,night);
+    }
+  }
+  forecasts.set(dungeon,{ix,key,days});
+  return days;
+}
+
+export function gatewayAlert(percent:number, damaged:boolean, open:boolean, days:number) {
+  if(damaged) return "Breached";
+  if(open) return "Open";
+  if(percent>=95 || days<=2) return "Urgent";
+  if(percent>=80 || days<=5) return "At risk";
+  if(percent>=60 || days<=10) return "Watch";
+  return "Holding";
+}
+
 /** Every gateway, for the town's panels: how it's set, how strained, and how long it may hold. */
 export function gatewaysNow(ix: Index, town: TownState) {
+  const forecast=projection(ix,town.dungeon);
   return Object.entries(town.dungeon.stones)
     .map(([f, s]) => {
       const floor = Number(f);
       const limit = gatewayLimit(ix, s);
+      const percent=Math.floor(100*s.strain/limit);
+      const days=forecast.get(floor)??Infinity;
       return {
         floor,
         stone: s.stone,
-        way: stoneOf(ix, s.stone)?.way,
+        way: floorWay(ix,s.stone,floor),
         setting: s.setting,
         level: s.level,
         damaged: s.damaged,
         strain: s.strain,
         limit,
-        percent: Math.round((s.strain / limit) * 100),
-        days: gatewayDays(ix, town.dungeon, floor),
+        percent, days, alert:gatewayAlert(percent,s.damaged,s.setting==="open",days),
         day: s.day,
         ...(s.by ? { by: s.by } : {}),
       };

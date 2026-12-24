@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M11.206–215 · Holding the stairs
+
+- Watch each gateway from the town bar. The estimate now projects up to 90 nights of dungeon growth and migration. Open the gate’s panel to order missing parts and find the benches.
+- Follow a shard-bearer through three scouting trips or qualifying hunts. Choose a one-trip challenge under Hunt once the lair is mapped. A longer hunt can still find it early.
+- See the forging path on the button and the seal order before departure. Read the result in the debrief and revisit the crew, blessing, repairs and upgrades in Journal → Story so far.
+- Each floor has its own celebration. The first shift’s board records the stairs held, and the Foreman’s marginal notes appear between chapters.
+
 ## M11.196–205 · Story progression
 
 - Follow the first shift from the mining camp to the last stone. The watch keeps the original names even after the roster changes.

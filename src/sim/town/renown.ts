@@ -50,12 +50,32 @@ export function gainRenown(ix: Index, t: TownState, deed: RenownDeed, n = 1): vo
     );
 }
 
+// Each stair keeps the benefits of its forging path and adds a local gift.
+const gifts:Record<number,[string,string,BuildingEffect]>={
+  2:["Warren watch","+1 town defence.",{type:"defence",amount:1}],
+  3:["Rest for the dead","+1 morale at rest.",{type:"restMorale",amount:1}],
+  4:["Spring water","+0.25 healing.",{type:"healing",amount:0.25}],
+  5:["Old hands","+1 training XP.",{type:"trainingXp",amount:1}],
+  6:["Keeper’s vigil","+2 town defence.",{type:"defence",amount:2}],
+  7:["Banked coals","+2 morale at rest.",{type:"restMorale",amount:2}],
+  8:["Prism light","+2% XP.",{type:"xpPercent",amount:2}],
+  9:["Warm stone","+0.5 healing.",{type:"healing",amount:0.5}],
+};
+
+export function floorWay(ix:Index,stone:string,floor:number){
+  const way=stoneOf(ix,stone)?.way;
+  const gift=gifts[floor];
+  if(!way || !gift)return way;
+  const [name,text,effect]=gift;
+  return {...way,blessing:{name,text:way.blessing.text+" "+text,effects:[...way.blessing.effects,effect]}};
+}
+
 /** The gateways holding now, and the blessing each gives. Breached ones give nothing. */
 export function blessings(ix: Index, town: TownState) {
   return Object.entries(town.dungeon.stones)
     .filter(([, s]) => !s.damaged)
     .flatMap(([f, s]) => {
-      const way = stoneOf(ix, s.stone)?.way;
+      const way = floorWay(ix,s.stone,Number(f));
       return way ? [{ floor: Number(f), way }] : [];
     });
 }

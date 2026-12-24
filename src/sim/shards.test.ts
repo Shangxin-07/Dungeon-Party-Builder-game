@@ -117,6 +117,17 @@ describe("shard sets", () => {
 describe("shard-bearers", () => {
   const all = ["diggings-bearer"];
 
+  it("a mapped challenge finds the bearer even above the hunting threshold",()=>{
+    for(const seed of [1,2,3]){
+      const orders={...DEFAULT_ORDERS,targetFloor:1,bearer:"diggings-bearer"};
+      const r=runExpedition(ix,party(8,seed),orders,seed,thinned(38),{shards:all});
+      expect(r.kills).toContain("skrag-shardcrown");
+      expect(r.shards?.filter(id=>id===orders.bearer)).toHaveLength(1);
+      const gone=runExpedition(ix,party(8,seed),orders,seed,thinned(38),{shards:[]});
+      expect(gone.kills).not.toContain("skrag-shardcrown");
+    }
+  });
+
   it("never meet a party just passing through", () => {
     for (let seed = 1; seed <= 30; seed++) {
       const r = runExpedition(ix, party(5, seed), DEFAULT_ORDERS, seed, thinned(10), {

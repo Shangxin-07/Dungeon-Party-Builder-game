@@ -54,6 +54,8 @@ export interface StandingOrders {
    * percent of the monsters living there are dead. Retreat orders still apply.
    */
   clearPercent?: number;
+  /** One trip only. Follow a mapped trail instead of rolling extra hunts. */
+  bearer?: string;
   /**
    * Seal the stairs below the target floor (M7.16, DESIGN.md §18.3b) with
    * this barricade (content/barricades/): once the floor is walked, before

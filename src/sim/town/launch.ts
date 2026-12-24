@@ -191,6 +191,7 @@ export function launch(
   delete t.orders.lair;
   // So is a hunt (M7.10): one party clearing a floor mustn't send the next
   // party, fresh recruits perhaps, off to clear it too. Parties on file keep theirs.
+  delete t.orders.bearer;
   delete t.orders.clearPercent;
   // And so is sealing the stairs (M7.16): it uses up what's in the store.
   delete t.orders.seal;

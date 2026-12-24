@@ -8,6 +8,8 @@ import {reconstruction} from "../src/sim/town/buildings";
 import {dependency} from "../src/sim/town/buildings";
 import {awaySet} from "../src/sim/town/read";
 import {sealStoneId} from "../src/content/types";
+import {gatewaysNow} from "../src/sim/town/gateways";
+import {bearerTrails,cantChallenge} from "../src/sim/town/shards";
 import {setStone} from "../src/sim/town/stones";
 import {cantQueue,canWork,chainQuote,queueChain,benchOf} from "../src/sim/town/workshops";
 /**
@@ -634,6 +636,11 @@ function step(t: TownState): TownState {
     targetFloor: destination,
     clearPercent: hunt || undefined,
   });
+  if(flag("follow-clues") && !t.orders.rescue && !t.orders.mission) {
+    const trail=bearerTrails(ix,t,destination).find(tr=>tr.tracks>=3 &&
+      !cantChallenge(ix,t,{...t.orders,clearPercent:undefined,bearer:tr.id}));
+    if(trail)t=setOrders(ix,t,{...t.orders,clearPercent:undefined,bearer:trail.id});
+  }
   if(flag("first-stone") && !t.orders.rescue && !Object.keys(t.dungeon.stones).length) {
     const id=ix.lib.shards.map(set=>sealStoneId(set,"cleansed")).find(id=>t.materials[id]);
     if(id) t=setStone(ix,t,id);
@@ -778,6 +785,16 @@ function play(seed: number, print: boolean) {
       const stage={day:t.day,depth,renown:t.renown,pages:Object.keys(t.story).length,shards:finds.length};
       if(finds.length)first.discovery??=stage;
       if(ix.lib.shards.some(set=>(t.materials[set.item]??0)>=set.shards.length))first.fullSet??=stage;
+      // At first placement, fork a copy and let the town run without new
+      // orders. Compare this with the active campaign, where hunts can help.
+      if(flag("gateway-check") && !first.sealed && Object.keys(t.dungeon.stones).length){
+        const g=gatewaysNow(ix,t)[0]!;
+        let idle=structuredClone(t);
+        while(!idle.closed && !idle.dungeon.stones[g.floor]?.damaged && idle.day<t.day+90)
+          idle=rest(ix,idle,heroNames);
+        first.gateway={floor:g.floor,estimate:g.days,observed:idle.dungeon.stones[g.floor]?.damaged?idle.day-t.day:null};
+      }
+      if(Object.values(t.dungeon.stones).some(s=>s.damaged))first.breach??=stage;
       if(Object.keys(t.dungeon.stones).length)first.sealed??=stage;
       if([30,60,90,days].includes(t.day)&&lastSnapshot!==t.day){lastSnapshot=t.day;progress.push({
         ...stage,next:storyStep(ix,t).goal,

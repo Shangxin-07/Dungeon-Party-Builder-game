@@ -326,7 +326,10 @@ export function tidyBenches(t: TownState): void {
 /** Direct components only. Credit unfinished batches without spending them
  * before they reach the store. The final job is always a separate choice. */
 export function componentPlan(ix:Index,t:TownState,recipe:string){
-  const target=ix.recipe(recipe);
+  return planMaterials(ix,t,ix.recipe(recipe));
+}
+
+export function planMaterials(ix:Index,t:TownState,target:{materials:Readonly<Record<string,number>>;gold?:number}){
   const rows=Object.entries(target.materials).map(([id,need])=>{
     const have=t.materials[id]??0;
     const source=ix.lib.recipes.find(r=>r.makes===id);

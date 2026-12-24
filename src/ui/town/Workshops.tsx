@@ -220,7 +220,7 @@ const stoneFloor = (r: RecipeDef) => Number(/floor (\d+)/.exec(ix.item(r.makes).
 /**
  * What a workshop can make (M9.02): the thing's icon, the button, and the cost
  * as material icons with the days and the stat that speeds it. Seal stones
- * go by their floor ("Floor 3"), the whole name on hover.
+ * show both the forging path and the floor.
  */
 function RecipeList({
   town,
@@ -265,7 +265,7 @@ function RecipeList({
                 .join(". ")}
               onClick={() => act((t) => queueJob(ix, t, id, r.id))}
             >
-              {stones ? `Floor ${stoneFloor(r)}` : `Make ${name}`}
+              {stones ? ix.item(r.makes).name : `Make ${name}`}
             </button>
             <span className="recipe-cost">
               {slot&&<details><summary>Compare {item.name} with current gear</summary>

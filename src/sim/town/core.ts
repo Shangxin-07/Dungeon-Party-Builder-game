@@ -38,6 +38,7 @@ export function setCore(ix: Index, town: TownState, on: boolean): TownState {
   // The heart is the whole trip: no stairs to see to as well.
   delete t.orders.seal;
   delete t.orders.stone;
+  delete t.orders.bearer;
   return t;
 }
 

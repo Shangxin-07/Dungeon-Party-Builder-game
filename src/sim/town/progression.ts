@@ -1,8 +1,8 @@
 import type { Index } from "../library";
-import { monsterTier, monsterNeeds } from "../research";
+import { knownMonsters, monsterTier, monsterNeeds } from "../research";
 import { shardPlace, stoneOf } from "../shards";
 import { standing } from "./read";
-import { shardProgress, type ShardStatus } from "./shards";
+import { huntHint, shardProgress, type ShardStatus } from "./shards";
 import type { TownState } from "./state";
 import { benches, costWords } from "./workshops";
 import { sealStoneId } from "../../content/types";
@@ -30,20 +30,21 @@ function clue(ix: Index, t: TownState, s: ShardStatus, levels: number): Step {
   if (source.kind === "bearer")
     return trip(
       levels >= source.stand ? 4 : 7,
-      "More orders → thin it out. During extra fights at " +
-        Math.round(source.below * 100) +
-        "% capacity or less the bearer may appear. It takes " +
-        source.stand +
-        " combined levels of conscious heroes to face it. Longer hunts risk exhaustion.",
+      huntHint(t.shards[s.id]?.tracks??0,source.stand,ix.monster(source.monster).name),
     );
   const missing = source.monsters.filter((m) => monsterTier(ix, t, m) < 2);
-  const met = missing.find((m) => monsterTier(ix, t, m) === 1);
+  const known=knownMonsters(t);
+  const met = missing.find((m) => known.has(m) && monsterTier(ix, t, m,known) === 1);
   if (missing.length && !met)
     return trip(
       6,
       "The Library needs reports of " +
-        missing.map((m) => ix.monster(m).name).join(" and ") +
-        " before it can map this shard.",
+        missing.map(m=>{
+          const monster=ix.monster(m);
+          const floor=Math.ceil(monster.variant?.minLevel??0);
+          return monster.name+(floor && floor<=t.dungeon.floors.length ? " (try floor "+floor+" · "+ix.floor(floor).name+")":"");
+        }).join(" and ") +
+        " before it can map this shard. Encounter the monster to unlock its desk topic. Partial research alone does not unlock it.",
     );
   const work = met
     ? "Study " +
