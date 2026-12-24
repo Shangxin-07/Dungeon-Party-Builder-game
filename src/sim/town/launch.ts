@@ -182,6 +182,7 @@ export function launch(
         : `for floor ${orders.targetFloor}`;
   news(t, `${called} set off ${goal}.${ride.lift?" Cage booked for "+ride.cost+" gold.":""} Expected back on day ${expected}.`);
   delete t.editedFor;
+  delete t.restoreCrew;
   t.party = [];
   t.porters = [];
   delete t.leader;

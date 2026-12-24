@@ -90,6 +90,10 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
           other.relationship=b.relationship="friends";
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
           memory(t,h,"Old hands",friend.name+fragment(t,"friendship",[
+            " left a place for me at the noisy end of the table."," took the long watch so I could finish a letter.",
+            " carries a spare lace since the day my boot came apart."," spotted my bad hand and cut my bread without a word.",
+            " saves the burnt bits for me."," has learnt my trick for getting burrs out of wool.",
+            " knows which stories I tell when I’m scared."," whistles the second half whenever I start a tune.",
             " taps a rhythm on my shield when I start to panic."," always swaps me the heel of the loaf.",
             " can find my laugh in a crowded room."," calls the long way home our shortcut.",
             " has learnt to undo my pack with one hand."," keeps the worst jokes for the climb back.",
@@ -149,10 +153,16 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
       b?.returns?"I came home with "+m.name+" "+b.returns+(b.returns===1?" time. ":" times. "):m.name+fragment(t,"tribute",["’s chair is empty. "," left a coat on the peg. I can’t move it. "," still has a tick beside their name on the slate. "," should be here for the roll call. "," won’t need waking for the watch. "]))+
       (q?keepsakes[q.key]+" "+voice(h,"May I finish the search?","Let me see this through.","This is mine to settle."):
       voice(h,"Can we do something for them?","What do we do with their things?","Somebody’s going to pay."));
-    const words=(again&&!q&&!guilt?("And "+m.name+". "+[
+    const raised=m.record.returnsFromDeath?.at(-1);
+    const repeat=raised && h ? m.name+" came back to us on day "+raised.day+". "+
+      fragment(t,"second-loss",["I kept the extra place set. I thought we’d need it again.",
+        "I can still hear the cheer that went up. I wish I could hear it now.",
+        "We had more time than I thought we would. It still wasn’t enough."])+
+      (guilt?" They saved me today. I couldn’t save them.":"")+(q?" Let me finish what they started.":"") : undefined;
+    const words=(repeat??(again&&!q&&!guilt?("And "+m.name+". "+[
       "I can’t take in another name today.","We’ll have to tell the others together.","Give me a moment before we go on.",
       "Someone help me gather up their things.","I’m staying for the whole roll call."
-    ][draw(t,"roll-call",5)]):line)+(risk?" You sent "+m.name+" "+risk+". You knew the risk.":"");
+    ][draw(t,"roll-call",5)]):line))+(risk?" You sent "+m.name+" "+risk+". You knew the risk.":"");
     (s.tributes??=[]).push({risk,guilt,id:id+"-"+t.day,day:t.day,fallen:id,name:m.name,who:h?.id,floor:Math.max(1,m.floor),words});
     news(t,words,"story");
   }

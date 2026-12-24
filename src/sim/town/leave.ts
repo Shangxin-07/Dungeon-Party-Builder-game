@@ -1,3 +1,4 @@
+import { rememberLineup } from "./lineup";
 import {aftermath,finishRecovery} from "./aftermath";
 import {followRequest} from "./followUps";
 import {active,closeRequest,openVisit} from "./visitHistory";
@@ -95,7 +96,9 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
   p.away.push(visit);
   (p.visits[id]??={})[kind]=t.day;
   if(q)clearNeed(t,p,q);
+  if(t.party.includes(id)) rememberLineup(t);
   t.party=t.party.filter(x=>x!==id);
+  if(t.restoreCrew) t.restoreCrew.selected=t.restoreCrew.selected.filter(x=>x!==id);
   if(t.leader===id)delete t.leader;
   return back;
 }

@@ -14,8 +14,8 @@ export const TIER_NAMES = ["Unknown", "Met", "Studied", "Mastered"] as const;
 export const theName = (name: string) => (/^the /i.test(name) ? name : `the ${name}`);
 
 /** Every monster anyone in the guild (living, departed or dead) has met. */
-export function knownMonsters(town: TownState): Set<string> {
-  const out = new Set<string>(town.fieldwork?.reports);
+export function knownMonsters(town: TownState, includeReports=true): Set<string> {
+  const out = new Set<string>(includeReports ? town.fieldwork?.reports : undefined);
   for (const r of Object.values(town.records)) for (const m of r.seen) out.add(m);
   for (const m of town.memorial) for (const s of m.record.seen) out.add(s);
   return out;

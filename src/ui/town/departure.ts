@@ -149,11 +149,13 @@ export async function confirmDeparture(
     if (kit && kitLines.length) crew = kitParty(ix, crew);
     return pack && added.length ? packSupplies(ix, crew) : crew;
   };
-  if (gap || risks.length || checks.length || stoneOrder(base().orders) || base().orders.bearer) {
+  if (gap || risks.length || checks.length || stoneOrder(base().orders) || base().orders.bearer || base().orders.core) {
     const preview = () => {
       const ready = prepare();
       const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready, walk && canWalk())];
       const stone=stoneOrder(ready.orders);
+      const heart=ready.orders.core && ix.lib.hearts.find(h=>h.floor===ready.orders.targetFloor);
+      if(heart) notes.unshift("Shut off the "+heart.stone+" · "+ready.party.length+" heroes. After walking the floor, face "+ix.monster(heart.guardian).name+" and its escort. HP retreat orders cannot interrupt this fight. Check healing and supplies before leaving.");
       const {bearer}=ready.orders;
       const source=bearer && shardPlace(ix,bearer).source;
       if(stone)notes.unshift("Set the "+ix.item(stone).name+" on the stairs. Expect a surge from below. A new gateway starts Shut and can breach under pressure.");

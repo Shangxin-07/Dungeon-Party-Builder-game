@@ -177,7 +177,7 @@ export function assignBench(
   leaveBench(t, heroId);
   if (!shopId) return t;
   const worker = findHero(t, heroId)!;
-  if (!canWork(worker, awaySet(t)) || worker.untrained) throw new TownError("Choose a trained, fit worker at home.");
+  if (!canWork(worker, awaySet(t))) throw new TownError("Choose a fit worker at home (hero or porter).");
   const shop = ix.building(shopId);
   const open = benches(ix, t, shopId);
   if (!open) throw new TownError(`The ${shop.name} isn't working.`);
@@ -205,7 +205,7 @@ export function workRate(ix: Index, h: Hero, r: RecipeDef): number {
 
 /** Can this hero work a bench today? At home, on their feet, and not nursing an injury. */
 export const canWork = (h: Hero, away: ReadonlySet<string>) =>
-  !away.has(h.id) && h.condition === "ok" && h.hp > 0 && !h.injuries.length;
+  (!h.untrained || !!h.porter) && !away.has(h.id) && h.condition === "ok" && h.hp > 0 && !h.injuries.length;
 
 /** Townsfolk at a workshop's benches today (M7.15): in the seats the heroes leave. */
 export function availableBenches(ix: Index, town: TownState, shopId: string, away:ReadonlySet<string>=awaySet(town)) {
@@ -423,7 +423,7 @@ export function benchWarnings(ix:Index,t:TownState) {
   const away=awaySet(t);
   const leaving=new Set([...t.party,...t.porters]);
   const remaining=new Set([...away,...leaving]);
-  const spare=t.roster.filter(h=>!h.untrained&&!onTownDuty(t,h)&&canWork(h,remaining));
+  const spare=t.roster.filter(h=>!onTownDuty(t,h)&&canWork(h,remaining));
   return openWorkshops(ix,t).flatMap(id=>{
     const w=shopOf(t,id), job=w.queue[0];
     if(!job || hands(ix,t,id,remaining).length)return [];
@@ -452,7 +452,7 @@ export function reliefWorker(ix:Index,t:TownState,id:string){
   const away=awaySet(t);
   if(!job || !benches(ix,t,id) || hands(ix,t,id,away).length)return;
   const recipe=ix.recipe(job.recipe);
-  const spare=t.roster.filter(h=>!h.untrained && !onTownDuty(t,h) && canWork(h,away))
+  const spare=t.roster.filter(h=>!onTownDuty(t,h) && canWork(h,away))
     .sort((a,b)=>workRate(ix,b,recipe)-workRate(ix,a,recipe))[0];
   if(!spare)return;
   const workers=shopOf(t,id).workers;

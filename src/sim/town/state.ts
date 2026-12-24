@@ -362,6 +362,7 @@ export interface TownState {
   parties: SavedParty[];
   /** Only a manual edit for this selection can override a quick send. */
   editedFor?: string[];
+  restoreCrew?: {heroes:string[]; selected:string[]; leader?:string};
   /** Bodies brought home, waiting for the Temple or the Graveyard (DESIGN.md §10). */
   bodies: Body[];
   /** Guild mates the dungeon kept, risen as the undead. */

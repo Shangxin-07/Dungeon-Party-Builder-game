@@ -99,7 +99,9 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
     const discovery=id?" +"+points+" research on "+ix.monster(id).name+".":" We copied a field dressing pattern. +1 bandages.";
     if(forbidden){
       nudgeMorale(ix,h,-3,"Forbidden pages",t.day);
-      return say("The chained folio",x.name+" read the cipher. "+voice(h,"I wish we’d left it locked.","That’s my handwriting. How?","I know what it costs now.")+" I lost 3 morale."+discovery);
+      return say("The chained folio",x.name+fragment(t,"cipher",[" read the cipher. "," found the key under the wax. "," held the page to a mirror. ",
+        " read every third word aloud. "," picked out the letters by touch. "," spotted a second hand beneath the ink. ",
+        " lined the holes up against the lamp. "," read the first letter of each line. "])+voice(h,"I wish we’d left it locked.","That’s my handwriting. How?","I know what it costs now.")+" I lost 3 morale."+discovery);
     }
     return say("Two sets of notes",[
       x.name+" traced the drawings while I translated the margins.",
@@ -160,8 +162,11 @@ export function spend(ix:Index,t:TownState,h:Hero){
   if(!friend)return;
   const x=home.get(friend.id)!;
   const given=friend.gifts??=[];
-  let gift=draw(t,"keepsake-gift",keepsakes.length);
-  while(given.includes(gift))gift=(gift+1)%keepsakes.length;
+  const start=draw(t,"keepsake-gift",keepsakes.length);
+  const counts=t.sceneCounts??={};
+  const gift=keepsakes.map((_,i)=>(start+i)%keepsakes.length).filter(i=>!given.includes(i))
+    .sort((a,b)=>(counts["gift/"+a]??0)-(counts["gift/"+b]??0))[0]!;
+  counts["gift/"+gift]=(counts["gift/"+gift]??0)+1;
   given.push(gift);
   credit(t,h,-4);
   nudgeMorale(ix,x,3,"A gift",t.day);

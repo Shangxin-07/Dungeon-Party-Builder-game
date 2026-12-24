@@ -347,6 +347,12 @@ export const pageant = legacy.pastime.indexOf("pageant-tree");
 
 // A second telling stays attached to the request, even across a reload.
 export const alternatives:Partial<Record<StoryId,Episode>>={
+  dyes:[
+    "The dyers want a green that won’t fade in the sun. I’ve been saving onion skins.",
+    "They washed my sample three times. Still green. They put my name in the register.",
+    "They hung the samples on the line today. Mine would have been the only green.",
+    "A little hank of wool arrived. They’ve named the colour after the valley."
+  ],
   clerk:[
     "There’s one place at the records desk. I have to read a page that’s been through a flood.",
     "I found the missing name in the blotting paper. They let me stamp the page.",

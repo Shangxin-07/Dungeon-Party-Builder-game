@@ -1,3 +1,4 @@
+import {draw} from "./town/episodes";
 import {describe,it,expect} from "vitest";
 import {heroNames,library} from "../content";
 import {indexLibrary} from "./library";
@@ -11,6 +12,11 @@ const copy=(t:TownState)=>importSave(ix,exportSave(t,new Date()));
 function ready(place="tavern"){
   const t=autoStart(ix,newTown(ix,heroNames,1));
   t.buildings[place]=1;
+  // Select the fencing manual in this fixture, independent of campaign order.
+  if(place==="library")for(let i=0;i<5;i++){
+    (t.sceneCounts??={})["shelf-0"]=i;
+    if(draw(structuredClone(t),"shelf-0",5)===0)break;
+  }
   for(const h of t.roster)t.records[h.id]!.trips=2;
   const [a,b]=t.roster;
   for(const [x,y] of [[a!,b!],[b!,a!]] as const)

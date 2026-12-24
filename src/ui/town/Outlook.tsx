@@ -8,6 +8,15 @@ import type { TownState } from "../../sim/town";
 import { ix } from "../game";
 import type { Act } from "./shared";
 
+function reasons(rows:import("../../sim/town/convictions").Reflection["reasons"]) {
+  const groups=new Map<string,number[]>();
+  for (const r of rows) {
+    const text=(r.disputed?"Overruled · ":"")+r.why.replace(/^Trip \d+ · /,"");
+    groups.set(text,[...(groups.get(text)??[]),r.day]);
+  }
+  return [...groups].map(([text,days])=><p key={text}>{days.length>1?"Days ":"Day "}{days.join(", ")} · {text}</p>);
+}
+
 export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Act }) {
   const rec = town.records[h.id];
   const change = rec?.reflection;
@@ -19,7 +28,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
         (last.accepted ? ix.alignment(last.from).name+" → "+ix.alignment(last.considered).name
                        : "Stayed "+ix.alignment(last.from).name)}
         {until > town.day && " · settled until day "+until}</summary>
-      {last && <><p>{last.words}</p>{last.reasons.map((r,i)=><p key={i}>Day {r.day} · {r.disputed && "Overruled · "}{r.why}</p>)}</>}
+      {last && <><p>{last.words}</p>{reasons(last.reasons)}</>}
       {until > town.day && <p>New experiences start counting again on day {until}.</p>}
     </details>
   ) : null;
@@ -33,11 +42,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
         {ready ? "Reconsider alignment" : "Second thoughts"} · {current.name} → {next.name} ·{" "}
         {change.reasons.length}/{threshold}
       </summary>
-      {change.reasons.map((r, i) => (
-        <p key={i}>
-          Day {r.day} · {r.disputed && "Overruled · "}{r.why}
-        </p>
-      ))}
+      {reasons(change.reasons)}
       <p>
         {next.name} · {next.blurb}{" "}
         {next.rules

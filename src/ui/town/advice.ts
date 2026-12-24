@@ -69,6 +69,10 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
   };
   const stores = (text: string): Action => ({ text, label: "Sell spare gear", fold: "market", target: "store-room" });
   if (!home.length && !t.outings.length && !t.camp) {
+    if (t.freeHires && t.recruits.length) return {
+      text:"Your first recruits are waiting. Choose their classes and kit them out. Post a hand on salvage for timber.",
+      label:"Meet recruits", fold:"recruits", target:"recruits-heading"
+    };
     const cost = t.recruits.length ? Math.min(...t.recruits.map(h => hirePrice(ix, t, h)))
       : t.freeHires ? 0 : ix.lib.town.hireCost;
     if (t.gold < cost) {

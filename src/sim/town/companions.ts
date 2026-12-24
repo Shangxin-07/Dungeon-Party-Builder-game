@@ -361,22 +361,27 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
       const tie=tieBetween(ix,h,friend)?.tie.id;
       if (tie==="bad-blood" || tie==="old-score") return [];
       const incident=b.savedOn===t.day || b.revived?.day===t.day;
+      const master=opinion(t,h.id);
+      const proof=master.breaches>=2 && master.score<0;
+      const ambitious=h.motivation==="knowledge" || h.motivation==="glory";
+      const target=ambitious && b.returns>=3 ? (floor===1 && b.returns>=6 ? 2 : floor>=2 ? floor : undefined) : undefined;
+      if(!incident && !proof && (t.day-(t.sceneCounts?.lastCompanionAsk ?? -8)<8 ||
+        (!target && t.party.includes(h.id)&&t.party.includes(friend.id)))) return [];
       const previous=recent(h.id);
       if(!incident && previous.some(q=>t.day-q.answered!<8)) return [];
       const score=(previous.length?-24:0)+Math.min(trust(b),10)+(outside?12:0)+(b.savedOn===t.day || b.revived?.day===t.day?20:0)+(h.motivation==="comrades"?2:0)+(tie?1:0);
-      return [{h,b,score}];
+      return [{h,b,score,target}];
     });
   });
   const choice=choices.sort((a,b)=>b.score-a.score)[0];
   if (!choice) return;
-  const {h,b}=choice;
+  const {h,b,target}=choice;
+  (t.sceneCounts??={}).lastCompanionAsk=t.day;
   b.askedOn=t.day;
   const reason=b.revived && b.revived.day>=(b.savedOn??0) ?
     b.name+" got me back on my feet on floor "+b.revived.floor+"." : b.savedOn ? b.name+" was on the crew that brought me home on day "+b.savedOn+"." :
     b.connection && b.returns<2 ? b.name+" is my "+b.connection+". I knew them before I joined." :
     "We’ve come home together "+(b.returns===1?"once":b.returns===2?"twice":b.returns===3?"three times":b.returns+" times")+".";
   const m=opinion(t,h.id);
-  const ambitious=h.motivation==="knowledge" || h.motivation==="glory";
-  const target=ambitious && b.returns>=3 ? (floor===1 && b.returns>=6 ? 2 : floor>=2 ? floor : undefined) : undefined;
   book.requests.push({id:"crew-"+o.id,prior:m.breaches,proof:m.breaches>=2 && m.score<0,...(target ? {target} : {}),who:h.id,friend:b.id,name:b.name,day:t.day,reason,state:"open"});
 }

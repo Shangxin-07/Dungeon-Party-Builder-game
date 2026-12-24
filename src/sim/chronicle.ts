@@ -1,6 +1,6 @@
 import { approach, pursuits } from "./town/threads";
 import {otherTrails} from "./otherTrails";
-import {draw,rotate} from "./town/episodes";
+import {draw} from "./town/episodes";
 import type { Hero } from "./hero";
 import type { Index } from "./library";
 import type { ExpeditionResult } from "./expedition";
@@ -152,7 +152,7 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
   }
   if(rec.unfinishedTrail?.heir)return;
   if(!life.stage&&rooms.has(1)&&life.branch===undefined){
-    life.branch=rotate(t,"trail-"+h.backstory,2)+2*(1+approach(t,h,"trail/"+h.backstory));
+    life.branch=draw(t,"trail-"+h.backstory,2)+2*(1+approach(t,h,"trail/"+h.backstory));
   }
   const path=trail(h);
   if(life.stage===0&&rooms.has(1)){

@@ -6,7 +6,7 @@ import type { TownState } from "../../sim/town";
 import { pending } from "../../sim/town/companions";
 import { showFold } from "../Fold";
 import { tripKey } from "./shared";
-import { casualties } from "./casualties";
+import { casualties, heartReport } from "./casualties";
 import type { Need } from "./needs";
 
 export function Briefing({town,needs,risk}:{town:TownState;needs:Need[];risk?:string}) {
@@ -22,7 +22,7 @@ export function Briefing({town,needs,risk}:{town:TownState;needs:Need[];risk?:st
     {items.map(n=><button className="link" key={n.key} onClick={()=>showFold(n.fold,n.target)}>{n.text}</button>)}</div>;
   if (!trips.length && !promises.length && !risk && !important.length && !deadlines.length && !stalled.length) return null;
   return <details className="briefing small" key={town.day}>
-    <summary>Morning briefing · day {town.day}{today>0 && <strong className="warn"> · {today} due today</strong>}{deadlines.length>today && " · "+(deadlines.length-today)+" due tomorrow"} {trips.length?" · "+trips.length+" trip report"+(trips.length===1?"":"s"):""}
+    <summary>Morning briefing · day {town.day}{!!stalled.length && <strong className="warn"> · Work paused · {stalled.map(id=>ix.building(id).name).join(", ")}</strong>}{today>0 && <strong className="warn"> · {today} due today</strong>}{deadlines.length>today && " · "+(deadlines.length-today)+" due tomorrow"} {trips.length?" · "+trips.length+" trip report"+(trips.length===1?"":"s"):""}
       {promises.length?" · "+promises.length+" promise"+(promises.length===1?"":"s"):""}</summary>
     {risk && <button className="link" onClick={()=>showFold("pit","wall-plan")}>{risk}</button>}
     {section("Safety",group(["lost","bodies","losses","outing"]))}
@@ -31,7 +31,7 @@ export function Briefing({town,needs,risk}:{town:TownState;needs:Need[];risk?:st
     </button>}
     {section("Crew and supplies",group(["raises","levelups","restock","haul"]))}
     {trips.map(t=><button key={t.seed+":"+(t.account?.by??"")} className="link" onClick={()=>showFold("back","trip-"+tripKey(t))}>
-      {t.name??"Party"} · {casualties(t)|| (t.account?"partial account":"floor "+t.result.deepestFloor+" · "+t.result.outcome)}</button>)}
+      {t.name??"Party"} · {[heartReport(t),casualties(t)].filter(Boolean).join(" · ")|| (t.account?"partial account":"floor "+t.result.deepestFloor+" · "+t.result.outcome)}</button>)}
     {promises.map(q=><button className="link" key={q.id} onClick={()=>showFold("party","crew-requests")}>
       {town.roster.find(h=>h.id===q.who)?.name??"Companion"} + {q.name} · {q.state==="apart"?"repair by day "+q.deadline:"next trip"}{q.target?" · floor "+q.target+"+":""}</button>)}
     {section("Town",group(["offers","damaged","idle"]))}

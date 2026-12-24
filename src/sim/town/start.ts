@@ -91,7 +91,7 @@ export function newTown(
   ix: Index,
   names: readonly string[],
   seed: number,
-  opts: { camp?: boolean } = {},
+  opts: { camp?: boolean; skipOpening?:boolean } = {},
 ): TownState {
   const rules = ix.lib.town;
   const opening = opts.camp ? ix.lib.opening : undefined;
@@ -153,6 +153,11 @@ export function newTown(
   // and kits them out from the store room (or calls autoStart).
   for (let i = 0; i < rules.startingRecruits; i++) town.recruits.push(makeRecruit(ix, town, names));
   if (!opening) {
+    if (opts.skipOpening) {
+      town.buildings.palisade = 1;
+      town.buildings.gate = 1;
+      town.materials.timber = (town.materials.timber ?? 0) + 8;
+    }
     // The guild starts delving at once: the story opens (M8.21).
     storyDay(ix, town);
     return town;

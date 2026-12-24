@@ -33,7 +33,7 @@ import {
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
-import { casualties, firstDebrief } from "./casualties";
+import { casualties, firstDebrief, heartReport } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
@@ -172,6 +172,7 @@ function Debrief({
   const net = balance?.net === undefined ? undefined : balance.net + expected;
   return (
     <div className="tally">
+      {heartReport(trip) && <p className="guild-plan">{heartReport(trip)}</p>}
       {r.orders.bearer && <p className="guild-plan">
         {r.shards?.includes(r.orders.bearer) ? "Challenge won · Check the haul for the shard." :
           "Challenge unfinished · The lair stays mapped for another attempt."}
@@ -586,7 +587,8 @@ function summary(trip: TripReport): string {
   if (trip.account)
     return `${name} (${when}): ${trip.account.by} came home alone and says they left the party on floor ${trip.account.floor}.`;
   const time = r.hours !== undefined ? `, ${timeBelow(r.hours)} below` : "";
-  if (casualties(trip)) return name + " (" + when + ") · " + casualties(trip) + " · deepest floor " + r.deepestFloor + ".";
+  const result=[heartReport(trip),casualties(trip)].filter(Boolean).join(" · ");
+  if(result) return name+" ("+when+") · "+result+" · deepest floor "+r.deepestFloor+".";
   const coin = trip.coins ?? trip.goldEarned;
   return (
     `${name} (${when}${time}) reached floor ${r.deepestFloor} and ${WHAT[r.outcome]}.` +

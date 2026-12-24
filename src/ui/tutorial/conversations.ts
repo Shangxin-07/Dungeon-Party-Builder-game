@@ -1,3 +1,4 @@
+import { shardSummary } from "../../sim/town/shards";
 import { eveningDue, pauseReason } from "../../sim/town/evenings";
 import { sealCelebration } from "../../sim/town/stones";
 import { huntHint } from "../../sim/town/shards";
@@ -267,7 +268,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   }
   const floors = shardProgress(ix,t);
   const found = floors.flatMap(f=>f.shards).filter(s=>s.state==="found").length;
-  const need = floors.reduce((n,f)=>n+f.need,0);
+
   const stones = jump("See shard clues","hearthstone");
   const step = storyStep(ix,t);
   const lastFind = Math.max(t.story["the-day-book"] ?? 0, ...Object.values(t.shards).map(s => s.found ?? 0));
@@ -276,7 +277,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       text:step.goal+" "+step.text, action:step.fold==="research"?jump("Open research","research"):stones});
   if (found) {
     add({id:"first-shard",priority:"story",title:"A piece of the Hearthstone",
-      text:"That fragment fits the break in the old ward! Collect a floor’s shards to forge its Seal Stone. Research can identify elusive monsters from three successful returns to the same depth. Once the stone is set, compare gateway settings before opening the stairs. " + found + " of " + need + " found.",action:stones});
+      text:"That fragment fits the break in the old ward! Collect a floor’s shards to forge its Seal Stone. Research can identify elusive monsters from three successful returns to the same depth. Once the stone is set, compare gateway settings before opening the stairs. " + shardSummary(floors) + ".",action:stones});
     const trip = t.trips.at(-1);
     const depth = trip?.result.orders.targetFloor;
     const bearer = floors.flatMap(f=>f.set.shards).find(s=>s.kind==="bearer" && s.floor===depth && !t.shards[s.id]?.found);
@@ -398,7 +399,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       text:"A cleric can heal and hold the front row. Check the Cleric option on recruit cards. Potions and bandages can cover the gap.",action:jump("Compare recruits","recruits")});
     if (!forecast(ix,t).length) add({id:"lookout",priority:"guide",title:"See trouble coming",
       text:"Put a fit hero on Lookout for a forecast and one more defence. Sending them below leaves the post empty.",action:jump("Open Lookout","posts","post-lookout")});
-    if (found) add({id:"stones",priority:"guide",title:"Hearthstone · "+found+" / "+need,
+    if (found) add({id:"stones",priority:"guide",title:shardSummary(floors),
       text:step.text,action:stones});
     else if (!t.intel?.[2]) add({id:"explore",priority:"guide",title:"Map the Warrens",
       text:"The richer finds are deeper down. Choose Scout under Mission and set Scout to floor 2. Bring a scout to slip past fights. Check your supplies before leaving.",action:party});

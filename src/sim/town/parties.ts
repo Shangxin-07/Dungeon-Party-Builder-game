@@ -1,3 +1,4 @@
+import { rememberLineup } from "./lineup";
 /**
  * Picking the party, standing orders, parties on file and rescue plans.
  */
@@ -13,6 +14,7 @@ import { mainClass } from "../levels";
 /** Add a hero to the party, or take them out of it. */
 export function toggleParty(ix: Index, town: TownState, heroId: string): TownState {
   const t = edit(town);
+  delete t.restoreCrew;
   const h = hero(t, heroId);
   if (h.porter) {
     t.editedFor = [...t.party];
@@ -166,7 +168,9 @@ export function readyForRotation(ix:Index,t:TownState,h:Hero){
 export function pickAvailable(ix:Index,t:TownState,slot:number){
   const draft=pickParty(ix,t,slot);
   const ready=(id:string)=>readyForRotation(ix,t,findHero(draft,id)!);
+  rememberLineup(draft);
   draft.party=draft.party.filter(ready);
+  if(draft.restoreCrew) draft.restoreCrew.selected=[...draft.party];
   draft.porters=draft.porters.filter(ready);
   if(!draft.party.length)throw new TownError("Nobody is ready. Wait or pick a different crew.");
   if(draft.leader&&!draft.party.includes(draft.leader))delete draft.leader;
@@ -184,8 +188,10 @@ export function pickParty(ix: Index, town: TownState, slot: number): TownState {
   if (!heroes.length) throw new TownError(`Nobody from ${p.name} is still with the guild.`);
   const t = edit(town);
   delete t.editedFor;
+  delete t.restoreCrew;
   t.party = heroes.filter((h) => !h.porter).map((h) => h.id);
   t.porters = porters.slice(0, ix.lib.town.porters.slots).map((h) => h.id);
+  if(t.party.length<p.heroes.length) rememberLineup(t,p.heroes,p.leader);
   if (p.leader && t.party.includes(p.leader)) t.leader = p.leader;
   else delete t.leader;
   const { rescue, mission } = t.orders;

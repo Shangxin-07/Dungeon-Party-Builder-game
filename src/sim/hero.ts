@@ -87,6 +87,7 @@ export interface Hero {
   /** Building id they'd love the town to have. */
   favourite: string;
   /** Backstory id (M8.29): where they came from before the pit. Gives a small bonus. */
+  originDetail?: number;
   backstory: string;
   /** Family name (M8.29). Logs use their first name alone. */
   surname: string;
