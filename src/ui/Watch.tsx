@@ -1,3 +1,5 @@
+import {clockText,ReplayTimeline} from "./ReplayTimeline";
+export {clockText} from "./ReplayTimeline";
 import {FloorScene} from "./art/FloorScene";
 /**
  * Watching a trip: the log player, Party and Opposition panels (one line each,
@@ -61,6 +63,8 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
    */
   let blows: CombatEvent[] = [];
   let latest: CombatEvent | undefined;
+  let beforeHp: number | undefined;
+  const conditions=new Map<string,Map<string,NonNullable<CombatEvent["condition"]>>>();
   const moved = new Map<string,Hero["row"]>();
   for (const e of log.slice(0, shown)) {
     if (e.hour !== undefined) hour = e.hour;
@@ -77,7 +81,9 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
         });
       }
     }
-    if (["floor","room","wander","home","fight","raid"].includes(e.kind)) {
+    if (["floor","room","wander","home","raid","retreat"].includes(e.kind)||(e.kind==="fight"&&e.monsters)) {
+      conditions.clear();
+      beforeHp=undefined;
       latest=undefined;
       moved.clear();
       monsters = null;
@@ -96,6 +102,7 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     }
     if(e.kind==="home"||e.kind==="raid")depth=0;
     if (e.kind === "wander") where = `Climbing back up through floor ${e.floor}`;
+    if (e.kind === "retreat") where="Turning for home";
     if (e.kind === "home") where = "Back in town";
     if (e.kind === "camp") where = `Camped on floor ${e.floor}`;
     if (e.kind === "raid") where = "At the edge of the pit";
@@ -111,11 +118,27 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     const c = e.combat;
     if (!c) continue;
     latest=c;
+    beforeHp=undefined;
+    for(const change of c.countdowns??[]){
+      const active=conditions.get(change.uid);
+      const status=active?.get(change.id);
+      if(!active||!status)continue;
+      if(change.turns>0)active.set(change.id,{...status,turns:change.turns});
+      else active.delete(change.id);
+    }
+    if(c.condition&&c.target){
+      const active=conditions.get(c.target)??new Map();
+      active.set(c.condition.id,c.condition);
+      conditions.set(c.target,active);
+    }
+    if(c.target&&["downed","died","killed"].includes(c.kind))conditions.delete(c.target);
+    if(c.kind==="end")conditions.clear();
     if(c.targetRow && c.target)moved.set(c.target,c.targetRow);
     // Old logs sometimes identify only a victim. Never link a new victim to the previous attacker.
     if(["start","round","ground","ambush","end","action","bleeding","died","status-end","exposed"].includes(c.kind)
       || (!c.actor && c.target && !blows.some(b=>b.target===c.target)))blows=[];
-    if(c.actor && c.groupTargets){
+    if(c.periodic)blows=[];
+    else if(c.actor && c.groupTargets){
       blows=c.groupTargets.map(target=>({...c,target}));
     }else if (c.actor && c.target) {
       const move = blows[0];
@@ -137,9 +160,16 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
       });
     }
     const bars = (uid: string) => party.get(uid) ?? monsters?.get(uid);
+    if(c.actor&&c.cast){
+      const caster=bars(c.actor);
+      if(caster)caster.mana=c.cast.mana;
+    }
     if (c.hp) {
       const bar = bars(c.hp.uid);
-      if (bar) bar.hp = c.hp.hp;
+      if (bar) {
+        beforeHp=bar.hp;
+        bar.hp=c.hp.hp;
+      }
     }
     const target = c.target ? bars(c.target) : undefined;
     if (target) {
@@ -149,7 +179,8 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     }
   }
   return {
-    latest,
+    latest,beforeHp,
+    effects:[...conditions].flatMap(([uid,active])=>[...active.values()].map(effect=>({uid,...effect}))),
     party: [...party.values()].map(b=>moved.has(b.uid)?{...b,row:moved.get(b.uid)}:b),
     monsters: monsters ? [...monsters.values()] : null,
     where,depth,rooms,
@@ -167,12 +198,6 @@ function summonedSheet(hp: { uid: string; hp: number; max: number }, name: strin
   const base = name.replace(/ [A-Z]$/, "");
   const def = ix.lib.monsters.find((m) => m.name === base);
   return { uid: hp.uid, name, hp: hp.max, max: hp.max, monsterId: def?.id };
-}
-
-/** "Day 2, 14:00": the trip clock `hours` after setting off (M7.01). */
-export function clockText(hours: number, departure=1): string {
-  const c = tripClock(ix.lib.time.startHour, hours);
-  return `Day ${departure+c.day-1}, ${c.time}`;
 }
 
 /** Just the time of day, for log lines. */
@@ -433,7 +458,7 @@ function Line({ e, departure }: { e: ExpeditionEvent; departure:number }) {
 
 const OUTCOMES = {
   returned: "Back home, orders carried out",
-  retreated: "Turned back early, as ordered",
+  retreated: "Turned back early",
   wiped: "The party fell",
   holed: "Holed up below, waiting for help",
 } as const;
@@ -529,12 +554,16 @@ export function Results({ result, children }: { result: ExpeditionResult; childr
  */
 export function TripPlayer({
   departure=1,
+  initialEvent=0,
+  witness,
   heroes,
   log,
   controls,
   results,
 }: {
   departure?:number;
+  initialEvent?:number;
+  witness?:string;
   /** The party as it set off. */
   heroes: readonly Hero[];
   log: readonly ExpeditionEvent[];
@@ -544,20 +573,22 @@ export function TripPlayer({
 }) {
   // Starts at the speed picked last (here or in the menu), M9.23.
   const [speed, setSpeed] = useState<Speed>(watchSpeed);
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(initialEvent);
 
-  const [paused,pause]=useState(false);
+  const [paused,pause]=useState(initialEvent>0);
   const stops=useMemo(()=>log.flatMap((e,i)=>e.kind==="room"?[i+1]:[]),[log]);
   const at=stops.findIndex(n=>n>=shown);
   const previous=stops[(at<0?stops.length:at)-1];
   const next=stops.find(n=>n>shown);
-  const fights=useMemo(()=>log.flatMap((e,i)=>e.kind==="fight"?[i+1]:[]),[log]);
+  const fights=useMemo(()=>log.flatMap((e,i)=>e.kind==="fight"&&e.monsters?[i+1]:[]),[log]);
   const nextFight=fights.find(n=>n>shown);
+  const changes=useMemo(()=>log.flatMap((e,i)=>e.combat?.condition?[i+1]:[]),[log]);
+  const nextChange=changes.find(n=>n>shown);
   function seek(n:number){
     pause(true);
     setShown(n);
   }
-  useEffect(() => {setShown(0);pause(false)}, [log]);
+  useEffect(() => {setShown(initialEvent);pause(initialEvent>0)}, [log,initialEvent]);
   useEffect(() => {
     if (paused || shown >= log.length) return;
     const t = setTimeout(() => setShown((n) => n + 1), SPEEDS[speed]);
@@ -611,11 +642,13 @@ export function TripPlayer({
           <button type="button" disabled={next===undefined} onClick={()=>seek(next!)}>Next room</button>
         </>}
         {!!fights.length&&<button type="button" disabled={nextFight===undefined} onClick={()=>seek(nextFight!)}>Next fight</button>}
+        {!!changes.length&&<button type="button" disabled={nextChange===undefined} onClick={()=>seek(nextChange!)}>Next condition</button>}
         <button type="button" onClick={() => {pause(false);setShown(done ? 0 : log.length)}}>
           {done ? "Replay" : "Skip to end"}
         </button>
       </div>
 
+      <ReplayTimeline log={log} shown={shown} departure={departure} witness={witness} seek={seek} pause={()=>pause(true)}/>
       {state.depth>0&&<FloorScene depth={state.depth} caption={state.rooms?state.rooms+(state.rooms===1?" room":" rooms")+" visited":"Replay"}/>}
       <p className="where">
         {state.hour !== undefined ? (
@@ -630,6 +663,8 @@ export function TripPlayer({
           {state.monsters?.length ? (
             <Encounter
               latest={state.latest}
+              effects={state.effects}
+              beforeHp={state.beforeHp}
               paused={paused}
               done={done}
               step={delta=>seek(shown+delta)}

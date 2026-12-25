@@ -198,9 +198,11 @@ export function TownPlay({ initial }: { initial: Game }) {
     window.addEventListener("dpb-inbox",show);
     return ()=>window.removeEventListener("dpb-inbox",show);
   },[]);
-  const [watching, setWatching] = useState<false | { trip: TripReport } | RaidReport>(false);
+  const [watching, setWatching] = useState<false | { trip: TripReport; initialEvent?:number } | RaidReport>(false);
   useEffect(()=>{
-    if(watching)document.getElementById("watch-heading")?.scrollIntoView({block:"start"});
+    if(!watching)return;
+    const target="trip" in watching&&watching.initialEvent?".replay-line":"#watch-heading";
+    document.querySelector(target)?.scrollIntoView({block:"start"});
   },[watching]);
   const [error, setError] = useState<string>();
   // Nothing clicked since the last Next day (M9.13): the button goes red.
@@ -305,7 +307,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     }
   };
 
-  const watchTrip = (trip: TripReport) => (
+  const watchTrip = (trip: TripReport, initialEvent?:number) => (
     <section className="town" aria-labelledby="watch-heading">
       <h2 id="watch-heading">
         Day {trip.day}:{" "}
@@ -314,10 +316,10 @@ export function TownPlay({ initial }: { initial: Game }) {
           : `${trip.party.map((h) => h.name).join(", ")} go down`}
       </h2>
       <p className="muted">
-        {trip.party.map((h) => h.name).join(", ")}. This is how it went, from the day they set off.
+        {trip.party.map((h) => h.name).join(", ")} · {trip.account?"Partial account by "+trip.account.by:"Expedition replay"}
       </p>
       <TripPlayer
-        departure={trip.day} heroes={trip.party}
+        departure={trip.day} heroes={trip.party} initialEvent={initialEvent} witness={trip.account?.by}
         log={trip.result.log}
         results={
           trip.account ? (
@@ -387,8 +389,8 @@ export function TownPlay({ initial }: { initial: Game }) {
       else throw e;
     }
   };
-  const onWatchTrip = (trip: TripReport) => {
-    setWatching({ trip });
+  const onWatchTrip = (trip: TripReport, initialEvent?:number) => {
+    setWatching({ trip, initialEvent });
     toTop();
   };
   const counts = needsByTab(town, needs);
@@ -428,7 +430,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const journal=!town.camp&&!crisis&&!watching&&desk==="journal"&&tab==="news";
   const centreBody = watching ? (
     "trip" in watching ? (
-      watchTrip(watching.trip)
+      watchTrip(watching.trip,watching.initialEvent)
     ) : (
       watchRaid(watching)
     )

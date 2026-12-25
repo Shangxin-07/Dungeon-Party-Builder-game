@@ -1,0 +1,18 @@
+.replay-line {margin:.55rem 0;background:#142231;border:1px solid #465e75;border-radius:.6rem;padding:.45rem .65rem;color:#eef4fb;overflow-wrap:anywhere}
+.playhead {display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;align-items:center;gap:.55rem;font-size:.88rem;font-variant-numeric:tabular-nums}
+.playhead input {width:100%;min-width:0;min-height:44px;margin:0;accent-color:#efbf71;scroll-margin-top:4rem;cursor:pointer}
+.replay-line button {background:#21364a;border:1px solid #567088;border-radius:.4rem;color:inherit;min-height:44px;font:inherit;cursor:pointer}
+.replay-line .playhead button {font-size:1.35rem}
+.replay-line button:disabled {opacity:.5;cursor:default}
+.replay-line summary {padding:.55rem 0;min-height:44px;box-sizing:border-box;color:#ffdf9d;cursor:pointer}
+.moment-tabs {display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.45rem}
+.moment-tabs button {flex:auto}
+.replay-line button:is([aria-pressed=true],[aria-current=step],:hover:not(:disabled)){background:#304b64;border-color:#f2bd6e}
+.moment-list {max-height:40vh;overflow:auto;overscroll-behavior:contain}
+.moment-list button {display:block;text-align:left;width:100%;padding:.6rem;margin-bottom:.35rem}
+.moment-list strong,.turn-note strong {color:#ffdb97}
+.moment-list small,.turn-note small {color:#c5dbed;font-size:.9em}
+.moment-list span,.turn-note small {display:block;margin-top:.2rem}
+.turn-note,.current-line {border-top:1px solid #486278;padding:.45rem 0 .2rem}
+.turn-note {line-height:1.5}
+.tally .turn-note {border:0;padding:0}

@@ -69,6 +69,8 @@ export interface HeroStatus {
 }
 
 export interface ExpeditionEvent {
+  /** Captured at the decision, before further encounters on the way home. */
+  turn?: {cause:"order"|"leader"|"combat"|"immune"|"return"; order?:string; detail?:string};
   rivalHero?: string;
   kind: ExpeditionEventKind;
   text: string;

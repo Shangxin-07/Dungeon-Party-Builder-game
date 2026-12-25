@@ -6,7 +6,7 @@ import { scaledAmount } from "../abilities";
  */
 import type { ActiveEffect, DamageType } from "../../content/types";
 import { bonusVsTags, resistance } from "../stats";
-import { foeSheet, type Fighter } from "./types";
+import { foeSheet, type CombatEvent, type Fighter } from "./types";
 import { AMBUSH_BONUS, BattleBase, BLEED_ROUNDS, clamp } from "./base";
 
 /** Effects on fighters. Extended by Battle. */
@@ -17,12 +17,17 @@ export class BattleEffects extends BattleBase {
     target: Fighter,
     effects: readonly ActiveEffect[],
     basic: boolean,
+    cast?: CombatEvent["cast"],
   ): void {
     for (const e of effects) {
       if (target.state === "dead") return;
+      // Triggers (such as a slime splitting) may intervene between a hit and its
+      // secondary effect. Link only the direct result of each effect to the cast.
+      const start=this.log.length;
+      let landed=true;
       switch (e.type) {
         case "weaponAttack":
-          if (!this.weaponAttack(actor, target, e.damagePercent ?? 0, basic)) return;
+          landed=this.weaponAttack(actor, target, e.damagePercent ?? 0, basic);
           break;
         case "dealDamage": {
           let amount = scaledAmount(e, this.stat(actor, "spellPower"));
@@ -34,12 +39,15 @@ export class BattleEffects extends BattleBase {
           this.heal(target, Math.round(scaledAmount(e, this.stat(actor, "spellPower"))), actor.uid);
           break;
         case "applyStatus":
-          this.applyStatus(target, e.status, e.turns, e.chance ?? 1, actor.side === target.side);
+          this.applyStatus(target, e.status, e.turns, e.chance ?? 1, actor);
           break;
         case "summon":
           this.summon(actor, e.monster, e.count);
           break;
       }
+      const result=this.log[start];
+      if(cast&&result?.actor===actor.uid)result.cast=cast;
+      if(!landed)return;
     }
   }
 
@@ -148,6 +156,7 @@ export class BattleEffects extends BattleBase {
     const armor = armored ? this.stat(target, "armor") : 0;
     const damageFor = (hit:number) => resist >= 100 ? 0 : Math.max(1, Math.round(hit * research * (1 - resist / 100) - armor));
     const amount = damageFor(raw);
+    const mitigation={resist,...(armored?{armor}:{})};
     // Compare the same roll after mitigation and exclude overkill.
     const extra = Math.min(target.hp, amount) - (plain === undefined ? 0 : Math.min(target.hp, damageFor(plain)));
     let note = "";
@@ -158,7 +167,7 @@ export class BattleEffects extends BattleBase {
     else if (source?.hidden && armored) note += " (from the shadows!)";
     if (amount === 0) {
       this.emit({
-        kind: "damage", actor: source?.uid, ...strike,
+        kind: "damage", actor: source?.uid, mitigation, ...strike,
         target: target.uid,
         amount: 0,
         text: `${target.name} shrugs it off${note}.`,
@@ -169,7 +178,7 @@ export class BattleEffects extends BattleBase {
     if (rune) note += " (" + rune + ")";
     target.hp = Math.max(0, target.hp - amount);
     this.emit({
-      kind: "damage", actor: source?.uid,
+      kind: "damage", actor: source?.uid, mitigation,
       target: target.uid,
       amount,
       ...strike,
@@ -284,9 +293,10 @@ export class BattleEffects extends BattleBase {
     id: string,
     turns: number,
     chance: number,
-    friendly = false,
+    source: Fighter,
   ): void {
     if (target.state !== "up") return;
+    const friendly = source.side===target.side;
     const status = this.ix.status(id);
     // Willpower shrugs off some effects: each point of resist is -1% chance.
     // Nobody resists a friend's war cry.
@@ -299,6 +309,8 @@ export class BattleEffects extends BattleBase {
     const helps = friendly === (target.side === "party");
     this.emit({
       kind: "status",
+      actor: source.uid,
+      condition: {id, turns:existing?.turns??turns, beneficial:friendly, ...(existing?{refreshed:true}:{})},
       target: target.uid,
       tone: helps ? "good" : "bad",
       text: `${target.name} is ${status.name.toLowerCase()}.`,
@@ -308,9 +320,16 @@ export class BattleEffects extends BattleBase {
   protected tickStatuses(f: Fighter): void {
     for (const s of [...f.statuses]) {
       const def = this.ix.status(s.id);
-      if (def.perTurn) this.applyEffects(f, f, def.perTurn, false);
+      if (def.perTurn) {
+        const start=this.log.length;
+        this.applyEffects(f, f, def.perTurn, false);
+        // A tick can also trigger a summon or counter-effect. Label only the direct change.
+        const change=this.log[start];
+        if(change?.target===f.uid && (change.kind==="damage"||change.kind==="heal"))change.periodic=s.id;
+      }
       if (f.state !== "up") return;
       s.turns--;
+      this.countdowns.push({uid:f.uid,id:s.id,turns:s.turns});
       if (s.turns <= 0) {
         f.statuses = f.statuses.filter((x) => x !== s);
         this.emit({
