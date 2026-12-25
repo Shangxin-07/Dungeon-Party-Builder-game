@@ -10,7 +10,7 @@ import { STATS, type PassiveEffect, type Stat } from "../content/types";
 import { backstoryText } from "../sim/backstory";
 import { epithet } from "../sim/moments";
 import { tieBetween, tieText } from "../sim/ties";
-import { abilitiesAtLevel, abilityCost, knownAbilities, upcomingAbilities } from "../sim/abilities";
+import { abilitiesAtLevel, abilityCost, scaledAmount, knownAbilities, upcomingAbilities } from "../sim/abilities";
 import { classSkills, experienceRate, growthFor, practiceBonus, supportStat } from "../sim/progression";
 import { expeditionMentor } from "../sim/town/homecoming";
 import { classDepth, heroSheet, type Hero } from "../sim/hero";
@@ -130,12 +130,23 @@ export function PerkList({ hero }: { hero: Hero }) {
 export function AbilityList({ hero }: { hero: Hero }) {
   const known = knownAbilities(ix, hero);
   const next = upcomingAbilities(ix, hero)[0];
+  const power = heroSheet(ix, hero).derived.spellPower;
   return (
     <>
       {!known.length&&<p>Basic attack only</p>}
       {known.map(({ability:a,from})=><details key={a.id}>
         <summary>{a.name} <small>· {from}</small></summary>
-        <p>{a.description} {abilityCost(a)}</p>
+        <p>{a.description}</p>
+        {a.tags.includes("spell") && a.effects.map((effect, i) => {
+          if (effect.type !== "heal" && effect.type !== "dealDamage") return null;
+          const amount = Math.round(scaledAmount(effect, power));
+          const each = a.target === "all-allies" || a.target === "all-enemies";
+          return <p key={i}>
+            <strong>{effect.type === "heal" ? `Up to ${amount} HP` : `${amount} base ${effect.damageType} damage`}
+              {each && " per target"}</strong> · {power} spell power
+          </p>;
+        })}
+        <p className="next-ability">{abilityCost(a)}</p>
       </details>)}
       {next&&<p className="next-ability">Next · {next.ability.name} at {ix.cls(next.classId).name} {next.level}</p>}
     </>

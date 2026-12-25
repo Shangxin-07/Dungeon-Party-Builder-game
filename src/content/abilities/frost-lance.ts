@@ -4,7 +4,7 @@ import { defineAbility } from "../types";
 export default defineAbility({
   id: "frost-lance",
   name: "Frost Lance",
-  description: "Cold damage, and chills the target (slower, easier to hit).",
+  description: "Deals cold damage to one enemy, ignoring armour. Can chill them for 2 turns (−4 initiative, −2 evasion).",
   verb: "drives a Frost Lance into {target}",
   target: "enemy",
   cost: 7,

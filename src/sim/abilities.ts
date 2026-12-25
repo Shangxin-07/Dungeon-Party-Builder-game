@@ -95,3 +95,8 @@ export function abilityCost(a: AbilityDef): string {
   if (a.perFight) parts.push(a.perFight === 1 ? "once a fight" : `${a.perFight} times a fight`);
   return parts.join(", ");
 }
+
+/** Before target bonuses, resistance, rounding or the missing HP limit. */
+export function scaledAmount(effect: { amount: number; scale?: number }, spellPower: number) {
+  return effect.amount + (effect.scale ?? 0) * spellPower;
+}
