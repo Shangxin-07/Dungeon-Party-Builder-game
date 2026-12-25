@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.90 · Attributes and progression** · [Audit and three town concepts](M12.1.md) · **Next up · M12.91–95, personality and relationships**
+**M12.95 · Personality and relationships** · [Audit and three town concepts](M12.1.md) · **Next up · M12.96–100, personal history and review**
 
 ## M12 · Bringing the world to life
 
@@ -24,7 +24,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 76–80 | Character sheets · complete | Open a hero from Town, review their readiness and return to the same crew. |
 | 81–85 | Equipment comparisons · complete | Weigh a replacement against the hero’s current and repaired gear before spending gold. |
 | 86–90 | Attributes and progression · complete | Explain individual modifiers, class paths, abilities and milestones. |
-| 91–95 | Personality and relationships | Connect alignment, ambitions, morale and trust to the decisions behind them. |
+| 91–95 | Personality and relationships · complete | Connect alignment, ambitions, morale and trust to the decisions behind them. |
 | 96–100 | Personal history and review | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
@@ -200,9 +200,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Calculation tests](../src/ui/progressionPreview.test.ts) compare previews with spent levels. [Character checks](../scripts/characterChecks.ts) cover cancelling a preview and spending a Fighter milestone at 320, 390, 1366 and 3840 pixels.
 
+### M12.91–95 · Personality and relationships
+
+| M12 | Work | What to check |
+|---|---|---|
+| 91 | Alignment | See what prompted second thoughts, review consequences, decide at home and revisit the reasons later. Compare three days of crew morale with the party planner. |
+| 92 | Motivation and ambitions | Read a personal request, trail or investigation alongside the hero’s preferred retirement role and current eligibility. |
+| 93 | Morale | Separate the most recent change and dated history from estimates. Explain the effects of motivation, leadership, willpower and friendships. |
+| 94 | Trust and promises | See how the hero feels about you, review trust changes, answer companion requests and check saved crews for missing partners or insufficient depth. |
+| 95 | People in a hero’s life | Connect earlier ties and shared trips in one entry per companion. Review mentorship, rivalry, rescue, family and leave records. |
+
+[Relationship tests](../src/ui/town/PersonalPanels.test.ts) distinguish people with the same name and check both sides of a promise. [Character checks](../scripts/characterChecks.ts) cover alignment decisions, trust, kindness and read-only access from phone to 4K.
+
 ### Next work
 
-- **91–95** · Personality and relationships. Connect alignment, ambitions, morale and trust to the decisions behind them.
+- **96–100** · Personal history and review. Follow a loss from a survivor to a memorial and an heir. Review the complete sheet.
 
 ### M12.40 · Screen checks
 

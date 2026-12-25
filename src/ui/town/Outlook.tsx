@@ -17,7 +17,7 @@ function reasons(rows:import("../../sim/town/convictions").Reflection["reasons"]
   return [...groups].map(([text,days])=><p key={text}>{days.length>1?"Days ":"Day "}{days.join(", ")} · {text}</p>);
 }
 
-export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Act }) {
+export function Reflection({ town, h, act, sheet=false }: { town: TownState; h: Hero; act?: Act; sheet?:boolean }) {
   const rec = town.records[h.id];
   const change = rec?.reflection;
   const last = rec?.verdict;
@@ -37,7 +37,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
   const current = ix.alignment(h.alignment);
   const ready = change.reasons.length === threshold;
   return (
-    <>{history}<details className="small" id={"reflection-"+h.id}>
+    <>{history}<details className="small" id={sheet?undefined:"reflection-"+h.id}>
       <summary>
         {ready ? "Reconsider alignment" : "Second thoughts"} · {current.name} → {next.name} ·{" "}
         {change.reasons.length}/{threshold}
@@ -54,7 +54,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
         <p key={i}>{s}</p>
       ))}
       {ready ? (
-        canReflect(town, h) ? (
+        act && canReflect(town, h) ? (
           <>
             <p>Changing gives {settleDays.change} days to settle in. Staying puts the question aside for {settleDays.stay} days. Only new experiences count afterwards.</p>
             <button onClick={() => act((t) => resolveReflection(t, h.id, false))}>
@@ -78,12 +78,7 @@ export function Reflection({ town, h, act }: { town: TownState; h: Hero; act: Ac
 }
 
 export function OutlookPreview({ party, leader, town }: { party: Hero[]; leader?: string; town?: TownState }) {
-  const alignment = partyAlignment(ix, party);
-  const cmd = partyCommand(ix, party, leader);
-  const opts = {
-    leaderCha: cmd.leader ? Math.max(10, heroSheet(ix, cmd.leader).stats.CHA) : 10,
-    leaderLoss: cmd.moraleLoss,
-  };
+  const forecast = alignmentForecast(party,leader,town);
   return (
     <details className="small">
       <summary>Alignment · morale over three days</summary>
@@ -92,19 +87,33 @@ export function OutlookPreview({ party, leader, town }: { party: Hero[]; leader?
         willpower and leadership.
       </p>
       {party.map((h) => {
-        const {facts,friend} = crewOutlook(ix,town,party,alignment,h,3);
-        const amount = (facts: Parameters<typeof moraleChanges>[2]) => {
-          const n = moraleChanges(ix, h, facts, opts).reduce((v, m) => v + m.amount, 0);
-          return n > 0 ? "+" + n : String(n);
-        };
+        const {crew,friend,good,evil}=forecast(h);
         return (
           <p key={h.id}>
             {h.name} ({ix.alignment(h.alignment).name}) · crew{" "}
-            {amount(facts)}{friend && " (one day less friction if "+friend.name+" returns with me)"} · Good deed {amount({ goodDeeds: 1 })} · Evil
-            deed {amount({ evilDeeds: 1 })}
+            {crew}{friend && " (one day less friction if "+friend.name+" returns with me)"} · Good deed {good} · Evil
+            deed {evil}
           </p>
         );
       })}
     </details>
   );
+}
+
+/** The same three-day estimate in crew planning and on the hero's own sheet. */
+export function alignmentForecast(party:Hero[], leader?:string, town?:TownState) {
+  const alignment = partyAlignment(ix,party);
+  const cmd = partyCommand(ix,party,leader);
+  const opts = {
+    leaderCha: cmd.leader ? Math.max(10,heroSheet(ix,cmd.leader).stats.CHA) : 10,
+    leaderLoss: cmd.moraleLoss,
+  };
+  return (h:Hero)=>{
+    const {facts,friend}=crewOutlook(ix,town,party,alignment,h,3);
+    const amount=(facts:Parameters<typeof moraleChanges>[2])=>{
+      const n=moraleChanges(ix,h,facts,opts).reduce((v,m)=>v+m.amount,0);
+      return n>0?"+"+n:String(n);
+    };
+    return {crew:amount(facts),friend,mood:alignment,good:amount({goodDeeds:1}),evil:amount({evilDeeds:1})};
+  };
 }

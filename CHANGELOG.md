@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.91–95 · Personality and relationships
+
+- Open Personality from Readiness to see what changed morale, compare saved crews and review the experiences behind an alignment decision. A hero who is fit and home can settle the question here.
+- Follow current ambitions, personal leads and retirement plans alongside temperament and preferences.
+- Open Relationships to see trust in you, its recent causes and how it affects deep expeditions. Answer companion requests, check who is missing from a saved crew or arrange a kind gesture.
+- Expand a companion’s portrait row to read about shared journeys, rescues, rivalries and lessons. Family, leave and correspondence remain available alongside those bonds.
+
 ## M12.86–90 · Attributes and progression
 
 - Select a number in Stats to see its calculation and where each bonus or penalty comes from. Class requirements use the hero’s base attributes.

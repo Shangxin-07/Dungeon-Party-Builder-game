@@ -99,3 +99,22 @@
 .class-choice {min-width:0}
 .class-choice>.offer {width:100%}
 .character .level-preview p {margin:.55rem 0}
+
+.personal-panels h3 .creed {font:600 .92rem system-ui}
+.personal-panels h4 {margin-top:1rem}
+.personal-panels .personal-row,.personal-panels .hero-quote {
+  margin:.6rem 0;padding:.65rem .75rem;background:#101d2b;border-radius:.4rem
+}
+.personal-panels .hero-quote {border-left:3px solid #ebb763;color:#ffebcb}
+.personal-panels button {
+  min-height:44px;max-width:100%;padding:.45rem .65rem;white-space:normal;cursor:pointer;
+  background:#22374c;color:#fff0d5;border:1px solid #927e59;border-radius:.45rem;font:inherit
+}
+.personal-panels .row-buttons {display:flex;flex-wrap:wrap;gap:.45rem}
+.personal-panels .btn-main {background:#efbf71;color:#241a11}
+.personal-panels summary {color:#ffdd9c}
+.personal-panels details>div {margin:.45rem 0}
+.bond-person {display:inline-flex;gap:.6rem;align-items:center;vertical-align:middle;max-width:90%}
+.bond-person .portrait {flex:none}
+.bond-person small {display:block;margin-top:.18rem}
+.bond-entry[open] {padding-bottom:.6rem}

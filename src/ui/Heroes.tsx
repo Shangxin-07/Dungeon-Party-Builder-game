@@ -58,20 +58,12 @@ export function tieLine(t: NonNullable<ReturnType<typeof tieBetween>>): string {
   return parts.join(". ");
 }
 
-/** Motivation, likes and dislikes, and the favourite building. */
+/** Background, temperament, preferences and personal stories. */
 export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
-  const m = ix.motivation(hero.motivation);
-  const al = ix.alignment(hero.alignment);
   const fav = ix.building(hero.favourite).name;
   const has = town ? standing(town, hero.favourite) : undefined;
   const story = ix.backstory(hero.backstory);
   const named = epithet(ix, hero);
-  const ties = town
-    ? town.roster
-        .filter((h) => h.id !== hero.id)
-        .map((h) => tieBetween(ix, hero, h))
-        .filter((t) => !!t)
-    : [];
   return (
     <>
       <section>
@@ -79,11 +71,6 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
         <p>{backstoryText(ix,hero)}</p>
         <small>{describePassives(story.passives)}</small>
         {!!hero.revival&&<p>Raised {hero.revival.count}× · last on day {hero.revival.day}</p>}
-      </section>
-      <section>
-        <h3>Motivation & alignment</h3>
-        <p><strong>{m.name}</strong> · {m.blurb}</p>
-        <p><strong>{al.name}</strong> · {al.blurb}</p>
       </section>
       <section>
         <h3>{temperament(hero).name}</h3>
@@ -96,12 +83,11 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
         {hero.dislikes&&<p>Hates {plural(hero.dislikes)}.</p>}
         <p>Favourite building · {fav}{has===undefined?"":has?" ✓":" (unavailable)"}</p>
       </section>
-      {!!(hero.moments.length||ties.length)&&<section>
-        <h3>Stories & ties</h3>
+      {!!hero.moments.length&&<section>
+        <h3>Stories</h3>
         {hero.moments.map(id=><details key={id}>
           <summary>{ix.moment(id).name}</summary>{ix.moment(id).text.replaceAll("{hero}",hero.name)}
         </details>)}
-        {ties.map(t=><p key={t.a.id===hero.id?t.b.id:t.a.id}>{tieLine(t)}</p>)}
       </section>}
     </>
   );
