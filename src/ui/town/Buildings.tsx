@@ -58,6 +58,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
   useEffect(
     () =>
       onShowTarget((target) => {
+        if (target==="cage-controls") return pick("defence");
         if (!target.startsWith("building-")) return;
         const b = library.buildings.find((x) => `building-${x.id}` === target);
         if (b) pick(groupOf(b));
@@ -69,7 +70,6 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
       {town.camp&&<button className="btn" onClick={()=>showFold("townmap","townmap-heading")}>View camp map →</button>}
       <Helpers town={town} />
       <Council town={town} act={act}/>
-      <Cage town={town} act={act}/>
       <nav className="seg building-tabs" aria-label="Kinds of building">
         {BUILDING_GROUPS.map((g) => {
           const list = library.buildings.filter((b) => groupOf(b) === g);
@@ -115,6 +115,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   {b.name}{" "}
                   <span className="muted small">{level ? `level ${level}` : "not built"}</span>
                 </h3>
+                {b.id==="mine-cage" && <Cage town={town} act={act}/>}
                 <BenchLink town={town} id={b.id}/>
                 {b.id==="blacksmith"&&level>0&&!damaged&&<button className="btn" onClick={()=>showFold("workshops","reforge")}>Repair, reforge or enchant</button>}
                 {b.id==="guild-hall" && town.evenings?.paint && <div className="guild-plan small">

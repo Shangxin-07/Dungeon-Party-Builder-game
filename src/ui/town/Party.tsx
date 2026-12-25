@@ -86,6 +86,7 @@ import { stoneOf } from "../../sim/shards";
 import { heartOn, heartState } from "../../sim/dungeon";
 import { kitReserve } from "../../sim/town/gear";
 import {cagePlan} from "../../sim/town/cage";
+import {cageStatus} from "./cageStatus";
 import {frontier} from "../../sim/frontier";
 import {qualities as kitGrades} from "../../sim/equipment";
 import { endurance } from "../../sim/town/career";
@@ -232,6 +233,7 @@ export function PartyPanel({
   // Sealing the stairs below the target floor (M7.16): an ordinary delve only.
   const floor = town.orders.targetFloor;
   const ride=cagePlan(town);
+  const cage=cageStatus(town);
   const returnRisk=endurance(ix,town);
   const gearWarnings = gearCheck(ix,floor,party);
   const canSeal = !scouting && !sneaking && !target && floor < town.dungeon.floors.length;
@@ -409,10 +411,11 @@ export function PartyPanel({
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
           <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
-        {ride.depth>0&&<div className={ride.blocked?"warn":""}>
+        {cage&&<div className={ride.blocked?"warn":""}>
           {ride.blocked?ride.blocked+" · walking":floor===1&&!town.orders.rescue?"Walk free by default · cage skips no floors · optional ride "+ride.cost+" gold":ride.mode+" cage · "+ride.cost+" gold return · "+
             Math.min(ride.lift,floor-1)+(Math.min(ride.lift,floor-1)===1?" floor":" floors")+" skipped each way"}
-          {" "}<button className="link" onClick={()=>showFold("buildings",town.damaged.includes("mine-cage")?"building-mine-cage":"cage-controls")}>Manage cage</button>
+          {!cage.offline && cage.left===1 && <span className="warn"> · Last ride before service</span>}
+          {" "}<button className="link" onClick={()=>showFold("buildings",cage.target)}>{cage.action}</button>
         </div>}
         {returnRisk&&<div className="warn">{returnRisk}</div>}
         {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}

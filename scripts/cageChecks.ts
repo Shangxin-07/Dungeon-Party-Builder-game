@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import type {Page} from "playwright-core";
+import {heroNames} from "../src/content";
+import {ix} from "../src/ui/game";
+import {autoStart,newTown} from "../src/sim/town";
+import {exportSave} from "../src/sim/save";
+
+export async function cageChecks(page:Page,load:(raw:string)=>Promise<void>,fits:(label:string)=>Promise<void>){
+  const town=autoStart(ix,newTown(ix,heroNames,4));
+  town.buildings["mine-cage"]=2;
+  town.cage={mode:"operational",trips:10};
+  town.gold=600;
+  const home=page.locator(".destinations").getByText("Town",{exact:true});
+  const link=page.locator(".town-scene .cage-link");
+  const panel=page.locator("#building-mine-cage #cage-controls");
+  const button=(text:RegExp)=>panel.getByRole("button",{name:text});
+  for(const [width,height] of [[360,800],[3840,2160]] as const){
+    await page.setViewportSize({width,height});
+    await load(exportSave(town,new Date(0)));
+    assert.match(await link.innerText(),/Operational.*floor 2.*Service due.*90 gold/s);
+    if(width===360)await link.tap();
+    else await page.locator(".live-map .map-spot[aria-label^='Mine Cage']").tap();
+    await button(/Service winch/).tap();
+    await panel.getByText("10 rides left").waitFor();
+    assert.ok(await button(/Service winch/).isDisabled());
+    await button(/Emergency readiness/).tap();
+    await panel.getByText(/F2 · 18 gold/).waitFor();
+    assert.match(await panel.innerText(),/\+3 raid strength/);
+    await fits("cage controls "+width);
+    await home.tap();
+    await link.filter({hasText:"Emergency readiness"}).waitFor();
+    await page.locator(".live-map .map-directory summary").tap();
+    await page.locator(".live-map [data-site=mine-cage] .bench-link").tap();
+    await button(/Sealed/).tap();
+    await home.tap();
+    await page.locator(".scene-toggle").tap();
+    await link.filter({hasText:"Sealed"}).tap();
+    await button(/Fortify and switch/).tap();
+    await panel.getByText(/No extra raid strength/).waitFor();
+    await home.tap();
+    await link.filter({hasText:"Fortified"}).waitFor();
+    await page.locator(".scene-toggle").tap();
+    await fits("fortified shaft "+width);
+  }
+  await page.setViewportSize({width:320,height:640});
+  town.cage={mode:"emergency",trips:9};
+  await load(exportSave(town,new Date(0)));
+  await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
+  await page.locator(".desk-tools").getByText("Prepare expedition").tap();
+  const prep=page.locator("#party-check");
+  await prep.getByText(/Last ride before service/).waitFor();
+  await prep.getByText("Manage cage").tap();
+  await button(/Service winch/).waitFor();
+  town.cage.trips=10;
+  town.gold=80;
+  await load(exportSave(town,new Date(0)));
+  await link.tap();
+  await button(/Service winch/).waitFor();
+  assert.ok(await button(/Service winch/).isDisabled());
+  assert.match(await button(/Service winch/).innerText(),/Short of 10 gold/);
+  await fits("unaffordable winch at 320");
+  town.damaged=["mine-cage"];
+  await load(exportSave(town,new Date(0)));
+  await link.filter({hasText:"Damaged"}).tap();
+  await page.locator("#building-mine-cage .damaged-note").waitFor();
+  assert.equal(await panel.count(),0);
+  console.log("Cage controls, service, fares, fortification and damage passed");
+}

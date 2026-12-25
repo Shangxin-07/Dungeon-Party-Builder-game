@@ -1,3 +1,5 @@
+import { CageLink } from "./Cage";
+import type { CageStatus } from "./cageStatus";
 import { ActivitySign, ServiceList } from "./map/Services";
 import { CampPlan, campSites } from "./map/Opening";
 import { PlotSign, RoadWagon, Shifts } from "./map/Life";
@@ -18,6 +20,23 @@ import { Damage, Glyph, Look, Scaffold, footprint } from "./map/draw";
 import { SPRITES } from "./map/sprites";
 import { sceneSummary, townScene, type MapBuilding } from "./map/scene";
 
+// The landing plate belongs to the same keyboard and tap target as the headframe.
+function LandingPlate({s,x,y}:{s:CageStatus;x:number;y:number}){
+  const alert=s.offline||!s.left;
+  const color=alert||s.left===1?"#ffaf96":s.mode==="sealed"?"#d2dce6":s.mode==="emergency"?"#ffd284":"#9fe6cb";
+  const sign=s.offline ? "M-10 -10L10 10M-10 10L10 -10" :
+    !s.left ? "M0 -13V3M0 11V12" :
+    s.mode==="emergency" ? "M0 -12V12M-12 0H12" :
+    s.mode==="sealed" ? "M-11 -1H11V12H-11ZM-7 -2V-6A7 7 0 0 1 7 -6V-2" :
+    s.mode==="fortified" ? "M0 -13L11 -9V0Q10 8 0 14Q-10 8 -11 0V-9Z" :
+    "M-8 -12V9M-15 -5L-8 -12L-1 -5M8 -9V12M1 5L8 12L15 5";
+  return <g transform={`translate(${x} ${y})`} aria-hidden="true">
+    <rect x="-48" y="-24" width="96" height="48" rx="8" stroke={color} strokeWidth="3" fill="#132336"/>
+    <path d={sign} transform="translate(-25 0)" stroke={color} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    <text x="17" textAnchor="middle" y="10" fontWeight="bold" fontSize="30" fill={color}>F{s.depth}</text>
+  </g>;
+}
+
 const HINT = "Select a building to open it, or the pit to inspect the floors.";
 
 export function TownMap({ town, inline=false }: { town: TownState; inline?:boolean }) {
@@ -31,6 +50,7 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
   const gate = by("gate");
   const towers = by("watchtowers");
   const cage = by("headframe");
+  const landing=cage?.cage;
   const plots = scene.buildings.filter((b) => b.at);
   const last = town.pit.at(-1);
   const proposed=campSites(town).filter(s=>!s.standing&&!s.work);
@@ -109,32 +129,12 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
           </g>,
         )}
 
-        {cage?.art.sprite && (cage.level || cage.work) ? (
-          spot(
-            cage.caption,
-            openBuilding(cage),
-            // The headframe's feet stand either side of the hole.
-            <Look
-              art={cage.art}
-              x={px}
-              y={py + pry * 0.5}
-              level={cage.level || cage.work!.level}
-              ghost={!cage.level}
-            />,
-          )
-        ) : cage && cage.level > 0 ? (
-          spot(
-            cage.caption,
-            openBuilding(cage),
+        {cage ? (
+          spot(cage.caption,()=>showFold("buildings",landing?.target??"building-mine-cage"),
             <g>
-              <path
-                d={`M${px - 30} ${py - 20} L${px - 10} ${py - 90} L${px + 10} ${py - 90} L${px + 30} ${py - 20} M${px - 20} ${py - 50} H${px + 20}`}
-                stroke="#8b8f96"
-                strokeWidth={3}
-                fill="none"
-              />
-              <circle cx={px} cy={py - 92} r={9} fill="none" stroke="#b8bcc4" strokeWidth={3} />
-            </g>,
+              <Look art={cage.art} x={px} y={py+pry*.5} level={cage.level||cage.work!.level} ghost={!cage.level}/>
+              {landing && <LandingPlate s={landing} x={px+93} y={py-49}/>}
+            </g>
           )
         ) : (
           <g aria-hidden="true">
@@ -189,6 +189,7 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
           />
         ))}
       </svg>
+      {landing && <CageLink status={landing}/>}
       <p className="map-caption" aria-live="polite">
         {said}
       </p>
