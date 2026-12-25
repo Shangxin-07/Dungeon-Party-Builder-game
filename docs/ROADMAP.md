@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.115 · Combat effects** · [Audit and three town concepts](M12.1.md) · **Next up · M12.116–120, replay timeline**
+**M12.120 · Replay timeline** · [Audit and three town concepts](M12.1.md) · **Next up · M12.121–125, expedition review**
 
 ## M12 · Bringing the world to life
 
@@ -29,7 +29,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 101–105 | Expedition routes · complete | Recognise the destination, check the expected return, then follow the reported rooms in order. |
 | 106–110 | Encounters · complete | Show who is acting, their target and where each combatant stands. |
 | 111–115 | Combat effects · complete | Explain status effects, abilities and changing conditions. |
-| 116–120 | Replay timeline | Find pivotal moments and retrace a retreat. |
+| 116–120 | Replay timeline · complete | Find pivotal moments and retrace a retreat. |
 | 121–125 | Expedition review | Review outcomes, partial accounts and rescue decisions across screen sizes. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
@@ -264,9 +264,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Effect tests](../src/ui/combatEffects.test.ts) cover a slime splitting during Shield Bash, healing, countdowns, old records and spell costs. [Browser checks](../scripts/expeditionChecks.ts) inspect an ability, follow a hit and rewind a daze from phone to 4K.
 
+### M12.116–120 · Replay timeline
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 116 | Playback control | Drag the position slider or step through individual log entries, including travel and the trip home. |
+| 117 | Key moments | Pause and filter the route, combat, decisions and finds. Jump to the recorded day, floor, room or round. |
+| 118 | Retreat reasons | Distinguish finished work from a retreat order, lost leadership, emergency withdrawal or an enemy the crew could not hurt. Check the recorded HP threshold and any leader adjustment. |
+| 119 | Debrief links | Open Replay the decision, review the departure orders or last fight and jump back to the decision. |
+| 120 | Witness limits and review | Stop at the last witnessed event. Keep full-party outcomes out of partial reports and preserve the original text for older saves. |
+
+[Timeline tests](../src/ui/replayTimeline.test.ts) cover partial accounts, raid clocks and retreat thresholds. [Browser checks](../scripts/expeditionChecks.ts) follow a decision from the debrief to its orders and back at 320, 390, 1366 and 3840 pixels.
+
 ### Next work
 
-- **116–120** · Replay timeline. Locate pivotal moments, follow a retreat back to the order or event that prompted it and keep witness accounts within their recorded limits.
+- **121–125** · Expedition review. Check the full journey from preparation through simultaneous returns, missing crews, partial accounts, rescues and recovery across screen sizes.
 
 ### M12.40 · Screen checks
 

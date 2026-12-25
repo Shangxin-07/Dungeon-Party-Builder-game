@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.116–120 · Replay timeline
+
+- Drag the timeline or step through any log entry. Open Key moments to pause and jump to a fight, rescue, discovery or decision.
+- Select Replay the decision in a retreat debrief to see why the crew turned back. Review the original orders or last fight, then return to that moment.
+- New recordings distinguish routine returns from emergency withdrawals and show the HP check when health triggered a retreat. Crews turning back before a shard challenge now record the reason.
+- A witness’s timeline stops where their account ends. Partial debriefs leave the final haul, objectives and crew return unconfirmed. Older recordings keep their original wording.
+
 ## M12.111–115 · Combat effects
 
 - Use Next condition in a new replay to find a buff or debuff. See the affected fighter, the effect and turns remaining. Poison and recovery follow the fighter’s own turns.

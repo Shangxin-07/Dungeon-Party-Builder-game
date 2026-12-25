@@ -1,3 +1,5 @@
+import {clockText,ReplayTimeline} from "./ReplayTimeline";
+export {clockText} from "./ReplayTimeline";
 import {FloorScene} from "./art/FloorScene";
 /**
  * Watching a trip: the log player, Party and Opposition panels (one line each,
@@ -79,7 +81,7 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
         });
       }
     }
-    if (["floor","room","wander","home","raid"].includes(e.kind)||(e.kind==="fight"&&e.monsters)) {
+    if (["floor","room","wander","home","raid","retreat"].includes(e.kind)||(e.kind==="fight"&&e.monsters)) {
       conditions.clear();
       beforeHp=undefined;
       latest=undefined;
@@ -100,6 +102,7 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     }
     if(e.kind==="home"||e.kind==="raid")depth=0;
     if (e.kind === "wander") where = `Climbing back up through floor ${e.floor}`;
+    if (e.kind === "retreat") where="Turning for home";
     if (e.kind === "home") where = "Back in town";
     if (e.kind === "camp") where = `Camped on floor ${e.floor}`;
     if (e.kind === "raid") where = "At the edge of the pit";
@@ -195,12 +198,6 @@ function summonedSheet(hp: { uid: string; hp: number; max: number }, name: strin
   const base = name.replace(/ [A-Z]$/, "");
   const def = ix.lib.monsters.find((m) => m.name === base);
   return { uid: hp.uid, name, hp: hp.max, max: hp.max, monsterId: def?.id };
-}
-
-/** "Day 2, 14:00": the trip clock `hours` after setting off (M7.01). */
-export function clockText(hours: number, departure=1): string {
-  const c = tripClock(ix.lib.time.startHour, hours);
-  return `Day ${departure+c.day-1}, ${c.time}`;
 }
 
 /** Just the time of day, for log lines. */
@@ -461,7 +458,7 @@ function Line({ e, departure }: { e: ExpeditionEvent; departure:number }) {
 
 const OUTCOMES = {
   returned: "Back home, orders carried out",
-  retreated: "Turned back early, as ordered",
+  retreated: "Turned back early",
   wiped: "The party fell",
   holed: "Holed up below, waiting for help",
 } as const;
@@ -557,12 +554,16 @@ export function Results({ result, children }: { result: ExpeditionResult; childr
  */
 export function TripPlayer({
   departure=1,
+  initialEvent=0,
+  witness,
   heroes,
   log,
   controls,
   results,
 }: {
   departure?:number;
+  initialEvent?:number;
+  witness?:string;
   /** The party as it set off. */
   heroes: readonly Hero[];
   log: readonly ExpeditionEvent[];
@@ -572,9 +573,9 @@ export function TripPlayer({
 }) {
   // Starts at the speed picked last (here or in the menu), M9.23.
   const [speed, setSpeed] = useState<Speed>(watchSpeed);
-  const [shown, setShown] = useState(0);
+  const [shown, setShown] = useState(initialEvent);
 
-  const [paused,pause]=useState(false);
+  const [paused,pause]=useState(initialEvent>0);
   const stops=useMemo(()=>log.flatMap((e,i)=>e.kind==="room"?[i+1]:[]),[log]);
   const at=stops.findIndex(n=>n>=shown);
   const previous=stops[(at<0?stops.length:at)-1];
@@ -587,7 +588,7 @@ export function TripPlayer({
     pause(true);
     setShown(n);
   }
-  useEffect(() => {setShown(0);pause(false)}, [log]);
+  useEffect(() => {setShown(initialEvent);pause(initialEvent>0)}, [log,initialEvent]);
   useEffect(() => {
     if (paused || shown >= log.length) return;
     const t = setTimeout(() => setShown((n) => n + 1), SPEEDS[speed]);
@@ -647,6 +648,7 @@ export function TripPlayer({
         </button>
       </div>
 
+      <ReplayTimeline log={log} shown={shown} departure={departure} witness={witness} seek={seek} pause={()=>pause(true)}/>
       {state.depth>0&&<FloorScene depth={state.depth} caption={state.rooms?state.rooms+(state.rooms===1?" room":" rooms")+" visited":"Replay"}/>}
       <p className="where">
         {state.hour !== undefined ? (

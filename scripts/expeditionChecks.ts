@@ -11,9 +11,12 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
   const t=addParty(ix,start,"First shift");
   const away=exportSave(launch(ix,t,heroNames,"First shift"),new Date(0));
   const back=exportSave(launchAndWait(ix,t,heroNames),new Date(0));
+  const cautious=autoStart(ix,newTown(ix,heroNames,4));
+  cautious.orders.retreat={kind:"hero-hp-below",percent:90};
+  const early=exportSave(launchAndWait(ix,cautious,heroNames),new Date(0));
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   const fits=async()=>{
-    const wide=await page.locator(".floor-scene,.route-list,.replay-controls,.route-clock,.encounter,.move-card,.rank-board,.rank-member,.conditions,.cast-info,.hp-change").evaluateAll(els=>
+    const wide=await page.locator(".floor-scene,.route-list,.replay-controls,.route-clock,.encounter,.move-card,.rank-board,.rank-member,.conditions,.cast-info,.hp-change,.replay-line,.playhead,.moment-tabs,.moment-list").evaluateAll(els=>
       els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
     assert.deepEqual(wide,[]);
   };
@@ -70,6 +73,33 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
     assert.match(await room.innerText(),/Room /);
     await button("Resume").tap();
     await button("Pause").waitFor();
-    console.log("Expedition route passed",width);
+    await load(early);
+    await page.locator(".orders-desk button").filter({hasText:"Read report"}).first().tap();
+    const reason=await page.locator(".tally .turn-note").innerText();
+    assert.match(reason,/below 90%/);
+    await button("Replay the decision").tap();
+    const timeline=page.getByRole("region",{name:"Replay timeline"});
+    await button("Resume").waitFor();
+    assert.equal(await timeline.locator(".turn-note").innerText(),reason);
+    await fits();
+    const note=await timeline.locator(".turn-note").boundingBox();
+    assert.ok(note&&note.y>=0&&note.y+note.height<height-60);
+    await button("Review orders").tap();
+    assert.match(await timeline.locator(".current-line").innerText(),/Orders/);
+    await button("Back to decision →").tap();
+    assert.equal(await timeline.locator(".turn-note").innerText(),reason);
+    await button("Back one log entry").tap();
+    assert.equal(await timeline.locator(".turn-note").count(),0);
+    await timeline.locator("summary").tap();
+    await button("Decisions").tap();
+    await fits();
+    await timeline.locator(".moment-list button").filter({hasText:"Retreat order"}).tap();
+    assert.equal(await timeline.locator(".turn-note").innerText(),reason);
+    await timeline.getByRole("slider").press("Home");
+    assert.equal(await timeline.getByRole("slider").inputValue(),"0");
+    assert.equal(await timeline.locator(".turn-note").count(),0);
+    await button("Forward one log entry").tap();
+    assert.equal(await timeline.getByRole("slider").inputValue(),"1");
+    console.log("Expedition route and timeline passed",width);
   }
 }

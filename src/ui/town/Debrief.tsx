@@ -1,3 +1,4 @@
+import {TurnNote} from "../ReplayTimeline";
 import {FloorScene} from "../art/FloorScene";
 import {Badge} from "./Alignment";
 import { floorWay } from "../../sim/town/renown";
@@ -88,7 +89,7 @@ export function DebriefPanel({
 }: {
   town: TownState;
   act: Act;
-  onWatch: (trip: TripReport) => void;
+  onWatch: (trip: TripReport, initialEvent?:number) => void;
 }) {
   const trips = [...town.trips].reverse();
   const [pick, setPick] = useState<string>();
@@ -176,10 +177,12 @@ function Debrief({
   town: TownState;
   trip: TripReport;
   choices: Record<string, HaulChoice>;
-  onWatch: (trip: TripReport) => void;
+  onWatch: (trip: TripReport, initialEvent?:number) => void;
 }) {
   const r = trip.result;
   const t = tripTally(ix, trip);
+  const turn=r.log.findIndex(e=>e.kind==="retreat"&&e.turn?.cause!=="return"&&
+    (e.turn||(!trip.account&&r.outcome==="retreated")));
   const dead = r.party.filter((h) => h.condition === "dead");
   const todo = waitingOn(town, trip);
   const exertion=fatigueCost(ix,r);
@@ -189,14 +192,14 @@ function Debrief({
   return (
     <div className="tally">
       {heartReport(trip) && <p className="guild-plan">{heartReport(trip)}</p>}
-      {r.orders.bearer && <p className="guild-plan">
+      {!trip.account&&r.orders.bearer && <p className="guild-plan">
         {r.shards?.includes(r.orders.bearer) ? "Challenge won · Check the haul for the shard." :
           "Challenge unfinished · The lair stays mapped for another attempt."}
       </p>}
-      {r.stoneSet ? <section className="guild-plan good">
+      {!trip.account&&(r.stoneSet ? <section className="guild-plan good">
         <strong>{ix.floor(r.stoneSet.floor).name} sealed · {ix.item(r.stoneSet.stone).name}</strong>
         <p>{sealCelebration(r.stoneSet.floor)} {floorWay(ix,r.stoneSet.stone,r.stoneSet.floor)?.blessing.name} applies while the gateway holds. Check strain in the Hearthstone panel.</p>
-      </section> : stoneOrder(r.orders) && <p className="warn">Seal not set · The stairs remain unguarded by this stone. Check the returning packs or the lost party site.</p>}
+      </section> : stoneOrder(r.orders) && <p className="warn">Seal not set · The stairs remain unguarded by this stone. Check the returning packs or the lost party site.</p>)}
       {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong> · Check the Pit for recovery and the fallen.</p>}
       {!trip.account&&trip.discoveries?.map((d,i)=>{
         const h=r.party.find(x=>x.id===d.who);
@@ -221,7 +224,7 @@ function Debrief({
           <div className="warn">Injured · {r.party.filter(h => trip.injuries?.[h.id]?.length).map(h => h.name).join(", ")}</div>}
         {r.intel?.length && (r.outcome === "returned" || r.outcome === "retreated") ?
           <div>Mapped {r.intel.length === 1 ? "floor" : "floors"} {r.intel.map(i => i.floor).join(", ")} · {r.slipped ?? 0} {r.slipped === 1 ? "group" : "groups"} avoided</div> : null}
-        {r.outcome === "retreated" && <div className="warn">Early retreat. Check supplies, rest tired heroes and try a shorter trip.</div>}
+        {r.outcome === "retreated" && turn<0 && <div className="warn">Early retreat. Check supplies, rest tired heroes and try a shorter trip.</div>}
       </div>}
       <ul className="debrief-faces" aria-label="Who went">
         {r.party.map((h) => (
@@ -240,6 +243,10 @@ function Debrief({
           Watch it
         </button>
       </p>
+      {turn>=0&&<section className="guild-plan">
+        <TurnNote event={r.log[turn]!}/>
+        <button type="button" className="btn" onClick={()=>onWatch(trip,turn+1)}>Replay the decision</button>
+      </section>}
       {trip.account ? (
         <p className="small warn account">
           This is {trip.account.by}'s account, and only theirs: they slipped away on floor{" "}
@@ -367,6 +374,7 @@ function Debrief({
           <p className="small muted">Nothing died at their hands.</p>
         )}
       </details>
+      {!trip.account&&<>
       <details>
         <summary>
           <strong>Haul:</strong> {t.pieces} {t.pieces === 1 ? "piece" : "pieces"}
@@ -397,6 +405,7 @@ function Debrief({
         </summary>
         <TripTown town={town} trip={trip} brief />
       </details>
+      </>}
       {todo.length ? (
         <p className="small warn">
           <strong>Waiting on you:</strong> {todo.join("; ")}.

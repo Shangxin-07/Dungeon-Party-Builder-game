@@ -20,7 +20,7 @@ import {
   stoneOrder,
 } from "./orders";
 import { lairsOn, partyStealth, sneakChance } from "../stealth";
-import type { FloorIntel } from "./report";
+import type { ExpeditionEvent, FloorIntel } from "./report";
 import type { ExpeditionResult, ExpeditionExtras } from "./report";
 import { PARTY_HURT_BELOW, WANDER_CHANCE } from "./tuning";
 import { list } from "./trip";
@@ -28,6 +28,8 @@ import { startFloor, tripDays } from "./clock";
 import { TripRescue } from "./rescue";
 import { shardPlace, stoneOf } from "../shards";
 import { levelPower, rollEncounter } from "../encounter";
+
+type Reason={text:string; cause:NonNullable<ExpeditionEvent["turn"]>["cause"]; detail?:string};
 
 /**
  * Simulate a whole trip. `floors` is the dungeon as it is today (index 0 =
@@ -283,7 +285,7 @@ export class Expedition extends TripRescue {
           this.visitLair();
           if (this.wiped) return this.finish("wiped");
           if (this.sneaking() && !this.fledFrom) {
-            this.emit("retreat", "With what they came for, the party creeps back the way it came.");
+            this.emit("retreat", "With what they came for, the party creeps back the way it came.",{turn:{cause:"return"}});
             return this.goHome("returned");
           }
         }
@@ -299,7 +301,7 @@ export class Expedition extends TripRescue {
             this.disobeyed++;
             this.emit(
               "disobey",
-              `${reason}, but ${rebel.name} won't hear of turning back. The party presses on.`,
+              `${reason.text}, but ${rebel.name} won't hear of turning back. The party presses on.`,
             );
             continue;
           }
@@ -309,11 +311,11 @@ export class Expedition extends TripRescue {
             this.disobeyed++;
             this.emit(
               "disobey",
-              `${reason}, but ${unruly.name} won't take orders from ${this.leaderName()}. The party presses on.`,
+              `${reason.text}, but ${unruly.name} won't take orders from ${this.leaderName()}. The party presses on.`,
             );
             continue;
           }
-          this.emit("retreat", `${reason}. Following orders, the party turns back.`);
+          this.recordTurn(reason, "turns back");
           return this.goHome("retreated");
         }
       }
@@ -331,7 +333,11 @@ export class Expedition extends TripRescue {
     if(id && this.extras.shards?.includes(id) && !this.orders.mission && !this.orders.rescue && !this.orders.clearPercent){
       const {source}=shardPlace(this.ix,id);
       if(source.kind==="bearer" && source.floor===this.depth && !this.shardsFound.includes(id)){
-        if(this.retreatReason())return this.goHome("retreated");
+        const reason=this.retreatReason();
+        if(reason){
+          this.recordTurn(reason,"turns back before the challenge");
+          return this.goHome("retreated");
+        }
         this.pass(this.ix.lib.time.hunt);
         this.roomNo++;
         this.roomsVisited++;
@@ -346,13 +352,23 @@ export class Expedition extends TripRescue {
     const hunted = this.hunt();
     if (hunted) return hunted;
     this.roomNo = 0;
-    this.emit("retreat", `Floor ${targetFloor} is done. The party heads for home.`);
+    this.emit("retreat", `Floor ${targetFloor} is done. The party heads for home.`,{turn:{cause:"return"}});
     return this.goHome("returned");
   }
 
+  private recordTurn(reason:Reason, action:string) {
+    const prefix=reason.cause==="order"?"Following orders, the party":"The party";
+    const stop=/[.!?]$/.test(reason.text)?"":".";
+    this.emit("retreat", `${reason.text}${stop} ${prefix} ${action}.`, {
+      turn:{cause:reason.cause,order:describeRetreat(this.orders.retreat),detail:reason.detail},
+    });
+  }
+
   private withdraw() {
-    this.emit("retreat", this.fledFrom ? this.retreatReason() + ". The party heads for home." :
-      this.withdrawal + " The party turns back.");
+    const reason:Reason=this.fledFrom
+      ? {cause:"immune",text:`Nothing the party has can hurt ${theName(this.fledFrom)}`}
+      : {cause:"combat",text:this.withdrawal!};
+    this.recordTurn(reason,this.fledFrom?"heads for home":"turns back");
     return this.goHome("retreated");
   }
 
@@ -635,7 +651,7 @@ export class Expedition extends TripRescue {
       if (left <= 0) break;
       const reason = this.retreatReason();
       if (reason) {
-        this.emit("retreat", `${reason}. Following orders, the party stops hunting.`);
+        this.recordTurn(reason, "stops hunting");
         return this.goHome("retreated");
       }
       // Over command (M7.05): someone has had enough of hunting and the rest follow.
@@ -676,6 +692,7 @@ export class Expedition extends TripRescue {
       done
         ? `Floor ${depth} is thinned out: ${killed()} monsters killed. The party heads for home.`
         : `The party has hunted as long as it can (${killed()} of ${goal} killed) and heads for home.`,
+      {turn:{cause:"return"}},
     );
     return this.goHome("returned");
   }
@@ -972,21 +989,23 @@ export class Expedition extends TripRescue {
    * are fine. Turn back once half the party is down or dead, or the party's
    * HP (the downed count as nothing) is below half.
    */
-  protected partyInTrouble(): string | undefined {
+  protected partyInTrouble(): Reason | undefined {
     const fallen = this.party.filter((h) => h.condition !== "ok");
     if (!fallen.length) return undefined;
     if (fallen.length * 2 >= this.party.length)
-      return `${fallen.map((h) => h.name).join(" and ")} ${fallen.length === 1 ? "is" : "are"} down`;
+      return {cause:"order",text:`${fallen.map((h) => h.name).join(" and ")} ${fallen.length === 1 ? "is" : "are"} down`,
+        detail:`${fallen.length} of ${this.party.length} down or dead. At least half the crew fell.`};
     const living = this.alive();
     const hp = living.reduce((s, h) => s + (h.condition === "ok" ? h.hp : 0), 0);
     const max = living.reduce((s, h) => s + this.maxHp(h), 0);
-    if (hp * 100 < max * PARTY_HURT_BELOW) return "The party is badly hurt";
+    if (hp * 100 < max * PARTY_HURT_BELOW) return {cause:"order",text:"The party is badly hurt",
+      detail:`${hp}/${max} HP across the living crew, below ${PARTY_HURT_BELOW}%. Downed heroes count as zero.`};
     return undefined;
   }
 
-  protected retreatReason(): string | undefined {
+  protected retreatReason(): Reason | undefined {
     // Ran from something nothing could hurt (M7.07): nobody argues with that.
-    if (this.fledFrom) return `Nothing the party has can hurt ${theName(this.fledFrom)}`;
+    if (this.fledFrom) return {cause:"immune",text:`Nothing the party has can hurt ${theName(this.fledFrom)}`};
     // The leader just went down (M7.05): the party may lose heart, whatever the orders.
     if (this.leaderShaken) {
       this.leaderShaken = false;
@@ -994,9 +1013,9 @@ export class Expedition extends TripRescue {
       const morale = up.reduce((s, h) => s + h.morale, 0) / Math.max(1, up.length);
       const chance = Math.min(0.9, this.ix.lib.leadership.leaderFalls * (1 + (50 - morale) / 50));
       if (up.length && this.rng.chance(chance))
-        return `With ${this.leaderName()} fallen, the party loses heart`;
+        return {cause:"leader",text:`With ${this.leaderName()} fallen, the party loses heart`};
     }
-    if(this.withdrawal)return this.withdrawal;
+    if(this.withdrawal)return {cause:"combat",text:this.withdrawal};
     const rule = this.orders.retreat;
     const fallen = this.party.find((h) => h.condition !== "ok");
     const why = fallen && `${fallen.name} ${fallen.condition === "dead" ? "is dead" : "is down"}`;
@@ -1004,19 +1023,21 @@ export class Expedition extends TripRescue {
       case "never":
         return undefined;
       case "hero-downed":
-        return why;
+        return why?{cause:"order",text:why}:undefined;
       case "hero-hp-below": {
         // The whole party's state (M7.06), not just whoever went down.
         const trouble = this.partyInTrouble();
         if (trouble) return trouble;
         const percent = rule.percent + (this.extras.leader?.retreatEarly ?? 0);
         const hurt = this.conscious().find((h) => h.hp < (this.maxHp(h) * percent) / 100);
-        return hurt ? `${hurt.name} is badly hurt` : undefined;
+        return hurt ? {cause:"order",text:`${hurt.name} is badly hurt`,
+          detail:`${hurt.name} had ${hurt.hp}/${this.maxHp(hurt)} HP, below ${percent}%`+
+            (percent===rule.percent?".":` after ${this.leaderName()}’s adjustment.`)} : undefined;
       }
       case "out-of-potions": {
         const isPotion = (id: string) => this.ix.item(id).tags.includes("potion");
         const any = this.alive().some((h) => h.pack.some(isPotion));
-        return any ? undefined : "The last potion is gone";
+        return any ? undefined : {cause:"order",text:"The last potion is gone"};
       }
     }
   }
