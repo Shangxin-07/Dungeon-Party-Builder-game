@@ -1,3 +1,5 @@
+import {useContext} from "react";
+import {SheetAccess} from "../art/Portrait";
 import { orderSummary } from "./orderSummary";
 import { crewComparison } from "./CrewComparison";
 import { formationRisk, rescueTiming } from "./overviewStatus";
@@ -96,11 +98,6 @@ import type { Act } from "./shared";
 nestFold("party", "roster");
 nestFold("scouting", "party");
 nestFold("parties-on-file", "party");
-
-/** Open that hero's card in the Roster below, and bring it into view. */
-function showHeroCard(id: string) {
-  showFold(`hero-${id}`, `hero-card-${id}`);
-}
 
 export function partyOutline(heroes: readonly Hero[]): string | undefined {
   if (!heroes.length) return undefined;
@@ -211,6 +208,7 @@ export function PartyPanel({
   onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
+  const showHeroCard=useContext(SheetAccess)?.open;
   const [all,setAll]=useState(false);
   useEffect(()=>onShowTarget(id=>{
     if(id==="personal-goals"||id==="crew-requests")setAll(true);
@@ -444,18 +442,18 @@ export function PartyPanel({
             {row(r).length ? (
               <div className="formation-heroes">
                 {row(r).map((h) => (
-                  // M9.21 (#123): a tile opens that hero's card in the Roster.
+                  // M9.21 (#123): a tile opens that hero's character sheet.
                   <div
                     key={h.id}
                     className="formation-hero hero-tile tile-link"
                     role="button"
                     tabIndex={0}
-                    title={`Show ${h.name}'s card in the Roster`}
-                    onClick={() => showHeroCard(h.id)}
+                    title={`Show ${h.name}'s character sheet`}
+                    onClick={() => showHeroCard?.(h.id)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        showHeroCard(h.id);
+                        showHeroCard?.(h.id);
                       }
                     }}
                   >

@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { EQUIP_SLOTS, type Hero } from "../../sim/hero";
 import { stateFor, qualities } from "../../sim/equipment";
 import type { TownState } from "../../sim/town";
 import { atForge, forge, offers, repairPlan, repairBatch, type RepairScope } from "../../sim/town/forge";
-import { buyAndEquip, equip, gearScore, shopUpgrade } from "../../sim/town/gear";
-import { awaySet, buyPrice, retainerBill, owedTotal } from "../../sim/town/read";
+import { retainerBill, owedTotal } from "../../sim/town/read";
 import { ix } from "../game";
 import { ItemIcon } from "../art/Icon";
 import { describeItem, SLOT_NAMES, type Act } from "./shared";
@@ -99,28 +97,4 @@ export function Forge({town,act}:Props) {
   </section>;
 }
 
-export function Compare({town,act,h}:Props & {h:Hero}) {
-  if (awaySet(town).has(h.id)) return null;
-  const rows = EQUIP_SLOTS.map(slot=>{
-    const worn = h.equipment[slot];
-    if (slot==="offhand" && worn && ix.item(worn).slot==="weapon") return null;
-    let score = worn ? gearScore(ix,h,worn,slot)??0 : 0;
-    let spare:string|undefined;
-    for (const id of town.stash) {
-      const n = gearScore(ix,h,id,slot);
-      if (n!==undefined && n>score) { spare=id; score=n; }
-    }
-    const shop = !town.camp ? shopUpgrade(ix,town,h.id,slot) : undefined;
-    if (!spare && !shop) return null;
-    return <div className="gear-choices" key={slot}>
-      <div><h5>{SLOT_NAMES[slot]} · equipped</h5>
-      {worn ? <Details id={worn}/> : "Empty"}</div>
-      {spare && <div><h5>In store</h5><Details id={spare}/><button onClick={()=>act(t=>equip(ix,t,h.id,spare!))}>Equip from store</button></div>}
-      {shop && <div><h5>At market</h5><Details id={shop}/><button disabled={town.gold<buyPrice(ix.item(shop))}
-        onClick={()=>act(t=>buyAndEquip(ix,t,h.id,shop))}>Buy & equip · {buyPrice(ix.item(shop))} gold</button>{town.gold<buyPrice(ix.item(shop))&&<p className="warn">Short of {buyPrice(ix.item(shop))-town.gold} gold.</p>}</div>}
-    </div>;
-  }).filter(Boolean);
-  return rows.length ? <details><summary>Compare upgrades · {rows.length}</summary>
-    <p className="small">Compared with your current gear after repair, using basic stats and weapon type. Check special effects before swapping. Replaced gear returns to the store.</p>
-    {rows}</details> : null;
-}
+export {Loadout as Compare} from "./Loadout";

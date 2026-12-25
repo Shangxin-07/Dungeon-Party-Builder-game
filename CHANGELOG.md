@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.76–85 · Character sheets and equipment comparisons
+
+- Select a guild hero’s portrait to check readiness, current duty, morale, injuries and requests. Keep their face and alignment in view while reading stats, growth, personality, relationships or history. Close the sheet to return to the crew or page you were using.
+- Heroes underground or on leave can be inspected. Their equipment stays locked until they return. An expedition shows the last known condition.
+- Under Gear, choose a slot and preview a replacement, purchase, repair or reforge. Compare the hero’s totals now, after repairing the current item and after the proposed change. Signed differences show gains and losses.
+- Check lost abilities, runes, off-hand changes, preferences, the planned floor and remaining gold before committing. The existing Kit out shortcut remains available.
+
 ## M12.71–75 · Finding your way around a mature town
 
 - Morning orders shows how many heroes are home and away. Jump straight to crews, the directory, staffing or shortcuts. When sending a crew would weaken the wall, compare defence before and after.
