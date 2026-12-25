@@ -1,3 +1,4 @@
+import {baseDerived} from "../../sim/stats";
 import {DERIVED,STATS} from "../../content/types";
 import {forgeable,gearId,stateFor} from "../../sim/equipment";
 import {heroSheet,offhandWeapon,weaponAttackBonus,type Hero,type EquipSlot} from "../../sim/hero";
@@ -96,4 +97,19 @@ export function suggested(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
     if(score!==undefined&&score>best){candidate=id;best=score;}
   }
   return candidate??(t.camp?undefined:shopUpgrade(ix,t,h.id,slot));
+}
+
+// Explain the same base attack used by heroSheet. Other bonuses can include perks or injuries.
+export function attackLine(ix:Index,h:Hero){
+  const weapon=h.equipment.weapon?ix.item(h.equipment.weapon):undefined;
+  const {stats,derived}=heroSheet(ix,h);
+  const ranged=!!weapon?.ranged, finesse=!!weapon?.tags.includes("finesse");
+  const base=baseDerived(stats,ranged,finesse).attack;
+  const bonus=weaponAttackBonus(weapon);
+  const other=derived.attack-base-bonus;
+  const source=ranged?"DEX "+stats.DEX+" and PER "+stats.PER+" average to "+(stats.DEX+stats.PER)/2+
+    ((stats.DEX+stats.PER)%2?", rounded to "+base:""):
+    finesse?"Higher of STR "+stats.STR+" and DEX "+stats.DEX+" → "+base:"STR "+base;
+  const sign=(n:number)=>n<0?" − "+Math.abs(n):" + "+n;
+  return source+sign(bonus)+" ("+(weapon?.name??"unarmed")+")"+(other?sign(other)+" (other)":"")+" = "+derived.attack;
 }

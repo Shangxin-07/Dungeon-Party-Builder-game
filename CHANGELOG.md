@@ -8,6 +8,7 @@ Highlights by milestone, newest first. Commit links point to selected changes on
 - Heroes underground or on leave can be inspected. Their equipment stays locked until they return. An expedition shows the last known condition.
 - Under Gear, choose a slot and preview a replacement, purchase, repair or reforge. Compare the hero’s totals now, after repairing the current item and after the proposed change. Signed differences show gains and losses.
 - Check lost abilities, runes, off-hand changes, preferences, the planned floor and remaining gold before committing. The existing Kit out shortcut remains available.
+- Stats separates primary attributes, derived totals and skills. Growth and Personality group related details. Gear explains how each weapon calculates attack, and the red Dismiss button asks for confirmation with Cancel selected.
 
 ## M12.71–75 · Finding your way around a mature town
 

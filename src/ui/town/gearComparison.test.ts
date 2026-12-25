@@ -3,7 +3,7 @@ import {heroNames,library} from "../../content";
 import {indexLibrary} from "../../sim/library";
 import {autoStart,newTown} from "../../sim/town";
 import {heroSheet} from "../../sim/hero";
-import {gearChanges,gearOptions,previewGear} from "./gearComparison";
+import {attackLine,gearChanges,gearOptions,previewGear} from "./gearComparison";
 
 const ix=indexLibrary(library);
 function guild(){
@@ -67,4 +67,16 @@ it("previews unaffordable purchases and offline repairs but blocks committing th
   expect(()=>buy.apply(t)).toThrow();
   t.damaged=["blacksmith"];
   expect(gearOptions(ix,t,h,"weapon").find(d=>d.label==="Repair")?.blocked).toMatch(/Blacksmith/);
+});
+
+it("explains why Iolo trades a +3 mace for a +2 sling and gains one attack",()=>{
+  const {t,h}=guild();
+  h.stats={...h.stats,STR:11,DEX:13,PER:12};
+  h.equipment={weapon:"mace"};
+  t.stash=["sling"];
+  const choice=gearOptions(ix,t,h,"weapon").find(o=>o.label==="Equip · Sling")!;
+  const after=previewGear(t,h,"weapon",choice);
+  expect(attackLine(ix,h)).toBe("STR 11 + 3 (Mace) = 14");
+  expect(attackLine(ix,after)).toBe("DEX 13 and PER 12 average to 12.5, rounded to 13 + 2 (Sling) = 15");
+  expect(gearChanges(ix,h,after,"weapon")).toContainEqual(expect.objectContaining({key:"attack",delta:1}));
 });
