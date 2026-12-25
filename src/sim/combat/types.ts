@@ -93,6 +93,14 @@ export interface CombatEvent {
   targetRow?: Row;
   /** Intended recipients at cast time, before any individual effect resolves. */
   groupTargets?: string[];
+  /** Optional replay data. Earlier saves keep their original narrative. */
+  cast?: {id:string; mana:number};
+  condition?: {id:string; turns:number; beneficial:boolean; refreshed?:boolean};
+  /** Silent countdowns attach to the next reported event, without adding turns to playback. */
+  countdowns?: {uid:string; id:string; turns:number}[];
+  periodic?: string;
+  mitigation?: {resist:number; armor?:number};
+
   runeStrike?: {name:string; matched:boolean; wielder:string};
   enchantment?: {name:string; amount:number};
   round: number;

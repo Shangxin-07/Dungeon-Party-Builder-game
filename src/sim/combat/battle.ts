@@ -401,6 +401,7 @@ export class Battle extends BattleEffects {
     const group = ability.target === "all-enemies" || ability.target === "all-allies";
     const targets = group ? this.targetsFor(actor, ability) : [target];
     const isBasic = ability === BASIC_ATTACK;
+    const cast=isBasic?undefined:{id:ability.id,mana:actor.mana};
     if (!isBasic) {
       const aimed = ability.target === "enemy" || (ability.target === "ally" && target !== actor);
       const verb = ability.verb ?? `uses ${ability.name}`;
@@ -411,11 +412,12 @@ export class Battle extends BattleEffects {
         kind: "action",
         actor: actor.uid,
         target: target.uid,
+        cast,
         ...(group ? {groupTargets: targets.map(t=>t.uid)} : {}),
         text: `${actor.name} ${text}.`,
       });
     }
-    for (const t of targets) this.applyEffects(actor, t, ability.effects, isBasic);
+    for (const t of targets) this.applyEffects(actor, t, ability.effects, isBasic, cast);
     // Dual-wielding (M9.04): the off hand follows up any blow with the main
     // weapon at one foe (a plain attack, Backstab, Flurry...), once.
     const struck =

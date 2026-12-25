@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.110 · Encounters** · [Audit and three town concepts](M12.1.md) · **Next up · M12.111–115, combat effects**
+**M12.115 · Combat effects** · [Audit and three town concepts](M12.1.md) · **Next up · M12.116–120, replay timeline**
 
 ## M12 · Bringing the world to life
 
@@ -28,7 +28,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 96–100 | Personal history and review · complete | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
 | 101–105 | Expedition routes · complete | Recognise the destination, check the expected return, then follow the reported rooms in order. |
 | 106–110 | Encounters · complete | Show who is acting, their target and where each combatant stands. |
-| 111–115 | Combat effects | Explain status effects, abilities and changing conditions. |
+| 111–115 | Combat effects · complete | Explain status effects, abilities and changing conditions. |
 | 116–120 | Replay timeline | Find pivotal moments and retrace a retreat. |
 | 121–125 | Expedition review | Review outcomes, partial accounts and rescue decisions across screen sizes. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
@@ -252,9 +252,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Encounter tests](../src/ui/fighttokens.test.ts) cover group attacks, self-healing, missing sources and formation changes. [Browser checks](../scripts/expeditionChecks.ts) verify highlights and stepping from phone to 4K.
 
+### M12.111–115 · Combat effects
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 111 | Active conditions | See who is affected, which stats change and how long each benefit or penalty lasts. |
+| 112 | Fighter turns | Follow poison, bleeding and recovery at the start of a turn. Track refreshes, expiry and knockouts while stepping in either direction. |
+| 113 | Abilities | Open an ability to pause playback and check its description, mana cost, remaining mana and usage limits where applicable. |
+| 114 | Health changes | Compare HP before and after a hit or heal. Check armour, resistance, vulnerabilities and enchantment contributions where recorded. |
+| 115 | Effect review | Jump to the next applied condition. Keep the formation visible across cover and lost-gear notes. Read older accounts without inventing missing details. |
+
+[Effect tests](../src/ui/combatEffects.test.ts) cover a slime splitting during Shield Bash, healing, countdowns, old records and spell costs. [Browser checks](../scripts/expeditionChecks.ts) inspect an ability, follow a hit and rewind a daze from phone to 4K.
+
 ### Next work
 
-- **111–115** · Combat effects. Explain active conditions, abilities and their consequences using only information available at the current point in the replay.
+- **116–120** · Replay timeline. Locate pivotal moments, follow a retreat back to the order or event that prompted it and keep witness accounts within their recorded limits.
 
 ### M12.40 · Screen checks
 

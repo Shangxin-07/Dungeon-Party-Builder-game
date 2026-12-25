@@ -32,3 +32,13 @@
   .rank-member .creed {font-size:.7rem}
   .move-card {padding:.38rem}
 }
+.conditions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.35rem;margin:.5rem 0}
+.conditions>div {display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;align-items:baseline;background:#192c3d;color:#ebf3fa;border-radius:.4rem;padding:.45rem .65rem;border-left:.25rem solid var(--effect)}
+.conditions .benefit {--effect:#98ddba}
+.conditions .penalty {--effect:#ffab94}
+.conditions b {color:var(--effect);font-size:.87rem}
+.conditions small {grid-column:1/-1;font-size:.91rem;color:#d4e2ee}
+.encounter .cast-info {margin:.35rem 0 0;color:#d4e2ee}
+.encounter .cast-info summary {color:#ffdc93;padding:.55rem 0;cursor:pointer;min-height:44px;box-sizing:border-box}
+.hp-change {color:#c3daed;margin-top:.35rem;font-size:.92rem}
+.hp-change strong {color:#fff;font-variant-numeric:tabular-nums}

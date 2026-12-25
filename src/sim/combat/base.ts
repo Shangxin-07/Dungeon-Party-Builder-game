@@ -33,6 +33,7 @@ export const an = (name: string) => (/^[aeiou]/i.test(name) ? `an ${name}` : `a 
 export class BattleBase {
   protected fighters: Fighter[] = [];
   protected log: CombatEvent[] = [];
+  protected countdowns: NonNullable<CombatEvent["countdowns"]> = [];
   protected round = 0;
   protected kills: string[] = [];
   protected risenSlain: string[] = [];
@@ -303,6 +304,10 @@ export class BattleBase {
   protected emit(e: Omit<CombatEvent, "round">): void {
     const tone = "tone" in e ? e.tone : this.toneOf(e);
     const { tone: _, ...rest } = e;
+    if(this.countdowns.length){
+      rest.countdowns=this.countdowns;
+      this.countdowns=[];
+    }
     this.log.push({ round: this.round, ...rest, ...(tone ? { tone } : {}) });
   }
 

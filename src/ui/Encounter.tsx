@@ -1,3 +1,4 @@
+import {Conditions,MoveEffects,conditionText,type ActiveCondition} from "./CombatEffects";
 import type {CombatEvent} from "../sim/combat";
 import type {Hero} from "../sim/hero";
 import type {Bar} from "./Watch";
@@ -13,20 +14,22 @@ type Props={
   monsters:readonly Bar[];
   blows:readonly CombatEvent[];
   latest?:CombatEvent;
+  effects:ActiveCondition[];
+  beforeHp?:number;
   paused:boolean;
   done:boolean;
   toggle:()=>void;
   step:(delta:number)=>void;
 };
 
-export function Encounter({heroes,party,monsters,blows,latest,paused,done,toggle,step}:Props){
+export function Encounter({heroes,party,monsters,blows,latest,effects,beforeHp,paused,done,toggle,step}:Props){
   const names=new Map([...party,...monsters].map(b=>[b.uid,b.name]));
   const team=new Map(heroes.map(h=>[h.id,h]));
   const row=(b:Bar)=>b.row??team.get(b.uid)?.row??b.sheet?.row??"front";
   const standing=(bars:readonly Bar[])=>bars.filter(b=>b.state==="up");
   const ready=standing(party),foes=standing(monsters);
   const exposed=ready.length>0&&foes.length>0&&ready.every(b=>row(b)==="back")&&latest?.kind!=="end";
-  const actor=blows[0]?.actor??latest?.actor;
+  const actor=latest?.periodic?undefined:blows[0]?.actor??latest?.actor;
   const targets=new Set(blows.map(b=>b.target));
   if(!blows.length&&latest?.target)targets.add(latest.target);
   const recipients=[...targets].flatMap(id=>id&&names.has(id)?[names.get(id)!]:[]);
@@ -64,9 +67,12 @@ export function Encounter({heroes,party,monsters,blows,latest,paused,done,toggle
         <strong>{names.get(actor)}</strong>
         {!!recipients.length&&<> → <span>{recipients.join(" · ")}</span></>}
       </div>}
+      {latest?.periodic&&<strong>{conditionText(latest.periodic).name} · Start of turn</strong>}
       <div className={latest?.tone==="bad"?"warn":latest?.tone}>{latest?.text??"The two sides face each other."}</div>
+      {latest&&<MoveEffects event={latest} onInspect={()=>{if(!paused&&!done)toggle()}} beforeHp={beforeHp}/>}
       {exposed&&latest?.kind!=="exposed"&&<strong className="warn">Back row exposed · Melee attacks can reach it.</strong>}
     </div>
+    <Conditions effects={effects} names={names}/>
     <div className="rank-board">{side("Party",party)}{side("Opposition",monsters)}</div>
     <div className="battle-map">
       <div><strong>Party · {ready.length}/{party.length} up</strong><strong>Opposition · {foes.length}/{monsters.length} up</strong></div>

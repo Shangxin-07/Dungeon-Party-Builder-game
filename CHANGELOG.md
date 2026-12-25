@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.111–115 · Combat effects
+
+- Use Next condition in a new replay to find a buff or debuff. See the affected fighter, the effect and turns remaining. Poison and recovery follow the fighter’s own turns.
+- Open an ability to pause and read how it works. Spells show mana spent and remaining. Hits and heals show HP before and after, with armour, resistance and enchantment details where applicable.
+- Shield Bash stays linked to its daze even when a slime splits between the hit and the effect. Trusted cover and lost gear notes keep the current fight on screen.
+- Older replays still show their original log. New recordings supply the additional combat details.
+
 ## M12.106–110 · Encounters
 
 - Jump to the next fight and step through it one event at a time. The current move shows who acted and who was targeted, with the full log still available.

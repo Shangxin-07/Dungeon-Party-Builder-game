@@ -13,7 +13,7 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
   const back=exportSave(launchAndWait(ix,t,heroNames),new Date(0));
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   const fits=async()=>{
-    const wide=await page.locator(".floor-scene,.route-list,.replay-controls,.route-clock,.encounter,.move-card,.rank-board,.rank-member").evaluateAll(els=>
+    const wide=await page.locator(".floor-scene,.route-list,.replay-controls,.route-clock,.encounter,.move-card,.rank-board,.rank-member,.conditions,.cast-info,.hp-change").evaluateAll(els=>
       els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
     assert.deepEqual(wide,[]);
   };
@@ -51,6 +51,20 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
     await button("Next event").tap();
     await button("Previous event").tap();
     assert.equal(await encounter.locator(".move-card").innerText(),first);
+    await encounter.locator(".cast-info summary").tap();
+    assert.match(await encounter.locator(".cast-info").innerText(),/50% damage/);
+    await button("Next event").tap();
+    assert.match(await encounter.locator(".hp-change").innerText(),/→ .*HP/);
+    await button("Next condition").tap();
+    const effects=encounter.locator(".conditions");
+    assert.match(await effects.innerText(),/Dazed/);
+    assert.match(await effects.innerText(),/2 turns/);
+    await fits();
+    assert.match(await encounter.locator(".cast-info").innerText(),/Shield Bash/);
+    await button("Previous event").tap();
+    assert.equal(await effects.count(),0);
+    await button("Next event").tap();
+    assert.match(await effects.innerText(),/Dazed/);
     await button("Skip to end").tap();
     await button("Previous room").tap();
     assert.match(await room.innerText(),/Room /);

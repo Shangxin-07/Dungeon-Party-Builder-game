@@ -61,6 +61,8 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
    */
   let blows: CombatEvent[] = [];
   let latest: CombatEvent | undefined;
+  let beforeHp: number | undefined;
+  const conditions=new Map<string,Map<string,NonNullable<CombatEvent["condition"]>>>();
   const moved = new Map<string,Hero["row"]>();
   for (const e of log.slice(0, shown)) {
     if (e.hour !== undefined) hour = e.hour;
@@ -77,7 +79,9 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
         });
       }
     }
-    if (["floor","room","wander","home","fight","raid"].includes(e.kind)) {
+    if (["floor","room","wander","home","raid"].includes(e.kind)||(e.kind==="fight"&&e.monsters)) {
+      conditions.clear();
+      beforeHp=undefined;
       latest=undefined;
       moved.clear();
       monsters = null;
@@ -111,11 +115,27 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     const c = e.combat;
     if (!c) continue;
     latest=c;
+    beforeHp=undefined;
+    for(const change of c.countdowns??[]){
+      const active=conditions.get(change.uid);
+      const status=active?.get(change.id);
+      if(!active||!status)continue;
+      if(change.turns>0)active.set(change.id,{...status,turns:change.turns});
+      else active.delete(change.id);
+    }
+    if(c.condition&&c.target){
+      const active=conditions.get(c.target)??new Map();
+      active.set(c.condition.id,c.condition);
+      conditions.set(c.target,active);
+    }
+    if(c.target&&["downed","died","killed"].includes(c.kind))conditions.delete(c.target);
+    if(c.kind==="end")conditions.clear();
     if(c.targetRow && c.target)moved.set(c.target,c.targetRow);
     // Old logs sometimes identify only a victim. Never link a new victim to the previous attacker.
     if(["start","round","ground","ambush","end","action","bleeding","died","status-end","exposed"].includes(c.kind)
       || (!c.actor && c.target && !blows.some(b=>b.target===c.target)))blows=[];
-    if(c.actor && c.groupTargets){
+    if(c.periodic)blows=[];
+    else if(c.actor && c.groupTargets){
       blows=c.groupTargets.map(target=>({...c,target}));
     }else if (c.actor && c.target) {
       const move = blows[0];
@@ -137,9 +157,16 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
       });
     }
     const bars = (uid: string) => party.get(uid) ?? monsters?.get(uid);
+    if(c.actor&&c.cast){
+      const caster=bars(c.actor);
+      if(caster)caster.mana=c.cast.mana;
+    }
     if (c.hp) {
       const bar = bars(c.hp.uid);
-      if (bar) bar.hp = c.hp.hp;
+      if (bar) {
+        beforeHp=bar.hp;
+        bar.hp=c.hp.hp;
+      }
     }
     const target = c.target ? bars(c.target) : undefined;
     if (target) {
@@ -149,7 +176,8 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     }
   }
   return {
-    latest,
+    latest,beforeHp,
+    effects:[...conditions].flatMap(([uid,active])=>[...active.values()].map(effect=>({uid,...effect}))),
     party: [...party.values()].map(b=>moved.has(b.uid)?{...b,row:moved.get(b.uid)}:b),
     monsters: monsters ? [...monsters.values()] : null,
     where,depth,rooms,
@@ -551,8 +579,10 @@ export function TripPlayer({
   const at=stops.findIndex(n=>n>=shown);
   const previous=stops[(at<0?stops.length:at)-1];
   const next=stops.find(n=>n>shown);
-  const fights=useMemo(()=>log.flatMap((e,i)=>e.kind==="fight"?[i+1]:[]),[log]);
+  const fights=useMemo(()=>log.flatMap((e,i)=>e.kind==="fight"&&e.monsters?[i+1]:[]),[log]);
   const nextFight=fights.find(n=>n>shown);
+  const changes=useMemo(()=>log.flatMap((e,i)=>e.combat?.condition?[i+1]:[]),[log]);
+  const nextChange=changes.find(n=>n>shown);
   function seek(n:number){
     pause(true);
     setShown(n);
@@ -611,6 +641,7 @@ export function TripPlayer({
           <button type="button" disabled={next===undefined} onClick={()=>seek(next!)}>Next room</button>
         </>}
         {!!fights.length&&<button type="button" disabled={nextFight===undefined} onClick={()=>seek(nextFight!)}>Next fight</button>}
+        {!!changes.length&&<button type="button" disabled={nextChange===undefined} onClick={()=>seek(nextChange!)}>Next condition</button>}
         <button type="button" onClick={() => {pause(false);setShown(done ? 0 : log.length)}}>
           {done ? "Replay" : "Skip to end"}
         </button>
@@ -630,6 +661,8 @@ export function TripPlayer({
           {state.monsters?.length ? (
             <Encounter
               latest={state.latest}
+              effects={state.effects}
+              beforeHp={state.beforeHp}
               paused={paused}
               done={done}
               step={delta=>seek(shown+delta)}
