@@ -102,4 +102,32 @@ export async function crewChecks(page:Page,load:(raw:string)=>Promise<void>,fits
   await dialog.getByText("Replace Party A",{exact:true}).tap();
   await page.locator("#filed-0").getByText("saved",{exact:true}).waitFor();
   console.log("Phone crew replacement and cancellation passed");
+
+  const ordersOnly=addParty(ix,{...start,orders:{...start.orders,clearPercent:75}});
+  ordersOnly.orders={...ordersOnly.orders,clearPercent:100};
+  const saved=page.locator("#filed-0");
+  async function openOrders(state:typeof town){
+    await load(exportSave(state,new Date(0)));
+    await nav.getByText("Guild",{exact:true}).tap();
+    await page.locator(".desk-tools").getByText("Saved orders").tap();
+    await saved.waitFor();
+  }
+  await openOrders(ordersOnly);
+  await saved.getByText("Update Party A",{exact:true}).tap();
+  await dialog.locator(".compare-orders").first().waitFor();
+  assert.deepEqual(await dialog.locator(".compare-orders").allTextContents(),[
+    "floor 1, thin 75%, back below 30% HP",
+    "floor 1, thin 100%, back below 30% HP",
+  ]);
+  await fits("phone orders only");
+  await dialog.getByRole("button",{name:"Update Party A"}).tap();
+  await saved.locator(".party-row-orders").filter({hasText:"thin 100%"}).waitFor();
+
+  const trip=launch(ix,town,heroNames,"Party A");
+  await openOrders(trip);
+  await saved.locator(".party-row-head span.filed-away").filter({hasText:"Away"}).waitFor();
+  assert.equal(await saved.getByRole("button",{name:"Send",exact:true}).count(),0);
+  await openOrders(waitUntilBack(ix,trip,heroNames));
+  await saved.getByRole("button",{name:"Send",exact:true}).waitFor();
+  console.log("Orders-only comparison and Away status passed");
 }

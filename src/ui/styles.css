@@ -2940,6 +2940,13 @@ sup.down {
   opacity: 0.85;
 }
 
+.party-row-head .filed-away {
+  align-self: center;
+  color: #b8b8b8;
+  font-weight: 600;
+  padding-inline: .5rem;
+}
+
 .party-row-orders {
   margin-left: auto;
 }
