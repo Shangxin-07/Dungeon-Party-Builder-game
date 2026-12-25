@@ -59,6 +59,7 @@ import { StatSheet } from "../Watch";
 import { SlimBars } from "./SlimBars";
 import { useFold } from "../Fold";
 import { commandOf, leadershipOf } from "../../sim/leadership";
+import { healingNights } from "../../sim/town/read";
 import { AbilityList, ClassList, LevelUpPicker, MoraleLog, PerkList, Personality } from "../Heroes";
 import { SLOT_NAMES, describeItem, tally, type Act } from "./shared";
 import { ROSTER_SORT_KEY } from "../settings";
@@ -321,11 +322,12 @@ export function HeroCard({
             ...(tier ? [tier.name] : []),
             ...h.injuries.map(
               (i) =>
-                `${ix.injury(i.id).name.toLowerCase()} (${i.days} ${i.days === 1 ? "day" : "days"})`,
+                `${ix.injury(i.id).name.toLowerCase()} (${healingNights(ix,town,i.days)} ${healingNights(ix,town,i.days) === 1 ? "day" : "days"})`,
             ),
           ].join(" · ")}
         </p>
       ) : null}
+      {low&&<MoraleLog hero={h}/>}
       <Reflection town={town} h={h} act={act} />
       <TimeOff town={town} h={h} act={act}/>
       <Memories town={town} h={h} act={act} />
@@ -430,15 +432,15 @@ export function HeroCard({
           {tab === "stats" ? (
             <div className="hero-tab">
               <StatSheet hero={h} full />
-              <MoraleLog hero={h} />
+              {!low&&<MoraleLog hero={h} />}
               {h.injuries.length ? (
                 <ul className="injuries small">
                   {h.injuries.map((inj) => {
                     const def = ix.injury(inj.id);
                     return (
                       <li key={inj.id} className="warn">
-                        {def.name} <span className="muted">({def.description})</span>, {inj.days}{" "}
-                        {inj.days === 1 ? "day" : "days"} to heal
+                        {def.name} <span className="muted">({def.description})</span>, {healingNights(ix,town,inj.days)}{" "}
+                        {healingNights(ix,town,inj.days) === 1 ? "day" : "days"} to heal
                       </li>
                     );
                   })}

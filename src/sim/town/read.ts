@@ -304,7 +304,9 @@ export const buyPrice = (item: ItemDef) => item.value;
 export function haggler(ix: Index, town: TownState): { hero?: Hero; bonus: number } {
   const h = ix.lib.town.haggle;
   let best: { hero?: Hero; bonus: number } = { bonus: 0 };
+  const away=awaySet(town);
   for (const x of town.roster) {
+    if(!readyAtHome(x,away)) continue;
     const sheet = heroSheet(ix, x);
     const bonus =
       Math.max(0, (sheet.skills.appraisal ?? 0) - 50) * h.perAppraisal +
@@ -517,6 +519,11 @@ export function searchFloor(town: TownState): number | undefined {
 export const outingOf = (town: TownState, heroId: string) =>
   town.outings.find((o) => o.heroes.includes(heroId) || o.porters.includes(heroId));
 
+/** Nights at the current rate, as opposed to raw injury severity. */
+export function healingNights(ix:Index,t:TownState,days:number){
+  return Math.ceil(Math.max(0,days)/(1+healingBonus(ix,t)));
+}
+
 /** Everyone unavailable for work or departure. */
 export const awaySet = (town: TownState): Set<string> =>
   new Set([...town.outings.flatMap((o) => [...o.heroes, ...o.porters]),...(town.personal?.away.map(x=>x.id)??[])]);
@@ -639,11 +646,12 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
     const refusal=boundary(town,h);
     if(refusal)return refusal;
     if(refuses(town,id)&&!objection(ix,town)?.hard)return h.name+" refuses. Choose floor 1 or 2, or negotiate in The party.";
-    const inj = h.injuries[0];
+    const inj = h.injuries.reduce<typeof h.injuries[number]|undefined>((a,b)=>!a||b.days>a.days?b:a,undefined);
     if (inj) {
+      const nights=healingNights(ix,town,inj.days);
       const injury=ix.injury(inj.id).name.toLowerCase();
       const article=injury==="cracked ribs"?"":/^[aeiou]/.test(injury)?"an ":"a ";
-      return `${h.name} is out with ${article}${injury} for ${inj.days} more ${inj.days === 1 ? "day" : "days"}. Rest or swap them out.`;
+      return `${h.name} is out with ${article}${injury} for ${nights} more ${nights === 1 ? "day" : "days"}. Rest or swap them out.`;
     }
   }
   const protest=objection(ix,town);

@@ -21,7 +21,7 @@ const destinations = [
   ["Defences","pit","wall","wall-plan"],["Blacksmith","buildings","smith","building-blacksmith"],
 ] as const;
 
-export function Crews({town}:{town:TownState}) {
+export function Crews({town,onCrews}:{town:TownState;onCrews?:()=>void}) {
   return <section className="filed-crews" aria-label="Crews">
     {town.parties.map((p,slot)=>{
       const {heroes,out,why,issues}=filedReadiness(ix,town,slot);
@@ -48,12 +48,12 @@ export function Crews({town}:{town:TownState}) {
         <Mix heroes={heroes}/>
       </button>;
     })}
-    {!town.parties.length&&<button onClick={()=>town.roster.length?showFold("party","party-heading"):showFold("recruits","recruits-heading")}>
+    {!town.parties.length&&<button onClick={()=>town.roster.length?onCrews?onCrews():showFold("party","party-heading"):showFold("recruits","recruits-heading")}>
       {town.roster.length?"Build your first crew":"Hire your first adventurers"} →</button>}
   </section>;
 }
 
-export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id?:string)=>void}) {
+export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>void;needs:Need[];read:(id?:string)=>void}) {
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const {tasks,paused,unread}=mailbox(ix,town);
   const letter=tasks[0];
@@ -74,7 +74,7 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
       </button>
       <div className="valley" id="valley">
       {destinations.map(([label,fold,style,target])=>
-        <button key={style} className={style} onClick={()=>style==="smith"&&smith?showFold("workshops","bench-blacksmith"):showFold(fold,target??fold+"-heading")}>{label}
+        <button key={style} className={style} onClick={()=>style==="hall"&&onCrews?onCrews():style==="smith"&&smith?showFold("workshops","bench-blacksmith"):showFold(fold,target??fold+"-heading")}>{label}
           {style==="smith"&&smith&&<strong className="warn crew-check">Paused</strong>}</button>)}
     </div></div>
     <section className="orders-desk">
@@ -83,6 +83,7 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
         <strong className="warn">Rescue · floor {r.site.floor}</strong> · {r.text} →</button>)}
       {shops.filter(s=>s.paused).map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
         <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
+      {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
         <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t)} · Read report →</button>)}
       {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
@@ -105,7 +106,7 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
       </div>
       <button className="advisor-visit" onClick={()=>read()}>Visit the advisor →</button>
     </section>
-    <Crews town={town}/>
+    <Crews town={town} onCrews={onCrews}/>
     <nav className="town-links" aria-label="Town shortcuts">
       <details className="duty-list">
         <summary>Staffing · {posts.reduce((n,p)=>n+p.working,0)} on posts · {shops.filter(s=>s.job&&!s.paused).length} workshops running</summary>

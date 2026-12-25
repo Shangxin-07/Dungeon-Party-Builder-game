@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {crewChecks} from "./crewChecks";
 /** Browser checks against the production build. Only an isolated browser profile is used. */
 import {checkVisuals} from "./visual";
 import {studyCheck} from "./study";
@@ -85,8 +86,7 @@ try {
   await page.locator("#inbox-link").tap();
   assert.equal(await inbox.locator(".mail-row").count(),count-1);
   await inbox.getByText("Close",{exact:true}).tap();
-  await page.locator(".speaker-tools").getByRole("button",{name:"Journal",exact:true}).tap();
-  await page.locator(".speaker-bubble").getByRole("button",{name:"Investigations",exact:true}).tap();
+  await page.locator(".journal-page").getByRole("button",{name:"Investigations",exact:true}).tap();
   await page.locator(".guild-book").getByText("Approve investigation · floor 1",{exact:true}).tap();
   await nav.getByText("Town",{exact:true}).tap();
   await decisions.tap();
@@ -100,6 +100,7 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  await crewChecks(page,loadTown,fits);
   const siege=addParty(ix,t,"Longwatch · West gate relief patrol");
   siege.materials.timber=12;
   siege.dungeon.floors[1]!.population=35;

@@ -6,7 +6,7 @@ import {fieldRepair,weeklyIncrease} from "../../sim/town/services";
  */
 import {Cage} from "./Cage";
 import { useEffect } from "react";
-import { Fold, onShowTarget } from "../Fold";
+import { Fold, showFold, onShowTarget } from "../Fold";
 import { library } from "../../content";
 import { BUILDING_GROUPS, type BuildingDef, type BuildingGroup } from "../../content/types";
 import {
@@ -137,6 +137,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   {b.name}{" "}
                   <span className="muted small">{level ? `level ${level}` : "not built"}</span>
                 </h3>
+                {b.id==="blacksmith"&&level>0&&!damaged&&<button className="btn" onClick={()=>showFold("workshops","reforge")}>Repair, reforge or enchant</button>}
                 {b.id==="guild-hall" && town.evenings?.paint && <div className="guild-plan small">
                   <strong style={{display:"inline-block",transform:"rotate(-4deg)",color:"#efbb60"}}>{town.evenings.paint.sign}</strong> · Wet paint through day {town.evenings.paint.until}
                 </div>}

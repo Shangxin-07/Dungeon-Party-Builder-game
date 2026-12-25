@@ -12,6 +12,7 @@ import { Fold } from "./Fold";
 
 export function ScoutingReport({ town, party }: { town: TownState; party: readonly Hero[] }) {
   const floor = town.orders.targetFloor;
+  const visited=town.trips.some(t=>!t.account&&t.result.deepestFloor>=floor);
   const r = scoutingReport(ix, town, floor, party);
   return (
     <Fold
@@ -21,7 +22,7 @@ export function ScoutingReport({ town, party }: { town: TownState; party: readon
       title={`Scouting report: floor ${floor}, ${ix.floor(floor).name}`}
       summary={party.length ? (
         <span className={r.warnings.length || r.intel?.stale ? "warn" : "muted"}>
-          {floorAdvice(r, town.orders.mission === "scout")}
+          {visited&&!r.intel?"Visited · send a scout for a current map":floorAdvice(r, town.orders.mission === "scout")}
         </span>
       ) : undefined}
     >
@@ -44,7 +45,7 @@ export function ScoutingReport({ town, party }: { town: TownState; party: readon
         </p>
       ) : (
         <p className="small muted">
-          Nobody has scouted this floor yet. A scout party would bring back what's on it now.
+          A delve can reach this floor without mapping it. Send a scout mission to gather current intelligence.
         </p>
       )}
       {ix.floor(floor).identity && <div className="guild-plan small">

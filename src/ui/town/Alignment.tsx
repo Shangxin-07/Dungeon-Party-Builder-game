@@ -2,7 +2,7 @@ import type { Hero } from "../../sim/hero";
 import { describeParty, partyAlignment } from "../../sim/alignment";
 import { ix } from "../game";
 
-export function Badge({hero, mini=false}:{hero:Hero;mini?:boolean}) {
+export function Badge({hero, mini=false}:{hero:Pick<Hero,"alignment">;mini?:boolean}) {
   const {name,position}=ix.alignment(hero.alignment);
   return <span className={"creed "+name.toLowerCase()+(mini?" mini":"")}>
     <span aria-hidden="true">{position===0?"⚖︎":name==="Good"?"☀︎":"✦"}</span>
@@ -19,6 +19,6 @@ export function Mix({heroes,compact=false}:{heroes:readonly Hero[];compact?:bool
       const group=heroes.filter(h=>h.alignment===a.id);
       return group.length ? <span key={a.id}>{group.length} <Badge hero={group[0]!}/></span>:null;
     })}
-    {(mood.divided||mood.friction)&&<span className="warn">{describeParty(ix,heroes).replace(/^Party alignment: [^.]+\. /,"")}</span>}
+    {(mood.divided||mood.friction)&&<span className={heroes.some(h=>h.morale<ix.lib.morale.low)?"warn":"muted"}>{describeParty(ix,heroes).replace(/^Party alignment: [^.]+\. /,"")}</span>}
   </span>;
 }

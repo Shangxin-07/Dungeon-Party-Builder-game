@@ -33,7 +33,7 @@ import {
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
-import { casualties, firstDebrief, heartReport } from "./casualties";
+import { reportLine, casualties, firstDebrief, heartReport } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
@@ -101,19 +101,21 @@ export function DebriefPanel({
   const key = (t: TripReport) => tripKey(trips[0]!) + "/" + tripKey(t);
   const trip = trips.find(t => key(t) === pick) ??
     firstDebrief(trips);
-  const others = trips.filter((t) => t !== trip);
+  const latest = trips.filter(t=>t.back===trip?.back);
+  const grouped = latest.length>1;
+  const others = trips.filter(t=>t!==trip&&(!grouped||!latest.includes(t)));
   const body = (
     <>
       {trip ? <Debrief town={town} choices={choices} trip={trip} onWatch={onWatch} /> : null}
       {waiting.length ? <HaulChoices town={town} act={act} choices={choices} setPicked={setPicked} /> : null}
       {others.length ? (
         <>
-          <h3>Earlier trips</h3>
+          <h3>Other trips</h3>
           <ul className="small">
             {others.map((t) => (
               <li key={tripKey(t)}>
                 {summary(t)}{" "}
-                <button type="button" className="link" onClick={() => setPick(key(t))}>
+                <button type="button" className="link" onClick={() => { setPick(key(t)); requestAnimationFrame(()=>document.querySelector(".debrief")?.scrollIntoView({block:"start"})); }}>
                   Debrief
                 </button>{" "}
                 <button type="button" className="link" onClick={() => onWatch(t)}>
@@ -134,6 +136,18 @@ export function DebriefPanel({
   // The debrief has the centre pane's tab to itself (M8.42), so it is never folded away.
   return (
     <section id={trip ? "trip-"+tripKey(trip) : undefined} className="panel debrief" aria-labelledby="debrief-heading">
+      {grouped&&<section className="report-picker" aria-label="Reports from the same day">
+        <h3>Day {latest[0]!.back} · {latest.length} expedition reports</h3>
+        <div className="return-list">{latest.map(t=>{
+          const pending=t.receipts?.pending.length??0;
+          return <button className="btn" key={tripKey(t)} aria-pressed={trip===t} onClick={()=>setPick(key(t))}>
+            <strong>{t.name??"Expedition"} · {trip===t?"Viewing":"Read report"}</strong>
+            <small>{reportLine(t)}</small>
+            {!t.account&&t.receipts&&<small>{pending?pending+" to settle · "+pendingSales(town,t,choices)+" gold in proposed sales":"No haul waiting"}</small>}
+          </button>;
+        })}</div>
+        {waiting.length>0&&<p>One shared haul below. Switching reports keeps your choices. Done settles all crews together.</p>}
+      </section>}
       <div className="fold-head">
         <h2 id="debrief-heading">
           {waiting.length ? "Debrief" : "Back from below"}
@@ -444,7 +458,8 @@ function HaulChoices({ town, act, choices, setPicked }: {
   ].filter(Boolean);
   return (
     <div id="settle-haul" className="haul-choices">
-      <h3>The haul</h3>
+      <h3>The haul · all crews</h3>
+      <p>{Array.from(new Set(town.haul.map(h=>h.from))).map(name=>name+" · "+town.haul.filter(h=>h.from===name).length).join(" / ")}</p>
       <p className="small muted">
         Sell at the Market (coins already went in the purse), salvage at the Blacksmith into
         materials for building
@@ -549,7 +564,7 @@ function HaulChoices({ town, act, choices, setPicked }: {
             setPicked({});
           }}
         >
-          Done{outcome.length ? `: ${outcome.join(", ")}` : ""}
+          Done{new Set(town.haul.map(h=>h.from)).size>1?" · settle all crews":""}{outcome.length ? `: ${outcome.join(", ")}` : ""}
         </button>
         <label className="small">
           New hauls start as{" "}

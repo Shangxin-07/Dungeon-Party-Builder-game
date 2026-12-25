@@ -1,3 +1,4 @@
+import { Badge } from "./Alignment";
 import { answerRaise, awaySet, openPosts, postFolk, owedTotal, postWorkers, raiseWords, retainerBill, type TownState } from "../../sim/town";
 import { Portrait } from "../art/Portrait";
 import { showFold } from "../Fold";
@@ -16,7 +17,7 @@ export function GuildDesk({ town, act, reportsOnly }: { reportsOnly?:boolean; to
     {reports.filter(r=>!r.read).map(r=><section className="guild-plan" key={r.id} aria-label="Casualty report">
       <strong className="warn">Day {r.day} · {r.party} · Casualty report</strong>
       <div style={{display:"flex",flexWrap:"wrap",gap:12}}>
-        {r.people.map(h=><div key={h.id}><Portrait hero={h} size={44}/> {h.name} · {h.resolved??h.state}</div>)}
+        {r.people.map(h=><div key={h.id}><Portrait hero={h} size={44}/> {h.name} <Badge hero={h}/> · {h.resolved??h.state}</div>)}
       </div>
       <p>{r.account}</p>
       {r.people.some(p=>!p.resolved&&p.state!=="dead")&&town.sites.some(s=>!s.outing)&&<button onClick={()=>showFold("lost","lost-heading")}>Plan a search</button>}
@@ -29,7 +30,7 @@ export function GuildDesk({ town, act, reportsOnly }: { reportsOnly?:boolean; to
       {!!levels.length&&<> · <button className="link" onClick={()=>showFold("roster","review-upgrades")}>Review all level-ups ({levels.length})</button>{" "}{levels.map(h=><button className="link" key={h.id}
         onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name} (L{h.level})</button>)}</>}
       <details id="payroll" open={raises.length>0||undefined}>
-        <summary>Payroll · {bill} gold/day · {owedTotal(town)} owed · {raises.length} raise requests</summary>
+        <summary>Payroll · {bill} gold/day · {owedTotal(town)} owed · {raises.length} raise request{raises.length===1?"":"s"}</summary>
         {raises.map(h=><div key={h.id}>{h.name} wants {raiseWords(h.raiseAsk!)}.{" "}
           <button onClick={()=>act(t=>answerRaise(ix,t,h.id,true))}>Grant</button>
           <button onClick={()=>act(t=>answerRaise(ix,t,h.id,false))}>Refuse</button></div>)}

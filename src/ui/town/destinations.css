@@ -1,0 +1,72 @@
+/* One scroll owner for established guilds. Camp keeps its guided layout. */
+.page-town .destination-page {
+  display:block; overflow-y:auto; scrollbar-gutter:stable; padding-bottom:4rem;
+}
+.page-town .destination-page .town-top,
+.destination-page :is(.town-pane,.town-folk,.guild-column,.town-middle,.guild-book,.speaker,.town-grid) {
+  position:static; height:auto; max-height:none; overflow:visible; display:block;
+}
+.page-town .destination-page .town-top { margin-bottom:.5rem; }
+.page-town .destination-page .town-top .townbar { position:static; }
+.destination-page :is(.centre-tabs,.news-strip,.town-pane:not(.pane-shown),.town-folk:not(.pane-shown)),
+.destination-page.planning .town-left,
+.destination-page:not(.view-guild) .guild-column,
+.destination-page.replaying .guild-column,
+.destination-page.planning .speaker,
+.destination-page:is(.view-guild,.view-works):not(.replaying) .town-middle { display:none; }
+.destination-page .desk-tools {
+  display:flex; gap:.45rem; flex-wrap:wrap; overflow:visible; position:static;
+  padding:.5rem 0; margin-bottom:.5rem; scroll-margin-top:4rem;
+}
+.desk-tools button { flex:auto; min-height:44px; }
+.desk-tools button[aria-pressed=true],.candidate[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent); }
+.destination-page .town-pane *, .crew-desk [tabindex] { scroll-margin-top:4rem; }
+.destination-page .fold-head { flex-wrap:wrap; gap:.5rem; }
+.destination-page .party-box>.fold-head>h3 { flex:1 1 20rem; }
+.destination-page .party-box .fold-toggle { flex-wrap:wrap; gap:.35rem; }
+.destination-page :is(.hero-cards,.crew-pair,.return-list) {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));
+  align-items:start; gap:.8rem;
+}
+.destination-page :is(.hero-card,.crew-sheet,.crew-files,.candidate-grid>*,.candidates,.return-list>*) { min-width:0; }
+.destination-page .speaker { margin:0 auto 1rem; max-width:65rem; }
+.destination-page .speaker-bubble { max-height:none; overflow:visible; }
+.destination-page .journal-page { max-width:72rem; margin:1rem auto; line-height:1.5; }
+.crew-desk { display:grid; gap:1rem; }
+.crew-sheet,.journal-page,.report-picker {
+  padding:clamp(.65rem,1.5vw,1.35rem); background:#162332; color:#f5ecdf;
+  border:1px solid #596675; border-radius:10px;
+}
+.crew-desk :is(h2,h3),.report-picker h3 { font-family:Georgia,serif; margin:.45em 0; color:#f2cc89; }
+.crew-desk .member { display:flex; align-items:center; gap:.85rem; padding:.6rem 0; border-bottom:1px solid #415365; }
+.crew-desk .member .portrait { flex:none; }
+.crew-desk .btn,.report-picker .btn,.journal-page button { white-space:normal; min-height:44px; }
+.crew-desk .place,.crew-desk .candidate { width:100%; margin:.4rem 0; text-align:left; padding:.7rem; }
+.crew-desk .place { border:1px dashed #d1b375; background:#243547; color:#ffe3b2; }
+.crew-desk .candidate small,.return-list small { display:block; font-size:.94rem; margin-top:.3rem; }
+.crew-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
+.crew-actions button { flex:auto; }
+.candidate-grid { display:grid; gap:1rem; align-items:start; }
+.crew-desk.recruiting .crew-files { display:none; }
+.crew-desk select { max-width:100%; }
+.report-picker { margin-bottom:1rem; }
+.return-list .btn { text-align:left; padding:.65rem; }
+.return-list [aria-pressed=true] { border:2px solid var(--accent); }
+.town-panes :is(.journal-page,.guild-plan,.card,.haul-choices,.wall-actions,#reforge,.town-top details) button:not([class]) {
+  font:inherit; padding:.45rem .7rem; background:#263749; color:#fff2d8; border:1px solid #88724e; border-radius:5px;
+}
+@container layout (min-width: 60rem) {
+  .candidate-grid { grid-template-columns: minmax(0,2fr) minmax(0,3fr); }
+}
+@container layout (min-width: 80rem) {
+  .crew-desk.recruiting { grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
+  .crew-desk.recruiting .crew-files { display:block; }
+}
+@container layout (width < 1200px) or (width < 75rem) {
+  .page-town .destination-page { overflow:visible; }
+}
+.destination-page :is(.speaker,.debrief) { scroll-margin-top:4rem; }
+.draft-tools { margin:.5rem 0; padding:.65rem; background:#152331; border-radius:.45rem; }
+.draft-tools .crew-actions { margin-bottom:.5rem; }
+.draft-tools button[aria-pressed=true] { border-color:var(--accent); }
+.draft-tools button:first-child { flex:1 1 15rem; text-align:left; }

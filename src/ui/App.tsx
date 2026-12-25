@@ -32,7 +32,7 @@ export function App() {
               aria-current={tab === "town" ? "page" : undefined}
               onClick={() => setTab("town")}
             >
-              Town
+              Campaign
             </button>
             <button
               type="button"

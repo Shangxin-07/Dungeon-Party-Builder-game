@@ -75,7 +75,7 @@ export function describeParty(ix: Index, party: readonly Hero[]): string {
   const parts = [`Party alignment: ${p.alignment!.name}.`];
   for (const m of p.mismatched)
     parts.push(
-      `${m.name} (${ix.alignment(m.alignment).name}) clashes with a ${p.alignment!.name} party: they and those they clash with lose 2 base morale each day.`,
+      `${m.name} (${ix.alignment(m.alignment).name}) clashes with ${p.alignment!.name==="Evil"?"an":"a"} ${p.alignment!.name} party: they and those they clash with lose 2 base morale each day.`,
     );
   if (!p.mismatched.length && p.friction)
     parts.push("Good and Evil together: each loses 0.5 base morale per day before rounding. Neutral heroes keep the peace.");

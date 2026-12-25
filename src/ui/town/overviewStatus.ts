@@ -3,6 +3,7 @@ import type { Index } from "../../sim/library";
 import { awaySet, openPosts, postFolk, postWorkers, rescueSite, type TownState } from "../../sim/town";
 import { rescueArrival } from "../../sim/town/cage";
 import { gatewaysNow } from "../../sim/town/gateways";
+import { maxHp } from "../../sim/town/read";
 import { readyForRotation } from "../../sim/town/parties";
 import { openWorkshops, queueDays, reliefWorker } from "../../sim/town/workshops";
 
@@ -17,8 +18,8 @@ export function crewReadiness(ix:Index,t:TownState,slot:number,heroes:Hero[]){
   const missing=p.heroes.filter(id=>!heroes.some(h=>h.id===id));
   const fallen=missing.filter(id=>t.bodies.some(b=>b.hero.id===id)||t.memorial.some(m=>m.heroId===id&&m.fate!=="lost")).length;
   const vacant=missing.length-fallen+(p.former?.filter(x=>!x.replacement&&!missing.includes(x.id)).length??0);
-  const ready=heroes.filter(h=>readyForRotation(ix,t,h)).length;
-  return [ready+"/"+heroes.length+" rested and fit",fallen&&fallen+" fallen",vacant&&vacant+" absent or vacant"].filter(Boolean).join(" · ");
+  const ready=heroes.filter(h=>readyForRotation(ix,t,h)&&h.hp>=maxHp(ix,h)).length;
+  return [ready+"/"+heroes.length+" rested at full HP",fallen&&fallen+" fallen",vacant&&vacant+" absent or vacant"].filter(Boolean).join(" · ");
 }
 
 // Never read a hidden site to predict an overdue party's fate.

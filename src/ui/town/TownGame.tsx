@@ -1,3 +1,6 @@
+import { CrewDesk } from "./CrewDesk";
+import { pickParty } from "../../sim/town/parties";
+import { GuildBook } from "../tutorial/GuildBook";
 import { Inbox, openInbox, type Shelf } from "../tutorial/Inbox";
 import { inboxSummary, mailbox, preserveMail } from "../tutorial/mail";
 import { gateWatch } from "./overviewStatus";
@@ -212,11 +215,21 @@ export function TownPlay({ initial }: { initial: Game }) {
   const centreRef = useRef<HTMLDivElement>(null);
   const [overview,setOverview]=useState(true);
   const origin=useRef<HTMLButtonElement|null>(null);
+  const [desk,setDesk]=useState<"crews"|"roster"|"journal"|"details">("details");
   const pickTab = (t: TabId) => {
+    setDesk("details");
     if (!town.camp) setOverview(false);
     setTab(t);
     if (isCentre(t)) setCentre(t);
   };
+  const [visit,setVisit]=useState(0);
+  function destination(next:"crews"|"journal"){
+    setVisit(n=>n+1);
+    setWatching(false);
+    pickTab(next==="crews"?"guild":"news");
+    setDesk(next);
+    requestAnimationFrame(()=>document.getElementById("destination-tools")?.scrollIntoView({block:"start"}));
+  }
   const needs = needsYou(ix, town);
   const mail = !town.closed && !town.camp ? mailbox(ix,town) : undefined;
   const [deferred, setDeferred] = useState(false);
@@ -237,6 +250,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     pickTab("guild");
     setShelf(undefined);
     window.dispatchEvent(new CustomEvent("dpb-letter",{detail:id}));
+    requestAnimationFrame(()=>document.querySelector(".speaker")?.scrollIntoView({block:"start"}));
   }
   const help = crisis ? undefined : recovery(ix, town);
   const risk = pressure(ix, town);
@@ -248,6 +262,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         if (t) {
           setWatching(false);
           pickTab(t);
+          if(id==="roster")setDesk("roster");
         }
       }),
     [town],
@@ -257,10 +272,14 @@ export function TownPlay({ initial }: { initial: Game }) {
   const lastHeard = useRef({ slot, heard });
   useEffect(() => {
     const was = lastHeard.current;
-    if (!home && heard && was.slot === slot && heard !== was.heard) pickTab("debrief");
+    if (!home && heard && was.slot === slot && heard !== was.heard) {
+      pickTab("debrief");
+      requestAnimationFrame(()=>document.querySelector(".debrief")?.scrollIntoView({block:"start"}));
+    }
     lastHeard.current = { slot, heard };
   }, [slot, heard]);
   const toTop = () => {
+    centreRef.current?.closest(".town-panes")?.scrollTo({top:0});
     centreRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   };
@@ -399,6 +418,8 @@ export function TownPlay({ initial }: { initial: Game }) {
   const paneClass = (pane: "left" | "centre" | "right") =>
     `town-pane town-${pane}${shown(pane) ? " pane-shown" : ""}`;
 
+  const planning=!town.camp&&!crisis&&!watching&&desk==="crews"&&tab==="guild";
+  const journal=!town.camp&&!crisis&&!watching&&desk==="journal"&&tab==="news";
   const centreBody = watching ? (
     "trip" in watching ? (
       watchTrip(watching.trip)
@@ -443,9 +464,10 @@ export function TownPlay({ initial }: { initial: Game }) {
           {mail&&<button id="inbox-link" className="btn" onClick={()=>openInbox()}>
             Guild inbox · {inboxSummary(mail)}
           </button>}
+          {journal?<section className="journal-page"><GuildBook town={town} act={act} requests={false} close={returnHome}/></section>:<>
           <NeedsYou needs={needs} />
           {town.camp ? null : <OffersPanel town={town} act={act} />}
-          <TalkPanel town={town} />
+          <TalkPanel town={town} /></>}
         </>
       ) : null}
       {centre === "books" ? (
@@ -491,7 +513,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   );
   return (
     <section
-      className={"town town-panes"+(home?" is-home":"")}
+      className={"town town-panes"+(home?" is-home":town.camp||crisis?"":" destination-page view-"+tab+(planning?" planning":"")+(journal?" journal":"")+(watching?" replaying":""))}
       aria-label="Town"
       onClickCapture={e=>{
         const button=(e.target as Element).closest("button");
@@ -502,9 +524,9 @@ export function TownPlay({ initial }: { initial: Game }) {
     >
       {!town.camp&&!crisis&&<nav className="destinations" aria-label="Destinations">
         <button aria-current={home||tab==="town"||tab==="works"?"page":undefined} onClick={returnHome}>Town</button>
-        <button aria-current={!home&&tab==="guild"?"page":undefined} onClick={()=>showFold("roster","roster-heading")}>Guild</button>
+        <button aria-current={!home&&tab==="guild"?"page":undefined} onClick={()=>town.orders.rescue?showFold("party","party-heading"):destination("crews")}>Guild</button>
         <button aria-current={!home&&(tab==="pit"||tab==="debrief")?"page":undefined} onClick={()=>showFold("pit","pit-heading")}>Pit</button>
-        <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>showFold("needs","inbox-link")}>Journal</button>
+        <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>destination("journal")}>Journal</button>
       </nav>}
       <div className="town-top">
         <TownBar
@@ -558,9 +580,33 @@ export function TownPlay({ initial }: { initial: Game }) {
           </div>
         )}
       </div>
-      <nav className="tabs town-tabs phone-tabs" aria-label="Town">
+      {town.camp||crisis?<nav className="tabs town-tabs phone-tabs" aria-label="Town">
         {TABS.map((t) => tabButton(t, !watching && tab === t.id))}
-      </nav>
+      </nav>:!home&&!watching&&<nav id="destination-tools" className="tabs phone-tabs desk-tools" aria-label="Current destination">
+        {tab==="guild"?<>
+          <button aria-pressed={planning} onClick={()=>destination("crews")}>Crews</button>
+          <button aria-pressed={desk==="roster"} onClick={()=>showFold("roster","roster-heading")}>Roster</button>
+          <button onClick={()=>showFold("recruits","recruits-heading")}>Recruits</button>
+          <button onClick={()=>showFold("party","party-heading")}>Prepare expedition</button>
+          <button onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Saved orders</button>
+        </>:tab==="news"||tab==="books"?<>
+          <button aria-pressed={journal} onClick={()=>destination("journal")}>Journal entries</button>
+          <button onClick={()=>openInbox()}>Inbox</button>
+          <button onClick={()=>showFold("needs","needs-heading")}>News &amp; offers</button>
+          <button onClick={()=>showFold("accounts","accounts-heading")}>Accounts &amp; memorial</button>
+        </>:tab==="pit"||tab==="debrief"?<>
+          <button onClick={()=>showFold("pit","pit-heading")}>Defence</button>
+          <button onClick={()=>showFold("posts","posts-heading")}>Posts</button>
+          <button onClick={()=>showFold("hearthstone","hearthstone-heading")}>Hearthstone</button>
+          <button onClick={()=>pickTab("debrief")}>Expedition reports</button>
+        </>:<>
+          <button onClick={()=>showFold("townmap","townmap-heading")}>Map</button>
+          <button onClick={()=>showFold("market","market-heading")}>Market</button>
+          <button onClick={()=>showFold("buildings","buildings-heading")}>Buildings</button>
+          <button onClick={()=>showFold("research","research-heading")}>Research</button>
+          <button onClick={()=>showFold("workshops","workshops-heading")}>Workshops</button>
+        </>}
+      </nav>}
       {menu}
       <EndingPanel town={town} />
       {error ? (
@@ -571,14 +617,15 @@ export function TownPlay({ initial }: { initial: Game }) {
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
       {shelf&&<Inbox initial={shelf} town={town} read={read} close={()=>setShelf(undefined)}/>}
       {!town.camp&&!crisis&&<div hidden={!home} key={slot}>
-        <Overview town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
+        <Overview onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
       </div>}
       <div className="town-grid" key={"details-"+slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
         <div className="guild-column">
-          {!watching && !crisis && <Tutorial inactive={home} key={slot} slot={slot} town={town} act={act} remember={advisor =>
+          {!watching && !crisis && <Tutorial inactive={home||planning||(!town.camp&&tab!=="guild")} key={slot} slot={slot} town={town} act={act} remember={advisor =>
             setGame(g => g.town === town ? { ...g, town: preserveMail(ix,town,{ ...town, advisor }) } : g)
           } />}
+        {planning&&<CrewDesk key={town.day+"-"+visit} town={town} act={act} send={i=>launchParty(t=>pickParty(ix,t,i),i)}/>}
         <div className={paneClass("left")} aria-label="The guild">
           <FoldGroup name="left">
             <CampPanel town={town} act={act} />
@@ -590,9 +637,9 @@ export function TownPlay({ initial }: { initial: Game }) {
               town={town}
               act={act}
               party={
-                town.camp ? undefined : <PartyPanel town={town} act={act} onLaunch={launchParty} />
+                town.camp || desk==="roster" ? undefined : <PartyPanel town={town} act={act} onLaunch={launchParty} />
               }
-              send={town.camp ? undefined : <SendButton town={town} onLaunch={launchParty} />}
+              send={town.camp || desk==="roster" ? undefined : <SendButton town={town} onLaunch={launchParty} />}
             />
             <Recruits town={town} act={act} />
           </FoldGroup>
@@ -717,13 +764,13 @@ export function TownBar({
       </span>
       <button type="button" className="link" title="See the forecast and defence upgrades"
         onClick={() => showFold("pit", "wall-plan")}>
-        Defence <strong>{defence(ix, town, awaySet(town))}</strong>
+        Defence tonight <strong>{defence(ix, town, awaySet(town))}</strong>
       </button>
       {town.construction.length>0&&<button className="link" onClick={()=>showFold("buildings","buildings-heading")}>
         Building · {town.construction.length}
       </button>}
       {town.damaged.length ? (
-        <span className="damaged-note">{town.damaged.length} damaged</span>
+        <button className="link damaged-note" onClick={()=>showFold("buildings","building-"+town.damaged[0])}>{town.damaged.length} damaged</button>
       ) : null}
       {gates.slice(0,expanded?gates.length:1).map(g => (
         <button key={g.floor} type="button" className={"link "+(g.damaged || g.alert==="Urgent" ? "bad" : g.alert==="At risk" || g.alert==="Watch" ? "warn" : "")}

@@ -295,7 +295,7 @@ function MoreNumbers({ hero }: { hero: Hero }) {
 }
 
 /** Who they are, on three short lines; the long words sit in tooltips. */
-function RecruitPersonality({ hero, town }: { hero: Hero; town: TownState }) {
+export function RecruitPersonality({ hero, town }: { hero: Hero; town: TownState }) {
   const m = ix.motivation(hero.motivation);
   const al = ix.alignment(hero.alignment);
   const story = ix.backstory(hero.backstory);

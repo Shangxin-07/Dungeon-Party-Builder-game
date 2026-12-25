@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { buyCare, careOffers } from "../../sim/town/recovery";
-import { owedTotal, retainerBill, standing } from "../../sim/town/read";
+import { healingNights, owedTotal, retainerBill, standing } from "../../sim/town/read";
 import type { TownState } from "../../sim/town/state";
 import { ix } from "../game";
 import { showFold } from "../Fold";
@@ -109,9 +109,9 @@ function Treatment({
                     " · " +
                     ix.injury(i.id).name +
                     " " +
-                    i.days +
+                    healingNights(ix,town,i.days) +
                     " → " +
-                    Math.max(0, i.days - q.days) +
+                    healingNights(ix,town,i.days-q.days) +
                     "d",
                 )}
               {" · Nights of rest " + from + " → " + to}
