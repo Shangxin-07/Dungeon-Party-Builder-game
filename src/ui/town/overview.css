@@ -35,16 +35,10 @@
 }
 .orders-desk h2 { font:normal 1.55rem Georgia,serif; color:#ffda95; margin:4px 0 8px; }
 .orders-desk button, .filed-crews button { text-align:left; }
-.orders-desk button.letter {
-  color:#382317; background:linear-gradient(115deg,#f5e2b8,#e3c288);
-  font:1.06rem/1.35 Georgia,serif; padding:14px;
-}
-.letter .portrait { float:left; margin-right:10px; }
-.letter > span:last-child { display:block; margin-top:4px; }
 .filed-crews, .town-links { grid-column:1/-1; }
 .filed-crews { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:10px; }
 .filed-crews button { min-width:0; padding:12px; }
-.portraits, .crew-mix, .wall-margin { display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; margin:6px 0; }
+.portraits, .crew-mix { display:flex; align-items:center; gap:6px 12px; flex-wrap:wrap; margin:6px 0; }
 .portraits > span, .filed-hero { max-width:100%; overflow-wrap:anywhere; display:grid; justify-items:center; font-size:.87rem; gap:4px; }
 :is(.town-panes,.mailbox) .creed {
   display:inline-flex; gap:4px; align-items:center; border-radius:5px; border:1px solid;
@@ -57,8 +51,6 @@
 .party-row-faces .filed-hero { margin:.2rem; }
 .crew-mix { font-size:.91rem; font-weight:400; white-space:normal; }
 .crew-mix .warn { flex-basis:100%; }
-.wall-margin { font:1.15rem Georgia,serif; }
-.wall-margin strong { padding:4px 10px; border:1px solid; border-radius:4px; }
 @container layout (width < 1200px) or (width < 75rem) {
   .town-panes.is-home { overflow:visible; }
   .destinations ~ .phone-tabs { top:52px; }
@@ -71,10 +63,6 @@
   .valley button { font-size:.88rem; padding:4px 6px; }
   .valley .wall { left:17%; top:76%; }
   .town-links button { flex:auto; }
-}
-.speaker-bubble .ledger-page {
-  font:1.06rem/1.42 Georgia,serif; color:#382317; background:#f3dfb4;
-  padding:12px; border-left:4px double #926430; border-radius:3px;
 }
 .town-panes:has(> .ending) { display:block; overflow-y:auto; }
 .fold-actions .btn:has(.crew-mix) { white-space:normal; max-width:100%; text-align:left; }

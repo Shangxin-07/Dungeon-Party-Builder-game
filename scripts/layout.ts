@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 /** Browser checks against the production build. Only an isolated browser profile is used. */
+import {checkVisuals} from "./visual";
 import {studyCheck} from "./study";
 import assert from "node:assert/strict";
 import {resolve,sep} from "node:path";
@@ -99,6 +100,12 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  const siege=addParty(ix,t,"Longwatch · West gate relief patrol");
+  siege.materials.timber=12;
+  siege.dungeon.floors[1]!.population=35;
+  siege.dungeon.pressure={charge:9,waves:2,pending:{floor:2,allies:3,siege:true,due:siege.dungeon.days}};
+  await loadTown(exportSave(siege,new Date(0)));
+  await checkVisuals(page);
   const shift=autoStart(ix,newTown(ix,heroNames,4));
   shift.party=[shift.roster[0]!.id];
   shift.roster[0]!.row="back";

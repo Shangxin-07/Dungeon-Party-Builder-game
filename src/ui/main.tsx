@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./styles.css";
 import "./responsive.css";
+import "./town/visual.css";
 import { applyPageWidth, applyScale } from "./settings";
 
 const practice=new URLSearchParams(location.search).get("playtest")==="town";

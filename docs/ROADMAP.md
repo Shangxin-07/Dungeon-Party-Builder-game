@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.25 · Town playtest and visual brief** · [Audit and three town concepts](M12.1.md) · **Next up · M12.26–30, type, colour and readability prototypes**
+**M12.30 · Town typography, colour and focus** · [Audit and three town concepts](M12.1.md) · **Next up · M12.31–35, portrait and alignment studies**
 
 ## M12 · Bringing the world to life
 
@@ -46,13 +46,20 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 - **23 · Navigation** · Time the first action and first arrival at a saved crew, stalled bench and rescue site. Record detours separately from player-reported mistakes.
 - **24 · Returning to a task** · Restore focus to overview and header shortcuts. Check the crew return path and ask whether the player lost their place. Results are local and exportable.
 - **25 · Visual brief** · [Field protocol and draft art direction](M12.25.md) cover portraits, alignment, type, colour, buildings, gear and creatures. Human sessions and art approval remain open.
-- **26–30 · Next** · Prototype type, palette, contrast, action hierarchy and focus on the crew card, letter and siege warning. Review player evidence before committing to production artwork.
+- **26 · Typography** · Use serif names and letter text, sans serif controls and aligned figures. Keep the player’s reading size and the existing composite portrait generator.
+- **27 · Colour** · [Town styles](../src/ui/town/visual.css) define slate panels, parchment, ink, gold actions, warnings and keyboard focus. Preserve the three alignment emblems and full words.
+- **28 · Contrast and letters** · Separate the sender and deadline from the subject. Stamp urgent and due-today requests. Use the same paper and ink in the conversation and archive.
+- **29 · Action hierarchy** · Crew cards distinguish reviewing a crew from following a trip. Raid and siege banners compare forces on one scale and show the shortfall or reserve, cost and current benefit of each preparation.
+- **30 · Focus and verification** · Give keyboard focus a two-tone outline. After a wall preparation, focus the revised margin. [Browser checks](../scripts/visual.ts) exercise live controls with the crew, letter and siege present together.
+- **31–35 · Proposed next** · Compare the same saved heroes at roster, crew and dialogue sizes. Prototype portrait framing, badges and equipment layers. Verify identity and greyscale readability before changing any asset set. Review the [field protocol](M12.25.md) and player results before art approval.
 
-### M12.25 · Screen checks
+### M12.30 · Screen checks
 
 Run `npm run build` followed by `npm run test:layout` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser reads the local production build in an isolated profile. CI runs the same checks after building. The phone test searches for one of two investigations, approves it, checks the count and rereads the letter after reloading. It answers the second through the Journal and checks the archive again.
 
 At phone and 4K sizes, use the Blacksmith landmark to cover a stalled job, return to the same landmark, inspect Staffing, visit the breached gate and cancel a solo departure. On the phone also open a report, check the haul choices and review a last-day rescue without dispatching the hero.
+
+The visual fixture tests the selected text and background pairs against 4.5:1, including both ends of the paper gradient. Check a long crew name, letter and siege at 320 px with 200% text, 390 px, laptop width and 4K. The keyboard path braces the gate, checks the reduced deficit and musters the watch to reach a surplus. Check the full interface separately with players.
 
 | CSS viewport | Review priority |
 |---|---|
