@@ -1,0 +1,26 @@
+.remembrance {color:#f1ece1;overflow-wrap:anywhere}
+.remembrance > .btn {margin:0 .4rem .5rem 0}
+.remembrance .btn,.remembrance summary {min-height:44px;white-space:normal}
+.remembrance summary {cursor:pointer;color:#ffda95;padding:.65rem;box-sizing:border-box}
+.remembrance summary:hover {background:#253d55}
+.name-roll {display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));align-items:start}
+.name-card,.town-history {background:#162638;border-radius:.6rem;border:1px solid #61768c;min-width:0}
+.name-card[open] {border-color:#c89d5e}
+.name-card > summary {display:flex;align-items:center;gap:.5rem;list-style:none}
+.name-card > summary::-webkit-details-marker {display:none}
+.name-card > summary::after {content:"+";font-size:1.3rem;margin-left:auto}
+.name-card[open] > summary::after {content:"−"}
+.name-face {display:flex;align-items:center;gap:.7rem;min-width:0;flex:1}
+.name-face > :first-child {flex:none}
+.name-face strong {font:700 1.14rem Georgia,serif}
+.name-face small,.name-line {display:block;margin-top:.25rem;color:#d1dfef}
+.name-line {color:#f6f2e8}
+.name-story {border-top:1px solid #425971;padding:.75rem}
+.name-story p {margin:.5rem 0}
+.name-story blockquote {margin:.8rem 0;padding:.6rem .8rem;border-left:3px solid #c89d5e;background:#21364c}
+.name-story blockquote strong,.town-history strong {color:#f9d598}
+.name-ties {display:grid;gap:.35rem}
+.name-ties .btn {display:flex;align-items:center;gap:.6rem;text-align:left}
+.town-history {margin:.4rem 0 .8rem}
+.town-history > div {padding:.5rem .75rem;border-top:1px solid #425971}
+.town-history .link {white-space:normal;text-align:left;min-height:44px;color:#ffe1a6}

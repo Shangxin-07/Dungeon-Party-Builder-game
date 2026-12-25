@@ -231,6 +231,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     fallen++;
     t.roster = t.roster.filter((h) => h.id !== after.id);
     remember(t, {
+      surname: after.surname, alignment: after.alignment, party: o.name,
       heroId: after.id,
       name: after.name,
       classId: after.classId,
@@ -308,6 +309,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   for (const d of strays) {
     t.roster = t.roster.filter((h) => h.id !== d.id);
     remember(t, {
+      surname: d.hero.surname, alignment: d.hero.alignment, party: o.name,
       heroId: d.id,
       name: d.name,
       classId: d.hero.classId,

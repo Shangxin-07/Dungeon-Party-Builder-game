@@ -48,6 +48,13 @@ export function ServiceList({buildings}:{buildings:MapBuilding[]}) {
         <span className={repair||plan.closed?"warn":""}>{b.work&&!repair?label+" · "+plan.detail:label} →</span>
         {(!b.work || repair) && <small>{repair && "Offline · "}{plan.detail}</small>}
       </button>
+      {b.graves && <button className="btn bench-link" onClick={()=>showFold("memorial","memorial-heading")}>
+        <strong>{b.graves.summary}</strong><span>Visit memorial →</span>
+      </button>}
+      {b.cage && !b.cage.offline && <button className="btn bench-link" onClick={()=>showFold("buildings","cage-controls")}>
+        <strong>{b.cage.state} · {b.cage.wear}</strong>
+        <span>{b.cage.action} →</span>
+      </button>}
       {bench && <Bench id={def.id} activity={bench}/>}
     </article>;
   }

@@ -24,6 +24,10 @@ export function StoryLedger({town,close}:{town:TownState;close:()=>void}) {
         {town.camp?"See the camp":"Review the Hearthstone"}
       </button>
     </section>
+    {!town.camp && <button className="btn" onClick={()=>{
+      close();
+      showFold("memorial","memorial-heading");
+    }}>Memorial and town history →</button>}
     {board.length>0 && <details><summary>The first shift</summary>
       {board.map(line=><p key={line}>{line}</p>)}</details>}
     {sealHistory(town).map(({floor,seal})=><section key={floor}>

@@ -536,7 +536,10 @@ export function missingContent(ix: Index, town: TownState): string[] {
   Object.keys(town.buildings).forEach(building);
   town.damaged.forEach(building);
   for (const c of town.construction) building(c.building);
-  for (const m of town.memorial) cls(m.classId);
+  for (const m of town.memorial) {
+    cls(m.classId);
+    check("alignment", ix.alignment, m.alignment);
+  }
   for (const d of town.departed) {
     cls(d.classId);
     d.took.forEach(item);

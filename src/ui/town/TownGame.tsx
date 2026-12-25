@@ -595,7 +595,8 @@ export function TownPlay({ initial }: { initial: Game }) {
           <button aria-pressed={journal} onClick={()=>destination("journal")}>Journal entries</button>
           <button onClick={()=>openInbox()}>Inbox</button>
           <button onClick={()=>showFold("needs","needs-heading")}>News &amp; offers</button>
-          <button onClick={()=>showFold("accounts","accounts-heading")}>Accounts &amp; memorial</button>
+          <button onClick={()=>showFold("accounts","accounts-heading")}>Accounts</button>
+          <button onClick={()=>showFold("memorial","memorial-heading")}>Memorial</button>
         </>:tab==="pit"||tab==="debrief"?<>
           <button onClick={()=>showFold("pit","pit-heading")}>Defence</button>
           <button onClick={()=>showFold("posts","posts-heading")}>Posts</button>

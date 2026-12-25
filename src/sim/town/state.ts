@@ -21,7 +21,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
-  returnsFromDeath?:{day:number;died:number;party?:string}[];
+  returnsFromDeath?:{day:number;died:number;party?:string;name?:string}[];
   payLine?:number;
   lessons?: number;
   bequest?: import("./generations").Bequest;
@@ -113,6 +113,10 @@ export interface Departure {
 
 /** Someone the guild has lost. */
 export interface Memorial {
+  /** Recorded at the loss. Older rolls may only have a given name. */
+  surname?: string;
+  alignment?: string;
+  party?: string;
   /** The hero's id (saves from before the fallen don't have it). */
   heroId?: string;
   name: string;

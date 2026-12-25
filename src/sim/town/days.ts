@@ -195,6 +195,7 @@ export function nightfall(
       t.stash.push(...gearOf(ix, after).map((g) => g.item));
       t.bodies.push(newBody(t, after, t.day, 0));
       t.memorial.push({
+        surname: after.surname, alignment: after.alignment,
         heroId: after.id,
         name: after.name,
         classId: after.classId,
@@ -380,6 +381,7 @@ function diesAtSite(ix: Index, t: TownState, site: LostSite, h: Hero): void {
   }
   if (site.outing) return;
   remember(t, {
+    surname: h.surname, alignment: h.alignment,
     heroId: h.id,
     name: h.name,
     classId: h.classId,

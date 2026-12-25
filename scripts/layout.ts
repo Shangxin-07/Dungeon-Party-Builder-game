@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 import {newBody} from "../src/sim/town/bodies";
+import {cageChecks} from "./cageChecks";
+import {memorialChecks} from "./memorialChecks";
 import {crewChecks} from "./crewChecks";
 import {portraitChecks} from "./portraitChecks";
 import {campChecks} from "./campChecks";
@@ -103,6 +105,8 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  await memorialChecks(page,loadTown,fits);
+  await cageChecks(page,loadTown,fits);
   await crewChecks(page,loadTown,fits);
   const siege=addParty(ix,t,"Longwatch · West gate relief patrol");
   siege.materials.timber=12;

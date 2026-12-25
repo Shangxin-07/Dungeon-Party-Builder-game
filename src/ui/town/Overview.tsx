@@ -1,3 +1,5 @@
+import { CageLink } from "./Cage";
+import { cageStatus } from "./cageStatus";
 import { OpeningDay } from "./map/Opening";
 import { TownMap } from "./TownMap";
 import type { TownState } from "../../sim/town";
@@ -59,6 +61,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const {tasks,paused,unread}=mailbox(ix,town);
   const letter=tasks[0];
+  const cage=picture==="hide"?cageStatus(town):undefined;
   const {shops,posts}=staffing(ix,town);
   const smith=shops.find(s=>s.id==="blacksmith"&&s.paused);
   const rescue=town.sites.flatMap(site=>{
@@ -75,6 +78,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
         {picture==="show"?"Hide map":"Show map"}
       </button>
       <div id="town-drawing" hidden={picture==="hide"}>{picture==="show"&&<TownMap town={town} inline/>}</div>
+      {cage && <CageLink status={cage}/>}
       <div className="valley" id="valley">
       {destinations.map(([label,fold,style,target])=>
         <button key={style} className={style} onClick={()=>style==="hall"&&onCrews?onCrews():style==="smith"&&smith?showFold("workshops","bench-blacksmith"):showFold(fold,target??fold+"-heading")}>{label}
@@ -122,7 +126,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
       <ServicesLink town={town}/>
       {[["Town map","townmap"],["Buildings","buildings"],["Posts","posts"],["Workshops","workshops"],
         ["Market","market"],["Research","research"],["Townsfolk","folk"],["Recruits","recruits"],...(town.trips.length||town.haul.length?[["Reports","back"]]:[]),
-        ["Accounts","accounts"]].map(([label,id])=>
+        ["Accounts","accounts"],["Memorial","memorial"]].map(([label,id])=>
           <button key={id} onClick={()=>showFold(id!,id==="back"?"debrief-heading":id+"-heading")}>{label}</button>)}
     </nav>
   </div>;
