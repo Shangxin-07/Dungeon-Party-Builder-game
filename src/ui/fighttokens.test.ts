@@ -166,3 +166,40 @@ describe("the latest move in a replay (M8.09)", () => {
     }
   });
 });
+
+describe("encounter replay",()=>{
+  const fight:ExpeditionEvent={kind:"fight",text:"A pack",floor:1,room:1,
+    party:[{uid:"h",name:"Garth",hp:23,maxHp:23,mana:0,maxMana:0,condition:"ok"}],
+    monsters:["a","b"].map(uid=>({uid,name:"Rat "+uid,hp:10,max:10}))};
+  const line=(e:Partial<CombatEvent>):ExpeditionEvent=>({
+    kind:"combat",floor:1,room:1,text:"",combat:{round:1,kind:"damage",text:"",...e}
+  });
+  it("keeps every target of the current spell and clears the move at the next round",()=>{
+    const log=[fight,line({kind:"action",actor:"h",target:"a"}),line({actor:"h",target:"a"}),
+      line({actor:"h",target:"b"}),line({kind:"round",round:2})];
+    expect(stateAt(log,4).blows.map(b=>b.target)).toEqual(["a","b"]);
+    expect(stateAt(log,5).blows).toEqual([]);
+    expect(stateAt(log,2).blows.map(b=>b.target)).toEqual(["a"]);
+  });
+  it("shows the whole group as soon as the cast is declared, before damage resolves",()=>{
+    const cast=line({kind:"action",actor:"h",target:"a",groupTargets:["a","b"]});
+    const state=stateAt([fight,cast,line({actor:"h",target:"a",hp:{uid:"a",hp:1,max:10}})],2);
+    expect(state.blows.map(b=>b.target)).toEqual(["a","b"]);
+    expect(state.monsters?.[0]?.hp).toBe(10);
+  });
+  it("does not attribute uncredited damage to a previous attacker",()=>{
+    expect(stateAt([fight,line({kind:"hit",actor:"a",target:"h"}),line({target:"b"})],3).blows).toEqual([]);
+  });
+  it("moves a spotted hero forward for this fight only",()=>{
+    const log=[fight,line({kind:"status",actor:"a",target:"h",targetRow:"front"}),fight];
+    expect(stateAt(log,2).party[0]?.row).toBe("front");
+    expect(stateAt(log,3).party[0]?.row).toBeUndefined();
+    expect(stateAt(log,1).party[0]?.row).toBeUndefined();
+  });
+  it("replaces an attack with a self heal and reflects the new HP",()=>{
+    const state=stateAt([fight,line({kind:"hit",actor:"a",target:"h"}),
+      line({kind:"heal",actor:"h",target:"h",hp:{uid:"h",hp:22,max:23}})],3);
+    expect(state.blows.map(b=>b.target)).toEqual(["h"]);
+    expect(state.party[0]?.hp).toBe(22);
+  });
+});

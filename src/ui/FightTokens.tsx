@@ -106,7 +106,7 @@ export function FightTokens({
     const ref = h ? heroIconRef(h) : { name: bar.name };
     return { bar, icon: ref.icon, iconName: ref.name, hero: h, label: bar.name, foe: false };
   });
-  const ourRow = (t: Unplaced): Row => heroBy.get(t.bar.uid)?.row ?? "front";
+  const ourRow = (t: Unplaced): Row => t.bar.row ?? heroBy.get(t.bar.uid)?.row ?? "front";
   const theirList: Unplaced[] = monsters.map((bar) => {
     const ref = monsterIconRef(bar.sheet?.monsterId, bar.name);
     return { bar, icon: ref.icon, iconName: ref.name, label: bar.name, foe: true };
@@ -123,7 +123,7 @@ export function FightTokens({
   const lines = blows.flatMap((b) => {
     const from = at(b.actor);
     const to = at(b.target);
-    return from && to ? [{ b, from, to }] : [];
+    return from && to && from!==to ? [{ b, from, to }] : [];
   });
   const group = lines.length > 1;
   const struck = new Map(group ? lines.map((l) => [l.to.bar.uid, l.b.tone] as const) : []);
@@ -151,6 +151,8 @@ export function FightTokens({
         <TokenView
           key={t.bar.uid}
           t={t}
+          acting={blows[0]?.actor===t.bar.uid}
+          targeted={blows.some(b=>b.target===t.bar.uid)}
           struck={struck.has(t.bar.uid) ? (struck.get(t.bar.uid) ?? "plain") : undefined}
         />
       ))}
@@ -158,7 +160,7 @@ export function FightTokens({
   );
 }
 
-function TokenView({ t, struck }: { t: Token; struck?: "good" | "bad" | "plain" }) {
+function TokenView({ t, struck, acting, targeted }: { t: Token; acting:boolean; targeted:boolean; struck?: "good" | "bad" | "plain" }) {
   const { bar, x, y } = t;
   const hp = Math.max(0, Math.min(1, bar.hp / bar.max));
   const mana = bar.maxMana ? Math.max(0, Math.min(1, (bar.mana ?? 0) / bar.maxMana)) : undefined;
@@ -170,6 +172,8 @@ function TokenView({ t, struck }: { t: Token; struck?: "good" | "bad" | "plain" 
         {bar.state === "up" ? `${bar.hp}/${bar.max}` : bar.state === "dead" ? "dead" : "down"}
       </title>
       <circle cx={x} cy={y} r={R} className="token-disc" />
+      {acting&&<circle className="actor-ring" cx={x} cy={y} r={R+4}/>}
+      {targeted&&!struck&&!acting&&<rect className="target-ring" x={x-R-3} y={y-R-3} width={2*R+6} height={2*R+6} rx={7}/>}
       {struck ? <circle cx={x} cy={y} r={R + 4} className={`token-struck tone-${struck}`} /> : null}
       {t.hero ? (
         <foreignObject x={x - R + 1} y={y - R + 1} width={2 * R - 2} height={2 * R - 2}>

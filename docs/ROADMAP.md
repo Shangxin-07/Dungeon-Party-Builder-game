@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.105 · Expedition routes** · [Audit and three town concepts](M12.1.md) · **Next up · M12.106–110, encounters**
+**M12.110 · Encounters** · [Audit and three town concepts](M12.1.md) · **Next up · M12.111–115, combat effects**
 
 ## M12 · Bringing the world to life
 
@@ -27,7 +27,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 91–95 | Personality and relationships · complete | Connect alignment, ambitions, morale and trust to the decisions behind them. |
 | 96–100 | Personal history and review · complete | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
 | 101–105 | Expedition routes · complete | Recognise the destination, check the expected return, then follow the reported rooms in order. |
-| 106–110 | Encounters | Show who is acting, their target and where each combatant stands. |
+| 106–110 | Encounters · complete | Show who is acting, their target and where each combatant stands. |
 | 111–115 | Combat effects | Explain status effects, abilities and changing conditions. |
 | 116–120 | Replay timeline | Find pivotal moments and retrace a retreat. |
 | 121–125 | Expedition review | Review outcomes, partial accounts and rescue decisions across screen sizes. |
@@ -240,9 +240,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Route tests](../src/ui/expeditionRoute.test.ts) check that hidden outcomes cannot change an away card. [Browser checks](../scripts/expeditionChecks.ts) follow a crew through departure, debrief and replay at 320, 390, 1366 and 3840 pixels.
 
+### M12.106–110 · Encounters
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 106 | Formation | Read both ranks and standing counts. Narrow screens show portraits, alignment, names and HP in two columns. |
+| 107 | Current move | See who acted, who was targeted and the current round alongside the original log. |
+| 108 | Group moves | Follow a spell across its targets. New recordings identify the source of damage and healing. |
+| 109 | Changing ranks | See when the back row is exposed. A spotted hero moves to the front for the rest of that fight in new recordings. |
+| 110 | Replay controls and review | Jump to the next fight, pause and step through the recorded events in either direction. |
+
+[Encounter tests](../src/ui/fighttokens.test.ts) cover group attacks, self-healing, missing sources and formation changes. [Browser checks](../scripts/expeditionChecks.ts) verify highlights and stepping from phone to 4K.
+
 ### Next work
 
-- **106–110** · Encounters. Make attacker, target and formation legible at a glance. Keep the combat log available and respect where each witness account ends.
+- **111–115** · Combat effects. Explain active conditions, abilities and their consequences using only information available at the current point in the replay.
 
 ### M12.40 · Screen checks
 

@@ -130,7 +130,7 @@ export class BattleEffects extends BattleBase {
     const ward = this.wardOf(target);
     if (ward) {
       this.emit({
-        kind: "damage", ...strike,
+        kind: "damage", actor: source?.uid, ...strike,
         target: target.uid,
         amount: 0,
         text: `${target.name} shrugs it off (${ward}).`,
@@ -158,7 +158,7 @@ export class BattleEffects extends BattleBase {
     else if (source?.hidden && armored) note += " (from the shadows!)";
     if (amount === 0) {
       this.emit({
-        kind: "damage", ...strike,
+        kind: "damage", actor: source?.uid, ...strike,
         target: target.uid,
         amount: 0,
         text: `${target.name} shrugs it off${note}.`,
@@ -169,7 +169,7 @@ export class BattleEffects extends BattleBase {
     if (rune) note += " (" + rune + ")";
     target.hp = Math.max(0, target.hp - amount);
     this.emit({
-      kind: "damage",
+      kind: "damage", actor: source?.uid,
       target: target.uid,
       amount,
       ...strike,
@@ -270,7 +270,7 @@ export class BattleEffects extends BattleBase {
       return;
     }
     this.emit({
-      kind: "heal",
+      kind: "heal", actor,
       target: target.uid,
       amount: gained,
       ...(rune ? {enchantment:{name:rune,amount:gained}} : {}),

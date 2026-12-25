@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.106–110 · Encounters
+
+- Jump to the next fight and step through it one event at a time. The current move shows who acted and who was targeted, with the full log still available.
+- Phones show both sides in front and back ranks with portraits, alignment, HP and written role labels. Wider views highlight the acting fighter and their targets on the formation map.
+- Watch for the exposed back row warning. New recordings track heroes spotted in the shadows and show who dealt damage or restored HP across a group. Older recordings retain the details they captured.
+
 ## M12.101–105 · Expedition routes
 
 - Look for the same illustrated landmark when preparing a trip, following a crew, reading its report and watching the replay. All ten floors have a distinct scene and a written name.

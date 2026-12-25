@@ -5,7 +5,7 @@ import {FloorScene} from "./art/FloorScene";
  * beside the fight, so a big fight never pushes it off the page (M8.12). Used by the town's watch screen and by the sandbox expedition demo.
  */
 import { HeroIcon, ItemIcon, MonsterIcon } from "./art/Icon";
-import { FightTokens } from "./FightTokens";
+import { Encounter } from "./Encounter";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DERIVED, STATS, type Derived } from "../content/types";
 import { knownAbilities } from "../sim/abilities";
@@ -36,6 +36,7 @@ export const DERIVED_LABELS: Record<Derived, string> = {
 };
 
 export interface Bar {
+  row?: Hero["row"];
   uid: string;
   /** Monsters: how they squared up at the start of the fight (absent in old saves). */
   sheet?: FoeSheet;
@@ -59,6 +60,8 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
    * or every hit of a move that strikes a whole group (one actor, one round).
    */
   let blows: CombatEvent[] = [];
+  let latest: CombatEvent | undefined;
+  const moved = new Map<string,Hero["row"]>();
   for (const e of log.slice(0, shown)) {
     if (e.hour !== undefined) hour = e.hour;
     if (e.party) {
@@ -74,7 +77,9 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
         });
       }
     }
-    if (e.kind === "room" || e.kind === "wander" || e.kind === "home") {
+    if (["floor","room","wander","home","fight","raid"].includes(e.kind)) {
+      latest=undefined;
+      moved.clear();
       monsters = null;
       blows = [];
     }
@@ -105,9 +110,17 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     }
     const c = e.combat;
     if (!c) continue;
-    if (c.actor && c.target && c.actor !== c.target) {
+    latest=c;
+    if(c.targetRow && c.target)moved.set(c.target,c.targetRow);
+    // Old logs sometimes identify only a victim. Never link a new victim to the previous attacker.
+    if(["start","round","ground","ambush","end","action","bleeding","died","status-end","exposed"].includes(c.kind)
+      || (!c.actor && c.target && !blows.some(b=>b.target===c.target)))blows=[];
+    if(c.actor && c.groupTargets){
+      blows=c.groupTargets.map(target=>({...c,target}));
+    }else if (c.actor && c.target) {
       const move = blows[0];
-      const same = move && c.kind !== "action" && move.actor === c.actor && move.round === c.round;
+      const same = move && move.actor === c.actor && move.round === c.round &&
+        !(c.kind==="heal" && c.actor===c.target && c.enchantment);
       if (!same) blows = [c];
       else if (!blows.some((b) => b.target === c.target)) blows = [...blows, c];
       else blows = blows.map((b) => (b.target === c.target ? { ...c } : b));
@@ -136,7 +149,8 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
     }
   }
   return {
-    party: [...party.values()],
+    latest,
+    party: [...party.values()].map(b=>moved.has(b.uid)?{...b,row:moved.get(b.uid)}:b),
     monsters: monsters ? [...monsters.values()] : null,
     where,depth,rooms,
     hour,
@@ -316,7 +330,7 @@ function HeroDetails({ hero, bar }: { hero: Hero; bar?: Bar }) {
   return (
     <>
       <p className="hero-class">
-        {heroTitle(ix, hero)}, {hero.row} row
+        {heroTitle(ix, hero)}, {bar?.row??hero.row} row
         {hero.alignment ? `, ${ix.alignment(hero.alignment).name}` : ""}
         {hero.morale !== undefined ? <span className="muted"> · morale {hero.morale}</span> : null}
         {fatigueTier(ix, hero) ? (
@@ -537,6 +551,8 @@ export function TripPlayer({
   const at=stops.findIndex(n=>n>=shown);
   const previous=stops[(at<0?stops.length:at)-1];
   const next=stops.find(n=>n>shown);
+  const fights=useMemo(()=>log.flatMap((e,i)=>e.kind==="fight"?[i+1]:[]),[log]);
+  const nextFight=fights.find(n=>n>shown);
   function seek(n:number){
     pause(true);
     setShown(n);
@@ -556,6 +572,7 @@ export function TripPlayer({
 
   const state = stateAt(log, shown);
   const done = shown >= log.length;
+  const party=heroes.map(h=>state.party.find(b=>b.uid===h.id)??startBar(h));
 
   // Which combatants have their details open. Monster ids are new each fight.
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
@@ -593,6 +610,7 @@ export function TripPlayer({
           <button type="button" disabled={previous===undefined} onClick={()=>seek(previous!)}>Previous room</button>
           <button type="button" disabled={next===undefined} onClick={()=>seek(next!)}>Next room</button>
         </>}
+        {!!fights.length&&<button type="button" disabled={nextFight===undefined} onClick={()=>seek(nextFight!)}>Next fight</button>}
         <button type="button" onClick={() => {pause(false);setShown(done ? 0 : log.length)}}>
           {done ? "Replay" : "Skip to end"}
         </button>
@@ -610,9 +628,14 @@ export function TripPlayer({
       <div className="watch">
         <div className="watch-stage">
           {state.monsters?.length ? (
-            <FightTokens
+            <Encounter
+              latest={state.latest}
+              paused={paused}
+              done={done}
+              step={delta=>seek(shown+delta)}
+              toggle={()=>pause(!paused)}
               heroes={heroes}
-              party={heroes.map((h) => state.party.find((b) => b.uid === h.id) ?? startBar(h))}
+              party={party}
               monsters={state.monsters}
               blows={state.blows}
             />
@@ -621,8 +644,8 @@ export function TripPlayer({
             <section className="side" aria-labelledby="side-party">
               <h3 id="side-party">Party</h3>
               <ul className="combatants">
-                {heroes.map((h) => {
-                  const raw = state.party.find((b) => b.uid === h.id) ?? startBar(h);
+                {heroes.map((h,i) => {
+                  const raw = party[i]!;
                   const bar = usesMana(h) ? raw : { ...raw, mana: undefined, maxMana: undefined };
                   return (
                     <Combatant

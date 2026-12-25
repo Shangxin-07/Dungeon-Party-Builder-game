@@ -13,7 +13,7 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
   const back=exportSave(launchAndWait(ix,t,heroNames),new Date(0));
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   const fits=async()=>{
-    const wide=await page.locator(".floor-scene,.route-list,.replay-controls,.route-clock").evaluateAll(els=>
+    const wide=await page.locator(".floor-scene,.route-list,.replay-controls,.route-clock,.encounter,.move-card,.rank-board,.rank-member").evaluateAll(els=>
       els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
     assert.deepEqual(wide,[]);
   };
@@ -36,6 +36,21 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
     const room=page.locator(".where");
     assert.match(await room.innerText(),/Room /);
     await fits();
+    await button("Next fight").tap();
+    const encounter=page.locator(".encounter");
+    await encounter.waitFor();
+    for(let i=0;i<10&&!await encounter.locator(".move-path").count();i++)await button("Next event").tap();
+    const path=encounter.locator(".move-path");
+    assert.match(await path.innerText(),/→/);
+    await fits();
+    const mobile=await encounter.locator(".rank-board").isVisible();
+    assert.equal(mobile,width<600);
+    await encounter.locator(mobile?".acting":".actor-ring").first().waitFor();
+    await encounter.locator(mobile?".targeted":".target-ring").first().waitFor();
+    const first=await encounter.locator(".move-card").innerText();
+    await button("Next event").tap();
+    await button("Previous event").tap();
+    assert.equal(await encounter.locator(".move-card").innerText(),first);
     await button("Skip to end").tap();
     await button("Previous room").tap();
     assert.match(await room.innerText(),/Room /);
