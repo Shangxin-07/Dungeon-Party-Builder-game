@@ -1,3 +1,4 @@
+import { scaledAmount } from "../abilities";
 /**
  * What abilities, statuses and triggers do: weapon attacks, damage, healing,
  * statuses and summons. The loop only knows these effect *types*; every
@@ -24,13 +25,13 @@ export class BattleEffects extends BattleBase {
           if (!this.weaponAttack(actor, target, e.damagePercent ?? 0, basic)) return;
           break;
         case "dealDamage": {
-          let amount = e.amount + (e.scale ?? 0) * this.stat(actor, "spellPower");
+          let amount = scaledAmount(e, this.stat(actor, "spellPower"));
           amount *= 1 + bonusVsTags(this.passives(actor), target.tags) / 100;
           this.damage(target, Math.round(amount), e.damageType, false, actor);
           break;
         }
         case "heal":
-          this.heal(target, Math.round(e.amount + (e.scale ?? 0) * this.stat(actor, "spellPower")), actor.uid);
+          this.heal(target, Math.round(scaledAmount(e, this.stat(actor, "spellPower"))), actor.uid);
           break;
         case "applyStatus":
           this.applyStatus(target, e.status, e.turns, e.chance ?? 1, actor.side === target.side);

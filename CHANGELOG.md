@@ -4,6 +4,8 @@ Highlights by milestone, newest first. Commit links point to selected changes on
 
 ## M12.76–85 · Character sheets and equipment comparisons
 
+- Expand Mage and Cleric spells under Growth to see targets, mana costs and healing or base damage at the hero’s current spell power.
+
 - Select a guild hero’s portrait to check readiness, current duty, morale, injuries and requests. Keep their face and alignment in view while reading stats, growth, personality, relationships or history. Close the sheet to return to the crew or page you were using.
 - Heroes underground or on leave can be inspected. Their equipment stays locked until they return. An expedition shows the last known condition.
 - Under Gear, choose a slot and preview a replacement, purchase, repair or reforge. Compare the hero’s totals now, after repairing the current item and after the proposed change. Signed differences show gains and losses.

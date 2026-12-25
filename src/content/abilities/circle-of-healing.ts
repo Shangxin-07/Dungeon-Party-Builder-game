@@ -4,7 +4,7 @@ import { defineAbility } from "../types";
 export default defineAbility({
   id: "circle-of-healing",
   name: "Circle of Healing",
-  description: "Heal the whole party a little.",
+  description: "Restores HP to the whole party, including downed allies.",
   verb: "raises a Circle of Healing",
   target: "all-allies",
   cost: 12,

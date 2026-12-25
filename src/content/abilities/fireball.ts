@@ -4,7 +4,7 @@ import { defineAbility } from "../types";
 export default defineAbility({
   id: "fireball",
   name: "Fireball",
-  description: "Fire damage to every monster.",
+  description: "Blasts both enemy rows with fire. Hits harder than Flame Wave and ignores armour.",
   verb: "hurls a Fireball",
   target: "all-enemies",
   cost: 16,

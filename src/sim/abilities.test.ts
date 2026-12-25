@@ -106,6 +106,37 @@ describe("abilities in a fight", () => {
   };
   const lix = indexLibrary(lib);
 
+  it.each([
+    ["mage", 1, "firebolt", 1, false],
+    ["mage", 1, "flame-wave", 2, false],
+    ["mage", 1, "mend", 1, true],
+    ["mage", 4, "frost-lance", 1, false],
+    ["mage", 7, "fireball", 2, false],
+    ["cleric", 1, "prayer", 1, true],
+    ["cleric", 1, "smite", 1, false],
+    ["cleric", 5, "circle-of-healing", 2, true],
+  ] as const)("%s level %i casts %s and changes HP", (cls, level, id, count, healing) => {
+    const caster = hero(cls, level);
+    const party = healing && count === 2 ? [caster, hero("fighter")] : [caster];
+    if (healing) for (const h of party) {
+      h.hp = Math.round(h.hp * 0.4);
+      h.pack = [];
+    }
+    const foes = !healing && count === 2 ? ["test-bag", "test-back-bag"] : ["test-bag"];
+    const result = runCombat(lix, party, foes, { seed: 1, maxRounds: 1 });
+    const actor = result.fighters.find(f => f.heroId === caster.id)!;
+    const spell = lix.ability(id);
+    expect(spell.description).toBeTruthy();
+    expect(actor.used[id]).toBe(1);
+    expect(actor.mana).toBe(caster.mana - spell.cost!);
+    const affected = result.fighters.filter(f => healing ? f.side === "party" : f.side !== "party");
+    expect(affected).toHaveLength(count);
+    for (const f of affected) {
+      if (healing) expect(f.hp).toBeGreaterThan(party.find(h => h.id === f.heroId)!.hp);
+      else expect(f.hp).toBeLessThan(f.derived.maxHp);
+    }
+  });
+
   it("waits out a cooldown between uses", () => {
     const f = createHero(lix, { id: "f", name: "Bram", classId: "fighter" }, createRng(1));
     f.equipment = { weapon: "sword" };
