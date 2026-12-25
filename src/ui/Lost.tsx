@@ -176,7 +176,7 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
         {bodies.map((b) => {
           const q = resurrectQuote(ix, town, b.id);
           return (
-            <li key={b.id} className="site">
+            <li key={b.id} className="site" id={"body-"+b.id}>
               <RollEntry hero={b.hero} town={town} day={b.died} status={"Fell on day "+b.died}/>
               {b.risen ? (
                 <p className="small muted">Rose once already. They can only be buried.</p>

@@ -19,7 +19,7 @@ import type {TownState,Outing} from "./state";
 
 type Path="honour"|"avenge"|"finish";
 export type Tribute={id:string;day:number;fallen:string;name:string;who?:string;floor:number;
-  risk?:string;comforted?:number;anniversary?:number;guilt?:boolean;
+  risk?:string;comforted?:number;anniversary?:number;remembrance?:{who:string;name:string;text:string};guilt?:boolean;
   words:string;path?:Path;ending?:string;done?:number;grieved?:boolean};
 export type Memory={name:string;day:number;who:string;title:string;text:string};
 
@@ -284,8 +284,10 @@ function mourn(ix:Index,t:TownState,v:Tribute,h:Hero,away:Set<string>){
   if(!v.anniversary&&t.day>=v.day+30){
     v.anniversary=t.day;
     const buried=t.memorial.some(m=>m.heroId===v.fallen&&m.buried);
-    memory(t,h,"A month without "+v.name,(buried?"I left a lantern by the grave. ":"I lit a lantern by the shaft. ")+
-      (v.ending?"I told "+v.name+" how it all worked out.":"There’s still something I owe "+v.name+"."));
+    const text=(buried?"I left a lantern by the grave. ":"I lit a lantern by the shaft. ")+
+      (v.ending?"I told "+v.name+" how it all worked out.":"There’s still something I owe "+v.name+".");
+    v.remembrance={who:h.id,name:h.name,text};
+    memory(t,h,"A month without "+v.name,text);
     if(v.ending)nudgeMorale(ix,h,2,"Remembered "+v.name,t.day);
   }
 }

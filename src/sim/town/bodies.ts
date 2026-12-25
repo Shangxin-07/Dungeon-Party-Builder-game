@@ -143,7 +143,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   const heir=t.records[h.id]?.unfinishedTrail?.heirName;
   if(heir)note(t,h.id,heir+" took up my trail while I was gone. I’ll leave it in their hands.");
   const report=t.lossReports?.find(r=>r.day>=b.died&&r.people.some(p=>p.id===h.id&&p.state==="dead"));
-  (t.records[h.id]!.returnsFromDeath??=[]).push({day:t.day,died:b.died,party:report?.party});
+  (t.records[h.id]!.returnsFromDeath??=[]).push({day:t.day,died:b.died,party:report?.party,name:h.name});
   resolveLoss(t,h.id,"Raised");
   const others=report?.people.filter(p=>p.id!==h.id&&p.state==="dead"&&!p.resolved).map(p=>p.name);
   note(t,h.id,(h.revival.count>1?"I knew the Temple ceiling this time.":"I woke in the Temple.")+
@@ -175,7 +175,11 @@ export function bury(ix: Index, town: TownState, bodyId: string): TownState {
   resolveLoss(t,b.hero.id,"Buried");
   book(t, "burials", -cost);
   t.bodies = t.bodies.filter((x) => x !== b);
-  for (const m of t.memorial) if (m.heroId === b.hero.id) m.buried = t.day;
+  for (const m of t.memorial) if (m.heroId === b.hero.id) {
+    m.buried = t.day;
+    m.alignment ??= b.hero.alignment;
+    m.surname ??= b.hero.surname;
+  }
   news(t, `${b.hero.name} was laid to rest in the Graveyard.`, "good");
   guildFeels(ix, t, { buriedComrade: 1 }, new Set());
   return t;

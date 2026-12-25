@@ -126,7 +126,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
       <ServicesLink town={town}/>
       {[["Town map","townmap"],["Buildings","buildings"],["Posts","posts"],["Workshops","workshops"],
         ["Market","market"],["Research","research"],["Townsfolk","folk"],["Recruits","recruits"],...(town.trips.length||town.haul.length?[["Reports","back"]]:[]),
-        ["Accounts","accounts"]].map(([label,id])=>
+        ["Accounts","accounts"],["Memorial","memorial"]].map(([label,id])=>
           <button key={id} onClick={()=>showFold(id!,id==="back"?"debrief-heading":id+"-heading")}>{label}</button>)}
     </nav>
   </div>;

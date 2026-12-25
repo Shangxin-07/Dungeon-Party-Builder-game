@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.66–70 · Graveyard and town history
+
+- Visit the memorial from the Graveyard, Town or Journal. The map counts burials. Missing heroes stay separate from confirmed deaths.
+- Open a portrait to read diary entries and tributes, follow a companion to the roster or see who inherited a brooch. New records keep the hero’s surname and alignment, and later lantern visits stay with the tribute.
+- Go straight to a hero’s remains to review burial or resurrection. A hero raised at the Temple leaves the memorial, and the return stays in town history alongside civilian losses, rescues and reported seals.
+
 ## M12.61–65 · Mine Cage
 
 - Check the deepest landing, operating mode and rides left at the pit. The cage shortcut stays available when you hide the town map.

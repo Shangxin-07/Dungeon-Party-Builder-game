@@ -115,6 +115,8 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   {b.name}{" "}
                   <span className="muted small">{level ? `level ${level}` : "not built"}</span>
                 </h3>
+                {b.id==="graveyard" && <button className="btn" onClick={()=>showFold("memorial","memorial-heading")}>Visit memorial →</button>}
+                {b.id==="graveyard" && !!town.bodies.length && <button className="btn" onClick={()=>showFold("fallen","fallen-heading")}>Review the fallen · {town.bodies.length} →</button>}
                 {b.id==="mine-cage" && <Cage town={town} act={act}/>}
                 <BenchLink town={town} id={b.id}/>
                 {b.id==="blacksmith"&&level>0&&!damaged&&<button className="btn" onClick={()=>showFold("workshops","reforge")}>Repair, reforge or enchant</button>}

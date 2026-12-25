@@ -1,3 +1,4 @@
+import { memorialCounts } from "../remembrance";
 import { cageStatus, type CageStatus } from "../cageStatus";
 import { staffedPosts } from "../overviewStatus";
 import { buildingPlan, benchActivity, constructionSummary } from "./activity";
@@ -13,6 +14,7 @@ import { awaySet, type Construction, type TownState } from "../../../sim/town";
 export interface MapBuilding {
   def: BuildingDef;
   cage?: CageStatus;
+  graves?: ReturnType<typeof memorialCounts>;
   art: BuildingArt;
   /** Where its door stands; missing for the wall, gate, towers and headframe. */
   at?: { x: number; y: number };
@@ -83,6 +85,7 @@ export function townScene(ix: Index, town: TownState): TownScene {
     }
     const plan=buildingPlan(ix,town,def.id);
     const {damaged}=plan;
+    const graves=def.id==="graveyard" && level ? memorialCounts(town) : undefined;
     const cage=def.id==="mine-cage"?cageStatus(town):undefined;
     const bench=benchActivity(ix,town,def.id,away);
     buildings.push({
@@ -92,8 +95,8 @@ export function townScene(ix: Index, town: TownState): TownScene {
       level,
       work,
       damaged,
-      plan,bench,cage,
-      caption: [caption(def, level, work, damaged),cage?.state,cage&&!cage.offline&&cage.wear,bench?.text,plan.closed && plan.detail,
+      plan,bench,cage,graves,
+      caption: [caption(def, level, work, damaged),graves && graves.summary+" · Visit memorial",cage?.state,cage&&!cage.offline&&cage.wear,bench?.text,plan.closed && plan.detail,
         plan.finish && "Estimated day "+plan.finish].filter(Boolean).join(" "),
     });
   }

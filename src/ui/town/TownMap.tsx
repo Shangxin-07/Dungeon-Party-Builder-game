@@ -171,7 +171,7 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
         })}
         {scene.openingDay&&<RoadWagon x={px} y={map.height-50}/>}
 
-        {plots.map((b) => spot(b.caption, openBuilding(b), <OnPlot b={b} />, b.def.id))}
+        {plots.map((b) => spot(b.caption, b.graves&&!b.damaged?()=>showFold("memorial","memorial-heading"):openBuilding(b), <OnPlot b={b} />, b.def.id))}
 
         {gate ? (
           <Gate b={gate} x={px} y={py + map.wall.ry} spot={spot} open={openBuilding(gate)} />
@@ -247,6 +247,15 @@ function OnPlot({ b }: { b: MapBuilding }) {
         </>
       ) : null}
       {b.damaged ? <Damage x={x} y={y} h={size.h} /> : null}
+      {!!b.graves?.buried && <g aria-hidden="true" transform={`translate(${x+52} ${y-43})`}>
+        <path d="M-19 20V-9A19 19 0 0 1 19 -9V20Z" fill="#203344" stroke="#eadbb3" strokeWidth="3"/>
+        <text fill="#ffe6ae" textAnchor="middle" y="9" fontSize={b.graves.buried>99?16:23} fontWeight="bold">{b.graves.buried}</text>
+        {Array.from({length:Math.min(5,b.graves.buried)},(_,i)=>
+          <g key={i} transform={`translate(${-30+i*13} 30)`}>
+            <rect x="-3" y="0" width="6" height="9" fill="#ffe2ae"/>
+            <path d="M0 0Q-7 -4 1 -12Q7 -3 0 0" fill="#ffb346"/>
+          </g>)}
+      </g>}
       <ActivitySign b={b} x={x+size.w*.38} y={y-size.h*.72}/>
       {glyph ? <Glyph kind={glyph} x={x} y={y + 10} /> : null}
       <text x={x} y={nameY} textAnchor="middle" className="map-label">

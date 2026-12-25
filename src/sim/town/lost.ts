@@ -161,6 +161,7 @@ export function hearOfLoss(
     if (known) dead++;
     else missing.push(h.name);
     remember(t, {
+      surname: h.surname, alignment: h.alignment, party: o.name,
       heroId: id,
       name: h.name,
       classId: h.classId,
@@ -280,6 +281,7 @@ export function giveUp(ix: Index, town: TownState, outingId: string): TownState 
     names.push(h.name);
     t.roster = t.roster.filter((x) => x.id !== id);
     remember(t, {
+      surname: h.surname, alignment: h.alignment, party: o.name,
       heroId: id,
       name: h.name,
       classId: h.classId,

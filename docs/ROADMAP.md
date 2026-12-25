@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.65 · Mine Cage** · [Audit and three town concepts](M12.1.md) · **Next up · M12.66–70, graveyard and town history**
+**M12.70 · Graveyard and town history** · [Audit and three town concepts](M12.1.md) · **Next up · M12.71–75, mature settlement review**
 
 ## M12 · Bringing the world to life
 
@@ -19,7 +19,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 51–55 | From camp to guild · complete | Follow a building from its proposed site to opening day. |
 | 56–60 | Town services · complete | Find stalled work, check upgrade times and review repairs from the map or building list. |
 | 61–65 | Mine Cage · complete | Check the deepest landing and remaining rides at the pit. Reach the winch with the map hidden. |
-| 66–75 | Living town | Bring the graveyard and town history into the settlement. Review a mature guild on phone and desktop. |
+| 66–70 | Graveyard and town history · complete | Follow a name from the Graveyard to a friend, a tribute or a recorded return from the Temple. |
+| 71–75 | Living town review | Review a mature settlement on phone and desktop with and without the map. |
 | 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
@@ -140,10 +141,21 @@ The [camp browser scenario](../scripts/campChecks.ts) uses a fresh camp for the 
 
 [Status tests](../src/ui/town/cageStatus.test.ts) cover construction, fares, wear, booked returns and damage. [Browser checks](../scripts/cageChecks.ts) exercise the controls with saved guilds at 320, 360 and 3,840 pixels.
 
+### M12.66–70 · Graveyard and town history
+
+| M12 | Delivered | Player check |
+|---|---|---|
+| 66 | Graveyard on the map | The stone counts actual burials. Open the memorial from the plot, building list, Town shortcuts or Journal. A damaged site still links to repairs. |
+| 67 | Individual memorial cards | Expand a portrait for the recorded name, alignment, first shift, service, diary and report. Missing heroes have a separate count. |
+| 68 | People who remember | Read a tribute and its outcome, follow a companion to the roster and check who inherited a brooch or took up a trail. A later lantern visit stays with the tribute. |
+| 69 | Town history | Open Story so far → Memorial and town history. Follow dated losses, burials, Temple returns, civilian rescues and reported seals. Select a fallen hero’s entry to open their card. |
+| 70 | Burial, return and save checks | Review the correct body, bury or resurrect, then return to the map. Reload a burial and check that a missing namesake has no borrowed relationships. |
+
+[Memorial tests](../src/ui/town/remembrance.test.ts) cover identity, burial, resurrection and the boundary between reported and undiscovered events. [Browser checks](../scripts/memorialChecks.ts) follow the same saved guild through two outcomes at phone and 4K widths. Older records without a matching hero ID keep the details they recorded.
+
 ### Next work
 
-- **66–70** · Graveyard and town history. Connect a memorial to the people and events the guild remembers.
-- **71–75** · Review a mature settlement on phone and desktop, including routes that work with the map hidden.
+- **71–75** · Review a mature settlement on phone and desktop. Check busy map labels, long lists, keyboard routes, larger text and the same tasks with the map hidden.
 
 ### M12.40 · Screen checks
 
