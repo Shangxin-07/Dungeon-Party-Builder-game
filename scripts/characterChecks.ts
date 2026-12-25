@@ -141,7 +141,31 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await sheet.getByRole("heading",{name:"Trust in you · +1"}).waitFor();
     await check();
     await page.keyboard.press("Escape");
-    console.log("Character sheet, progression, relationships and gear passed",width);
+    const legacy=structuredClone(t);
+    const survivor=legacy.roster[0]!, heir=legacy.roster[1]!, fallen=legacy.roster.pop()!;
+    const record=legacy.records[fallen.id]!;
+    record.bequest={relic:{name:"Lantern",day:1,trips:2,kills:1}};
+    legacy.memorial.push({heroId:fallen.id,name:fallen.name,classId:fallen.classId,day:1,floor:1,fate:"dead",record});
+    heir.roots={sponsor:fallen.id,name:fallen.name,relation:"daughter",origin:"camp",memory:"We lit the first lamp."};
+    legacy.companions.bonds[survivor.id]=[{id:fallen.id,name:fallen.name,returns:2,rescues:0,last:1,floor:1,relationship:"friends"}];
+    legacy.records[survivor.id]!.diary=[{day:1,words:"The last light.",milestone:true},{day:1,words:"An ordinary trip.",milestone:false}];
+    await load(exportSave(legacy,new Date(0)));
+    await face.tap();
+    await tab("History").tap();
+    await sheet.getByLabel("Milestones only").check();
+    assert.doesNotMatch(await sheet.innerText(),/ordinary trip/);
+    await sheet.getByLabel("Search diary").fill("last light");
+    assert.match(await sheet.innerText(),/The last light/);
+    await sheet.locator(".name-card > summary").first().tap();
+    await check();
+    await sheet.getByRole("button",{name:/daughter →/}).tap();
+    await sheet.getByRole("button",{name:/Inherit Lantern/}).tap();
+    await sheet.getByText(/Lantern · inherited from/).waitFor();
+    await check();
+    await sheet.locator(".history-back").tap();
+    assert.match(await sheet.locator("header").innerText(),new RegExp(survivor.name));
+    await page.keyboard.press("Escape");
+    console.log("Character sheet, legacy, relationships and gear passed",width);
   }
   await load(exportSave(launch(ix,t,heroNames,"Party A"),new Date(0)));
   await face.tap();
@@ -149,6 +173,10 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
   assert.equal(await select.count(),0);
   assert.match(await sheet.innerText(),/Read only/);
   await tab("Relationships").tap();
-  assert.equal(await sheet.locator(".personal-panels button").count(),0);
+  assert.equal(await sheet.locator(".personal-panels button").filter({hasNotText:/^View .*history/}).count(),0);
+  await tab("History").tap();
+  await sheet.getByLabel("Milestones only").check();
+  assert.equal(await sheet.locator("button.danger").count(),0);
+  await check();
   await page.keyboard.press("Escape");
 }

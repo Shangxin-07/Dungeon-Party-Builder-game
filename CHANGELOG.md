@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.96–100 · Personal history and review
+
+- Open Relationships to see childhood friends and other companions first. Check what fighting together changes and how much morale the hero could gain or lose on return at their current morale.
+- Search the diary by day or words, show only milestones or read older entries. History now groups service, Temple returns, personal trails and collections.
+- Open a fallen companion’s memorial from History, follow a surviving friend or heir and return to the original sheet. Review inherited trails and brooches alongside the family record.
+- Added phone through 4K checks for diary filters, passing on a brooch and returning to the survivor.
+
 ## M12.91–95 · Personality and relationships
 
 - Open Personality from Readiness to see what changed morale, compare saved crews and review the experiences behind an alignment decision. A hero who is fit and home can settle the question here.

@@ -8,12 +8,10 @@ import {pendingLeave} from "../../sim/town/leave";
 import {Modal} from "../Controls";
 import {mailbox} from "../tutorial/mail";
 import "./character.css";
-import {Inheritance} from "./Generations";
+import {History} from "./History";
 import {PersonalityPanel, RelationshipsPanel, requestsFor} from "./PersonalPanels";
 import {threshold} from "../../sim/town/convictions";
 import {opinion} from "../../sim/town/loyalty";
-import {qualifications} from "../../sim/town/episodes";
-import {bonus, collections, pieces, trail, wearSet} from "../../sim/chronicle";
 import {TimeOff} from "./TimeOff";
 import {trips} from "../../sim/town/leave";
 import { confirmKit } from "./kitPreview";
@@ -578,55 +576,22 @@ export function KitStrip({
   );
 }
 
-function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
-
-  const record=town.records[h.id],life=h.legacy,r=h.rival;
-  const path=trail(h),stage=life?.stage??0;
-  const relic=life?.relic;
-  if(!record)return null;
-  return <section className="hero-tab small">
-    {!h.porter&&!h.untrained&&<>
-      <Inheritance town={town} h={h} act={act}/>
-      {!!record.qualifications?.length&&<div>Qualifications · {record.qualifications.map(i=>qualifications[i]).join(" · ")}</div>}
-      {record.paired&&<div><strong>{record.paired.title} · {record.paired.name}</strong> · {record.paired.finished?"Finished on day "+record.paired.finished:record.paired.closed?"Set aside":"Complete a delve together to floor 2 or deeper · +1 trust each"}</div>}
-      <strong>{stage?path.title:"Personal trail"} · {stage}/3</strong>
-      {record.bequest?.heir ? <div>{record.bequest.heirName} inherited {record.bequest.relic.name} on day {record.bequest.day}.</div> : record.unfinishedTrail?.heir ? <div>{record.unfinishedTrail.heirName} {record.unfinishedTrail.stage===3?"finished":"is following"} this trail.</div> : relic ? <div>
-        <strong>{relic.name}</strong> · Personal brooch · +1 {relic.bonus??"attack"}
-        <div>{path.clue} {path.proof} {path.ending}</div>
-        <div>Found on day {relic.day} in {ix.floor(path.floor).name} · {relic.trips} trips worn · {relic.kills} kills</div>
-      </div> : <div>
-        {stage===1?path.clue:stage===2?path.proof:""} Visit a room on floor {stage===0?1:path.floor} ({ix.floor(stage===0?1:path.floor).name}){stage===2?" again":""} and come home.
-      </div>}
-    </>}
-    {r&&<div><strong>{r.name}</strong> · Floor {r.floor} · {r.meetings} encounters · {r.defeated?"Defeated":"+1 attack in a rematch"}</div>}
-    {life&&Object.keys(life.sets).length>0&&<details>
-      <summary>Personal sets · {life.worn?collections[life.worn-1]?.[0]+" equipped":"none equipped"}</summary>
-      <p>Bring home one piece per floor explored each trip. Wear one complete set alongside ordinary gear.</p>
-      {Object.entries(life.sets).map(([key,n])=>{
-        const floor=Number(key);
-        return <p key={floor}><strong>{collections[floor-1]?.[0]} · {n}/3</strong> · Floor {floor}
-          <br/>{pieces.slice(0,n).join(", ")} · +1 {bonus(floor)} at 3/3{" "}
-          {n===3&&(floor===life.worn?" · Equipped":
-            <button type="button" disabled={awaySet(town).has(h.id)} onClick={()=>act(t=>wearSet(t,h.id,floor))}>Wear</button>)}
-        </p>;
-      })}
-    </details>}
-    <details>
-      <summary>Diary · {record.trips} trips · {record.kills} kills · Deepest floor {record.deepest}</summary>
-      {(record.diary??[]).map((e,i)=><p key={i}><strong>Day {e.day}</strong> · {e.words}</p>)}
-      <p>Day {record.joined} · I joined the guild.</p>
-    </details>
-  </section>;
-}
-
 const sections=["Readiness","Gear","Stats","Growth","Personality","Relationships","History"] as const;
 
-export function CharacterSheet({town,hero:h,act,close,read,error}:{
+export function CharacterSheet({town,hero:root,act,close,read,error}:{
   town:TownState;hero:Hero;act:Act;close:()=>void;read:(id:string)=>void;error?:string;
 }){
   const [tab,setTab]=useState<typeof sections[number]>("Readiness");
   const pick=(name:typeof tab)=>{setTab(name);body.current?.scrollTo(0,0)};
   const body=useRef<HTMLDivElement>(null);
+  const [route,navigate]=useState<{id:string;from:typeof tab}[]>([]);
+  const h=town.roster.find(x=>x.id===route.at(-1)?.id)??root;
+  const parent=route.length>1?town.roster.find(x=>x.id===route.at(-2)?.id):root;
+  const visit=(id:string)=>{
+    if(id===h.id)return;
+    navigate([...route,{id,from:tab}]);
+    pick("History");
+  };
   const out=outingOf(town,h.id);
   const leave=town.personal?.away.find(a=>a.id===h.id);
   const locked=!!(leave||out||town.closed);
@@ -651,7 +616,11 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
       </header>
       <nav aria-label="Character sections">{sections.map(name=>
         <button key={name} aria-pressed={tab===name} onClick={()=>pick(name)}>{name}</button>)}</nav>
-      <div className="character-body" ref={body}>
+      <div className="character-body" ref={body} key={h.id}>
+        {!!route.length&&<button className="history-back" onClick={()=>{
+          pick(route.at(-1)!.from);
+          navigate(route.slice(0,-1));
+        }}>← Back to {parent?.name??root.name}</button>}
         {error&&<p role="alert">{error}</p>}
         {locked&&<p className="warn">Read only · {out?"last known condition at departure":duty}</p>}
         {tab==="Readiness"&&<div className="sheet-columns">
@@ -685,10 +654,9 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
           </div>}
         </>}
         {tab==="Personality"&&<PersonalityPanel town={town} h={h} act={locked?undefined:act}/>}
-        {tab==="Relationships"&&<RelationshipsPanel town={town} h={h} act={locked?undefined:act}/>}
+        {tab==="Relationships"&&<RelationshipsPanel visit={visit} town={town} h={h} act={locked?undefined:act}/>}
         {tab==="History"&&<>
-          {rec&&<p>Joined day {rec.joined} · {rec.trips} trips · {rec.kills} kills</p>}
-          <fieldset disabled={locked}><History town={town} hero={h} act={act}/></fieldset>
+          <History town={town} hero={h} act={act} locked={locked} visit={visit}/>
           {!locked&&<button className="danger" onClick={async()=>{
             if(await askConfirm({message:"Dismiss "+h.name+" from the guild? Their gear stays with the guild.",ok:"Dismiss "+h.name,danger:true})){
               act(t=>dismiss(ix,t,h.id));close();

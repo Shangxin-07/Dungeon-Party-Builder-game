@@ -93,12 +93,19 @@ export function requestsFor(town:TownState,id:string) {
   return town.companions.requests.filter(q=>!q.answered&&involved(q,id));
 }
 
-export function RelationshipsPanel({town,h,act}:Props) {
+export function RelationshipsPanel({town,h,act,visit}:Props & {visit?:(id:string)=>void}) {
   const requests=requestsFor(town,h.id);
   const m=opinion(town,h.id);
   const recent=town.stories?.memories?.filter(item=>item.who===h.id);
   const history=visits(town,h.id);
   return <div className="sheet-groups personal-panels">
+    <section>
+      <h3>Companions</h3>
+      <Bonds town={town} h={h} visit={visit}/>
+      {!!recent?.length&&<details><summary>Recent stories · {recent.length}</summary>
+        {recent.map((item,i)=><p key={i}><strong>Day {item.day} · {item.title}</strong><br/>{item.text}</p>)}
+      </details>}
+    </section>
     <section>
       <h3>Trust in you · {signed(m.score)}</h3>
       {m.score>=3&&<p className="good">+2 morale when leaving on a delve to floor 3 or deeper.</p>}
@@ -127,13 +134,6 @@ export function RelationshipsPanel({town,h,act}:Props) {
         </div>;
       })}
     </section>}
-    <section>
-      <h3>Companions</h3>
-      <Bonds town={town} h={h}/>
-      {!!recent?.length&&<details><summary>Recent stories · {recent.length}</summary>
-        {recent.map((item,i)=><p key={i}><strong>Day {item.day} · {item.title}</strong><br/>{item.text}</p>)}
-      </details>}
-    </section>
     <section>
       <h3>Life at home</h3>
       {!household(town,h.id)&&!history.length&&<p>No family or leave records yet.</p>}

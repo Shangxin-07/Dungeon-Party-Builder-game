@@ -1,5 +1,6 @@
-import {tieBetween} from "../../sim/ties";
-import {tieLine} from "../Heroes";
+import {tieBetween,tieText} from "../../sim/ties";
+import {describePassives} from "../Heroes";
+import {nudgeMorale} from "../../sim/morale";
 import {Portrait} from "../art/Portrait";
 import {Badge} from "./Alignment";
 import {thoughts} from "../../sim/town/leave";
@@ -163,15 +164,36 @@ export function companionsFor(town:TownState,h:Hero) {
   const byId=new Map(bonds.map(b=>[b.id,b]));
   const ids=new Set([...byId.keys(),...[...ties.keys()].filter(id=>ties.get(id))]);
   return [...ids].map(id=>({id,peer:peers.get(id),tie:ties.get(id),bond:byId.get(id)}))
-    .sort((a,b)=>(b.bond?.last??0)-(a.bond?.last??0));
+    .sort((a,b)=>Number(!!b.tie)-Number(!!a.tie)||(b.bond?.last??0)-(a.bond?.last??0));
 }
 
-export function Bonds({town,h,rows=companionsFor(town,h)}:MemoryProps & {rows?:ReturnType<typeof companionsFor>}) {
+// Show the pair in isolation. A third crewmate can change who provides cover.
+export function together(town:TownState,h:Hero,peer:Hero,tie=tieBetween(ix,h,peer)) {
+  const effects:string[]=[];
+  const passives=tie?.tie.passives;
+  if(passives?.length)effects.push(describePassives(passives)+" each at fight start");
+  else {
+    const {cover}=crewPlan(ix,town,[h.id,peer.id]);
+    if(cover[h.id]===peer.id)effects.push("+1 evasion for "+h.name+" from cover");
+  }
+  const morale=tie?.tie.morale;
+  if(morale){
+    const amount=nudgeMorale(ix,{...h,moraleLog:[]},morale.amount,morale.reason,town.day);
+    const sign=(n:number)=>n>0?"+"+n:String(n);
+    effects.push(sign(amount)+" morale on return"+(amount!==morale.amount?" ("+sign(morale.amount)+" base)":""));
+  }
+  return effects;
+}
+
+export function Bonds({town,h,rows=companionsFor(town,h),visit}:MemoryProps & {
+  rows?:ReturnType<typeof companionsFor>;visit?:(id:string)=>void
+}) {
   if(!rows.length)return <p>No ties or shared expeditions yet.</p>;
   return <>{rows.map(({id,peer,tie,bond:b})=>{
     const memorial=!peer&&town.memorial.find(m=>m.heroId===id);
     const retired=town.settlement?.retired.find(r=>r.hero.id===id);
-    const label=b?.relationship??tie?.tie.name??"Crewmate";
+    const label=[tie?.tie.name,b?.relationship].filter(Boolean).join(" · ")||"Crewmate";
+    const effects=peer?together(town,h,peer,tie):[];
     return <details className="bond-entry" key={id}>
       <summary>
         <span className="bond-person">
@@ -181,10 +203,14 @@ export function Bonds({town,h,rows=companionsFor(town,h)}:MemoryProps & {rows?:R
               {b?.returns?" · "+b.returns+(b.returns===1?" return":" returns"):""}
               {memorial?" · "+memorial.fate+" day "+memorial.day:retired?" · retired as "+retired.role:!peer?" · absent":""}
             </small>
+            {effects.map(line=><small className="pair-effect" key={line}>{line}</small>)}
           </span>
         </span>
       </summary>
-      {tie&&<p>{tieLine(tie)}</p>}
+      {tie&&<p>{tieText(tie)}</p>}
+      {!!effects.length&&<p>Fight bonuses require both heroes standing. Morale applies when both come home.
+        {!tie?.tie.passives?.length&&" Another companion or tie can replace cover."}</p>}
+      {peer&&visit&&<button onClick={()=>visit(id)}>View {peer.name}’s history →</button>}
       {b&&<>
         {b.relationship==="mentor"&&<p>{b.learned?"Mastered "+b.learned:"Lessons together · "+(b.lessons??0)+"/3 successful delves"}</p>}
         {b.relationship==="rivals"&&<p>Reconcile · {b.truce??0}/{b.abandoned?4:2} successful delves together</p>}

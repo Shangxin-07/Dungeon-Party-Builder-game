@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.95 · Personality and relationships** · [Audit and three town concepts](M12.1.md) · **Next up · M12.96–100, personal history and review**
+**M12.100 · Personal history and review** · [Audit and three town concepts](M12.1.md) · **Next up · M12.101–125, expeditions**
 
 ## M12 · Bringing the world to life
 
@@ -25,7 +25,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 81–85 | Equipment comparisons · complete | Weigh a replacement against the hero’s current and repaired gear before spending gold. |
 | 86–90 | Attributes and progression · complete | Explain individual modifiers, class paths, abilities and milestones. |
 | 91–95 | Personality and relationships · complete | Connect alignment, ambitions, morale and trust to the decisions behind them. |
-| 96–100 | Personal history and review | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
+| 96–100 | Personal history and review · complete | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
@@ -212,9 +212,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Relationship tests](../src/ui/town/PersonalPanels.test.ts) distinguish people with the same name and check both sides of a promise. [Character checks](../scripts/characterChecks.ts) cover alignment decisions, trust, kindness and read-only access from phone to 4K.
 
+### M12.96–100 · Personal history and review
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 96 | Service record | See joining day, trips, kills, depth, qualifications, rivals and Temple returns alongside personal trails and sets. |
+| 97 | Diary | Find an entry by day or words, filter to milestones and page back through older memories. |
+| 98 | Companions | See childhood friendships before the first shared trip. Check fight effects and the morale change at current morale before choosing a crew. |
+| 99 | Memorials and heirs | From a survivor’s History, open the memorial, follow the heir, review the legacy and return to the survivor. |
+| 100 | Sheet review | Exercise all seven tabs at 320, 390, 1366 and 3840 pixels. Check read-only access, inheritance and the route back. |
+
+[History tests](../src/ui/town/History.test.ts) cover namesakes and childhood friends. [Character checks](../scripts/characterChecks.ts) follow a brooch from a fallen hero to a daughter.
+
 ### Next work
 
-- **96–100** · Personal history and review. Follow a loss from a survivor to a memorial and an heir. Review the complete sheet.
+- **101–125** · Expeditions. Show floor identity, room progress, encounter effects and replay timelines. Keep outcomes hidden until the crew reports back.
 
 ### M12.40 · Screen checks
 

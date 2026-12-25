@@ -118,3 +118,8 @@
 .bond-person .portrait {flex:none}
 .bond-person small {display:block;margin-top:.18rem}
 .bond-entry[open] {padding-bottom:.6rem}
+.character .pair-effect {display:block;color:#b4e3fc;line-height:1.45}
+.character .history-back {margin-bottom:.7rem}
+.hero-diary input[type=search] {box-sizing:border-box;width:100%;padding:.65rem;background:#101d29;color:inherit;border:1px solid #73889c;border-radius:.4rem;font:inherit}
+.hero-diary label {display:flex;gap:.5rem;align-items:center;min-height:44px}
+.hero-diary strong {color:#ffdd9c}

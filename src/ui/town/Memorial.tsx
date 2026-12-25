@@ -8,14 +8,19 @@ import { Badge } from "./Alignment";
 import { knownName, memorialCounts, remembrance, townHistory } from "./remembrance";
 import "./memorial.css";
 
-function NameCard({town:t,m,away}:{town:TownState;m:Entry;away:ReadonlySet<string>}){
+export function NameCard({town:t,m,away,visit,current}:{town:TownState;m:Entry;away:ReadonlySet<string>;visit?:(id:string)=>void;current?:string}){
   const {record,alignment,surname,party,event,status,tributes,close,first,report,body}=remembrance(t,m);
   const legacy=record.bequest;
   const trail=record.unfinishedTrail;
   const diary=record.diary?.slice(0,3)??[];
   const missing=m.fate==="lost";
+  const heirs=m.heroId&&!missing?t.roster.filter(h=>h.id!==current && (
+    h.id===legacy?.heir || h.id===trail?.heir || h.roots?.sponsor===m.heroId
+  )):[];
+  const peers=close.filter(({hero})=>hero.id!==current&&!heirs.some(x=>x.id===hero.id));
+  const follow=(id:string)=>visit?visit(id):showFold("roster",away.has(id)?"roster-heading":"hero-card-"+id);
 
-  return <details className="name-card" id={m.heroId?"memory-"+m.heroId:undefined}>
+  return <details className="name-card" id={!visit&&m.heroId?"memory-"+m.heroId:undefined}>
     <summary>
       <span className="name-face">
         <Portrait hero={body?.hero??{id:m.heroId??m.name,name:m.name,classId:m.classId,alignment}}
@@ -28,7 +33,7 @@ function NameCard({town:t,m,away}:{town:TownState;m:Entry;away:ReadonlySet<strin
       </span>
     </summary>
     <div className="name-story">
-      {body && <button className="btn" onClick={()=>showFold("fallen","body-"+body.id)}>Review {m.name}’s remains →</button>}
+      {body && !visit && <button className="btn" onClick={()=>showFold("fallen","body-"+body.id)}>Review {m.name}’s remains →</button>}
       {missing && <p>The guild has no confirmed account of what happened.</p>}
       <p>{first && "First shift · "}Joined day {record.joined} · {record.trips} {record.trips===1?"trip":"trips"} · {record.kills} kills
         {record.deepest>0 && " · Reached floor "+record.deepest}</p>
@@ -38,16 +43,19 @@ function NameCard({town:t,m,away}:{town:TownState;m:Entry;away:ReadonlySet<strin
         {v.ending && <p>{v.done!=null && "Day "+v.done+" · "}{v.ending}</p>}
         {v.remembrance && <p><strong>{v.remembrance.name} · Day {v.anniversary}</strong><br/>{v.remembrance.text}</p>}
       </blockquote>)}
-      {!!close.length && <div className="name-ties">
+      {!!peers.length && <div className="name-ties">
         <strong>In the guild</strong>
-        {close.map(({hero,tie,returns})=><button className="btn" key={hero.id}
-          onClick={()=>showFold("roster",away.has(hero.id)?"roster-heading":"hero-card-"+hero.id)}>
+        {peers.map(({hero,tie,returns})=><button className="btn" key={hero.id}
+          onClick={()=>follow(hero.id)}>
           <Portrait hero={hero} size={32}/>
           <span>{hero.name}{tie && " · "+tie}{returns>0 && " · "+returns+(returns===1?" return":" returns")+" together"}{away.has(hero.id) && " · Away"} →</span>
         </button>)}
       </div>}
       {legacy && <p>{legacy.relic.name}{legacy.heirName?" passed to "+legacy.heirName:" · Brooch"}{legacy.day!=null && " · Day "+legacy.day}</p>}
       {trail?.heirName && <p>{trail.heirName} took up {m.name}’s unfinished trail.</p>}
+      {heirs.map(h=><button className="btn" key={h.id} onClick={()=>follow(h.id)}>
+        {h.name} · {h.id===legacy?.heir?"Brooch heir":h.id===trail?.heir?"Trail heir":h.roots?.relation} →
+      </button>)}
       {report && <details><summary>Guild report · day {report.day}</summary><p>{report.account}</p></details>}
       {!!diary.length && <details><summary>From {m.name}’s diary</summary>
         {diary.map((e,i)=><p key={i}>Day {e.day} · {e.words}</p>)}</details>}
