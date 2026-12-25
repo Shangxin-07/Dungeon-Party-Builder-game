@@ -10,7 +10,7 @@ import {ix} from "../game";
 import {ItemIcon} from "../art/Icon";
 import {DERIVED_LABELS} from "../Watch";
 import {describeItem,SLOT_NAMES,type Act} from "./shared";
-import {gearOptions,gearChanges,previewGear,suggested} from "./gearComparison";
+import {attackLine,gearOptions,gearChanges,previewGear,suggested} from "./gearComparison";
 
 function Piece({id}:{id?:string}){
   if(!id)return <span>Empty</span>;
@@ -74,6 +74,10 @@ export function Loadout({town,h,act}:{town:TownState;h:Hero;act?:Act}){
             <td>{c.from}</td>{fixed&&<td>{c.repair}</td>}<td>{c.to}</td>
             <td className={c.delta>0?"good":c.delta<0?"warn":""}>{c.delta>0?"+":""}{c.delta}</td>
           </tr>)}</tbody></table>:<p>No change to the listed stats. Check item effects above.</p>}
+        {slot==="weapon"&&<div className="attack-maths">
+          <div><strong>Now</strong> · {attackLine(ix,h)}</div>
+          <div><strong>After</strong> · {attackLine(ix,after)}</div>
+        </div>}
         {losesRune&&<p className="warn">The {ix.item(old!).enchantment?.name??oldRune} rune stays on the item returned to stores.</p>}
         {!!lost.length&&<div className="warn">Lose · {lost.join(", ")}</div>}
         {!!gained.length&&<div className="good">Gain · {gained.join(", ")}</div>}

@@ -72,60 +72,37 @@ export function Personality({ hero, town }: { hero: Hero; town?: TownState }) {
         .filter((t) => !!t)
     : [];
   return (
-    <p className="personality small">
-      <span title={`${story.name}: ${describePassives(story.passives)}`}>
-        <strong>
-          {hero.name} {hero.surname}
-          {named ? `, ${named}` : ""}
-        </strong>{" "}
-        <span className="muted">
-          · {backstoryText(ix, hero)} ({describePassives(story.passives)})
-        </span>
-      </span>
-      <br />
-      {hero.moments.length ? (
-        <>
-          Stories:{" "}
-          {hero.moments.map((id) => (
-            <span
-              key={id}
-              className="perk"
-              title={ix.moment(id).text.replaceAll("{hero}", hero.name)}
-            >
-              {ix.moment(id).name}
-            </span>
-          ))}
-          <br />
-        </>
-      ) : null}
-      {ties.length ? (
-        <>
-          Ties:{" "}
-          {ties.map((t,i) => {
-            const other = t.a.id === hero.id ? t.b : t.a;
-            return (
-              <span key={other.id} className="perk" title={tieLine(t)}>
-                {i>0?" · ":""}{t.tie.name} of {other.name}
-              </span>
-            );
-          })}
-          <br />
-        </>
-      ) : null}
-      <span title={m.blurb}>
-        <strong>{m.name}</strong> <span className="muted">· {m.blurb}</span>
-      </span>
-      <br />
-      <span title={al.blurb}>
-        <strong>{al.name}</strong> <span className="muted">· {al.blurb}</span> <br /><strong>{temperament(hero).name}</strong> · {temperament(hero).description} {priorityText(hero)}
-      </span>
-      <br />
-      {hero.revival && <span>Raised {hero.revival.count}× · last on day {hero.revival.day}. </span>}
-      {hero.likes ? <>Likes {plural(hero.likes)}. </> : null}
-      {hero.dislikes ? <>Hates {plural(hero.dislikes)}. </> : null}
-      Favourite building: {fav}
-      {has === undefined ? "" : has ? " ✓" : " (we don't have one)"}
-    </p>
+    <>
+      <section>
+        <h3>{story.name}{named && " · "+named}</h3>
+        <p>{backstoryText(ix,hero)}</p>
+        <small>{describePassives(story.passives)}</small>
+        {!!hero.revival&&<p>Raised {hero.revival.count}× · last on day {hero.revival.day}</p>}
+      </section>
+      <section>
+        <h3>Motivation & alignment</h3>
+        <p><strong>{m.name}</strong> · {m.blurb}</p>
+        <p><strong>{al.name}</strong> · {al.blurb}</p>
+      </section>
+      <section>
+        <h3>{temperament(hero).name}</h3>
+        <p>{temperament(hero).description}</p>
+        <p>{priorityText(hero)}</p>
+      </section>
+      <section>
+        <h3>Preferences</h3>
+        {hero.likes&&<p>Likes {plural(hero.likes)}.</p>}
+        {hero.dislikes&&<p>Hates {plural(hero.dislikes)}.</p>}
+        <p>Favourite building · {fav}{has===undefined?"":has?" ✓":" (unavailable)"}</p>
+      </section>
+      {!!(hero.moments.length||ties.length)&&<section>
+        <h3>Stories & ties</h3>
+        {hero.moments.map(id=><details key={id}>
+          <summary>{ix.moment(id).name}</summary>{ix.moment(id).text.replaceAll("{hero}",hero.name)}
+        </details>)}
+        {ties.map(t=><p key={t.a.id===hero.id?t.b.id:t.a.id}>{tieLine(t)}</p>)}
+      </section>}
+    </>
   );
 }
 
@@ -154,26 +131,14 @@ export function AbilityList({ hero }: { hero: Hero }) {
   const known = knownAbilities(ix, hero);
   const next = upcomingAbilities(ix, hero)[0];
   return (
-    <p className="perks small">
-      Abilities: {known.length ? null : <span className="muted">just a basic attack</span>}
-      {known.map(({ ability: a, source, from }) => {
-        const cost = abilityCost(a);
-        const tip = [a.description, cost, `From ${source === "class" ? "class" : from}`]
-          .filter(Boolean)
-          .join(" · ");
-        return (
-          <span key={a.id} className={`perk ability-${source}`} title={tip}>
-            {a.name}
-            {source === "class" ? null : <span className="muted"> ({from})</span>}
-          </span>
-        );
-      })}
-      {next ? (
-        <span className="muted" title={next.ability.description}>
-          Next: {next.ability.name} at {ix.cls(next.classId).name} {next.level}
-        </span>
-      ) : null}
-    </p>
+    <>
+      {!known.length&&<p>Basic attack only</p>}
+      {known.map(({ability:a,from})=><details key={a.id}>
+        <summary>{a.name} <small>· {from}</small></summary>
+        <p>{a.description} {abilityCost(a)}</p>
+      </details>)}
+      {next&&<p className="next-ability">Next · {next.ability.name} at {ix.cls(next.classId).name} {next.level}</p>}
+    </>
   );
 }
 
@@ -239,38 +204,33 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
       Object.keys(o.cls.requires?.classLevels ?? {}).some((id) => levelIn(hero, id)),
   );
   return (
-    <div className="small classes">
-      {town && <p>Floor {town.orders.targetFloor} · {experienceRate(hero.level,town.orders.targetFloor)}% base expedition XP
-        {mentor && " · +10% from "+mentor.name+" ("+(3-(town.records[hero.id]?.lessons??0))+" lessons left)"}
-        <br/>Up to +20% when learning on deeper floors. Up to −25% when more than two levels above a floor.</p>}
-      {Object.entries(hero.practice??{}).map(([skill,days])=><div key={skill}>Post training · {skill} +{practiceBonus(days)} · {days}/30 shifts</div>)}
-      {have.map((o) => {
-        const bonus = describePassives(classDepth(ix, o.cls.id, o.level));
-        const milestone = Object.keys(o.cls.milestones ?? {})
-          .map(Number)
-          .filter((l) => l > o.level)
-          .sort((a, b) => a - b)[0];
-        return (
-          <p key={o.cls.id} className="quiet" title={o.cls.blurb}>
-            <strong>
-              {o.cls.name} {o.level}
-            </strong>
-            {bonus ? <span className="muted"> · depth: {bonus}</span> : null}
-            {classSkills[o.cls.id] && <span> · {classSkills[o.cls.id]} +{Math.min(8,2*Math.floor(o.level/5))} (every 5 levels to 20)</span>}
-            {milestone ? <span className="muted"> · level {milestone} · {o.cls.milestones![milestone]!.map(id=>ix.perk(id).name).join(" or ")}</span> : null}
-            {supportStat[o.cls.id] && <><br/>{o.cls.mainStats.join(" / ")} · after both reach 30, train {supportStat[o.cls.id]}</>}
-          </p>
-        );
+    <>
+      {have.map(({cls,level})=>{
+        const bonus=describePassives(classDepth(ix,cls.id,level));
+        const milestone=Object.keys(cls.milestones??{}).map(Number).filter(l=>l>level).sort((a,b)=>a-b)[0];
+        const skill=classSkills[cls.id];
+        return <section key={cls.id}>
+          <h3>{cls.name} · Level {level}</h3>
+          {bonus&&<p>{bonus}</p>}
+          {milestone&&<p><strong>Level {milestone}</strong> · {cls.milestones![milestone]!.map(id=>ix.perk(id).name).join(" or ")}</p>}
+          {skill&&<p>{skill} · {level<5?"first bonus at level 5":"+"+Math.min(8,2*Math.floor(level/5))} · +2 every 5 levels to 20</p>}
+          {supportStat[cls.id]&&<p>Train {cls.mainStats.join(" / ")} first, then {supportStat[cls.id]} once both reach 30.</p>}
+        </section>;
       })}
-      {paths.length ? (
-        <p className="quiet muted">
-          Could grow into:{" "}
-          {paths
-            .map((o) => `${o.cls.name} (${o.ok ? "ready" : `needs ${o.missing.join(", ")}`})`)
-            .join("; ")}
-        </p>
-      ) : null}
-    </div>
+      {!!paths.length&&<section>
+        <h3>Class paths</h3>
+        {paths.map(({cls,ok,missing})=><div key={cls.id}><strong>{cls.name}</strong>
+          {ok?<span className="good"> · Ready</span>:<ul>{missing.map(req=><li key={req}>{req}</li>)}</ul>}
+        </div>)}
+      </section>}
+      {town&&<section>
+        <h3>Experience & training</h3>
+        <p>Floor {town.orders.targetFloor} · {experienceRate(hero.level,town.orders.targetFloor)}% base expedition XP</p>
+        {mentor&&<p>+10% from {mentor.name} ({3-(town.records[hero.id]?.lessons??0)} lessons left)</p>}
+        <small>Up to +20% on deeper floors. Up to −25% when more than two levels above a floor.</small>
+        {Object.entries(hero.practice??{}).map(([skill,days])=><p key={skill}>{skill} +{practiceBonus(days)} · {days}/30 shifts</p>)}
+      </section>}
+    </>
   );
 }
 

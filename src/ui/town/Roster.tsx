@@ -667,21 +667,22 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
           </section>
         </div>}
         {tab==="Gear"&&(locked?<><Loadout h={h} town={town}/><KitStrip hero={h} slots={heroSheet(ix,h).derived.carrySlots}/></>:<HeroGear town={town} hero={h} act={act}/>)}
-        {tab==="Stats"&&<StatSheet hero={h} full/>}
+        {tab==="Stats"&&<section className="sheet-stats"><StatSheet hero={h} full grouped/></section>}
         {tab==="Growth"&&<>
           {!locked&&h.levelUps.length>0&&<LevelUpPicker key={h.levelUps[0]?.level} hero={h} town={town} act={act}/>}
           {locked&&(h.porter||inCampClass(ix,h))&&<p>Training is available at home.</p>}
-          {h.porter?!locked&&<PorterTraining hero={h} act={act}/>:inCampClass(ix,h)?!locked&&<MinerTraining town={town} hero={h} act={act}/>:<>
-            <ClassList hero={h} town={town}/><PerkList hero={h}/><AbilityList hero={h}/><LeaderRecordList hero={h} town={town}/>
-          </>}
+          {h.porter?!locked&&<PorterTraining hero={h} act={act}/>:inCampClass(ix,h)?!locked&&<MinerTraining town={town} hero={h} act={act}/>:<div className="sheet-groups">
+            <ClassList hero={h} town={town}/><section><h3>Combat abilities</h3><AbilityList hero={h}/><PerkList hero={h}/></section>
+            <section><h3>Leadership</h3><LeaderRecordList hero={h} town={town}/></section>
+          </div>}
         </>}
-        {tab==="Personality"&&<><Personality hero={h} town={town}/><MoraleLog hero={h}/></>}
+        {tab==="Personality"&&<div className="sheet-groups"><Personality hero={h} town={town}/><MoraleLog hero={h}/></div>}
         {tab==="Relationships"&&<><FamilyHistory town={town} h={h}/><Memories town={town} h={h} act={locked?undefined:act}/></>}
         {tab==="History"&&<>
           {rec&&<p>Joined day {rec.joined} · {rec.trips} trips · {rec.kills} kills</p>}
           <fieldset disabled={locked}><History town={town} hero={h} act={act}/></fieldset>
           {!locked&&<button className="danger" onClick={async()=>{
-            if(await askConfirm({message:"Dismiss "+h.name+"? Their gear stays with the guild.",ok:"Dismiss",danger:true})){
+            if(await askConfirm({message:"Dismiss "+h.name+" from the guild? Their gear stays with the guild.",ok:"Dismiss "+h.name,danger:true})){
               act(t=>dismiss(ix,t,h.id));close();
             }
           }}>Dismiss {h.name}</button>}
