@@ -41,8 +41,7 @@ export function overnight(ix: Index, before: TownState, after: TownState): strin
   }
   for (const t of after.trips) {
     if (!before.trips.some(old => old.seed === t.seed && old.account?.by === t.account?.by))
-      if (casualties(t)) parts.splice(1, 0, (t.name ?? "Below") + " · " + casualties(t));
-      else parts.push("News from " + (t.name ?? "below"));
+      if (!casualties(t)) parts.push("News from " + (t.name ?? "below"));
   }
   return parts.join("  ·  ");
 }

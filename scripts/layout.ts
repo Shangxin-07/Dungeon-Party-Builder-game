@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {newBody} from "../src/sim/town/bodies";
 import {crewChecks} from "./crewChecks";
 /** Browser checks against the production build. Only an isolated browser profile is used. */
 import {checkVisuals} from "./visual";
@@ -107,6 +108,39 @@ try {
   siege.dungeon.pressure={charge:9,waves:2,pending:{floor:2,allies:3,siege:true,due:siege.dungeon.days}};
   await loadTown(exportSave(siege,new Date(0)));
   await checkVisuals(page);
+  siege.day=17;
+  siege.dungeon.days=16;
+  siege.dungeon.pressure.pending!.due=16;
+  await loadTown(exportSave(siege,new Date(0)));
+  await page.setViewportSize({width:360,height:800});
+  await page.locator(".next-day button").first().tap();
+  const audience=page.getByRole("dialog",{name:"Morning audience"});
+  await audience.waitFor();
+  assert.match(await audience.innerText(),/siege/i);
+  await audience.getByText("Close",{exact:true}).tap();
+  const loss=autoStart(ix,newTown(ix,heroNames,4));
+  const hero=loss.roster.pop()!;
+  loss.party=loss.roster.map(h=>h.id);
+  loss.gold=500;
+  loss.buildings.temple=1;
+  loss.materials["bone-dust"]=10;
+  loss.buildings.blacksmith=1;
+  loss.damaged=["blacksmith"];
+  loss.bodies.push(newBody(loss,{...hero,condition:"dead",hp:0},loss.day,1));
+  loss.lossReports=[{id:"report",day:loss.day,party:"First shift",account:"The last watch.",
+    people:[{...hero,state:"dead"}]}];
+  await loadTown(exportSave(loss,new Date(0)));
+  await page.locator(".live-map .map-spot[aria-label*='Blacksmith'][aria-label*='damaged']").waitFor();
+  await page.locator(".live-map button").filter({hasText:"Review repairs"}).tap();
+  await page.locator("#building-blacksmith").waitFor();
+  await page.locator(".morning-link").tap();
+  await audience.locator(".creed").waitFor();
+  await audience.getByText(/Review resurrection/).tap();
+  await page.getByRole("button",{name:"Resurrect",exact:true}).tap();
+  await audience.waitFor();
+  assert.match(await audience.innerText(),/Resurrected/);
+  await page.keyboard.press("Escape");
+  console.log("Siege, map damage, casualty and resurrection passed");
   const shift=autoStart(ix,newTown(ix,heroNames,4));
   shift.party=[shift.roster[0]!.id];
   shift.roster[0]!.row="back";

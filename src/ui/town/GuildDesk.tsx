@@ -1,6 +1,5 @@
-import { Badge } from "./Alignment";
+import {acknowledge} from "./Morning";
 import { answerRaise, awaySet, openPosts, postFolk, owedTotal, postWorkers, raiseWords, retainerBill, type TownState } from "../../sim/town";
-import { Portrait } from "../art/Portrait";
 import { showFold } from "../Fold";
 import { ix } from "../game";
 import type { Act } from "./shared";
@@ -14,16 +13,11 @@ export function GuildDesk({ town, act, reportsOnly }: { reportsOnly?:boolean; to
   const bill=retainerBill(ix,town);
   const posts=openPosts(ix,town).filter(p=>town.posts[p.id]?.length||postFolk(ix,town,p.id,away));
   return <>
-    {reports.filter(r=>!r.read).map(r=><section className="guild-plan" key={r.id} aria-label="Casualty report">
-      <strong className="warn">Day {r.day} · {r.party} · Casualty report</strong>
-      <div style={{display:"flex",flexWrap:"wrap",gap:12}}>
-        {r.people.map(h=><div key={h.id}><Portrait hero={h} size={44}/> {h.name} <Badge hero={h}/> · {h.resolved??h.state}</div>)}
-      </div>
+    {reports.filter(r=>!r.read).map(r=><details key={r.id} className="guild-plan">
+      <summary>{r.party} · {r.people.map(h=>h.name+" ("+(h.resolved??h.state)+")").join(", ")}</summary>
       <p>{r.account}</p>
-      {r.people.some(p=>!p.resolved&&p.state!=="dead")&&town.sites.some(s=>!s.outing)&&<button onClick={()=>showFold("lost","lost-heading")}>Plan a search</button>}
-      {town.bodies.some(b=>r.people.some(p=>!p.resolved&&p.id===b.hero.id))&&<button onClick={()=>showFold("fallen","fallen-heading")}>Raise or bury</button>}
-      <button onClick={()=>act(t=>({...t,lossReports:t.lossReports?.map(x=>x.id===r.id?{...x,read:true}:x)}))}>Acknowledge</button>
-    </section>)}
+      <button className="btn" onClick={()=>act(t=>acknowledge(t,r.id))}>Acknowledge</button>
+    </details>)}
     {!reportsOnly&&<div className="guild-plan small">
       <button className="link" onClick={()=>showFold("posts","posts-heading")}>Posts · {posts.length?posts.map(p=>
         p.name+" "+(postWorkers(ix,town,p.id,away).length+postFolk(ix,town,p.id,away))+"/"+((town.posts[p.id]?.length??0)+postFolk(ix,town,p.id,away))).join(" · "):"unassigned"}</button>

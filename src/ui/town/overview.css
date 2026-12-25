@@ -17,18 +17,17 @@
   display:grid; grid-template-columns:minmax(0,2fr) minmax(290px,1fr);
   gap:12px; margin:10px 0 20px; align-items:start;
 }
-.valley {
-  position:relative; aspect-ratio:3/2; border-radius:10px; border:1px solid #b8975f;
-  background:url("../art/valley.webp") center/cover; box-shadow:inset 0 0 42px #060d17ae;
+.living-town .town-scene {
+  border:1px solid #957749; border-radius:10px; padding:.8rem;
+  background:linear-gradient(145deg,#213043,#101823);
 }
-.valley button {
-  position:absolute; transform:translate(-50%,-50%); background:#101722f5;
-  border-color:#efc687; font:bold 1.07rem Georgia,serif; box-shadow:0 3px 12px #000b;
-}
-.valley .hall { left:42%; top:50%; }
-.valley .mine { left:74%; top:27%; }
-.valley .smith { left:79%; top:70%; }
-.valley .wall { left:15%; top:68%; }
+.living-town .town-scene .scene-toggle {position:static;float:right;margin:0 0 .4rem .4rem}
+.live-map h2 {font: bold 1.2rem Georgia,serif;color:#f3d59d;margin:0 0 .35rem}
+.live-map .townmap {clear:both;max-height:none;margin:.6rem 0}
+.live-map .map-caption {min-height:2.6em;margin:.25rem 0}
+.live-map button {margin:0 .35rem .4rem 0}
+.living-town .town-scene .valley {clear:both;display:flex;flex-wrap:wrap;gap:.4rem;min-height:0}
+.living-town .town-scene .valley button {flex:auto;max-width:none;padding:.45rem .65rem}
 .orders-desk {
   background:linear-gradient(155deg,#223347,#101823); border:1px solid #826646;
   border-radius:10px; padding:14px; display:grid; gap:9px; align-content:start; align-self:stretch;
@@ -61,7 +60,8 @@
   .orders-desk { order:-2; padding:10px; gap:5px; }
   .filed-crews { order:-1; }
   .valley button { font-size:.88rem; padding:4px 6px; }
-  .valley .wall { left:17%; top:76%; }
+  .living-town .town-scene .valley button {flex:1 1 45%}
+  .living-town .town-scene .scene-toggle {float:none;width:100%;margin:0 0 .5rem}
   .town-links button { flex:auto; }
 }
 .town-panes:has(> .ending) { display:block; overflow-y:auto; }
@@ -74,3 +74,25 @@
 }
 .duty-list > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:6px; margin-top:6px; }
 .duty-list button { text-align:left; }
+
+.town-panes .morning-link {white-space:normal;max-width:100%;border-color:#daae65;margin:.4rem 0}
+.town-panes .morning-report:not(:empty) {max-height:none;overflow:visible}
+.morning-report summary {cursor:pointer;padding:.45rem 0}
+.audience {
+  width:min(100%,42rem); max-height:100%; overflow:auto; box-sizing:border-box;
+  background:linear-gradient(140deg,#243344,#101823); color:#f6e7cb;
+  border:1px solid #c29d61; border-radius:12px; padding:0 clamp(.7rem,3vw,1.6rem) 1rem;
+  line-height:1.5;overflow-wrap:anywhere;
+}
+.audience header {position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;
+  align-items:center;gap:.5rem;padding:.6rem 0;background:#202f40;border-bottom:1px solid #967446}
+.audience h2 {font:1.45rem Georgia,serif;color:#ffda95}
+.audience .btn {min-height:44px;white-space:normal;max-width:100%;margin:.25rem}
+.roll-entry {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.75rem;
+  background:#111c29;color:#f4e5cb;border-left:3px solid #caa568;margin:.7rem 0;padding:.7rem;
+  align-items:center;overflow-wrap:anywhere;text-align:left}
+.roll-entry strong {font:bold 1.1rem Georgia,serif;color:#ffda95}
+.roll-entry blockquote {margin:.5rem 0;font-style:italic}
+@media(max-width:370px){.roll-entry {grid-template-columns:1fr}}
+.map-directory summary {padding:.7rem 0;cursor:pointer;color:#ffda95}
+.map-directory[open] button {width:100%;text-align:left}

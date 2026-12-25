@@ -15,9 +15,9 @@ import { Damage, Glyph, Look, Scaffold, footprint } from "./map/draw";
 import { SPRITES } from "./map/sprites";
 import { sceneSummary, townScene, type MapBuilding } from "./map/scene";
 
-const HINT = "Point at or tap a building to see what it does. Click it to open it.";
+const HINT = "Select a building to open it, or the pit to inspect the floors.";
 
-export function TownMap({ town }: { town: TownState }) {
+export function TownMap({ town, inline=false }: { town: TownState; inline?:boolean }) {
   const scene = townScene(ix, town);
   const map = ix.lib.townMap;
   const [said, say] = useState(HINT);
@@ -60,8 +60,7 @@ export function TownMap({ town }: { town: TownState }) {
       : "Nothing has climbed out yet. ") +
     "Click for the pit: how full the floors are and what the defences hold.";
 
-  return (
-    <Fold id="townmap" title="Town map" summary={sceneSummary(scene)} defaultOpen>
+  const drawing = (<>
       <svg
         className="townmap"
         viewBox={`0 0 ${map.width} ${map.height}`}
@@ -191,8 +190,26 @@ export function TownMap({ town }: { town: TownState }) {
       <p className="map-caption" aria-live="polite">
         {said}
       </p>
-    </Fold>
-  );
+    </>);
+  const summary=sceneSummary(scene);
+  if (!inline) return <Fold id="townmap" title="Town map" summary={summary} defaultOpen>{drawing}</Fold>;
+  const changes=scene.buildings.filter(b=>b.work||b.damaged);
+  return <section className="live-map" aria-label="Live town map">
+    <h2>{ix.building("guild-hall").name} · Level {town.buildings["guild-hall"]??0}</h2>
+    <span>{summary} · {scene.working} at work</span>
+    {drawing}
+    {changes.map(b=><button key={b.def.id} onClick={openBuilding(b)}>
+      <strong className={b.damaged?"warn":""}>{b.def.name}</strong> · {b.work
+        ? (b.work.repair?"Repairs":"Building level "+b.work.level)+" · "+b.work.daysLeft+(b.work.daysLeft===1?" workday left":" workdays left")
+        : "Damaged · Review repairs"} →
+    </button>)}
+    <details className="map-directory">
+      <summary>All buildings and levels</summary>
+      {scene.buildings.map(b=><button key={b.def.id} onClick={openBuilding(b)}>
+        {b.def.name} · {b.level?"Level "+b.level:"Under construction"}{b.damaged?" · Damaged":""}
+      </button>)}
+    </details>
+  </section>;
 }
 
 type Spot = (caption: string, open: () => void, children: ReactNode, key?: string) => ReactNode;

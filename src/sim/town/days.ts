@@ -151,6 +151,7 @@ export function nightfall(
     {
       day: t.day,
       climbed: raid.climbed,
+      ...(attack ? {attack:{floor:attack.floor,siege:!!attack.siege}} : {}),
       ...(safety&&(raid.leftover||attack||planned)?{safety}:{}),
       level: raid.level,
       strength: raid.strength,

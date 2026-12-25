@@ -1,3 +1,4 @@
+import {Morning} from "./Morning";
 import { CrewDesk } from "./CrewDesk";
 import { pickParty } from "../../sim/town/parties";
 import { GuildBook } from "../tutorial/GuildBook";
@@ -542,8 +543,9 @@ export function TownPlay({ initial }: { initial: Game }) {
             });
           }}
         />
+        {!town.camp&&!crisis&&<Morning key={slot} town={town} act={act}/>}
         <div role="status" aria-atomic="true" className="morning-report">
-          {morning && <span key={town.day}>{morning}</span>}
+          {morning && <details key={town.day}><summary>Day {town.day} · Overnight accounts and work</summary>{morning}</details>}
         </div>
         <Watch town={town} act={act}/>
         <Safety town={town} act={act}/>

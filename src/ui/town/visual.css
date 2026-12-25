@@ -175,5 +175,4 @@
 }
 
 /* Give the longest landmark enough room on compact screens. */
-.town-scene.show .valley .smith { width:max-content; max-width:38%; }
 .wall-actions .btn strong { margin-bottom:2px; }

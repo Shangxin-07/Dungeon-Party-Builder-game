@@ -1,3 +1,4 @@
+import {RollEntry} from "./town/Morning";
 import {rescueArrival} from "../sim/town/cage";
 /**
  * Lost parties and rescue runs (M5, DESIGN.md §10), the guild's news, and the
@@ -176,12 +177,7 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
           const q = resurrectQuote(ix, town, b.id);
           return (
             <li key={b.id} className="site">
-              <h3>
-                {b.hero.name}{" "}
-                <span className="muted small">
-                  ({heroTitle(ix, b.hero)}, died on day {b.died})
-                </span>
-              </h3>
+              <RollEntry hero={b.hero} town={town} day={b.died} status={"Fell on day "+b.died}/>
               {b.risen ? (
                 <p className="small muted">Rose once already. They can only be buried.</p>
               ) : q.terms ? (
@@ -197,7 +193,7 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
                     : `${b.hero.name} is only level 1, so has no levels to lose.`}
                 </p>
               ) : null}
-              {q.why && q.terms ? <p className="small warn">{q.why}</p> : null}
+              {q.why && !b.risen ? <p className="small warn">{q.why}</p> : null}
               <div className="row-buttons">
                 {!!q.terms?.levels && (town.buildings.temple??0)>=2 &&
                   <button className="btn" disabled={!!q.why||town.gold<q.terms.gold+500}
@@ -231,7 +227,7 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
                   Bury{burial ? ` (${burial} gold)` : ""}
                 </button>
               </div>
-              {q.why && !b.risen ? <p className="small muted">{q.why}</p> : null}
+              {burial===undefined ? <p className="small muted">Build or repair the Graveyard for burial.</p> : null}
             </li>
           );
         })}
