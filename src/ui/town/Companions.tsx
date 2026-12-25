@@ -1,3 +1,7 @@
+import {tieBetween} from "../../sim/ties";
+import {tieLine} from "../Heroes";
+import {Portrait} from "../art/Portrait";
+import {Badge} from "./Alignment";
 import {thoughts} from "../../sim/town/leave";
 import {gestures,gestureBlock,kindness} from "../../sim/town/kindness";
 import { useState } from "react";
@@ -21,7 +25,7 @@ export function Reply({q,act,gold,portrait=false}:{q:Request;act:Act;gold:number
   if (q.state==="apart") return <div className="row-buttons">
     <span className="small">Repair or settlement · 0 trust · {q.joint?"Both will quit":q.mayLeave?"Ignore and lose this hero":"Ignore −1 trust"}</span>
     {q.advocate&&!q.extended&&<button className="link small" disabled={gold<20} onClick={()=>act(t=>negotiateTime(t,q.id))}>Negotiate with {q.advocate} · 20 gold for 2 days</button>}
-    {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>Apologise & review party</button> : portrait && <button className="btn btn-main small" onClick={()=>showFold("party","crew-requests")}>Plan repair</button>}
+    {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>{portrait?"Apologise & review party":"Apologise"}</button> : portrait && <button className="btn btn-main small" onClick={()=>showFold("party","crew-requests")}>Plan repair</button>}
     {settlement!==null && (confirm===q.id ? <>
       <button className="btn small" disabled={gold<settlement} onClick={()=>act(t=>settlePromise(t,q.id))}>Pay {settlement} · {gold-settlement} gold left</button>
       <button className="link small" onClick={()=>setConfirm(undefined)}>Back</button></>:
@@ -108,14 +112,24 @@ export function CrewRequests({town,act,crew,all=false}:{town:TownState;act:Act;c
   })}</>;
 }
 
-export function Memories({town,h,act}:{town:TownState;h:Hero;act?:Act}) {
+type MemoryProps={town:TownState;h:Hero;act?:Act};
+
+export function TrustRecord({town,h,act}:MemoryProps) {
   const m=opinion(town,h.id);
-  const bonds=town.companions.bonds[h.id]??[];
-  const sorted=[...bonds].sort((a,b)=>b.last-a.last||trust(b)-trust(a));
-  return <details className="guild-plan small">
-    <summary>Trust in you · {m.score>0?"+":""}{m.score} · {bonds.length} companions</summary>
-    <p>“{thoughts(town,h)}”</p>
-    <div>Peak trust · {peakTrust(m)} · Lowest trust · {m.minimum??Math.min(m.score,0)}. Repeating a betrayal reopens the old wound.</div>
+  const latest=m.history[0];
+  return <>
+    <p className="hero-quote">“{thoughts(town,h)}”</p>
+    {latest&&<p>Day {latest.day} · {latest.reason} <b className={latest.amount<0?"down":latest.amount?"up":""}>
+      {latest.amount>0?"+":""}{latest.amount}</b></p>}
+    {m.heard&&<details><summary>Day {m.heard.day} · {m.heard.title}</summary>{m.heard.words}</details>}
+    <details><summary>Trust history · peak {peakTrust(m)} · low {m.minimum??Math.min(m.score,0)}</summary>
+    <p>Repeating a betrayal can reopen an old wound.</p>
+    <strong>Guild master · {m.breaches} broken {m.breaches===1?"promise":"promises"}</strong>
+    {h.livingInk && <div>Library · Living ink (+1 INT)</div>}
+    {h.technique && <div>Library · Fencing guard (+1 attack)</div>}
+    {!m.history.length && <p>No history with you yet.</p>}
+    {m.history.map((entry,i)=><div key={i}>Day {entry.day} · {entry.reason} ({entry.amount>0?"+":""}{entry.amount})</div>)}
+    </details>
     {act&&!town.camp&&<details><summary>Do something kind for {h.name}</summary>
       <p>One gesture a day · +1 trust, +2 morale. Each gesture takes 15 days to feel special again.</p>
       {gestures.map(g=>{
@@ -124,30 +138,64 @@ export function Memories({town,h,act}:{town:TownState;h:Hero;act?:Act}) {
           onClick={()=>act(t=>kindness(ix,t,h.id,g.key))}>{g.name} · {g.price} gold</button> {why}</div>;
       })}
     </details>}
-    {h.memories&&<>
+    {h.memories&&<details><summary>Expedition memories</summary>
       <strong>Last stands · {h.memories.orders} · Friends lost · {h.memories.losses}</strong>
       {!!h.memories.fear&&<p>Shaken · Allow retreat and bring everyone home safely {h.memories.fear} more {h.memories.fear===1?"time":"times"}.</p>}
       {h.memories.recent.map((r,i)=><div key={i}>Day {r.day} · {r.words}</div>)}
-    </>}
-    <strong>Guild master · {m.breaches} broken {m.breaches===1?"promise":"promises"}</strong>
-    {h.livingInk && <div>Library · Living ink (+1 INT)</div>}
-    {h.technique && <div>Library · Fencing guard (+1 attack)</div>}
-    {!m.history.length && <p>No history with you yet.</p>}
-    {m.history.map((entry,i)=><div key={i}>Day {entry.day} · {entry.reason} ({entry.amount>0?"+":""}{entry.amount})</div>)}
-    {sorted.map(b=><p key={b.id}><strong>{b.name}</strong>
-      {trust(b)>=2 ? " · trusted" : ""}
-      {b.relationship && " · "+b.relationship}
-              {b.relationship==="mentor"&&<span> · {b.learned?"Mastered "+b.learned:"Lessons together · "+(b.lessons??0)+"/3 successful delves"}</span>}
-        {b.relationship==="rivals"&&<span> · Reconcile · {b.truce??0}/{b.abandoned?4:2} successful delves together</span>}
-      {b.support && <><br/>Day {b.support.day} · {b.support.reason}</>}
-{b.connection && <><br/>Introduced at the Tavern · {b.connection}</>}
-      {b.drinks && <><br/>Celebrated together · +1 trust</>}
-      {b.returns>0 && <><br/>{b.returns} shared {b.returns===1?"return":"returns"}</>}
-      {b.savedOn && <><br/>Day {b.savedOn} · helped bring {h.name} home</>}
-      {b.revived && <><br/>Day {b.revived.day} · revived {h.name} on floor {b.revived.floor}</>}
+    </details>}
+  </>;
+}
 
-      {b.lost && <><br/>Day {b.lost} · lost on the expedition</>}
-      {b.floor>0 && <><br/><span className="muted">Last trip · floor {b.floor}, day {b.last}</span></>}
-    </p>)}
+export function Memories({town,h,act}:MemoryProps) {
+  const m=opinion(town,h.id);
+  const rows=companionsFor(town,h);
+  return <details className="guild-plan small">
+    <summary>Trust in you · {m.score>0?"+":""}{m.score} · {rows.length} {rows.length===1?"companion":"companions"}</summary>
+    <TrustRecord town={town} h={h} act={act}/>
+    <Bonds town={town} h={h} rows={rows}/>
   </details>;
+}
+
+export function companionsFor(town:TownState,h:Hero) {
+  const bonds=town.companions.bonds[h.id]??[];
+  const peers=new Map(town.roster.filter(p=>p.id!==h.id).map(p=>[p.id,p]));
+  const ties=new Map([...peers].map(([id,p])=>[id,tieBetween(ix,h,p)]));
+  const byId=new Map(bonds.map(b=>[b.id,b]));
+  const ids=new Set([...byId.keys(),...[...ties.keys()].filter(id=>ties.get(id))]);
+  return [...ids].map(id=>({id,peer:peers.get(id),tie:ties.get(id),bond:byId.get(id)}))
+    .sort((a,b)=>(b.bond?.last??0)-(a.bond?.last??0));
+}
+
+export function Bonds({town,h,rows=companionsFor(town,h)}:MemoryProps & {rows?:ReturnType<typeof companionsFor>}) {
+  if(!rows.length)return <p>No ties or shared expeditions yet.</p>;
+  return <>{rows.map(({id,peer,tie,bond:b})=>{
+    const memorial=!peer&&town.memorial.find(m=>m.heroId===id);
+    const retired=town.settlement?.retired.find(r=>r.hero.id===id);
+    const label=b?.relationship??tie?.tie.name??"Crewmate";
+    return <details className="bond-entry" key={id}>
+      <summary>
+        <span className="bond-person">
+          {peer&&<Portrait hero={peer} size={42}/>}
+          <span><strong>{peer?.name??b?.name}</strong> {peer&&<Badge hero={peer} mini/>}
+            <small>{label}{b&&trust(b)>=2?" · trusted":""}
+              {b?.returns?" · "+b.returns+(b.returns===1?" return":" returns"):""}
+              {memorial?" · "+memorial.fate+" day "+memorial.day:retired?" · retired as "+retired.role:!peer?" · absent":""}
+            </small>
+          </span>
+        </span>
+      </summary>
+      {tie&&<p>{tieLine(tie)}</p>}
+      {b&&<>
+        {b.relationship==="mentor"&&<p>{b.learned?"Mastered "+b.learned:"Lessons together · "+(b.lessons??0)+"/3 successful delves"}</p>}
+        {b.relationship==="rivals"&&<p>Reconcile · {b.truce??0}/{b.abandoned?4:2} successful delves together</p>}
+        {b.support&&<p>Day {b.support.day} · {b.support.reason}</p>}
+        {b.connection&&<p>Introduced at the Tavern · {b.connection}</p>}
+        {!!b.drinks&&<p>Celebrated together · +{b.drinks} trust</p>}
+        {!!b.savedOn&&<p>Day {b.savedOn} · helped bring {h.name} home</p>}
+        {b.revived&&<p>Day {b.revived.day} · revived {h.name} on floor {b.revived.floor}</p>}
+        {!!b.lost&&<p>Day {b.lost} · lost on the expedition</p>}
+        {b.floor>0&&<small>Last trip · floor {b.floor}, day {b.last}</small>}
+      </>}
+    </details>;
+  })}</>;
 }

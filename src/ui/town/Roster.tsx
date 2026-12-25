@@ -9,14 +9,16 @@ import {Modal} from "../Controls";
 import {mailbox} from "../tutorial/mail";
 import "./character.css";
 import {Inheritance} from "./Generations";
-import {FamilyHistory} from "./FamilyHistory";
+import {PersonalityPanel, RelationshipsPanel, requestsFor} from "./PersonalPanels";
+import {threshold} from "../../sim/town/convictions";
+import {opinion} from "../../sim/town/loyalty";
 import {qualifications} from "../../sim/town/episodes";
 import {bonus, collections, pieces, trail, wearSet} from "../../sim/chronicle";
 import {TimeOff} from "./TimeOff";
 import {trips} from "../../sim/town/leave";
 import { confirmKit } from "./kitPreview";
 import {Settlement} from "./Settlement";
-import { Memories } from "./Companions";
+
 /**
  * The roster: each hero's card, gear, pack and porter training.
  */
@@ -60,7 +62,7 @@ import { Attributes } from "../Attributes";
 import { SlimBars } from "./SlimBars";
 import { commandOf, leadershipOf } from "../../sim/leadership";
 import { healingNights, outingOf } from "../../sim/town/read";
-import { AbilityList, ClassList, LevelUpPicker, MoraleLog, PerkList, Personality } from "../Heroes";
+import { AbilityList, ClassList, LevelUpPicker, MoraleLog, PerkList } from "../Heroes";
 import { SLOT_NAMES, describeItem, tally, type Act } from "./shared";
 import { ROSTER_SORT_KEY } from "../settings";
 import { useStoredChoice } from "../stored";
@@ -622,7 +624,8 @@ const sections=["Readiness","Gear","Stats","Growth","Personality","Relationships
 export function CharacterSheet({town,hero:h,act,close,read,error}:{
   town:TownState;hero:Hero;act:Act;close:()=>void;read:(id:string)=>void;error?:string;
 }){
-  const [tab,pick]=useState<typeof sections[number]>("Readiness");
+  const [tab,setTab]=useState<typeof sections[number]>("Readiness");
+  const pick=(name:typeof tab)=>{setTab(name);body.current?.scrollTo(0,0)};
   const body=useRef<HTMLDivElement>(null);
   const out=outingOf(town,h.id);
   const leave=town.personal?.away.find(a=>a.id===h.id);
@@ -633,7 +636,10 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
     leave?(leave.returns===undefined?"On leave · expected day ":"Absent · expect word day ")+leave.back:
     bench?"Assigned · "+ix.building(bench).name:post?"Assigned · "+ix.post(post).name:"At home";
   const rec=town.records[h.id];
-  const tasks=town.camp||locked?[]:mailbox(ix,town).tasks.filter(q=>q.m.hero?.id===h.id);
+  const reconsider=rec?.reflection?.reasons.length===threshold;
+  const relationships=requestsFor(town,h.id);
+  const trust=opinion(town,h.id).score;
+  const tasks=town.camp||locked?[]:mailbox(ix,town).tasks.filter(q=>q.m.hero?.id===h.id&&!q.m.id.startsWith("reflect-")&&!q.m.request);
   const crews=town.parties.filter(p=>p.heroes.includes(h.id)||p.porters.includes(h.id)).map(p=>p.name);
   return <Modal kind="inbox" name={h.name+" · character sheet"} close={close}>
     <article className="character">
@@ -644,7 +650,7 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
         <button onClick={close}>Close</button>
       </header>
       <nav aria-label="Character sections">{sections.map(name=>
-        <button key={name} aria-pressed={tab===name} onClick={()=>{pick(name);body.current?.scrollTo(0,0)}}>{name}</button>)}</nav>
+        <button key={name} aria-pressed={tab===name} onClick={()=>pick(name)}>{name}</button>)}</nav>
       <div className="character-body" ref={body}>
         {error&&<p role="alert">{error}</p>}
         {locked&&<p className="warn">Read only · {out?"last known condition at departure":duty}</p>}
@@ -653,13 +659,15 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
             <p>{fatigueTier(ix,h)?.name??"Rested"} · {h.row} row{crews.length?" · "+crews.join(", "):""}</p>
             {h.injuries.map(i=><p key={i.id} className="warn">{ix.injury(i.id).name} · {healingNights(ix,town,i.days)} {healingNights(ix,town,i.days)===1?"night":"nights"} to heal. {ix.injury(i.id).description}</p>)}
             <MoraleLog hero={h}/>
+            <button onClick={()=>pick("Personality")}>{reconsider?"Reconsider alignment":rec?.reflection?"Second thoughts":"Personality & ambitions"} →</button>
+            <button onClick={()=>pick("Relationships")}>Trust in you {trust>0?"+":""}{trust}{relationships.length?" · Requests & promises "+relationships.length:""} →</button>
             <p>{retainer(ix,h)} gold per day at home · {shareUnits(ix,h)} {shareUnits(ix,h)===1?"share":"shares"}{h.owed?" · owed "+h.owed+" gold":""}</p>
             <KitStrip hero={h} slots={heroSheet(ix,h).derived.carrySlots}/>
           </section>
           <section><h3>Requests & duties</h3>
             {!!h.levelUps.length&&<button onClick={()=>pick("Growth")}>Growth · {h.levelUps.length} {h.levelUps.length===1?"level-up":"level-ups"} waiting</button>}
             {tasks.map(q=><button key={q.m.id} onClick={()=>read(q.m.id)}>{q.m.title}{q.due?" · day "+q.due:""} →</button>)}
-            {locked?<p>Review requests when they return.</p>:!tasks.length&&!h.raiseAsk&&!h.levelUps.length&&!pendingLeave(town).some(q=>q.id===h.id)&&<p>No decisions waiting.</p>}
+            {locked?<p>Review requests when they return.</p>:!tasks.length&&!reconsider&&!relationships.length&&!h.raiseAsk&&!h.levelUps.length&&!pendingLeave(town).some(q=>q.id===h.id)&&<p>No decisions waiting.</p>}
             {!locked&&<>
               {h.raiseAsk&&<p>{raiseWords(h.raiseAsk)} <button onClick={()=>act(t=>answerRaise(ix,t,h.id,true))}>Agree</button> <button onClick={()=>act(t=>answerRaise(ix,t,h.id,false))}>Refuse</button></p>}
               <TimeOff town={town} h={h} act={act}/>
@@ -676,8 +684,8 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
             <section><h3>Leadership</h3><LeaderRecordList hero={h} town={town}/></section>
           </div>}
         </>}
-        {tab==="Personality"&&<div className="sheet-groups"><Personality hero={h} town={town}/><MoraleLog hero={h}/></div>}
-        {tab==="Relationships"&&<><FamilyHistory town={town} h={h}/><Memories town={town} h={h} act={locked?undefined:act}/></>}
+        {tab==="Personality"&&<PersonalityPanel town={town} h={h} act={locked?undefined:act}/>}
+        {tab==="Relationships"&&<RelationshipsPanel town={town} h={h} act={locked?undefined:act}/>}
         {tab==="History"&&<>
           {rec&&<p>Joined day {rec.joined} · {rec.trips} trips · {rec.kills} kills</p>}
           <fieldset disabled={locked}><History town={town} hero={h} act={act}/></fieldset>
