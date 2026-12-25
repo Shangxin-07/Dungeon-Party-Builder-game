@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.100 · Personal history and review** · [Audit and three town concepts](M12.1.md) · **Next up · M12.101–125, expeditions**
+**M12.105 · Expedition routes** · [Audit and three town concepts](M12.1.md) · **Next up · M12.106–110, encounters**
 
 ## M12 · Bringing the world to life
 
@@ -26,7 +26,11 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 86–90 | Attributes and progression · complete | Explain individual modifiers, class paths, abilities and milestones. |
 | 91–95 | Personality and relationships · complete | Connect alignment, ambitions, morale and trust to the decisions behind them. |
 | 96–100 | Personal history and review · complete | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
-| 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
+| 101–105 | Expedition routes · complete | Recognise the destination, check the expected return, then follow the reported rooms in order. |
+| 106–110 | Encounters | Show who is acting, their target and where each combatant stands. |
+| 111–115 | Combat effects | Explain status effects, abilities and changing conditions. |
+| 116–120 | Replay timeline | Find pivotal moments and retrace a retreat. |
+| 121–125 | Expedition review | Review outcomes, partial accounts and rescue decisions across screen sizes. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
@@ -224,9 +228,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [History tests](../src/ui/town/History.test.ts) cover namesakes and childhood friends. [Character checks](../scripts/characterChecks.ts) follow a brooch from a fallen hero to a daughter.
 
+### M12.101–105 · Expedition routes
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 101 | Floor identity | Recognise ten destinations by landmark, floor number and name. |
+| 102 | Departure briefing | Check the selected destination and floor advice alongside formation, gear and healing guidance. |
+| 103 | Follow trip | See the intended destination, elapsed time and expected return. The clock measures the schedule only. |
+| 104 | Room record | Expand Rooms visited in the debrief to see the reported sequence on each floor, including fights, finds and rests. |
+| 105 | Replay navigation | Pause, resume or step between rooms. Check the current location and room count as the log unfolds. |
+
+[Route tests](../src/ui/expeditionRoute.test.ts) check that hidden outcomes cannot change an away card. [Browser checks](../scripts/expeditionChecks.ts) follow a crew through departure, debrief and replay at 320, 390, 1366 and 3840 pixels.
+
 ### Next work
 
-- **101–125** · Expeditions. Show floor identity, room progress, encounter effects and replay timelines. Keep outcomes hidden until the crew reports back.
+- **106–110** · Encounters. Make attacker, target and formation legible at a glance. Keep the combat log available and respect where each witness account ends.
 
 ### M12.40 · Screen checks
 

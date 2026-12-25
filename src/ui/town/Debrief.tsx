@@ -1,3 +1,4 @@
+import {FloorScene} from "../art/FloorScene";
 import {Badge} from "./Alignment";
 import { floorWay } from "../../sim/town/renown";
 import { sealCelebration } from "../../sim/town/stones";
@@ -311,18 +312,14 @@ function Debrief({
           <strong>Rooms visited:</strong> {t.rooms}
           {t.caches ? ` (${t.caches} hidden ${t.caches === 1 ? "cache" : "caches"} found)` : ""}
         </summary>
-        <ul className="small">
-          {t.floors.map((f) => (
-            <li key={f.floor}>
-              <strong>Floor {f.floor}:</strong>{" "}
-              {f.rooms
-                .map((room) =>
-                  room.what.length ? `${room.name} (${room.what.join(", ")})` : room.name,
-                )
-                .join(", ")}
-            </li>
-          ))}
-        </ul>
+        <div className="route-list">
+          {t.floors.map(f=><section key={f.floor}>
+            <FloorScene depth={f.floor}/>
+            {f.rooms.length?<ol>{f.rooms.map((room,i)=><li key={i}>
+              {room.name}{room.what.length>0&&<small>{room.what.join(" · ")}</small>}
+            </li>)}</ol>:<p>No rooms recorded.</p>}
+          </section>)}
+        </div>
       </details>
       <details>
         <summary>

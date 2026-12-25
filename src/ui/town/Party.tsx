@@ -1,3 +1,4 @@
+import {FloorScene} from "../art/FloorScene";
 import {useContext} from "react";
 import {SheetAccess} from "../art/Portrait";
 import { orderSummary } from "./orderSummary";
@@ -401,10 +402,11 @@ export function PartyPanel({
         </details>
       )}
       {prep && <div className="guild-plan small" id="party-check">
-        <strong>Floor {floor} · {prep.front} front / {party.length - prep.front} back</strong>
+        <FloorScene depth={floor} caption="Destination"/>
+        {ix.floor(floor).identity&&<p>{ix.floor(floor).identity!.advice}</p>}
+        <strong>{prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
         <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>
-        {ix.floor(floor).identity && <div>{ix.floor(floor).name} · {ix.floor(floor).identity!.advice}</div>}
         <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}

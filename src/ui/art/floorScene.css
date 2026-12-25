@@ -1,0 +1,19 @@
+.floor-scene {position:relative;isolation:isolate;overflow:hidden;background:#101b29;border:1px solid #486174;border-radius:.55rem;margin:.45rem 0;line-height:1.25;text-align:left}
+.floor-scene svg {position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(68%,16rem);z-index:-2}
+.floor-scene::before {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101b29 27%,transparent 70%);z-index:-1}
+.floor-scene>div {width:58%;padding:.65rem;box-sizing:border-box;min-height:5rem;display:grid;align-content:center;text-shadow:0 1px 4px #000}
+.floor-scene small {color:#c1d8ec;font:600 .82rem system-ui;letter-spacing:.025em}
+.floor-scene strong {color:#ffdfa3;font:bold 1.14rem Georgia,serif;margin-top:.2rem}
+.route-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.65rem}
+.route-list ol {margin:.4rem 0;padding-left:1.7rem}
+.route-list li {padding:.3rem .1rem;border-bottom:1px solid #56677666;overflow-wrap:anywhere}
+.route-list li::marker {color:#ebbc72;font-weight:bold}
+.route-list li small {display:block;color:#adcfe8}
+.route-clock {display:grid;grid-template-columns:1fr auto;gap:.15rem .5rem;font-size:.92em}
+.route-clock progress {grid-column:1/-1;accent-color:#ebbc72;width:100%;height:.55rem}
+.replay-controls :is(select,button) {min-height:44px}
+.replay-controls button:disabled {opacity:.55;cursor:default}
+@media(max-width:520px){
+  .replay-controls {gap:.35rem}
+  .replay-controls button {flex:1 1 42%}
+}

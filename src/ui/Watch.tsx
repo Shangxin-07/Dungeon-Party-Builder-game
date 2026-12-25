@@ -1,3 +1,4 @@
+import {FloorScene} from "./art/FloorScene";
 /**
  * Watching a trip: the log player, Party and Opposition panels (one line each,
  * click for the full sheet) and the results card. On a wide screen the log sits
@@ -5,7 +6,7 @@
  */
 import { HeroIcon, ItemIcon, MonsterIcon } from "./art/Icon";
 import { FightTokens } from "./FightTokens";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DERIVED, STATS, type Derived } from "../content/types";
 import { knownAbilities } from "../sim/abilities";
 import type { CombatEvent, FoeSheet } from "../sim/combat";
@@ -51,6 +52,7 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
   const party = new Map<string, Bar>();
   let monsters: Map<string, Bar> | null = null;
   let where = "In town";
+  let depth=0,rooms=0;
   let hour: number | undefined;
   /**
    * The latest move in the current fight, for the token view's lines: one blow,
@@ -76,7 +78,18 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
       monsters = null;
       blows = [];
     }
-    if (e.kind === "room") where = `Floor ${e.floor}, room ${e.room}`;
+    if(e.kind==="floor"||e.kind==="room"||e.kind==="wander"||e.kind==="camp"){
+      if(depth!==e.floor||e.kind==="floor"){
+        depth=e.floor;
+        rooms=0;
+      }
+      if(e.kind==="floor")where="At the landing";
+      if(e.kind==="room"){
+        rooms++;
+        where="Room "+e.room+" · "+e.text.split(". ")[0];
+      }
+    }
+    if(e.kind==="home"||e.kind==="raid")depth=0;
     if (e.kind === "wander") where = `Climbing back up through floor ${e.floor}`;
     if (e.kind === "home") where = "Back in town";
     if (e.kind === "camp") where = `Camped on floor ${e.floor}`;
@@ -125,7 +138,7 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
   return {
     party: [...party.values()],
     monsters: monsters ? [...monsters.values()] : null,
-    where,
+    where,depth,rooms,
     hour,
     blows,
   };
@@ -519,12 +532,21 @@ export function TripPlayer({
   const [speed, setSpeed] = useState<Speed>(watchSpeed);
   const [shown, setShown] = useState(0);
 
-  useEffect(() => setShown(0), [log]);
+  const [paused,pause]=useState(false);
+  const stops=useMemo(()=>log.flatMap((e,i)=>e.kind==="room"?[i+1]:[]),[log]);
+  const at=stops.findIndex(n=>n>=shown);
+  const previous=stops[(at<0?stops.length:at)-1];
+  const next=stops.find(n=>n>shown);
+  function seek(n:number){
+    pause(true);
+    setShown(n);
+  }
+  useEffect(() => {setShown(0);pause(false)}, [log]);
   useEffect(() => {
-    if (shown >= log.length) return;
+    if (paused || shown >= log.length) return;
     const t = setTimeout(() => setShown((n) => n + 1), SPEEDS[speed]);
     return () => clearTimeout(t);
-  }, [shown, log, speed]);
+  }, [shown, log, speed, paused]);
 
   const logRef = useRef<HTMLOListElement>(null);
   useEffect(() => {
@@ -547,7 +569,7 @@ export function TripPlayer({
 
   return (
     <>
-      <div className="controls">
+      <div className="controls replay-controls">
         {controls}
         <label>
           Speed{" "}
@@ -566,11 +588,17 @@ export function TripPlayer({
             ))}
           </select>
         </label>
-        <button type="button" onClick={() => setShown(done ? 0 : log.length)}>
+        <button type="button" disabled={done} onClick={()=>pause(!paused)}>{paused&&!done?"Resume":"Pause"}</button>
+        {stops.length>0&&<>
+          <button type="button" disabled={previous===undefined} onClick={()=>seek(previous!)}>Previous room</button>
+          <button type="button" disabled={next===undefined} onClick={()=>seek(next!)}>Next room</button>
+        </>}
+        <button type="button" onClick={() => {pause(false);setShown(done ? 0 : log.length)}}>
           {done ? "Replay" : "Skip to end"}
         </button>
       </div>
 
+      {state.depth>0&&<FloorScene depth={state.depth} caption={state.rooms?state.rooms+(state.rooms===1?" room":" rooms")+" visited":"Replay"}/>}
       <p className="where">
         {state.hour !== undefined ? (
           <>

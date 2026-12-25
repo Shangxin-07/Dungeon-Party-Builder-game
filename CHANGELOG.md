@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.101–105 · Expedition routes
+
+- Look for the same illustrated landmark when preparing a trip, following a crew, reading its report and watching the replay. All ten floors have a distinct scene and a written name.
+- Follow trip shows the destination and a clock based on the expected return. What happened underground stays hidden until someone reports back.
+- Expand Rooms visited to follow the crew through each floor, with fights, loot and rests listed under the room where they happened.
+- Pause a replay or jump to the previous or next room. The replay opens at the expedition heading so the controls are easier to reach on a phone.
+
 ## M12.96–100 · Personal history and review
 
 - Open Relationships to see childhood friends and other companions first. Check what fighting together changes and how much morale the hero could gain or lose on return at their current morale.
