@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.100 · Personal history and review** · [Audit and three town concepts](M12.1.md) · **Next up · M12.101–125, expeditions**
+**M12.110 · Encounters** · [Audit and three town concepts](M12.1.md) · **Next up · M12.111–115, combat effects**
 
 ## M12 · Bringing the world to life
 
@@ -26,7 +26,11 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 86–90 | Attributes and progression · complete | Explain individual modifiers, class paths, abilities and milestones. |
 | 91–95 | Personality and relationships · complete | Connect alignment, ambitions, morale and trust to the decisions behind them. |
 | 96–100 | Personal history and review · complete | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
-| 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
+| 101–105 | Expedition routes · complete | Recognise the destination, check the expected return, then follow the reported rooms in order. |
+| 106–110 | Encounters · complete | Show who is acting, their target and where each combatant stands. |
+| 111–115 | Combat effects | Explain status effects, abilities and changing conditions. |
+| 116–120 | Replay timeline | Find pivotal moments and retrace a retreat. |
+| 121–125 | Expedition review | Review outcomes, partial accounts and rescue decisions across screen sizes. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
@@ -224,9 +228,33 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [History tests](../src/ui/town/History.test.ts) cover namesakes and childhood friends. [Character checks](../scripts/characterChecks.ts) follow a brooch from a fallen hero to a daughter.
 
+### M12.101–105 · Expedition routes
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 101 | Floor identity | Recognise ten destinations by landmark, floor number and name. |
+| 102 | Departure briefing | Check the selected destination and floor advice alongside formation, gear and healing guidance. |
+| 103 | Follow trip | See the intended destination, elapsed time and expected return. The clock measures the schedule only. |
+| 104 | Room record | Expand Rooms visited in the debrief to see the reported sequence on each floor, including fights, finds and rests. |
+| 105 | Replay navigation | Pause, resume or step between rooms. Check the current location and room count as the log unfolds. |
+
+[Route tests](../src/ui/expeditionRoute.test.ts) check that hidden outcomes cannot change an away card. [Browser checks](../scripts/expeditionChecks.ts) follow a crew through departure, debrief and replay at 320, 390, 1366 and 3840 pixels.
+
+### M12.106–110 · Encounters
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 106 | Formation | Read both ranks and standing counts. Narrow screens show portraits, alignment, names and HP in two columns. |
+| 107 | Current move | See who acted, who was targeted and the current round alongside the original log. |
+| 108 | Group moves | Follow a spell across its targets. New recordings identify the source of damage and healing. |
+| 109 | Changing ranks | See when the back row is exposed. A spotted hero moves to the front for the rest of that fight in new recordings. |
+| 110 | Replay controls and review | Jump to the next fight, pause and step through the recorded events in either direction. |
+
+[Encounter tests](../src/ui/fighttokens.test.ts) cover group attacks, self-healing, missing sources and formation changes. [Browser checks](../scripts/expeditionChecks.ts) verify highlights and stepping from phone to 4K.
+
 ### Next work
 
-- **101–125** · Expeditions. Show floor identity, room progress, encounter effects and replay timelines. Keep outcomes hidden until the crew reports back.
+- **111–115** · Combat effects. Explain active conditions, abilities and their consequences using only information available at the current point in the replay.
 
 ### M12.40 · Screen checks
 

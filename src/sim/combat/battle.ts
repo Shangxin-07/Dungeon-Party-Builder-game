@@ -411,6 +411,7 @@ export class Battle extends BattleEffects {
         kind: "action",
         actor: actor.uid,
         target: target.uid,
+        ...(group ? {groupTargets: targets.map(t=>t.uid)} : {}),
         text: `${actor.name} ${text}.`,
       });
     }
@@ -491,6 +492,7 @@ export class Battle extends BattleEffects {
     this.emit({
       kind: "status",
       actor: watcher.uid,
+      targetRow: actor.row,
       target: actor.uid,
       tone: "bad",
       text: `${watcher.name} spots ${actor.name}! Out of the shadows, they're in the thick of it.`,

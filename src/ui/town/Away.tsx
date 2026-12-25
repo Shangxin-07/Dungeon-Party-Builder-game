@@ -1,3 +1,4 @@
+import {FloorScene} from "../art/FloorScene";
 import {cagePlan,rescueArrival} from "../../sim/town/cage";
 import { rescueCrew, prepareSearch } from "../../sim/town/relief";
 import { fatigueTier } from "../../sim/hero";
@@ -63,6 +64,13 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
               <h3>
                 {o.name} <span className={`small ${line.tone ?? "muted"}`}>({line.text})</span>
               </h3>
+              <FloorScene depth={o.result.orders.targetFloor} caption={o.result.orders.rescue?"Search":"Destination"}/>
+              <div className="route-clock">
+                <span>Left day {o.left}</span><span>{late?"Late by "+(town.day-o.expected)+"d":"Due day "+o.expected}</span>
+                <progress aria-label="Time elapsed to expected return" max={Math.max(1,o.expected-o.left)}
+                  value={Math.min(town.day,o.expected)-o.left}/>
+              </div>
+              <small className="muted">Estimated schedule · Actual progress unknown</small>
               <div className="party-row-faces">
                 {o.party.map((h) => (
                   <span key={h.id} title={`${h.name}, ${heroTitle(ix, h, true)}`}>
@@ -74,10 +82,6 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
                     <Portrait hero={h} size={24} />
                   </span>
                 ))}
-                <span className="small muted party-row-orders">
-                  Set off day {o.left} for floor {o.result.orders.targetFloor}
-                  {o.result.orders.rescue ? ", searching for the missing" : ""}
-                </span>
               </div>
               {late ? (
                 <>

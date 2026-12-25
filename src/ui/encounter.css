@@ -1,0 +1,34 @@
+.encounter {container-type:inline-size;min-width:0;margin-bottom:.8rem;overflow-wrap:anywhere}
+.move-card,.rank-board>section {border:1px solid #52677a;border-radius:.55rem;padding:.65rem;background:#152333;color:#e5edf6}
+.move-tools,.battle-map>div {display:flex;align-items:center;justify-content:space-between;gap:.3rem;margin-bottom:.4rem}
+.move-tools strong {margin-right:auto;color:#ffdfa4}
+.move-tools button {min-width:44px;min-height:44px;border:1px solid #8394a4;background:#22364b;color:inherit;border-radius:.38rem;font:inherit;cursor:pointer}
+.move-tools button:disabled {opacity:.5;cursor:default}
+.move-tools button:hover:not(:disabled) {border-color:#ffc96c}
+.move-path {margin:.3rem 0;color:#ffd17b}
+.move-path span {color:#a5e1ff;font-weight:bold}
+.rank-board {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;margin-top:.4rem}
+.rank-board>section {display:grid;grid-template-rows:subgrid;grid-row:span 3;padding:.45rem;border-top:3px solid #8bc5e6}
+.rank-board>section+section {border-top-color:#ea9588}
+.rank-board h4 {margin:0;font:600 .9rem system-ui}
+.rank-name {color:#f1d295;text-transform:uppercase;font-size:.75rem;letter-spacing:.09em;margin:.65rem 0 .25rem}
+.rank-member {display:flex;gap:.35rem;align-items:center;border:1px solid transparent;border-top-color:#35465a;padding:.35rem .1rem;font-size:.86rem;line-height:1.35}
+.rank-member>div {min-width:0}
+.rank-member>:first-child {flex:none}
+.rank-member :is(strong,small,b) {display:block}
+.rank-member small {color:#c8d8e7;font-variant-numeric:tabular-nums;font-size:.82rem}
+.rank-member.acting {color:#ffd17b;background:#342820;border-color:currentColor;border-radius:.4rem}
+.rank-member.targeted {color:#a5e1ff;background:#15334a;border-color:currentColor;border-radius:.4rem}
+.battle-map {display:none;margin:.6rem auto 0;max-width:54rem}
+.battle-map .tokens {max-width:100%;box-sizing:border-box}
+.actor-ring,.target-ring {fill:none;stroke:#ffd17b;stroke-width:3}
+.target-ring {stroke:#a5e1ff;stroke-width:2}
+@container (min-width:36rem) {
+  .battle-map {display:block}
+  .rank-board {display:none}
+}
+@container (max-width:22rem) {
+  .rank-member {align-items:start}
+  .rank-member .creed {font-size:.7rem}
+  .move-card {padding:.38rem}
+}

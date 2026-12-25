@@ -199,6 +199,9 @@ export function TownPlay({ initial }: { initial: Game }) {
     return ()=>window.removeEventListener("dpb-inbox",show);
   },[]);
   const [watching, setWatching] = useState<false | { trip: TripReport } | RaidReport>(false);
+  useEffect(()=>{
+    if(watching)document.getElementById("watch-heading")?.scrollIntoView({block:"start"});
+  },[watching]);
   const [error, setError] = useState<string>();
   // Nothing clicked since the last Next day (M9.13): the button goes red.
   const [morning, setMorning] = useState("");

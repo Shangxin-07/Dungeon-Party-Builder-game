@@ -89,6 +89,10 @@ export type CombatEventKind =
 /** One line of the battle report. `hp` is the affected creature's HP afterwards. */
 export interface CombatEvent {
   kind: CombatEventKind;
+  /** Recorded when the target changes rows during this fight. */
+  targetRow?: Row;
+  /** Intended recipients at cast time, before any individual effect resolves. */
+  groupTargets?: string[];
   runeStrike?: {name:string; matched:boolean; wielder:string};
   enchantment?: {name:string; amount:number};
   round: number;
