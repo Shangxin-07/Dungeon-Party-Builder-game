@@ -231,36 +231,52 @@ export interface HeroSheet {
   tags: string[];
 }
 
-export function heroPassives(ix: Index, hero: Hero): PassiveEffect[] {
+export type ModifierSource = { source: string; effect: PassiveEffect };
+
+export function heroPassives(ix: Index, hero: Hero, trace?: ModifierSource[]): PassiveEffect[] {
   const out: PassiveEffect[] = [];
-  for(const stat of hero.lessons??[])out.push({type:"modifyStat",stat,amount:1});
-  if (hero.inherited) out.push({type:"modifyStat",stat:hero.inherited.bonus??"attack",amount:1});
-  if (hero.legacy?.relic) out.push({type:"modifyStat",stat:hero.legacy.relic.bonus??"attack",amount:1});
+  function add(source: string, ...effects: PassiveEffect[]) {
+    for (const effect of effects) {
+      out.push(effect);
+      trace?.push({source, effect});
+    }
+  }
+  for (const stat of hero.lessons ?? []) add("Lesson", {type:"modifyStat",stat,amount:1});
+  if (hero.inherited) add("Inheritance", {type:"modifyStat",stat:hero.inherited.bonus??"attack",amount:1});
+  if (hero.legacy?.relic) add("Relic", {type:"modifyStat",stat:hero.legacy.relic.bonus??"attack",amount:1});
   if (hero.legacy?.worn && hero.legacy.sets[hero.legacy.worn] === 3)
-    out.push({type:"modifyStat",stat:hero.legacy.worn % 2 ? "evasion" : "attack",amount:1});
-  if(hero.technique)out.push({type:"modifyStat",stat:"attack",amount:1});
+    add("Personal set", {type:"modifyStat",stat:hero.legacy.worn % 2 ? "evasion" : "attack",amount:1});
+  if (hero.technique) add("Technique", {type:"modifyStat",stat:"attack",amount:1});
   for (const slot of EQUIP_SLOTS) {
     const id = hero.equipment[slot];
-    // A weapon in the off hand (M9.04) only gives its second blow.
-    if (id && !(slot === "offhand" && ix.item(id).slot === "weapon"))
-      out.push(...(ix.item(id).passives ?? []));
+    if (!id) continue;
+    const item = ix.item(id);
+    // A weapon in the off hand only gives its second blow.
+    if (slot !== "offhand" || item.slot !== "weapon") add(item.name, ...item.passives ?? []);
   }
-  for (const id of hero.perks) out.push(...ix.perk(id).passives);
-  out.push(...ix.backstory(hero.backstory).passives);
-  out.push(...depthPassives(ix, hero));
-  for (const [skill,days] of Object.entries(hero.practice ?? {})) {
-    const amount=practiceBonus(days);
-    if(amount)out.push({type:"modifySkill",skill,amount});
+  for (const id of hero.perks) {
+    const perk = ix.perk(id);
+    add(perk.name, ...perk.passives);
+  }
+  const story = ix.backstory(hero.backstory);
+  add(story.name, ...story.passives);
+  out.push(...depthPassives(ix, hero, trace));
+  for (const [skill, days] of Object.entries(hero.practice ?? {})) {
+    const amount = practiceBonus(days);
+    if (amount) add("Practice", {type:"modifySkill",skill,amount});
   }
   for (const [id,level] of Object.entries(hero.classes)) {
-    const skill=classSkills[id];
-    if(skill && level>=5)out.push({type:"modifySkill",skill,amount:Math.min(8,2*Math.floor(level/5))});
+    const skill = classSkills[id];
+    if (skill && level >= 5) add(ix.cls(id).name, {type:"modifySkill",skill,amount:Math.min(8,2*Math.floor(level/5))});
   }
-  for (const inj of hero.injuries) out.push(...ix.injury(inj.id).passives);
-  out.push(...(fatigueTier(ix, hero)?.passives ?? []));
-  // Leading makes a better leader (M7.05).
+  for (const inj of hero.injuries) {
+    const injury = ix.injury(inj.id);
+    add(injury.name, ...injury.passives);
+  }
+  const fatigue = fatigueTier(ix, hero);
+  if (fatigue) add(fatigue.name, ...fatigue.passives);
   const led = Math.floor(hero.lead?.points ?? 0);
-  if (led > 0) out.push({ type: "modifySkill", skill: "leadership", amount: led });
+  if (led > 0) add("Leading parties", {type:"modifySkill",skill:"leadership",amount:led});
   return out;
 }
 
@@ -323,11 +339,17 @@ export const weaponAttackBonus = (item: ItemDef | undefined): number =>
  * hero level, and each class's `perLevel` bonuses for every class level past
  * the first, rounded down.
  */
-export function depthPassives(ix: Index, hero: Hero): PassiveEffect[] {
+export function depthPassives(ix: Index, hero: Hero, trace?: ModifierSource[]): PassiveEffect[] {
   const out: PassiveEffect[] = [];
   const hp = Math.floor((hero.level - 1) * ix.lib.levels.hpPerLevel);
   if (hp > 0) out.push({ type: "modifyStat", stat: "maxHp", amount: hp });
-  for (const [id, level] of Object.entries(hero.classes)) out.push(...classDepth(ix, id, level));
+  if (trace && hp > 0) trace.push({source:"Hero level", effect:out[0]!});
+  for (const [id, level] of Object.entries(hero.classes)) {
+    for (const effect of classDepth(ix, id, level)) {
+      out.push(effect);
+      trace?.push({source:ix.cls(id).name, effect});
+    }
+  }
   return out;
 }
 
@@ -370,8 +392,8 @@ export function heroTitle(ix: Index, hero: Hero, short = false): string {
   return `${classLine(ix, hero)}, level ${hero.level}`;
 }
 
-export function heroSheet(ix: Index, hero: Hero): HeroSheet {
-  const passives = heroPassives(ix, hero);
+export function heroSheet(ix: Index, hero: Hero, trace?: ModifierSource[]): HeroSheet {
+  const passives = heroPassives(ix, hero, trace);
   const stats = effectiveStats(hero.stats, passives);
   const weapon = hero.equipment.weapon ? ix.item(hero.equipment.weapon) : undefined;
   const derived = computeDerived(stats, passives, {

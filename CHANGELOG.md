@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.86–90 · Attributes and progression
+
+- Select a number in Stats to see its calculation and where each bonus or penalty comes from. Class requirements use the hero’s base attributes.
+- Expand an ability under Growth to check damage rolls or spell scaling with current equipment. Review learned perks, upcoming abilities, XP and class milestones.
+- Preview a class and its gains before committing a level. Select a perk and a free point to see their combined effect before choosing Learn it. Quick training still commits immediately.
+
 ## M12.76–85 · Character sheets and equipment comparisons
 
 - Expand Mage and Cleric spells under Growth to see targets, mana costs and healing or base damage at the hero’s current spell power.

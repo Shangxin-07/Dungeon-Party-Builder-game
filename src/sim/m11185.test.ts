@@ -100,6 +100,6 @@ it("shows the upcoming specialisation and real class-level gains",()=>{
   gainXp(ix,h,100,createRng(5));
   expect(renderToStaticMarkup(createElement(ClassList,{hero:h,town}))).toContain("Iron Hide");
   const html=renderToStaticMarkup(createElement(LevelUpPicker,{town,hero:h,act:()=>{}}));
-  expect(html).toContain("maxHp");
+  expect(html).toContain("+5 max HP");
   expect(html).toContain("Spellblade");
 });

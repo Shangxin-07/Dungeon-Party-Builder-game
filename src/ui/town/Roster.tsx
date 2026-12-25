@@ -56,7 +56,7 @@ import {
   type TownState,
 } from "../../sim/town";
 import { ix } from "../game";
-import { StatSheet } from "../Watch";
+import { Attributes } from "../Attributes";
 import { SlimBars } from "./SlimBars";
 import { commandOf, leadershipOf } from "../../sim/leadership";
 import { healingNights, outingOf } from "../../sim/town/read";
@@ -667,7 +667,7 @@ export function CharacterSheet({town,hero:h,act,close,read,error}:{
           </section>
         </div>}
         {tab==="Gear"&&(locked?<><Loadout h={h} town={town}/><KitStrip hero={h} slots={heroSheet(ix,h).derived.carrySlots}/></>:<HeroGear town={town} hero={h} act={act}/>)}
-        {tab==="Stats"&&<section className="sheet-stats"><StatSheet hero={h} full grouped/></section>}
+        {tab==="Stats"&&<Attributes hero={h}/>}
         {tab==="Growth"&&<>
           {!locked&&h.levelUps.length>0&&<LevelUpPicker key={h.levelUps[0]?.level} hero={h} town={town} act={act}/>}
           {locked&&(h.porter||inCampClass(ix,h))&&<p>Training is available at home.</p>}

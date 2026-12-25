@@ -10,13 +10,14 @@ import { STATS, type PassiveEffect, type Stat } from "../content/types";
 import { backstoryText } from "../sim/backstory";
 import { epithet } from "../sim/moments";
 import { tieBetween, tieText } from "../sim/ties";
-import { abilitiesAtLevel, abilityCost, scaledAmount, knownAbilities, upcomingAbilities } from "../sim/abilities";
+import { abilitiesAtLevel, abilityCost, knownAbilities, upcomingAbilities } from "../sim/abilities";
 import { classSkills, experienceRate, growthFor, practiceBonus, supportStat } from "../sim/progression";
 import { expeditionMentor } from "../sim/town/homecoming";
 import { classDepth, heroSheet, type Hero } from "../sim/hero";
-import { classOptions, levelIn, type ClassOption } from "../sim/levels";
+import { classOptions, levelIn, xpProgress, type ClassOption } from "../sim/levels";
 import { lossFactor } from "../sim/morale";
 import { built, chooseLevelClass, chooseLevelUp, standing, type TownState } from "../sim/town";
+import { abilityMath, classPreview, growthChanges, perkPreview } from "./progressionPreview";
 import { ix } from "./game";
 import type { Act } from "./town/shared";
 
@@ -112,14 +113,10 @@ export const plural = (tag: string) =>
 export function PerkList({ hero }: { hero: Hero }) {
   if (!hero.perks.length) return null;
   return (
-    <p className="perks small">
-      Perks:{" "}
-      {hero.perks.map((id) => (
-        <span key={id} className="perk" title={ix.perk(id).description}>
-          {ix.perk(id).name}
-        </span>
-      ))}
-    </p>
+    <details>
+      <summary>Perks · {hero.perks.map(id=>ix.perk(id).name).join(", ")}</summary>
+      {hero.perks.map(id=><p key={id}><strong>{ix.perk(id).name}</strong> · {ix.perk(id).description}</p>)}
+    </details>
   );
 }
 
@@ -130,25 +127,20 @@ export function PerkList({ hero }: { hero: Hero }) {
 export function AbilityList({ hero }: { hero: Hero }) {
   const known = knownAbilities(ix, hero);
   const next = upcomingAbilities(ix, hero)[0];
-  const power = heroSheet(ix, hero).derived.spellPower;
+  const {attack,spellPower} = heroSheet(ix, hero).derived;
   return (
     <>
       {!known.length&&<p>Basic attack only</p>}
       {known.map(({ability:a,from})=><details key={a.id}>
         <summary>{a.name} <small>· {from}</small></summary>
         <p>{a.description}</p>
-        {a.tags.includes("spell") && a.effects.map((effect, i) => {
-          if (effect.type !== "heal" && effect.type !== "dealDamage") return null;
-          const amount = Math.round(scaledAmount(effect, power));
-          const each = a.target === "all-allies" || a.target === "all-enemies";
-          return <p key={i}>
-            <strong>{effect.type === "heal" ? `Up to ${amount} HP` : `${amount} base ${effect.damageType} damage`}
-              {each && " per target"}</strong> · {power} spell power
-          </p>;
-        })}
-        <p className="next-ability">{abilityCost(a)}</p>
+        {abilityMath(a,attack,spellPower).map(line=><p key={line}>{line}</p>)}
+        {abilityCost(a)&&<p className="next-ability">{abilityCost(a)}</p>}
       </details>)}
-      {next&&<p className="next-ability">Next · {next.ability.name} at {ix.cls(next.classId).name} {next.level}</p>}
+      {next&&<details>
+        <summary className="next-ability">Next · {next.ability.name} at {ix.cls(next.classId).name} {next.level}</summary>
+        <p>{next.ability.description} {abilityCost(next.ability)}</p>
+      </details>}
     </>
   );
 }
@@ -175,23 +167,7 @@ export function describePassives(list: readonly PassiveEffect[]): string {
 /** What one class level from here gives: stat gains, per-level bonuses, abilities, milestone. */
 function levelGains(o: ClassOption,hero:Hero): string {
   const next = o.level + 1;
-  const parts: string[] = [];
-  const growth = Object.entries(growthFor(hero,o.cls))
-    .filter(([, v]) => v)
-    .map(([s, v]) => `+${v} ${s}`);
-  if (growth.length) parts.push(growth.join(" "));
-  const stats = {...hero.stats};
-  for(const [s,v] of Object.entries(growthFor(hero,o.cls))) stats[s as Stat]+=v;
-  const before = heroSheet(ix,hero);
-  const after = heroSheet(ix,{...hero,stats,classes:{...hero.classes,[o.cls.id]:next}});
-  const changes = Object.keys(before.derived).flatMap(key=>{
-    const k=key as keyof typeof before.derived;
-    const amount=after.derived[k]-before.derived[k];
-    return amount ? [signed(amount)+" "+key] : [];
-  });
-  if(changes.length)parts.push(changes.join(", "));
-  const skill = classSkills[o.cls.id];
-  if(skill && next<=20 && next%5===0)parts.push("+2 "+skill);
+  const parts = growthChanges(hero,classPreview(hero,o));
   const learns = abilitiesAtLevel(ix, o.cls.id, next).map((a) => a.name);
   if (learns.length) parts.push(`learns ${learns.join(" and ")}`);
   if (o.cls.milestones?.[next]) parts.push(o.cls.milestones[next]!.map(id=>ix.perk(id).name).join(" or "));
@@ -207,6 +183,7 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
   if (hero.untrained || hero.porter) return null;
   const opts = classOptions(ix, hero, town ? built(town) : undefined);
   const mentor = town && expeditionMentor(town,hero);
+  const xp = xpProgress(ix,hero);
   const have = opts.filter((o) => o.level).sort((a, b) => b.level - a.level);
   const paths = opts.filter(
     (o) =>
@@ -216,23 +193,44 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
   );
   return (
     <>
-      {have.map(({cls,level})=>{
+      <section>
+        <h3>Hero level {hero.level}</h3>
+        {xp.max ? <p>Maximum level</p> : <>
+          <p>{xp.needed-xp.into} XP to level {hero.level+1}</p>
+          <progress aria-label="Experience to next level" value={xp.into} max={xp.needed}/>
+          <small>{xp.into} / {xp.needed} XP this level</small>
+        </>}
+        {!!hero.levelUps.length&&<p>{hero.levelUps.length} waiting · {hero.levelUps[0]!.classId?"Choose a perk or stat":"Choose a class"}</p>}
+      </section>
+      {have.map(option=>{
+        const {cls,level}=option;
         const bonus=describePassives(classDepth(ix,cls.id,level));
         const milestone=Object.keys(cls.milestones??{}).map(Number).filter(l=>l>level).sort((a,b)=>a-b)[0];
         const skill=classSkills[cls.id];
         return <section key={cls.id}>
           <h3>{cls.name} · Level {level}</h3>
           {bonus&&<p>{bonus}</p>}
-          {milestone&&<p><strong>Level {milestone}</strong> · {cls.milestones![milestone]!.map(id=>ix.perk(id).name).join(" or ")}</p>}
+          {(!xp.max||hero.levelUps.length>0)&&<details>
+            <summary>Next class level · {cls.name} {level+1}</summary>
+            <p>{levelGains(option,hero)||"No change to totals"}</p>
+          </details>}
+          {milestone&&<details>
+            <summary>Level {milestone} · {cls.milestones![milestone]!.map(id=>ix.perk(id).name).join(" or ")}</summary>
+            {cls.milestones![milestone]!.map(id=><p key={id}><strong>{ix.perk(id).name}</strong> · {ix.perk(id).description}</p>)}
+          </details>}
           {skill&&<p>{skill} · {level<5?"first bonus at level 5":"+"+Math.min(8,2*Math.floor(level/5))} · +2 every 5 levels to 20</p>}
           {supportStat[cls.id]&&<p>Train {cls.mainStats.join(" / ")} first, then {supportStat[cls.id]} once both reach 30.</p>}
         </section>;
       })}
       {!!paths.length&&<section>
         <h3>Class paths</h3>
-        {paths.map(({cls,ok,missing})=><div key={cls.id}><strong>{cls.name}</strong>
-          {ok?<span className="good"> · Ready</span>:<ul>{missing.map(req=><li key={req}>{req}</li>)}</ul>}
-        </div>)}
+        <small>Requirements use base stats before equipment and other modifiers.</small>
+        {paths.map(o=><details key={o.cls.id}>
+          <summary>{o.cls.name} · {o.ok?<span className="good">Ready</span>:"Needs "+o.missing.join(", ")}</summary>
+          <p>{o.cls.blurb}</p>
+          <p>First level · {levelGains(o,hero)}</p>
+          {Object.entries(o.cls.abilities).map(([id,l])=><p key={id}>Level {l} · {ix.ability(id).name} — {ix.ability(id).description}</p>)}
+        </details>)}
       </section>}
       {town&&<section>
         <h3>Experience & training</h3>
@@ -249,6 +247,7 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
 function ClassPicker({ hero, town, act }: { hero: Hero; town: TownState; act: Act }) {
   const up = hero.levelUps[0]!;
   const opts = classOptions(ix, hero, built(town));
+  const [preview,setPreview]=useState<string>();
   const open = opts.filter((o) => o.ok).sort((a, b) => b.level - a.level);
   const shut = opts.filter(
     (o) =>
@@ -267,7 +266,7 @@ function ClassPicker({ hero, town, act }: { hero: Hero; town: TownState; act: Ac
           {more ? ` ${more} more level-up${more > 1 ? "s" : ""} after this.` : ""}
         </span>
       </h4>
-      <p className="small">Changes below include equipped gear. Advanced and combination classes teach their combat style immediately. The deepest specialisation takes priority.</p>
+      <p className="small">Select a class to preview the changes with current gear. Quick training commits immediately.</p>
       {open.some(o=>o.cls.id===hero.classId)&&<button type="button" className="btn" onClick={()=>act(t=>{
         const next=chooseLevelClass(ix,t,hero.id,hero.classId);
         const h=next.roster.find(x=>x.id===hero.id)!;
@@ -277,21 +276,33 @@ function ClassPicker({ hero, town, act }: { hero: Hero; town: TownState; act: Ac
         const stat=ix.cls(hero.classId).mainStats.find(s=>h.stats[s]<30);
         if(level.freeStat&&!stat)return next;
         return chooseLevelUp(ix,next,h.id,level.wants,level.freeStat?stat:undefined);
-      })}>Continue {ix.cls(hero.classId).name} · take preferred perk and main stat when possible · choose milestones manually</button>}
+      })}>Quick training · Continue {ix.cls(hero.classId).name} and take preferred choices where possible. Choose milestones manually.</button>}
       <div className="offers" role="group" aria-label="Classes">
-        {open.map((o) => (
-          <button
-            key={o.cls.id}
-            type="button"
-            className="offer"
-            onClick={() => act((t) => chooseLevelClass(ix, t, hero.id, o.cls.id))}
-          >
-            <strong>
-              {o.cls.name} {o.level ? `${o.level} → ${o.level + 1}` : "(new)"}
-            </strong>
-            <span className="small muted">{levelGains(o,hero) || o.cls.blurb}</span>
-          </button>
-        ))}
+        {open.map(o=>{
+          const next=o.level+1;
+          const active=preview===o.cls.id;
+          const gains=Object.entries(growthFor(hero,o.cls)).map(([k,n])=>"+"+n+" "+k);
+          const hp=heroSheet(ix,classPreview(hero,o)).derived.maxHp-heroSheet(ix,hero).derived.maxHp;
+          if(hp)gains.push(signed(hp)+" max HP");
+          if(o.cls.milestones?.[next])gains.push("Milestone");
+          return <div className="class-choice" key={o.cls.id}>
+            <button type="button" className={active?"offer on":"offer"} aria-expanded={active}
+              onClick={()=>setPreview(active?undefined:o.cls.id)}>
+              <strong>{o.cls.name} {o.level ? `${o.level} → ${next}` : "(new)"}</strong>
+              <span className="small muted">{[...gains,"Preview "+(active?"▾":"▸")].join(" · ")}</span>
+            </button>
+            {active&&<div className="level-preview">
+              <strong>{o.cls.name} {next}</strong>
+              <p>{o.cls.blurb}</p>
+              <p>{growthChanges(hero,classPreview(hero,o)).join(" · ")||"No change to current totals"}</p>
+              {abilitiesAtLevel(ix,o.cls.id,next).map(a=><p key={a.id}>{a.name} · {a.description}</p>)}
+              {o.cls.milestones?.[next]?.map(id=><p key={id}>{ix.perk(id).name} · {ix.perk(id).description}</p>)}
+              <button type="button" className="btn btn-main" onClick={()=>act(t=>chooseLevelClass(ix,t,hero.id,o.cls.id))}>
+                Commit level to {o.cls.name}
+              </button>
+            </div>}
+          </div>;
+        })}
       </div>
       {shut.length ? (
         <p className="small muted">
@@ -313,6 +324,7 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
   if (!up) return null;
   if (!up.classId) return <ClassPicker hero={hero} town={town} act={act} />;
   const chosen = perk && up.offers.includes(perk) ? perk : undefined;
+  const changes = growthChanges(hero,perkPreview(hero,chosen,stat));
   const ready = (!up.offers.length || chosen) && (!up.freeStat || stat);
   const more = hero.levelUps.length - 1;
   const cls = ix.cls(up.classId);
@@ -362,12 +374,16 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
             <option value="">pick a stat…</option>
             {STATS.map((s) => (
               <option key={s} value={s} disabled={hero.stats[s] >= 30}>
-                {s} ({hero.stats[s]}) · {statImpact(hero,s)}
+                {s} ({hero.stats[s]}){hero.stats[s]>=30?" · capped":""}
               </option>
             ))}
           </select>
         </label>
       ) : null}{" "}
+      {(chosen||stat)&&<div className="level-preview" role="status">
+        <strong>Preview · {[chosen&&ix.perk(chosen).name,stat].filter(Boolean).join(" + ")}</strong>
+        <p>{changes.join(" · ")||"No change to current totals"}</p>
+      </div>}
       <button
         type="button"
         className="btn btn-main"
@@ -382,13 +398,4 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
       </button>
     </div>
   );
-}
-
-function statImpact(hero:Hero,stat:Stat) {
-  if(hero.stats[stat]>=30)return "capped";
-  const a=heroSheet(ix,hero);
-  const b=heroSheet(ix,{...hero,stats:{...hero.stats,[stat]:hero.stats[stat]+1}});
-  const gains=(from:Record<string,number>,to:Record<string,number>)=>Object.keys(from)
-    .filter(k=>to[k]!>from[k]!).map(k=>"+"+(to[k]!-from[k]!)+" "+k);
-  return [...gains(a.derived,b.derived),...gains(a.skills,b.skills)].join(", ") || "no immediate change";
 }

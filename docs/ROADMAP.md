@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.85 · Character sheets and equipment comparisons** · [Audit and three town concepts](M12.1.md) · **Next up · M12.86–90, attributes and progression**
+**M12.90 · Attributes and progression** · [Audit and three town concepts](M12.1.md) · **Next up · M12.91–95, personality and relationships**
 
 ## M12 · Bringing the world to life
 
@@ -23,7 +23,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 71–75 | Mature settlement review · complete | Find crews, staff, repairs and upgrades with or without the map, from a small phone to 4K. |
 | 76–80 | Character sheets · complete | Open a hero from Town, review their readiness and return to the same crew. |
 | 81–85 | Equipment comparisons · complete | Weigh a replacement against the hero’s current and repaired gear before spending gold. |
-| 86–90 | Attributes and progression | Explain individual modifiers, class paths, abilities and milestones. |
+| 86–90 | Attributes and progression · complete | Explain individual modifiers, class paths, abilities and milestones. |
 | 91–95 | Personality and relationships | Connect alignment, ambitions, morale and trust to the decisions behind them. |
 | 96–100 | Personal history and review | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
@@ -188,9 +188,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Comparison tests](../src/ui/town/gearComparison.test.ts) check previews against the game transactions. [Browser checks](../scripts/characterChecks.ts) exercise the seven sections and return paths. Existing equipment rules apply. Ranged weapons displace a second blade and retain a shield. Gear morale estimates exclude leadership and other events on the trip.
 
+### M12.86–90 · Attributes and progression
+
+| M12 | Work | What to check |
+|---|---|---|
+| 86 | Primary stats | Select an attribute to see the base value used for class requirements, named modifiers and the effective total. |
+| 87 | Derived stats and skills | Follow a weapon change, injury or practice bonus through the formula, rounding and limits. |
+| 88 | Abilities | Expand a move to see its weapon roll or spell calculation, source, cost and timing. Review the next unlock and learned perks. |
+| 89 | Growth | Track XP to the next hero level, compare current classes and inspect the requirements, first level and abilities of related advanced classes. |
+| 90 | Level choices | Preview a class before committing. Compare milestone perks and a free point together before learning. Quick training remains an immediate action. |
+
+[Calculation tests](../src/ui/progressionPreview.test.ts) compare previews with spent levels. [Character checks](../scripts/characterChecks.ts) cover cancelling a preview and spending a Fighter milestone at 320, 390, 1366 and 3840 pixels.
+
 ### Next work
 
-- **86–90** · Explain how each attribute and ability is calculated, then follow a hero through their next class or perk choice.
+- **91–95** · Personality and relationships. Connect alignment, ambitions, morale and trust to the decisions behind them.
 
 ### M12.40 · Screen checks
 
