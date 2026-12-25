@@ -5,7 +5,7 @@ import {temperament} from "../../sim/temperament";
 /**
  * Today's recruits and hiring them.
  */
-import { joining, guildFit, coverage, roleOptions } from "./rotation";
+import { joining, guildFit, rotationFit, coverage, roleOptions } from "./rotation";
 import { Fold } from "../Fold";
 import { useState } from "react";
 import { library } from "../../content";
@@ -127,6 +127,7 @@ export function RecruitCard({
     ? roleOptions(ix,town,h) : [];
   const price = hirePrice(ix, town, h);
   const porter = porterPrice(ix, town);
+  const projection = roles.length ? rotationFit(ix,town,hero,roles) : undefined;
   const canHire = !full && town.gold >= price && !(training && tr.wrong);
   const canPorter = h.untrained && !town.camp && !full && town.gold >= porter;
   const kit = h.untrained ? cls.startingKit : [...Object.values(h.equipment), ...h.pack];
@@ -158,6 +159,7 @@ export function RecruitCard({
       </div>
       {roles.length > 0 && <div className="small guild-plan">
         {training ? "Can train for the rotation" : "Fills a gap"} · {roles.map(id=>ix.cls(id).name).join(" or ")}
+        {projection && <div className={projection.issue ? "warn" : "muted"}>{projection.text}</div>}
       </div>}
       {training ? (
         <ClassPicker

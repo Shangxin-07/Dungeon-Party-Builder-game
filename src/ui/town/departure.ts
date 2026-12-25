@@ -1,3 +1,4 @@
+import { crewComparison } from "./CrewComparison";
 import { rescueTiming } from "./overviewStatus";
 import { benchWarnings, coverBench } from "../../sim/town/workshops";
 import { stoneOrder } from "../../sim/expedition";
@@ -175,8 +176,9 @@ export async function confirmDeparture(
       return {
         message:
           "Send " + (file?.name ?? "this crew") + " to floor " + ready.orders.targetFloor + mode + "?",
+        detail: file && edited && keep ? crewComparison(town,file,ready.parties[slot]!) : undefined,
         notes,
-        danger: !!notes.length,
+        danger: !!notes.length || (edited && keep),
         ok: notes.length ? "Send anyway" : "Send party",
       };
     };

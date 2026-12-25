@@ -1,3 +1,4 @@
+import { crewComparison } from "./CrewComparison";
 import { formationRisk, rescueTiming } from "./overviewStatus";
 import { Badge, Mix } from "../town/Alignment";
 import { bearerTrails } from "../../sim/town/shards";
@@ -475,10 +476,12 @@ export function PartyPanel({
                       title={`${h.name}: ${ix.alignment(h.alignment).name}`}
                     >
                       <Portrait hero={h} size={40} />
-                      {cmd.leader?.id === h.id ? <span className="lead-badge">Leader</span> : null}
                     </span>
                     <div className="tile-top">
-                      <Badge hero={h}/>
+                      <div className="tile-labels">
+                        <Badge hero={h}/>
+                        {cmd.leader?.id === h.id ? <span className="lead-badge">Leader</span> : null}
+                      </div>
                       <div className="fh-head">
                         <strong>{h.name}</strong>
                         <span className="muted small">{heroTitle(ix, h, true)}</span>
@@ -1133,8 +1136,10 @@ export function PartiesOnFile({
                       title="Keep the party being picked, its porters, leader and orders, here instead. Sealing the stairs is a one-off and isn't kept on file."
                       onClick={async () => {
                         if(await askConfirm({
-                          message:"Replace "+p.name+" ("+heroes.map(h=>h.name).join(", ")+") with the current crew and orders? To keep both, cancel and use Add party.",
-                          ok:"Update "+p.name, danger:true
+                          message:sameCrew ? "Update "+p.name+"’s "+drift.join(", ")+"?" : "Replace "+p.name+" with this crew and its orders?",
+                          detail:crewComparison(town,p,saveParty(ix,town,slot).parties[slot]!),
+                          notes:sameCrew ? [] : ["To keep both crews, cancel and choose Add party."],
+                          ok:(sameCrew ? "Update " : "Replace ")+p.name, danger:true
                         }))act(t=>saveParty(ix,t,slot));
                       }}
                     >
