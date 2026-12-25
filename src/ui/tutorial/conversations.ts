@@ -29,7 +29,7 @@ import { gearCheck } from "../../sim/report";
 import { awaySet, defence, forecast, hirePrice, outingStatus, owedTotal, retainerBill, rosterSize,
   shardProgress, standing, underConstruction, type TownState } from "../../sim/town";
 import { pushDeeper, recovery } from "../town/advice";
-import { restDays, trained, coverage, roleOptions } from "../town/rotation";
+import { restDays, trained, coverage, roleOptions, rotationFit } from "../town/rotation";
 import { campHint } from "./guide";
 
 export type Ledger = NonNullable<TownState["advisor"]>;
@@ -410,7 +410,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   if (t.trips.length || t.outings.length) {
     const short = 8-ready.length;
     const clerics = coverage(ix,t).clerics;
-    const healer = t.recruits.find(h=>roleOptions(ix,t,h).includes("cleric") && hirePrice(ix,t,h)<=t.gold);
+    const healers = t.recruits.filter(h=>roleOptions(ix,t,h).includes("cleric") && hirePrice(ix,t,h)<=t.gold)
+      .map(hero=>({hero, fit:rotationFit(ix,t,hero,["cleric"])}));
+    const choice = healers.find(c=>!c.fit?.issue) ?? healers[0];
+    const healer = choice?.hero;
     const space = rosterSize(ix,t)-t.roster.length;
     if (t.parties.length < 2 || short>0) {
       const price = Math.min(...t.recruits.map(h=>hirePrice(ix,t,h)));
@@ -418,7 +421,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       add({id:"rotation",priority:"guide",title:"Two companies of four",
         text:"Send one while the other rests or holds the wall. " + (short>0 ?
           "We need " + short + " more trained " + (short===1?"hero":"heroes") + ". " +
-          (hire ? healer ? healer.name + (healer.untrained ? " can train as a cleric" : " is a cleric") + " for " + hirePrice(ix,t,healer) + " gold." : "Hiring starts at " + price + " gold." : "Save a crew in Parties on file.") :
+          (hire ? healer ? healer.name + (healer.untrained ? " can train as a cleric" : " is a cleric") + " for " + hirePrice(ix,t,healer) + " gold." + (choice?.fit ? " "+choice.fit.text : "") : "Hiring starts at " + price + " gold." : "Save a crew in Parties on file.") :
           "I can suggest two crews when eight are home. Check alignment before sending them."),
         action:hire ? jump("Check recruits","recruits") : files});
     }

@@ -3,9 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../content";
 import { indexLibrary } from "../sim/library";
-import { autoStart, newTown, packSupplies, type TownState, type TripReport } from "../sim/town";
+import { autoStart, launchAndWait, newTown, packSupplies, type TownState, type TripReport } from "../sim/town";
 import { addParty } from "../sim/town/parties";
 import { pushDeeper } from "./town/advice";
+import { conversations } from "./tutorial/conversations";
 import { guildFit } from "./town/rotation";
 
 const ix = indexLibrary(library);
@@ -81,4 +82,27 @@ describe("a recruit against the whole guild", () => {
     t.roster[3]!.alignment = "neutral";
     expect(guildFit(ix, t, recruit)?.text).toMatch(/Would settle Party A\./);
   });
+});
+
+it("weighs a cleric against the saved vacancy, including the hero on leave", () => {
+  let t = launchAndWait(ix,guild(),heroNames);
+  const [fighter,cleric,scout] = t.roster;
+  t.roster = [fighter!,scout!,fighter!,cleric!,fighter!,scout!,fighter!].map((h,i)=>({
+    ...h,id:"seat"+i,alignment:["good","good","neutral","evil","evil","evil","neutral"][i]!,
+  }));
+  t.parties=[];
+  t.party=t.roster.slice(0,3).map(h=>h.id);
+  t=addParty(ix,t);
+  t.party=t.roster.slice(3).map(h=>h.id);
+  t=addParty(ix,t);
+  t.party=["seat1","seat2"];
+  t.personal!.away.push({id:"seat0",kind:"pastime",back:t.day+3,asked:true});
+  t.gold=500;
+  const candidate={...cleric!,name:"Svanhild",id:"new",alignment:"neutral"};
+  t.recruits=[candidate];
+  const advice=()=>conversations(ix,t).find(s=>s.id==="rotation")?.text;
+  expect(advice()).toMatch(/Svanhild.*Party A would have 2 Good, 2 Neutral.*1 base morale/);
+  expect(guildFit(ix,t,candidate)?.text).not.toContain("Party B");
+  t.recruits.push({...candidate,id:"other",name:"Una",alignment:"good"});
+  expect(advice()).toMatch(/Una.*Party A would have 3 Good, 1 Neutral/);
 });

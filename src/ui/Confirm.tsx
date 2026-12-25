@@ -4,10 +4,11 @@ import { Modal } from "./Controls";
  * confirm(), which looks foreign and can be switched off by the player. Call
  * askConfirm() anywhere; <ConfirmHost /> (mounted once, in App) shows it.
  */
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 export type ConfirmAsk = {
   message: string;
+  detail?: ReactNode;
   /** The yes button: "OK" if left out. */
   ok?: string;
   /** The no button: "Cancel" if left out. */
@@ -20,7 +21,7 @@ export type ConfirmAsk = {
   checks?: ConfirmCheck[];
   /** Short lines under the message, such as the risks of a departure. */
   notes?: string[];
-  preview?: () => Pick<ConfirmAsk, "message" | "notes" | "danger" | "ok">;
+  preview?: () => Pick<ConfirmAsk, "message" | "detail" | "notes" | "danger" | "ok">;
 };
 
 /** A tick box in the dialog; `checked` is how it starts (unticked if left out). */
@@ -69,6 +70,7 @@ export function ConfirmHost() {
       <div className="confirm-box">
         <div className="confirm-copy">
         <p>{pending.message}</p>
+        {pending.detail}
         {pending.notes?.length ? (
           <ul className="small confirm-notes">
             {pending.notes.map((n, i) => (

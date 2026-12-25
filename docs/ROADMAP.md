@@ -110,6 +110,8 @@ Open **Menu → About → Portrait studies** or **Guild → Roster → Portrait 
 | 54 | The first morning as a guild | See the supply wagon, read the first shift’s names and go straight to class training. Keep the morning through a reload. |
 | 55 | Map and list parity | Reach a building or post from the list on a phone. Confirm that the seam closes and the wagon leaves the next day. |
 
+**Phone follow-up** · Keep the Town and Guild crew cards as the reference for the next panels. Check that Leader fits on one line beside alignment. Try saving a temporary crew over Party B, compare both portrait rows and cancel. With two Good heroes and one Neutral on file, a Neutral cleric should show the 2–2 split and its morale cost even when a Good hero is on leave. Hiring remains available.
+
 The [camp browser scenario](../scripts/campChecks.ts) uses a fresh camp for the first build and a prepared save for the last night. Skipping the opening goes straight to the established guild. Existing guilds keep their history without receiving a new opening celebration.
 
 ### Next work

@@ -35,6 +35,9 @@ export async function crewChecks(page:Page,load:(raw:string)=>Promise<void>,fits
     await page.locator("#crew-1").getByText("Edit crew & kit").tap();
     await page.locator("#party-heading.flash").waitFor();
     await fits("draft "+width);
+    const badge=page.locator(".lead-badge").first();
+    assert.ok(await badge.evaluate(el=>el.clientHeight<=Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+      el.scrollWidth<=el.clientWidth && !el.closest(".tile-face")));
     await page.locator(".draft-tools summary").tap();
     await page.locator(".draft-tools .crew-actions button").first().tap();
     await page.locator(".desk-tools").getByText("Roster",{exact:true}).tap();
@@ -81,4 +84,22 @@ export async function crewChecks(page:Page,load:(raw:string)=>Promise<void>,fits
   assert.equal(await page.locator(".haul-choices").count(),0);
   assert.equal(await picker.count(),2);
   console.log("Same-day reports and shared haul passed");
+
+  const draft={...town,party:town.roster.slice(1,4).map(h=>h.id)};
+  await load(exportSave(draft,new Date(0)));
+  await nav.getByText("Guild",{exact:true}).tap();
+  await page.locator(".desk-tools").getByText("Saved orders").tap();
+  const replace=page.locator("#filed-0").getByText("Replace Party A with current");
+  await replace.tap();
+  const dialog=page.locator(".confirm-box");
+  await dialog.locator(".compare-crew").nth(1).waitFor();
+  assert.equal(await dialog.locator(".compare-members > div").count(),6);
+  assert.match(await dialog.innerText(),/Removed/);
+  assert.match(await dialog.innerText(),/Added/);
+  await fits("phone overwrite comparison");
+  await dialog.getByRole("button",{name:"Cancel",exact:true}).tap();
+  await replace.tap();
+  await dialog.getByText("Replace Party A",{exact:true}).tap();
+  await page.locator("#filed-0").getByText("saved",{exact:true}).waitFor();
+  console.log("Phone crew replacement and cancellation passed");
 }

@@ -3070,22 +3070,44 @@ sup.down {
   white-space: nowrap;
 }
 
-/* The leader's badge across the foot of their face. */
 .tile-face {
   position: relative;
   display: inline-flex;
 }
 
+/* Saved and proposed crews in the confirmation dialog. */
+.compare-crew {
+  background:#182838;
+  color:#f8f4e9;
+  border:1px solid #62768a;
+  border-radius:.6rem;
+  padding:.5rem .375rem;
+  margin:.5rem 0;
+}
+.compare-crew strong { color:#f5d18b; }
+.compare-members {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr));
+  gap:.35rem .125rem;
+  margin:.4rem 0;
+}
+.compare-members > div {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  font-size:.8rem;
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+.tile-labels { display:flex; flex-wrap:wrap; gap:.35rem; align-items:center; }
 .lead-badge {
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  transform: translateX(-50%);
+  white-space:nowrap;
+  overflow-wrap:normal;
   padding: 0 4px;
   border-radius: 4px;
   background: var(--accent);
   color: #1a140b;
-  font-size: 0.58rem;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: 0.02em;
