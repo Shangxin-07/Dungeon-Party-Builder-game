@@ -227,6 +227,7 @@ export function hearOfLoss(
       );
     // They saw it all, up to the end: the trip can be watched.
     keepTrip(t, {
+      lossSite: site?.id,
       day: o.left,
       name: o.name,
       back: t.day,

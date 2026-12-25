@@ -201,6 +201,8 @@ export interface Outing {
 /** What came back from the last trip, for the watch and results screens. */
 export type Discovery = {who:string;title:string;words:string};
 export interface TripReport {
+  /** Known loss site, for following up a porter report. */
+  lossSite?: string;
   discoveries?:Discovery[];
   /** Day the party set off. */
   day: number;

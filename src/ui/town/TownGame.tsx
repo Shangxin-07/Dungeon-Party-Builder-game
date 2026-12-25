@@ -54,7 +54,7 @@ import { FallenPanel, LostPanel, TalkPanel } from "../Lost";
 import { Accounts } from "../Accounts";
 import { tripKey, type Act } from "./shared";
 import { TripTown } from "./Trip";
-import { DebriefPanel } from "./Debrief";
+import { DebriefPanel, useReportDraft } from "./Debrief";
 import { AwayPanel, awayLine } from "./Away";
 import { PartyPanel, SendButton } from "./Party";
 import { Roster, CharacterSheet } from "./Roster";
@@ -276,6 +276,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     [town],
   );
   // A party back from below debriefs in the centre pane (M9.00).
+  const review = useReportDraft();
   const heard = town.trips.length ? tripKey(town.trips.at(-1)!) : "";
   const lastHeard = useRef({ slot, heard });
   useEffect(() => {
@@ -315,6 +316,11 @@ export function TownPlay({ initial }: { initial: Game }) {
           ? `${trip.name} sets off`
           : `${trip.party.map((h) => h.name).join(", ")} go down`}
       </h2>
+      <button className="btn" onClick={()=>{
+        setWatching(false);
+        pickTab("debrief");
+        requestAnimationFrame(()=>document.querySelector(".debrief")?.scrollIntoView({block:"start"}));
+      }}>Back to report</button>
       <p className="muted">
         {trip.party.map((h) => h.name).join(", ")} · {trip.account?"Partial account by "+trip.account.by:"Expedition replay"}
       </p>
@@ -327,8 +333,7 @@ export function TownPlay({ initial }: { initial: Game }) {
             <div className="results">
               <h3>{trip.account.by} ran</h3>
               <p>
-                That's all {trip.account.by} saw. Nothing more is known of{" "}
-                {trip.name ?? "the party"} until someone comes back or finds them.{" "}
+                That's all {trip.account.by} saw. Later events are outside this account.{" "}
                 {trip.account.blame}
               </p>
               <button type="button" className="btn btn-main" onClick={() => setWatching(false)}>
@@ -337,7 +342,7 @@ export function TownPlay({ initial }: { initial: Game }) {
             </div>
           ) : (
             <Results result={trip.result}>
-              <TripTown town={town} trip={trip} />
+              <TripTown trip={trip} />
               <button type="button" className="btn btn-main" onClick={() => setWatching(false)}>
                 Back to town
               </button>
@@ -390,6 +395,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     }
   };
   const onWatchTrip = (trip: TripReport, initialEvent?:number) => {
+    review.setPick(heard+"/"+tripKey(trip));
     setWatching({ trip, initialEvent });
     toTop();
   };
@@ -460,7 +466,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       {centre === "debrief" ? (
         town.trips.length || town.haul.length ? (
-          <DebriefPanel town={town} act={act} onWatch={onWatchTrip} />
+          <DebriefPanel review={review} town={town} act={act} onWatch={onWatchTrip} />
         ) : (
           <p className="muted pane-empty">
             No party has come back yet. When one does, its debrief opens here.
@@ -489,6 +495,8 @@ export function TownPlay({ initial }: { initial: Game }) {
   );
 
   const switchGame = (n: number, t: TownState) => {
+    review.setPick(undefined);
+    review.setPicked({});
     setGame({ slot: n, town: t });
     setOverview(true);
     setShelf(undefined);

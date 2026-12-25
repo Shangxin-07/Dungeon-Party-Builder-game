@@ -4,7 +4,7 @@ import {rescueArrival} from "../sim/town/cage";
  * Lost parties and rescue runs (M5, DESIGN.md §10), the guild's news, and the
  * talk around town. Rules live in src/sim/town/.
  */
-import { Fold } from "./Fold";
+import { Fold, showFold } from "./Fold";
 import { library } from "../content";
 import {
   burialCost,
@@ -50,7 +50,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
                   searches the way down.
                 </p>
                 {planned ? (
-                  <PlannedNote act={act} />
+                  <PlannedNote town={town} act={act} />
                 ) : (
                   <SearchButtons town={town} act={act} id={s.id} planned={false} />
                 )}
@@ -97,7 +97,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
               {s.visitor ? (
                 <p className="small muted">{town.outings.find(o=>o.id===s.visitor)?.name??"Search party"} dispatched. Recovery confirmed on return.</p>
               ) : planned ? (
-                <PlannedNote act={act} />
+                <PlannedNote town={town} act={act} />
               ) : (
                 <SearchButtons town={town} act={act} id={s.id} planned={false} />
               )}
@@ -149,10 +149,13 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
   );
 }
 
-function PlannedNote({ act }: { act: Act }) {
+function PlannedNote({ town, act }: { town: TownState; act: Act }) {
   return (
     <p className="small">
       <strong>The next party to go down will search here.</strong>{" "}
+      {town.party.length ?
+        <button type="button" className="btn" onClick={()=>showFold("party","party-check")}>Review departure</button> :
+        <button type="button" className="btn" onClick={()=>showFold("roster","roster-heading")}>Choose heroes</button>}{" "}
       <button type="button" className="link" onClick={() => act((t) => cancelRescue(ix, t))}>
         Cancel
       </button>

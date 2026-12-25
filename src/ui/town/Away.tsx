@@ -1,3 +1,4 @@
+import { departureSummary } from "./orderSummary";
 import {FloorScene} from "../art/FloorScene";
 import {cagePlan,rescueArrival} from "../../sim/town/cage";
 import { rescueCrew, prepareSearch } from "../../sim/town/relief";
@@ -65,6 +66,7 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
                 {o.name} <span className={`small ${line.tone ?? "muted"}`}>({line.text})</span>
               </h3>
               <FloorScene depth={o.result.orders.targetFloor} caption={o.result.orders.rescue?"Search":"Destination"}/>
+              <div className="small">{departureSummary(o.result.orders)}</div>
               <div className="route-clock">
                 <span>Left day {o.left}</span><span>{late?"Late by "+(town.day-o.expected)+"d":"Due day "+o.expected}</span>
                 <progress aria-label="Time elapsed to expected return" max={Math.max(1,o.expected-o.left)}
@@ -115,7 +117,7 @@ export function AwayPanel({ town, act }: { town: TownState; act: Act }) {
                 </>
               ) : (
                 <p className="small muted">
-                  Nothing more can be known until they're back. If they aren't by day{" "}
+                  If they aren't back by day{" "}
                   {o.expected + ix.lib.rescue.overdueDays}, they're overdue.
                 </p>
               )}

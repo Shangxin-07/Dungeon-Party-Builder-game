@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.121–125 · Expedition review
+
+- Check the original orders while a crew is away and in its report. Floor visits now show the actual guild day.
+- Return from a replay to the report you picked. Unsold haul choices survive the round trip, even when two crews return together.
+- Follow a witness’s account to the missing crew or its later report. Once survivors are located, compare their supplies with the rescue party’s arrival and review departure.
+- Trapped adventurers no longer count as home. Old reports keep the original outcome and show current recovery needs separately, with links to town services and the fallen.
+
 ## M12.116–120 · Replay timeline
 
 - Drag the timeline or step through any log entry. Open Key moments to pause and jump to a fight, rescue, discovery or decision.

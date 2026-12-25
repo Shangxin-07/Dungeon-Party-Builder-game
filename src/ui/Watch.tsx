@@ -492,7 +492,7 @@ export function Results({ result, children }: { result: ExpeditionResult; childr
           ? ` Orders were ignored ${r.disobeyed} ${r.disobeyed === 1 ? "time" : "times"}.`
           : ""}
       </p>
-      {r.rescued?.length && r.outcome !== "wiped" ? (
+      {r.rescued?.length && r.outcome !== "wiped" && r.outcome !== "holed" ? (
         <p>Brought out alive: {r.rescued.map((h) => h.name).join(", ")}.</p>
       ) : null}
       {kept.length ? (
