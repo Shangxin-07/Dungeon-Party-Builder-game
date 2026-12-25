@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.71–75 · Finding your way around a mature town
+
+- Morning orders shows how many heroes are home and away. Jump straight to crews, the directory, staffing or shortcuts. When sending a crew would weaken the wall, compare defence before and after.
+- Find buildings alphabetically or filter for repairs, workshops, upgrades you can afford and construction. Return from a building to the same filtered list.
+- Hiding the map keeps the directory, urgent work and Mine Cage available. Building names on larger maps have brighter lettering and a dark outline.
+
 ## M12.66–70 · Graveyard and town history
 
 - Visit the memorial from the Graveyard, Town or Journal. The map counts burials. Missing heroes stay separate from confirmed deaths.

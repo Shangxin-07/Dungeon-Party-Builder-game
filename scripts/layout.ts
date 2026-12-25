@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {settlementChecks} from "./settlementChecks";
 import {newBody} from "../src/sim/town/bodies";
 import {cageChecks} from "./cageChecks";
 import {memorialChecks} from "./memorialChecks";
@@ -105,6 +106,7 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  await settlementChecks(page,loadTown,fits);
   await memorialChecks(page,loadTown,fits);
   await cageChecks(page,loadTown,fits);
   await crewChecks(page,loadTown,fits);

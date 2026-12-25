@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.70 · Graveyard and town history** · [Audit and three town concepts](M12.1.md) · **Next up · M12.71–75, mature settlement review**
+**M12.75 · Mature settlement review** · [Audit and three town concepts](M12.1.md) · **Next up · M12.76–80, character sheets**
 
 ## M12 · Bringing the world to life
 
@@ -20,7 +20,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 56–60 | Town services · complete | Find stalled work, check upgrade times and review repairs from the map or building list. |
 | 61–65 | Mine Cage · complete | Check the deepest landing and remaining rides at the pit. Reach the winch with the map hidden. |
 | 66–70 | Graveyard and town history · complete | Follow a name from the Graveyard to a friend, a tribute or a recorded return from the Temple. |
-| 71–75 | Living town review | Review a mature settlement on phone and desktop with and without the map. |
+| 71–75 | Mature settlement review · complete | Find crews, staff, repairs and upgrades with or without the map, from a small phone to 4K. |
 | 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
@@ -153,9 +153,23 @@ The [camp browser scenario](../scripts/campChecks.ts) uses a fresh camp for the 
 
 [Memorial tests](../src/ui/town/remembrance.test.ts) cover identity, burial, resurrection and the boundary between reported and undiscovered events. [Browser checks](../scripts/memorialChecks.ts) follow the same saved guild through two outcomes at phone and 4K widths. Older records without a matching hero ID keep the details they recorded.
 
+### M12.71–75 · Mature settlement review
+
+A copy of a day-100 guild with all 18 sites built, two damaged buildings and two saved crews put the first Town shortcut 2,519 pixels down at 360 × 800. At 4K it still sat below the first screen. Hiding the map also removed the directory. Morning orders now links directly to the sections a player needs.
+
+| M12 | Delivered | Player check |
+|---|---|---|
+| 71 | Morning orders | Check home and away counts, jump to crews and read the projected defence before sending. Personal requests precede routine work notices. |
+| 72 | Map legibility | Read larger outlined building names on desktop. On phones, find the same sites by name in the directory. |
+| 73 | Building directory | Filter alphabetically listed sites by repairs, workshops, available upgrades or construction. Close the directory to see urgent work again. |
+| 74 | Map preferences and navigation | Hide the map without losing the directory, Mine Cage or repairs. Jump to staffing and shortcuts. Return from a damaged building to the same filtered card. |
+| 75 | Mature settlement browser checks | Exercise both map settings at 320, 360, 1,366 and 3,840 pixels, keyboard navigation on laptop and 200% text on phone. |
+
+[Repeatable browser scenario](../scripts/settlementChecks.ts) uses an isolated day-100 fixture with a crew below, an unstaffed Blacksmith and two damaged buildings. This is a layout review, not a balance playthrough.
+
 ### Next work
 
-- **71–75** · Review a mature settlement on phone and desktop. Check busy map labels, long lists, keyboard routes, larger text and the same tasks with the map hidden.
+- **76–80** · Begin the character sheet redesign. Keep the familiar portrait and alignment visible while reviewing condition, morale and equipment.
 
 ### M12.40 · Screen checks
 

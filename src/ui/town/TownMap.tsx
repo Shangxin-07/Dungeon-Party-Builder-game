@@ -37,9 +37,9 @@ function LandingPlate({s,x,y}:{s:CageStatus;x:number;y:number}){
   </g>;
 }
 
-const HINT = "Select a building to open it, or the pit to inspect the floors.";
+const HINT = "Select a building or find it by name in the directory below. Select the pit to inspect floors.";
 
-export function TownMap({ town, inline=false }: { town: TownState; inline?:boolean }) {
+export function TownMap({ town, inline=false, hideDrawing=false }: { town: TownState; inline?:boolean; hideDrawing?:boolean }) {
   const scene = townScene(ix, town);
   const map = ix.lib.townMap;
   const [hover, say] = useState<{town:TownState;caption:string}>();
@@ -218,10 +218,11 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
   if (!inline) return <Fold id="townmap" title={scene.camp?"Camp map":"Town map"} summary={summary} defaultOpen>
     {drawing}{directory}
   </Fold>;
-  return <section className="live-map" aria-label="Live town map">
+  return <section className="live-map" aria-label={hideDrawing?"Town directory":"Live town map"}>
     <h2>{ix.building("guild-hall").name} · Level {town.buildings["guild-hall"]??0}</h2>
     <span>{summary}{scene.openingDay?" · The road is open":""}</span>
-    {drawing}
+    <div id="town-drawing" hidden={hideDrawing}>{!hideDrawing && drawing}</div>
+    {hideDrawing && landing && <CageLink status={landing}/>}
     {directory}
   </section>;
 }
