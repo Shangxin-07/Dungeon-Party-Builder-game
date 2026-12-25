@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.56–60 · Town services
+
+- See which workshops are running, idle or waiting for help. Stalled jobs, construction and raid damage appear above the map’s building list.
+- Go straight from a building to its bench. Check the order, progress and expected finish, or see whether to assign a worker or wait for parts. Jobs behind missing parts no longer show a misleading finish time.
+- Compare upgrade requirements and repair options from Town. The map and building cards use the same estimate for builder help. Repairs keep a damaged service offline until it reopens.
+
 ## M12.51–55 · From camp to guild
 
 - Compare the saved party and the proposed crew by face and name before replacing it. Added and removed heroes are marked. The Leader label sits beside alignment so the portrait stays visible.

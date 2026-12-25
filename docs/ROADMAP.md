@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.55 · From camp to guild** · [Audit and three town concepts](M12.1.md) · **Next up · M12.56–60, living town**
+**M12.60 · Town services** · [Audit and three town concepts](M12.1.md) · **Next up · M12.61–65, Mine Cage**
 
 ## M12 · Bringing the world to life
 
@@ -17,7 +17,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 41–45 | Town and consequences · complete | Connect the live map to the overview, reflect construction and damage, and give losses and sieges their own presentation. |
 | 46–50 | Portrait studies · prototype complete | Compare recognisable saved faces at different sizes before changing any assets. |
 | 51–55 | From camp to guild · complete | Follow a building from its proposed site to opening day. |
-| 56–75 | Living town | Evolve the interactive map from camp to established settlement. Show upgrades, workers, damage, the cage and graves. Every destination also works from a list. |
+| 56–60 | Town services · complete | Find stalled work, check upgrade times and review repairs from the map or building list. |
+| 61–75 | Living town | Bring the Mine Cage and graveyard into the settlement. Keep every destination accessible from a list. |
 | 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
@@ -114,9 +115,22 @@ Open **Menu → About → Portrait studies** or **Guild → Roster → Portrait 
 
 The [camp browser scenario](../scripts/campChecks.ts) uses a fresh camp for the first build and a prepared save for the last night. Skipping the opening goes straight to the established guild. Existing guilds keep their history without receiving a new opening celebration.
 
+### M12.56–60 · Town services
+
+| M12 | Delivered | Player check |
+|---|---|---|
+| 56 | Map signs and matching text | Compare the play triangle on a working bench with the pause bars on an idle one. Open the Buildings list without needing to tap a roof. |
+| 57 | Workshop orders | Queue iron bands. Check the worker warning, assign cover and compare the progress and estimated day across Town, Staffing and Workshops. |
+| 58 | Missing components | A staffed order waiting on parts shows an hourglass. Check that no worker is drawn and no completion date is promised for that job or the queue behind it. |
+| 59 | Upgrades and repairs | Compare the hammer and estimated day with Buildings. Check that a working level stays available during an upgrade and goes offline after damage. Compare gold and material repair options. |
+| 60 | Phone and desktop checks | Follow a stalled order from the map through the building card to its bench. Repair a damaged smithy and check the idle bench returns. |
+
+[Map tests](../src/ui/town/map/townmap.test.ts) cover settler labour, blocked orders and repairs overlapping an upgrade. [Browser checks](../scripts/layout.ts) exercise the workshop route at phone and 4K widths.
+
 ### Next work
 
-- **56–60** · Continue the living town pass with clearer signs of working, idle and damaged services. Check workshop activity, upgrades and repairs against the building list before expanding to the Mine Cage and graveyard.
+- **61–65** · Mine Cage. Show its operating mode, served depth and winch condition near the pit. Keep servicing and emergency controls reachable from the list.
+- **66–75** · Graveyard and town history, then review a mature settlement on phone and desktop.
 
 ### M12.40 · Screen checks
 

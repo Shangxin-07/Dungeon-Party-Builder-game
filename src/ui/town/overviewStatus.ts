@@ -5,7 +5,8 @@ import { rescueArrival } from "../../sim/town/cage";
 import { gatewaysNow } from "../../sim/town/gateways";
 import { maxHp } from "../../sim/town/read";
 import { readyForRotation } from "../../sim/town/parties";
-import { openWorkshops, queueDays, reliefWorker } from "../../sim/town/workshops";
+import { benchActivity } from "./map/activity";
+import { openWorkshops, reliefWorker } from "../../sim/town/workshops";
 
 export function formationRisk(heroes:readonly Hero[],rescue=false){
   if(!heroes.length)return "";
@@ -50,12 +51,12 @@ export function staffing(ix:Index,t:TownState){
   const away=awaySet(t);
   const posts=staffedPosts(ix,t,away);
   const shops=openWorkshops(ix,t).map(id=>{
-    const job=t.workshops[id]?.queue[0];
-    const days=queueDays(ix,t,id,away)[0];
-    const paused=days===Infinity;
-    const spare=paused?reliefWorker(ix,t,id)?.spare.name:undefined;
-    return {id,name:ix.building(id).name,paused,job:job&&ix.recipe(job.recipe).name,
-      status:paused?(spare?"Review cover · "+spare:"Review staffing"):!days?"No orders":days<=1?"Due tonight":"~"+Math.ceil(days)+" days"};
+    const a=benchActivity(ix,t,id,away)!;
+    const paused=a.needsWorker||a.waiting;
+    const spare=a.needsWorker?reliefWorker(ix,t,id)?.spare.name:undefined;
+    return {id,name:ix.building(id).name,paused,job:a.job,
+      status:a.waiting?a.state:a.needsWorker?(spare?"Review cover · "+spare:"Review staffing"):
+        a.day?a.percent+"% · est. day "+a.day:"No orders"};
   });
   return {posts,shops};
 }
