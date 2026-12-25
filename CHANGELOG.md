@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.51–55 · From camp to guild
+
+- Open the camp map to plan the Pit Gate, Palisade and Guild Hall. The same list shows prices, shortages and work remaining. The gate is optional.
+- Select the tents to assign miners. Check the shift list to see who is at each post. Workers appear by active posts and workshop orders.
+- On the morning the guild opens, the supply wagon arrives and the first shift’s names move into the Hall. Review daily pay and choose classes from the opening notice. Reloading keeps the moment until the next day.
+
 ## M12.46–50 · Portrait studies
 
 - Open Portrait studies from the roster or Menu → About. Choose a hero from a local save or the sample Dawn patrol. Compare the same face at crew, roster and dialogue sizes.

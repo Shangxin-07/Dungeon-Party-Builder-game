@@ -97,3 +97,21 @@
 .map-directory summary {padding:.7rem 0;cursor:pointer;color:#ffda95}
 .map-directory[open] button {width:100%;text-align:left}
 .portrait-link {display:inline-flex;align-items:center;min-height:44px}
+
+.camp-plan,.opening-day {
+  background:linear-gradient(135deg,#283549,#111d29);border:1px solid #93794c;
+  padding:.7rem;border-radius:8px;line-height:1.4;margin:.5rem 0;
+}
+.camp-plan {display:grid;gap:.4rem}
+.camp-plan>strong,.opening-day h3 {color:#ffe0a0;font:bold 1.08rem Georgia,serif;margin:0}
+.camp-plan .btn,.shift-key .btn,.map-directory .btn {
+  display:block;width:100%;text-align:left;min-height:44px;white-space:normal;overflow-wrap:anywhere;
+}
+.camp-plan .btn span {display:block;font-size:.9em;color:#e5d6b8}
+.camp-stores {font-variant-numeric:tabular-nums;color:#ffda95}
+.shift-key summary,.map-directory summary {min-height:44px;padding:.7rem 0;cursor:pointer;color:#ffda95}
+.shift-key .btn,.map-directory .btn {margin-bottom:.3rem}
+.opening-day blockquote {margin:.7rem 0;padding:.3rem .7rem;border-left:3px solid #b79459;font:1rem/1.5 Georgia,serif;color:#f9e5c4}
+.opening-day p {margin:.6rem 0}
+/* Changing a map hint must not shift the tapped SVG between press and release. */
+#townmap-body .map-caption {min-height:3lh}

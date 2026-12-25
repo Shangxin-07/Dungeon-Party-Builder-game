@@ -381,6 +381,8 @@ export interface TownState {
    * mining camp, before it can send parties down. Missing in older saves.
    */
   camp?: boolean;
+  /** First morning after holding the camp. Absent for skipped openings and older saves. */
+  guildOpened?: number;
   /** The haul waiting in the debrief (M7.03), oldest first. */
   haul: HeldItem[];
   /** What the debrief proposes for each new haul (M7.03). */

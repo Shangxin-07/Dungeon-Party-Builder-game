@@ -26,7 +26,7 @@ import {
 import { ix } from "../game";
 import type { Act } from "./shared";
 import { LAYOUT_KEYS, useStoredChoice } from "../stored";
-import { costWords } from "./Posts";
+import { costWords } from "./map/cost";
 import { BuildingPicture } from "./BuildingPicture";
 
 /** "5 built, 1 going up, 1 damaged". */
@@ -82,6 +82,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
   );
   return (
     <Fold id="buildings" title="Buildings" summary={buildingSummary(town)}>
+      {town.camp&&<button className="btn" onClick={()=>showFold("townmap","townmap-heading")}>View camp map →</button>}
       <Helpers town={town} />
       <Council town={town} act={act}/>
       <Cage town={town} act={act}/>

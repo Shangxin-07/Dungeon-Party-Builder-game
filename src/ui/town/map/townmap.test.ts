@@ -5,8 +5,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../../../content";
 import { indexLibrary } from "../../../sim/library";
-import { newTown, type TownState } from "../../../sim/town";
+import { assignPost, autoStart, newTown, rest, upgrade, type TownState } from "../../../sim/town";
 import { TownMap } from "../TownMap";
+import { campSites, OpeningDay } from "./Opening";
+import { assignBench, queueJob } from "../../../sim/town/workshops";
+import { exportSave, importSave } from "../../../sim/save";
 import { townScene, sceneSummary } from "./scene";
 import { SPRITES, spriteFrame } from "./sprites";
 
@@ -99,5 +102,54 @@ describe("town map (M8.01)", () => {
     const before = JSON.stringify(t);
     renderToStaticMarkup(createElement(TownMap, { town: t }));
     expect(JSON.stringify(t)).toBe(before);
+  });
+});
+
+describe("M12.51–55 · From camp to guild",()=>{
+  it("matches the signs, costs, shortages and work with the opening plan",()=>{
+    let t=newTown(ix,heroNames,4,{camp:true});
+    const gate=()=>campSites(t).find(b=>b.id==="gate")!;
+    expect(gate().required).toBe(false);
+    expect(gate().status).toContain("Ready to build");
+    expect(campSites(t).filter(s=>s.required).map(s=>s.id).sort()).toEqual(["guild-hall","palisade"]);
+    expect(campSites(t).find(s=>s.id==="palisade")?.status).toContain("Short of 4 timber");
+    t=upgrade(ix,t,"gate");
+    expect(gate().work?.daysLeft).toBe(1);
+    expect(renderToStaticMarkup(createElement(TownMap,{town:t}))).not.toContain("Pit Gate site");
+    t=rest(ix,t,heroNames);
+    expect(gate().standing).toBe(true);
+    expect(t.camp).toBe(true);
+  });
+
+  it("keeps opening day through a reload, closes the seam and retires the wagon next day",()=>{
+    let t=newTown(ix,heroNames,4,{camp:true});
+    t=assignPost(ix,t,t.roster[0]!.id,"seam");
+    t.materials.timber=10;
+    t=upgrade(ix,upgrade(ix,t,"palisade"),"guild-hall");
+    for(let i=0;i<3;i++)t=rest(ix,t,heroNames);
+    t=importSave(ix,exportSave(t,new Date(0)));
+    expect(t.guildOpened).toBe(t.day);
+    expect(townScene(ix,t).posts.some(p=>p.id==="seam")).toBe(false);
+    expect(campSites(t)).toEqual([]);
+    expect(renderToStaticMarkup(createElement(OpeningDay,{town:t}))).toContain(t.firstShift![0]!.name);
+    expect(townScene(ix,t).openingDay).toBe(true);
+    for(const next of [rest(ix,t,heroNames),newTown(ix,heroNames,7,{skipOpening:true})]){
+      expect(townScene(ix,next).openingDay).toBe(false);
+      expect(renderToStaticMarkup(createElement(OpeningDay,{town:next}))).toBe("");
+    }
+  });
+
+  it("only draws active shifts, including staffed orders and excluding idle benches",()=>{
+    let t=autoStart(ix,newTown(ix,heroNames,4));
+    t.buildings.blacksmith=1;
+    t.materials["iron-ore"]=2;
+    t=assignPost(ix,t,t.roster[0]!.id,"lookout");
+    t=assignBench(ix,t,t.roster[1]!.id,"blacksmith");
+    expect(townScene(ix,t).working).toBe(1);
+    t=queueJob(ix,t,"blacksmith","iron-bands");
+    expect(townScene(ix,t).working).toBe(2);
+    t.roster[0]!.injuries=[{id:library.injuries[0]!.id,days:2}];
+    t.damaged.push("blacksmith");
+    expect(townScene(ix,t).working).toBe(0);
   });
 });

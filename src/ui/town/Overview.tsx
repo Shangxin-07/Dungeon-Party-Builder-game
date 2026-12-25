@@ -1,3 +1,4 @@
+import { OpeningDay } from "./map/Opening";
 import { TownMap } from "./TownMap";
 import type { TownState } from "../../sim/town";
 import { Portrait } from "../art/Portrait";
@@ -81,6 +82,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
     </div></div>
     <section className="orders-desk">
       <h2>Morning orders</h2>
+      <OpeningDay town={town}/>
       {rescue.map(r=><button key={r.site.id} onClick={()=>showFold("lost","site-"+r.site.id)}>
         <strong className="warn">Rescue · floor {r.site.floor}</strong> · {r.text} →</button>)}
       {shops.filter(s=>s.paused).map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
