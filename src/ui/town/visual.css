@@ -1,0 +1,179 @@
+/* M12.26–30. Keep these trials local to the town until the field review. */
+.page-town {
+  --display-type: Georgia, "Times New Roman", serif;
+  --control-type: system-ui, "Segoe UI", sans-serif;
+  --slate: #172534;
+  --slate-lit: #23384b;
+  --ivory: #fff2d9;
+  --silver: #c6d5df;
+  --brass: #ffda91;
+  --rule: #89959b;
+  --paper: #f5e4bf;
+  --paper-edge: #e9ca92;
+  --ink: #332113;
+  --stamp: #7a281c;
+  --safe: #a5e5bc;
+  --danger: #ffbaab;
+  --ring: #96e8ff;
+  --keyline: #101722;
+  --action: #ffd081;
+  --action-ink: #2a1d10;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.page-town :is(.orders-desk,.filed-crews,.wall-watch,.mailbox) {
+  font-family:var(--control-type);
+  color:var(--ivory);
+  line-height:1.4;
+}
+.orders-desk h2, .crew-heading strong, .wall-source strong, .speaker-name > strong:first-child, .mail-row strong {
+  font: bold 1.25rem/1.2 var(--display-type);
+}
+.orders-desk h2 { font-size:1.5rem; color:var(--ivory); }
+.page-town :is(.orders-desk,.filed-crews) button {
+  min-height:44px;
+  background:var(--slate);
+  color:var(--ivory);
+  border-color:var(--rule);
+}
+.page-town :is(.orders-desk,.filed-crews) button:hover {
+  background:var(--slate-lit);
+  border-color:var(--brass);
+}
+.page-town :is(.orders-desk,.filed-crews) .warn { color:var(--danger); }
+.page-town :is(.orders-desk,.filed-crews) .good:not(.creed) { color:var(--safe); }
+.desk-actions, .wall-actions {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:.45rem;
+}
+.desk-actions button { text-align:center; padding-inline:.4rem; }
+.page-town .orders-desk .advisor-visit {
+  border-color:transparent;
+  background:transparent;
+  color:var(--brass);
+  text-align:center;
+}
+.page-town .orders-desk .advisor-visit:hover { border-color:var(--brass); }
+
+/* A crew remains one large navigation target. The rail describes readiness,
+   independently of the individual alignment insignia. */
+.page-town .filed-crews button[data-crew] {
+  padding:.8rem 1rem; border-radius:.65rem; border-inline-start:4px solid var(--silver);
+}
+.filed-crews button[data-crew]:has(.crew-status.good) { border-inline-start-color:var(--safe); }
+.filed-crews button[data-crew]:has(.crew-status.warn) { border-inline-start-color:var(--danger); }
+.crew-heading,.letter-head,.letter-subject,.wall-source,.wall-comparison {
+  display:flex; align-items:center; gap:.35rem .7rem; flex-wrap:wrap;
+}
+.crew-heading { justify-content:space-between; margin-bottom:.38rem; }
+.crew-link { color:var(--brass); font-size:.91rem; font-weight:600; }
+.crew-status { font-weight:650; }
+.filed-crews .crew-check { color:var(--silver); }
+.crew-status + .crew-check { display:inline-block; margin:0 0 0 .5rem; }
+.filed-crews .portraits { margin:.7rem 0; gap:.6rem .9rem; }
+.filed-crews .portraits > span, .party-row-faces .filed-hero {
+  font:bold 1rem/1.18 var(--display-type);
+}
+.filed-crews .crew-mix {
+  border-top:1px solid #657786; padding-top:.55rem; margin:0;
+}
+.filed-crews .crew-mix .warn {
+  border-left:3px solid currentColor; padding-left:.65rem; max-width:64ch;
+}
+
+/* The same paper and ink apply to a request, its conversation and its archive. */
+.page-town .orders-desk button.letter,
+.page-town .orders-desk button.letter:hover,
+.page-town :is(.speaker-bubble,.mail-list) .ledger-page {
+  color-scheme:light;
+  background:linear-gradient(110deg,var(--paper),var(--paper-edge));
+  color:var(--ink);
+  border:1px solid #ccaa69; border-inline-start:5px double #754820;
+  border-radius:4px; padding:.7rem 1rem;
+  font:1.1rem/1.5 var(--display-type);
+  overflow-wrap:anywhere;
+}
+.page-town .orders-desk button.letter:hover { box-shadow:inset 0 0 0 2px var(--stamp); }
+.letter-head strong { font-size:1.2rem; }
+.letter-date {
+  font:650 .88rem/1.35 var(--control-type); color:var(--ink); margin-inline-start:auto;
+}
+.letter-date[data-immediate="true"] {
+  padding:.2em .55em; background:var(--stamp); color:var(--ivory); border-radius:.25em;
+}
+.letter-subject {
+  justify-content:space-between; margin-top:.45rem; border-top:1px solid #977446;
+  padding-top:.4rem; font-weight:bold;
+}
+.letter-subject > span { color:var(--stamp); }
+.ledger-page { max-width:65ch; white-space:pre-line; }
+.page-town .mailbox :is(button,summary,input[type=search]) { min-height:44px; }
+
+/* Put the shortfall and the cost of closing it beside each other. */
+.wall-watch {
+  container: watch / inline-size;
+  margin:.4rem 0; background:var(--slate);
+  border:1px solid var(--rule); border-left:5px solid var(--safe); border-radius:.5rem;
+  padding:.7rem .9rem 0; overflow-wrap:anywhere;
+}
+.wall-watch[data-risk=true] { border-left-color:var(--danger); }
+.wall-brief { display:grid; gap:.75rem 1.4rem; align-items:center; }
+.wall-source { flex-wrap:nowrap; font-size:.94rem; color:var(--silver); }
+.wall-source svg { color:var(--brass); flex:none; }
+.wall-source strong { color:var(--ivory); }
+.wall-comparison { justify-content:space-between; }
+.wall-forces {
+  display:grid; flex:1 1 10rem; grid-template-columns:auto minmax(2rem,1fr);
+  align-items:center; gap:.25rem .7rem; font-size:1rem;
+}
+.wall-forces span { height:.48rem; background:#081019; border-radius:1rem; }
+.wall-forces i { display:block; height:100%; background:var(--danger); border-radius:inherit; }
+.wall-forces span:last-child i { background:#90d9ff; }
+.wall-gap {
+  color:var(--safe); border:1px solid; border-radius:.35rem;
+  padding:.28rem .6rem; font-size:1.12rem;
+}
+.wall-watch[data-risk=true] .wall-gap { color:var(--danger); }
+.wall-damage { color:var(--danger); margin-top:.55rem; font-weight:600; }
+.wall-watch summary {
+  cursor:pointer; min-height:44px; padding:.7rem 0;
+  color:var(--silver); font-size:.91rem;
+}
+.wall-watch details[open] { padding-bottom:.8rem; }
+.wall-watch details p { max-width:68ch; margin:.25rem 0; }
+.wall-actions > * { min-width:0; min-height:44px; }
+.wall-actions > strong { align-self:center; display:grid; align-content:center; color:var(--safe); }
+.wall-actions .btn {
+  color:var(--action-ink); background:var(--action); border:1px solid var(--action);
+  font: .94rem/1.35 var(--control-type); padding:.42rem; white-space:normal;
+}
+.wall-actions .btn:hover:enabled { background:var(--ivory); border-color:var(--ivory); }
+.wall-actions .btn strong { display:block; font-size:1rem; }
+.wall-actions .btn:disabled {
+  opacity:1; background:transparent; border:1px dashed var(--rule); color:var(--silver);
+}
+.wall-actions .blocked { color:var(--danger); }
+@container watch (width >= 40rem) {
+  .wall-brief { grid-template-columns: 1fr 1.35fr; }
+  .wall-actions { grid-column:1/-1; }
+}
+@container watch (width >= 62rem) {
+  .wall-brief { grid-template-columns:minmax(12rem,1fr) 1.2fr minmax(21rem,1.4fr); }
+  .wall-actions { grid-column:auto; }
+}
+
+/* Two rings distinguish focus on both paper and slate. Keep the outer ring
+   inside scrolling containers by reserving room around their children. */
+.page-town :is(.town-panes,.mailbox) :is(button,summary,select,input,a,[tabindex]):focus-visible {
+  outline:3px solid var(--ring); outline-offset:2px;
+  box-shadow:0 0 0 2px var(--keyline);
+  scroll-margin-block:6rem;
+}
+.page-town .mail-list { padding:6px; }
+@media (forced-colors:active) {
+  .page-town :is(.town-panes,.mailbox) :focus-visible { outline-color:Highlight; }
+  .wall-forces span { border:1px solid CanvasText; }
+  .wall-forces i { background:CanvasText; forced-color-adjust:none; }
+}
+
+/* Give the longest landmark enough room on compact screens. */
+.town-scene.show .valley .smith { width:max-content; max-width:38%; }
+.wall-actions .btn strong { margin-bottom:2px; }

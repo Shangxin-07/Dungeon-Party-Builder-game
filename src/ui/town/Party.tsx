@@ -1065,8 +1065,8 @@ export function PartiesOnFile({
               <Mix heroes={heroes}/>
               <div className="party-row-faces">
                 {heroes.map((h) => (
-                  <span key={h.id} title={`${h.name}, ${heroTitle(ix, h, true)}`}>
-                    <Portrait hero={h} size={30} /><Badge hero={h} mini/>
+                  <span key={h.id} className="filed-hero" title={heroTitle(ix,h,true)}>
+                    <Portrait hero={h} size={30} />{h.name}<Badge hero={h} mini/>
                   </span>
                 ))}
                 {porters.map((h) => (
@@ -1082,7 +1082,7 @@ export function PartiesOnFile({
                   {p.orders.loot === "valuable" ? ", valuables only" : ""}
                 </span>
               </div>
-              {heroes.length>0 && <div className="small">{crewLine(ix,town,heroes)}</div>}
+              {heroes.length>0 && <div className="small">{crewLine(ix,town,heroes,"filed")}</div>}
               <div className="party-row-foot small" title={`${describeRetreat(p.orders.retreat)}`}>
                 {partial&&<div className="small">
                   <button className="btn small" onClick={()=>{act(t=>pickAvailable(ix,t,slot));showFold("party","party-check");}}>Pick available · {available.length}/{heroes.length}</button>{" "}

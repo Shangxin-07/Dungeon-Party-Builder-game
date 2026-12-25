@@ -2,6 +2,19 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.26–30 · Reading the town at a glance
+
+- Crew cards separate the crew name, readiness and review action. The original faces and individual alignment labels stay together.
+- Morning letters show the sender, subject and deadline on parchment. Urgent deadlines carry a dark red stamp. Letters and archived pages share the same reading style.
+- Siege and raid preparations show attack, defence and the remaining gap. Brace and Muster show the cost and the current defence gain. Review defence lists the defenders and ways to weaken the attack.
+- Keyboard focus moves to the updated margin after a preparation. New browser checks cover text contrast, touch targets and enlarged text.
+
+## M12.21–25 · Finding your way around town
+
+- Read each adventurer’s alignment by name beside their portrait on the overview and saved crews. Returning from a gateway restores focus to its button.
+- Try the optional five-second crew exercise and three navigation tasks from Menu → About. The sample guild runs in memory. You can review and save the results yourself.
+- Expand browser checks to small phones and the desktop layout boundary. Record the visual brief and the player feedback still needed before art approval.
+
 ## M12.16–20 · Crews and town duties
 
 - Review fit adventurers, vacancies, missing front rows and solo trips before departure. See when a crew is expected back.

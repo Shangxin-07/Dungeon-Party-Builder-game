@@ -6,7 +6,7 @@ export function Badge({hero, mini=false}:{hero:Hero;mini?:boolean}) {
   const {name,position}=ix.alignment(hero.alignment);
   return <span className={"creed "+name.toLowerCase()+(mini?" mini":"")}>
     <span aria-hidden="true">{position===0?"⚖︎":name==="Good"?"☀︎":"✦"}</span>
-    <span className={mini?"sr-only":undefined}>{name}</span>
+    <span>{name}</span>
   </span>;
 }
 

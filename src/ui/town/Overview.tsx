@@ -3,7 +3,7 @@ import { Portrait } from "../art/Portrait";
 import { showFold } from "../Fold";
 import { ix } from "../game";
 import { deadline } from "../tutorial/conversations";
-import { mailbox } from "../tutorial/mail";
+import { mailbox, speakerName } from "../tutorial/mail";
 import { openInbox } from "../tutorial/Inbox";
 import { Badge, Mix } from "./Alignment";
 import { awayLine } from "./Away";
@@ -21,7 +21,7 @@ const destinations = [
   ["Defences","pit","wall","wall-plan"],["Blacksmith","buildings","smith","building-blacksmith"],
 ] as const;
 
-function Crews({town}:{town:TownState}) {
+export function Crews({town}:{town:TownState}) {
   return <section className="filed-crews" aria-label="Crews">
     {town.parties.map((p,slot)=>{
       const {heroes,out,why,issues}=filedReadiness(ix,town,slot);
@@ -31,13 +31,19 @@ function Crews({town}:{town:TownState}) {
       const warning=why||risk||issues[0]||(gap?"Vacancy · review crew":"");
       const mission=town.orders.rescue?(town.orders.mission==="rescue"?"Rescue":"Recovery")+" orders · ":"";
       const status=trip?.text||mission+(warning||(mission?"Review search":"Ready · floor "+p.orders.targetFloor));
-      return <button key={slot} onClick={()=>out?showFold("away","outing-"+out.id):
+      return <button key={slot} data-crew={slot} onClick={()=>out?showFold("away","outing-"+out.id):
         showFold("parties-on-file","filed-"+slot)}>
-        <span><strong>{p.name}</strong> · <span className={trip?trip.tone:warning?"warn":"good"}>{status}</span></span>
-        {!out&&<span className="crew-check">{crewReadiness(ix,town,slot,heroes)} · Review crew →</span>}
+        <span className="crew-heading">
+          <strong>{p.name}</strong>
+          <span className="crew-link">{out?"Follow trip":"Review crew"} →</span>
+        </span>
+        <span className={"crew-status "+(trip?trip.tone??"away":warning?"warn":"good")}>
+          <span aria-hidden="true">{trip?trip.tone?"!":"↓":warning?"!":"✓"}</span> {status}
+        </span>
+        {!out&&<span className="crew-check">{crewReadiness(ix,town,slot,heroes)}</span>}
         {why&&risk&&<span className="warn">{risk}</span>}
         <span className="portraits">{heroes.map(h=><span key={h.id}>
-          <Portrait hero={h} size={42}/><Badge hero={h} mini/>{h.name}
+          <Portrait hero={h} size={42}/>{h.name}<Badge hero={h} mini/>
         </span>)}</span>
         <Mix heroes={heroes}/>
       </button>;
@@ -83,12 +89,21 @@ export function Overview({town,needs,read}:{town:TownState;needs:Need[];read:(id
         <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
       {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}
       {letter&&<button className="letter" onClick={()=>read(letter.m.id)}>
-        {letter.m.hero&&<><Portrait hero={letter.m.hero} size={44}/><strong>{letter.m.hero.name}</strong> <Badge hero={letter.m.hero}/></>}
-        <span>{letter.m.title} · {deadline(town.day,letter)} →</span>
+        <span className="letter-head">
+          {letter.m.hero&&<Portrait hero={letter.m.hero} size={44}/>}
+          <strong>{speakerName(town,letter.m)}</strong>
+          {letter.m.hero&&<Badge hero={letter.m.hero}/>}
+          <span className="letter-date" data-immediate={letter.due!==undefined?letter.due<=town.day:letter.m.priority==="urgent"}>
+            {deadline(town.day,letter)}
+          </span>
+        </span>
+        <span className="letter-subject">{letter.m.title} <span aria-hidden="true">→</span></span>
       </button>}
-      <button onClick={()=>openInbox()}>Decisions ({tasks.length}){paused.length>0&&" · "+paused.length+" paused"} →</button>
-      <button onClick={()=>openInbox("Stories")}>Stories ({unread.length} new) →</button>
-      <button onClick={()=>read()}>Visit the advisor →</button>
+      <div className="desk-actions">
+        <button onClick={()=>openInbox()}>Decisions ({tasks.length}){paused.length>0&&" · "+paused.length+" paused"}</button>
+        <button onClick={()=>openInbox("Stories")}>Stories ({unread.length} new)</button>
+      </div>
+      <button className="advisor-visit" onClick={()=>read()}>Visit the advisor →</button>
     </section>
     <Crews town={town}/>
     <nav className="town-links" aria-label="Town shortcuts">

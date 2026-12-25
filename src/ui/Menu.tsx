@@ -273,6 +273,7 @@ function VideoSection() {
 function AboutSection() {
   return (
     <>
+      <p><a className="btn" href="?playtest=town" target="_blank" rel="noopener">Try the town playtest</a> · Opens a sample guild in a new tab. Your saves stay untouched.</p>
       <p className="lede">
         Recruit a party, gear them up, and send them into the dungeon. Once they leave town, they're
         on their own: you'll hear how it went when they're back.

@@ -76,3 +76,29 @@ it("renders the saved lineup, with each name and emblem, without changing orders
   }
   expect(JSON.stringify(town)).toEqual(before);
 });
+
+it("shows the full alignment beside each named face without hover or colour",()=>{
+  const town=fresh();
+  const heroes=town.roster.slice(0,3);
+  heroes.forEach((h,i)=>{h.alignment=["good","evil","neutral"][i]!;});
+  town.party=heroes.map(h=>h.id);
+  const page=render(el(Overview,{town:addParty(ix,town,"Day shift"),needs:[],read:noop}));
+  for(const hero of heroes){
+    const badge=page.split(hero.name+'<span class="creed '+hero.alignment+' mini">')[1];
+    expect(badge?.split("</span></span>")[0]).toContain("<span>"+ix.alignment(hero.alignment).name);
+    expect(badge).not.toMatch(/^.{0,55}sr-only/);
+  }
+});
+
+it("shows the danger of structural damage and both unaffordable responses before expanding details",()=>{
+  const t=fresh();
+  t.dungeon.floors[1]!.population=35;
+  t.dungeon.pressure={charge:9,waves:2,pending:{floor:2,allies:3,siege:true,due:t.dungeon.days}};
+  t.gold=0;
+  t.materials.timber=0;
+  const banner=render(el(Watch,{town:t,act:noop})).split("<details>")[0]!;
+  expect(banner).toContain("can damage a building");
+  expect(banner).toContain("Short of timber");
+  expect(banner).toContain("Short of gold");
+  expect(banner.match(/disabled=/g)).toHaveLength(2);
+});

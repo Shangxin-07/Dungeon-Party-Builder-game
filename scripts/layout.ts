@@ -1,6 +1,8 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 /** Browser checks against the production build. Only an isolated browser profile is used. */
+import {checkVisuals} from "./visual";
+import {studyCheck} from "./study";
 import assert from "node:assert/strict";
 import {resolve,sep} from "node:path";
 import { chromium } from "playwright-core";
@@ -10,7 +12,7 @@ import { addParty, autoStart, newTown, queueJob, launchAndWait } from "../src/si
 import { investigateReturn } from "../src/sim/town/investigations";
 import { exportSave } from "../src/sim/save";
 
-const screens = [[360,800],[390,844],[844,390],[768,1024],[1366,768],[1920,1080],[2560,1440],[3840,2160]] as const;
+const screens = [[360,800],[390,844],[844,390],[768,1024],[1366,768],[1920,1080],[2560,1440],[3840,2160],[320,640],[1199,900],[1200,900],[1440,900]] as const;
 const ix=indexLibrary(library);
 const t=autoStart(ix,newTown(ix,heroNames,4));
 t.party=t.roster.slice(0,3).map(h=>h.id);
@@ -98,6 +100,12 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  const siege=addParty(ix,t,"Longwatch · West gate relief patrol");
+  siege.materials.timber=12;
+  siege.dungeon.floors[1]!.population=35;
+  siege.dungeon.pressure={charge:9,waves:2,pending:{floor:2,allies:3,siege:true,due:siege.dungeon.days}};
+  await loadTown(exportSave(siege,new Date(0)));
+  await checkVisuals(page);
   const shift=autoStart(ix,newTown(ix,heroNames,4));
   shift.party=[shift.roster[0]!.id];
   shift.roster[0]!.row="back";
@@ -123,6 +131,7 @@ try {
     await page.locator(".townbar button").filter({hasText:"Gate 2"}).tap();
     await page.locator("#seal-2.flash").waitFor();
     await nav.getByText("Town",{exact:true}).tap();
+    await page.waitForFunction(()=>document.activeElement?.textContent?.includes("Gate 2"));
     await card.tap();
     await page.locator("#filed-0").getByText("Send",{exact:true}).tap();
     const dialog=page.getByRole("alertdialog");
@@ -207,6 +216,7 @@ try {
   await nav.getByText("Guild",{exact:true}).click();
   assert.ok(await page.locator(".phone-tabs").isVisible(),"200% should switch laptop panes to tabs");
   await fits("large type on laptop");
+  await studyCheck(page);
   assert.deepEqual(errors,[]);
   console.log("Scale, dialog and saved preferences passed");
 } finally {

@@ -1,0 +1,14 @@
+.page-town.study { height:auto; min-height:100dvh; display:block; padding:clamp(.5rem,4vw,3rem); }
+.study-card { margin:auto; max-width:38rem; padding:clamp(.65rem,3vw,2rem); background:linear-gradient(145deg,#223347,#101823); border:1px solid #826646; border-radius:10px; line-height:1.45; }
+.study-card:focus { outline:none; }
+.study-card .living-town { display:block; }
+.study-card .filed-crews { grid-template-columns:minmax(0,1fr); }
+.study-card .btn { display:inline-block; margin:.25em; padding:.7em; }
+.study-card :is(select,textarea) { display:block; font:inherit; margin:.5rem 0 1rem; padding:.5rem; }
+.study-card textarea { width:100%; min-height:7rem; }
+.study-game { display:contents; }
+.study-task { position:sticky; top:0; z-index:31; display:flex; align-items:center; justify-content:space-between; gap:.6em; padding:.5em; background:#302a22; color:#ffda95; }
+
+.page-town .study-task .btn { flex:none; white-space:nowrap; min-width:44px; min-height:44px; }
+.study-task:focus { outline:none; }
+.study-game [tabindex="-1"] { scroll-margin-top:7rem; }
