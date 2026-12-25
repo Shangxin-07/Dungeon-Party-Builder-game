@@ -66,20 +66,36 @@
 }
 .character .character-body>button.danger:hover {background:#a8323d;box-shadow:none}
 .sheet-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:.8rem;align-items:start}
-.sheet-groups>section,.sheet-stats :is(dl,.skills),.attack-maths {
+.sheet-groups>section,.attack-maths {
   padding:.85rem;background:#152536;border:1px solid #425a71;border-radius:.6rem;
 }
 .sheet-groups p,.sheet-groups ul {margin:.55rem 0}
 .sheet-groups details+details {border-top:1px solid #425a71}
-.sheet-groups .muted,.sheet-stats dt,.sheet-stats .skills {color:#c7d8e7}
+.sheet-groups .muted {color:#c7d8e7}
 .sheet-groups .next-ability,.attack-maths strong {color:#ffdd9c}
-.sheet-stats h3 {margin:.25rem 0 .6rem}
-.sheet-stats dl {gap:.85rem .35rem;margin-bottom:1.25rem;font-variant-numeric:tabular-nums}
-.sheet-stats .stat-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,4.5rem),1fr))}
-.sheet-stats .derived-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,6.8rem),1fr))}
-.sheet-stats :is(dt,sup) {font-size:.88rem}
-.sheet-stats dd {font-size:1.08rem;font-weight:bold}
-.sheet-stats .skills {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));font-size:1rem;gap:.7rem 1rem}
-.sheet-stats .skills span {display:flex;justify-content:space-between;gap:.35rem}
 .attack-maths {margin-top:.55rem;font-size:.94rem}
 .attack-maths div+div {margin-top:.4rem}
+
+.sheet-stats h3 {margin:1rem 0 .45rem}
+.attribute-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr));gap:.35rem}
+.attribute-grid.wide {grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr))}
+.attribute-grid button {
+  padding:.45rem .12rem;min-height:52px;background:#152536;border:1px solid #526e87;
+  color:#c8d9eb;border-radius:.5rem;font:inherit;font-size:.92rem;cursor:pointer;
+}
+.attribute-grid button[aria-expanded=true] {border-color:#ffc76d;background:#314960}
+.attribute-grid strong {display:block;font-size:1.15rem;color:#fff3d9;font-variant-numeric:tabular-nums}
+.attribute-grid sup {margin-left:.15em;font-size:.77em}
+.attribute-detail,.level-preview {
+  margin:.5rem 0 .85rem;padding:.7rem;border-left:3px solid #edba68;background:#142333;color:#eef5ff;
+}
+.attribute-detail strong,.level-preview strong {color:#ffdfa4}
+.attribute-detail small {display:block;margin-top:.4rem}
+.sheet-groups progress {display:block;width:100%;accent-color:#eeb863}
+.character .levelup :is(button,select) {max-width:100%;min-height:44px;white-space:normal}
+.character .levelup .offer {background:#192c40;color:#fff3d9;border-color:#526e87;gap:.3rem}
+.character .levelup .offer.on {border-color:#ffc76d;background:#314960}
+.character .levelup .muted {color:#c8d9eb}
+.class-choice {min-width:0}
+.class-choice>.offer {width:100%}
+.character .level-preview p {margin:.55rem 0}

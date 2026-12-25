@@ -182,12 +182,11 @@ export const usesMana = (hero: Hero) =>
   knownAbilities(ix, hero).some((k) => (k.ability.cost ?? 0) > 0);
 
 /** The 7 stats, then the secondary stats and skills if `full`. */
-export function StatSheet({ hero, full = false, grouped = false }: { hero: Hero; full?: boolean; grouped?:boolean }) {
+export function StatSheet({ hero, full = false }: { hero: Hero; full?: boolean }) {
   const sheet = heroSheet(ix, hero);
   const base = hero.stats;
   return (
     <>
-      {grouped&&<h3>Primary stats</h3>}
       <dl className="stat-grid">
         {STATS.map((s) => {
           const diff = sheet.stats[s] - base[s];
@@ -204,14 +203,13 @@ export function StatSheet({ hero, full = false, grouped = false }: { hero: Hero;
               <dd>
                 {sheet.stats[s]}
                 {diff ? (
-                  <sup className={diff > 0 ? "up" : "down"}>{diff > 0 ? "+" : "−"}{grouped?Math.abs(diff):null}</sup>
+                  <sup className={diff > 0 ? "up" : "down"}>{diff > 0 ? "+" : "−"}</sup>
                 ) : null}
               </dd>
             </div>
           );
         })}
       </dl>
-      {grouped&&full&&<h3>Derived stats</h3>}
       {full ? (
         <dl className="derived-grid">
           {DERIVED.filter((d) => d !== "mana" || usesMana(hero)).map((d) => (
@@ -222,7 +220,6 @@ export function StatSheet({ hero, full = false, grouped = false }: { hero: Hero;
           ))}
         </dl>
       ) : null}
-      {grouped&&<h3>Skills</h3>}
       <p className="skills">
         {ix.lib.skills.map((s) => (
           <span key={s.id} title={s.description}>
