@@ -5,10 +5,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../../../content";
 import { indexLibrary } from "../../../sim/library";
-import { assignPost, autoStart, newTown, rest, upgrade, type TownState } from "../../../sim/town";
+import { assignPost, autoStart, newTown, rest, repair, upgrade, type TownState } from "../../../sim/town";
 import { TownMap } from "../TownMap";
 import { campSites, OpeningDay } from "./Opening";
-import { assignBench, queueJob } from "../../../sim/town/workshops";
+import { assignBench, queueJob, stalledWorkshops } from "../../../sim/town/workshops";
 import { exportSave, importSave } from "../../../sim/save";
 import { townScene, sceneSummary } from "./scene";
 import { SPRITES, spriteFrame } from "./sprites";
@@ -151,5 +151,50 @@ describe("M12.51–55 · From camp to guild",()=>{
     t.roster[0]!.injuries=[{id:library.injuries[0]!.id,days:2}];
     t.damaged.push("blacksmith");
     expect(townScene(ix,t).working).toBe(0);
+  });
+});
+
+describe("living services",()=>{
+  function forge(){
+    const t=autoStart(ix,newTown(ix,heroNames,4));
+    t.buildings.blacksmith=1;
+    t.gold=2000;
+    t.materials["iron-ore"]=20;
+    t.materials.timber=20;
+    return t;
+  }
+  const smith=(t:TownState)=>townScene(ix,t).buildings.find(b=>b.def.id==="blacksmith")!;
+  it("distinguishes idle, unstaffed, active and component-blocked work",()=>{
+    let t=forge();
+    expect(smith(t).bench?.state).toBe("Idle");
+    t=queueJob(ix,t,"blacksmith","iron-bands");
+    expect(smith(t).bench?.needsWorker).toBe(true);
+    t.folk.jobs["workshop:blacksmith"]=1;
+    expect(smith(t).bench?.count).toBe(1);
+    expect(smith(t).bench?.day).toBeGreaterThan(t.day);
+    t.workshops.blacksmith!.queue[0]!.held={};
+    expect(smith(t).bench).toMatchObject({state:"Awaiting parts",count:0,needsWorker:false,day:undefined});
+    expect(townScene(ix,t).benches).toEqual([]);
+    t.folk.jobs["workshop:blacksmith"]=0;
+    expect(stalledWorkshops(ix,t)).not.toContain("blacksmith");
+  });
+  it("keeps the current bench through an upgrade and hides it while repairing",()=>{
+    let t=forge();
+    expect(smith(t).plan.canAct).toBe(true);
+    t=upgrade(ix,t,"blacksmith");
+    expect(smith(t).plan.status).toBe("Upgrading to level 2");
+    expect(smith(t).bench?.state).toBe("Idle");
+    t.damaged.push("blacksmith");
+    t.damageGrade={blacksmith:2};
+    expect(smith(t).bench).toBeUndefined();
+    expect(smith(t).plan.detail).toContain("12 timber + 4 iron ore");
+    t=repair(ix,t,"blacksmith");
+    expect(smith(t).caption).toContain("repairs underway");
+    expect(smith(t).caption).not.toContain("going up");
+    expect(smith(t).plan.canAct).toBe(false);
+    expect(sceneSummary(townScene(ix,t))).toContain("under repair");
+    for(let i=0;i<2;i++)t=rest(ix,t,heroNames);
+    expect(smith(t).damaged).toBe(false);
+    expect(smith(t).bench?.state).toBe("Idle");
   });
 });

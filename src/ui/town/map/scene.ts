@@ -1,5 +1,5 @@
 import { staffedPosts } from "../overviewStatus";
-import { workingHands, openWorkshops } from "../../../sim/town/workshops";
+import { buildingPlan, benchActivity, constructionSummary } from "./activity";
 /**
  * What the town map shows (M8, DESIGN.md §19), worked out from the town with
  * no drawing: which buildings stand where, at what level, what's going up and
@@ -19,6 +19,8 @@ export interface MapBuilding {
   /** The level being built, if any. */
   work?: Construction;
   damaged: boolean;
+  plan: ReturnType<typeof buildingPlan>;
+  bench: ReturnType<typeof benchActivity>;
   /** One line for hover and screen readers. */
   caption: string;
 }
@@ -50,11 +52,12 @@ function caption(
   const days = (n: number) => (n <= 0 ? "done tomorrow" : `${n} day${n === 1 ? "" : "s"} left`);
   const parts = [level ? `${def.name}, level ${level}` : `${def.name}, going up`];
   if (level) parts.push(def.levels[level - 1]?.summary ?? "");
-  if (work)
+  if (work?.repair) parts.push("repairs underway, "+days(work.daysLeft));
+  else if (work)
     parts.push(
       level ? `level ${work.level} going up, ${days(work.daysLeft)}` : days(work.daysLeft),
     );
-  if (damaged) parts.push("damaged in a raid: repair it in Buildings");
+  if (damaged && !work?.repair) parts.push("damaged in a raid: repair it in Buildings");
   return parts.filter(Boolean).join(". ") + ".";
 }
 
@@ -63,6 +66,7 @@ export function townScene(ix: Index, town: TownState): TownScene {
   const taken = new Set(ix.lib.buildings.map((b) => b.art?.plot).filter(Boolean));
   const spare = Object.keys(map.plots).filter((p) => !taken.has(p));
   const buildings: MapBuilding[] = [];
+  const away=awaySet(town);
   for (const def of ix.lib.buildings) {
     const level = town.buildings[def.id] ?? 0;
     const work = town.construction.find((c) => c.building === def.id);
@@ -75,7 +79,9 @@ export function townScene(ix: Index, town: TownState): TownScene {
       if (!plot) continue;
       art = { ...PLAIN, plot };
     }
-    const damaged = town.damaged.includes(def.id);
+    const plan=buildingPlan(ix,town,def.id);
+    const {damaged}=plan;
+    const bench=benchActivity(ix,town,def.id,away);
     buildings.push({
       def,
       art,
@@ -83,17 +89,17 @@ export function townScene(ix: Index, town: TownState): TownScene {
       level,
       work,
       damaged,
-      caption: caption(def, level, work, damaged),
+      plan,bench,
+      caption: [caption(def, level, work, damaged),bench?.text,plan.closed && plan.detail,
+        plan.finish && "Estimated day "+plan.finish].filter(Boolean).join(" "),
     });
   }
   // Back to front, so nearer buildings overlap the ones behind them.
   buildings.sort((a, b) => (a.at?.y ?? 0) - (b.at?.y ?? 0));
 
-  const away = awaySet(town);
+
   const posts=staffedPosts(ix,town,away);
-  const benches=openWorkshops(ix,town).map(id=>({
-    id,count:workingHands(ix,town,id,away).length
-  })).filter(b=>b.count);
+  const benches=buildings.flatMap(b=>b.bench?.count?[{id:b.def.id,count:b.bench.count}]:[]);
   const working=posts.reduce((n,p)=>n+p.working,0)+benches.reduce((n,b)=>n+b.count,0);
 
   return {
@@ -110,10 +116,11 @@ export function townScene(ix: Index, town: TownState): TownScene {
 /** "5 built, 2 going up, 1 damaged" for the panel heading. */
 export function sceneSummary(scene: TownScene): string {
   const built = scene.buildings.filter((b) => b.level > 0).length;
-  const going = scene.buildings.filter((b) => b.work).length;
+  const work=scene.buildings.flatMap(b=>b.work?[b.work]:[]);
+  const going=work.length;
   const hurt = scene.buildings.filter((b) => b.damaged).length;
   if (scene.camp && !built) return going ? `The camp: ${going} going up` : "The camp";
-  return [`${built} built`, going ? `${going} going up` : "", hurt ? `${hurt} damaged` : ""]
+  return [`${built} built`, ...constructionSummary(work), hurt ? `${hurt} damaged` : ""]
     .filter(Boolean)
     .join(", ");
 }

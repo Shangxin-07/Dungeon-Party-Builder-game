@@ -1,0 +1,38 @@
+.service-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  gap:.5rem;
+  margin:.4rem 0;
+}
+.service-card {
+  display:flex;
+  flex-direction:column;
+  border-radius:.55rem;
+  border:1px solid #61758b;
+  overflow:hidden;
+  background:#182838;
+}
+.town-panes .service-card button,.town-panes button.bench-link {
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  text-align:left;
+  gap:.25rem;
+  padding:.6rem .75rem;
+  min-height:44px;
+  margin:0;
+  width:100%;
+  background:#182838;
+  color:#f2eee6;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.town-panes .service-card button {border:0;border-radius:0}
+.town-panes .service-card button:focus-visible {outline-offset:-3px}
+.town-panes .service-card .site-info {flex:1}
+.service-card .site-info strong {font:bold 1.05rem Georgia,serif;color:#ffdc9a}
+.service-card small {color:#c9d7e6;font-size:.88rem}
+.town-panes button.bench-link {background:#22374b;font-size:.92rem}
+.bench-link span {color:#ffdc9a}
+.bench-link progress {accent-color:#91dfb7;width:100%;height:.5rem}
+.town-panes .service-card button:hover,.town-panes button.bench-link:hover {background:#364b60}

@@ -1,5 +1,6 @@
 import {Council} from "./Council";
-import {dependency,reconstruction} from "../../sim/town/buildings";
+import { buildingPlan, daysToFinish, constructionSummary } from "./map/activity";
+import { BenchLink } from "./map/Services";
 import {fieldRepair,weeklyIncrease} from "../../sim/town/services";
 /**
  * Buildings: upgrades, repairs, works in progress and the helpers on site.
@@ -12,12 +13,7 @@ import { BUILDING_GROUPS, type BuildingDef, type BuildingGroup } from "../../con
 import {
   builderHands,
   materialWords,
-  materialsShort,
-  nextLevel,
-  needsRenown,
   repair,
-  repairCost,
-  underConstruction,
   upgrade,
   willDeal,
   type Construction,
@@ -34,7 +30,7 @@ function buildingSummary(town: TownState): string {
   const built = Object.values(town.buildings).filter((l) => l > 0).length;
   return [
     `${built} built`,
-    town.construction.length ? `${town.construction.length} going up` : "",
+    ...constructionSummary(town.construction),
     town.damaged.length ? `${town.damaged.length} damaged` : "",
   ]
     .filter(Boolean)
@@ -49,19 +45,7 @@ const GROUP_NAMES: Record<BuildingGroup, string> = {
 const groupOf = (b: BuildingDef): BuildingGroup => b.group ?? "production";
 /** Something to do there now: an upgrade the guild can pay for, or a repair. */
 function canAct(town: TownState, b: BuildingDef): boolean {
-  if (underConstruction(town, b.id)) return false;
-  if(town.damaged.includes(b.id)){
-    const {timber,ore}=reconstruction(town,b.id);
-    return !underConstruction(town,b.id)?.repair&&(town.gold>=repairCost(ix,town,b.id)||
-      ((town.materials.timber??0)>=timber&&(town.materials["iron-ore"]??0)>=ore));
-  }
-  const next = nextLevel(ix, town, b.id);
-  return (
-    !!next &&
-    town.gold >= next.cost &&
-    !materialsShort(ix, town, next.materials) &&
-    !dependency(town,b.id) && !needsRenown(ix, town, next)
-  );
+  return buildingPlan(ix,town,b.id).canAct;
 }
 
 export function Buildings({ town, act }: { town: TownState; act: Act }) {
@@ -116,28 +100,22 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
         {library.buildings
           .filter((b) => groupOf(b) === group)
           .map((b) => {
-            const level = town.buildings[b.id] ?? 0;
+            const {level,next,damaged,job,fix,work,short,fame,rebuild}=buildingPlan(ix,town,b.id);
             const now = level ? b.levels[level - 1] : undefined;
-            const next = nextLevel(ix, town, b.id);
-            const damaged = town.damaged.includes(b.id);
-            const job=reconstruction(town,b.id);
-            const fix = damaged ? repairCost(ix, town, b.id) : 0;
-            const work = underConstruction(town, b.id);
-            const short = next && materialsShort(ix, town, next.materials);
-            const fame = dependency(town,b.id)??needsRenown(ix, town, next);
             return (
               <li key={b.id} id={`building-${b.id}`} className={`card${damaged ? " damaged" : ""}`}>
                 <BuildingPicture
                   building={b}
                   level={level}
                   next={next ? level + 1 : undefined}
-                  going={work?.level}
+                  going={work?.repair?undefined:work?.level}
                   damaged={damaged}
                 />
                 <h3>
                   {b.name}{" "}
                   <span className="muted small">{level ? `level ${level}` : "not built"}</span>
                 </h3>
+                <BenchLink town={town} id={b.id}/>
                 {b.id==="blacksmith"&&level>0&&!damaged&&<button className="btn" onClick={()=>showFold("workshops","reforge")}>Repair, reforge or enchant</button>}
                 {b.id==="guild-hall" && town.evenings?.paint && <div className="guild-plan small">
                   <strong style={{display:"inline-block",transform:"rotate(-4deg)",color:"#efbb60"}}>{town.evenings.paint.sign}</strong> · Wet paint through day {town.evenings.paint.until}
@@ -173,7 +151,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                     >
                       Repair for {fix} gold
                     </button>{" "}
-                    <button className="btn" disabled={(town.materials.timber??0)<job.timber||(town.materials["iron-ore"]??0)<job.ore}
+                    <button className="btn" disabled={!rebuild}
                       onClick={()=>act(t=>fieldRepair(ix,t,b.id))}>
                       Rebuild · {job.timber} timber and {job.ore} iron ore
                     </button>
@@ -232,23 +210,6 @@ export function Helpers({ town }: { town: TownState }) {
   );
 }
 
-/** Days until a job is done, counting the help from heroes at home (oldest job only). */
-export function daysToFinish(town: TownState, work: Construction): number {
-  const help = town.construction[0] === work ? builderHands(ix, town).work : 0;
-  let left = work.daysLeft;
-  let banked = work.helped ?? 0;
-  let n = 0;
-  while (left > 0) {
-    n++;
-    left -= 1;
-    banked += help;
-    const whole = Math.min(left, Math.floor(banked + 1e-9));
-    left -= whole;
-    banked -= whole;
-  }
-  return n;
-}
-
 /** Builders at work: progress and when it'll be done. */
 export function Works({
   building,
@@ -262,14 +223,14 @@ export function Works({
   town: TownState;
 }) {
   const done = total - work.daysLeft;
-  const eta = daysToFinish(town, work);
+  const eta = daysToFinish(ix, town, work);
   return (
     <div className="works">
       <p className="small">
         {work.repair?"Repairs underway":"Building level "+work.level} · {work.daysLeft}{" "}
         {work.daysLeft === 1 ? "day" : "days"} of work left, estimated day {town.day + eta}
         {eta < work.daysLeft ? " if these helpers stay home" : ""}.
-        {!work.repair && work.level > 1
+        {!work.repair && work.level > 1 && !town.damaged.includes(work.building) && willDeal(ix,town,work.building)
           ? ` The ${building} keeps working at level ${work.level - 1} until then.`
           : ""}
       </p>

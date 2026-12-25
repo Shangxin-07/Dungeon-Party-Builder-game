@@ -1,3 +1,4 @@
+import { ActivitySign, ServiceList } from "./map/Services";
 import { CampPlan, campSites } from "./map/Opening";
 import { PlotSign, RoadWagon, Shifts } from "./map/Life";
 /**
@@ -206,7 +207,7 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
       </details>
     </>);
   const summary=sceneSummary(scene);
-  const directory=<details className="map-directory">
+  const directory=!scene.camp ? <ServiceList buildings={scene.buildings}/> : <details className="map-directory">
     <summary>All buildings and levels</summary>
     {scene.buildings.map(b=><button className="btn" key={b.def.id} onClick={openBuilding(b)}>
       {b.def.name} · {b.level?"Level "+b.level:"Under construction"}{b.damaged?" · Damaged":""}
@@ -216,16 +217,10 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
   if (!inline) return <Fold id="townmap" title={scene.camp?"Camp map":"Town map"} summary={summary} defaultOpen>
     {drawing}{directory}
   </Fold>;
-  const changes=scene.buildings.filter(b=>b.work||b.damaged);
   return <section className="live-map" aria-label="Live town map">
     <h2>{ix.building("guild-hall").name} · Level {town.buildings["guild-hall"]??0}</h2>
     <span>{summary}{scene.openingDay?" · The road is open":""}</span>
     {drawing}
-    {changes.map(b=><button key={b.def.id} onClick={openBuilding(b)}>
-      <strong className={b.damaged?"warn":""}>{b.def.name}</strong> · {b.work
-        ? (b.work.repair?"Repairs":"Building level "+b.work.level)+" · "+b.work.daysLeft+(b.work.daysLeft===1?" workday left":" workdays left")
-        : "Damaged · Review repairs"} →
-    </button>)}
     {directory}
   </section>;
 }
@@ -251,26 +246,22 @@ function OnPlot({ b }: { b: MapBuilding }) {
         </>
       ) : null}
       {b.damaged ? <Damage x={x} y={y} h={size.h} /> : null}
+      <ActivitySign b={b} x={x+size.w*.38} y={y-size.h*.72}/>
       {glyph ? <Glyph kind={glyph} x={x} y={y + 10} /> : null}
       <text x={x} y={nameY} textAnchor="middle" className="map-label">
         {b.def.name}
       </text>
       {work ? (
         <text x={x} y={nameY + 14} textAnchor="middle" className="map-work">
-          {workWords(level, work.level, work.daysLeft)}
+          {workWords(b)}
         </text>
       ) : null}
     </g>
   );
 }
 
-function workWords(level: number, to: number, days: number): string {
-  const when = days <= 0 ? "tomorrow" : `in ${days} day${days === 1 ? "" : "s"}`;
-  return level
-    ? `level ${to} ${when}`
-    : days <= 0
-      ? "ready tomorrow"
-      : `${days} day${days === 1 ? "" : "s"}`;
+function workWords(b: MapBuilding): string {
+  return (b.work?.repair?"Repairs":"Level "+b.work!.level)+" · est. day "+b.plan.finish;
 }
 
 /**
@@ -310,7 +301,7 @@ function Wall({
       {b.damaged ? <Damage x={x + map.wall.rx - 10} y={y} h={20} /> : null}
       {b.work ? (
         <text x={x} y={y - map.wall.ry + 26} textAnchor="middle" className="map-work">
-          Palisade {workWords(b.level, b.work.level, b.work.daysLeft)}
+          Palisade {workWords(b)}
         </text>
       ) : null}
     </>
@@ -364,7 +355,7 @@ function Gate({
       {b.damaged ? <Damage x={x} y={y + 9} h={22} /> : null}
       {b.work ? (
         <text x={x + 32} y={y + 4} className="map-work">
-          Gate {workWords(b.level, b.work.level, b.work.daysLeft)}
+          Gate {workWords(b)}
         </text>
       ) : null}
     </g>,

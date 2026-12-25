@@ -1,4 +1,4 @@
-import { stalledWorkshops } from "../../sim/town/workshops";
+import { benchActivity } from "./map/activity";
 import {EQUIP_SLOTS} from "../../sim/hero";
 import {describeItem} from "./shared";
 import {queueChain,chainQuote,waitingOnParts,componentPlan,queueComponents,batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
@@ -41,10 +41,11 @@ const days = (n: number) =>
 export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   const open = openWorkshops(ix, town);
   const below = awaySet(town);
-  const working = open.reduce((n, id) => n + (town.workshops[id]?.queue.length
-    ? benches(ix, town, id) - availableBenches(ix, town, id) + benchFolk(ix, town, id) : 0), 0);
+  const activity=open.map(id=>({name:ix.building(id).name,...benchActivity(ix,town,id,below)!}));
+  const working=activity.reduce((n,a)=>n+a.count,0);
   const queued = open.reduce((n, id) => n + (town.workshops[id]?.queue.length ?? 0), 0);
-  const stalled=stalledWorkshops(ix,town).map(id=>ix.building(id).name);
+  const stalled=activity.filter(a=>a.needsWorker).map(a=>a.name);
+  const parts=activity.filter(a=>a.waiting).map(a=>a.name);
   const idle=open.filter(id=>town.workshops[id]?.workers.length&&!town.workshops[id]?.queue.length);
   const rules = ix.lib.workshops;
   return (
@@ -53,7 +54,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
       title="Workshops"
       summary={
         open.length
-          ? `${stalled.length?"Needs a worker · "+stalled.join(", ")+" · ":""}${working} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued${idle.length?" · idle workers at "+idle.map(id=>ix.building(id).name).join(", "):""}`
+          ? `${stalled.length?"Needs a worker · "+stalled.join(", ")+" · ":""}${parts.length?"Awaiting parts · "+parts.join(", ")+" · ":""}${working} working, ${queued} ${queued === 1 ? "job" : "jobs"} queued${idle.length?" · idle workers at "+idle.map(id=>ix.building(id).name).join(", "):""}`
           : "build a Sawmill, Blacksmith or Apothecary"
       }
     >
@@ -96,11 +97,13 @@ function Shop({
   const settlers = benchFolk(ix, town, id);
   const front = shop.queue[0] ? ix.recipe(shop.queue[0].recipe) : undefined;
   const eta = queueDays(ix, town, id, below);
-  const cover=eta[0]===Infinity?reliefWorker(ix,town,id):undefined;
+  const activity=benchActivity(ix,town,id,below)!;
+  const cover=activity.needsWorker?reliefWorker(ix,town,id):undefined;
   const free = town.roster
     .filter((h) => !benchOf(town, h.id) && canWork(h, below))
     .sort((a, b) => (front ? workRate(ix, b, front) - workRate(ix, a, front) : 0));
   let total = 0;
+  const firstBlocked=shop.queue.findIndex(job=>waitingOnParts(ix,job));
   const all = recipesAt(ix, town, id);
   const isStone = (r: RecipeDef) => ix.item(r.makes).tags.includes("seal-stone");
   const plain = all.filter((x) => !isStone(x.recipe));
@@ -123,7 +126,7 @@ function Shop({
         </span>
       </h3>
       {front && <p className="small">
-        {recipeWords(ix,front)} · {eta[0]===Infinity?"Paused · no active worker":"Expected day "+(town.day+Math.ceil(eta[0]!))}
+        {recipeWords(ix,front)} · {activity.waiting?"Awaiting parts":activity.needsWorker?"Paused · no active worker":"Expected day "+activity.day}
         {cover && <button className="btn small" onClick={()=>act(t=>staffPausedBench(ix,t,id,cover.job,cover.spare.id))}>
           {cover.release?"Replace "+town.roster.find(h=>h.id===cover.release)?.name+" with ":"Assign "}{cover.spare.name} until reassigned
         </button>}
@@ -184,17 +187,18 @@ function Shop({
           </select>
         ) : null}
       </p>
-      {eta[0]===Infinity&&<p className="small">Work stopped. Assign a worker above or a settler in Townsfolk. Remove an unavailable worker to free a bench.</p>}
+      {activity.needsWorker&&<p className="small">Work stopped. Assign a worker above or a settler in Townsfolk. Remove an unavailable worker to free a bench.</p>}
       {shop.queue.length ? (
         <ol className="small queue">
           {shop.queue.map((job, i) => {
             const r = ix.recipe(job.recipe);
             total += eta[i] ?? 0;
+            const blocked=firstBlocked>=0 && i>firstBlocked;
             return (
               <li key={job.id}>
                 <ItemIcon id={r.makes} size={18} /> {recipeWords(ix, r)}:{" "}
-                {Math.round((job.done / r.work) * 100)}%,{" "}
-                <span className="muted">{waitingOnParts(ix,job)?"waiting for reserved parts":days(total)}{job.forJob?" · reserved for final job":""}</span>{" "}
+                {Math.min(99,Math.round((job.done / r.work) * 100))}%,{" "}
+                <span className="muted">{waitingOnParts(ix,job)?"waiting for reserved parts":blocked?"behind a blocked order":days(total)}{job.forJob?" · reserved for final job":""}</span>{" "}
                 <button
                   type="button"
                   className="link small"

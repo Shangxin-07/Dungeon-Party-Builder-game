@@ -419,7 +419,11 @@ export function queueComponents(ix:Index,t:TownState,recipe:string){
 
 export function stalledWorkshops(ix:Index,t:TownState){
   const away=awaySet(t);
-  return openWorkshops(ix,t).filter(id=>queueDays(ix,t,id,away)[0]===Infinity);
+  // Staffing notices should only offer help when a worker could start now.
+  return openWorkshops(ix,t).filter(id=>{
+    const job=t.workshops[id]?.queue[0];
+    return job && !waitingOnParts(ix,job) && !hands(ix,t,id,away).length;
+  });
 }
 
 
