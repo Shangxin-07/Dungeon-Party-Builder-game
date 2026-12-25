@@ -21,7 +21,7 @@ const destinations = [
   ["Defences","pit","wall","wall-plan"],["Blacksmith","buildings","smith","building-blacksmith"],
 ] as const;
 
-function Crews({town}:{town:TownState}) {
+export function Crews({town}:{town:TownState}) {
   return <section className="filed-crews" aria-label="Crews">
     {town.parties.map((p,slot)=>{
       const {heroes,out,why,issues}=filedReadiness(ix,town,slot);
@@ -31,13 +31,13 @@ function Crews({town}:{town:TownState}) {
       const warning=why||risk||issues[0]||(gap?"Vacancy · review crew":"");
       const mission=town.orders.rescue?(town.orders.mission==="rescue"?"Rescue":"Recovery")+" orders · ":"";
       const status=trip?.text||mission+(warning||(mission?"Review search":"Ready · floor "+p.orders.targetFloor));
-      return <button key={slot} onClick={()=>out?showFold("away","outing-"+out.id):
+      return <button key={slot} data-crew={slot} onClick={()=>out?showFold("away","outing-"+out.id):
         showFold("parties-on-file","filed-"+slot)}>
         <span><strong>{p.name}</strong> · <span className={trip?trip.tone:warning?"warn":"good"}>{status}</span></span>
         {!out&&<span className="crew-check">{crewReadiness(ix,town,slot,heroes)} · Review crew →</span>}
         {why&&risk&&<span className="warn">{risk}</span>}
         <span className="portraits">{heroes.map(h=><span key={h.id}>
-          <Portrait hero={h} size={42}/><Badge hero={h} mini/>{h.name}
+          <Portrait hero={h} size={42}/>{h.name}<Badge hero={h} mini/>
         </span>)}</span>
         <Mix heroes={heroes}/>
       </button>;

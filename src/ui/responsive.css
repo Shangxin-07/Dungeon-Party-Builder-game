@@ -39,7 +39,6 @@
 .portraits .portrait, .hero-toggle .portrait, .orders-desk .letter .portrait {
   width:var(--face-size) !important; height:var(--face-size) !important; flex:none;
 }
-.portraits .creed.mini { top:calc(var(--face-size) - 1.1em); right:-.35em; }
 .portraits>span { max-width:100%; }
 .filed-crews { grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr)); }
 .gear-choices { display:grid; gap:.5rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
@@ -88,7 +87,7 @@
   .townbar .town-resources { gap:3px 10px; flex:1 1 100%; }
   .townbar .next-day button { width:100%; }
   .living-town .town-scene .scene-toggle { position:static; width:100%; margin-bottom:6px; }
-  .town-scene.show .valley { min-height:210px; }
+  .town-scene.show .valley { width:100%; min-height:210px; }
   .town-scene.show .valley button { font-size:min(.95rem,4vw); min-height:44px; }
   .orders-desk { grid-template-columns:minmax(0,1fr); }
   .page-town .hero-cards { grid-template-columns:minmax(0,1fr); }

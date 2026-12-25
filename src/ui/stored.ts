@@ -18,9 +18,15 @@ export const LAYOUT_KEYS = {
   heroTab: "dpb-ui-hero-tab",
 } as const;
 
+// One throwaway document for the optional town study. Never fall through to a real slot.
+let scratch:Map<string,string>|undefined;
+export function isolatePracticeStorage(){
+  scratch=new Map();
+}
+
 export function readStored(key: string): string | null {
   try {
-    return localStorage.getItem(key);
+    return scratch ? scratch.get(key)??null : localStorage.getItem(key);
   } catch {
     return null;
   }
@@ -29,7 +35,10 @@ export function readStored(key: string): string | null {
 /** Store `value` under `key` (null removes it). False if the browser wouldn't. */
 export function writeStored(key: string, value: string | null): boolean {
   try {
-    if (value === null) localStorage.removeItem(key);
+    if(scratch){
+      if(value===null)scratch.delete(key);
+      else scratch.set(key,value);
+    } else if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
     return true;
   } catch {

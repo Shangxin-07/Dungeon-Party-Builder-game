@@ -145,14 +145,16 @@ export function fileRotation(ix: Index,t: TownState,teams: Hero[][]) {
   return {...next,rotationPair:teams.map(c=>c.map(h=>h.id).sort().join("|"))};
 }
 
-export function crewLine(ix: Index, t: TownState, heroes: Hero[]) {
+export function crewLine(ix: Index, t: TownState, heroes: Hero[], context:"suggested"|"filed"="suggested") {
   const away = awaySet(t);
   const days = Math.max(0,...heroes.map(h=>restDays(ix,h,t)));
   const cond = heroes.some(h=>away.has(h.id)) ? "Away" :
     days ? "Rest " + days + (days === 1 ? " day" : " days") : "Rested";
   const front = heroes.some(h=>h.row === "front");
   const over = nextCommand(ix,{...t,party:heroes.map(h=>h.id),leader:undefined,porters:[]}).over;
-  return cond + " · " + describeParty(ix, heroes) + (!front ? " · no front row" : "") +
+  // Filed cards already show both Mix and the formation warning beside Send.
+  const formation=context==="filed"?"":" · "+describeParty(ix,heroes)+(!front?" · no front row":"");
+  return cond + formation +
     (over ? " · over command" : "") +
     (heroes.some(h=>hasClass(h,"cleric")) ? "" : " · no cleric, check healing supplies");
 }

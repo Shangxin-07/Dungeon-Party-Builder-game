@@ -227,7 +227,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     setWatching(false);
     setOverview(true);
     requestAnimationFrame(()=>{
-      const target=origin.current?.isConnected?origin.current:document.querySelector<HTMLElement>(".destinations button");
+      const target=origin.current?.getClientRects().length?origin.current:document.querySelector<HTMLElement>(".destinations button");
       target?.focus({preventScroll:true});
       target?.scrollIntoView({block:"nearest"});
     });
@@ -493,6 +493,10 @@ export function TownPlay({ initial }: { initial: Game }) {
     <section
       className={"town town-panes"+(home?" is-home":"")}
       aria-label="Town"
+      onClickCapture={e=>{
+        const button=(e.target as Element).closest("button");
+        if(home&&button&&!button.closest("dialog"))origin.current=button;
+      }}
       onPointerDownCapture={(e) => busy(e.target)}
       onKeyDownCapture={(e) => busy(e.target)}
     >
@@ -566,7 +570,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
       {shelf&&<Inbox initial={shelf} town={town} read={read} close={()=>setShelf(undefined)}/>}
-      {!town.camp&&!crisis&&<div hidden={!home} key={slot} onClickCapture={e=>{origin.current=(e.target as Element).closest("button");}}>
+      {!town.camp&&!crisis&&<div hidden={!home} key={slot}>
         <Overview town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
       </div>}
       <div className="town-grid" key={"details-"+slot}>

@@ -76,3 +76,16 @@ it("renders the saved lineup, with each name and emblem, without changing orders
   }
   expect(JSON.stringify(town)).toEqual(before);
 });
+
+it("shows the full alignment beside each named face without hover or colour",()=>{
+  const town=fresh();
+  const heroes=town.roster.slice(0,3);
+  heroes.forEach((h,i)=>{h.alignment=["good","evil","neutral"][i]!;});
+  town.party=heroes.map(h=>h.id);
+  const page=render(el(Overview,{town:addParty(ix,town,"Day shift"),needs:[],read:noop}));
+  for(const hero of heroes){
+    const badge=page.split(hero.name+'<span class="creed '+hero.alignment+' mini">')[1];
+    expect(badge?.split("</span></span>")[0]).toContain("<span>"+ix.alignment(hero.alignment).name);
+    expect(badge).not.toMatch(/^.{0,55}sr-only/);
+  }
+});

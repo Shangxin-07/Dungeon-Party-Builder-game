@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.20 · Crews and town duties** · [Audit and three town concepts](M12.1.md) · **Next up · M12.21–25, player testing and art brief**
+**M12.25 · Town playtest and visual brief** · [Audit and three town concepts](M12.1.md) · **Next up · M12.26–30, type, colour and readability prototypes**
 
 ## M12 · Bringing the world to life
 
@@ -41,9 +41,14 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 - **18 · Gate watch** · Show breaches first, then danger and estimated time remaining. Expand Stores & gates for the full list. Each gateway opens its own controls.
 - **19 · Return reports** · Prioritise losses from today’s returns. Link each report to its own debrief and keep the haul shortcut separate. Partial accounts reveal only what the witness reported. Stack loot choices on narrow screens.
 - **20 · Search and departure** · Link known survivors to the correct site. Compare the earliest supply deadline with arrival using the current Mine Cage. Warn about solo trips and exposed back rows before confirmation. Review party keeps the crew home.
-- **21–25** · Test with new and experienced players. Measure unaided alignment recognition, time to first correct action, navigation errors and lost context before approving the art brief.
+- **21 · Player exercise** · Menu → About opens a short optional study in a separate tab. New and returning players use a repeatable sample without writing to their real guild.
+- **22 · Alignment recognition** · Show the full alignment word and emblem on each named crew portrait. Collect free recall after five seconds before asking about one character.
+- **23 · Navigation** · Time the first action and first arrival at a saved crew, stalled bench and rescue site. Record detours separately from player-reported mistakes.
+- **24 · Returning to a task** · Restore focus to overview and header shortcuts. Check the crew return path and ask whether the player lost their place. Results are local and exportable.
+- **25 · Visual brief** · [Field protocol and draft art direction](M12.25.md) cover portraits, alignment, type, colour, buildings, gear and creatures. Human sessions and art approval remain open.
+- **26–30 · Next** · Prototype type, palette, contrast, action hierarchy and focus on the crew card, letter and siege warning. Review player evidence before committing to production artwork.
 
-### M12.20 · Screen checks
+### M12.25 · Screen checks
 
 Run `npm run build` followed by `npm run test:layout` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser reads the local production build in an isolated profile. CI runs the same checks after building. The phone test searches for one of two investigations, approves it, checks the count and rereads the letter after reloading. It answers the second through the Journal and checks the archive again.
 
@@ -51,12 +56,12 @@ At phone and 4K sizes, use the Blacksmith landmark to cover a stalled job, retur
 
 | CSS viewport | Review priority |
 |---|---|
-| 360 × 800, 390 × 844 | Read the header, tap Stores and reach each destination without sideways page scrolling. |
+| 320 × 640, 360 × 800, 390 × 844 | Read the header, tap Stores and reach each destination without sideways page scrolling. |
 | 844 × 390, 768 × 1024 | Keep narrow panes tabbed and let notices scroll away. |
-| 1366 × 768, 1920 × 1080 | Open a saved crew or the Blacksmith, then return to the originating control. Check the laptop at 200% text size. |
+| 1199 × 900, 1200 × 900, 1366 × 768, 1440 × 900, 1920 × 1080 | Open a saved crew or the Blacksmith, then return to the originating control. Check the laptop at 200% text size. |
 | 2560 × 1440, 3840 × 2160 | Read crew alignment beside the town. Check larger faces at both a scaled desktop width and native 4K. |
 
-**Field checks still due** · A day-100 save was visually reviewed in Chromium at phone, laptop and 4K sizes. Ask the two testers to check actual hardware, including system scaling, phone browser controls and the on-screen keyboard. Cover mass casualties at high zoom, workshop staffing, long lists of decisions and any remaining hover-only information during M12.21–25.
+**Field checks still due** · A day-100 save was visually reviewed in Chromium at phone, laptop and 4K sizes. Ask the two testers to check actual hardware, including system scaling, phone browser controls and the on-screen keyboard. Cover mass casualties at high zoom, workshop staffing, long lists of decisions and any remaining hover-only information during field sessions. Compare the [local study](M12.25.md) on both devices. No human measurements have been recorded yet.
 
 ## M11 · Closed at M11.250n
 
