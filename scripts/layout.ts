@@ -2,6 +2,7 @@
 /// <reference lib="dom.iterable" />
 import {newBody} from "../src/sim/town/bodies";
 import {crewChecks} from "./crewChecks";
+import {portraitChecks} from "./portraitChecks";
 /** Browser checks against the production build. Only an isolated browser profile is used. */
 import {checkVisuals} from "./visual";
 import {studyCheck} from "./study";
@@ -252,6 +253,7 @@ try {
   assert.ok(await page.locator(".phone-tabs").isVisible(),"200% should switch laptop panes to tabs");
   await fits("large type on laptop");
   await studyCheck(page);
+  await portraitChecks(page,save);
   assert.deepEqual(errors,[]);
   console.log("Scale, dialog and saved preferences passed");
 } finally {

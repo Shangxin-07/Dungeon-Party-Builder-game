@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.45 · Town and consequences** · [Audit and three town concepts](M12.1.md) · **Next up · M12.46–50, portrait studies**
+**M12.50 · Portrait studies** · [Audit and three town concepts](M12.1.md) · **Next up · M12.51–55, living town**
 
 ## M12 · Bringing the world to life
 
@@ -15,7 +15,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 26–30 | Visual identity | Typography, colour, hierarchy, alignment and focus checks. |
 | 31–40 | Navigation and crew planning | Fill two crews of four on a phone and compare both reports when they return together. |
 | 41–45 | Town and consequences · complete | Connect the live map to the overview, reflect construction and damage, and give losses and sieges their own presentation. |
-| 46–50 | Portrait studies | Compare recognisable saved faces at different sizes before changing any assets. |
+| 46–50 | Portrait studies · prototype complete | Compare recognisable saved faces at different sizes before changing any assets. |
 | 51–75 | Living town | Evolve the interactive map from camp to established settlement. Show upgrades, workers, damage, the cage and graves. Every destination also works from a list. |
 | 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
@@ -81,9 +81,27 @@ Two day-100 runs and a phone session exposed the same problem. The overview was 
 | 44 | The night at the wall | Compare a held siege and a breach. Review defenders, households and damage before opening repairs. |
 | 45 | Personal discoveries and morning priorities | Switch between same-day reports. Keep a discovery with its crew while routine accounts stay folded. |
 
+### M12.46–50 · Portrait studies
+
+Open **Menu → About → Portrait studies** or **Guild → Roster → Portrait studies**. The [portrait sheet](https://shangxin-07.github.io/Dungeon-Party-Builder-game/?playtest=portraits) opens in a separate tab after deployment. It reads a snapshot of this browser’s populated slots alongside the sample Dawn patrol. Reload the sheet to see later changes.
+
+| M12 | Prototype | Review question |
+|---|---|---|
+| 46 | Saved heroes and sample patrol | Does the same person remain recognisable across sizes, including unusual hair, scars and class hats? |
+| 47 | Current and brass frames at crew, roster and dialogue sizes | Does the extra edge help the face stand out on a busy screen? |
+| 48 | Shield and alignment word | Change the preview through Good, Neutral and Evil. Can you tell them apart in greyscale? |
+| 49 | Separate class and equipment strip | Compare with equipment hidden. Does a weapon or rune help identify a hero quickly enough to justify the space? |
+| 50 | Responsive comparison and save protection | Compare a phone, a short laptop and 4K. Check that the original face and saved alignment stay unchanged. |
+
+**Recognition check** · The sample uses fixed identities for Esme, Ronan, Sela and Garth so players can compare devices. These are study examples, independent of any previous campaign. In a generated guild, two heroes shared the same visible layers under their helmets. Keep names alongside portraits and check for similar faces when testing crew selection.
+
+**Study finding** · A strip inside the frame made the border as wide as the loadout on a phone. The second pass places it below the name and shield. Crew previews show just the class icon. The enlarged reference lists item names and empty slots. Keep the campaign artwork unchanged pending recognition feedback under the [field protocol](M12.25.md).
+
+[Browser checks](../scripts/portraitChecks.ts) compare layer positions, tints and clipping, test switching heroes and alignments, and check storage before and after. Recognition and player preference still need human review.
+
 ### Next work
 
-- **46–50** · Compare the same saved heroes at roster, crew and dialogue sizes. Prototype portrait framing, badges and equipment layers. Preserve the layered faces and unusual combinations. Review the [field protocol](M12.25.md) before art approval.
+- **51–55** · Start the living town pass with the transition from the mining camp to a working guild. Keep the map and its list in sync as the first buildings open.
 
 ### M12.40 · Screen checks
 

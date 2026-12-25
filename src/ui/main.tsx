@@ -8,9 +8,11 @@ import "./town/visual.css";
 import "./town/destinations.css";
 import { applyPageWidth, applyScale } from "./settings";
 
-const practice=new URLSearchParams(location.search).get("playtest")==="town";
+const study=new URLSearchParams(location.search).get("playtest");
+const practice=study==="town";
 if(practice)isolatePracticeStorage();
 const TownStudy=lazy(()=>import("./study/TownStudy"));
+const PortraitStudy=lazy(()=>import("./study/PortraitStudy"));
 applyPageWidth();
 applyScale();
 
@@ -19,6 +21,6 @@ if (!root) throw new Error("#root element missing from index.html");
 
 createRoot(root).render(
   <StrictMode>
-    {practice?<Suspense fallback={<p>Preparing the sample town…</p>}><TownStudy/></Suspense>:<App/>}
+    {study==="portraits"?<Suspense fallback={<p>Opening the portrait book…</p>}><PortraitStudy/></Suspense>:practice?<Suspense fallback={<p>Preparing the sample town…</p>}><TownStudy/></Suspense>:<App/>}
   </StrictMode>,
 );

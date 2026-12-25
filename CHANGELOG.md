@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.46–50 · Portrait studies
+
+- Open Portrait studies from the roster or Menu → About. Choose a hero from a local save or the sample Dawn patrol. Compare the same face at crew, roster and dialogue sizes.
+- Try a brass frame, a shield with the alignment name, and a separate equipment strip. Switch to greyscale or preview another alignment without changing the hero.
+- The study opens in a separate tab. Campaign portraits and saved characters keep their existing features.
+
 ## M12.41–45 · Town and consequences
 
 - Town shows the guild you built. Watch buildings go up, follow damage straight to repairs or hide the map and use the shortcuts.

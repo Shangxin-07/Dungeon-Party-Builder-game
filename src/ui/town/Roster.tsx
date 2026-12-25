@@ -111,6 +111,7 @@ export function Roster({
       }
       summary={`${town.roster.length} in the guild${away ? `, ${away} away` : ""}`}
     >
+      <a className="link portrait-link" href="?playtest=portraits" target="_blank" rel="noopener">Portrait studies ↗</a>
       {upgrades.length>0&&<details id="review-upgrades">
         <summary>Review all level-ups · {upgrades.length} {upgrades.length===1?"hero":"heroes"}</summary>
         <p className="small">Everyone at home with upgrades waiting. Completed heroes drop off this list.</p>
