@@ -33,7 +33,8 @@
 .renown-info[open] { white-space:pre-line; }
 .town-scene { position:relative; }
 .town-scene.hide .scene-toggle { position:static; margin-bottom:6px; }
-.portraits .portrait, .hero-toggle .portrait, .orders-desk .letter .portrait {
+.portraits .portrait, .hero-toggle .portrait, .orders-desk .letter .portrait,
+.portrait-pair:not(.dialogue) .portrait {
   width:var(--face-size) !important; height:var(--face-size) !important; flex:none;
 }
 .portraits>span { max-width:100%; }
