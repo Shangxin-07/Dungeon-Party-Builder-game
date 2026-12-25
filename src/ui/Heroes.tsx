@@ -51,7 +51,7 @@ export function MoraleLog({ hero }: { hero: Hero }) {
 
 /** A tie's line, and what it does when they go down together. */
 export function tieLine(t: NonNullable<ReturnType<typeof tieBetween>>): string {
-  const parts = [tieText(t)];
+  const parts = [tieText(t).replace(/\.$/, "")];
   if (t.tie.passives?.length) parts.push(`Together: ${describePassives(t.tie.passives)} each`);
   if (t.tie.morale)
     parts.push(`${t.tie.morale.amount > 0 ? "+" : ""}${t.tie.morale.amount} morale a trip`);
