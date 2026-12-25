@@ -37,14 +37,18 @@ export function gateWatch(ix:Index,t:TownState){
   return gatewaysNow(ix,t).sort((a,b)=>rank.indexOf(a.alert)-rank.indexOf(b.alert)||a.days-b.days||b.percent-a.percent);
 }
 
-export function staffing(ix:Index,t:TownState){
-  const away=awaySet(t);
-  const posts=openPosts(ix,t).map(p=>{
+export function staffedPosts(ix:Index,t:TownState,away=awaySet(t)){
+  return openPosts(ix,t).map(p=>{
     const folk=postFolk(ix,t,p.id,away);
     const workers=postWorkers(ix,t,p.id,away);
     return {id:p.id,name:p.name,working:workers.length+folk,slots:p.slots,
       names:[...workers.map(h=>h.name),...(folk?[folk+" townsfolk"]:[])].join(", ")};
   });
+}
+
+export function staffing(ix:Index,t:TownState){
+  const away=awaySet(t);
+  const posts=staffedPosts(ix,t,away);
   const shops=openWorkshops(ix,t).map(id=>{
     const job=t.workshops[id]?.queue[0];
     const days=queueDays(ix,t,id,away)[0];

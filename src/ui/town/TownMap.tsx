@@ -1,3 +1,5 @@
+import { CampPlan, campSites } from "./map/Opening";
+import { PlotSign, RoadWagon, Shifts } from "./map/Life";
 /**
  * The town map (M8.01, DESIGN.md §19.1): the pit in the middle of town, the
  * palisade tight round it with the gate and watchtowers on it (it holds back
@@ -20,7 +22,8 @@ const HINT = "Select a building to open it, or the pit to inspect the floors.";
 export function TownMap({ town, inline=false }: { town: TownState; inline?:boolean }) {
   const scene = townScene(ix, town);
   const map = ix.lib.townMap;
-  const [said, say] = useState(HINT);
+  const [hover, say] = useState<{town:TownState;caption:string}>();
+  const said=hover?.town===town?hover.caption:scene.camp?"Select a dashed sign to plan a building, or the tents to assign miners.":HINT;
   const { x: px, y: py, rx: prx, ry: pry } = map.pit;
   const by = (shape: string) => scene.buildings.find((b) => b.art.shape === shape);
   const wall = by("wall");
@@ -29,6 +32,7 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
   const cage = by("headframe");
   const plots = scene.buildings.filter((b) => b.at);
   const last = town.pit.at(-1);
+  const proposed=campSites(town).filter(s=>!s.standing&&!s.work);
 
   /** Hover, focus and click for one thing on the map. */
   const spot = (caption: string, open: () => void, children: ReactNode, key?: string) => (
@@ -38,8 +42,9 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
       role="button"
       tabIndex={0}
       aria-label={caption}
-      onMouseEnter={() => say(caption)}
-      onFocus={() => say(caption)}
+      onPointerEnter={e=>{if(e.pointerType==="mouse")say({town,caption})}}
+      onFocus={e=>{if(e.currentTarget.matches(":focus-visible"))say({town,caption})}}
+      onBlur={()=>say(undefined)}
       onClick={open}
       onKeyDown={(e: KeyboardEvent) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -66,7 +71,7 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
         viewBox={`0 0 ${map.width} ${map.height}`}
         role="group"
         aria-label="Map of the town round the pit"
-        onMouseLeave={() => say(HINT)}
+        onMouseLeave={() => say(undefined)}
       >
         <rect width={map.width} height={map.height} fill="var(--map-ground)" />
         <Ground map={map} buildings={scene.buildings} />
@@ -154,7 +159,16 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
           </text>
         ) : null}
 
-        {scene.camp ? <Camp scene={scene} px={px} py={py} pry={pry} /> : null}
+        {scene.camp&&spot("Mining camp · Assign miners to posts",()=>showFold("posts","posts-heading"),
+          <Camp scene={scene} px={px} py={py} pry={pry}/>)}
+        {proposed.map(s=>{
+          const plot=map.plots[ix.building(s.id).art?.plot??""];
+          const x=plot?.x??px;
+          const y=plot?plot.y-55:s.id==="gate"?py+map.wall.ry+42:py-map.wall.ry;
+          return spot(s.name+" site · "+s.status,()=>showFold("buildings","building-"+s.id),
+            <PlotSign name={s.name} x={x} y={y}/>,s.id);
+        })}
+        {scene.openingDay&&<RoadWagon x={px} y={map.height-50}/>}
 
         {plots.map((b) => spot(b.caption, openBuilding(b), <OnPlot b={b} />, b.def.id))}
 
@@ -163,20 +177,7 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
         ) : null}
         {towers ? <Towers b={towers} map={map} spot={spot} open={openBuilding(towers)} /> : null}
 
-        {/* Heroes at posts and benches round the pit; townsfolk on the road in. */}
-        {Array.from({ length: Math.min(scene.working, 16) }, (_, i) => {
-          const a = Math.PI * (0.15 + (i % 8) * 0.1) + (i >= 8 ? Math.PI : 0);
-          return (
-            <circle
-              key={`w${i}`}
-              cx={px + Math.cos(a) * (prx + 14)}
-              cy={py + Math.sin(a) * (pry + 10)}
-              r={3.5}
-              fill="var(--accent)"
-              stroke="#120f0b"
-            />
-          );
-        })}
+        <Shifts scene={scene} x={px} y={py}/>
         {Array.from({ length: Math.min(scene.folk, 24) }, (_, i) => (
           <circle
             key={`f${i}`}
@@ -190,25 +191,42 @@ export function TownMap({ town, inline=false }: { town: TownState; inline?:boole
       <p className="map-caption" aria-live="polite">
         {said}
       </p>
+      {scene.camp&&<>
+        <div className="camp-stores">{scene.timber} timber · {scene.ore} iron ore · {town.gold} gold</div>
+        <CampPlan town={town}/>
+      </>}
+      <details className="shift-key">
+        <summary>{scene.working} at work · {scene.camp?"Assign miners":"View shifts"}</summary>
+        {scene.posts.map(p=><button className="btn" key={p.id} onClick={()=>showFold("posts","post-"+p.id)}>
+          {p.name} · {p.working}/{p.slots}{p.names&&" · "+p.names} →
+        </button>)}
+        {scene.benches.map(b=><button className="btn" key={b.id} onClick={()=>showFold("workshops","bench-"+b.id)}>
+          {ix.building(b.id).name} · {b.count} working →
+        </button>)}
+      </details>
     </>);
   const summary=sceneSummary(scene);
-  if (!inline) return <Fold id="townmap" title="Town map" summary={summary} defaultOpen>{drawing}</Fold>;
+  const directory=<details className="map-directory">
+    <summary>All buildings and levels</summary>
+    {scene.buildings.map(b=><button className="btn" key={b.def.id} onClick={openBuilding(b)}>
+      {b.def.name} · {b.level?"Level "+b.level:"Under construction"}{b.damaged?" · Damaged":""}
+    </button>)}
+    <button className="btn" onClick={()=>showFold("buildings","buildings-heading")}>All building plans →</button>
+  </details>;
+  if (!inline) return <Fold id="townmap" title={scene.camp?"Camp map":"Town map"} summary={summary} defaultOpen>
+    {drawing}{directory}
+  </Fold>;
   const changes=scene.buildings.filter(b=>b.work||b.damaged);
   return <section className="live-map" aria-label="Live town map">
     <h2>{ix.building("guild-hall").name} · Level {town.buildings["guild-hall"]??0}</h2>
-    <span>{summary} · {scene.working} at work</span>
+    <span>{summary}{scene.openingDay?" · The road is open":""}</span>
     {drawing}
     {changes.map(b=><button key={b.def.id} onClick={openBuilding(b)}>
       <strong className={b.damaged?"warn":""}>{b.def.name}</strong> · {b.work
         ? (b.work.repair?"Repairs":"Building level "+b.work.level)+" · "+b.work.daysLeft+(b.work.daysLeft===1?" workday left":" workdays left")
         : "Damaged · Review repairs"} →
     </button>)}
-    <details className="map-directory">
-      <summary>All buildings and levels</summary>
-      {scene.buildings.map(b=><button key={b.def.id} onClick={openBuilding(b)}>
-        {b.def.name} · {b.level?"Level "+b.level:"Under construction"}{b.damaged?" · Damaged":""}
-      </button>)}
-    </details>
+    {directory}
   </section>;
 }
 
@@ -446,13 +464,13 @@ function Camp({
   return (
     <g aria-hidden="true">
       {tents.map(([x, y], i) => (
-        <g key={i}>
-          <path
-            d={`M${x! - 16} ${y}L${x} ${y! - 20}L${x! + 16} ${y}z`}
-            fill="#8a7a5a"
-            stroke="#120f0b"
-          />
-          <path d={`M${x} ${y! - 20}L${x! - 3} ${y}`} stroke="#4a4030" />
+        <g key={i} transform={`translate(${x} ${y})`}>
+          <ellipse rx="32" ry="7" fill="#1c1810"/>
+          <path d="M-27 0L-10 -30H13L29 0Z" fill="#9a693b" stroke="#322314" strokeWidth="2"/>
+          <path d="M-27 0L-10 -30L8 0Z" fill="#d8ae70" stroke="#4a301b" strokeWidth="2"/>
+          <path d="M-18 0L-10 -18L-4 0Z" fill="#45301e"/>
+          <path d="M-10 -30L-34 2M13 -30L35 2" stroke="#eed19b"/>
+          <path d="M-12 -2L-10 -10L-8 -2Z" fill="#ffc368"/>
         </g>
       ))}
       {Array.from({ length: logs }, (_, i) => (

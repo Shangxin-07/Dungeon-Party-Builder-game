@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.50 · Portrait studies** · [Audit and three town concepts](M12.1.md) · **Next up · M12.51–55, living town**
+**M12.55 · From camp to guild** · [Audit and three town concepts](M12.1.md) · **Next up · M12.56–60, living town**
 
 ## M12 · Bringing the world to life
 
@@ -16,7 +16,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 31–40 | Navigation and crew planning | Fill two crews of four on a phone and compare both reports when they return together. |
 | 41–45 | Town and consequences · complete | Connect the live map to the overview, reflect construction and damage, and give losses and sieges their own presentation. |
 | 46–50 | Portrait studies · prototype complete | Compare recognisable saved faces at different sizes before changing any assets. |
-| 51–75 | Living town | Evolve the interactive map from camp to established settlement. Show upgrades, workers, damage, the cage and graves. Every destination also works from a list. |
+| 51–55 | From camp to guild · complete | Follow a building from its proposed site to opening day. |
+| 56–75 | Living town | Evolve the interactive map from camp to established settlement. Show upgrades, workers, damage, the cage and graves. Every destination also works from a list. |
 | 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
@@ -99,9 +100,21 @@ Open **Menu → About → Portrait studies** or **Guild → Roster → Portrait 
 
 [Browser checks](../scripts/portraitChecks.ts) compare layer positions, tints and clipping, test switching heroes and alignments, and check storage before and after. Recognition and player preference still need human review.
 
+### M12.51–55 · From camp to guild
+
+| M12 | Delivered | Player check |
+|---|---|---|
+| 51 | Mining camp and planned sites | Open the camp map. Find the tents, pit, material piles and dashed building signs. |
+| 52 | Shared camp plan | Compare the Pit Gate, Palisade and Guild Hall costs with the Buildings cards. Only the wall and Hall count towards opening. |
+| 53 | Workers at their stations | Put a miner on the seam. Check that workers disappear when away or injured, and that idle benches stay empty. |
+| 54 | The first morning as a guild | See the supply wagon, read the first shift’s names and go straight to class training. Keep the morning through a reload. |
+| 55 | Map and list parity | Reach a building or post from the list on a phone. Confirm that the seam closes and the wagon leaves the next day. |
+
+The [camp browser scenario](../scripts/campChecks.ts) uses a fresh camp for the first build and a prepared save for the last night. Skipping the opening goes straight to the established guild. Existing guilds keep their history without receiving a new opening celebration.
+
 ### Next work
 
-- **51–55** · Start the living town pass with the transition from the mining camp to a working guild. Keep the map and its list in sync as the first buildings open.
+- **56–60** · Continue the living town pass with clearer signs of working, idle and damaged services. Check workshop activity, upgrades and repairs against the building list before expanding to the Mine Cage and graveyard.
 
 ### M12.40 · Screen checks
 

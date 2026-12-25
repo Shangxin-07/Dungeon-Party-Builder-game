@@ -3,6 +3,7 @@
 import {newBody} from "../src/sim/town/bodies";
 import {crewChecks} from "./crewChecks";
 import {portraitChecks} from "./portraitChecks";
+import {campChecks} from "./campChecks";
 /** Browser checks against the production build. Only an isolated browser profile is used. */
 import {checkVisuals} from "./visual";
 import {studyCheck} from "./study";
@@ -254,6 +255,7 @@ try {
   await fits("large type on laptop");
   await studyCheck(page);
   await portraitChecks(page,save);
+  await campChecks(page);
   assert.deepEqual(errors,[]);
   console.log("Scale, dialog and saved preferences passed");
 } finally {

@@ -199,6 +199,7 @@ export function trade(ix: Index, town: TownState, index: number): TownState {
 export function checkCamp(ix: Index, t: TownState): void {
   if (!t.camp || campNeeds(ix, t).length) return;
   delete t.camp;
+  t.guildOpened = t.day;
   // Camp-only posts close; whoever was on them is free again.
   for (const p of ix.lib.posts) if (p.campOnly) delete t.posts[p.id];
   t.stash.push(...ix.lib.opening.heldStash);

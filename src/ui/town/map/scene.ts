@@ -1,3 +1,5 @@
+import { staffedPosts } from "../overviewStatus";
+import { workingHands, openWorkshops } from "../../../sim/town/workshops";
 /**
  * What the town map shows (M8, DESIGN.md §19), worked out from the town with
  * no drawing: which buildings stand where, at what level, what's going up and
@@ -27,6 +29,9 @@ export interface TownScene {
   camp: boolean;
   /** Heroes at home on a post or a workshop bench: drawn round the pit. */
   working: number;
+  posts: ReturnType<typeof staffedPosts>;
+  benches: {id:string; count:number}[];
+  openingDay: boolean;
   folk: number;
   /** Store-room piles drawn at the camp. */
   timber: number;
@@ -85,15 +90,17 @@ export function townScene(ix: Index, town: TownState): TownScene {
   buildings.sort((a, b) => (a.at?.y ?? 0) - (b.at?.y ?? 0));
 
   const away = awaySet(town);
-  const atWork = new Set<string>();
-  for (const ids of Object.values(town.posts)) for (const id of ids) atWork.add(id);
-  for (const shop of Object.values(town.workshops)) for (const id of shop.workers) atWork.add(id);
-  const working = [...atWork].filter((id) => !away.has(id)).length;
+  const posts=staffedPosts(ix,town,away);
+  const benches=openWorkshops(ix,town).map(id=>({
+    id,count:workingHands(ix,town,id,away).length
+  })).filter(b=>b.count);
+  const working=posts.reduce((n,p)=>n+p.working,0)+benches.reduce((n,b)=>n+b.count,0);
 
   return {
     buildings,
     camp: !!town.camp,
-    working,
+    openingDay: !town.camp && town.guildOpened===town.day,
+    posts,benches,working,
     folk: town.folk.count,
     timber: town.materials["timber"] ?? 0,
     ore: town.materials["iron-ore"] ?? 0,

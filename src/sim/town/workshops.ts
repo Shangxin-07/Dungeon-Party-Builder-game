@@ -241,6 +241,12 @@ function hands(
   return [...heroes, ...folk].map(h=>({...h,rate:(r:RecipeDef)=>multiplier*h.rate(r)}));
 }
 
+/** A staffed bench only counts if the first order can actually progress. */
+export function workingHands(ix:Index,t:TownState,id:string,away:ReadonlySet<string>){
+  const job=t.workshops[id]?.queue[0];
+  return !job || waitingOnParts(ix,job) ? [] : hands(ix,t,id,away);
+}
+
 /** Days left on the queue at today's pace (Infinity with nobody working). */
 export function queueDays(ix: Index, town: TownState, shopId: string, away: ReadonlySet<string>) {
   const w = shopOf(town, shopId);
@@ -259,8 +265,7 @@ export function queueDays(ix: Index, town: TownState, shopId: string, away: Read
 export function workshopDay(ix: Index, t: TownState, away: ReadonlySet<string>): Set<string> {
   const worked = new Set<string>();
   for (const [shopId, w] of Object.entries(t.workshops)) {
-    if (!w.queue.length || waitingOnParts(ix,w.queue[0]!)) continue;
-    const workers = hands(ix, t, shopId, away);
+    const workers = workingHands(ix, t, shopId, away);
     if (!workers.length) continue;
     const made: RecipeDef[] = [];
     for (const h of workers) {

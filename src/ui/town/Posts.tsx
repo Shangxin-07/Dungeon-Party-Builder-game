@@ -1,3 +1,4 @@
+import { CampPlan } from "./map/Opening";
 import { Action } from "../Controls";
 import {postSkill} from "../../sim/progression";
 /**
@@ -7,12 +8,11 @@ import {postSkill} from "../../sim/progression";
  * salvage crew and (at the camp only) the seam.
  */
 import { askConfirm } from "../Confirm";
-import { Fold } from "../Fold";
+import { Fold, showFold } from "../Fold";
 import { heroNames } from "../../content";
 import {
   assignPost,
   awaySet,
-  campNeeds,
   defence,
   postFolk, fitForPost,
   materialWords,
@@ -22,53 +22,24 @@ import {
   openPosts,
   postOf,
   postWorkers,
-  underConstruction,
   warningDays,
   type TownState,
 } from "../../sim/town";
 import { ix } from "../game";
 import type { Act } from "./shared";
 
-/** "80 gold and 4 timber", "6 timber", "60 gold". */
-export const costWords = (gold: number, materials?: Readonly<Record<string, number>>) =>
-  [...(gold ? [`${gold} gold`] : []), ...(materials ? [materialWords(ix, materials)] : [])].join(
-    " and ",
-  ) || "nothing";
-
 /** While the guild holds the mining camp: what happened, and what's left to build. */
 import { shiftBoard } from "../../sim/town/story";
 
 export function CampPanel({ town, act }: { town: TownState; act: Act }) {
   if (!town.camp) return null;
-  const needs = campNeeds(ix, town);
   return (
     <Fold id="camp" title="The mining camp" className="camp" defaultOpen>
       {town.firstShift && <p className="small reveal">{shiftBoard(town)[0]}</p>}
-      <p>
-        The miners broke into a dungeon. A Pit Gate buys time to gather timber for the Palisade.
-        The guild opens once the Palisade and Guild Hall are standing. Then the seam closes,
-        daily pay begins and your miners can train for expeditions.
-      </p>
-      <p>
-        Nobody goes down until the camp is held. Still to build:{" "}
-        {Object.entries(ix.lib.opening.unlock).map(([id, level], i, all) => {
-          const b = ix.building(id);
-          const done = (town.buildings[id] ?? 0) >= level;
-          const work = underConstruction(town, id);
-          const lvl = b.levels[level - 1]!;
-          return (
-            <span key={id} className={done ? "good" : undefined}>
-              <strong>{b.name}</strong>{" "}
-              {done
-                ? "(built)"
-                : work
-                  ? `(builders at work, ${work.daysLeft} ${work.daysLeft === 1 ? "day" : "days"} left)`
-                  : `(${costWords(lvl.cost, lvl.materials)})`}
-              {i < all.length - 1 ? ", " : "."}
-            </span>
-          );
-        })}
-      </p>
+      <p>The miners broke into a dungeon. A Pit Gate buys time while the salvage crew gathers timber. Hold the pit until the Palisade and Guild Hall stand.</p>
+      <button className="btn" onClick={()=>showFold("townmap","townmap-heading")}>View camp map →</button>
+      <button className="btn" onClick={()=>showFold("posts","posts-heading")}>Assign miners →</button>
+      <CampPlan town={town}/>
       {ix.lib.opening.trades.length ? (
         <p className="small">
           The miners will swap:{" "}
@@ -89,12 +60,7 @@ export function CampPanel({ town, act }: { town: TownState; act: Act }) {
           </span>
         </p>
       ) : null}
-      {needs.length ? (
-        <p className="small muted">
-          Build them in the Buildings panel. When the camp is held, the guild's wagons bring proper
-          kit, and parties can start going down.
-        </p>
-      ) : null}
+      <p className="small muted">When the guild opens, the seam closes and daily pay begins. Train your miners and equip them from the wagons before the first descent.</p>
       {town.day === 1 ? (
         <p className="small">
           <button
@@ -152,6 +118,7 @@ export function PostsPanel({ town, act }: { town: TownState; act: Act }) {
         ...(laidUp > 0 ? [`${laidUp} laid up`] : []),
       ].join(", ")}
     >
+      {town.camp&&<button className="btn" onClick={()=>showFold("townmap","townmap-heading")}>View camp map →</button>}
       <p className="small muted">
         Heroes at home can hold a post. They still fight any raid that gets through, and a hero who
         goes down with a party leaves their post empty until they're back.
