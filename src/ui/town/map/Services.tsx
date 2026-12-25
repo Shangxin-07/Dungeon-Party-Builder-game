@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { TownState } from "../../../sim/town";
 import { showFold } from "../../Fold";
 import { ix } from "../../game";
@@ -35,9 +36,19 @@ export function ActivitySign({b,x,y}:{b:MapBuilding;x:number;y:number}) {
 }
 
 export function ServiceList({buildings}:{buildings:MapBuilding[]}) {
+  const [filter,setFilter]=useState("All");
+  const [expanded,setExpanded]=useState(false);
   const urgent=buildings.filter(b=>b.work||b.damaged||b.bench?.waiting||b.bench?.needsWorker||b.plan.closed);
   const active=buildings.filter(b=>b.bench?.count).length;
   const idle=buildings.filter(b=>b.bench?.state==="Idle").length;
+  const groups=[
+    {name:"All",sites:buildings},
+    {name:"Repairs",sites:buildings.filter(b=>b.damaged||b.work?.repair)},
+    {name:"Workshops",sites:buildings.filter(b=>b.bench)},
+    {name:"Upgrades ready",sites:buildings.filter(b=>b.level && !b.damaged && b.plan.canAct)},
+    {name:"Construction",sites:buildings.filter(b=>b.work)},
+  ];
+  const sites=groups.find(g=>g.name===filter)!.sites;
   function card(b:MapBuilding) {
     const {def,level,plan,bench}=b;
     const repair=b.damaged&&!b.work?.repair;
@@ -59,11 +70,20 @@ export function ServiceList({buildings}:{buildings:MapBuilding[]}) {
     </article>;
   }
   return <>
-    {!!urgent.length && <div className="service-grid">{urgent.map(card)}</div>}
-    <details className="map-directory">
-      <summary>Buildings · Workshops {active} running · {idle} idle</summary>
-      <div className="service-grid">{buildings.filter(b=>!urgent.includes(b)).map(card)}</div>
+    <details className="map-directory" onToggle={e=>{
+      setExpanded(e.currentTarget.open);
+      if(!e.currentTarget.open)setFilter("All");
+    }}>
+      <summary>Directory · {buildings.length} sites · Workshops {active} running · {idle} idle</summary>
+      <label>Show <select value={filter} onChange={e=>setFilter(e.target.value)}>
+        {groups.map(g=><option key={g.name} value={g.name}>{g.name} ({g.sites.length})</option>)}
+      </select></label>
+      {expanded && <div className="service-grid">
+        {sites.length?[...sites].sort((a,b)=>a.def.name.localeCompare(b.def.name)).map(card):
+          <span role="status">No matching sites today.</span>}
+      </div>}
       <button className="btn" onClick={()=>showFold("buildings","buildings-heading")}>All building plans →</button>
     </details>
+    {!expanded && !!urgent.length && <div className="service-grid">{urgent.map(card)}</div>}
   </>;
 }

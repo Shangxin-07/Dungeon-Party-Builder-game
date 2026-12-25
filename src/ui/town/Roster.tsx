@@ -1,7 +1,13 @@
 import { Badge } from "../town/Alignment";
 import {Homes} from "./Homes";
 import { Reflection } from "./Outlook";
-import { Compare } from "./Forge";
+import {Loadout} from "./Loadout";
+import {awayLine} from "./Away";
+import {SheetAccess} from "../art/Portrait";
+import {pendingLeave} from "../../sim/town/leave";
+import {Modal} from "../Controls";
+import {mailbox} from "../tutorial/mail";
+import "./character.css";
 import {Inheritance} from "./Generations";
 import {FamilyHistory} from "./FamilyHistory";
 import {qualifications} from "../../sim/town/episodes";
@@ -19,7 +25,7 @@ import { askConfirm } from "../Confirm";
 import { ItemIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { Fold } from "../Fold";
-import { useState, type ReactNode } from "react";
+import { useContext, useRef, useState, type ReactNode } from "react";
 import type { Spend } from "../../sim/training";
 import { ClassPicker, PointsGrid, useTraining } from "./Training";
 import {
@@ -28,18 +34,14 @@ import {
   heroSheet,
   heroTitle,
   inCampClass,
-  offhandWeapon,
-  weaponAttackBonus,
   type Hero,
 } from "../../sim/hero";
 import {
   answerRaise,
   dismiss,
-  equip,
   fightsToTrain,
   kitOut,
   nextCommand,
-  offhandChoices,
   packItem,
   setLeader,
   setRow,
@@ -47,7 +49,6 @@ import {
   trainMiner,
   trainPorter,
   awaySet,
-  unequip,
   unpackItem,
   retainer,
   raiseWords,
@@ -57,13 +58,12 @@ import {
 import { ix } from "../game";
 import { StatSheet } from "../Watch";
 import { SlimBars } from "./SlimBars";
-import { useFold } from "../Fold";
 import { commandOf, leadershipOf } from "../../sim/leadership";
-import { healingNights } from "../../sim/town/read";
+import { healingNights, outingOf } from "../../sim/town/read";
 import { AbilityList, ClassList, LevelUpPicker, MoraleLog, PerkList, Personality } from "../Heroes";
 import { SLOT_NAMES, describeItem, tally, type Act } from "./shared";
 import { ROSTER_SORT_KEY } from "../settings";
-import { LAYOUT_KEYS, useStoredChoice } from "../stored";
+import { useStoredChoice } from "../stored";
 import { ROSTER_SORTS, sortRoster, type RosterSort } from "./rosterSort";
 
 /** The roster's sort, remembered in this browser (M9.26). */
@@ -86,6 +86,7 @@ export function Roster({
   const absent=awaySet(town);
   const home = town.roster.filter((h) => !absent.has(h.id));
   const away = town.roster.length - home.length;
+  const access=useContext(SheetAccess);
   const [sort, setSort] = useRosterSort();
   const upgrades=home.filter(h=>h.levelUps.length);
   const groups = sortRoster(ix, town, home, sort);
@@ -121,6 +122,8 @@ export function Roster({
         </section>)}
       </details>}
       {town.personal?.away.map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
+      {away>0&&<div className="row-buttons">{town.roster.filter(h=>absent.has(h.id)).map(h=>
+        <button key={h.id} className="btn" onClick={()=>access?.open(h.id)}>{h.name} · away ↗</button>)}</div>}
       {party}
       <Homes town={town}/>
       {!town.camp && <Settlement town={town} act={act}/>}
@@ -244,23 +247,6 @@ function TrainBox({
   );
 }
 
-/** The open card's subscreens (M9.16). */
-const HERO_TABS = [
-  { id: "stats", name: "Stats" },
-  { id: "gear", name: "Gear" },
-  { id: "story", name: "Story" },
-  { id: "growth", name: "Growth" },
-] as const;
-type HeroTab = (typeof HERO_TABS)[number]["id"];
-
-/** The subscreen last picked on any hero card, remembered in this browser. */
-const useHeroTab = () =>
-  useStoredChoice<HeroTab>(LAYOUT_KEYS.heroTab, (t) => HERO_TABS.some((x) => x.id === t), "stats");
-
-/**
- * A hero on the roster: a compact card (name, bars, anything that needs an
- * answer, party and row buttons) that opens into the full sheet on click.
- */
 export function HeroCard({
   town,
   hero: h,
@@ -275,31 +261,25 @@ export function HeroCard({
 }) {
   const preview = joining(ix,town,h);
   const inParty = town.party.includes(h.id) || town.porters.includes(h.id);
-  const rec = town.records[h.id];
-  const sheet = heroSheet(ix, h);
-  const supplies = tally(town.stash.filter((id) => ix.item(id).slot === "consumable"));
-  const packFull = h.pack.length >= sheet.derived.carrySlots;
+  const sheet = heroSheet(ix,h);
+  const access=useContext(SheetAccess);
+  const toggle=()=>access?.open(h.id);
   const miner = inCampClass(ix, h);
-  const [open, toggle] = useFold(`hero-${h.id}`, false);
   const tier = fatigueTier(ix, h);
   const low = h.morale < ix.lib.morale.low;
   const trainReady = h.porter && !fightsToTrain(ix, h);
   const cmd = nextCommand(ix, town);
   const leads = !h.porter && cmd.leader?.id === h.id;
-  const [picked, pickTab] = useHeroTab();
-  // Porters have no Growth screen.
-  const tab = picked === "growth" && h.porter ? "stats" : picked;
-
   return (
     <li
       id={pageId ? `hero-card-${h.id}` : undefined}
-      className={`hero-card compact${inParty ? " in-party" : ""}${open ? " open" : ""}`}
+      className={`hero-card compact${inParty ? " in-party" : ""}`}
     >
       <button
         type="button"
         className="hero-toggle"
-        aria-expanded={open}
-        title={open ? "Hide the full sheet" : "Show the full sheet"}
+        aria-haspopup="dialog"
+        title="Open character sheet"
         onClick={toggle}
       >
         <Portrait hero={h} size={44} />
@@ -328,11 +308,9 @@ export function HeroCard({
           ].join(" · ")}
         </p>
       ) : null}
-      {low&&<MoraleLog hero={h}/>}
       <Reflection town={town} h={h} act={act} />
-      <TimeOff town={town} h={h} act={act}/>
-      <Memories town={town} h={h} act={act} />
-      {open ? null : <KitStrip hero={h} slots={sheet.derived.carrySlots} />}
+      {!town.camp&&pendingLeave(town).some(q=>q.id===h.id)&&<TimeOff town={town} h={h} act={act}/>}
+      <KitStrip hero={h} slots={sheet.derived.carrySlots} />
       {miner && !town.camp ? <MinerTraining town={town} hero={h} act={act} /> : null}
       {trainReady ? <PorterTraining hero={h} act={act} /> : null}
       {h.levelUps.length > 0 ? (
@@ -410,128 +388,20 @@ export function HeroCard({
             Make leader
           </button>
         ) : null}
-        <button type="button" className="link small" aria-expanded={open} onClick={toggle}>
-          {open ? "Less" : "More"}
+        <button type="button" className="link small" aria-haspopup="dialog" onClick={toggle}>
+          Character sheet
         </button>
       </div>
 
-      {open ? (
-        <div className="hero-body-tabs">
-          <nav className="seg hero-tabs" aria-label={`${h.name}'s sheet`}>
-            {HERO_TABS.filter((t) => t.id !== "growth" || !h.porter).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className={tab === t.id ? "on" : ""}
-                aria-pressed={tab === t.id}
-                onClick={() => pickTab(t.id)}
-              >
-                {t.name}
-              </button>
-            ))}
-          </nav>
-          {tab === "stats" ? (
-            <div className="hero-tab">
-              <StatSheet hero={h} full />
-              {!low&&<MoraleLog hero={h} />}
-              {h.injuries.length ? (
-                <ul className="injuries small">
-                  {h.injuries.map((inj) => {
-                    const def = ix.injury(inj.id);
-                    return (
-                      <li key={inj.id} className="warn">
-                        {def.name} <span className="muted">({def.description})</span>, {healingNights(ix,town,inj.days)}{" "}
-                        {healingNights(ix,town,inj.days) === 1 ? "day" : "days"} to heal
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
-              {h.porter && !trainReady ? <PorterTraining hero={h} act={act} /> : null}
-              {miner && town.camp ? <MinerTraining town={town} hero={h} act={act} /> : null}
-            </div>
-          ) : null}
-          {tab === "gear" ? (
-            <div className="hero-tab">
-              <HeroGear town={town} hero={h} act={act} supplies={supplies} packFull={packFull} />
-            </div>
-          ) : null}
-          {tab === "story" ? (
-            <div className="hero-tab">
-              <Personality hero={h} town={town} />
-              <History town={town} hero={h} act={act} />
-            </div>
-          ) : null}
-          {tab === "growth" ? (
-            <div className="hero-tab">
-              <ClassList hero={h} town={town} />
-              <PerkList hero={h} />
-              <AbilityList hero={h} />
-              <LeaderRecordList hero={h} town={town} />
-            </div>
-          ) : null}
-          <p className="record muted small">
-            {rec
-              ? `${rec.trips} ${rec.trips === 1 ? "trip" : "trips"}, ${rec.kills} kills, joined day ${rec.joined}.`
-              : null}{" "}
-            <button
-              type="button"
-              className="link danger"
-              onClick={async () => {
-                if (
-                  await askConfirm({
-                    message: `Dismiss ${h.name}? Their gear stays with the guild.`,
-                    ok: "Dismiss",
-                    danger: true,
-                  })
-                )
-                  act((t) => dismiss(ix, t, h.id));
-              }}
-            >
-              Dismiss
-            </button>
-          </p>
-        </div>
-      ) : null}
     </li>
   );
 }
 
-/**
- * A blade in the off hand (M9.04): what its second blow does, in numbers, or
- * why it isn't striking.
- */
-function offhandLine(h: Hero, attack: number): string {
-  const off = offhandWeapon(ix, h);
-  const main = h.equipment.weapon ? ix.item(h.equipment.weapon) : undefined;
-  if (!off)
-    return main?.ranged
-      ? `idle: the ${main.name.toLowerCase()} takes both hands`
-      : "idle: their classes can't fight with it";
-  const atk = Math.max(1, attack + weaponAttackBonus(off.item) - weaponAttackBonus(main));
-  const scale = 1 + off.damagePercent / 100;
-  const lo = Math.round(Math.ceil(atk / 2) * scale);
-  const hi = Math.round(atk * scale);
-  return `strikes again after each blow at one foe: ${100 + off.damagePercent}% damage, ${lo}-${hi} before armour`;
-}
-
-/** Equipment slots with swap/take off, and the pack. */
-function HeroGear({
-  town,
-  hero: h,
-  act,
-  supplies,
-  packFull,
-}: {
-  town: TownState;
-  hero: Hero;
-  act: Act;
-  supplies: [string, number][];
-  packFull: boolean;
-}) {
-  const sheet = heroSheet(ix, h);
-  return (
-    <>
+function HeroGear({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
+  const sheet=heroSheet(ix,h);
+  const supplies=tally(town.stash.filter(id=>ix.item(id).slot==="consumable"));
+  const packFull=h.pack.length>=sheet.derived.carrySlots;
+  return <>
       <h4>
         Gear{" "}
         <button
@@ -548,67 +418,7 @@ function HeroGear({
           Kit out
         </button>
       </h4>
-      <Compare h={h} town={town} act={act}/>
-      <ul className="gear-slots gear-rows">
-        {EQUIP_SLOTS.map((slot) => {
-          const id = h.equipment[slot];
-          // The off hand also takes a second blade, for classes that dual-wield (M9.04).
-          const spare = tally([
-            ...town.stash.filter((x) => ix.item(x).slot === slot),
-            ...(slot === "offhand" ? offhandChoices(ix, town, h) : []),
-          ]);
-          const wear = id ? ix.item(id).gear?.wear : undefined;
-          const rune = id ? ix.item(id).enchantment : undefined;
-          const blade = slot === "offhand" && id && ix.item(id).slot === "weapon";
-          const about = id
-            ? `${ix.item(id).name}: ${blade ? offhandLine(h, sheet.derived.attack) : describeItem(ix.item(id))}`
-            : `${SLOT_NAMES[slot]}: none`;
-          return (
-            <li key={slot} title={about}>
-              <ItemSlot id={id} size={28} empty={about} />
-              <span className="gear-name">
-                <span className="muted small">{SLOT_NAMES[slot]}</span>
-                <span>{id ? ix.item(id).name : <span className="muted">none</span>}</span>
-                {!!wear && <span className={wear>=6?"warn":"small"}>{wear}/12 wear</span>}
-                {rune && <span className="small good">+{rune.percent}% weapon damage vs {rune.tag}</span>}
-              </span>
-              <span className="gear-actions">
-                {spare.length ? (
-                  <select
-                    value=""
-                    aria-label={`Swap ${SLOT_NAMES[slot].toLowerCase()}`}
-                    onChange={(e) => {
-                      const x = e.target.value;
-                      act((t) =>
-                        equip(ix, t, h.id, x, ix.item(x).slot === slot ? undefined : slot),
-                      );
-                    }}
-                  >
-                    <option value="">{id ? "Swap…" : "Equip…"}</option>
-                    {spare.map(([x, n]) => (
-                      <option key={x} value={x}>
-                        {ix.item(x).name}
-                        {n > 1 ? ` (${n})` : ""}
-                      </option>
-                    ))}
-                  </select>
-                ) : null}
-                {id ? (
-                  <button
-                    type="button"
-                    className="link small"
-                    title={`Take off the ${ix.item(id).name.toLowerCase()}`}
-                    onClick={() => act((t) => unequip(ix, t, h.id, slot))}
-                  >
-                    ✕
-                  </button>
-                ) : null}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
+      <Loadout town={town} h={h} act={act}/>
       <h4>
         Pack{" "}
         <span className="muted small">
@@ -659,7 +469,6 @@ function HeroGear({
         ) : null}
       </div>
     </>
-  );
 }
 
 /** Their time leading (M7.05): Leadership and command, traits, and grudges they hold. */
@@ -776,7 +585,6 @@ function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
   return <section className="hero-tab small">
     {!h.porter&&!h.untrained&&<>
       <Inheritance town={town} h={h} act={act}/>
-      <FamilyHistory town={town} h={h}/>
       {!!record.qualifications?.length&&<div>Qualifications · {record.qualifications.map(i=>qualifications[i]).join(" · ")}</div>}
       {record.paired&&<div><strong>{record.paired.title} · {record.paired.name}</strong> · {record.paired.finished?"Finished on day "+record.paired.finished:record.paired.closed?"Set aside":"Complete a delve together to floor 2 or deeper · +1 trust each"}</div>}
       <strong>{stage?path.title:"Personal trail"} · {stage}/3</strong>
@@ -807,4 +615,78 @@ function History({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
       <p>Day {record.joined} · I joined the guild.</p>
     </details>
   </section>;
+}
+
+const sections=["Readiness","Gear","Stats","Growth","Personality","Relationships","History"] as const;
+
+export function CharacterSheet({town,hero:h,act,close,read,error}:{
+  town:TownState;hero:Hero;act:Act;close:()=>void;read:(id:string)=>void;error?:string;
+}){
+  const [tab,pick]=useState<typeof sections[number]>("Readiness");
+  const body=useRef<HTMLDivElement>(null);
+  const out=outingOf(town,h.id);
+  const leave=town.personal?.away.find(a=>a.id===h.id);
+  const locked=!!(leave||out||town.closed);
+  const post=Object.keys(town.posts).find(id=>town.posts[id]?.includes(h.id));
+  const bench=Object.keys(town.workshops).find(id=>town.workshops[id]?.workers.includes(h.id));
+  const duty=out?out.name+" · "+awayLine(town,out).text:
+    leave?(leave.returns===undefined?"On leave · expected day ":"Absent · expect word day ")+leave.back:
+    bench?"Assigned · "+ix.building(bench).name:post?"Assigned · "+ix.post(post).name:"At home";
+  const rec=town.records[h.id];
+  const tasks=town.camp||locked?[]:mailbox(ix,town).tasks.filter(q=>q.m.hero?.id===h.id);
+  const crews=town.parties.filter(p=>p.heroes.includes(h.id)||p.porters.includes(h.id)).map(p=>p.name);
+  return <Modal kind="inbox" name={h.name+" · character sheet"} close={close}>
+    <article className="character">
+      <header>
+        <Portrait hero={h} size={76}/>
+        <div><h2>{h.name} {h.surname}</h2><Badge hero={h}/> {heroTitle(ix,h)}
+          <div className="duty">{duty}</div></div>
+        <button onClick={close}>Close</button>
+      </header>
+      <nav aria-label="Character sections">{sections.map(name=>
+        <button key={name} aria-pressed={tab===name} onClick={()=>{pick(name);body.current?.scrollTo(0,0)}}>{name}</button>)}</nav>
+      <div className="character-body" ref={body}>
+        {error&&<p role="alert">{error}</p>}
+        {locked&&<p className="warn">Read only · {out?"last known condition at departure":duty}</p>}
+        {tab==="Readiness"&&<div className="sheet-columns">
+          <section><h3>Condition</h3><SlimBars hero={h} more/>
+            <p>{fatigueTier(ix,h)?.name??"Rested"} · {h.row} row{crews.length?" · "+crews.join(", "):""}</p>
+            {h.injuries.map(i=><p key={i.id} className="warn">{ix.injury(i.id).name} · {healingNights(ix,town,i.days)} {healingNights(ix,town,i.days)===1?"night":"nights"} to heal. {ix.injury(i.id).description}</p>)}
+            <MoraleLog hero={h}/>
+            <p>{retainer(ix,h)} gold per day at home · {shareUnits(ix,h)} {shareUnits(ix,h)===1?"share":"shares"}{h.owed?" · owed "+h.owed+" gold":""}</p>
+            <KitStrip hero={h} slots={heroSheet(ix,h).derived.carrySlots}/>
+          </section>
+          <section><h3>Requests & duties</h3>
+            {!!h.levelUps.length&&<button onClick={()=>pick("Growth")}>Growth · {h.levelUps.length} {h.levelUps.length===1?"level-up":"level-ups"} waiting</button>}
+            {tasks.map(q=><button key={q.m.id} onClick={()=>read(q.m.id)}>{q.m.title}{q.due?" · day "+q.due:""} →</button>)}
+            {locked?<p>Review requests when they return.</p>:!tasks.length&&!h.raiseAsk&&!h.levelUps.length&&!pendingLeave(town).some(q=>q.id===h.id)&&<p>No decisions waiting.</p>}
+            {!locked&&<>
+              {h.raiseAsk&&<p>{raiseWords(h.raiseAsk)} <button onClick={()=>act(t=>answerRaise(ix,t,h.id,true))}>Agree</button> <button onClick={()=>act(t=>answerRaise(ix,t,h.id,false))}>Refuse</button></p>}
+              <TimeOff town={town} h={h} act={act}/>
+            </>}
+          </section>
+        </div>}
+        {tab==="Gear"&&(locked?<><Loadout h={h} town={town}/><KitStrip hero={h} slots={heroSheet(ix,h).derived.carrySlots}/></>:<HeroGear town={town} hero={h} act={act}/>)}
+        {tab==="Stats"&&<StatSheet hero={h} full/>}
+        {tab==="Growth"&&<>
+          {!locked&&h.levelUps.length>0&&<LevelUpPicker key={h.levelUps[0]?.level} hero={h} town={town} act={act}/>}
+          {locked&&(h.porter||inCampClass(ix,h))&&<p>Training is available at home.</p>}
+          {h.porter?!locked&&<PorterTraining hero={h} act={act}/>:inCampClass(ix,h)?!locked&&<MinerTraining town={town} hero={h} act={act}/>:<>
+            <ClassList hero={h} town={town}/><PerkList hero={h}/><AbilityList hero={h}/><LeaderRecordList hero={h} town={town}/>
+          </>}
+        </>}
+        {tab==="Personality"&&<><Personality hero={h} town={town}/><MoraleLog hero={h}/></>}
+        {tab==="Relationships"&&<><FamilyHistory town={town} h={h}/><Memories town={town} h={h} act={locked?undefined:act}/></>}
+        {tab==="History"&&<>
+          {rec&&<p>Joined day {rec.joined} · {rec.trips} trips · {rec.kills} kills</p>}
+          <fieldset disabled={locked}><History town={town} hero={h} act={act}/></fieldset>
+          {!locked&&<button className="danger" onClick={async()=>{
+            if(await askConfirm({message:"Dismiss "+h.name+"? Their gear stays with the guild.",ok:"Dismiss",danger:true})){
+              act(t=>dismiss(ix,t,h.id));close();
+            }
+          }}>Dismiss {h.name}</button>}
+        </>}
+      </div>
+    </article>
+  </Modal>;
 }

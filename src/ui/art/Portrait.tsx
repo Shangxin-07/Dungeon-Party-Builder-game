@@ -138,6 +138,8 @@ function Part({ layer, cell, head, filter, shoulders }: {
 
 export const BorrowedHair=createContext<Record<string,{id:string;name:string}>|undefined>(undefined);
 
+export const SheetAccess=createContext<{ids:Set<string>;open:(id:string)=>void}|null>(null);
+
 export function Portrait({
   hero,
   size = 48,
@@ -150,6 +152,8 @@ export function Portrait({
   className?: string;
 }) {
   const f = faceOf(hero, risen || /, Risen$/.test(hero.name));
+  const access=useContext(SheetAccess);
+  const link=access?.ids.has(hero.id)?access:undefined;
   const donors=useContext(BorrowedHair);
   const donor=!f.risen && donors?.[hero.id];
   const borrowed=donor?faceOf({...donor,classId:hero.classId}):undefined;
@@ -163,7 +167,11 @@ export function Portrait({
     <span
       className={`portrait${f.risen ? " risen" : ""} ${className}`}
       style={{ width: size, height: size, borderColor: frame?.frame }}
-      role="img"
+      role={link?"button":"img"}
+      tabIndex={link?0:undefined}
+      aria-haspopup={link?"dialog":undefined}
+      onClick={link?e=>{e.stopPropagation();e.currentTarget.focus({preventScroll:true});link.open(hero.id)}:undefined}
+      onKeyDown={link?e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();link.open(hero.id)}}:undefined}
       aria-label={`${hero.name}'s portrait${frame ? `, ${frame.name}` : ""}`}
       title={donor ? hero.name+" has "+donor.name+"’s hair" : frame ? `${hero.name} (${frame.name})` : undefined}
     >

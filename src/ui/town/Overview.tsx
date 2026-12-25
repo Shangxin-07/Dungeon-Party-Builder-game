@@ -1,5 +1,4 @@
-import { CageLink } from "./Cage";
-import { cageStatus } from "./cageStatus";
+import { awaySet } from "../../sim/town";
 import { OpeningDay } from "./map/Opening";
 import { TownMap } from "./TownMap";
 import type { TownState } from "../../sim/town";
@@ -61,7 +60,15 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const {tasks,paused,unread}=mailbox(ix,town);
   const letter=tasks[0];
-  const cage=picture==="hide"?cageStatus(town):undefined;
+  const away=awaySet(town);
+  const absent=town.roster.filter(h=>away.has(h.id)).length;
+  function jump(selector:string) {
+    const target=document.querySelector<HTMLElement>(".living-town "+selector);
+    if(!target)return;
+    if(target.parentElement instanceof HTMLDetailsElement)target.parentElement.open=true;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"start"});
+  }
   const {shops,posts}=staffing(ix,town);
   const smith=shops.find(s=>s.id==="blacksmith"&&s.paused);
   const rescue=town.sites.flatMap(site=>{
@@ -77,8 +84,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
         onClick={()=>setPicture(picture==="show"?"hide":"show")}>
         {picture==="show"?"Hide map":"Show map"}
       </button>
-      <div id="town-drawing" hidden={picture==="hide"}>{picture==="show"&&<TownMap town={town} inline/>}</div>
-      {cage && <CageLink status={cage}/>}
+      <TownMap town={town} inline hideDrawing={picture==="hide"}/>
       <div className="valley" id="valley">
       {destinations.map(([label,fold,style,target])=>
         <button key={style} className={style} onClick={()=>style==="hall"&&onCrews?onCrews():style==="smith"&&smith?showFold("workshops","bench-blacksmith"):showFold(fold,target??fold+"-heading")}>{label}
@@ -86,17 +92,15 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
     </div></div>
     <section className="orders-desk">
       <h2>Morning orders</h2>
+      <nav className="town-jumps" aria-label="Jump within Town">
+        <button onClick={()=>jump(".filed-crews button")}>Crews <span>{town.roster.length-absent} home · {absent} away</span></button>
+        <button onClick={()=>jump(".map-directory summary")}>Directory</button>
+        <button onClick={()=>jump(".town-links summary")}>Staffing</button>
+        <button onClick={()=>jump(".town-links > button")}>Shortcuts</button>
+      </nav>
       <OpeningDay town={town}/>
       {rescue.map(r=><button key={r.site.id} onClick={()=>showFold("lost","site-"+r.site.id)}>
         <strong className="warn">Rescue · floor {r.site.floor}</strong> · {r.text} →</button>)}
-      {shops.filter(s=>s.paused).map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
-        <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
-      {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
-      {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
-        <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t)} · Read report →</button>)}
-      {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
-        <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
-      {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}
       {letter&&<button className="letter" onClick={()=>read(letter.m.id)}>
         <span className="letter-head">
           {letter.m.hero&&<Portrait hero={letter.m.hero} size={44}/>}
@@ -112,6 +116,14 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
         <button onClick={()=>openInbox()}>Decisions ({tasks.length}){paused.length>0&&" · "+paused.length+" paused"}</button>
         <button onClick={()=>openInbox("Stories")}>Stories ({unread.length} new)</button>
       </div>
+      {shops.filter(s=>s.paused).map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
+        <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
+      {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
+      {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
+        <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t)} · Read report →</button>)}
+      {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
+        <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
+      {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}
       <button className="advisor-visit" onClick={()=>read()}>Visit the advisor →</button>
     </section>
     <Crews town={town} onCrews={onCrews}/>

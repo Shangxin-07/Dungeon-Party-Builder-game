@@ -178,7 +178,8 @@ export function preparation(ix: Index, t: TownState, party: Hero[]) {
   if (!supplies) issues.push("no healing supplies");
   issues.push(...equipmentAdvice(ix, floor, party));
   if (!guard) issues.push("no home guard");
-  if (walls < defence(ix, t, awaySet(t))) issues.push("posts lose defence");
+  const before = defence(ix, t, awaySet(t));
+  if (walls < before) issues.push("Defence if sent · "+before+" → "+walls);
   return { issues, guard, walls, supplies, front: party.filter(h => h.row === "front").length };
 }
 

@@ -1894,9 +1894,16 @@ sup.down {
   font-family: inherit;
 }
 
+.townmap .map-label, .townmap .map-work {
+  paint-order: stroke fill;
+  stroke: #151711;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
 .townmap .map-label {
-  font-size: 10px;
-  fill: var(--muted);
+  font-size: 12px;
+  fill: #ffedc9;
 }
 
 .townmap .map-work {

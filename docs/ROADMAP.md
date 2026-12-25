@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.70 · Graveyard and town history** · [Audit and three town concepts](M12.1.md) · **Next up · M12.71–75, mature settlement review**
+**M12.85 · Character sheets and equipment comparisons** · [Audit and three town concepts](M12.1.md) · **Next up · M12.86–90, attributes and progression**
 
 ## M12 · Bringing the world to life
 
@@ -20,8 +20,12 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 56–60 | Town services · complete | Find stalled work, check upgrade times and review repairs from the map or building list. |
 | 61–65 | Mine Cage · complete | Check the deepest landing and remaining rides at the pit. Reach the winch with the map hidden. |
 | 66–70 | Graveyard and town history · complete | Follow a name from the Graveyard to a friend, a tribute or a recorded return from the Temple. |
-| 71–75 | Living town review | Review a mature settlement on phone and desktop with and without the map. |
-| 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
+| 71–75 | Mature settlement review · complete | Find crews, staff, repairs and upgrades with or without the map, from a small phone to 4K. |
+| 76–80 | Character sheets · complete | Open a hero from Town, review their readiness and return to the same crew. |
+| 81–85 | Equipment comparisons · complete | Weigh a replacement against the hero’s current and repaired gear before spending gold. |
+| 86–90 | Attributes and progression | Explain individual modifiers, class paths, abilities and milestones. |
+| 91–95 | Personality and relationships | Connect alignment, ambitions, morale and trust to the decisions behind them. |
+| 96–100 | Personal history and review | Follow a loss from a survivor to a memorial and an heir. Review the complete sheet. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
@@ -153,9 +157,40 @@ The [camp browser scenario](../scripts/campChecks.ts) uses a fresh camp for the 
 
 [Memorial tests](../src/ui/town/remembrance.test.ts) cover identity, burial, resurrection and the boundary between reported and undiscovered events. [Browser checks](../scripts/memorialChecks.ts) follow the same saved guild through two outcomes at phone and 4K widths. Older records without a matching hero ID keep the details they recorded.
 
+### M12.71–75 · Mature settlement review
+
+A copy of a day-100 guild with all 18 sites built, two damaged buildings and two saved crews put the first Town shortcut 2,519 pixels down at 360 × 800. At 4K it still sat below the first screen. Hiding the map also removed the directory. Morning orders now links directly to the sections a player needs.
+
+| M12 | Delivered | Player check |
+|---|---|---|
+| 71 | Morning orders | Check home and away counts, jump to crews and read the projected defence before sending. Personal requests precede routine work notices. |
+| 72 | Map legibility | Read larger outlined building names on desktop. On phones, find the same sites by name in the directory. |
+| 73 | Building directory | Filter alphabetically listed sites by repairs, workshops, available upgrades or construction. Close the directory to see urgent work again. |
+| 74 | Map preferences and navigation | Hide the map without losing the directory, Mine Cage or repairs. Jump to staffing and shortcuts. Return from a damaged building to the same filtered card. |
+| 75 | Mature settlement browser checks | Exercise both map settings at 320, 360, 1,366 and 3,840 pixels, keyboard navigation on laptop and 200% text on phone. |
+
+[Repeatable browser scenario](../scripts/settlementChecks.ts) uses an isolated day-100 fixture with a crew below, an unstaffed Blacksmith and two damaged buildings. This is a layout review, not a balance playthrough.
+
+### M12.76–85 · Character sheets and equipment comparisons
+
+| M12 | Delivered | Player check |
+|---|---|---|
+| 76 | Guild portrait access | Tap a hero on the Town crew card, then close the sheet without opening the crew editor. |
+| 77 | Persistent identity | Check the layered portrait, name, alignment, class and activity while moving between sections. |
+| 78 | Readiness first | Review health, fatigue, morale, injuries, pay, duty, crew membership and outstanding requests. |
+| 79 | Personal sections | Find stats, growth, personality, relationships and diary entries without expanding the roster. |
+| 80 | Away and return paths | Inspect a deployed hero without revealing an expedition result. Use Escape to return to the portrait. |
+| 81 | Equipment by slot | Inspect condition, special effects, items in stores and available purchases. |
+| 82 | Hero totals | Compare signed changes to derived stats, skills, resistances and bonuses, including trade-offs. |
+| 83 | Secondary effects | Check row changes, second strikes, abilities, rune loss, gear morale and the draft floor. |
+| 84 | Repair or replace | Compare the repaired baseline, material costs, payroll and gold left. Equip, purchase, remove, repair or reforge explicitly. |
+| 85 | Responsive checks | Preview, cancel, repair and swap from phone to 4K. Confirm that the roster shows the same equipment. |
+
+[Comparison tests](../src/ui/town/gearComparison.test.ts) check previews against the game transactions. [Browser checks](../scripts/characterChecks.ts) exercise the seven sections and return paths. Existing equipment rules apply. Ranged weapons displace a second blade and retain a shield. Gear morale estimates exclude leadership and other events on the trip.
+
 ### Next work
 
-- **71–75** · Review a mature settlement on phone and desktop. Check busy map labels, long lists, keyboard routes, larger text and the same tasks with the map hidden.
+- **86–90** · Explain how each attribute and ability is calculated, then follow a hero through their next class or perk choice.
 
 ### M12.40 · Screen checks
 

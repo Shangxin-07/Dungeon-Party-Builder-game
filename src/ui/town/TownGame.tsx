@@ -10,7 +10,7 @@ import {confirmDeparture} from "./departure";
 import {Watch} from "./Council";
 import { GuildDesk } from "./GuildDesk";
 import { Briefing } from "./Briefing";
-import { BorrowedHair } from "../art/Portrait";
+import { BorrowedHair, SheetAccess } from "../art/Portrait";
 /**
  * The town game: load or start a save, then lay out the town's panels.
  */
@@ -57,7 +57,7 @@ import { TripTown } from "./Trip";
 import { DebriefPanel } from "./Debrief";
 import { AwayPanel, awayLine } from "./Away";
 import { PartyPanel, SendButton } from "./Party";
-import { Roster } from "./Roster";
+import { Roster, CharacterSheet } from "./Roster";
 import { Recruits } from "./Recruits";
 import { Market } from "./Market";
 import { Buildings } from "./Buildings";
@@ -190,6 +190,8 @@ export function TownPlay({ initial }: { initial: Game }) {
   const [game, setGame] = useState(initial);
   const { slot, town } = game;
   const setTown = (t: TownState) => setGame((g) => ({ ...g, town: preserveMail(ix,g.town,t) }));
+  const [sheetId,openSheet]=useState<string>();
+  const selected=town.roster.find(h=>h.id===sheetId);
   const [shelf,setShelf]=useState<Shelf>();
   useEffect(()=>{
     const show=(e:Event)=>{setWatching(false);setShelf((e as CustomEvent<Shelf>).detail);};
@@ -529,6 +531,10 @@ export function TownPlay({ initial }: { initial: Game }) {
         <button aria-current={!home&&(tab==="pit"||tab==="debrief")?"page":undefined} onClick={()=>showFold("pit","pit-heading")}>Pit</button>
         <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>destination("journal")}>Journal</button>
       </nav>}
+      <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
+      {selected&&<CharacterSheet key={selected.id} town={town} hero={selected} act={act}
+        close={()=>openSheet(undefined)} error={error} read={id=>{openSheet(undefined);read(id)}}/>}
+      <SheetAccess.Provider value={{ids:new Set(town.roster.map(h=>h.id)),open:openSheet}}>
       <div className="town-top">
         <TownBar
           town={town}
@@ -617,7 +623,6 @@ export function TownPlay({ initial }: { initial: Game }) {
           {error}
         </p>
       ) : null}
-      <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
       {shelf&&<Inbox initial={shelf} town={town} read={read} close={()=>setShelf(undefined)}/>}
       {!town.camp&&!crisis&&<div hidden={!home} key={slot}>
         <Overview onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
@@ -680,6 +685,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           </FoldGroup>
         </div>
       </div>
+      </SheetAccess.Provider>
       </BorrowedHair.Provider>
     </section>
   );
