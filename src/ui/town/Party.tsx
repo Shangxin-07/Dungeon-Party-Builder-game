@@ -48,6 +48,7 @@ import {
   fmtCommand,
   nextCommand,
   setLeader,
+  setRow,
   launchWarnings,
   partyOnFile,
   pickParty,
@@ -302,7 +303,7 @@ export function PartyPanel({
       actions={<SendButton town={town} onLaunch={onLaunch} />}
       title={
         <>
-          The party{" "}
+          <span>Expedition draft</span>{" "}
           <span className="muted">
             ({party.length} {party.length === 1 ? "hero" : "heroes"})
             <Mix heroes={party}/>
@@ -310,6 +311,21 @@ export function PartyPanel({
         </>
       }
     >
+      {!!party.length&&<details className="draft-tools">
+        <summary>{town.restoreCrew?"Temporary crew":filedCrew(town)?.name??"Unsaved crew"} · Formation &amp; substitutions</summary>
+        <p>Row changes follow the hero. The saved lineup stays the same until you update it.</p>
+        {town.roster.filter(h=>!h.porter&&!awaySet(town).has(h.id)).map(h=>{
+          const picked=town.party.includes(h.id);
+          return <div key={h.id} className="crew-actions">
+            <button className="btn" aria-pressed={picked} onClick={()=>act(t=>toggleParty(ix,t,h.id))}>
+              {picked?"Remove":"Add"} {h.name} · {ix.cls(h.classId).name} <Badge hero={h}/>
+            </button>
+            {picked&&<button className="btn" onClick={()=>act(t=>setRow(ix,t,h.id,h.row==="front"?"back":"front"))}>
+              {h.row==="front"?"Move to back":"Move to front"}</button>}
+          </div>;
+        })}
+        <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review saved orders &amp; updates</button>
+      </details>}
       {target ? (
         <p className="mission">
           {town.orders.mission === "rescue" ? "Rescue party" : "Recovery party"}: down to floor{" "}

@@ -1,6 +1,6 @@
 import type { Hero } from "../hero";
 import type { Index } from "../library";
-import { awaySet, healingBonus, maxHp, standing } from "./read";
+import { awaySet, healingNights, maxHp, standing } from "./read";
 import { TownError, type TownState } from "./state";
 import { book, edit, news } from "./internal";
 
@@ -8,8 +8,7 @@ import { book, edit, news } from "./internal";
 export function restDays(ix: Index, h: Hero, t?: TownState) {
   const threshold = ix.lib.wear.tiers[0]!.at;
   const fatigue = Math.floor((h.fatigue - threshold) / ix.lib.wear.restPerDay) + 1;
-  const healing = 1 + (t ? healingBonus(ix, t) : 0);
-  return Math.max(0, fatigue, ...h.injuries.map((i) => Math.ceil(i.days / healing)));
+  return Math.max(0, fatigue, ...h.injuries.map((i) => t?healingNights(ix,t,i.days):Math.ceil(i.days)));
 }
 
 const treatments = {

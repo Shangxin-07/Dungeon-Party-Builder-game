@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.30 · Town typography, colour and focus** · [Audit and three town concepts](M12.1.md) · **Next up · M12.31–35, portrait and alignment studies**
+**M12.40 · Building two crews** · [Audit and three town concepts](M12.1.md) · **Next up · M12.41–45, living town and significant events**
 
 ## M12 · Bringing the world to life
 
@@ -12,7 +12,10 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 |---|---|---|
 | 1 | [UI audit and three town overview mockups](M12.1.md) · complete | Compare one morning under three visual directions. Living Town (B) selected, with personal letters from A and the siege comparison from C. |
 | 2–25 | Interface foundations | Prototype the overview, navigation, common controls, decision inbox, shortcuts, compact view and return paths. Resolve a stalled bench and find the same crew again on phone and desktop. |
-| 26–50 | Visual identity | Agree typography, colour, portrait, equipment, building and bestiary treatments. Test real labels and contrast before producing a full asset set. |
+| 26–30 | Visual identity | Typography, colour, hierarchy, alignment and focus checks. |
+| 31–40 | Navigation and crew planning | Fill two crews of four on a phone and compare both reports when they return together. |
+| 41–45 | Town and consequences | Connect the live map to the overview, reflect construction and damage, and give losses and sieges their own presentation. |
+| 46–50 | Portrait studies | Compare recognisable saved faces at different sizes before changing any assets. |
 | 51–75 | Living town | Evolve the interactive map from camp to established settlement. Show upgrades, workers, damage, the cage and graves. Every destination also works from a list. |
 | 76–100 | Characters | Bring equipment, relationships, family, ambitions, memories and consequences into hero sheets. Follow a loss from a survivor to a memorial and an heir. |
 | 101–125 | Expeditions | Illustrate floors, room progress, encounters, status effects and replay timelines. Explain a retreat without revealing an absent party’s outcome early. |
@@ -51,9 +54,31 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 - **28 · Contrast and letters** · Separate the sender and deadline from the subject. Stamp urgent and due-today requests. Use the same paper and ink in the conversation and archive.
 - **29 · Action hierarchy** · Crew cards distinguish reviewing a crew from following a trip. Raid and siege banners compare forces on one scale and show the shortfall or reserve, cost and current benefit of each preparation.
 - **30 · Focus and verification** · Give keyboard focus a two-tone outline. After a wall preparation, focus the revised margin. [Browser checks](../scripts/visual.ts) exercise live controls with the crew, letter and siege present together.
-- **31–35 · Proposed next** · Compare the same saved heroes at roster, crew and dialogue sizes. Prototype portrait framing, badges and equipment layers. Verify identity and greyscale readability before changing any asset set. Review the [field protocol](M12.25.md) and player results before art approval.
+### M12.31–40 · Navigation and crew planning
 
-### M12.30 · Screen checks
+Two day-100 runs and a phone session exposed the same problem. The overview was readable, but the roster could occupy only 200 pixels of laptop height. Recruiting for a specific vacancy meant remembering the crew while switching screens. Two crews returning on the same day could look like a single report.
+
+| M12 | Implemented | Check in play |
+|---|---|---|
+| 31 | One main workspace after the camp opens | At 1366 × 768 scroll through a long roster and answer a letter. |
+| 32 | Four destinations with local navigation | Return from an overview link. Identify News and the conversation journal separately. |
+| 33 | Crew-first Guild | Compare saved crews, vacancies and unassigned adventurers. |
+| 34 | Hire into a vacancy or assign a trained guild member | Choose a place, choose an applicant and confirm. Changing class is optional. |
+| 35 | Compare class, alignment, ties, signing fee, wages and kit | Keep a deliberately mixed crew possible. Confirm only the signing fee is charged. |
+| 36 | Saved crew editing and temporary substitutions | Grant leave, send available members and verify the original crew survives. |
+| 37 | Expedition draft, equipment and repairs | Check gear and orders, then open the forge from the Blacksmith. |
+| 38 | Pit, Journal and simultaneous debriefs | Switch between two reports before settling their shared haul. Review each again afterwards. |
+| 39 | Health, injury timing, morale, scouting, defence and purse reporting | Check a wounded hero, pending sales and tomorrow’s wall preparations. |
+| 40 | Responsive checks and wording | Exercise the phone, short laptop, desktop and 4K layouts in Chromium. |
+
+### Next work
+
+- **41–45** · Live map on Town, illustrated building stages, visible damage, casualty and resurrection presentations, and siege aftermath. Give personal discoveries space in the return report. Review which morning notices should collapse on phones.
+- **46–50** · Compare the same saved heroes at roster, crew and dialogue sizes. Prototype portrait framing, badges and equipment layers. Preserve the layered faces and unusual combinations. Review the [field protocol](M12.25.md) before art approval.
+
+### M12.40 · Screen checks
+
+[Two-crew browser scenarios](../scripts/crewChecks.ts) start with one filed trio and one unassigned adventurer. Assemble two groups of four using vacancy controls. A second scenario sends two parties on the same day, opens each report at phone width and checks that changing reports preserves haul choices.
 
 Run `npm run build` followed by `npm run test:layout` with Chrome installed, or set `CHROME_PATH` to a Chromium executable. The browser reads the local production build in an isolated profile. CI runs the same checks after building. The phone test searches for one of two investigations, approves it, checks the count and rereads the letter after reloading. It answers the second through the Journal and checks the archive again.
 

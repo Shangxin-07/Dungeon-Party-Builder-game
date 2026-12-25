@@ -1,3 +1,4 @@
+import { healingNights } from "../../sim/town/read";
 import { recovery } from "../town/advice";
 import { pendingPromotion } from "./checks";
 import type { TutorialStep } from "../../content/tutorial";
@@ -172,7 +173,7 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
   if (!trained.length)
     return { ...step, fold: "recruits", target: "#recruits-heading", title: "Recruit adventurers", text: "Hire someone who can go below. Porters only carry supplies.", todo: "Check Looking for work." };
   if (!fit.length) {
-    const days = Math.min(...trained.map(h => Math.max(1, ...h.injuries.map(i => i.days))));
+    const days = Math.min(...trained.map(h => Math.max(1, ...h.injuries.map(i => healingNights(ix,t,i.days)))));
     return { ...step, fold: "roster", target: ".next-day", title: "Time to recover",
       text: "No trained hero can leave today. Check again in " + days + (days === 1 ? " day." : " days.") + " You can hire or train others while you wait.",
       todo: "Use Next day to rest." };

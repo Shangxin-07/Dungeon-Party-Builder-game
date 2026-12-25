@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.31–40 · Building two crews
+
+- Guild opens on saved crews. Choose a vacancy, compare candidates and sign directly into that crew. Assign a guild member for free or see the signing fee, daily pay and separate equipment estimate before hiring.
+- Review alignment, relationships and class choices alongside the crew. Keep temporary substitutions separate from saved orders and check the expedition draft before dispatch.
+- Guild, Pit and Journal now use the full workspace. Open the conversation journal from the main navigation and find News, reports and accounts under their own labels.
+- When two crews return together, switch between their reports above the shared haul. Each report shows its own outstanding items and proposed sales. One settlement handles every crew.
+- Morning reports distinguish purse changes from unsold loot. Injury estimates use the town’s healing rate. Crew summaries count full health, low morale is easier to investigate and the Market checks who is available.
+- Open repairs from the damage count or the Blacksmith. Distinguish tonight’s defence from future preparations, and successful visits from scout missions.
+
 ## M12.26–30 · Reading the town at a glance
 
 - Crew cards separate the crew name, readiness and review action. The original faces and individual alignment labels stay together.

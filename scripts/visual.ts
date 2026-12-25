@@ -16,7 +16,7 @@ export async function checkVisuals(page:Page){
   const pairs=await page.evaluate(()=>{
     const checks:[string,string,string][]=[];
     for(const selector of [".wall-gap",".wall-damage",".wall-source strong",".wall-actions button",".wall-watch summary",
-      ".crew-heading strong",".crew-check",".crew-link",".crew-status",".crew-mix .warn",
+      ".crew-heading strong",".crew-check",".crew-link",".crew-status",".crew-mix :is(.warn,.muted)",
       ".portraits .creed",".letter-head strong",".letter-date",".letter-subject"]){
       const elements=document.querySelectorAll(selector);
       if(!elements.length)throw new Error("Missing visual fixture "+selector);

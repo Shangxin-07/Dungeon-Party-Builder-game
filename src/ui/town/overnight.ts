@@ -21,7 +21,9 @@ export function overnight(ix: Index, before: TownState, after: TownState): strin
   const change = (label: string, value: number) => {
     if (value) parts.push((value > 0 ? "+" : "−") + Math.abs(value) + " " + label);
   };
-  change("gold", after.gold - before.gold);
+  const pending=after.haul.filter(h=>h.day===after.day);
+  change(pending.length?"gold in purse before haul sales":"gold", after.gold - before.gold);
+  if(pending.length)parts.push(pending.length+" unsold · shares already deducted");
   const ids = new Set([...Object.keys(after.materials), ...Object.keys(before.materials)]);
   for (const id of ids) {
     const delta = (after.materials[id] ?? 0) - (before.materials[id] ?? 0);
