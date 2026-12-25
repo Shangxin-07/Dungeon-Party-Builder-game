@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.41–45 · Town and consequences
+
+- Town shows the guild you built. Watch buildings go up, follow damage straight to repairs or hide the map and use the shortcuts.
+- A morning audience brings news of missing and fallen heroes, rescues and Temple returns. Review names, alignment, service and close ties before deciding what to do.
+- See how a siege ended, who defended the town, what got through and which buildings need help. Reopen the report that day. Routine overnight accounts fold away.
+- Personal discoveries stay with the expedition that made them, above the financial tally even when two crews return together.
+
 ## M12.31–40 · Building two crews
 
 - Guild opens on saved crews. Choose a vacancy, compare candidates and sign directly into that crew. Assign a guild member for free or see the signing fee, daily pay and separate equipment estimate before hiring.

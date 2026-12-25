@@ -231,7 +231,7 @@ export function reconcile(t: TownState) {
 }
 
 /** Only a homecoming can establish a shared return. Never consult an outing in progress. */
-export function rememberCrew(ix: Index,t: TownState,o: Outing) {
+export function rememberCrew(ix: Index,t: TownState,o: Outing, discoveries?:import("./state").Discovery[]){
   const book=t.companions;
   if (book.heard.includes(o.id)) return;
   book.heard=[...book.heard,o.id].slice(-80);
@@ -260,7 +260,7 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing) {
     growTogether(ix,t,crew);
     if(complete)jointReturn(t,crew,floor);
     fulfilTributes(ix,t,o,crew);
-    storyReturn(t,home,floor,ix);
+    storyReturn(t,home,floor,ix,discoveries);
   }
   if(o.result.outcome==="retreated"&&!o.result.orders.mission){
     for(const q of t.stories?.threads??[]){

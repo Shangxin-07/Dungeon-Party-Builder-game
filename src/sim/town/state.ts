@@ -135,6 +135,7 @@ export interface Memorial {
 
 /** One night at the pit, for the pit gauge and its history. */
 export interface PitNight {
+  attack?:{floor:number;siege:boolean};
   safety?:import("./safety").NightWatch;
   result?:import("../raid").DefenceResult;
   damage?:string[];
@@ -194,7 +195,9 @@ export interface Outing {
 }
 
 /** What came back from the last trip, for the watch and results screens. */
+export type Discovery = {who:string;title:string;words:string};
 export interface TripReport {
+  discoveries?:Discovery[];
   /** Day the party set off. */
   day: number;
   /**

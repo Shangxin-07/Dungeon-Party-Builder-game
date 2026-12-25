@@ -464,7 +464,8 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     dayInTown(ix, t, h);
   }
   const quit = quitters(ix, t);
-  rememberCrew(ix,t,o);
+  const discoveries:NonNullable<TripReport["discoveries"]>=[];
+  rememberCrew(ix,t,o,discoveries);
   // With nobody picked for the next trip, the party that just came home is.
   if (!t.party.length) {
     const ready = (id: string) => !!findHero(t, id);
@@ -496,6 +497,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     fallen ? "bad" : "good",
   );
   keepTrip(t, {
+    ...(discoveries.length?{discoveries}:{}),
     day: startDay,
     name: o.name,
     back: t.day,

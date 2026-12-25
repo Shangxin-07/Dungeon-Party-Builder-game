@@ -1,3 +1,4 @@
+import { TownMap } from "./TownMap";
 import type { TownState } from "../../sim/town";
 import { Portrait } from "../art/Portrait";
 import { showFold } from "../Fold";
@@ -68,10 +69,11 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
     .sort((a,b)=>Number(b.tone==="warn")-Number(a.tone==="warn"));
   return <div className="living-town">
     <div className={"town-scene "+picture}>
-      <button className="scene-toggle" aria-expanded={picture==="show"} aria-controls="valley"
+      <button className="scene-toggle" aria-expanded={picture==="show"} aria-controls="town-drawing"
         onClick={()=>setPicture(picture==="show"?"hide":"show")}>
-        {picture==="show"?"Hide illustration":"Show illustration"}
+        {picture==="show"?"Hide map":"Show map"}
       </button>
+      <div id="town-drawing" hidden={picture==="hide"}>{picture==="show"&&<TownMap town={town} inline/>}</div>
       <div className="valley" id="valley">
       {destinations.map(([label,fold,style,target])=>
         <button key={style} className={style} onClick={()=>style==="hall"&&onCrews?onCrews():style==="smith"&&smith?showFold("workshops","bench-blacksmith"):showFold(fold,target??fold+"-heading")}>{label}

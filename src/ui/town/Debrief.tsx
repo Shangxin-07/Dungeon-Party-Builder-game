@@ -1,3 +1,4 @@
+import {Badge} from "./Alignment";
 import { floorWay } from "../../sim/town/renown";
 import { sealCelebration } from "../../sim/town/stones";
 import {fatigueCost} from "../../sim/fatigue";
@@ -196,6 +197,13 @@ function Debrief({
         <p>{sealCelebration(r.stoneSet.floor)} {floorWay(ix,r.stoneSet.stone,r.stoneSet.floor)?.blessing.name} applies while the gateway holds. Check strain in the Hearthstone panel.</p>
       </section> : stoneOrder(r.orders) && <p className="warn">Seal not set · The stairs remain unguarded by this stone. Check the returning packs or the lost party site.</p>}
       {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong> · Check the Pit for recovery and the fallen.</p>}
+      {!trip.account&&trip.discoveries?.map((d,i)=>{
+        const h=r.party.find(x=>x.id===d.who);
+        return h&&<article key={i} className="roll-entry">
+          <Portrait hero={h} size={64}/>
+          <div><strong>{h.name} · {d.title}</strong> <Badge hero={h}/><p>{d.words}</p></div>
+        </article>;
+      })}
       {balance && <div className="guild-plan small">
         <strong>{net === undefined ? "Sale history unavailable" :
           (balance.pending ? "Estimated " : "") + (net > 0 ? "+" : "") + net + " gold after shares"}</strong>

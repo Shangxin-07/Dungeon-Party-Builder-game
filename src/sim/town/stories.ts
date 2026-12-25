@@ -109,18 +109,22 @@ export function needWords(n:Need){
     case "tavern":return "a working Tavern";
   }
 }
-export function storyReturn(t:TownState,crew:Hero[],floor:number,ix?:Index){
+export function storyReturn(t:TownState,crew:Hero[],floor:number,ix?:Index, discoveries?:import("./state").Discovery[]){
   const home=t.roster.filter(h=>!h.porter&&crew.some(x=>x.id===h.id));
   if(!home.length||floor<1)return;
   const s:Stories=t.stories??={threads:[]};
   for(const q of s.threads){
     if(q.chapter==="search"&&home.some(h=>h.id===(q.heir??q.who))&&floor>=nextFloor(q)){
       q.chapter="found";
-      news(t,(q.heirName??q.name)+" · "+inheritedWords(q,heirlooms[q.key][2]),"story");
+      const words=(inheritedWords(q,heirlooms[q.key][2])).trim();
+      discoveries?.push({who:q.heir??q.who,title:tales[q.key].title,words});
+      news(t,(q.heirName??q.name)+" · "+words,"story");
     }
     if(q.stage==="search"&&home.some(h=>h.id===(q.heir??q.who))&&floor>=tales[q.key].floor){
       q.stage="found";
-      news(t,(q.heirName??q.name)+" · "+(chosen(t,q)?.discovery??"")+" "+inheritedWords(q,tales[q.key].find),"story");
+      const words=((chosen(t,q)?.discovery??"")+" "+inheritedWords(q,tales[q.key].find)).trim();
+      discoveries?.push({who:q.heir??q.who,title:tales[q.key].title,words});
+      news(t,(q.heirName??q.name)+" · "+words,"story");
     }
   }
   // Keep room for a shorter lead while a veteran waits for a deep floor. A quest

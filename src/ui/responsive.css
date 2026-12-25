@@ -32,10 +32,7 @@
 .renown-info summary { cursor:pointer; color:var(--accent); }
 .renown-info[open] { white-space:pre-line; }
 .town-scene { position:relative; }
-.town-scene .scene-toggle { position:absolute; bottom:8px; left:8px; z-index:1; background:#101722ed; font-size:.85rem; }
 .town-scene.hide .scene-toggle { position:static; margin-bottom:6px; }
-.town-scene.hide .valley { background:none; aspect-ratio:auto; display:flex; flex-wrap:wrap; gap:.5rem; border:none; box-shadow:none; }
-.town-scene.hide .valley button { position:static; transform:none; flex:auto; }
 .portraits .portrait, .hero-toggle .portrait, .orders-desk .letter .portrait {
   width:var(--face-size) !important; height:var(--face-size) !important; flex:none;
 }
@@ -86,8 +83,6 @@
   .townbar { gap:6px; }
   .townbar .town-resources { gap:3px 10px; flex:1 1 100%; }
   .townbar .next-day button { width:100%; }
-  .living-town .town-scene .scene-toggle { position:static; width:100%; margin-bottom:6px; }
-  .town-scene.show .valley { width:100%; min-height:210px; }
   .town-scene.show .valley button { font-size:min(.95rem,4vw); min-height:44px; }
   .orders-desk { grid-template-columns:minmax(0,1fr); }
   .page-town .hero-cards { grid-template-columns:minmax(0,1fr); }
@@ -135,13 +130,12 @@ dialog .confirm-box {
   dialog .menu-list { width:30%; max-height:none; flex-wrap:nowrap; flex-direction:column; }
 }
 
-/* Keep crews in sight alongside the painted valley. */
+/* Keep crews in sight alongside the town map. */
 @container layout (width >= 781px) and (width >= 49rem) {
   .living-town { grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr); grid-template-rows:auto 1fr auto; }
   .town-scene { grid-row:1/3; }
   .living-town .filed-crews { grid-column:2; grid-row:2; grid-template-columns:minmax(0,1fr); }
   .living-town .town-links { grid-row:3; }
-  .town-scene .scene-toggle { top:8px; bottom:auto; }
   .living-town:has(.town-scene.hide) { grid-template-rows:auto 1fr; }
   .living-town:has(.town-scene.hide) .town-scene { grid-row:1; }
   .living-town:has(.town-scene.hide) .filed-crews { grid-column:1; }

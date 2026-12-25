@@ -1,3 +1,6 @@
+import {launch,waitUntilBack} from "../sim/town";
+import {importSave,exportSave} from "../sim/save";
+import {DebriefPanel} from "./town/Debrief";
 import { createElement as el } from "react";
 import { it, expect } from "vitest";
 import { renderToStaticMarkup as render } from "react-dom/server";
@@ -101,4 +104,35 @@ it("shows the danger of structural damage and both unaffordable responses before
   expect(banner).toContain("Short of timber");
   expect(banner).toContain("Short of gold");
   expect(banner.match(/disabled=/g)).toHaveLength(2);
+});
+
+it("keeps a discovery with its own crew through save and reload",()=>{
+  let town=autoStart(ix,newTown(ix,heroNames,1));
+  const h=town.roster[0]!;
+  town.stories={threads:[{key:"farm",who:h.id,name:h.name,stage:"search"}]};
+  for(let i=0;i<2;i++){
+    town.party=town.roster.slice(i*2,i*2+2).map(hero=>hero.id);
+    town=launch(ix,town,heroNames,i?"Party B":"Party A");
+  }
+  // Model a successful search at the required depth without replaying the campaign.
+  town.outings[0]!.result.deepestFloor=2;
+  const back=importSave(ix,exportSave(waitUntilBack(ix,town,heroNames),new Date(0)));
+  const report=back.trips.find(t=>t.name==="Party A")!;
+  expect(report.discoveries).toMatchObject([{who:h.id,title:"Winter wheat"}]);
+  expect(back.trips.find(t=>t.name==="Party B")?.discoveries).toBeUndefined();
+  const page=render(el(DebriefPanel,{town:{...back,trips:[report]},act:noop,onWatch:noop}));
+  expect(page).toContain("Winter wheat");
+  expect(page.indexOf("Winter wheat")).toBeLessThan(page.indexOf("gold after shares"));
+});
+
+it("shows the actual building stage and a repair route even without hover",()=>{
+  const town=fresh();
+  const page=()=>render(el(Overview,{town,read:noop,needs:[]}));
+  expect(page()).not.toContain("Blacksmith, level");
+  town.construction.push({building:"blacksmith",level:1,daysLeft:1,started:town.day});
+  expect(page()).toContain("Building level 1 · 1 workday left");
+  town.construction=[];
+  town.buildings.blacksmith=1;
+  town.damaged=["blacksmith"];
+  expect(page()).toContain("Damaged · Review repairs");
 });
