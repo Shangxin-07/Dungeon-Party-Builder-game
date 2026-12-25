@@ -1,3 +1,4 @@
+import { orderSummary } from "./orderSummary";
 import { crewComparison } from "./CrewComparison";
 import { formationRisk, rescueTiming } from "./overviewStatus";
 import { Badge, Mix } from "../town/Alignment";
@@ -35,7 +36,6 @@ import {
   isScouting,
   isSneaking,
   type LootRule,
-  type RetreatRule,
 } from "../../sim/expedition";
 import { knownLairs, lairSlain, partyStealth, sneakChance } from "../../sim/stealth";
 import { heroSheet, heroTitle } from "../../sim/hero";
@@ -90,21 +90,6 @@ import {frontier} from "../../sim/frontier";
 import {qualities as kitGrades} from "../../sim/equipment";
 import { endurance } from "../../sim/town/career";
 import type { Act } from "./shared";
-
-/** A party's outline colour (M9.07): its alignment's colour, purple when divided. */
-/** A retreat order in a few words, for a party on file's row. */
-function retreatShort(r: RetreatRule): string {
-  switch (r.kind) {
-    case "never":
-      return "never turns back";
-    case "hero-hp-below":
-      return `back below ${r.percent}% HP`;
-    case "hero-downed":
-      return "back if anyone's down";
-    case "out-of-potions":
-      return "back when out of potions";
-  }
-}
 
 // M9.27: the party is a panel inside the Roster, and parties on file inside the party.
 nestFold("party", "roster");
@@ -1069,15 +1054,17 @@ export function PartiesOnFile({
                   >
                     Pick
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-main small"
-                    disabled={locked || !!why || !heroes.length}
-                    title={why}
-                    onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
-                  >
-                    Send
-                  </button>
+                  {out ? <span className="filed-away small">Away</span> : (
+                    <button
+                      type="button"
+                      className="btn btn-main small"
+                      disabled={locked || !!why || !heroes.length}
+                      title={why}
+                      onClick={() => onLaunch((t) => pickParty(ix, t, slot), slot)}
+                    >
+                      Send
+                    </button>
+                  )}
                 </span>
               </div>
               {!out&&<div className="warn">{formationRisk(heroes,town.orders.mission==="rescue")}</div>}
@@ -1094,14 +1081,10 @@ export function PartiesOnFile({
                   </span>
                 ))}
                 <span className="small muted party-row-orders">
-                  {isScouting(p.orders) ? "Scout to " : isSneaking(p.orders) ? "Sneak to " : ""}
-                  floor {p.orders.targetFloor}
-                  {p.orders.clearPercent ? `, thin ${p.orders.clearPercent}%` : ""}
-                  {`, ${retreatShort(p.orders.retreat)}`}
-                  {p.orders.loot === "valuable" ? ", valuables only" : ""}
+                  {orderSummary(p.orders)}
                 </span>
               </div>
-              {heroes.length>0 && <div className="small">{crewLine(ix,town,heroes,"filed")}</div>}
+              {!out && heroes.length>0 && <div className="small">{crewLine(ix,town,heroes,"filed")}</div>}
               <div className="party-row-foot small" title={`${describeRetreat(p.orders.retreat)}`}>
                 {partial&&<div className="small">
                   <button className="btn small" onClick={()=>{act(t=>pickAvailable(ix,t,slot));showFold("party","party-check");}}>Pick available · {available.length}/{heroes.length}</button>{" "}

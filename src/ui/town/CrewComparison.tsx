@@ -1,3 +1,4 @@
+import { orderSummary } from "./orderSummary";
 import type { SavedParty, TownState } from "../../sim/town/state";
 import { pickLeader } from "../../sim/leadership";
 import { ix } from "../game";
@@ -19,9 +20,10 @@ export function crewComparison(t: TownState, saved: SavedParty, next: SavedParty
           {!other.heroes.includes(h.id) && <strong>{change}</strong>}
         </div>)}
       </div>
-      <small>Led by {leader?.name ?? "—"} · Floor {file.orders.targetFloor}
+      <small>Led by {leader?.name ?? "—"}
         {file.porters.length > 0 && " · Porters "+file.porters.map(id=>hero(id)?.name).join(", ")}
       </small>
+      <div className="small compare-orders">{orderSummary(file.orders)}</div>
     </section>;
   }
   return <BorrowedHair.Provider value={t.evenings?.wigs?.donors}>

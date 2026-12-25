@@ -4,6 +4,7 @@ Highlights by milestone, newest first. Commit links point to selected changes on
 
 ## M12.56–60 · Town services
 
+- Saved crews underground show a grey Away label in place of Send. Compare the saved and proposed orders under the portraits before updating a crew.
 - See which workshops are running, idle or waiting for help. Stalled jobs, construction and raid damage appear above the map’s building list.
 - Go straight from a building to its bench. Check the order, progress and expected finish, or see whether to assign a worker or wait for parts. Jobs behind missing parts no longer show a misleading finish time.
 - Compare upgrade requirements and repair options from Town. The map and building cards use the same estimate for builder help. Repairs keep a damaged service offline until it reopens.
