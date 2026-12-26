@@ -58,7 +58,7 @@ export function Funeral({town,heroId,body,act,close}:{
         {body?<><p className="funeral-cost"><strong>Burial is permanent.</strong> {body.risen?"Already risen.":"The Temple can no longer bring "+name+" back after burial."} The guild at home takes heart.</p>
           {readings.length>0?<><label>Reading
             <select value={choice} onChange={e=>setChoice(Number(e.target.value))}>
-              {readings.map((r,i)=><option key={i} value={i}>{i+1}. {r.source} · Day {r.day}</option>)}
+              {readings.map((r,i)=><option key={i} value={i}>{i+1}. {r.words.replace(/\s+/g," ").trim().slice(0,72)}{r.words.length>72?"…":""} · {r.source} · Day {r.day}</option>)}
               <option value={-1}>A moment of silence</option>
             </select>
           </label><Reading reading={reading}/></>:<p>The guild will keep a moment of silence.</p>}

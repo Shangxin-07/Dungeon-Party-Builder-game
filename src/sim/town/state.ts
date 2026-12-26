@@ -279,6 +279,7 @@ export interface TripReport {
   /** Names of heroes trapped after a wipe, and of those freed by a rescue. */
   trapped?: string[];
   rescued?: string[];
+  rescuedCivilian?:string;
   /** Heroes' own gear brought home to the store room. */
   recovered?: HaulItem[];
   /** Names of heroes who quit when they got back. */
@@ -302,6 +303,7 @@ export interface TownState {
   rotationPair?:string[];
   trainingPlans?:Record<string,"class"|"preferred">;
   cage?:import("./cage").Cage;
+  morningSeen?:{day:number;keys:string[]};
   lossReports?: import("./lossReport").LossReport[];
   reserveDays?: number;
   /** Opt-in maintenance, with a minimum balance in gold. */

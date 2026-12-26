@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.240 · Retirement and personal stories** · [Audit and three town concepts](M12.1.md) · **Next up · M12.241–245, campaign continuity**
+**M12.245 · Campaign continuity** · [Audit and three town concepts](M12.1.md) · **Next up · M12.246–250, campaign review and release**
 
 ## M12 · Bringing the world to life
 
@@ -54,7 +54,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 226–230 | Leadership and desertion · complete | See command risk before dispatch and account for every hero afterwards. |
 | 231–235 | Equipment and progression · complete | Find upgrades and finish a level with no perks left. |
 | 236–240 | Retirement and personal stories · complete | Preserve memories while reducing repeated messages. |
-| 241–245 | Campaign continuity | Handle simultaneous losses, victories and unsaved work. |
+| 241–245 | Campaign continuity · complete | Handle simultaneous losses, victories and unsaved work. |
 | 246–250 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
 
 ### First implementation sequence
@@ -597,15 +597,22 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 
 [Service checks](../scripts/serviceChecks.ts) cover the reminder, farewell and workplace from 320 to 3840 pixels. [Story checks](../src/sim/life140.test.ts) cover long memories, succession and resurrection.
 
-### M12.241–250 · Remaining campaign work
+### M12.241–245 · Campaign continuity
+
+| Complete | What changed |
+|---|---|
+| 241 | Morning reports show deaths, desertions, rescues and resurrections before endings and raids. Closing the casualty page marks the displayed losses read. |
+| 242 | Funeral readings show a passage preview, source and day. Matching passages collapse while different memories from the same day remain available. |
+| 243 | Returned search parties name the survivors and rescuers. Unsuccessful searches distinguish reaching the site from turning back early. Overdue warnings and suggested search parties remain available. |
+| 244 | Delegation drafts follow the player across pages and stay separate by save slot. Only saved orders run. Discard, reload, deletion or replacing the save clears the relevant draft. |
+| 245 | Stone shutdowns point to the next stair and stone. The raid review explains how monsters above a seal can regroup. Raid strength and frequency are unchanged. |
+
+[Ending checks](../scripts/endingChecks.ts) cover Edwin’s death alongside an ending and a raid. [Funeral checks](../scripts/memorialChecks.ts) cover reading selection. [Delegation checks](../scripts/delegationChecks.ts) exercise keyboard navigation and slot changes. [Campaign tests](../src/ui/town/ending.test.ts) check Diggings raids after day 207 and the Coalstone transition.
+
+### M12.246–250 · Campaign review and release
 
 | Planned | Acceptance check |
 |---|---|
-| 241 | Sequence death, desertion, victory and raid notices. Closing a notice should have an explicit outcome. Regress Edwin's death over the ending and the resurfacing death notice. |
-| 242 | Give funeral readings descriptive titles, remove duplicates and retain distinct memories on the same day. |
-| 243 | Name rescuers and survivors in the morning result. Preserve the suggested search party and overdue warning. |
-| 244 | Preserve unsaved delegation edits or warn before discarding them. Check keyboard, phone and slot changes. |
-| 245 | Explain the next stone, deeper stair and source of raids after shutdown. Recheck Diggings raids after day 207 and the Coalstone transition. |
 | 246 | Run a fresh guided campaign through the Hearthstone with a small crew. Recheck seals, spending, deaths and retirement. |
 | 247 | Run a larger rotation through the Coalstone and enter the Emberstone floors. Exercise command pressure and rescue. |
 | 248 | Check the alternative ending, bound stones, archive, reload and continued play. Resolve blockers and retain regression cases. |

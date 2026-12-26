@@ -10,7 +10,7 @@ import { huntHint } from "../../sim/town/shards";
  * src/sim/town/shards.ts; where the shards are is content (content/shards/).
  */
 import { askConfirm } from "../Confirm";
-import { storyStep } from "../../sim/town/progression";
+import { beyondStone, storyStep } from "../../sim/town/progression";
 import { renownRank } from "../../sim/town/renown";
 import { Fold, showFold, onShowTarget } from "../Fold";
 import {
@@ -50,6 +50,8 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
   if (!floors.length) return null;
   const progress=shardSummary(floors);
   const step = storyStep(ix, town);
+  const latest=ix.lib.hearts.filter(h=>heartState(town.dungeon,h.id).shut).at(-1);
+  const route=latest&&beyondStone(ix,latest.id);
   const { rank, next } = renownRank(ix, town.renown);
   const d = ix.lib.renown.deeds;
   const sealed = Object.keys(town.dungeon.stones).length;
@@ -63,6 +65,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
       <div className="guild-plan small">
         <strong>{step.goal || (sealed < floors.length ? "Set a Seal Stone for another page" : "The next lead")}</strong>
         <p>{step.text}</p>
+        {route&&<details><summary>Beyond the {latest!.stone} · Why raids continue</summary><p>{route}</p></details>}
         {fieldCases(ix,town).map(q=><button key={q.id} className="link field-lead" onClick={()=>showFold("research","field-"+q.id)}>
           Missing shard · {ix.monster(q.id).name} · floor {q.floor} · {q.count>=3?"Investigate field reports":q.count+"/3 successful trips"} → Library
         </button>)}

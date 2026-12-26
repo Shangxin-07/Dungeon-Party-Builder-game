@@ -89,6 +89,17 @@ interface StoryStep {
   missing?: Step[];
 }
 
+/** The stair opened by this chapter, even when rereading it in a later act. */
+export function beyondStone(ix:Index,id:string){
+  const index=ix.lib.hearts.findIndex(h=>h.id===id);
+  const heart=ix.lib.hearts[index],next=ix.lib.hearts[index+1];
+  if(!heart||!next)return;
+  const depth=heart.floor+1;
+  return "The stair below the "+heart.stone+" opens onto floor "+depth+" · "+ix.floor(depth).name+
+    ". The next heart is the "+next.stone+" on floor "+next.floor+
+    ". Hold every gateway above it before the assault. Seals block the stairs, but monsters already above them can regroup. Patrol the Diggings to protect the town.";
+}
+
 export function storyStep(ix: Index, t: TownState): StoryStep {
   if (t.camp) return { goal:"Hold the camp", text:"Keep the miners safe and open the guild to begin the Foreman’s day-book.", fold:"camp" };
   const heart = currentHeart(ix,t);

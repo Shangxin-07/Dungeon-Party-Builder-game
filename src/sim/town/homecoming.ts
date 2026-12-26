@@ -523,6 +523,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     morale,
     trapped: [],
     rescued: rescued.map((h) => h.name),
+    ...(saved?{rescuedCivilian:saved.name}:{}),
     recovered,
     quit,
     injuries,

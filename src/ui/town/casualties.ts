@@ -62,12 +62,25 @@ export function pendingSales(town: TownState, trip: TripReport, choices: Record<
     (ids.has(h.id) && (choices[h.id] ?? "sell") === "sell" ? haulSale(ix,town,h) : 0), 0);
 }
 
+/** Only report the public result. A search party may itself be lost. */
+export function rescueLine(t:TripReport){
+  if(!madeItBack(t))return "";
+  const r=t.result;
+  const survivors=[...(r.rescued?.map(h=>h.name)??t.rescued??[]),t.rescuedCivilian].filter(Boolean);
+  if(!survivors.length){
+    if(r.orders.mission!=="rescue"||!r.orders.rescue)return "";
+    return r.siteVisited?"Search reached the site · no survivors brought home":"Search returned without reaching the site";
+  }
+  const crew=r.party.filter(h=>h.condition!=="dead").map(h=>h.name);
+  return "Rescued · "+survivors.join(", ")+" · Brought home by "+(crew.join(", ")||t.name||"the search party");
+}
+
 export type SaleChoices = Record<string,HaulChoice>;
 export function reportLine(t:TripReport,town?:TownState,picked?:SaleChoices){
   if(t.account)return "Partial account · "+t.account.by+" left on floor "+t.account.floor;
-  const rescued=madeItBack(t)&&t.result.rescued?.map(h=>h.name).join(", ");
+  const rescued=rescueLine(t);
   const outcome={returned:"Orders carried out",retreated:"Turned back",wiped:"Party fell",holed:"Holed up below"}[t.result.outcome];
-  const major=[casualties(t),heartReport(t),rescued&&"Rescued · "+rescued].filter(Boolean).join(" · ");
+  const major=[casualties(t),heartReport(t),rescued].filter(Boolean).join(" · ");
   if(major)return major;
   const balance=tripBalance(t)!;
   const estimate=balance.pending>0;

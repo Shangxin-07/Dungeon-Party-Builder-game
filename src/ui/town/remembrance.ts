@@ -103,5 +103,13 @@ export function funeralReadings(t:TownState,m:Memorial){
     })),
     ...diary.map(d=>({source:m.name+"’s diary",day:d.day,words:d.words})),
   ];
-  return readings.filter((r,i)=>r.words.trim()&&readings.findIndex(x=>x.words===r.words)===i);
+  const seen=new Set<string>();
+  return readings.filter(r=>{
+    // Ignore recurring date stamps and typographical differences in the picker only.
+    const key=r.words.normalize("NFKC").toLowerCase().trim().replace(/^day \d+\s*[·:–-]\s*/,"")
+      .replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").replace(/[.!…]+$/,"");
+    if(!key||seen.has(key))return false;
+    seen.add(key);
+    return true;
+  });
 }

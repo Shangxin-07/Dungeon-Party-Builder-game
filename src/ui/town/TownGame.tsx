@@ -59,7 +59,7 @@ import { AwayPanel, awayLine } from "./Away";
 import { PartyPanel, SendButton } from "./Party";
 import { Roster, CharacterSheet } from "./Roster";
 import { Recruits } from "./Recruits";
-import {Delegation} from "./Delegation";
+import {Delegation,type DelegationDraft} from "./Delegation";
 import { Market } from "./Market";
 import { Buildings } from "./Buildings";
 import { TownMap } from "./TownMap";
@@ -198,6 +198,8 @@ function focusReport(){
 export function TownPlay({ initial }: { initial: Game }) {
   const [game, setGame] = useState(initial);
   const { slot, town } = game;
+  const [drafts,setDrafts]=useState<Record<number,DelegationDraft|undefined>>({});
+  const setDraft=(n:number,value?:DelegationDraft)=>setDrafts(old=>({...old,[n]:value}));
   // Remember the source across Roster edits, never across a trip or save slot.
   const [source,setSource]=useState<{slot:number;day:number;party:TownState["parties"][number]}>();
   const match=filedCrew(town);
@@ -539,6 +541,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const switchGame = (n: number, t: TownState) => {
     review.setPick(undefined);
     review.setPicked({});
+    if(n===slot)setDraft(n); // Import or restart replaces the guild.
     setGame({ slot: n, town: t });
     setOverview(true);
     setShelf(undefined);
@@ -554,7 +557,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const menu = <MenuSaves render={(mode, close) => (
     <>
       {error && <p className="error" role="alert">{error}</p>}
-      <Saves mode={mode} slot={slot} town={town}
+      <Saves onReplace={n=>setDraft(n)} mode={mode} slot={slot} town={town}
         onSwitch={(n,t) => { switchGame(n,t); close(); }}
         onError={m => setError(m || undefined)} />
     </>
@@ -678,7 +681,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       </nav>}
       {menu}
       {!watching&&!town.camp&&!crisis&&<div ref={setGuideHost} className="guide-host"/>}
-      <EndingPanel town={town} act={act} />
+      {(town.camp||crisis)&&<EndingPanel town={town} act={act} />}
       {error ? (
         <p className="error" role="alert">
           {error}
@@ -740,7 +743,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <div className={paneClass("right")} aria-label="The town's works">
           <FoldGroup name="right">
             <Market town={town} act={act} />
-            {!town.camp&&<Delegation town={town} act={act}/>}
+            {!town.camp&&<Delegation town={town} act={act} edits={drafts[slot]} change={value=>setDraft(slot,value)}/>}
             <Buildings town={town} act={act} />
             {town.camp ? null : <ResearchPanel town={town} act={act} />}
             {town.camp ? null : <WorkshopsPanel town={town} act={act} />}
