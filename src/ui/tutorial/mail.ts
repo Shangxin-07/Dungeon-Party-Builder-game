@@ -47,10 +47,43 @@ export function speakerName(t:TownState,m:Speech) {
     (clerk+(t.roster.some(h=>h.name===clerk)?" the Elder":""));
 }
 
+export function personalLetter(m:Speech) {
+  return !!m.hero && (!!m.leave || !!m.letter || !!m.request ||
+    (!m.evening && !m.investigation && !m.trailId && !m.id.startsWith("tale-") &&
+      !m.id.startsWith("crew-exit-") && (m.priority==="story" || m.id.startsWith("memory-"))));
+}
+
+export function mailLine(t:TownState,m:Speech):Line {
+  return {day:t.day,id:m.id,name:speakerName(t,m),title:m.title,text:m.text,
+    ...(personalLetter(m)?{senderId:m.hero!.id}:{})};
+}
+
+// Record only decisions that have actually taken effect, never an expired deadline.
+function replyTo(m:Speech,before:TownState,after:TownState) {
+  if(before.day!==after.day)return;
+  if(m.leave){
+    const away=after.personal?.away.find(v=>v.id===m.leave!.id);
+    if(away)return "Leave granted · back day "+away.back;
+    const p=after.personal;
+    if([p?.need,p?.following].some(q=>q?.id===m.leave!.id && q.next>after.day))
+      return "Asked to wait until day "+(after.day+1);
+  }
+  if(m.request){
+    const decision=after.companions.decisions?.at(-1);
+    if(decision?.id===m.request.id && decision.day===after.day &&
+       (decision.id!==before.companions.decisions?.at(-1)?.id || decision.text!==before.companions.decisions.at(-1)?.text))return decision.text;
+  }
+  if(m.letter){
+    const card=after.companions.exits?.find(c=>c.day===m.letter!.day && c.hero.id===m.letter!.hero.id);
+    if(card?.letter==="rejoined")return "Welcomed back";
+    if(card?.letter==="closed")return "Filed";
+  }
+}
+
 const identity=(l:Line)=>JSON.stringify([l.id,l.text]);
 export function history(book:Ledger) {
   const rows=new Map<string,Line>();
-  for(const l of [...book.archive??[],...book.journal]) rows.set(identity(l),l);
+  for(const l of [...book.journal,...book.archive??[]]) rows.set(identity(l),l);
   return Array.from(rows.values()).sort((a,b)=>b.day-a.day);
 }
 
@@ -68,12 +101,18 @@ export function preserveMail(ix:Index,before:TownState,after:TownState):TownStat
   const removed=candidates.filter(m=>live.get(m.id)!==m.text);
   if(!removed.length) return after;
   const archive=new Map((book.archive??[]).map(l=>[identity(l),l]));
-  const count=archive.size;
+  let changed=false;
   for(const m of removed){
-    const line={day:before.day,id:m.id,name:speakerName(before,m),title:m.title,text:m.text};
-    if(!archive.has(identity(line))) archive.set(identity(line),line);
+    const line=mailLine(before,m);
+    const reply=replyTo(m,before,after);
+    if(reply)line.reply=reply;
+    const key=identity(line);
+    if(!archive.has(key)||reply){
+      archive.set(key,line);
+      changed=true;
+    }
   }
-  if(archive.size===count) return after;
+  if(!changed) return after;
   return {...after,advisor:{...book,archive:Array.from(archive.values()).slice(-240)}};
 }
 

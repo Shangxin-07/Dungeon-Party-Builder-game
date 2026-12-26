@@ -5,7 +5,7 @@ import {LeaveChoice,LetterChoice} from "../town/TimeOff";
 import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
 import {openInbox} from "./Inbox";
-import {category,inboxSummary,mailbox,speakerName} from "./mail";
+import {category,inboxSummary,mailbox,mailLine,speakerName} from "./mail";
 import type { Act } from "../town/shared";
 import { deadline } from "./conversations";
 import { eveningDue, deferEvening, chooseEvening, pauseReason } from "../../sim/town/evenings";
@@ -177,8 +177,7 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
   const exit=town.companions.exits?.find(x=>current.id==="crew-exit-"+x.hero.id+"-"+x.day);
   const retiredAdvisor=town.settlement?.retired.find(r=>r.role==="Advisor")?.hero;
   const name = speakerName(town,current);
-  const line = { day:town.day,id:current.id==="tour" ? "tour-"+tour?.id : current.id,
-    name, title:current.title, text:current.text };
+  const line = { ...mailLine(town,current),id:current.id==="tour" ? "tour-"+tour?.id : current.id };
   const pending=pendingInvestigations(town);
   const tucked = hidden || (mode==="Silent" && !open && !urgent);
   const step = !inactive && current.id==="tour" && !tucked && !panel ? tour : undefined;

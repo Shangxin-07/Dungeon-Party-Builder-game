@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.125 · Expedition review** · [Audit and three town concepts](M12.1.md) · **Next up · M12.126–130, personal letters**
+**M12.130 · Personal letters** · [Audit and three town concepts](M12.1.md) · **Next up · M12.131–135, investigations**
 
 ## M12 · Bringing the world to life
 
@@ -31,7 +31,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 111–115 | Combat effects · complete | Explain status effects, abilities and changing conditions. |
 | 116–120 | Replay timeline · complete | Find pivotal moments and retrace a retreat. |
 | 121–125 | Expedition review · complete | Follow the crew from departure to the report, search or recovery. |
-| 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
+| 126–130 | Personal letters · complete | Read, answer and revisit a hero’s correspondence in the inbox. |
+| 131–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
@@ -288,10 +289,22 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Expedition checks](../scripts/expeditionChecks.ts) stage a witness, an overdue crew and confirmed survivors at 320, 390, 1366 and 3840 pixels. [Crew checks](../scripts/crewChecks.ts) revisit the second report through replay on a phone before settling both hauls.
 
+### M12.126–130 · Personal letters
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 126 | Inbox previews | Recognise a personal request by the sender’s face, alignment and opening words. |
+| 127 | Letter reader | Read the original voice and deadline from Morning orders or the inbox. Jump to the reply on a phone. |
+| 128 | Replies | Check crew cover, grant or defer leave, answer a former member or plan a promised trip. Existing rules still determine availability. |
+| 129 | Correspondence | Reread the sender’s earlier letters and search archived replies. Link by hero ID so namesakes stay separate. |
+| 130 | Screen review | Keep the search and unread filter when returning to the list. Check reply controls, crew planning and saved correspondence on phones, laptop and 4K. |
+
+[Letter checks](../scripts/letterChecks.ts) exercise the reading and reply flow. [Inbox tests](../src/ui/inbox.test.ts) cover preservation and older saves. Archive entries remain read-only. Letters without a recorded sender ID stay searchable without guessing who wrote them.
+
 ### Next work
 
-- **126–130** · Personal letters. Make the sender, request and reply options easy to find on a phone. Preserve the character’s voice and the option to reread.
-- **131–150** · Continue story presentation through investigations, raids, funerals and endings.
+- **131–135** · Investigations. Show the original clue, earlier decisions, the next step and any reason a case is on hold.
+- **136–150** · Continue story presentation through raids, funerals and endings.
 
 ### M12.40 · Screen checks
 

@@ -3,7 +3,7 @@ import { CrewDesk } from "./CrewDesk";
 import { pickParty } from "../../sim/town/parties";
 import { GuildBook } from "../tutorial/GuildBook";
 import { Inbox, openInbox, type Shelf } from "../tutorial/Inbox";
-import { inboxSummary, mailbox, preserveMail } from "../tutorial/mail";
+import { inboxSummary, mailbox, personalLetter, preserveMail } from "../tutorial/mail";
 import { gateWatch } from "./overviewStatus";
 import {Safety} from "./Safety";
 import {confirmDeparture} from "./departure";
@@ -192,9 +192,9 @@ export function TownPlay({ initial }: { initial: Game }) {
   const setTown = (t: TownState) => setGame((g) => ({ ...g, town: preserveMail(ix,g.town,t) }));
   const [sheetId,openSheet]=useState<string>();
   const selected=town.roster.find(h=>h.id===sheetId);
-  const [shelf,setShelf]=useState<Shelf>();
+  const [shelf,setShelf]=useState<{section:Shelf;letter?:string}>();
   useEffect(()=>{
-    const show=(e:Event)=>{setWatching(false);setShelf((e as CustomEvent<Shelf>).detail);};
+    const show=(e:Event)=>{setWatching(false);setShelf({section:(e as CustomEvent<Shelf>).detail});};
     window.addEventListener("dpb-inbox",show);
     return ()=>window.removeEventListener("dpb-inbox",show);
   },[]);
@@ -255,6 +255,13 @@ export function TownPlay({ initial }: { initial: Game }) {
   }
   function read(id?:string) {
     setWatching(false);
+    if(id){
+      const box=mailbox(ix,town);
+      const section=box.tasks.some(d=>d.m.id===id && personalLetter(d.m))?"Decisions":
+        box.paused.some(d=>d.m.id===id && personalLetter(d.m))?"Paused":
+        box.stories.some(m=>m.id===id && personalLetter(m))?"Stories":undefined;
+      if(section){ setShelf({section,letter:id}); return; }
+    }
     pickTab("guild");
     setShelf(undefined);
     window.dispatchEvent(new CustomEvent("dpb-letter",{detail:id}));
@@ -636,7 +643,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           {error}
         </p>
       ) : null}
-      {shelf&&<Inbox initial={shelf} town={town} read={read} close={()=>setShelf(undefined)}/>}
+      {shelf&&<Inbox initial={shelf.section} letter={shelf.letter} act={act} town={town} read={read} close={()=>setShelf(undefined)}/>}
       {!town.camp&&!crisis&&<div hidden={!home} key={slot}>
         <Overview onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
       </div>}

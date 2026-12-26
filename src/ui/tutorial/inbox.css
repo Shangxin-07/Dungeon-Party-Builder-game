@@ -27,3 +27,29 @@
   .mailbox h2 { font-size:min(1.2rem,5vw); }
   .mailbox nav button { font-size:min(1rem,4.5vw); }
 }
+
+.mailbox .letter-preview {
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  overflow:hidden; margin:.25rem 0; color:#c3d2e1;
+}
+.personal-letter { line-height:1.45; padding:4px clamp(4px,2vw,18px) 12px; }
+.letter-sender { display:flex; align-items:center; gap:.75rem; padding:.35rem 0 .7rem; }
+.letter-sender strong { font: bold 1.18rem Georgia,serif; }
+.personal-letter h2 { color:#ffdb96; margin:.25rem 0; }
+.personal-letter .ledger-page { margin:.7rem 0; white-space:pre-line; }
+.letter-status { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; justify-content:space-between; color:#cedde9; }
+.letter-status .reply-jump { display:none; }
+@media(max-width:500px), (max-height:45rem) {
+  .letter-status .reply-jump { display:block; color:#ffdb96; padding:0 .5rem; }
+}
+.letter-status.warn { color:#ffb9a8; }
+.letter-receipt { padding:.65rem; border-left:3px solid #95d9ac; background:#173739; color:#d4f7db; }
+.letter-actions .row-buttons { display:flex; flex-wrap:wrap; gap:.5rem; margin:.5rem 0; }
+.letter-actions .row-buttons > span { width:100%; }
+.mailbox .letter-actions button { white-space:normal; min-height:44px; max-width:100%; padding:.5rem; }
+.letter-history > summary { color:#ffdb96; }
+@media(max-width:500px) {
+  .letter-actions .row-buttons button { width:100%; }
+  .letter-sender > div { min-width:0; }
+  .personal-letter .ledger-page { padding:.65rem; }
+}
