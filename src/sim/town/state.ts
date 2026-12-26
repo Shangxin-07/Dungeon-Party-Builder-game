@@ -200,6 +200,12 @@ export interface Outing {
 
 /** What came back from the last trip, for the watch and results screens. */
 export type Discovery = {who:string;title:string;words:string};
+/** Public correspondence only. Older saves lack sender IDs and replies. */
+export type Correspondence = {
+  day: number; id: string; name: string; title: string; text: string;
+  senderId?: string; reply?: string;
+};
+
 export interface TripReport {
   /** Known loss site, for following up a porter report. */
   lossSite?: string;
@@ -300,9 +306,9 @@ export interface TownState {
   /** The clerk's identity and spoken lines travel with the guild, including file saves. */
   advisor?: {
     seed: number;
-    journal: { day: number; id: string; name: string; title: string; text: string }[];
+    journal: Correspondence[];
     /** Read-only correspondence retained when a message leaves the live inbox. */
-    archive?: { day: number; id: string; name: string; title: string; text: string }[];
+    archive?: Correspondence[];
     dismissed: Record<string, number>;
   };
   volunteersDay?: number;

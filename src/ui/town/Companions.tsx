@@ -16,17 +16,17 @@ import { showFold } from "../Fold";
 import { ix } from "../game";
 import type { Act } from "./shared";
 
-export function Reply({q,act,gold,portrait=false}:{q:Request;act:Act;gold:number;portrait?:boolean}) {
+export function Reply({q,act,gold,portrait=false,onPlan=()=>showFold("party","crew-requests")}:{onPlan?:()=>void;q:Request;act:Act;gold:number;portrait?:boolean}) {
   const [confirm,setConfirm]=useState<string>();
   const settlement=quote(q);
   const choose=(choice:"accepted"|"later"|"declined")=>{
     act(t=>answer(t,q.id,choice));
-    if (portrait && choice==="accepted") showFold("party","crew-requests");
+    if (portrait && choice==="accepted") onPlan();
   };
   if (q.state==="apart") return <div className="row-buttons">
     <span className="small">Repair or settlement · 0 trust · {q.joint?"Both will quit":q.mayLeave?"Ignore and lose this hero":"Ignore −1 trust"}</span>
     {q.advocate&&!q.extended&&<button className="link small" disabled={gold<20} onClick={()=>act(t=>negotiateTime(t,q.id))}>Negotiate with {q.advocate} · 20 gold for 2 days</button>}
-    {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>{portrait?"Apologise & review party":"Apologise"}</button> : portrait && <button className="btn btn-main small" onClick={()=>showFold("party","crew-requests")}>Plan repair</button>}
+    {!q.repair ? <button className="btn btn-main small" onClick={()=>choose("accepted")}>{portrait?"Apologise & review party":"Apologise"}</button> : portrait && <button className="btn btn-main small" onClick={onPlan}>Plan repair</button>}
     {settlement!==null && (confirm===q.id ? <>
       <button className="btn small" disabled={gold<settlement} onClick={()=>act(t=>settlePromise(t,q.id))}>Pay {settlement} · {gold-settlement} gold left</button>
       <button className="link small" onClick={()=>setConfirm(undefined)}>Back</button></>:

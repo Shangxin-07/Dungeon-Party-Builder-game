@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.126–130 · Personal letters
+
+- Open a personal letter from Morning orders or the inbox. See the sender’s portrait, alignment, request and deadline together. On a small screen, Reply takes you straight to the choices.
+- Check which saved crews need cover before granting leave. Answer companion requests or a former hero’s letter on the same page.
+- Return to your search or New only list without losing your place. Opening a story marks it read and keeps the page open.
+- Read more from the same hero beneath their letter. Search the Archive for a reply such as “Leave granted” and reread the original request. Older letters without a sender ID remain in the Archive.
+
 ## M12.121–125 · Expedition review
 
 - Check the original orders while a crew is away and in its report. Floor visits now show the actual guild day.
