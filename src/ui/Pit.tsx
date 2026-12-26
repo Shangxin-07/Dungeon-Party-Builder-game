@@ -181,7 +181,7 @@ export function PitPanel({
       {town.pit.some(n=>n.safety)&&<details><summary>Household reports</summary>
         {[...town.pit].reverse().map(n=>n.safety&&<p key={n.day}>Night {n.day} · {n.safety.gap} through · {safetySummary(n.safety)}</p>)}
       </details>}
-      <PressureMap town={town} />
+
     </Fold>
   );
 }
@@ -335,16 +335,23 @@ const SOURCE_TEXT = {
  * are (DESIGN.md §4; M7.13 fog, §18.3). The Watchtower watches the top floors;
  * the rest is the last word from a party or scouts, dated.
  */
-function PressureMap({ town }: { town: TownState }) {
+export function PressureMap({ town }: { town: TownState }) {
   const below = awaySet(town);
   const known = pitMap(ix, town, below);
+  const [floor,choose]=useState(0);
   const watch = watchRange(ix, town, below);
   const seals = sealsNow(ix, town);
   const gates = gatewaysNow(ix, town);
   const setting = (s: GatewaySetting) => ix.lib.sealing.gateway.settings[s].name;
   return (
-    <>
-      <h3>Dungeon pressure</h3>
+    <Fold id="pit-floors" title="Floor pressure">
+      <label>Inspect floor{" "}
+        <select value={floor} onChange={e=>choose(Number(e.target.value))}>
+          <option value={0}>All floors</option>
+          {known.map(k=><option key={k.depth} value={k.depth}>{k.depth} · {ix.floor(k.depth).name}</option>)}
+        </select>
+      </label>
+      {floor>0&&<p>{ix.floor(floor).identity?.advice}</p>}
       <p className="muted small">
         The bottom floor breeds and neglected upper floors recover, and full floors push their weakest up. Kill them to
         make room and let a floor calm down. The town only knows what it can see:{" "}
@@ -373,7 +380,7 @@ function PressureMap({ town }: { town: TownState }) {
               : 0
         }
       />
-      <Fold id="pit-floors" title="Floor by floor" level={3}>
+      <div className="pressure-table">
         <table className="pressure">
           <thead>
             <tr>
@@ -384,7 +391,7 @@ function PressureMap({ town }: { town: TownState }) {
             </tr>
           </thead>
           <tbody>
-            {known.map((k) => {
+            {known.filter(k=>!floor||k.depth===floor).map((k) => {
               const def = ix.floor(k.depth);
               const width =
                 k.population !== undefined
@@ -482,7 +489,7 @@ function PressureMap({ town }: { town: TownState }) {
                           )}
                         </>
                       )}
-                      <span className="muted"> (the Hearthstone panel sets it)</span>
+                      {" "}<button className="link" onClick={()=>showFold("hearthstone","seal-"+def.depth)}>Manage gate {def.depth}</button>
                     </td>
                   </tr>
                 ) : null,
@@ -490,7 +497,7 @@ function PressureMap({ town }: { town: TownState }) {
             })}
           </tbody>
         </table>
-      </Fold>
-    </>
+      </div>
+    </Fold>
   );
 }

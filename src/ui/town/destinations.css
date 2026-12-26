@@ -203,3 +203,33 @@
 }
 .shard-honour strong,.shard-honour small {display:block}
 .shard-honour strong {color:#ffd888;font: bold 1.1rem Georgia,serif}
+
+/* Preparation shares the live roster draft but has its own reading space. */
+.drafting .town-left > :not([aria-labelledby="roster-heading"]),
+.drafting [aria-labelledby="roster-heading"] > .fold-head,
+.drafting #roster-body > :not(.party-box) { display:none; }
+.drafting [aria-labelledby="roster-heading"], .drafting #roster-body { padding:0; border:none; }
+.draft-summary { display:grid; gap:.25rem; border-left:3px solid var(--brass); padding:.4rem .7rem; }
+.draft-summary strong {color:var(--brass)}
+.draft-nav,.draft-save { display:flex; flex-wrap:wrap; gap:.4rem; margin:.65rem 0; }
+.draft-nav button { flex:auto; min-height:44px; background:var(--slate); color:var(--ivory);
+  border:1px solid var(--rule); padding:.45rem .65rem; border-radius:.4rem; font:inherit; cursor:pointer; }
+.draft-nav button[aria-pressed=true] { color:var(--brass); background:var(--slate-lit); box-shadow:inset 0 -4px var(--brass); }
+.draft-save:empty { display:none; }
+.draft-save button, .draft-back {min-height:44px;}
+.draft-back {margin-top:.75rem;}
+.pressure-table { overflow-x:auto; }
+#pit-floors-body select { min-height:44px; max-width:100%; }
+.crew-files .rotation-panel {max-width:none}
+.rotation-rows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,25rem),1fr));gap:0 1rem}
+.rotation-row {min-width:0}
+@container layout (min-width: 65rem) {
+  .drafting .party-rows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,27rem),1fr));gap:.75rem}
+}
+.drafting .party-box {background:var(--slate);color:var(--ivory);padding:.75rem;}
+.drafting #party-heading {scroll-margin-top:1rem}
+.drafting #party-heading .fold-toggle {text-align:left;justify-content:flex-start;color:var(--brass)}
+.drafting .party-box .muted {color:var(--silver)}
+.drafting .party-box .crew-mix {color:var(--ivory)}
+.drafting .party-box > .fold-head .launch-control {display:flex;align-items:center;flex-wrap:wrap;max-width:none;gap:.6rem}
+.drafting .party-box > .fold-head .fold-actions {margin-left:0}

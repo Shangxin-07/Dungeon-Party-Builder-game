@@ -225,7 +225,8 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
     return ()=>window.removeEventListener("dpb-letter",read);
   });
   const reveal = () => {
-    if (step?.fold && step.target!==".next-day") revealFold(step.fold, step.building && "building-" + step.building);
+    if (step?.fold && step.target!==".next-day") revealFold(step.fold, step.building ? "building-" + step.building :
+      step.target==="#party-kit"?"party-kit":step.target===".party-orders"?"party-orders":undefined);
   };
 
   const save = (p: TutorialProgress) => {

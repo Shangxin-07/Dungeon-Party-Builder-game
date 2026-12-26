@@ -1,6 +1,6 @@
 import { shardSummary } from "../../sim/town/shards";
 import { fieldCases } from "../../sim/town/research";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { compareSettings, maintenance, reinforce, gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
 import { huntHint } from "../../sim/town/shards";
 /**
@@ -12,7 +12,7 @@ import { huntHint } from "../../sim/town/shards";
 import { askConfirm } from "../Confirm";
 import { storyStep } from "../../sim/town/progression";
 import { renownRank } from "../../sim/town/renown";
-import { Fold, showFold } from "../Fold";
+import { Fold, showFold, onShowTarget } from "../Fold";
 import {
   cantChooseWay,
   cantMendGateway,
@@ -42,6 +42,11 @@ const KIND = { bearer: "Carried", cache: "Hidden", library: "Library" } as const
 
 export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
   const floors = shardProgress(ix, town);
+  const [focus,choose]=useState(0);
+  useEffect(()=>onShowTarget(id=>{
+    if(id.startsWith("seal-"))choose(Number(id.slice(5)));
+    if(id==="hearthstone-heading"||id==="final-way")choose(0);
+  }),[]);
   if (!floors.length) return null;
   const progress=shardSummary(floors);
   const step = storyStep(ix, town);
@@ -87,7 +92,13 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
         A 75% hunt gives more chances to meet it early. Once mapped, choose Challenge under Hunt.
         A crew short on conscious levels will back away.
       </p>
-      {floors.map(({ set, held: have, need: n, shards }) => (
+      <nav className="draft-nav" aria-label="Seals by floor">
+        <button aria-pressed={!focus} onClick={()=>choose(0)}>All seals</button>
+        {floors.map(({set})=><button key={set.id} aria-pressed={focus===set.floor} onClick={()=>choose(set.floor)}>
+          Floor {set.floor}{town.dungeon.stones[set.floor]?" · "+gateWord(town,set.floor):""}
+        </button>)}
+      </nav>
+      {floors.filter(({set})=>!focus||set.floor===focus).map(({ set, held: have, need: n, shards }) => (
         <div key={set.id} id={"seal-"+set.floor} className="shard-floor">
           <h4>
             Floor {set.floor}: {ix.floor(set.floor).name}

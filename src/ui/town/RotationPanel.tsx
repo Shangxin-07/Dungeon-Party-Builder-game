@@ -23,7 +23,7 @@ export function RotationPanel({town:t,act}:{town:TownState;act:Act}){
     <h3>{next?"Next up · "+next.name:"Hold the rotation · review crews"}</h3>
     <small>Saved orders only. Prefer fewer disrupted duties, then the crew waiting longest, then lower fatigue. You decide who goes.</small>
     {!!shared.length&&<p className="warn">Shared porters · {shared.map(h=>h.name).join(", ")}. Wait for them to return or use Temporary changes to leave them off one trip.</p>}
-    {rows.map(row=><div className="rotation-row" key={row.slot}>
+    <div className="rotation-rows">{rows.map(row=><div className="rotation-row" key={row.slot}>
       <strong>{row.name} · Floor {t.parties[row.slot]!.orders.targetFloor}</strong>
       {!!t.parties[row.slot]!.porters.length&&<div>Porters · {t.parties[row.slot]!.porters.map(id=>porters.find(p=>p.id===id)?.name??"Missing").join(", ")}</div>}
       {!row.blocks.length&&<div>Highest fatigue {row.fatigue} · {row.last?"Last sent day "+row.last:"No recent trip"}</div>}
@@ -31,7 +31,7 @@ export function RotationPanel({town:t,act}:{town:TownState;act:Act}){
       {row.details.map(d=><div key={d}>{d}</div>)}
       {row.duties.map((d,i)=><div key={i} className="warn">{d}</div>)}
       <button className="link" onClick={()=>showFold("parties-on-file","filed-"+row.slot)}>Review {row.name} →</button>
-    </div>)}
+    </div>)}</div>
     <details><summary>Choose rotation · {choices.some(c=>c.checked)?"Selected crews":"All saved crews"}</summary>
       <p>Tick up to two crews without shared heroes. Clear both to compare all crews.</p>
       {choices.map((c,i)=><label key={i}><input type="checkbox" disabled={!!c.reason} checked={c.checked}

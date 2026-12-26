@@ -47,6 +47,7 @@ export async function cageChecks(page:Page,load:(raw:string)=>Promise<void>,fits
   await load(exportSave(town,new Date(0)));
   await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
   await page.locator(".desk-tools").getByText("Prepare expedition").tap();
+  await page.locator(".draft-nav").getByText("Readiness").tap();
   const prep=page.locator("#party-check");
   await prep.getByText(/Last ride before service/).waitFor();
   await prep.getByText("Manage cage").tap();

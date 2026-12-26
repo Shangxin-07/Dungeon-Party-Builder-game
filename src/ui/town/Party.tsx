@@ -3,7 +3,7 @@ import {fieldPlan} from "../tutorial/caseReview";
 import {FloorScene} from "../art/FloorScene";
 import {useContext} from "react";
 import {SheetAccess} from "../art/Portrait";
-import { orderSummary } from "./orderSummary";
+import { departureSummary, orderSummary } from "./orderSummary";
 import { crewComparison } from "./CrewComparison";
 import { formationRisk, rescueTiming } from "./overviewStatus";
 import { Badge, Mix } from "../town/Alignment";
@@ -94,7 +94,7 @@ import {cagePlan} from "../../sim/town/cage";
 import {cageStatus} from "./cageStatus";
 import {frontier} from "../../sim/frontier";
 import {qualities as kitGrades} from "../../sim/equipment";
-import { endurance } from "../../sim/town/career";
+import { endurance, returnWindow } from "../../sim/town/career";
 import type { Act } from "./shared";
 
 // M9.27: the party is a panel inside the Roster, and parties on file inside the party.
@@ -200,20 +200,49 @@ function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warn
   </div>;
 }
 
+const draftSteps=["Crew","Orders","Equipment","Readiness","Depart","Saved"] as const;
+type DraftStep=typeof draftSteps[number];
+
+async function reviewUpdate(town:TownState,slot:number,act:Act){
+  const p=town.parties[slot]!;
+  const sameCrew=sameIds(p.heroes,town.party);
+  const drift=fileDrift(ix,town,p);
+  if(await askConfirm({
+    message:sameCrew ? "Update "+p.name+"’s "+drift.join(", ")+"?" : "Replace "+p.name+" with this crew and its orders?",
+    detail:crewComparison(town,p,saveParty(ix,town,slot).parties[slot]!),
+    notes:sameCrew ? [] : ["To keep both crews, cancel and choose Add party."],
+    ok:(sameCrew ? "Update " : "Replace ")+p.name, danger:true
+  }))act(t=>t===town?saveParty(ix,t,slot):t);
+}
+
 export function PartyPanel({
+  openGear,
+  editing,
   town,
   act,
   onLaunch,
 }: {
   town: TownState;
   act: Act;
+  openGear:(id:string)=>void;
+  editing?:TownState["parties"][number];
   /** Send the party, after `prep` (e.g. picking a party on file) if given. */
   onLaunch: (prep?: (t: TownState) => TownState, fromSlot?: number) => void;
 }) {
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
   const showHeroCard=useContext(SheetAccess)?.open;
+  const [step,setStep]=useState<DraftStep>("Crew");
+  const exact=filedCrew(town);
+  const selected=exact??editing;
+  const slot=selected?town.parties.indexOf(selected):-1;
+  const changed=selected&&(!exact||fileDrift(ix,town,selected).length>0);
   const [all,setAll]=useState(false);
   useEffect(()=>onShowTarget(id=>{
+    if(id==="party-heading")setStep("Crew");
+    if(id==="party-kit")setStep("Equipment");
+    if(id==="party-orders"||id==="scouting-heading")setStep("Orders");
+    if(id==="parties-on-file-heading"||id.startsWith("filed-"))setStep("Saved");
+    if(["party-check","personal-goals","crew-requests"].includes(id)||id.startsWith("investigate-floor-"))setStep("Readiness");
     if(id==="personal-goals"||id==="crew-requests")setAll(true);
   }),[]);
   const relevant=(id:string)=>all||town.party.includes(id);
@@ -291,32 +320,22 @@ export function PartyPanel({
       level={3}
       className={`party-box${outline ? " party-outlined" : ""}`}
       style={outline ? { borderColor: outline } : undefined}
-      actions={<SendButton town={town} onLaunch={onLaunch} />}
+      actions={step!=="Depart"&&<SendButton town={town} onLaunch={onLaunch} />}
       title={
         <>
-          <span>Expedition draft</span>{" "}
-          <span className="muted">
-            ({party.length} {party.length === 1 ? "hero" : "heroes"})
-            <Mix heroes={party}/>
-          </span>
+          <span>Expedition draft · {party.length} {party.length === 1 ? "hero" : "heroes"}</span>
+          <Mix heroes={party}/>
         </>
       }
     >
-      {!!party.length&&<details className="draft-tools">
-        <summary>{town.restoreCrew?"Temporary crew":filedCrew(town)?.name??"Unsaved crew"} · Formation &amp; substitutions</summary>
-        <p>Row changes follow the hero. The saved lineup stays the same until you update it.</p>
-        {town.roster.filter(h=>!h.porter&&!awaySet(town).has(h.id)).map(h=>{
-          const picked=town.party.includes(h.id);
-          return <div key={h.id} className="crew-actions">
-            <button className="btn" aria-pressed={picked} onClick={()=>act(t=>toggleParty(ix,t,h.id))}>
-              {picked?"Remove":"Add"} {h.name} · {ix.cls(h.classId).name} <Badge hero={h}/>
-            </button>
-            {picked&&<button className="btn" onClick={()=>act(t=>setRow(ix,t,h.id,h.row==="front"?"back":"front"))}>
-              {h.row==="front"?"Move to back":"Move to front"}</button>}
-          </div>;
-        })}
-        <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review saved orders &amp; updates</button>
-      </details>}
+      <div className="draft-summary">
+        <strong>{town.restoreCrew?"Temporary crew":selected?.name??"Unsaved crew"}</strong>
+        <span>{departureSummary(town.orders)}</span>
+      </div>
+      <nav className="draft-nav" aria-label="Expedition preparation">
+        {draftSteps.map(label=><button key={label} type="button" aria-pressed={step===label}
+          onClick={()=>setStep(label)}>{label}</button>)}
+      </nav>
       {target ? (
         <p className="mission">
           {town.orders.mission === "rescue" ? "Rescue party" : "Recovery party"}: down to floor{" "}
@@ -326,106 +345,27 @@ export function PartyPanel({
           </button>
         </p>
       ) : null}
-      <div id="personal-goals">
-        <label className="small"><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Show goals and promises for the whole guild</label>
-        {town.investigations?.filter(q=>relevant(q.owner)&&q.accepted!==undefined&&q.found===undefined&&!q.outcome).map(q=>
-          <p key={q.floor} id={"investigate-floor-"+q.floor}>{q.name} · Investigate a room on floor {q.floor} and return. {fieldPlan(town,q)}</p>)}
-        {protest&&<section className="small">
-          <strong>{protest.h.name} · {protest.hard?"Refusing orders":"Danger pay"}</strong>
-          <p>{protest.quote} {protest.support}</p>
-          {protest.ally&&<button className="btn small" onClick={()=>act(t=>toggleParty(ix,t,protest.ally!.id))}>Take {protest.ally.name} along</button>}
-          {!protest.hard&&(protest.agreed?<span>Agreed · {protest.price} gold on departure today</span>:
-            <button className="btn small" disabled={town.gold<protest.price} onClick={()=>act(t=>bargain(ix,t))}>Agree to {protest.price} gold on departure</button>)}
-        </section>}
-        {!protest?.hard&&town.roster.filter(h=>relevant(h.id)&&refuses(town,h.id)).map(h=><p key={h.id} className="bad">
-          {h.name} · {voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
-          <button className="btn small" disabled={town.gold<advancePrice(town,h.id)} onClick={()=>act(t=>negotiate(t,h.id))}>Pay {advancePrice(town,h.id)} gold for one deep delve</button>
-        </p>)}
-        {floor>=3&&!town.orders.mission&&party.filter(h=>opinion(town,h.id).score>=3).map(h=>
-          <div key={h.id} className="good">{h.name} trusts you · +2 morale on departure</div>)}
-        {town.stories?.tributes?.filter(v=>v.who&&relevant(v.who)).map(v=>{
-          const h=town.roster.find(x=>x.id===v.who);
-          if(v.ending||!h)return null;
-          const away=awaySet(town).has(h.id);
-          return <section className="small" key={v.id}>
-            <strong>{h.name} · Remembering {v.name}</strong> {goalText(town,v)}{" "}
-            {away?"Away":!v.path?<TributeChoices town={town} v={v} act={act}/>:!town.party.includes(h.id)?"Add "+h.name+" to party":"Normal delve required"}
-          </section>;
-        })}
-        {town.stories?.threads.filter(q=>relevant(q.heir??q.who)).map(q=>{
-          const h=town.roster.find(x=>x.id===(q.heir??q.who)),a=tales[q.key];
-          if(!h||q.stage==="left")return null;
-          if(q.stage==="done"){
-            const [name]=heirlooms[q.key];
-            return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
-              <details><summary>✓ {h.name} · {a.title}</summary>{a.find} {q.ending} {q.reply?.text} {q.finale}</details>
-              {q.chapter&&!q.finale&&<section>
-                <strong>{h.name} · {name}</strong> {chapterText(q)}{" "}
-                <StoryChoices town={town} hero={h} thread={q} act={act}/>
-              </section>}
-            </div>;
-          }
-          const away=awaySet(town).has(h.id);
-          return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
-            <strong>{h.name} · {a.title}</strong> {q.stage==="found"&&chosen(town,q)?.discovery}{" "}{words(h,q)}{" "}
-            {q.stage==="offer"&&<details><summary>Follow lead · floor {a.floor} · choose an approach</summary>
-                <StoryChoices town={town} hero={h} thread={q} act={act}/>
-            </details>}
-            {q.stage==="search"&&chosen(town,q)?.action}
-            {q.stage==="search"&&<span className="muted">{away?"Away":!town.party.includes(h.id)?"Add to party":(town.orders.mission||town.orders.rescue||town.orders.lair||town.orders.core||town.orders.seal||town.orders.stone)?"Check orders":a.floor>town.dungeon.floors.length?"Reach floor "+a.floor:floor<a.floor?
-              <button className="link" onClick={()=>act(t=>setOrders(ix,t,{...t.orders,targetFloor:a.floor}))}>Set floor {a.floor}</button>:"Ready to search"}</span>}
-            {q.stage==="found"&&<StoryChoices town={town} hero={h} thread={q} act={act}/>}
+      <div className="draft-save">
+        {changed && selected && !town.restoreCrew && !filedAway(town,slot) &&
+          <button className="btn" onClick={()=>reviewUpdate(town,slot,act)}>Update {selected.name}</button>}
+        {!!party.length && !exact && <button className="link" onClick={()=>act(t=>addParty(ix,t))}>Save as {freePartyName(town)}</button>}
+      </div>
+      <div hidden={step!=="Crew"}>
+      <details className="draft-tools">
+        <summary>Formation &amp; substitutions</summary>
+        <p>Row changes follow the hero. The saved lineup stays the same until you update it.</p>
+        {town.roster.filter(h=>!h.untrained&&!awaySet(town).has(h.id)).map(h=>{
+          const picked=(h.porter?town.porters:town.party).includes(h.id);
+          return <div key={h.id} className="crew-actions">
+            <button className="btn" aria-pressed={picked} onClick={()=>act(t=>toggleParty(ix,t,h.id))}>
+              {picked?"Remove":"Add"} {h.name} · {h.porter?"Porter":ix.cls(h.classId).name} <Badge hero={h}/>
+            </button>
+            {picked&&!h.porter&&<button className="btn" onClick={()=>act(t=>setRow(ix,t,h.id,h.row==="front"?"back":"front"))}>
+              {h.row==="front"?"Move to back":"Move to front"}</button>}
           </div>;
         })}
-        {town.stories?.need&&relevant(town.stories.need.who)&&<div className="small">{town.roster.find(h=>h.id===town.stories!.need!.who)?.name} wants {needWords(town.stories.need)}{underConstruction(town,town.stories.need.kind)?" (under construction)":""} · +3 morale, +1 trust</div>}
-      </div>
-      <div id="crew-requests"><CrewRequests town={town} act={act} all={all}/></div>
-      {party.length > 0 && <OutlookPreview town={town} party={party} leader={town.leader} />}
-      {prep && leads.length > 0 && !scouting && !sneaking && !target && (
-        <details className="small">
-          <summary>Shard leads on floor {floor} · {leads.length}</summary>
-          Selected crew · {levels} combined levels · best Scouting {bestScout?.value ?? 0}
-          {leads.map(s => <p key={s.id}>{s.text}</p>)}
-          <button className="link" onClick={() => showFold("hearthstone", "hearthstone-heading")}>
-            All shard clues and Renown
-          </button>
-        </details>
-      )}
-      {prep && <div className="guild-plan small" id="party-check">
-        <FloorScene depth={floor} caption="Destination"/>
-        {ix.floor(floor).identity&&<p>{ix.floor(floor).identity!.advice}</p>}
-        <strong>{prep.front} front / {party.length - prep.front} back</strong>
-        {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
-        {!visited && <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>}
-        <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
-        {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
-        {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
-          <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
-        {cage&&<div className={ride.blocked?"warn":""}>
-          {ride.blocked?ride.blocked+" · walking":floor===1&&!town.orders.rescue?"Walk free by default · cage skips no floors · optional ride "+ride.cost+" gold":ride.mode+" cage · "+ride.cost+" gold return · "+
-            Math.min(ride.lift,floor-1)+(Math.min(ride.lift,floor-1)===1?" floor":" floors")+" skipped each way"}
-          {!cage.offline && cage.left===1 && <span className="warn"> · Last ride before service</span>}
-          {" "}<button className="link" onClick={()=>showFold("buildings",cage.target)}>{cage.action}</button>
-        </div>}
-        {returnRisk&&<div className="warn">{returnRisk}</div>}
-        {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}
-        {promotions.length > 0 && <div>Level up · {promotions.map(h=>
-          <button key={h.id} className="link" style={{marginRight:6}}
-            onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name}</button>)}</div>}
-        <PartyKit town={town} act={act} />
-        <GearUpgrades town={town} act={act} warnings={gearWarnings} />
-        {(gearWarnings.length>0 || otherWarnings.length>0) && <details>
-          <summary>Readiness details</summary>
-          {gearWarnings.map((g,i)=><p key={i}>{g.text}</p>)}
-          {otherWarnings.map(w=><p key={w}>{w}</p>)}
-        </details>}
-        <button type="button" className="link" onClick={() => showFold("scouting", "scouting-heading")}>Check floor {floor}</button>
-        {" · "}<button type="button" className="link" onClick={() => showFold("posts", "post-barricade")}>Review posts</button>
-      </div>}
-      {town.party.length>0 && !filedCrew(town) && <div className="guild-plan small">
-        This crew isn’t saved. <button className="btn small" onClick={()=>act(t=>addParty(ix,t))}>Save as {freePartyName(town)}</button>
-      </div>}
-      <PartiesOnFile town={town} act={act} onLaunch={onLaunch} />
+        <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review saved orders &amp; updates</button>
+      </details>
       {/* M9.06: each row a band, its heroes side by side as small tiles. */}
       <div className="formation formation-bands">
         {(["front", "back"] as const).map((r) => (
@@ -512,11 +452,29 @@ export function PartyPanel({
       ) : null}
       {party.length ? null : (
         <p className="muted small">
-          Add heroes from their cards below. There's no limit: the leader's command says how many go
+          Pick heroes under Formation & substitutions or open the Roster. There's no limit: the leader's command says how many go
           well together.
         </p>
       )}
 
+      <p
+        className="small muted party-porters"
+        title="Porters carry loot, don't fight, and run for home if the party falls. Add them under Formation & substitutions."
+      >
+        Porters {town.porters.length}/{ix.lib.town.porters.slots}
+        {town.porters.length
+          ? `: ${town.porters.map((id) => town.roster.find((x) => x.id === id)?.name).join(", ")}, +${town.porters.reduce(
+              (s, id) => {
+                const p = town.roster.find((x) => x.id === id);
+                return s + (p ? heroSheet(ix, p).derived.carrySlots : 0);
+              },
+              0,
+            )} loot slots`
+          : ""}
+      </p>
+        <button className="btn" onClick={()=>showFold("roster","roster-heading")}>Open roster</button>
+      </div>
+      <div hidden={step!=="Orders"}>
       <div className="controls party-orders" id="party-orders">
         {target ? null : (
           <label title="Scouts slip past fights where their best scout can and bring home what they saw. A sneak party creeps to a lair the scouts found and back, as quiet as its loudest member, to fetch what it can without waking the beast.">
@@ -627,8 +585,8 @@ export function PartyPanel({
           </label>
         ) : null}
       </div>
-      <details className="extra-orders" key={town.trips.length ? "regular" : "first"} open={town.trips.length > 0 || !!target || !!town.orders.lair}>
-        <summary>More orders · loot, hunting and stairs</summary>
+      <section className="extra-orders">
+        <h3>Loot, hunting and stairs</h3>
         <div className="controls party-orders">
         <label>
           Loot{" "}
@@ -716,7 +674,7 @@ export function PartyPanel({
           </label>
         ) : null}
         </div>
-      </details>
+      </section>
       {coreHere && town.orders.core ? (
         <p className="mission small">
           Going for the heart: after floor {floor} is walked, {heart.guide} leads the party down to
@@ -782,22 +740,131 @@ export function PartyPanel({
         </p>
       ) : null}
 
-      <p
-        className="small muted party-porters"
-        title="Porters carry loot, don't fight, and run for home if the party falls. Add them from their cards below."
-      >
-        Porters {town.porters.length}/{ix.lib.town.porters.slots}
-        {town.porters.length
-          ? `: ${town.porters.map((id) => town.roster.find((x) => x.id === id)?.name).join(", ")}, +${town.porters.reduce(
-              (s, id) => {
-                const p = town.roster.find((x) => x.id === id);
-                return s + (p ? heroSheet(ix, p).derived.carrySlots : 0);
-              },
-              0,
-            )} loot slots`
-          : ""}
-      </p>
       <ScoutingReport town={town} party={party} />
+      </div>
+      <div hidden={step!=="Equipment"}>
+        {!party.length && <p>Pick a crew first.</p>}
+        <div className="crew-actions">{party.map(h=><button className="btn" key={h.id}
+          onClick={()=>openGear(h.id)}>{h.name} · Gear ↗</button>)}</div>
+        <PartyKit town={town} act={act} />
+        <GearUpgrades town={town} act={act} warnings={gearWarnings} />
+      </div>
+      <div hidden={step!=="Readiness"} id="party-check">
+        {!party.length && <p>Pick a crew to review readiness.</p>}
+      {prep && <div className="guild-plan small">
+        <FloorScene depth={floor} caption="Destination"/>
+        {ix.floor(floor).identity&&<p>{ix.floor(floor).identity!.advice}</p>}
+        <strong>{prep.front} front / {party.length - prep.front} back</strong>
+        {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
+        {!visited && <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>}
+        <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
+        {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
+        {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
+          <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
+        {cage&&<div className={ride.blocked?"warn":""}>
+          {ride.blocked?ride.blocked+" · walking":floor===1&&!town.orders.rescue?"Walk free by default · cage skips no floors · optional ride "+ride.cost+" gold":ride.mode+" cage · "+ride.cost+" gold return · "+
+            Math.min(ride.lift,floor-1)+(Math.min(ride.lift,floor-1)===1?" floor":" floors")+" skipped each way"}
+          {!cage.offline && cage.left===1 && <span className="warn"> · Last ride before service</span>}
+          {" "}<button className="link" onClick={()=>showFold("buildings",cage.target)}>{cage.action}</button>
+        </div>}
+        <p>{returnWindow(ix,town).text}</p>
+        {returnRisk&&<div className="warn">{returnRisk}</div>}
+        {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}
+        {promotions.length > 0 && <div>Level up · {promotions.map(h=>
+          <button key={h.id} className="link" style={{marginRight:6}}
+            onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name}</button>)}</div>}
+        {(gearWarnings.length>0 || otherWarnings.length>0) && <details>
+          <summary>Readiness details</summary>
+          {gearWarnings.map((g,i)=><p key={i}>{g.text}</p>)}
+          {otherWarnings.map(w=><p key={w}>{w}</p>)}
+        </details>}
+        <button type="button" className="link" onClick={() => showFold("scouting", "scouting-heading")}>Check floor {floor}</button>
+        {" · "}<button type="button" className="link" onClick={() => showFold("posts", "post-barricade")}>Review posts</button>
+      </div>}
+      <div id="personal-goals">
+        <label className="small"><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Show goals and promises for the whole guild</label>
+        {town.investigations?.filter(q=>relevant(q.owner)&&q.accepted!==undefined&&q.found===undefined&&!q.outcome).map(q=>
+          <p key={q.floor} id={"investigate-floor-"+q.floor}>{q.name} · Investigate a room on floor {q.floor} and return. {fieldPlan(town,q)}</p>)}
+        {protest&&<section className="small">
+          <strong>{protest.h.name} · {protest.hard?"Refusing orders":"Danger pay"}</strong>
+          <p>{protest.quote} {protest.support}</p>
+          {protest.ally&&<button className="btn small" onClick={()=>act(t=>toggleParty(ix,t,protest.ally!.id))}>Take {protest.ally.name} along</button>}
+          {!protest.hard&&(protest.agreed?<span>Agreed · {protest.price} gold on departure today</span>:
+            <button className="btn small" disabled={town.gold<protest.price} onClick={()=>act(t=>bargain(ix,t))}>Agree to {protest.price} gold on departure</button>)}
+        </section>}
+        {!protest?.hard&&town.roster.filter(h=>relevant(h.id)&&refuses(town,h.id)).map(h=><p key={h.id} className="bad">
+          {h.name} · {voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
+          <button className="btn small" disabled={town.gold<advancePrice(town,h.id)} onClick={()=>act(t=>negotiate(t,h.id))}>Pay {advancePrice(town,h.id)} gold for one deep delve</button>
+        </p>)}
+        {floor>=3&&!town.orders.mission&&party.filter(h=>opinion(town,h.id).score>=3).map(h=>
+          <div key={h.id} className="good">{h.name} trusts you · +2 morale on departure</div>)}
+        {town.stories?.tributes?.filter(v=>v.who&&relevant(v.who)).map(v=>{
+          const h=town.roster.find(x=>x.id===v.who);
+          if(v.ending||!h)return null;
+          const away=awaySet(town).has(h.id);
+          return <section className="small" key={v.id}>
+            <strong>{h.name} · Remembering {v.name}</strong> {goalText(town,v)}{" "}
+            {away?"Away":!v.path?<TributeChoices town={town} v={v} act={act}/>:!town.party.includes(h.id)?"Add "+h.name+" to party":"Normal delve required"}
+          </section>;
+        })}
+        {town.stories?.threads.filter(q=>relevant(q.heir??q.who)).map(q=>{
+          const h=town.roster.find(x=>x.id===(q.heir??q.who)),a=tales[q.key];
+          if(!h||q.stage==="left")return null;
+          if(q.stage==="done"){
+            const [name]=heirlooms[q.key];
+            return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
+              <details><summary>✓ {h.name} · {a.title}</summary>{a.find} {q.ending} {q.reply?.text} {q.finale}</details>
+              {q.chapter&&!q.finale&&<section>
+                <strong>{h.name} · {name}</strong> {chapterText(q)}{" "}
+                <StoryChoices town={town} hero={h} thread={q} act={act}/>
+              </section>}
+            </div>;
+          }
+          const away=awaySet(town).has(h.id);
+          return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
+            <strong>{h.name} · {a.title}</strong> {q.stage==="found"&&chosen(town,q)?.discovery}{" "}{words(h,q)}{" "}
+            {q.stage==="offer"&&<details><summary>Follow lead · floor {a.floor} · choose an approach</summary>
+                <StoryChoices town={town} hero={h} thread={q} act={act}/>
+            </details>}
+            {q.stage==="search"&&chosen(town,q)?.action}
+            {q.stage==="search"&&<span className="muted">{away?"Away":!town.party.includes(h.id)?"Add to party":(town.orders.mission||town.orders.rescue||town.orders.lair||town.orders.core||town.orders.seal||town.orders.stone)?"Check orders":a.floor>town.dungeon.floors.length?"Reach floor "+a.floor:floor<a.floor?
+              <button className="link" onClick={()=>act(t=>setOrders(ix,t,{...t.orders,targetFloor:a.floor}))}>Set floor {a.floor}</button>:"Ready to search"}</span>}
+            {q.stage==="found"&&<StoryChoices town={town} hero={h} thread={q} act={act}/>}
+          </div>;
+        })}
+        {town.stories?.need&&relevant(town.stories.need.who)&&<div className="small">{town.roster.find(h=>h.id===town.stories!.need!.who)?.name} wants {needWords(town.stories.need)}{underConstruction(town,town.stories.need.kind)?" (under construction)":""} · +3 morale, +1 trust</div>}
+      </div>
+      <div id="crew-requests"><CrewRequests town={town} act={act} all={all}/></div>
+      {party.length > 0 && <OutlookPreview town={town} party={party} leader={town.leader} />}
+      {prep && leads.length > 0 && !scouting && !sneaking && !target && (
+        <details className="small">
+          <summary>Shard leads on floor {floor} · {leads.length}</summary>
+          Selected crew · {levels} combined levels · best Scouting {bestScout?.value ?? 0}
+          {leads.map(s => <p key={s.id}>{s.text}</p>)}
+          <button className="link" onClick={() => showFold("hearthstone", "hearthstone-heading")}>
+            All shard clues and Renown
+          </button>
+        </details>
+      )}
+      </div>
+      {step==="Depart"&&<section className="guild-plan">
+        <h3>Departure · {ix.floor(floor).name}</h3>
+        <p>{party.map(h=>h.name).join(", ")||"Pick a crew first."}</p>
+        {prep&&<>
+          <p>{returnWindow(ix,town).text}</p>
+          <p>{prep.walls} defence at home · {prep.supplies} healing supplies</p>
+          {prep.issues.map(issue=><p key={issue} className="warn">{issue}</p>)}
+        </>}
+        <SendButton town={town} onLaunch={onLaunch}/>
+      </section>}
+      <div hidden={step!=="Saved"}>
+      <PartiesOnFile town={town} act={act} onLaunch={onLaunch} />
+      </div>
+      <button type="button" className="link draft-back" onClick={()=>{
+        const nav=document.querySelector<HTMLElement>(".draft-nav");
+        nav?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
+        nav?.scrollIntoView({block:"start"});
+      }}>↑ Back to preparation</button>
     </Fold>
   );
 }
@@ -1089,14 +1156,7 @@ export function PartiesOnFile({
                       className="link small"
                       disabled={!town.party.length}
                       title="Keep the party being picked, its porters, leader and orders, here instead. Sealing the stairs is a one-off and isn't kept on file."
-                      onClick={async () => {
-                        if(await askConfirm({
-                          message:sameCrew ? "Update "+p.name+"’s "+drift.join(", ")+"?" : "Replace "+p.name+" with this crew and its orders?",
-                          detail:crewComparison(town,p,saveParty(ix,town,slot).parties[slot]!),
-                          notes:sameCrew ? [] : ["To keep both crews, cancel and choose Add party."],
-                          ok:(sameCrew ? "Update " : "Replace ")+p.name, danger:true
-                        }))act(t=>saveParty(ix,t,slot));
-                      }}
+                      onClick={()=>reviewUpdate(town,slot,act)}
                     >
                       {sameCrew ? "Update "+p.name : "Replace "+p.name+" with current"}
                     </button>

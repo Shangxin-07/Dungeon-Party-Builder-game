@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.220 · Accessibility and compatibility** · [Audit and three town concepts](M12.1.md) · **Next up · M12.221–225, expedition preparation and Pit navigation**
+**M12.225 · Expedition preparation and Pit navigation** · [Audit and three town concepts](M12.1.md) · **Next up · M12.226–230, leadership and desertion**
 
 ## M12 · Bringing the world to life
 
@@ -50,7 +50,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 206–210 | Story variety and discoveries · complete | Reduce repeated lines and celebrate significant victories. |
 | 211–215 | Art and visual consistency · complete | Replace placeholder art and review important moments. |
 | 216–220 | Accessibility and compatibility · complete | Exercise keyboard, zoom, motion, performance, saves and device coverage. |
-| 221–225 | Expedition preparation and Pit navigation | Reach essential orders without scrolling through the entire draft. |
+| 221–225 | Expedition preparation and Pit navigation · complete | Reach essential orders without scrolling through the entire draft. |
 | 226–230 | Leadership and desertion | See command risk before dispatch and account for every hero afterwards. |
 | 231–235 | Equipment and progression | Find upgrades and finish a level with no perks left. |
 | 236–240 | Retirement and personal stories | Preserve memories while reducing repeated messages. |
@@ -534,15 +534,35 @@ Both runs found long phone pages despite good horizontal fit. Prepare expedition
 | 219 | Exercise every earlier save schema. Check delegation limits, a chosen leader, retreat rules and a diary milestone through migration and a second load. Check interface preferences independently. |
 | 220 | Exercise narrow phones, tablet, landscape, laptop, desktop and 4K. Fit the Market into a 320 px viewport with and without stock. |
 
-### M12.221–250 · Remaining campaign work
+### M12.221–225 · Expedition preparation and Pit navigation
+
+| M12 | Delivered |
+|---|---|
+| 221 | Crew, Orders, Equipment, Readiness, Depart and Saved share one draft. Switch steps or open an individual Gear sheet and return without losing changes. The guided opening takes players to the right step. |
+| 222 | Keep the objective visible, including rescues, seals, challenges and the correct heart. Expose hunting and stair controls. Estimate full routes with short and long floors, cage travel and possible early completion of a hunt. Retain the established search date. |
+| 223 | Separate defence and floor pressure. Open one Pit panel at a time, select a floor, jump to a gateway, filter seals and open Research. The tally clue sends crews to floor 5, the Old Delve, to recover a shard for floor 4, the Flooded Shafts. |
+| 224 | Offer Update before Save as when modifying a saved crew. Retain the portrait and order confirmation and temporary lineup protection. Lay out rotation advice across available desktop width. |
+| 225 | Exercise four and ten adventurers at all six sizes. Check a changed crew, cancellation, order retention, Gear focus return, Pit filters and Research. Give readiness its own line below the defence forecast. |
+
+**Measured in Chromium** · Same M11.125 day-100 save, four heroes, default interface scale, first draft and defence views. Values are CSS pixels. Phones and tablet use document height. Wider screens use the scrolling destination’s height. The other tester’s 21-screen late-game draft came from a different save.
+
+| Viewport | Draft before → Crew now | Pit before → Defence now |
+|---|---|---|
+| 320 × 640 | 7,955 → 2,746 | 2,658 → 2,392 |
+| 390 × 844 | 7,183 → 2,538 | 2,528 → 2,204 |
+| 768 × 1024 | 5,472 → 2,007 | 2,226 → 1,838 |
+| 1366 × 768 | 3,765 → 1,523 | 1,934 → 1,621 |
+| 1920 × 1080 | 3,396 → 1,437 | 2,007 → 1,601 |
+| 3840 × 2160 | 4,090 → 2,093 | 2,685 → 2,093 |
+
+From Town, Guild → Prepare expedition → Send them down takes three taps before any confirmation. Orders adds one tap. The tutorial, blocked departures and a final confirmation can require additional actions. Individual steps still scroll for large parties.
+
+**Floor 5 timing check** · A 75% hunt with a level 4 cage previously quoted 87 hours, including 60 for side tunnels. Kills on the main route count towards the hunt. A day-100 departure now shows days 101–104 for different route lengths, with day 103 used for planning and day 104 for an overdue search. Retreat can shorten the trip further. No hidden outcome or monster population is read.
+
+### M12.226–250 · Remaining campaign work
 
 | Planned | Acceptance check |
 |---|---|
-| 221 | Split preparation into crew, orders, equipment, readiness and departure. Keep draft selections and a visible way back. |
-| 222 | Keep the objective, rescue, seal and stone orders easy to find. Explain return estimates including cage travel, retreat and expected range. Recheck the 87-hour estimate on floor 5. |
-| 223 | Open the Pit directly at the requested floor, threat, seals or research. Clarify where a floor 5 clue sends the crew to search the Flooded Shafts. |
-| 224 | Put updating the selected saved crew ahead of creating Party E. Keep portrait and order comparisons, protect temporary substitutions and make use of desktop width. |
-| 225 | Repeat both crew sizes at 320 and 390 px, tablet and desktop. Measure scrolling, taps to dispatch and return focus. Separate adjacent defence and readiness figures. |
 | 226 | Use the picked leader and the same command calculation on the saved card, draft and confirmation. Regress the contradictory 6/7 warning. |
 | 227 | Explain Doubted separately from exceeding capacity. Show remaining trips and effective risk even at 7.5/8. |
 | 228 | Before sending, name those at risk, show the trigger and conditional odds, and offer a leader change or smaller crew. Verify the reported 35% cap against the rules. |

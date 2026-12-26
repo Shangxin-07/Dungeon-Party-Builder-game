@@ -67,7 +67,7 @@
 .crew-link { color:var(--brass); font-size:.91rem; font-weight:600; }
 .crew-status { font-weight:650; }
 .filed-crews .crew-check { color:var(--silver); }
-.crew-status + .crew-check { display:inline-block; margin:0 0 0 .5rem; }
+.crew-status + .crew-check { display:block; margin:.25rem 0 0; }
 .filed-crews .portraits { margin:.7rem 0; gap:.6rem .9rem; }
 .filed-crews .portraits > span, .party-row-faces .filed-hero {
   font:bold 1rem/1.18 var(--display-type);

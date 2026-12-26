@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.221–225 · Expedition preparation and Pit navigation
+
+- Switch between Crew, Orders, Equipment, Readiness, Depart and Saved without losing your draft. The objective and retreat order appear above the steps. Open a hero’s Gear sheet directly from Equipment.
+- Set hunts and stair orders directly. Review the likely return window, cage shortcuts and the day an overdue search can begin.
+- Update the crew you edited before considering a new file. Compare portraits and orders before replacing anything.
+- Inspect a floor’s pressure, jump to a gateway, filter seals or open Research from the Pit. Cross-floor clues name both the search destination and the seal they help complete.
+- Compare rotations side by side on wide screens. Town crew cards put readiness on its own line.
+
 ## M12.216–220 · Accessibility and compatibility
 
 - Market and caravan buttons now name the item and price for screen readers. The Market announces the gold and stock remaining and keeps keyboard focus nearby when a trade removes or disables a button.

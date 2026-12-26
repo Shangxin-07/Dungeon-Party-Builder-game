@@ -14,9 +14,9 @@ import type { Index } from "../library";
 import { gearCheck } from "../report";
 import { edit, news } from "./internal";
 import {cagePlan,shaftRisk} from "./cage";
-import {startFloor} from "../expedition/clock";
+import {startFloor,tripDays} from "../expedition/clock";
 import {forwardCamp} from "./digging";
-import { openPosts, postWorkers, postFolk, usualDays, usualHours, liftFloors, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
+import { openPosts, postWorkers, postFolk, usualDays, usualHours, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
 import { makeHero } from "./start";
 import { newRecord, TownError, type TownState } from "./state";
 
@@ -76,6 +76,26 @@ export function readyHeroes(ix: Index, town: TownState) {
   return town.roster.filter(h => !h.porter && !inCampClass(ix,h) && fitForPost(h,away));
 }
 
+/** Vary room count without inspecting the hidden expedition roll. Keep the
+ * search deadline on the same typical route as launch, even after a retreat. */
+export function returnWindow(ix:Index,t:TownState,walk=false){
+  const ride=cagePlan(t,t.orders.targetFloor,walk);
+  const camp=forwardCamp(ix,t);
+  // Normal encounters can already meet a thinning target. In that case no
+  // side tunnels are needed. Keep fixed challenges in both estimates.
+  const quick={...t.orders,clearPercent:undefined};
+  const hours=(rooms:"few"|"many")=>usualHours(ix,rooms==="few"?quick:t.orders,ride.lift,camp,ride.emergency,rooms);
+  const day=(h:number)=>t.day+tripDays(ix.lib.time.startHour,h);
+  const early=day(hours("few")),late=day(hours("many"));
+  const due=t.day+usualDays(ix,t.orders,ride.lift,camp,ride.emergency);
+  const skipped=startFloor(t.orders.targetFloor,ride.lift,camp).cage;
+  return {early,late,due,text:(early===late?"Around day "+early:"Days "+early+"–"+late)+
+    " for a full route. Room counts vary. "+
+    (t.orders.clearPercent&&!t.orders.rescue&&!t.orders.mission?"Kills along the way count towards the hunt, so side tunnels may be unnecessary. ":"")+
+    (skipped?"Cage skips "+skipped+(skipped===1?" floor":" floors")+" each way. ":"")+
+    "A retreat or fewer fights can bring the crew home earlier."};
+}
+
 /** Only use knowledge available before departure. This also handles saved parties. */
 export function endurance(ix:Index,t:TownState) {
   const crew=t.roster.filter(h=>t.party.includes(h.id));
@@ -84,11 +104,10 @@ export function endurance(ix:Index,t:TownState) {
   const low=Math.min(...crew.map(h=>h.level));
   const worn=crew.filter(h=>h.fatigue>=30||h.injuries.length);
   if(low>=floor&&!worn.length&&floor<5)return;
-  const lift=liftFloors(ix,t),camp=forwardCamp(ix,t);
+  const lift=cagePlan(t).lift,camp=forwardCamp(ix,t);
   const {first}=startFloor(floor,lift,camp);
-  const hours=Math.ceil(usualHours(ix,t.orders,lift,camp,cagePlan(t).emergency));
   const climb=first<floor?"the climb through floor "+(floor-1):"the trip home";
-  return "Return risk · roughly "+hours+" hours round trip. "+(low<floor?"Lowest level "+low+" against floor "+floor+". ":"")+
+  return "Return risk · "+(low<floor?"Lowest level "+low+" against floor "+floor+". ":"")+
     (worn.length?worn.map(h=>h.name).join(", ")+" may tire early. ":"")+
     "Scouting doesn’t clear the route. Save healing for "+climb+" or turn back earlier.";
 }
@@ -170,12 +189,12 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   const {walls,ride,tonight,raid,risk:w}=departureWatch(ix,t,walk);
   if(floor>=3 || t.orders.clearPercent || t.orders.bearer || t.orders.rescue || t.orders.stone){
     const camp=forwardCamp(ix,t);
-    const days=usualDays(ix,t.orders,ride.lift,camp,ride.emergency);
+    const window=returnWindow(ix,t,walk);
     const walkDays=usualDays(ix,t.orders,0,camp,false);
     const ordinary=usualDays(ix,{...t.orders,clearPercent:undefined,bearer:undefined},ride.lift,camp,ride.emergency);
-    reasons.push("Expected home day "+(t.day+days)+(ride.lift?" · walking instead, day "+(t.day+walkDays):"")+
+    reasons.push("Expected home day "+window.due+" for search planning"+(ride.lift?" · walking instead, day "+(t.day+walkDays):"")+
       (t.orders.clearPercent||t.orders.bearer?" · without the hunt, day "+(t.day+ordinary):"")+
-      ". Retreat can shorten the trip. Search from day "+(t.day+days+1)+" if overdue."+
+      ". "+window.text+" Search from day "+(window.due+1)+" if overdue."+
       (reserve.length?" Fit reserve now · "+reserve.map(h=>h.name).join(", ")+".":""));
   }
   if(walk&&floor===1&&ride.depth)reasons.push("Walking · no fare or winch wear.");

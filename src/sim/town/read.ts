@@ -559,6 +559,7 @@ export function usualHours(
   lift = 0,
   camp?: ForwardCamp,
   emergency=false,
+  roomsOnRoute:"few"|"typical"|"many"="typical",
 ): number {
   const time = ix.lib.time;
   const target = orders.targetFloor;
@@ -578,7 +579,8 @@ export function usualHours(
     );
     const weight = options.reduce((a, r) => a + r.weight, 0) || 1;
     const usual = options.reduce((a, r) => a + roomHours(r) * r.weight, 0) / weight;
-    const count = (floor.rooms[0] + floor.rooms[1]) / 2;
+    const count = roomsOnRoute==="few" ? floor.rooms[0] : roomsOnRoute==="many" ? floor.rooms[1]
+      : (floor.rooms[0] + floor.rooms[1]) / 2;
     const rooms=(count-fixed.length)*usual+fixed.reduce((a,r)=>a+roomHours(r),0);
     const speed=orders.mission==="rescue"&&orders.rescue?ix.lib.rescue.rescuePace*(emergency ? .5 : 1):1;
     hours+=rooms-(1-speed)*count*time.room;

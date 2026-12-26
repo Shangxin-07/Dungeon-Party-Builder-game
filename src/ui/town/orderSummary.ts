@@ -29,7 +29,7 @@ function retreatShort(r: RetreatRule): string {
 /** Use the filed departure orders even if the player has since edited the crew. */
 export function departureSummary(o: StandingOrders) {
   const task = o.rescue ? (o.mission === "rescue" ? "Rescue" : "Recovery")
-    : o.core ? "Shut off the Hearthstone" : o.stone ? "Set seal stone"
+    : o.core ? "Shut off the "+(ix.lib.hearts.find(h=>h.floor===o.targetFloor)?.stone??"Hearthstone") : o.stone ? "Set seal stone"
     : o.seal ? "Barricade stairs" : o.bearer ? "Challenge shard-bearer"
     : o.mission === "scout" || o.mission === "sneak" ? "" : "Delve";
   const effective = o.rescue || isScouting(o) ? {...o,lair:undefined,clearPercent:undefined} : o;
