@@ -1,3 +1,5 @@
+import {useState} from "react";
+import {Funeral} from "./town/Funeral";
 import {RollEntry} from "./town/Morning";
 import {rescueArrival} from "../sim/town/cage";
 /**
@@ -8,7 +10,6 @@ import { Fold, showFold } from "./Fold";
 import { library } from "../content";
 import {
   burialCost,
-  bury,
   cancelRescue,
   grumbles,
   resurrect,
@@ -166,10 +167,13 @@ function PlannedNote({ town, act }: { town: TownState; act: Act }) {
 /** Bodies brought home (DESIGN.md §10): bring them back at the Temple, or bury them. */
 export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
   const bodies = town.bodies;
-  if (!bodies.length) return null;
+  const [selected,select]=useState<{body:string;hero:string}>();
+  const service=selected&&<Funeral key={selected.body} town={town} act={act} heroId={selected.hero}
+    body={bodies.find(b=>b.id===selected.body)} close={()=>select(undefined)}/>;
+  if (!bodies.length) return service??null;
   const burial = burialCost(ix, town);
   return (
-    <Fold id="fallen" title="The fallen" defaultOpen>
+    <>{service}<Fold id="fallen" title="The fallen" defaultOpen>
       <p className="small muted">
         Bodies brought home wait here. The Temple can bring a hero back, at the cost of their most
         recent levels (each comes back as it was once they earn the XP again). The Graveyard lays
@@ -225,17 +229,19 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
                         ? `A burial costs ${burial} gold.`
                         : undefined
                   }
-                  onClick={() => act((t) => bury(ix, t, b.id))}
+                  onClick={() => select({body:b.id,hero:b.hero.id})}
                 >
-                  Bury{burial ? ` (${burial} gold)` : ""}
+                  Bury {b.hero.name}…{burial!=null?` (${burial} gold)`:""}
                 </button>
               </div>
-              {burial===undefined ? <p className="small muted">Build or repair the Graveyard for burial.</p> : null}
+              {burial===undefined ? <button className="link" onClick={()=>showFold("buildings","building-graveyard")}>
+                {town.buildings.graveyard?"Repair":"Build"} the Graveyard for burial →</button> :
+                town.gold<burial&&<p className="small warn">Short of {burial-town.gold} gold for burial.</p>}
             </li>
           );
         })}
       </ul>
-    </Fold>
+    </Fold></>
   );
 }
 

@@ -5,7 +5,7 @@ import {bury,newBody,resurrect} from "../../sim/town/bodies";
 import {tributeDay} from "../../sim/town/legacy";
 import {exportSave,importSave} from "../../sim/save";
 import {ix} from "../game";
-import {memorialCounts,remembrance,townHistory} from "./remembrance";
+import {funeralReadings,memorialCounts,remembrance,townHistory} from "./remembrance";
 
 function loss(){
   const t=autoStart(ix,newTown(ix,heroNames,4));
@@ -66,5 +66,52 @@ describe("Graveyard and town history",()=>{
     expect(history[0]?.text).toContain("Party A brought Ada home");
     expect(history.some(e=>e.text.includes("Secret"))).toBe(false);
     expect(memorialCounts(t).buried).toBe(0);
+  });
+});
+
+describe("Funerals",()=>{
+  it("keeps this loss separate from earlier tributes and other heroes",()=>{
+    const {t,h}=loss();
+    t.day=6;
+    const m=t.memorial[0]!;
+    m.day=5;
+    const friend=t.roster[0]!;
+    const tribute={day:5,id:"now",fallen:h.id,name:h.name,who:friend.id,words:"I kept a place.",floor:1};
+    t.stories={threads:[],tributes:[{...tribute,id:"before",day:2,words:"Earlier life."},
+      {...tribute,id:"namesake",fallen:"someone-else",words:"Other hero."},tribute]};
+    t.records[h.id]!.diary=[{day:6,words:"Later.",milestone:true},
+      {day:3,words:"First watch.",milestone:true},{day:2,words:"First watch.",milestone:false}];
+    expect(funeralReadings(t,m)).toEqual([
+      {source:friend.name,day:5,words:tribute.words},
+      {source:h.name+"’s diary",day:3,words:"First watch."},
+    ]);
+    expect(funeralReadings(t,{...m,fate:"lost"})).toEqual([]);
+  });
+
+  it("saves the chosen words independently and charges for burial only once",()=>{
+    const {t,h,body}=loss();
+    const reading={source:h.name+"’s diary",day:1,words:"I remember the light."};
+    const u=bury(ix,t,body.id,{reading,inscription:"  Our first scout.  "});
+    reading.words="Changed";
+    const saved=importSave(ix,exportSave(u,new Date(0)));
+    expect(saved.memorial[0]?.funeral).toMatchObject({
+      inscription:"Our first scout.",reading:{words:"I remember the light."},
+    });
+    expect(saved.gold).toBe(t.gold-5);
+    expect(t.bodies).toHaveLength(1);
+    expect(()=>bury(ix,saved,body.id)).toThrow();
+    expect(()=>resurrect(ix,saved,body.id)).toThrow();
+  });
+
+  it("can keep silence and leave a second body for the Temple",()=>{
+    const {t,body}=loss();
+    const second=t.roster.pop()!;
+    const other=newBody(t,second,1,1);
+    t.bodies.push(other);
+    const u=bury(ix,t,body.id,{inscription:"  "});
+    expect(u.memorial[0]?.funeral?.reading).toBeUndefined();
+    expect(u.memorial[0]?.funeral?.inscription).toBeUndefined();
+    expect(u.bodies.map(b=>b.id)).toEqual([other.id]);
+    expect(resurrect(ix,u,other.id).memorial[0]?.buried).toBe(t.day);
   });
 });

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.140 · Raid reports** · [Audit and three town concepts](M12.1.md) · **Next up · M12.141–150, funerals and endings**
+**M12.145 · Funerals** · [Audit and three town concepts](M12.1.md) · **Next up · M12.146–150, endings**
 
 ## M12 · Bringing the world to life
 
@@ -34,7 +34,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 126–130 | Personal letters · complete | Read, answer and revisit a hero’s correspondence in the inbox. |
 | 131–135 | Investigations · complete | Follow the original clue through fieldwork, evidence, handover and the final decision. |
 | 136–140 | Raid reports · complete | Trace the warning through the fight to the people and buildings that need help. |
-| 141–150 | Funerals and endings | Distinguish raids, funerals and endings. Preserve individual voices and rereading. |
+| 141–145 | Funerals · complete | Choose a reading and an inscription before burial. Revisit the farewell in the Memorial. |
+| 146–150 | Endings | Preserve individual voices and the option to revisit the guild’s history. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
@@ -327,9 +328,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Browser checks](../scripts/raidChecks.ts) cover the morning audience, replay and archive at phone and desktop widths. [Report tests](../src/ui/raidReview.test.ts) check the historical figures and older saves. The guild records new warnings and defence details going forward. Older reports use only surviving evidence.
 
+### M12.141–145 · Funerals
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 141 | The fallen | Find the Graveyard from the burial options and see any gold shortfall. |
+| 142 | Burial decision | Review the hero, cost and permanent loss of resurrection. Cancel without spending gold. |
+| 143 | Readings | Choose a companion’s tribute from this loss, a dated diary entry or a moment of silence. |
+| 144 | Farewell | Leave an optional 140-character inscription and see the hero’s portrait, alignment and service record by lantern light. |
+| 145 | Remembrance | Reopen the chosen words from the Memorial after saving. Retain subsequent tributes and anniversary visits. |
+
+[Browser checks](../scripts/memorialChecks.ts) cover cancellation, burial, saved words and the Temple alternative. [Regression tests](../src/ui/town/remembrance.test.ts) separate namesakes and earlier deaths and check multiple bodies. Existing graves keep their original records. Costs, morale and resurrection rules are unchanged.
+
 ### Next work
 
-- **141–150** · Funerals and endings. Preserve personal memories and the option to revisit the guild’s history.
+- **146–150** · Endings. Preserve personal memories and the option to revisit the guild’s history.
 
 ### M12.40 · Screen checks
 
