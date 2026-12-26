@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.180 · From camp to first report** · [Audit and three town concepts](M12.1.md) · **Next up · M12.181–185, keyboard and focus**
+**M12.190 · Clearer expeditions and easier navigation** · [Audit and three town concepts](M12.1.md) · **Next up · M12.191–195, decisions in the inbox**
 
 ## M12 · Bringing the world to life
 
@@ -42,7 +42,15 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 166–170 | Crew rotations · complete | Compare saved crews, leave, recovery, staffing and the wall. Allow extra room for relief or porters. |
 | 171–175 | Spending forecasts and stop conditions · complete | Forecast seven nights, cap rolling spending, protect wages and upkeep, and review automatic holds. |
 | 176–180 | First expedition guide · complete | Follow both opening paths through crew preparation, departure and the first report. |
-| 181–200 | Accessibility and release | Test both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
+| 181–185 | Campaign reporting · complete | Fix blank Guild scrolling, trip proceeds, staffing warnings and stale guidance. |
+| 186–190 | Navigation and replay · complete | Compact administration, keyboard focus, touch controls, responsive layouts and a dedicated replay. |
+| 191–195 | Decisions in the inbox | Answer personal requests in place with context and consequences. |
+| 196–200 | Reserves and development | Fill vacancies, review simultaneous returns and simplify training. |
+| 201–205 | Retirement | Give long service a visible future, a farewell and a place in guild history. |
+| 206–210 | Story variety and discoveries | Reduce repeated lines and celebrate significant victories. |
+| 211–215 | Art and visual consistency | Replace placeholder art and review important moments. |
+| 216–220 | Accessibility and compatibility | Exercise keyboard, zoom, motion, performance, saves and device coverage. |
+| 221–225 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
 
 ### First implementation sequence
 
@@ -431,9 +439,64 @@ The forecast assumes existing buildings, staffing and public return dates. It ex
 
 [Browser checks](../scripts/onboardingChecks.ts) use a fresh camp at 360px through the opening of the Hall, then a quick start at 360px and 1366px through hiring, kit, departure, report, reload and settlement. [Guide tests](../src/ui/tutorial.test.ts) cover alternate routes and a return without loot.
 
-### Next work
+### M12.181–190 · Campaign reporting and navigation
 
-- **181–185** · Keyboard and focus. Check tab order, visible focus, destination jumps, modal cancellation and returning to the initiating control.
+The M12.180 day-240 playtest exposed problems on mature Guild pages and in decisions made before a crew leaves. Preserve the working first expedition guide, alignment cues and separate crew reports.
+
+| Done | Player-facing change |
+|---|---|
+| 181 | Contain Guild scrolling. Exercise Roster and Prepare expedition at 1366, 1920 and 3840 pixels wide. |
+| 182 | Match each return to its own receipts, pending sales and shares. Keep losses and incomplete accounts prominent. |
+| 183 | Preview paused and slower workshops, desk interruptions and unstaffed posts for the actual departing heroes and porters. |
+| 184 | Use sightings, active work, accepted deliveries and available builders to improve advice and timing. |
+| 185 | Separate adjacent prompts, fix singular counts, distinguish the search floor from the shard set and fit long XP totals. |
+| 186 | Group payroll and level reviews, compact the advisor and highlight the final order on the relevant floor. |
+| 187 | Focus selected destinations, restore the report after replay and avoid highlighting a mouse jump as a keyboard selection. |
+| 188 | Give gate, workshop and advisor controls larger targets and style alignment choices and selectors. |
+| 189 | Keep Archive and Search usable at 320 pixels. Allow room for the Guild Hall roof and Mine Cage. |
+| 190 | Clear town controls during replay, share pause across the encounter and timeline, and balance the Pit graphics on large screens. |
+
+### Next work · M12.191–225
+
+| Planned | What players should be able to do |
+|---|---|
+| 191 | Answer personal story choices inside the inbox with readable, separated options. |
+| 192 | Discuss alignment and negotiate pay in the letter, with costs and alternatives visible. |
+| 193 | See deadlines and likely trust consequences before advancing the day. |
+| 194 | Read a quieter Journal with repeated routine notices grouped by day. |
+| 195 | Understand each investigation, lead and approach before committing. |
+| 196 | See reserve portraits, current duties, availability and likely return together. |
+| 197 | Replace a deceased, dismissed or retired member directly in a saved crew. |
+| 198 | Compare temporary substitutes and porters with the rotation recommendation. |
+| 199 | Identify every returning crew and reopen each report after a simultaneous return. |
+| 200 | Review level-ups together and opt into training policies with manual overrides. |
+| 201 | Hear about retirement eligibility and ambitions in advance. |
+| 202 | Discuss retirement with a career summary and clear permanent consequences. |
+| 203 | Mark a departure with a farewell, companions and gifts. |
+| 204 | Meet former heroes in their town occupations and keep relationships alive. |
+| 205 | Recognise service in guild history and distinguish retirement from death or dismissal. |
+| 206 | Receive equipment requests grounded in actual kit and guild-wide dialogue history. |
+| 207 | Hear more varied friendship, gift, ambition and alignment conversations. |
+| 208 | See staggered pay requests and a more varied mix of contracts. |
+| 209 | Follow consistent family, travel and local leave stories with coherent letters. |
+| 210 | Celebrate a named shard bearer’s defeat or major discovery separately from ordinary loot. |
+| 211 | Audit missing icons, placeholders and letter fallbacks at actual display sizes. |
+| 212 | Replace initials for grave ash, votive silver, eel hide, fang steel and ash salt with matching item art. |
+| 213 | Identify buildings, workshop activity and upgrade stages visually. |
+| 214 | Recognise important decisions and celebrations through consistent presentation. |
+| 215 | Review visual consistency across town, expeditions and character sheets. Preserve portrait variety. |
+| 216 | Complete common tasks with keyboard alone and check screen reader announcements and focus return. |
+| 217 | Test zoom, contrast, reduced motion, touch targets and non-colour cues. |
+| 218 | Profile mature settlements, long histories and replay performance. |
+| 219 | Load older saves and verify settings, delegation, crew orders and story continuity. |
+| 220 | Repeat responsive checks from 320px and tablet through laptop, desktop and 4K. |
+| 221 | Play a fresh guided campaign through the Hearthstone decision. |
+| 222 | Test the alternative ending, archived outcomes and continued play. |
+| 223 | Resolve campaign blockers and add regression cases for the final fixes. |
+| 224 | Reconcile the guide, changelog and known limitations with the tested build. |
+| 225 | Verify GitHub Pages against the release commit and record outstanding risks. |
+
+**Carry into M13** · Measure late-game gold after construction ends, raid pressure against capped defences and high-level perk variety across multiple campaigns before changing balance.
 
 ### M12.40 · Screen checks
 

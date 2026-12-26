@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.181–190 · Clearer expeditions and easier navigation
+
+- Scroll through the Roster and Prepare expedition on a large screen without losing the page in empty space. Guild administration takes less room and the Mine Cage has a full row.
+- Morning orders and the briefing estimate gold after shares, including the goods you plan to sell from each trip. Keep or salvage a piece and the estimate changes.
+- Before sending a crew, see which jobs will stop or slow down, who will leave a Library desk and which posts will lose their last worker.
+- Building estimates include help from heroes at home. Return visits lose the first-trip advice, and accepted contracts get delivery reminders.
+- Find the Hearthstone order more easily, read long XP totals and use larger gate and advisor controls. The inbox fits narrow phones.
+- Navigate Guild and Journal by keyboard. Replays give the fight more space, with one pause control and Escape to leave.
+
 ## M12.176–180 · From camp to first report
 
 - The guided tour follows you out of the Guild. Use the short prompt on Town, Crews and Debrief to find the next action or end the tour.

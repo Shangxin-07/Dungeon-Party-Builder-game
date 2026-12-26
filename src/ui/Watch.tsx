@@ -661,7 +661,7 @@ export function TripPlayer({
       <div className="watch">
         <div className="watch-stage">
           {state.monsters?.length ? (
-            <Encounter
+            <Encounter sharedPlayback
               latest={state.latest}
               effects={state.effects}
               beforeHp={state.beforeHp}

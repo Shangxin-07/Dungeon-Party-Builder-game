@@ -43,7 +43,7 @@ export function Settlement({town:t,act}:{town:TownState;act:Act}){
       const tasks=obligations(t,h),quests=unfinished(t,h.id),options=successors(t,h.id);
       return <div key={h.id}>
         <p><b>{h.name}</b> · {savings(t,h)} gold · {trips(t,h)} {trips(t,h)===1?"trip":"trips"} · dreams of becoming {goals[h.id]}</p>
-        <div>Invitation at {inviteAt(h)} trips · Retirement at {when}</div>{trips(t,h)>=inviteAt(h)&&(block?<span>{block}</span>:<button onClick={()=>act(u=>callFriend(ix,u,h.id,heroNames))}>Invite {h.name}’s {contact(h)}</button>)}
+        <div>Invitation at {inviteAt(h)} trips · Retirement at {when}</div>{trips(t,h)>=inviteAt(h)&&(block?<div>{block}</div>:<button onClick={()=>act(u=>callFriend(ix,u,h.id,heroNames))}>Invite {h.name}’s {contact(h)}</button>)}
         {due&&tasks.map((v,i)=><button className="link" key={i} onClick={()=>v.fold==="event"?window.dispatchEvent(new Event("dpb-review-evening")):showFold(v.fold,v.target??v.fold+"-heading")}>{v.text} →</button>)}
         {due&&!tasks.length&&<div className="row-buttons">{roles.map(role=>{
           const reason=retireBlock(t,h,role);

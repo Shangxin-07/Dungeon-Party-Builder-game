@@ -58,7 +58,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
       <div className="guild-plan small">
         <strong>{step.goal || (sealed < floors.length ? "Set a Seal Stone for another page" : "The next lead")}</strong>
         <p>{step.text}</p>
-        {fieldCases(ix,town).map(q=><button key={q.id} className="link" onClick={()=>showFold("research","field-"+q.id)}>
+        {fieldCases(ix,town).map(q=><button key={q.id} className="link field-lead" onClick={()=>showFold("research","field-"+q.id)}>
           Missing shard · {ix.monster(q.id).name} · floor {q.floor} · {q.count>=3?"Investigate field reports":q.count+"/3 successful trips"} → Library
         </button>)}
         {step.missing && step.missing.length>1 && <details>

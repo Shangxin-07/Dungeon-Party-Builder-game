@@ -1939,8 +1939,8 @@ sup.down {
 }
 
 /* A card the town map pointed at glows for a moment. */
-.flash {
-  animation: flash 1.6s ease-out;
+@media (prefers-reduced-motion:no-preference) {
+  .flash:focus-visible { animation: flash 1.6s ease-out; }
 }
 
 @keyframes flash {

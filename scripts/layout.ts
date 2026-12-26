@@ -124,6 +124,39 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  // M12.181–190
+  // The scrolling destination must contain its positioned descendants (M9.19).
+  for(const [width,height] of [[1366,768],[1920,1080],[3840,2160]] as const){
+    await page.setViewportSize({width,height});
+    await loadTown(save);
+    await nav.getByText("Guild",{exact:true}).press("Enter");
+    const tools=page.locator("#destination-tools");
+    await tools.locator('button[aria-pressed="true"]:focus').waitFor();
+    for(const [label,id] of [["Roster","roster"],["Prepare expedition","party"]] as const){
+      await tools.getByText(label,{exact:true}).press("Enter");
+      await page.locator("#"+id+"-heading:focus").waitFor();
+      const metrics=await page.locator(".destination-page").evaluate(el=>{
+        el.scrollTop=el.scrollHeight;
+        const content=el.querySelector(".guild-column")!.getBoundingClientRect();
+        return {outer:document.documentElement.scrollHeight,inner:el.scrollTop,
+          end:content.bottom,top:el.getBoundingClientRect().top};
+      });
+      assert.ok(metrics.outer<=height+1 && metrics.end>metrics.top,width+" "+label+" "+JSON.stringify(metrics));
+      if(width===1366)assert.ok(metrics.inner>0,"Expected Guild content to scroll");
+      await fits(label+" "+width);
+    }
+  }
+  await page.setViewportSize({width:320,height:640});
+  await loadTown(save);
+  await decisions.press("Enter");
+  await inbox.getByRole("button",{name:"Close",exact:true}).waitFor();
+  const archive=inbox.getByText("Archive",{exact:true});
+  assert.ok(await archive.evaluate(e=>e.getBoundingClientRect().bottom<=e.parentElement!.getBoundingClientRect().bottom+1));
+  await archive.press("Enter");
+  await fits("320px archive");
+  await page.keyboard.press("Escape");
+  assert.ok(await decisions.evaluate(e=>e===document.activeElement));
+  console.log("Guild scroll, keyboard navigation and narrow inbox passed");
   await delegationChecks(page,loadTown);
   await studyQueueChecks(page,loadTown);
   await rotationChecks(page,loadTown);

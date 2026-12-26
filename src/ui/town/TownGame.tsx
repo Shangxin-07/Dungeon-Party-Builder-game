@@ -187,6 +187,14 @@ export function SaveProblem({
   );
 }
 
+function focusReport(){
+  const report=document.querySelector<HTMLElement>(".debrief");
+  if(!report)return;
+  report.tabIndex=-1;
+  report.focus({preventScroll:true});
+  report.scrollIntoView({block:"start"});
+}
+
 export function TownPlay({ initial }: { initial: Game }) {
   const [game, setGame] = useState(initial);
   const { slot, town } = game;
@@ -203,7 +211,14 @@ export function TownPlay({ initial }: { initial: Game }) {
   useEffect(()=>{
     if(!watching)return;
     const target="trip" in watching&&watching.initialEvent?".replay-line":"#watch-heading";
+    document.getElementById("watch-heading")?.focus({preventScroll:true});
     document.querySelector(target)?.scrollIntoView({block:"start"});
+    const exit=(e:KeyboardEvent)=>{
+      if(e.key==="Escape"&&!e.defaultPrevented&&!document.querySelector('[role="dialog"],[role="alertdialog"],dialog[open]'))
+        document.getElementById("leave-replay")?.click();
+    };
+    window.addEventListener("keydown",exit);
+    return ()=>window.removeEventListener("keydown",exit);
   },[watching]);
   const [error, setError] = useState<string>();
   // Nothing clicked since the last Next day (M9.13): the button goes red.
@@ -238,7 +253,11 @@ export function TownPlay({ initial }: { initial: Game }) {
     setWatching(false);
     pickTab(next==="crews"?"guild":"news");
     setDesk(next);
-    requestAnimationFrame(()=>document.getElementById("destination-tools")?.scrollIntoView({block:"start"}));
+    requestAnimationFrame(()=>{
+      const tools=document.getElementById("destination-tools");
+      tools?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({preventScroll:true});
+      tools?.scrollIntoView({block:"start"});
+    });
   }
   const needs = needsYou(ix, town);
   const mail = !town.closed && !town.camp ? mailbox(ix,town) : undefined;
@@ -294,7 +313,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     const was = lastHeard.current;
     if (!home && heard && was.slot === slot && heard !== was.heard) {
       pickTab("debrief");
-      requestAnimationFrame(()=>document.querySelector(".debrief")?.scrollIntoView({block:"start"}));
+      requestAnimationFrame(focusReport);
     }
     lastHeard.current = { slot, heard };
   }, [slot, heard]);
@@ -321,16 +340,16 @@ export function TownPlay({ initial }: { initial: Game }) {
 
   const watchTrip = (trip: TripReport, initialEvent?:number) => (
     <section className="town" aria-labelledby="watch-heading">
-      <h2 id="watch-heading">
+      <h2 tabIndex={-1} id="watch-heading">
         Day {trip.day}:{" "}
         {trip.name
           ? `${trip.name} sets off`
           : `${trip.party.map((h) => h.name).join(", ")} go down`}
       </h2>
-      <button className="btn" onClick={()=>{
+      <button id="leave-replay" className="btn" onClick={()=>{
         setWatching(false);
         pickTab("debrief");
-        requestAnimationFrame(()=>document.querySelector(".debrief")?.scrollIntoView({block:"start"}));
+        requestAnimationFrame(focusReport);
       }}>Back to report</button>
       <p className="muted">
         {trip.party.map((h) => h.name).join(", ")} · {trip.account?"Partial account by "+trip.account.by:"Expedition replay"}
@@ -366,7 +385,8 @@ export function TownPlay({ initial }: { initial: Game }) {
   const onWatchRaid = (raid:RaidReport) => {setWatching(raid);toTop()};
   const watchRaid = (raid: RaidReport) => (
     <section className="town" aria-labelledby="watch-heading">
-      <h2 id="watch-heading">Night of day {raid.day}: raiders at the pit</h2>
+      <h2 tabIndex={-1} id="watch-heading">Night of day {raid.day}: raiders at the pit</h2>
+      <button id="leave-replay" className="btn" onClick={returnHome}>Close replay</button>
       <p className="muted">
         {raid.wave && raid.wave.name+" · "}
         {raid.wave && raid.defenders.length>0 && raid.wave.fatigue>0 &&
@@ -547,7 +567,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       onPointerDownCapture={(e) => busy(e.target)}
       onKeyDownCapture={(e) => busy(e.target)}
     >
-      {!town.camp&&!crisis&&<nav className="destinations" aria-label="Destinations">
+      {!watching&&!town.camp&&!crisis&&<nav className="destinations" aria-label="Destinations">
         <button aria-current={home||tab==="town"||tab==="works"?"page":undefined} onClick={returnHome}>Town</button>
         <button aria-current={!home&&tab==="guild"?"page":undefined} onClick={()=>town.orders.rescue?showFold("party","party-heading"):destination("crews")}>Guild</button>
         <button aria-current={!home&&(tab==="pit"||tab==="debrief")?"page":undefined} onClick={()=>showFold("pit","pit-heading")}>Pit</button>
@@ -557,7 +577,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       {selected&&<CharacterSheet key={selected.id} town={town} hero={selected} act={act}
         close={()=>openSheet(undefined)} error={error} read={id=>{openSheet(undefined);read(id)}}/>}
       <SheetAccess.Provider value={{ids:new Set(town.roster.map(h=>h.id)),open:openSheet}}>
-      <div className="town-top">
+      <div className="town-top" hidden={!!watching}>
         <TownBar
           town={town}
           act={act}
@@ -586,7 +606,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           Reserved gear · collect by day {town.reservation.until} or lose {town.reservation.deposit} gold
         </button>}
         {!town.camp && <GuildDesk town={town} act={act} reportsOnly={home}/>}
-        {!home && !town.camp && <Briefing town={town} needs={needs} risk={risk}/>}
+        {!home && !town.camp && <Briefing picked={review.picked} town={town} needs={needs} risk={risk}/>}
         {crisis && <button className="btn small" onClick={() => setDeferred(false)}>
           {crisis.available ? "Review volunteers or close guild" : "Review insolvency"}
         </button>}
@@ -641,7 +661,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         </>}
       </nav>}
       {menu}
-      {!town.camp&&!crisis&&<div ref={setGuideHost} className="guide-host"/>}
+      {!watching&&!town.camp&&!crisis&&<div ref={setGuideHost} className="guide-host"/>}
       <EndingPanel town={town} act={act} />
       {error ? (
         <p className="error" role="alert">
@@ -650,7 +670,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       {shelf&&<Inbox initial={shelf.section} letter={shelf.letter} floor={shelf.floor} act={act} town={town} read={read} close={()=>setShelf(undefined)}/>}
       {!town.camp&&!crisis&&<div hidden={!home} key={slot}>
-        <Overview onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
+        <Overview picked={review.picked} onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
       </div>}
       <div className="town-grid" key={"details-"+slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}

@@ -88,16 +88,9 @@ export function builderHands(
  * home add, oldest job first. Finished jobs take effect straight away.
  */
 export function buildersWork(ix: Index, t: TownState, away: ReadonlySet<string>): void {
-  let extra = t.construction.length ? builderHands(ix, t, away).work : 0;
-  for (const c of t.construction) {
-    c.daysLeft -= 1;
-    if (extra > 0 && c.daysLeft > 0) {
-      const banked = (c.helped ?? 0) + extra;
-      const whole = Math.min(c.daysLeft, Math.floor(banked + 1e-9));
-      c.daysLeft -= whole;
-      c.helped = c.daysLeft > 0 ? banked - whole : 0;
-      extra = 0;
-    }
+  if (!t.construction.length) return;
+  advanceConstruction(t.construction, builderHands(ix, t, away).work);
+  for(const c of t.construction){
     if(c.daysLeft<=0){
       if(c.repair)restoreBuilding(t,c.building);
       else t.buildings[c.building]=c.level;
@@ -134,4 +127,18 @@ export function repair(ix: Index, town: TownState, buildingId: string): TownStat
   book(t, "repairs", -cost);
   startRepairs(t,buildingId);
   return t;
+}
+
+/** Advance work only, shared with the forecast on copied jobs. */
+export function advanceConstruction(jobs:{daysLeft:number;helped?:number}[],extra:number){
+  for (const c of jobs) {
+    c.daysLeft -= 1;
+    if (extra > 0 && c.daysLeft > 0) {
+      const banked = (c.helped ?? 0) + extra;
+      const whole = Math.min(c.daysLeft, Math.floor(banked + 1e-9));
+      c.daysLeft -= whole;
+      c.helped = c.daysLeft > 0 ? banked - whole : 0;
+      extra = 0;
+    }
+  }
 }

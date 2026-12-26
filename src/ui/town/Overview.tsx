@@ -11,7 +11,7 @@ import { openInbox } from "../tutorial/Inbox";
 import { Badge, Mix } from "./Alignment";
 import { awayLine } from "./Away";
 import { crewReadiness, formationRisk, rescueTiming, staffing } from "./overviewStatus";
-import { casualties, reportLine } from "./casualties";
+import { casualties, reportLine, type SaleChoices } from "./casualties";
 import { filedReadiness } from "./advice";
 import type { Need } from "./needs";
 import {delegationStatus} from "./Delegation";
@@ -57,7 +57,7 @@ export function Crews({town,onCrews}:{town:TownState;onCrews?:()=>void}) {
   </section>;
 }
 
-export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>void;needs:Need[];read:(id?:string)=>void}) {
+export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;town:TownState;onCrews?:()=>void;needs:Need[];read:(id?:string)=>void}) {
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const {tasks,paused,unread}=mailbox(ix,town);
   const letter=tasks[0];
@@ -121,7 +121,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
         <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
       {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
-        <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t)} · Read report →</button>)}
+        <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →</button>)}
       {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
         <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
       {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}
@@ -130,7 +130,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
     <Crews town={town} onCrews={onCrews}/>
     <nav className="town-links" aria-label="Town shortcuts">
       <details className="duty-list">
-        <summary>Staffing · {posts.reduce((n,p)=>n+p.working,0)} on posts · {shops.filter(s=>s.job&&!s.paused).length} workshops running</summary>
+        <summary>Staffing · {posts.reduce((n,p)=>n+p.working,0)} on posts · Workshops running · {shops.filter(s=>s.job&&!s.paused).length}</summary>
         <div>{posts.map(p=><button key={p.id} onClick={()=>showFold("posts","post-"+p.id)}>
           {p.name} · {p.working}/{p.slots}{p.names&&" · "+p.names} →</button>)}
         {shops.map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>

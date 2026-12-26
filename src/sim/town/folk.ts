@@ -61,9 +61,9 @@ export function folkJobs(ix: Index, town: TownState): string[] {
   return [...posts, ...shops];
 }
 
-/** Places a settler could still go today: open post slots and free benches. */
+/** Count vacant posts and only benches with a queue for the idle hands notice. */
 export const folkOpenings = (ix: Index, town: TownState): number =>
-  folkJobs(ix, town).reduce((n, job) => n + Math.max(0, folkRoom(ix, town, job) - folkAt(town, job)), 0);
+  folkJobs(ix, town).filter(job=>!job.startsWith("workshop:") || town.workshops[job.slice(9)]?.queue.length).reduce((n, job) => n + Math.max(0, folkRoom(ix, town, job) - folkAt(town, job)), 0);
 
 /** A job's name for people: "Salvage crew", "Sawmill". */
 export function jobName(ix: Index, job: string): string {

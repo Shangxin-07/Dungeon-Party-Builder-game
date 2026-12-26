@@ -1,14 +1,11 @@
 import type {Index} from "../../sim/library";
-import {awaySet,cantLaunch,nextCommand,outingOf,partyOnFile,pickParty,type TownState} from "../../sim/town";
-import {departureWatch} from "../../sim/town/career";
+import {cantLaunch,nextCommand,outingOf,partyOnFile,pickParty,type TownState} from "../../sim/town";
+import {departureWatch,dutyChanges} from "../../sim/town/career";
 import {forwardCamp} from "../../sim/town/digging";
 import {pendingLeave} from "../../sim/town/leave";
 import {onTownDuty} from "../../sim/town/loyalty";
 import {readyForRotation} from "../../sim/town/parties";
 import {forecastWords,maxHp,usualDays} from "../../sim/town/read";
-import {canStudy,deskTopic,researchDesks} from "../../sim/town/research";
-import {benchWarnings} from "../../sim/town/workshops";
-import {staffedPosts} from "./overviewStatus";
 import {restDays,trained} from "./rotation";
 
 export const crewKey=(ids:string[])=>[...ids].sort().join("|");
@@ -29,19 +26,6 @@ export function rotationChoices(t:TownState){
 export function reliefPool(ix:Index,t:TownState){
   return trained(ix,t).filter(h=>!h.untrained&&!t.parties.some(p=>p.heroes.includes(h.id))&&!onTownDuty(t,h)&&
     readyForRotation(ix,t,h)&&h.hp>=maxHp(ix,h));
-}
-
-function dutyChanges(ix:Index,t:TownState){
-  const away=awaySet(t);
-  const after=new Set([...away,...t.party,...t.porters]);
-  const remaining=staffedPosts(ix,t,after);
-  const posts=staffedPosts(ix,t,away).filter((p,i)=>p.working&&!remaining[i]?.working);
-  const readers=t.research.desks.slice(0,researchDesks(ix,t)).filter(d=>{
-    const h=t.roster.find(x=>x.id===d.hero);
-    return h&&canStudy(h,away)&&after.has(h.id)&&deskTopic(ix,t,d);
-  });
-  return [...benchWarnings(ix,t).map(w=>w.warning),...posts.map(p=>p.name+" left unstaffed."),
-    ...readers.map(d=>t.roster.find(h=>h.id===d.hero)!.name+" leaves a Library desk.")];
 }
 
 export function rotationAdvice(ix:Index,t:TownState){
@@ -82,7 +66,7 @@ export function rotationAdvice(ix:Index,t:TownState){
         const floor=draft.orders.targetFloor;
         const {walls,ride,tonight,risk,raid}=departureWatch(ix,draft,floor===1);
         const back=t.day+usualDays(ix,draft.orders,ride.lift,forwardCamp(ix,t),ride.emergency);
-        details.push("Est. home day "+back+" · "+walls+" defence left · "+(tonight?"forecast "+forecastWords(tonight):"no forecast"));
+        details.push("Est. home day "+back+" · "+walls+" defence left · "+(tonight?"forecast "+forecastWords(tonight):raid?"siege day "+raid.day:"no forecast tonight"));
         if(risk&&risk.gap>0)blocks.push(risk.blind?"Miners hear trouble. Review the wall.":"Tonight’s forecast exceeds defence by "+risk.gap+".");
         if(raid&&raid.day<=back){
           if(raid.threat>raid.wall)blocks.push(raid.text);

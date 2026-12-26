@@ -18,11 +18,12 @@ type Props={
   beforeHp?:number;
   paused:boolean;
   done:boolean;
+  sharedPlayback?:boolean;
   toggle:()=>void;
   step:(delta:number)=>void;
 };
 
-export function Encounter({heroes,party,monsters,blows,latest,effects,beforeHp,paused,done,toggle,step}:Props){
+export function Encounter({heroes,party,monsters,blows,latest,effects,beforeHp,paused,done,sharedPlayback,toggle,step}:Props){
   const names=new Map([...party,...monsters].map(b=>[b.uid,b.name]));
   const team=new Map(heroes.map(h=>[h.id,h]));
   const row=(b:Bar)=>b.row??team.get(b.uid)?.row??b.sheet?.row??"front";
@@ -60,7 +61,7 @@ export function Encounter({heroes,party,monsters,blows,latest,effects,beforeHp,p
       <div className="move-tools">
         <strong>{latest?.round?"Round "+latest.round:"Opening"}</strong>
         <button type="button" onClick={()=>step(-1)} aria-label="Previous event">‹</button>
-        <button type="button" disabled={done} onClick={toggle} aria-label={paused?"Resume fight":"Pause fight"}>{paused?"Resume":"Pause"}</button>
+        {!sharedPlayback&&<button type="button" disabled={done} onClick={toggle} aria-label={paused?"Resume fight":"Pause fight"}>{paused?"Resume":"Pause"}</button>}
         <button type="button" disabled={done} onClick={()=>step(1)} aria-label="Next event">›</button>
       </div>
       {actor&&names.has(actor)&&<div className="move-path">

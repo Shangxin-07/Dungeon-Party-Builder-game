@@ -1,7 +1,7 @@
 import type { Index } from "../../../sim/library";
 import { awaySet, builderHands, materialsShort, needsRenown, nextLevel, repairCost,
   underConstruction, willDeal, type Construction, type TownState } from "../../../sim/town";
-import { dependency, reconstruction } from "../../../sim/town/buildings";
+import { advanceConstruction, dependency, reconstruction } from "../../../sim/town/buildings";
 import { benches, queueDays, waitingOnParts, workingHands } from "../../../sim/town/workshops";
 import { costWords } from "./cost";
 
@@ -35,6 +35,7 @@ export function buildingPlan(ix:Index,t:TownState,id:string) {
   const canAct=damaged ? !work?.repair && (t.gold>=fix || rebuild) : !work && affordable;
   const level=t.buildings[id]??0;
   const closed=level>0 && !willDeal(ix,t,id);
+  const duration=next && estimateDays(ix,t,next.days,t.construction);
   const finish=work && t.day+daysToFinish(ix,t,work);
 
   const status=work?.repair ? "Repairing · offline" : damaged ? "Damaged · offline" :
@@ -43,23 +44,24 @@ export function buildingPlan(ix:Index,t:TownState,id:string) {
   const detail=work?.repair || (work && !damaged) ? work.daysLeft+" workday"+(work.daysLeft===1?"":"s")+" left · est. day "+finish :
     damaged ? fix+" gold or "+job.timber+" timber + "+job.ore+" iron ore · "+(job.days?job.days+" builder days":"instant") :
     closed ? "Requires "+ix.building(id).dealsWith!.map(a=>ix.alignment(a).name).join(" or ")+" heroes" :
-    next ? "Level "+(level+1)+" · "+(block || costWords(next.cost,next.materials)+(next.days?" · "+next.days+"d":"")) : "Fully upgraded";
-  return {work,damaged,job,fix,rebuild,next,short,fame,canAct,level,closed,status,detail,finish};
+    next ? "Level "+(level+1)+" · "+(block || costWords(next.cost,next.materials)+(duration?" · ~"+duration+"d":"")) : "Fully upgraded";
+  return {duration,work,damaged,job,fix,rebuild,next,short,fame,canAct,level,closed,status,detail,finish};
 }
 
 /** Days until a job is done, counting the help from heroes at home (oldest job only). */
 export function daysToFinish(ix: Index, town: TownState, work: Construction): number {
-  const help = town.construction[0] === work ? builderHands(ix, town).work : 0;
-  let left = work.daysLeft;
-  let banked = work.helped ?? 0;
-  let n = 0;
-  while (left > 0) {
+  return estimateDays(ix,town,work.daysLeft,town.construction.slice(0,Math.max(0,town.construction.indexOf(work))),work.helped);
+}
+
+// Each job gets a day. Only the first job still needing work gets the helpers.
+function estimateDays(ix:Index,t:TownState,days:number,prior:Construction[],helped=0){
+  const help=builderHands(ix,t).work;
+  const target={daysLeft:days,helped};
+  const jobs=[...prior.map(job=>({...job})),target];
+  let n=0;
+  while(target.daysLeft>0){
+    advanceConstruction(jobs,help);
     n++;
-    left -= 1;
-    banked += help;
-    const whole = Math.min(left, Math.floor(banked + 1e-9));
-    left -= whole;
-    banked -= whole;
   }
   return n;
 }

@@ -57,10 +57,10 @@ export function Reflection({ town, h, act, sheet=false }: { town: TownState; h: 
         act && canReflect(town, h) ? (
           <>
             <p>Changing gives {settleDays.change} days to settle in. Staying puts the question aside for {settleDays.stay} days. Only new experiences count afterwards.</p>
-            <button onClick={() => act((t) => resolveReflection(t, h.id, false))}>
+            <button className="outlook-choice" onClick={() => act((t) => resolveReflection(t, h.id, false))}>
               Stay {current.name}
             </button>{" "}
-            <button onClick={() => act((t) => resolveReflection(t, h.id, true))}>
+            <button className="outlook-choice" onClick={() => act((t) => resolveReflection(t, h.id, true))}>
               Become {next.name}
             </button>
           </>
