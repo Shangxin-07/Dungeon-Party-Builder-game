@@ -1,3 +1,4 @@
+import { ExpeditionReview } from "./ExpeditionReview";
 import {TurnNote} from "../ReplayTimeline";
 import {FloorScene} from "../art/FloorScene";
 import {Badge} from "./Alignment";
@@ -36,7 +37,7 @@ import {
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
-import { reportLine, casualties, firstDebrief, heartReport } from "./casualties";
+import { reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
@@ -70,35 +71,38 @@ function lairLine(id: string, outcome: string): string {
   );
 }
 
-/** A deserter's account (M7.05) shares its trip's seed: tell them apart. */
-
-const hoursWord = (h: number) => {
-  const day = Math.floor((ix.lib.time.startHour + h) / 24) + 1;
+const hoursWord = (h: number, departure: number) => {
+  const day = Math.floor((ix.lib.time.startHour + h) / 24) + departure;
   const hour = Math.floor((ix.lib.time.startHour + h) % 24);
   return `day ${day}, ${String(hour).padStart(2, "0")}:00`;
 };
 
-/**
- * Parties back from below: the newest trip's debrief (or one picked from the
- * list), and the haul waiting in town.
- */
+// Keep these drafts while a replay or a rescue plan replaces the report pane.
+export function useReportDraft() {
+  const [pick, setPick] = useState<string>();
+  const [picked, setPicked] = useState<Record<string, HaulChoice>>({});
+  return {pick, setPick, picked, setPicked};
+}
+
 export function DebriefPanel({
+  review,
   town,
   act,
   onWatch,
 }: {
+  review: ReturnType<typeof useReportDraft>;
   town: TownState;
   act: Act;
   onWatch: (trip: TripReport, initialEvent?:number) => void;
 }) {
   const trips = [...town.trips].reverse();
-  const [pick, setPick] = useState<string>();
+  const {pick, setPick, picked, setPicked} = review;
   useLayoutEffect(() => onShowTarget(target => {
     if (target.startsWith("trip-") && town.trips.length)
       setPick(tripKey(town.trips.at(-1)!) + "/" + target.slice(5));
-  }), [town.trips]);
+  }), [town.trips, setPick]);
   const waiting = town.haul;
-  const [picked, setPicked] = useState<Record<string, HaulChoice>>({});
+
   const choices = { ...haulPlan(ix, town), ...picked };
   if (!trips.length && !waiting.length) return null;
   const key = (t: TripReport) => tripKey(trips[0]!) + "/" + tripKey(t);
@@ -153,7 +157,7 @@ export function DebriefPanel({
       </section>}
       <div className="fold-head">
         <h2 id="debrief-heading">
-          {waiting.length ? "Debrief" : "Back from below"}
+          {trip?.account ? "Witness report" : "Debrief"}
           {trip?.name ? `: ${trip.name}` : ""}
         </h2>
         <span className="fold-summary">
@@ -191,6 +195,7 @@ function Debrief({
   const net = balance?.net === undefined ? undefined : balance.net + expected;
   return (
     <div className="tally">
+      <ExpeditionReview town={town} trip={trip}/>
       {heartReport(trip) && <p className="guild-plan">{heartReport(trip)}</p>}
       {!trip.account&&r.orders.bearer && <p className="guild-plan">
         {r.shards?.includes(r.orders.bearer) ? "Challenge won · Check the haul for the shard." :
@@ -200,7 +205,7 @@ function Debrief({
         <strong>{ix.floor(r.stoneSet.floor).name} sealed · {ix.item(r.stoneSet.stone).name}</strong>
         <p>{sealCelebration(r.stoneSet.floor)} {floorWay(ix,r.stoneSet.stone,r.stoneSet.floor)?.blessing.name} applies while the gateway holds. Check strain in the Hearthstone panel.</p>
       </section> : stoneOrder(r.orders) && <p className="warn">Seal not set · The stairs remain unguarded by this stone. Check the returning packs or the lost party site.</p>)}
-      {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong> · Check the Pit for recovery and the fallen.</p>}
+      {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong></p>}
       {!trip.account&&trip.discoveries?.map((d,i)=>{
         const h=r.party.find(x=>x.id===d.who);
         return h&&<article key={i} className="roll-entry">
@@ -212,7 +217,7 @@ function Debrief({
         <strong>{net === undefined ? "Sale history unavailable" :
           (balance.pending ? "Estimated " : "") + (net > 0 ? "+" : "") + net + " gold after shares"}</strong>
         {balance.pending > 0 && <div>Current trip balance {balance.net} gold · selected sales +{expected} pending</div>}
-        {" · "}{balance.xp} party XP · {dead.length} dead from this crew{r.outcome!=="wiped"&&r.bodies?.length?" · brought home "+r.bodies.map(b=>b.hero.name).join(", "):""} · {trip.trapped?.length ?? 0} trapped
+        {" · "}{balance.xp} party XP · {dead.length} dead from this crew{madeItBack(trip)&&r.bodies?.length?" · brought home "+r.bodies.map(b=>b.hero.name).join(", "):""} · {trip.trapped?.length ?? 0} trapped
         <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
         </div>
@@ -247,14 +252,6 @@ function Debrief({
         <TurnNote event={r.log[turn]!}/>
         <button type="button" className="btn" onClick={()=>onWatch(trip,turn+1)}>Replay the decision</button>
       </section>}
-      {trip.account ? (
-        <p className="small warn account">
-          This is {trip.account.by}'s account, and only theirs: they slipped away on floor{" "}
-          {trip.account.floor} and came home alone. It stops where they ran, and nothing after is
-          known until the party is heard of. {trip.account.blame} The replay is the real thing, up
-          to that point.
-        </p>
-      ) : null}
       {trip.leader || trip.deserters?.length ? (
         <p className="small">
           {trip.leader ? `Led by ${trip.leader}.` : ""}
@@ -304,7 +301,7 @@ function Debrief({
             <li key={f.floor}>
               <strong>Floor {f.floor}</strong>
               {f.from !== undefined
-                ? ` (${hoursWord(f.from)} to ${hoursWord(f.to ?? f.from)})`
+                ? ` (${hoursWord(f.from, trip.day)} to ${hoursWord(f.to ?? f.from, trip.day)})`
                 : ""}
               : {f.rooms.length} {f.rooms.length === 1 ? "room" : "rooms"}, {f.fights}{" "}
               {f.fights === 1 ? "fight" : "fights"}
@@ -400,10 +397,10 @@ function Debrief({
       </details>
       <details>
         <summary>
-          <strong>The party:</strong> {r.party.length - dead.length} of {r.party.length} home
+          <strong>The party:</strong> {!madeItBack(trip) ? "crew lost below" : (r.party.length - dead.length)+" of "+r.party.length+" home"}
           {dead.length ? `; the fallen: ${dead.map((h) => h.name).join(", ")}` : ""}
         </summary>
-        <TripTown town={town} trip={trip} brief />
+        <TripTown trip={trip} brief />
       </details>
       </>}
       {todo.length ? (
@@ -623,8 +620,8 @@ function summary(trip: TripReport): string {
   return (
     `${name} (${when}${time}) reached floor ${r.deepestFloor} and ${WHAT[r.outcome]}.` +
     // A search says what it found (playtest 2026-12-20).
-    `${r.rescued?.length ? ` Brought ${listNames(r.rescued.map((h) => h.name))} home alive.` : ""}` +
-    `${r.bodies?.length ? ` Carried home ${listNames(r.bodies.map((b) => b.hero.name))}.` : ""}` +
+    `${madeItBack(trip) && r.rescued?.length ? ` Brought ${listNames(r.rescued.map((h) => h.name))} home alive.` : ""}` +
+    `${madeItBack(trip) && r.bodies?.length ? ` Carried home ${listNames(r.bodies.map((b) => b.hero.name))}.` : ""}` +
     `${coin ? ` +${coin} gold${trip.coins !== undefined ? " in coin" : ""}.` : ""}` +
     `${trip.held ? ` ${trip.held} ${trip.held === 1 ? "piece" : "pieces"} of haul.` : ""}` +
     `${trip.materials && Object.keys(trip.materials).length ? ` +${materialWords(ix, trip.materials)}.` : ""}`

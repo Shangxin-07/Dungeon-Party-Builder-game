@@ -231,7 +231,7 @@ try {
   await loadTown(exportSave(search,new Date(0)));
   await page.locator(".orders-desk button").filter({hasText:"last day of supplies"}).tap();
   await page.locator("#site-test").getByText("Plan rescue",{exact:true}).tap();
-  await nav.getByText("Guild",{exact:true}).tap();
+  await page.locator("#site-test").getByText("Review departure",{exact:true}).tap();
   const launch=page.locator(".launch-control").filter({hasText:"Solo rescue"}).first();
   await launch.getByText("Send them down",{exact:true}).tap();
   const searchDialog=page.getByRole("alertdialog");

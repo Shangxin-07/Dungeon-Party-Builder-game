@@ -1,3 +1,5 @@
+import {partyFalls,hearOfLoss} from "../src/sim/town/lost";
+import {deserterHome} from "../src/sim/town/deserters";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
@@ -14,14 +16,58 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
   const cautious=autoStart(ix,newTown(ix,heroNames,4));
   cautious.orders.retreat={kind:"hero-hp-below",percent:90};
   const early=exportSave(launchAndWait(ix,cautious,heroNames),new Date(0));
+  // Stage an overdue expedition. Only the witness has reached town so far.
+  const search=launch(ix,t,heroNames,"First shift");
+  const crew=search.outings[0]!;
+  const hero=crew.party.at(-1)!;
+  search.day=crew.expected+1;
+  deserterHome(ix,search,crew,{hero,id:hero.id,name:hero.name,home:true,left:2,
+    back:24*(search.day-crew.left),floor:1,room:2,saw:3,from:"goblins"});
+  crew.result.party=crew.result.party.filter(h=>h.id!==hero.id);
+  crew.result.outcome="holed";
+  crew.result.holed={floor:1,room:4,supplies:3};
+  partyFalls(ix,search,crew);
+  const unknown=exportSave(search,new Date(0));
+  hearOfLoss(ix,search,crew,"porters");
+  search.party=[];
+  const empty=exportSave(search,new Date(0));
+  search.party=[hero.id];
+  const found=exportSave(search,new Date(0));
   const button=(name:string)=>page.getByRole("button",{name,exact:true});
   const fits=async()=>{
-    const wide=await page.locator(".floor-scene,.route-list,.replay-controls,.route-clock,.encounter,.move-card,.rank-board,.rank-member,.conditions,.cast-info,.hp-change,.replay-line,.playhead,.moment-tabs,.moment-list").evaluateAll(els=>
+    const wide=await page.locator(".trip-review,.floor-scene,.route-list,.replay-controls,.route-clock,.encounter,.move-card,.rank-board,.rank-member,.conditions,.cast-info,.hp-change,.replay-line,.playhead,.moment-tabs,.moment-list").evaluateAll(els=>
       els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
     assert.deepEqual(wide,[]);
   };
   for(const [width,height] of [[320,640],[390,844],[1366,768],[3840,2160]] as const){
     await page.setViewportSize({width,height});
+    await load(unknown);
+    const reports=page.locator(".orders-desk button").filter({hasText:"Read report"});
+    await reports.filter({hasText:"Partial account"}).tap();
+    const review=page.locator(".trip-review");
+    assert.doesNotMatch(await review.innerText(),/supplies through|room 4|trapped/i);
+    await fits();
+    await review.getByText(/Review search options/).tap();
+    await page.locator(".away-party").getByText("Plan rescue",{exact:true}).waitFor();
+    if(width===320){
+      await load(empty);
+      await reports.filter({hasText:"Trapped"}).tap();
+      await review.getByText(/Review rescue/).tap();
+      await page.locator(".lost").getByText("Plan rescue",{exact:true}).tap();
+      await page.locator(".lost").getByText("Choose heroes",{exact:true}).tap();
+      await page.locator("#roster-heading").waitFor();
+    }
+    await load(found);
+    await reports.filter({hasText:"Partial account"}).tap();
+    await review.getByText(/Read full report/).tap();
+    await review.getByText(/supplies through/).waitFor();
+    assert.doesNotMatch(await page.locator(".tally").innerText(),/of 2 home/);
+    await fits();
+    await review.getByText(/Review rescue/).tap();
+    await page.locator(".lost").getByText("Plan rescue",{exact:true}).tap();
+    await page.locator(".lost").getByText("Review departure",{exact:true}).tap();
+    await page.locator("#party-check").waitFor();
+    console.log("Witness, overdue crew and confirmed rescue passed",width);
     await load(away);
     await page.locator(".filed-crews button").filter({hasText:"Follow trip"}).first().tap();
     await page.locator(".away-party .route-clock").first().waitFor();

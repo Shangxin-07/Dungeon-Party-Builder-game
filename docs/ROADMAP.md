@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.120 · Replay timeline** · [Audit and three town concepts](M12.1.md) · **Next up · M12.121–125, expedition review**
+**M12.125 · Expedition review** · [Audit and three town concepts](M12.1.md) · **Next up · M12.126–130, personal letters**
 
 ## M12 · Bringing the world to life
 
@@ -30,7 +30,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 106–110 | Encounters · complete | Show who is acting, their target and where each combatant stands. |
 | 111–115 | Combat effects · complete | Explain status effects, abilities and changing conditions. |
 | 116–120 | Replay timeline · complete | Find pivotal moments and retrace a retreat. |
-| 121–125 | Expedition review | Review outcomes, partial accounts and rescue decisions across screen sizes. |
+| 121–125 | Expedition review · complete | Follow the crew from departure to the report, search or recovery. |
 | 126–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
@@ -276,9 +276,22 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Timeline tests](../src/ui/replayTimeline.test.ts) cover partial accounts, raid clocks and retreat thresholds. [Browser checks](../scripts/expeditionChecks.ts) follow a decision from the debrief to its orders and back at 320, 390, 1366 and 3840 pixels.
 
+### M12.121–125 · Expedition review
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 121 | Departure and route | Compare the orders the crew took with the report. Room times use the guild calendar. |
+| 122 | Simultaneous returns | Return from replay to the same report with the shared haul choices intact. |
+| 123 | Partial accounts | Follow an overdue party from the witness statement or open the later full report when available. |
+| 124 | Rescue and recovery | Check supplies against estimated arrival, review a search and go straight from the plan to departure. |
+| 125 | Aftercare and screen review | Keep the historical outcome separate from current rest needs and link to care or the fallen. |
+
+[Expedition checks](../scripts/expeditionChecks.ts) stage a witness, an overdue crew and confirmed survivors at 320, 390, 1366 and 3840 pixels. [Crew checks](../scripts/crewChecks.ts) revisit the second report through replay on a phone before settling both hauls.
+
 ### Next work
 
-- **121–125** · Expedition review. Check the full journey from preparation through simultaneous returns, missing crews, partial accounts, rescues and recovery across screen sizes.
+- **126–130** · Personal letters. Make the sender, request and reply options easy to find on a phone. Preserve the character’s voice and the option to reread.
+- **131–150** · Continue story presentation through investigations, raids, funerals and endings.
 
 ### M12.40 · Screen checks
 

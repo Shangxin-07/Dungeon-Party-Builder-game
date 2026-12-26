@@ -120,7 +120,7 @@ it("keeps a discovery with its own crew through save and reload",()=>{
   const report=back.trips.find(t=>t.name==="Party A")!;
   expect(report.discoveries).toMatchObject([{who:h.id,title:"Winter wheat"}]);
   expect(back.trips.find(t=>t.name==="Party B")?.discoveries).toBeUndefined();
-  const page=render(el(DebriefPanel,{town:{...back,trips:[report]},act:noop,onWatch:noop}));
+  const page=render(el(DebriefPanel,{review:{pick:undefined,picked:{},setPicked:noop,setPick:noop},town:{...back,trips:[report]},act:noop,onWatch:noop}));
   expect(page).toContain("Winter wheat");
   expect(page.indexOf("Winter wheat")).toBeLessThan(page.indexOf("gold after shares"));
 });
@@ -135,4 +135,25 @@ it("shows the actual building stage and a repair route even without hover",()=>{
   town.buildings.blacksmith=1;
   town.damaged=["blacksmith"];
   expect(page()).toContain("Damaged · Review repairs");
+});
+
+it("separates the original rescue deadline from current aftercare",()=>{
+  const town=waitUntilBack(ix,launch(ix,fresh(),heroNames),heroNames);
+  const trip=town.trips[0]!;
+  const h=town.roster[0]!;
+  trip.lossSite="known";
+  trip.result.outcome="holed";
+  trip.trapped=[h.name];
+  town.roster=town.roster.filter(p=>p.id!==h.id);
+  town.sites.push({id:"known",floor:1,room:3,day:town.day,items:[],bodies:[],trapped:[{hero:h,until:town.day+1}]});
+  const page=()=>render(el(DebriefPanel,{review:{pick:undefined,picked:{},setPicked:noop,setPick:noop},town,act:noop,onWatch:noop}));
+  expect(page()).toContain("Review rescue");
+  expect(page()).toContain("supplies through day "+(town.day+1));
+  expect(page()).not.toContain("of 4 home");
+  town.sites=[];
+  town.roster.push({...h,fatigue:90});
+  expect(page()).not.toContain("supplies through");
+  expect(page()).toContain("Reported trapped on day");
+  expect(page()).toContain("Recovering at home today");
+  expect(page()).toContain("Town services");
 });

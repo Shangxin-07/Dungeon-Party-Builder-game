@@ -1,28 +1,24 @@
+import { madeItBack } from "./casualties";
 /**
  * What a trip changed in town: the party's table in the debrief, and the
  * results screen after a replay.
  */
 import { heroSheet } from "../../sim/hero";
-import { materialWords, type TownState, type TripReport } from "../../sim/town";
+import { materialWords, type TripReport } from "../../sim/town";
 import { ix } from "../game";
 import { HeroIcon } from "../art/Icon";
 import { describeRaid } from "../Pit";
 
 /** What a trip changed in town: gold, kills per hero, the fallen. */
 export function TripTown({
-  town,
   trip,
   brief = false,
 }: {
-  town: TownState;
   trip: TripReport;
   /** In the debrief, where the tally already says what the haul came to. */
   brief?: boolean;
 }) {
   const back = trip.back ?? trip.day + trip.result.days;
-  const fallen = town.memorial.filter(
-    (m) => m.cause !== "raid" && trip.party.some((h) => h.id === m.heroId || h.name === m.name),
-  );
   const nights = back - trip.day;
   const quiet = nights - trip.raids.length;
   return (
@@ -96,8 +92,7 @@ export function TripTown({
       ) : null}
       {trip.trapped?.length ? (
         <p className="warn">
-          {trip.trapped.join(", ")} {trip.trapped.length > 1 ? "are" : "is"} still alive down there,
-          trapped. A rescue party has {ix.lib.rescue.windowDays} days. See "Lost in the dungeon".
+          Reported trapped on day {back} · {trip.trapped.join(", ")}.
         </p>
       ) : null}
       {trip.quit?.length ? (
@@ -112,13 +107,13 @@ export function TripTown({
             <th>XP</th>
             <th>Morale</th>
             <th>Fatigue</th>
-            <th>Now</th>
+            <th>At report</th>
           </tr>
         </thead>
         <tbody>
           {trip.result.party.map((h) => {
             const max = heroSheet(ix, h).derived.maxHp;
-            const fate = fallen.find((m) => m.name === h.name);
+
             const trapped = trip.trapped?.includes(h.name);
             const levels = trip.levels?.[h.id] ?? 0;
             const morale = trip.morale?.[h.id] ?? [];
@@ -161,11 +156,9 @@ export function TripTown({
                 <td>
                   {trapped
                     ? "Trapped"
-                    : fate
-                      ? fate.fate === "dead"
-                        ? "Dead"
-                        : `Lost on floor ${fate.floor}`
-                      : "Home"}
+                    : h.condition === "dead" ? "Dead"
+                    : !madeItBack(trip) ? "Lost below"
+                    : "Home"}
                   {trip.injuries?.[h.id]?.length ? (
                     <span className="warn">
                       {", "}

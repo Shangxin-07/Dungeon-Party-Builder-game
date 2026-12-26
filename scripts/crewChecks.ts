@@ -78,6 +78,10 @@ export async function crewChecks(page:Page,load:(raw:string)=>Promise<void>,fits
   await picker.filter({hasText:"Party B"}).tap();
   assert.match(await page.locator("#debrief-heading").innerText(),/Party B/);
   assert.match(await page.locator(".return-list").innerText(),/0 gold in proposed sales/);
+  await page.getByRole("button",{name:"Watch the trip",exact:true}).tap();
+  await page.getByRole("button",{name:"Back to report",exact:true}).tap();
+  assert.match(await page.locator("#debrief-heading").innerText(),/Party B/);
+  assert.match(await page.locator(".return-list").innerText(),/0 gold in proposed sales/);
   await fits("two debriefs on phone");
   await page.locator(".haul-choices .btn-main").filter({hasText:"settle all crews"}).tap();
   await picker.filter({hasText:"Party A"}).tap();

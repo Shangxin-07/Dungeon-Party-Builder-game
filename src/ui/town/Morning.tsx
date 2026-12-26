@@ -1,3 +1,4 @@
+import {madeItBack} from "./casualties";
 import {useEffect, useRef, useState} from "react";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
@@ -39,7 +40,7 @@ export function Morning({town,act}:{town:TownState;act:Act}){
   const raid=wall&&town.raids.find(r=>r.day===wall.day);
   const losses=town.lossReports?.filter(r=>!r.read)??[];
   const risen=town.roster.filter(h=>h.revival?.day===town.day);
-  const rescued=town.trips.filter(t=>!t.account&&t.back===town.day).flatMap(t=>t.result.rescued??[]);
+  const rescued=town.trips.filter(t=>madeItBack(t)&&t.back===town.day).flatMap(t=>t.result.rescued??[]);
   const fallen=raid?.after.filter(h=>h.condition==="dead")??[];
   const events=[...risen.map(h=>"raised-"+h.id),...rescued.map(h=>"saved-"+h.id),
     ...losses.map(r=>r.id+r.account),...(wall?["wall-"+wall.day]:[])];
