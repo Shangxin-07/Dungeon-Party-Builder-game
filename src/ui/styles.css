@@ -3991,3 +3991,12 @@ sup.down {
 .changelog li + li {
   margin-top: 8px;
 }
+
+.story-choices {display:grid;gap:.6rem;margin:.65rem 0;line-height:1.45}
+.story-choices p {margin:0}
+.story-choices .btn {white-space:normal;min-height:44px;text-align:left;width:100%;padding:.65rem;line-height:1.45}
+.story-choices .btn strong {display:block;color:#ffdb96}
+.story-route {display:flex;align-items:start;gap:.3rem;flex-wrap:wrap}
+.story-route .btn {flex:2 1 10rem}
+.story-route details {flex:1 1 8rem}
+.story-route summary {cursor:pointer;min-height:44px;align-content:center;color:#ffdb96}

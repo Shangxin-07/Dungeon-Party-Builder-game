@@ -1,3 +1,4 @@
+import {decisionChecks} from "./decisionChecks";
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 import {onboardingChecks} from "./onboardingChecks";
@@ -164,6 +165,7 @@ try {
   await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);
   await letterChecks(page,loadTown);
+  await decisionChecks(page,loadTown);
   await expeditionChecks(page,loadTown);
   await characterChecks(page,loadTown);
   await settlementChecks(page,loadTown,fits);

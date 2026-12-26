@@ -8,19 +8,19 @@ import { crewComparison } from "./CrewComparison";
 import { formationRisk, rescueTiming } from "./overviewStatus";
 import { Badge, Mix } from "../town/Alignment";
 import { bearerTrails } from "../../sim/town/shards";
-import { choices as storyChoices, chosen } from "../../sim/town/routes";
+import { chosen } from "../../sim/town/routes";
 import { lossesOnFile, replacements, fillLoss } from "../../sim/town/relief";
 import { confirmKit } from "./kitPreview";
 import {succession,successors} from "../../sim/town/settlement";
 import {readyForRotation,pickAvailable,filedAway,filedCrew,freePartyName} from "../../sim/town/parties";
 import {toggleParty} from "../../sim/town";
 import {bargain,objection} from "../../sim/town/leadership";
-import {projectTerms} from "../../sim/town/leadership";
+import {StoryChoices,TributeChoices} from "./StoryChoices";
 import {heirlooms} from "../../content/heirlooms";
-import {chapterText,chapterChoice,nextFloor} from "../../sim/town/stories";
-import {tribute,goalText,tributeQuest} from "../../sim/town/legacy";
+import {chapterText} from "../../sim/town/stories";
+import {goalText} from "../../sim/town/legacy";
 import {underConstruction} from "../../sim/town/buildings";
-import {words,tales,needWords,decideStory} from "../../sim/town/stories";
+import {words,tales,needWords} from "../../sim/town/stories";
 import {voice} from "../../sim/town/voice";
 import {refuses,negotiate,opinion,advancePrice} from "../../sim/town/loyalty";
 import { CrewRequests } from "./Companions";
@@ -344,34 +344,24 @@ export function PartyPanel({
         {floor>=3&&!town.orders.mission&&party.filter(h=>opinion(town,h.id).score>=3).map(h=>
           <div key={h.id} className="good">{h.name} trusts you · +2 morale on departure</div>)}
         {town.stories?.tributes?.filter(v=>v.who&&relevant(v.who)).map(v=>{
-          const h=town.roster.find(x=>x.id===v.who),q=tributeQuest(town,v);
+          const h=town.roster.find(x=>x.id===v.who);
           if(v.ending||!h)return null;
           const away=awaySet(town).has(h.id);
           return <section className="small" key={v.id}>
             <strong>{h.name} · Remembering {v.name}</strong> {goalText(town,v)}{" "}
-            {away?"Away":!v.path?<span>
-              <button className="btn small" onClick={()=>act(t=>tribute(ix,t,v.id,"honour"))}>Hold a wake · +3 morale at home</button>
-              <button className="btn small" onClick={()=>act(t=>tribute(ix,t,v.id,"avenge"))}>Avenge on floor {v.floor} · +8 morale</button>
-              {q&&<button className="btn small" onClick={()=>act(t=>tribute(ix,t,v.id,"finish"))}>Finish {tales[q.key].title} · floor {tales[q.key].floor} · +1 {tales[q.key].stat}</button>}
-            </span>:!town.party.includes(h.id)?"Add "+h.name+" to party":"Normal delve required"}
+            {away?"Away":!v.path?<TributeChoices town={town} v={v} act={act}/>:!town.party.includes(h.id)?"Add "+h.name+" to party":"Normal delve required"}
           </section>;
         })}
         {town.stories?.threads.filter(q=>relevant(q.heir??q.who)).map(q=>{
           const h=town.roster.find(x=>x.id===(q.heir??q.who)),a=tales[q.key];
           if(!h||q.stage==="left")return null;
           if(q.stage==="done"){
-            const [name,stat,,gift]=heirlooms[q.key];
-            const {gold,morale,item,amount}=projectTerms(q.key);
-            const away=awaySet(town).has(h.id);
+            const [name]=heirlooms[q.key];
             return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
               <details><summary>✓ {h.name} · {a.title}</summary>{a.find} {q.ending} {q.reply?.text} {q.finale}</details>
               {q.chapter&&!q.finale&&<section>
                 <strong>{h.name} · {name}</strong> {chapterText(q)}{" "}
-                {q.chapter==="lead"&&<button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"follow"))}>Follow map · floor {nextFloor(q)}</button>}
-                {q.chapter==="found"&&<>
-                  <button className="btn small" disabled={away} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"keep"))}>Keep offhand · +2 {stat}, +1 evasion</button>
-                  <button className="btn small" disabled={away||town.gold<gold} onClick={()=>act(t=>chapterChoice(ix,t,q.who,"give"))}>{gift}{gold?" · "+gold+" gold":""} · +{morale} morale at home, +2 trust{!town.leadership?.projects?.includes(q.key)&&" · +"+amount+" "+ix.item(item).name+" and happier recruits"}</button>
-                </>}
+                <StoryChoices town={town} hero={h} thread={q} act={act}/>
               </section>}
             </div>;
           }
@@ -379,16 +369,12 @@ export function PartyPanel({
           return <div key={q.who} className="small">{q.heir&&<div className="good">Inherited from {q.name}</div>}
             <strong>{h.name} · {a.title}</strong> {q.stage==="found"&&chosen(town,q)?.discovery}{" "}{words(h,q)}{" "}
             {q.stage==="offer"&&<details><summary>Follow lead · floor {a.floor} · choose an approach</summary>
-              {storyChoices(q.key,h).map((path,i)=><button key={i} className="btn small" disabled={away}
-                onClick={()=>act(t=>decideStory(ix,t,q.who,"accept",i))}>{path.action}</button>)}
+                <StoryChoices town={town} hero={h} thread={q} act={act}/>
             </details>}
             {q.stage==="search"&&chosen(town,q)?.action}
             {q.stage==="search"&&<span className="muted">{away?"Away":!town.party.includes(h.id)?"Add to party":(town.orders.mission||town.orders.rescue||town.orders.lair||town.orders.core||town.orders.seal||town.orders.stone)?"Check orders":a.floor>town.dungeon.floors.length?"Reach floor "+a.floor:floor<a.floor?
               <button className="link" onClick={()=>act(t=>setOrders(ix,t,{...t.orders,targetFloor:a.floor}))}>Set floor {a.floor}</button>:"Ready to search"}</span>}
-            {q.stage==="found"&&<>
-              <button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"keep"))}>{a.keep} · {a.reward} +2 {a.stat}</button>
-              <button className="btn small" disabled={away} onClick={()=>act(t=>decideStory(ix,t,q.who,"share"))}>{a.share} · +6 morale at home</button>
-            </>}
+            {q.stage==="found"&&<StoryChoices town={town} hero={h} thread={q} act={act}/>}
           </div>;
         })}
         {town.stories?.need&&relevant(town.stories.need.who)&&<div className="small">{town.roster.find(h=>h.id===town.stories!.need!.who)?.name} wants {needWords(town.stories.need)}{underConstruction(town,town.stories.need.kind)?" (under construction)":""} · +3 morale, +1 trust</div>}

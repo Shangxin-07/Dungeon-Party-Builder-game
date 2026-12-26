@@ -122,10 +122,12 @@
 .town-panes :is(.speaker-nav button,.speaker-tools button,#hearthstone-body button,#workshops-body button,.replay-controls button,.move-tools button) {
   min-width:44px; min-height:44px; max-width:100%; white-space:normal;
 }
+.letter-actions :is(.outlook-choice,.speaker-nav button),
 .town-panes :is(select,#hearthstone-body button:not([class]),#workshops-body button:not([class]),#payroll button,.outlook-choice,.speaker-nav button) {
   font:inherit; background:#203349; color:#fae9c6; border:1px solid #887657;
   border-radius:.4rem; padding:.35rem .55rem; min-height:44px; max-width:100%; cursor:pointer;
 }
+.letter-actions .outlook-choice { display:block; width:100%; margin-block:.5rem; }
 .town-panes .outlook-choice { margin:.25rem .35rem .25rem 0; }
 .town-panes :is(.outlook-choice,#hearthstone-body button,#workshops-body button,.speaker-nav button):disabled {
   color:#bac1c9; background:#26303b; border-color:#526171; cursor:default;

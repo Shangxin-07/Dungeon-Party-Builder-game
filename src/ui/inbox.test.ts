@@ -1,3 +1,5 @@
+import { opinionOfMaster } from "../sim/town/loyalty";
+import { chapterChoice } from "../sim/town/stories";
 import { answerLetter, defer } from "../sim/town/leave";
 import { answer } from "../sim/town/companions";
 import { expect,it } from "vitest";
@@ -7,7 +9,7 @@ import { investigateReturn,respond } from "../sim/town/investigations";
 import { exportSave,importSave } from "../sim/save";
 import { ix } from "./game";
 import { deadline, ledgerFor, note, type Speech } from "./tutorial/conversations";
-import { history, mailLine, mailbox, preserveMail } from "./tutorial/mail";
+import { deadlineRisk, history, mailLine, mailbox, preserveMail } from "./tutorial/mail";
 
 const guild=()=>autoStart(ix,newTown(ix,heroNames,4));
 const story:Speech={id:"letter",title:"Winter wheat",priority:"story",text:"I saved a little for us."};
@@ -97,4 +99,41 @@ it("records the companion's name and actual decision on the request",()=>{
   t.companions.requests=[{id:"pair",who:a!.id,friend:b!.id,name:b!.name,day:t.day,reason:"friends",state:"open"}];
   const next=preserveMail(ix,t,answer(t,"pair","accepted"));
   expect(history(ledgerFor(next)).find(l=>l.id==="pair")?.reply).toContain("Promised · "+b!.name);
+});
+
+it("keeps the latest upgrade list each day alongside other news",()=>{
+  const entry={...story,name:"Mira",day:1};
+  const first={...entry,id:"perks-a",text:"Una"};
+  const latest={...entry,id:"perks-a-b",text:"Una and Pell"};
+  let book=note(ledgerFor(guild()),first);
+  for(const line of [entry,latest,entry,{...first,day:2}])book=note(book,line);
+  expect(book.journal.slice(-3)).toEqual([entry,latest,{...first,day:2}]);
+});
+
+it("tracks an inherited map through the heir and only archives a paid choice once affordable",()=>{
+  const t=guild(),h=t.roster[0]!;
+  t.stories={threads:[{who:"old",name:"Old",heir:h.id,heirName:h.name,key:"debt",stage:"done",chapter:"lead",reply:{share:true,day:1,text:"A map"}}]};
+  const map=mailbox(ix,t).tasks.find(d=>d.m.thread)!.m;
+  expect(map.hero?.id).toBe(h.id);
+  const next=preserveMail(ix,t,chapterChoice(ix,t,"old","follow"));
+  expect(history(ledgerFor(next)).find(l=>l.id===map.id)?.reply).toContain("floor 4");
+  next.stories!.threads[0]!.chapter="found";
+  next.gold=24;
+  const gift=mailbox(ix,next).tasks.find(d=>d.m.thread)!.m;
+  expect(gift.id).not.toBe(map.id);
+  expect(chapterChoice(ix,next,"old","give")).toBe(next);
+  next.gold=25;
+  const done=preserveMail(ix,next,chapterChoice(ix,next,"old","give"));
+  expect(done.gold).toBe(0);
+  expect(history(ledgerFor(done)).find(l=>l.id===gift.id)?.reply).toContain("paid 25 gold");
+});
+
+it("previews the cost of reopening an old wound and keeps a paused decision off today's list",()=>{
+  const t=guild(),hero=t.roster[0]!;
+  opinionOfMaster(t,hero.id).lows={leave:-5};
+  const m:Speech={...story,hero,leave:{id:hero.id,kind:"friend",due:t.day,next:t.day,later:0}};
+  expect(deadlineRisk(t,m)).toContain("0 → -8");
+  const box=mailbox(ix,t,[{...m,hero:{...hero,condition:"downed"}}]);
+  expect(box.tasks).toHaveLength(0);
+  expect(box.paused[0]?.due).toBeUndefined();
 });

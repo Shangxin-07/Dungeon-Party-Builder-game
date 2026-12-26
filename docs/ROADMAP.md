@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.190 · Clearer expeditions and easier navigation** · [Audit and three town concepts](M12.1.md) · **Next up · M12.191–195, decisions in the inbox**
+**M12.195 · Decisions in the inbox** · [Audit and three town concepts](M12.1.md) · **Next up · M12.196–200, reserves and development**
 
 ## M12 · Bringing the world to life
 
@@ -44,7 +44,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 176–180 | First expedition guide · complete | Follow both opening paths through crew preparation, departure and the first report. |
 | 181–185 | Campaign reporting · complete | Fix blank Guild scrolling, trip proceeds, staffing warnings and stale guidance. |
 | 186–190 | Navigation and replay · complete | Compact administration, keyboard focus, touch controls, responsive layouts and a dedicated replay. |
-| 191–195 | Decisions in the inbox | Answer personal requests in place with context and consequences. |
+| 191–195 | Decisions in the inbox · complete | Answer personal requests in place with context and consequences. |
 | 196–200 | Reserves and development | Fill vacancies, review simultaneous returns and simplify training. |
 | 201–205 | Retirement | Give long service a visible future, a farewell and a place in guild history. |
 | 206–210 | Story variety and discoveries | Reduce repeated lines and celebrate significant victories. |
@@ -456,15 +456,20 @@ The M12.180 day-240 playtest exposed problems on mature Guild pages and in decis
 | 189 | Keep Archive and Search usable at 320 pixels. Allow room for the Guild Hall roof and Mine Cage. |
 | 190 | Clear town controls during replay, share pause across the encounter and timeline, and balance the Pit graphics on large screens. |
 
-### Next work · M12.191–225
+### M12.191–195 · Decisions in the inbox
+
+| Done | What changed |
+|---|---|
+| 191 | Choose a personal lead, settle the outcome, follow a map or continue an inherited story in the letter. The archive keeps the reply. |
+| 192 | Review the reasons for an alignment change or the terms of a raise. Stay or change, grant or refuse, without leaving the inbox. |
+| 193 | See the likely cost of missing a deadline. Next day warns about personal decisions due today and offers a chance to stay. |
+| 194 | Group repeated notices in the Journal and keep one updated list of level upgrades per day. |
+| 195 | Preview a clue, compare story rewards and check investigation options before committing. |
+
+### Next work · M12.196–225
 
 | Planned | What players should be able to do |
 |---|---|
-| 191 | Answer personal story choices inside the inbox with readable, separated options. |
-| 192 | Discuss alignment and negotiate pay in the letter, with costs and alternatives visible. |
-| 193 | See deadlines and likely trust consequences before advancing the day. |
-| 194 | Read a quieter Journal with repeated routine notices grouped by day. |
-| 195 | Understand each investigation, lead and approach before committing. |
 | 196 | See reserve portraits, current duties, availability and likely return together. |
 | 197 | Replace a deceased, dismissed or retired member directly in a saved crew. |
 | 198 | Compare temporary substitutes and porters with the rotation recommendation. |

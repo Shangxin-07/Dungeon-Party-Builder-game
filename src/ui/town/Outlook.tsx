@@ -17,7 +17,7 @@ function reasons(rows:import("../../sim/town/convictions").Reflection["reasons"]
   return [...groups].map(([text,days])=><p key={text}>{days.length>1?"Days ":"Day "}{days.join(", ")} · {text}</p>);
 }
 
-export function Reflection({ town, h, act, sheet=false }: { town: TownState; h: Hero; act?: Act; sheet?:boolean }) {
+export function Reflection({ town, h, act, sheet=false, expanded=false }: { town: TownState; h: Hero; act?: Act; sheet?:boolean; expanded?:boolean }) {
   const rec = town.records[h.id];
   const change = rec?.reflection;
   const last = rec?.verdict;
@@ -37,7 +37,7 @@ export function Reflection({ town, h, act, sheet=false }: { town: TownState; h: 
   const current = ix.alignment(h.alignment);
   const ready = change.reasons.length === threshold;
   return (
-    <>{history}<details className="small" id={sheet?undefined:"reflection-"+h.id}>
+    <>{history}<details open={expanded} className="small" id={sheet?undefined:"reflection-"+h.id}>
       <summary>
         {ready ? "Reconsider alignment" : "Second thoughts"} · {current.name} → {next.name} ·{" "}
         {change.reasons.length}/{threshold}

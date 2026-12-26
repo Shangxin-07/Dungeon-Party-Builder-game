@@ -78,6 +78,10 @@ export function CaseFile({town,act,q,close}:{town:TownState;act:Act;q:Investigat
       </>}
     </>:ready&&q.accepted===undefined?<>
       <p>Approval lets {q.name} investigate on a future trip. Nobody leaves yet.</p>
+      <p>Visit a room on floor {q.floor} with {q.name} and return. Then choose who gets the evidence. Following {q.name}’s preference can build trust.</p>
+      <details><summary>Compare possible rewards</summary>
+        {(Object.keys(options) as Choice[]).map(c=><p key={c}>{options[c].label} · {rewardFor(q.floor,c)}{hero&&preferred(hero)===c?" · "+hero.name+"’s preference":""}</p>)}
+      </details>
       <button className="btn btn-main" onClick={()=>act(t=>respond(t,q.floor,hero.id,"accept"))}>Approve investigation · floor {q.floor}</button>
     </>:ready&&q.found!==undefined?<div className="case-choices">
       {(Object.keys(options) as Choice[]).map(c=>

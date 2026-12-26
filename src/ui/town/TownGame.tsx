@@ -3,7 +3,7 @@ import { CrewDesk } from "./CrewDesk";
 import { pickParty } from "../../sim/town/parties";
 import { GuildBook } from "../tutorial/GuildBook";
 import { Inbox, openInbox, type Shelf } from "../tutorial/Inbox";
-import { inboxSummary, mailbox, personalLetter, preserveMail } from "../tutorial/mail";
+import { deadlineRisk, inboxSummary, mailbox, personalLetter, preserveMail } from "../tutorial/mail";
 import { gateWatch } from "./overviewStatus";
 import {Safety} from "./Safety";
 import {confirmDeparture} from "./departure";
@@ -280,7 +280,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       const box=mailbox(ix,town);
       const investigation=box.tasks.find(d=>d.m.id===id)?.m.investigation;
       if(investigation){setShelf({section:"Decisions",letter:id,floor:investigation.floor});return;}
-      const section=box.tasks.some(d=>d.m.id===id && personalLetter(d.m))?"Decisions":
+      const section=box.tasks.some(d=>d.m.id===id && (d.m.trailId||personalLetter(d.m)))?"Decisions":
         box.paused.some(d=>d.m.id===id && personalLetter(d.m))?"Paused":
         box.stories.some(m=>m.id===id && personalLetter(m))?"Stories":undefined;
       if(section){ setShelf({section,letter:id}); return; }
@@ -837,7 +837,7 @@ export function TownBar({
       </div>
       <button className="btn small store-toggle" aria-expanded={expanded} aria-controls="guild-store"
         onClick={()=>setStores(expanded?"closed":"open")}>Stores{gates.length>1?" & gates ("+gates.length+")":""} {expanded?"−":"+"}</button>
-      <NextDay idle={!!idle} onNextDay={onNextDay} />
+      <NextDay town={town} idle={!!idle} onNextDay={onNextDay} />
       <section id="guild-store" aria-label="Guild stores" hidden={!expanded}>
       {town.folk.count || foodGrown(ix, town) ? (
         <span title="Townsfolk, and the food in store (M7.15)">
@@ -865,9 +865,15 @@ export function TownBar({
  * The Next day button (M9.13). Red when nothing has been clicked since the
  * last one; pressing it then asks first, unless the player switched that off.
  */
-function NextDay({ idle, onNextDay }: { idle: boolean; onNextDay: () => void }) {
+function NextDay({ town, idle, onNextDay }: { town: TownState; idle: boolean; onNextDay: () => void }) {
+  const warnings=town.camp||town.closed?[]:mailbox(ix,town).tasks.flatMap(({m,due})=>{
+    if(due===undefined||due>town.day)return [];
+    const risk=deadlineRisk(town,m);
+    return risk?[m.hero!.name+" · "+risk]:[];
+  });
   return (
     <span className="next-day">
+      {!!warnings.length&&<button className="link warn" onClick={()=>openInbox()}>Personal deadlines today · {warnings.length}</button>}
       <button
         type="button"
         className={`btn${idle ? " btn-idle" : ""}`}
@@ -877,7 +883,10 @@ function NextDay({ idle, onNextDay }: { idle: boolean; onNextDay: () => void }) 
             : "Everyone at home heals, parties below carry on, night falls at the pit, and new recruits turn up"
         }
         onClick={async () => {
-          if (
+          if(warnings.length){
+            if(!await askConfirm({message:"These decisions are due today. Advance without answering?",
+              notes:warnings,ok:"Next day",cancel:"Stay here",danger:true}))return;
+          } else if (
             idle &&
             idleWarnOn() &&
             !(await askConfirm({
