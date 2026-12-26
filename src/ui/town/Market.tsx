@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 /**
  * The Market: buy, sell and haggle. The store room is here too, and with a
  * Blacksmith its gear can be broken down into materials (M7.03).
@@ -23,12 +24,20 @@ import { ix } from "../game";
 import { describeItem, tally, type Act } from "./shared";
 
 export function Market({ town, act }: { town: TownState; act: Act }) {
+  const lastTrade = useRef<HTMLButtonElement | null>(null);
+  const balance = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    const button = lastTrade.current;
+    lastTrade.current = null;
+    // Selling the last item removes its row. Keep keyboard users in the Market.
+    if (button && (!button.isConnected || button.disabled)) balance.current?.focus();
+  }, [town]);
   const stock = shopStock(ix, town);
   const haggle = haggler(ix, town);
   const stash = tally(town.stash);
   const fenced = fence(ix, town);
   return (
-    <Fold id="market" title="Market" summary={`${stash.length} in the store room`}>
+    <Fold id="market" title="Market" summary={`${town.stash.length} in the store room`}>
       <p className="small">
         The Market pays{" "}
         <strong>
@@ -52,7 +61,12 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
       </p>
       {!town.camp && !!town.buildings.blacksmith && !town.damaged.includes("blacksmith") &&
         <button className="link" onClick={() => showFold("workshops", "reforge")}>Reforge, repair or enchant at the Blacksmith</button>}
-      <div className="market">
+      <p ref={balance} role="status" aria-atomic="true" tabIndex={-1}>
+        Market · {town.gold} gold remaining · {town.stash.length} {town.stash.length === 1 ? "item" : "items"} in store
+      </p>
+      <div className="market" onClickCapture={e => {
+        if (e.detail === 0 && e.target instanceof HTMLButtonElement) lastTrade.current = e.target;
+      }}>
         <div>
           <h3>For sale</h3>
           <table className="shop">
@@ -72,6 +86,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                       <button
                         type="button"
                         className="btn"
+                        aria-label={`Buy ${item.name} for ${price} gold`}
                         disabled={town.gold < price}
                         onClick={() => act((t) => buy(ix, t, id))}
                       >
@@ -104,6 +119,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                         <button
                           type="button"
                           className="btn"
+                          aria-label={`Sell for ${sellPrice(ix, item, haggle.bonus)} gold · ${item.name}`}
                           onClick={() => act((t) => sell(ix, t, id))}
                         >
                           Sell for {sellPrice(ix, item, haggle.bonus)}
@@ -114,6 +130,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                             <button
                               type="button"
                               className="btn"
+                              aria-label={`Salvage ${item.name} for ${materialWords(ix, salvage)}`}
                               title="Break it down at the Blacksmith"
                               onClick={() => act((t) => salvageStash(ix, t, id))}
                             >

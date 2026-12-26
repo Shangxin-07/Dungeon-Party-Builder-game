@@ -1,3 +1,4 @@
+import {accessibilityChecks} from "./accessibilityChecks";
 import {discoveryChecks} from "./discoveryChecks";
 import {serviceChecks} from "./serviceChecks";
 import {decisionChecks} from "./decisionChecks";
@@ -160,6 +161,7 @@ try {
   await page.keyboard.press("Escape");
   assert.ok(await decisions.evaluate(e=>e===document.activeElement));
   console.log("Guild scroll, keyboard navigation and narrow inbox passed");
+  await accessibilityChecks(page,loadTown,fits);
   await delegationChecks(page,loadTown);
   await studyQueueChecks(page,loadTown);
   await rotationChecks(page,loadTown);

@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.216–220 · Accessibility and compatibility
+
+- Market and caravan buttons now name the item and price for screen readers. The Market announces the gold and stock remaining and keeps keyboard focus nearby when a trade removes or disables a button.
+- Menu, Tutorial, map controls and labelled checkboxes have larger touch targets. Tutorial highlights and jumps respect reduced motion. Forced-colour mode gives focus and selection distinct outlines and borders.
+- The Market fits narrow phones. Long replays reuse completed sections of the log, and expanding a diary reuses its search results.
+- Added checks for keyboard trading, replay completeness and older saves carrying forward delegation, crew orders and diary entries. The save format is unchanged.
+
 ## M12.211–215 · Art and visual consistency
 
 - Spot grave ash, votive silver, eel hide, fang steel, ash salt and eight more materials by their own pictures.

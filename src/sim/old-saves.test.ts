@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../content";
 import { indexLibrary } from "./library";
-import { importSave, missingContent } from "./save";
+import { exportSave, importSave, missingContent } from "./save";
 import { cantLaunch, launchAndWait, rest, TOWN_VERSION } from "./town";
 
 const ix = indexLibrary(library);
@@ -96,4 +96,18 @@ describe("saves that refer to content the game no longer has", () => {
     t.roster[0]!.pack.push("vorpal-sword");
     expect(missingContent(ix, t)).toEqual(['item "vorpal-sword"']);
   });
+});
+
+it("keeps delegated limits, a chosen leader, retreat orders and memories across a v52 upgrade and reload", () => {
+  const file = JSON.parse(readFileSync(join(dir, "v52.json"), "utf8"));
+  const old = file.town;
+  const leader = old.party[1];
+  old.parties = [{ name: "Night watch", heroes: old.party, leader, porters: [],
+    orders: { ...old.orders, retreat: { kind: "hero-hp-below", percent: 50 } } }];
+  old.records[leader].diary = [{ day: old.day, words: "We brought everyone home.", milestone: true }];
+  const upgraded = importSave(ix, JSON.stringify(file));
+  const restored = importSave(ix, exportSave(upgraded, new Date(0)));
+  expect(restored.delegation).toEqual(old.delegation);
+  expect(restored.parties).toEqual(old.parties);
+  expect(restored.records[leader]!.diary).toEqual(old.records[leader].diary);
 });

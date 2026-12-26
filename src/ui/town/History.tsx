@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useMemo,useState} from "react";
 import {bonus,collections,pieces,trail,wearSet} from "../../sim/chronicle";
 import {qualifications} from "../../sim/town/episodes";
 import {household} from "../../sim/town/origins";
@@ -27,9 +27,9 @@ function Diary({record}:{record:HeroRecord}){
   const [query,search]=useState("");
   const [limit,show]=useState(6);
   const term=query.trim().toLowerCase();
-  const entries=[...record.diary??[],{day:record.joined,words:"I joined the guild.",milestone:true}]
+  const entries=useMemo(()=>[...record.diary??[],{day:record.joined,words:"I joined the guild.",milestone:true}]
     .filter(e=>(!only||e.milestone)&&("day "+e.day+" "+e.words).toLowerCase().includes(term))
-    .sort((a,b)=>b.day-a.day);
+    .sort((a,b)=>b.day-a.day),[record.diary,record.joined,only,term]);
   return <section className="hero-diary">
     <h3>Diary · {entries.length}</h3>
     <input type="search" aria-label="Search diary" placeholder="Search by day or words" value={query}

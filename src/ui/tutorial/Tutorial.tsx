@@ -263,7 +263,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
     let tries = 0;
     let frame = requestAnimationFrame(function look() {
       const el = findTarget(step);
-      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el) el.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
       else if (tries++ < 20) {
         if (tries === 2) reveal();
         frame = requestAnimationFrame(look);
@@ -297,7 +297,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
     if (inactive) {setPanel(undefined); browse("tour");}
     reveal();
     requestAnimationFrame(() => requestAnimationFrame(() =>
-      findTarget(step)?.scrollIntoView({ behavior: "smooth", block: "center" })));
+      findTarget(step)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })));
   };
   const waiting = step?.until && !tutorialChecks[step.until](ix, town);
   const last = index === tutorialSteps.length - 1;
