@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {caseChecks} from "./caseChecks";
 import {letterChecks} from "./letterChecks";
 import {expeditionChecks} from "./expeditionChecks";
 import {characterChecks} from "./characterChecks";
@@ -77,9 +78,11 @@ try {
   assert.ok((await decisions.innerText()).includes("("+count+")"));
   await inbox.getByRole("searchbox").fill("Floor 2");
   await inbox.locator(".mail-row").filter({hasText:"Floor 2"}).first().tap();
-  await page.getByText("Approve investigation · floor 2",{exact:true}).tap();
-  await nav.getByText("Town",{exact:true}).tap();
-  await decisions.tap();
+  await inbox.getByText("Approve investigation · floor 2",{exact:true}).tap();
+  await inbox.getByText(/Fieldwork · No deadline/).waitFor();
+  await inbox.getByText("← Decisions").tap();
+  assert.equal(await inbox.getByRole("searchbox").inputValue(),"Floor 2");
+  await inbox.getByRole("searchbox").fill("");
   assert.equal(await inbox.locator(".mail-row").count(),count-1);
   await inbox.getByText("Archive",{exact:true}).tap();
   await inbox.locator("summary").filter({hasText:"Floor 2"}).first().tap();
@@ -109,6 +112,7 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  await caseChecks(page,loadTown);
   await letterChecks(page,loadTown);
   await expeditionChecks(page,loadTown);
   await characterChecks(page,loadTown);

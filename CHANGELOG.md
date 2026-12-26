@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.131–135 · Investigations
+
+- Open Cases in the guild inbox to search open and closed investigations. Read the original clue, dated field notes and earlier decisions from the same investigator.
+- Approve a search and see who needs to visit which floor. Check whether your orders reach it or the Mine Cage or forward camp would skip it.
+- Find blocked decisions under Paused. Follow a crew below, check an expected return or choose a successor without losing evidence.
+- Compare all three outcomes with the investigator’s preference, reward, trust and alignment effects. Reopen a closed case to read what happened.
+
 ## M12.126–130 · Personal letters
 
 - Open a personal letter from Morning orders or the inbox. See the sender’s portrait, alignment, request and deadline together. On a small screen, Reply takes you straight to the choices.

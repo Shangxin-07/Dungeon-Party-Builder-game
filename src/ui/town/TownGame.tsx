@@ -192,7 +192,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const setTown = (t: TownState) => setGame((g) => ({ ...g, town: preserveMail(ix,g.town,t) }));
   const [sheetId,openSheet]=useState<string>();
   const selected=town.roster.find(h=>h.id===sheetId);
-  const [shelf,setShelf]=useState<{section:Shelf;letter?:string}>();
+  const [shelf,setShelf]=useState<{section:Shelf;letter?:string;floor?:number}>();
   useEffect(()=>{
     const show=(e:Event)=>{setWatching(false);setShelf({section:(e as CustomEvent<Shelf>).detail});};
     window.addEventListener("dpb-inbox",show);
@@ -257,6 +257,8 @@ export function TownPlay({ initial }: { initial: Game }) {
     setWatching(false);
     if(id){
       const box=mailbox(ix,town);
+      const investigation=box.tasks.find(d=>d.m.id===id)?.m.investigation;
+      if(investigation){setShelf({section:"Decisions",letter:id,floor:investigation.floor});return;}
       const section=box.tasks.some(d=>d.m.id===id && personalLetter(d.m))?"Decisions":
         box.paused.some(d=>d.m.id===id && personalLetter(d.m))?"Paused":
         box.stories.some(m=>m.id===id && personalLetter(m))?"Stories":undefined;
@@ -643,7 +645,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           {error}
         </p>
       ) : null}
-      {shelf&&<Inbox initial={shelf.section} letter={shelf.letter} act={act} town={town} read={read} close={()=>setShelf(undefined)}/>}
+      {shelf&&<Inbox initial={shelf.section} letter={shelf.letter} floor={shelf.floor} act={act} town={town} read={read} close={()=>setShelf(undefined)}/>}
       {!town.camp&&!crisis&&<div hidden={!home} key={slot}>
         <Overview onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
       </div>}

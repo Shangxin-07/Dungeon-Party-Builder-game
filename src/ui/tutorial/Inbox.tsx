@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import {CaseFile} from "./Investigations";
+import {caseRow} from "./caseReview";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { TownState } from "../../sim/town";
 import { readStored } from "../stored";
 import { Modal } from "../Controls";
@@ -12,16 +14,24 @@ import type { Act } from "../town/shared";
 import "./inbox.css";
 
 export { category, seen, unreadMail } from "./mail";
-export type Shelf="Decisions"|"Stories"|"Paused"|"Advice"|"Archive";
+export type Shelf="Decisions"|"Stories"|"Cases"|"Paused"|"Advice"|"Archive";
 export function openInbox(shelf:Shelf="Decisions") {
   window.dispatchEvent(new CustomEvent("dpb-inbox",{detail:shelf}));
 }
 
-export function Inbox({town,initial,letter,act,read,close}:{
-  letter?:string;act:Act;
+export function Inbox({town,initial,letter,floor,act,read,close}:{
+  letter?:string;floor?:number;act:Act;
   town:TownState;initial:Shelf;read:(id:string)=>void;close:()=>void;
 }) {
   const [opened,open]=useState(letter);
+  const [selected,select]=useState(floor);
+  const file=town.investigations?.find(q=>q.floor===selected);
+  const detail=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    if(!detail.current)return;
+    detail.current.scrollTop=0;
+    detail.current.focus({preventScroll:true});
+  },[selected,file?.accepted,file?.outcome,file?.owner]);
   const list=useRef<HTMLDivElement>(null);
   const position=useRef(0);
   const [shelf,setShelf]=useState(initial);
@@ -29,13 +39,16 @@ export function Inbox({town,initial,letter,act,read,close}:{
   const [onlyNew,toggle]=useState(false);
   const {tasks,paused,stories,unread,advice}=mailbox(ix,town);
   const chatter=readStored("dpb-ui-chatter")!=="off";
-  const rows=shelf==="Advice"?advice.filter(m=>chatter||m.priority!=="chatter").map(m=>({m,label:m.action?.label??"Advice"})):
+  const rows=shelf==="Cases"?[...town.investigations??[]]
+    .sort((a,b)=>Number(!!a.outcome)-Number(!!b.outcome)||a.floor-b.floor).map(q=>caseRow(town,q)):
+    shelf==="Advice"?advice.filter(m=>chatter||m.priority!=="chatter").map(m=>({m,label:m.action?.label??"Advice"})):
     shelf==="Stories" ? (onlyNew?unread:[...unread,...stories.filter(m=>!unread.includes(m))]).map(m=>({m,label:unread.includes(m)?"New":"Read"})) :
     (shelf==="Paused"?paused:tasks).map(d=>({m:d.m,label:deadline(town.day,d)}));
   // Reading a story removes it from New only, but must leave the page open.
   const story=shelf==="Stories"&&stories.find(m=>m.id===opened);
   const current=opened && (story?{m:story,label:"Personal story"}:rows.find(({m})=>m.id===opened));
   const back=()=>{
+    select(undefined);
     open(undefined);
     requestAnimationFrame(()=>{
       const box=list.current;
@@ -46,16 +59,18 @@ export function Inbox({town,initial,letter,act,read,close}:{
     });
   };
   const matches=(...fields:string[])=>fields.join(" ").toLowerCase().includes(search.trim().toLowerCase());
-  const letters=rows.filter(({m})=>matches(speakerName(town,m),m.title,m.text));
+  const letters=rows.filter(({m})=>matches(m.investigation?.name??speakerName(town,m),m.title,m.text));
   const past=shelf==="Archive"?history(ledgerFor(town)).filter(l=>matches(l.name,l.title,l.text,l.reply??"")):[];
   const tabs:Record<Shelf,string>={
     Decisions:"Decisions ("+tasks.length+")", Stories:"Stories ("+unread.length+" new)",
-    Paused:"Paused ("+paused.length+")", Advice:"Advice", Archive:"Archive"
+    Cases:"Cases ("+(town.investigations?.length??0)+")", Paused:"Paused ("+paused.length+")", Advice:"Advice", Archive:"Archive"
   };
-  return <Modal name="Guild inbox" kind="inbox" close={opened?back:close}>
+  return <Modal name="Guild inbox" kind="inbox" close={opened||file?back:close}>
     <section className="mailbox">
-      <header>{opened?<button className="btn" onClick={back}>← {shelf}</button>:<h2>Guild inbox · Day {town.day}</h2>}<button className="btn" onClick={close}>Close</button></header>
-      {opened ? current ?
+      <header>{opened||file?<button className="btn" onClick={back}>← {shelf}</button>:<h2>Guild inbox · Day {town.day}</h2>}<button className="btn" onClick={close}>Close</button></header>
+      {file?<div className="mail-list" ref={detail} tabIndex={-1} aria-label="Investigation">
+        <CaseFile town={town} act={act} q={file} close={close}/>
+      </div>:opened ? current ?
         <PersonalLetter town={town} act={act} message={current.m} status={current.label} close={close}/> :
         <div className="mail-list">
           <p className="letter-receipt" role="status">{history(ledgerFor(town)).find(l=>l.id===opened)?.reply??"Letter filed in the archive."}</p>
@@ -68,24 +83,26 @@ export function Inbox({town,initial,letter,act,read,close}:{
       <div className="mail-list" ref={list} key={shelf}>
         <label>Search <input type="search" value={search} placeholder="Name or words" onChange={e=>find(e.target.value)}/></label>
         {shelf==="Stories"&&<label><input type="checkbox" checked={onlyNew} onChange={e=>toggle(e.target.checked)}/> New only</label>}
+        {shelf==="Cases"&&<p className="small">Investigations · Open cases first. Search by floor, investigator or field note.</p>}
         {shelf==="Archive"?<>
           <p className="muted small">Recent correspondence and conversations · read only</p>
           {past.map((l,i)=><ArchivedLetter key={l.id+l.day+i} line={l}/>)}
         </>:letters.map(({m,label})=>
           <button className="mail-row" key={m.id} data-id={m.id} onClick={()=>{
-            if(!personalLetter(m)){read(m.id);return;}
+            if(!m.investigation&&!personalLetter(m)){read(m.id);return;}
             position.current=list.current?.scrollTop??0;
+            select(m.investigation?.floor);
             open(m.id);
           }}>
             {m.hero&&<Portrait hero={m.hero} size={52}/>}
-            <span><strong>{speakerName(town,m)}</strong> {m.hero&&<Badge hero={m.hero}/>}
+            <span><strong>{m.investigation?.name??speakerName(town,m)}</strong> {m.hero&&<Badge hero={m.hero}/>}
               <span className="mail-title">{m.title}</span>
               {personalLetter(m)&&<span className="letter-preview small">{m.text}</span>}
               <span className="small">{label}</span>
             </span>
           </button>)}
         {!(shelf==="Archive"?past:letters).length&&<p>{search.trim()?"No matches in this section.":
-          shelf==="Decisions"?"No decisions waiting.":shelf==="Paused"?"No choices on hold.":"No messages here."}</p>}
+          shelf==="Cases"?"Bring a crew home from a new floor to hear what they found.":shelf==="Decisions"?"No decisions waiting.":shelf==="Paused"?"No choices on hold.":"No messages here."}</p>}
       </div>
       </>}
     </section>

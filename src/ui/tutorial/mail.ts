@@ -1,3 +1,4 @@
+import {caseReview,caseRow} from "./caseReview";
 import type { Index } from "../../sim/library";
 import type { TownState } from "../../sim/town";
 import { clerkName, decisionKey, decisions, ledgerFor, morningMessages, type Ledger, type Line, type Speech } from "./conversations";
@@ -33,6 +34,15 @@ function collect(ix:Index,t:TownState,messages:Speech[]) {
   const tasks=decisionsByDate.filter(d=>!d.paused);
   const paused=decisionsByDate.filter(d=>d.paused);
   const ids=new Set(decisionsByDate.map(d=>d.key));
+  // Keep unavailable decisions out of the advisor queue. A trip to collect
+  // evidence is fieldwork, not an unanswered question.
+  for(const q of t.investigations??[]){
+    if(q.outcome||ids.has("investigation:"+q.floor))continue;
+    const {hold,field}=caseReview(t,q);
+    if(!hold||field)continue;
+    const {m}=caseRow(t,q);
+    paused.push({key:decisionKey(m),m,paused:hold,due:undefined,rank:Infinity});
+  }
   const info=messages.filter(m=>!ids.has(decisionKey(m)));
   const stories=info.filter(m=>m.priority==="story"||m.priority==="urgent"||
     (!!m.hero&&m.priority!=="chatter"));
@@ -93,7 +103,7 @@ export function history(book:Ledger) {
 export function preserveMail(ix:Index,before:TownState,after:TownState):TownState {
   if(before===after || before.camp || before.closed) return after;
   const {tasks,paused,stories}=mailbox(ix,before);
-  const candidates=[...tasks,...paused].map(d=>d.m)
+  const candidates=[...tasks,...paused.filter(d=>!d.m.investigation)].map(d=>d.m)
     .filter(m=>m.hero||m.evening||m.trailId||m.investigation).concat(stories);
   if(!candidates.length) return after;
   const live=new Map(morningMessages(ix,after).map(m=>[m.id,m.text]));

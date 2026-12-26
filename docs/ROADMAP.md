@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.130 · Personal letters** · [Audit and three town concepts](M12.1.md) · **Next up · M12.131–135, investigations**
+**M12.135 · Investigations** · [Audit and three town concepts](M12.1.md) · **Next up · M12.136–140, raid reports**
 
 ## M12 · Bringing the world to life
 
@@ -32,7 +32,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 116–120 | Replay timeline · complete | Find pivotal moments and retrace a retreat. |
 | 121–125 | Expedition review · complete | Follow the crew from departure to the report, search or recovery. |
 | 126–130 | Personal letters · complete | Read, answer and revisit a hero’s correspondence in the inbox. |
-| 131–150 | Story presentation | Distinguish personal letters, investigations, raids, funerals and endings. Preserve small requests, individual voices and rereading. |
+| 131–135 | Investigations · complete | Follow the original clue through fieldwork, evidence, handover and the final decision. |
+| 136–150 | Story presentation | Distinguish raids, funerals and endings. Preserve individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
@@ -301,10 +302,22 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Letter checks](../scripts/letterChecks.ts) exercise the reading and reply flow. [Inbox tests](../src/ui/inbox.test.ts) cover preservation and older saves. Archive entries remain read-only. Letters without a recorded sender ID stay searchable without guessing who wrote them.
 
+### M12.131–135 · Investigations
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 131 | Case index | Search the inbox’s Cases tab by investigator, floor or field note. Open cases come first. |
+| 132 | Clues and history | Recognise the investigator by portrait and alignment. Revisit the original clue, dated field notes and the investigator’s earlier decision. |
+| 133 | Fieldwork | See the next step after approval, find the investigator or review the expedition. Check whether the planned route skips the floor. |
+| 134 | Delays and succession | Find blocked decisions under Paused. Follow an absent crew or pass the case to a successor with the evidence intact. |
+| 135 | Decisions and review | Compare rewards, trust, alignment effects and the investigator’s preference. Read the outcome again after reloading. |
+
+[Case checks](../scripts/caseChecks.ts) follow approval, crew planning, travel and a later decision at 320, 390, 1366 and 3840 pixels. [Regression tests](../src/ui/caseReview.test.ts) cover leave, skipped floors and inherited evidence. Investigations still have no deadline. Approving one never changes orders or sends anyone below.
+
 ### Next work
 
-- **131–135** · Investigations. Show the original clue, earlier decisions, the next step and any reason a case is on hold.
-- **136–150** · Continue story presentation through raids, funerals and endings.
+- **136–140** · Raid reports. Connect the warning, defence, breach and aftermath so players can see what happened and who needs help.
+- **141–150** · Funerals and endings. Preserve personal memories and the option to revisit the guild’s history.
 
 ### M12.40 · Screen checks
 

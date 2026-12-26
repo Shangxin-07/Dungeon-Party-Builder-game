@@ -1,6 +1,6 @@
 import { Badge } from "../town/Alignment";
 import { Investigations } from "./Investigations";
-import {respond,pendingInvestigations} from "../../sim/town/investigations";
+import {pendingInvestigations} from "../../sim/town/investigations";
 import {LeaveChoice,LetterChoice} from "../town/TimeOff";
 import {useAdvancedTraining,setAdvancedTraining} from "../town/Training";
 import {trainMiners} from "../../sim/town";
@@ -362,8 +362,8 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
               <div><label><input type="checkbox" checked={advanced} onChange={e=>setAdvancedTraining(e.target.checked)}/> Advanced training · assign stat points manually</label></div>
               <label><input type="checkbox" checked={chatter} onChange={()=>{writeStored(CHAT,chatter?"off":"on");setChatter(!chatter);}}/> Incidental chatter</label>
             </> : <>
-              <strong className={current.priority==="urgent"?"warn":""}>{current.title}</strong>
-              <p className={current.letter||current.leave?"ledger-page":undefined}>{current.text}</p>
+              {!current.investigation&&<><strong className={current.priority==="urgent"?"warn":""}>{current.title}</strong>
+              <p className={current.letter||current.leave?"ledger-page":undefined}>{current.text}</p></>}
               {(!panel && !hero && tutorialChecks.minersLeft(ix,town) && (step?.target?.includes(".train-box") || current.id==="first" || step?.id==="party")) &&
                 <button className="btn small" onClick={()=>act(t=>trainMiners(ix,t))}>Pick for me · train remaining miners</button>}
               {exit && <Farewell card={exit}/>}
@@ -380,8 +380,7 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
                 </div>
               </> : current.trailId?<Investigations town={town} act={act} trailId={current.trailId}/> :
               current.investigation?<>
-                {hero&&current.investigation.accepted===undefined&&!current.id.endsWith("-inherit")?<button className="btn btn-main small"
-                  onClick={()=>{act(t=>respond(t,current.investigation!.floor,hero.id,"accept"));select(undefined);pin(undefined);}}>Approve investigation · floor {current.investigation.floor}</button>:<Investigations town={town} act={act} floor={current.investigation.floor}/>}
+                <Investigations town={town} act={act} floor={current.investigation.floor}/>
                 <button className="btn small" onClick={()=>toggle("investigations")}>Review investigations</button>
                 <button className="link small" onClick={()=>{remember(note(book,line,true));select(undefined);pin(undefined);}}>Remind me later</button>
               </> : current.leave&&hero?<LeaveChoice town={town} h={hero} act={act} q={current.leave}/> :
