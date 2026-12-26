@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.231–235 · Equipment and progression
+
+- Find weapon upgrades beside Kit out in Prepare expedition → Equipment, even when the floor guide gives no warning. Compare a spare with an affordable Market option or see how much more gold you need.
+- Expand a weapon to see changes to attack, spell power, abilities and other bonuses. Check formation changes, displaced weapons, remaining gold and wages before buying. The hero’s Gear sheet also offers shortcuts to full comparisons.
+- If no new perk is available, use Apply point for a free stat point or Finish level to record the class gains. Growth, the roster and tutorial explain what’s left to do.
+- Added checks for veteran fighters and casters, shared stores and gold, milestone perks and levels with no remaining perks.
+
 ## M12.226–230 · Leadership, command and desertion
 
 - Compare command use for each possible leader. Saved crews, preparation and the send dialog use your chosen leader. Doubted shows its remaining trips separately from excess command.

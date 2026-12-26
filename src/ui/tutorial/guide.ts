@@ -1,3 +1,4 @@
+import {levelSteps} from "../levelSteps";
 import { healingNights } from "../../sim/town/read";
 import { recovery } from "../town/advice";
 import { pendingPromotion } from "./checks";
@@ -168,7 +169,7 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
     const choices = [up.offers.length ? "a perk" : "", up.freeStat ? "a stat" : ""].filter(Boolean);
     return { ...step, target, title: h.name + " · " + ix.cls(up.classId).name,
       text: choices.length ? "The class gains are in. Choose " + choices.join(" and ") + " to finish this level." : "Review the new class gains.",
-      todo: "Press Learn it to confirm." };
+      todo: "Press "+levelSteps(up).action+" to confirm." };
   }
   if (step.id === "again") {
     if (pendingPromotion(t)) return { ...step, title: "Your heroes earned a level", fold: "roster",

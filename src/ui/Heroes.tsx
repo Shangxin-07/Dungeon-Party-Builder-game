@@ -1,3 +1,4 @@
+import {levelSteps} from "./levelSteps";
 import {trainOne} from "./town/trainingPlans";
 import { temperament } from "../sim/temperament";
 import { priorityText } from "../sim/priorities";
@@ -187,7 +188,7 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
           <progress aria-label="Experience to next level" value={xp.into} max={xp.needed}/>
           <small>{xp.into} / {xp.needed} XP this level</small>
         </>}
-        {!!hero.levelUps.length&&<p>{hero.levelUps.length} waiting · {hero.levelUps[0]!.classId?"Choose a perk or stat":"Choose a class"}</p>}
+        {!!hero.levelUps.length&&<p>{hero.levelUps.length} waiting · {levelSteps(hero.levelUps[0]!).pending}</p>}
       </section>
       {have.map(option=>{
         const {cls,level}=option;
@@ -303,11 +304,12 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
   if (!up.classId) return <ClassPicker hero={hero} town={town} act={act} />;
   const chosen = perk && up.offers.includes(perk) ? perk : undefined;
   const changes = growthChanges(hero,perkPreview(hero,chosen,stat));
-  const ready = (!up.offers.length || chosen) && (!up.freeStat || stat);
+  const steps = levelSteps(up);
+  const missing = [steps.perk&&!chosen&&"choose a perk",steps.stat&&!stat&&"assign the free point"].filter(Boolean);
   const more = hero.levelUps.length - 1;
   const cls = ix.cls(up.classId);
   const learned = abilitiesAtLevel(ix, cls.id, levelIn(hero, cls.id));
-  const milestone = !!cls.milestones?.[levelIn(hero, cls.id)];
+  const milestone = up.offers.some(id=>cls.milestones?.[levelIn(hero,cls.id)]?.includes(id));
   return (
     <div className="levelup">
       <h4>
@@ -317,11 +319,12 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
           {learned.length
             ? ` and ${hero.name} learns ${learned.map((a) => a.name).join(" and ")}`
             : ""}
-          . Pick {milestone ? "a milestone perk" : "a perk"}
-          {up.freeStat ? " and a stat for the free point" : ""}.
+          .{" "}
           {more ? ` ${more} more level-up${more > 1 ? "s" : ""} after this.` : ""}
         </span>
       </h4>
+      {steps.perk ? <>
+        <strong>{milestone ? "Milestone perk" : "Perk"} · {chosen ? ix.perk(chosen).name : "Choose one"}</strong>
       <div className="offers" role="radiogroup" aria-label="Perks on offer">
         {up.offers.map((id) => {
           const p = ix.perk(id);
@@ -340,11 +343,11 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
             </button>
           );
         })}
-        {!up.offers.length ? <p className="small muted">No perks left to learn.</p> : null}
       </div>
-      {up.freeStat ? (
-        <label className="small">
-          Free point:{" "}
+      </> : <p className="good">Perks complete · No new perk this level.</p>}
+      {steps.stat ? (
+        <label className="stat-point">
+          <strong>Free stat point · +1</strong>
           <select
             value={stat ?? ""}
             onChange={(e) => setStat((e.target.value || undefined) as Stat)}
@@ -362,17 +365,21 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
         <strong>Preview · {[chosen&&ix.perk(chosen).name,stat].filter(Boolean).join(" + ")}</strong>
         <p>{changes.join(" · ")||"No change to current totals"}</p>
       </div>}
+      <div role="status" className="small">
+        {missing.length>0 ? "Still needed · "+missing.join(" and ") :
+          !steps.perk&&!steps.stat ? "No choices remaining. Finish to record this level." : "Ready to confirm"}
+      </div>
       <button
         type="button"
         className="btn btn-main"
-        disabled={!ready}
+        disabled={missing.length>0}
         onClick={() => {
           act((t) => chooseLevelUp(ix, t, hero.id, chosen, up.freeStat ? stat : undefined));
           setPerk(undefined);
           setStat(undefined);
         }}
       >
-        Learn it
+        {steps.action}
       </button>
     </div>
   );

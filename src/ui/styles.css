@@ -4003,3 +4003,15 @@ sup.down {
 
 .moment {display:inline-block;vertical-align:middle;flex:none;margin-right:.4em}
 .mailbox .decision-status {border-left:3px solid #e3b25d;padding:.5rem .6rem;background:#302739;border-radius:.3rem}
+
+.levelup .stat-point {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  border-top: 1px solid currentColor;
+  margin: .75rem 0;
+  padding-top: .7rem;
+}
+.levelup .stat-point select, .levelup .btn { min-height: 44px; max-width: 100%; }
+.levelup .offers, .levelup .btn { margin-top: .5rem; }

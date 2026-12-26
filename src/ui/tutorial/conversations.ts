@@ -1,3 +1,4 @@
+import {levelSteps} from "../levelSteps";
 import { shardSummary } from "../../sim/town/shards";
 import { eveningDue, pauseReason } from "../../sim/town/evenings";
 import { sealCelebration } from "../../sim/town/stones";
@@ -163,8 +164,10 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const late = t.outings.find(o=>outingStatus(ix,t,o)!=="out");
   const perks=home.filter(h=>h.levelUps.length);
   if(perks.length&&!t.camp)add({id:"perks-"+perks.map(h=>h.id+"-"+h.level).join("-"),priority:"guide",
-    title:"Choose level upgrades",text:perks.map(h=>h.name+" (level "+h.level+")").join(", ")+
-      ". Choose their upgrades before the next expedition. Check milestone perks at level five.",
+    title:"Choose level upgrades",text:perks.map(h=>{
+      const up=h.levelUps[0]!;
+      return h.name+" · Level "+up.level+" · "+levelSteps(up).pending;
+    }).join(". ")+".",
     action:jump("Choose upgrades","roster","review-upgrades")});
   const losses = t.trips.filter(trip => trip.back === t.day && casualties(trip));
   if (losses.length&&!t.lossReports?.some(r=>r.day===t.day)) add({ id:"casualties-"+t.day, priority:"urgent", title:"Losses below",

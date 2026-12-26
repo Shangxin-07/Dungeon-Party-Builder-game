@@ -1,18 +1,18 @@
+import {knownAbilities} from "../../sim/abilities";
 import {baseDerived} from "../../sim/stats";
 import {DERIVED,STATS} from "../../content/types";
 import {forgeable,gearId,stateFor} from "../../sim/equipment";
 import {heroSheet,offhandWeapon,weaponAttackBonus,type Hero,type EquipSlot} from "../../sim/hero";
 import type {Index} from "../../sim/library";
 import {gearTags,moraleChanges} from "../../sim/morale";
-import {buyAndEquip,equip,unequip,gearScore,shopUpgrade} from "../../sim/town/gear";
+import {buyAndEquip,equip,unequip,gearScore,shopUpgrade,offhandChoices,withWeapon} from "../../sim/town/gear";
 import {forge,offers} from "../../sim/town/forge";
 import {buyPrice,shopStock} from "../../sim/town/read";
-import {offhandChoices} from "../../sim/town/gear";
 import type {TownState} from "../../sim/town";
 
 export function gearOptions(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
   const old=h.equipment[slot];
-  const choices:{label:string;gold:number;blocked?:string;apply:(town:TownState)=>TownState;cost?:Record<string,number>;result?:string}[]=[];
+  const choices:{itemId?:string;label:string;gold:number;blocked?:string;apply:(town:TownState)=>TownState;cost?:Record<string,number>;result?:string}[]=[];
   if(old){
     const ref={heroId:h.id,item:old,slot};
     if(forgeable(ix.item(old)) && !t.camp)for(const deal of offers(ix,t,ref)){
@@ -23,13 +23,13 @@ export function gearOptions(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
   const spare=t.stash.filter(id=>ix.item(id).slot===slot);
   if(slot==="offhand")spare.push(...offhandChoices(ix,t,h));
   for(const id of new Set(spare))if(id!==old)choices.push({
-    label:"Equip · "+ix.item(id).name+(ix.item(id).gear?.wear?" · "+ix.item(id).gear!.wear+" wear":""),gold:0,apply:town=>equip(ix,town,h.id,id,slot)
+    itemId:id,label:"Equip · "+ix.item(id).name+(ix.item(id).gear?.wear?" · "+ix.item(id).gear!.wear+" wear":""),gold:0,apply:town=>equip(ix,town,h.id,id,slot)
   });
   if(!t.camp)for(const id of shopStock(ix,t)){
     const item=ix.item(id);
     if(item.slot!==slot||id===old||spare.includes(id))continue;
     const gold=buyPrice(item);
-    choices.push({label:"Buy & equip · "+item.name,gold,
+    choices.push({itemId:id,label:"Buy & equip · "+item.name,gold,
       blocked:gold>t.gold?"Short of "+(gold-t.gold)+" gold":undefined,
       apply:town=>buyAndEquip(ix,town,h.id,id)});
   }
@@ -112,4 +112,53 @@ export function attackLine(ix:Index,h:Hero){
     finesse?"Higher of STR "+stats.STR+" and DEX "+stats.DEX+" → "+base:"STR "+base;
   const sign=(n:number)=>n<0?" − "+Math.abs(n):" + "+n;
   return source+sign(bonus)+" ("+(weapon?.name??"unarmed")+")"+(other?sign(other)+" (other)":"")+" = "+derived.attack;
+}
+
+// Offer one stored alternative and the strongest affordable Market improvement.
+// Use actual hero totals, including ranged scaling. Repair alone isn't an upgrade.
+export function weaponChoices(ix:Index,t:TownState,h:Hero) {
+  if(t.camp || h.porter || h.untrained) return [];
+  const current=restored(ix,h,"weapon");
+  const before=heroSheet(ix,current).derived;
+  const ai=ix.cls(h.classId).ai;
+  const caster=ai==="caster"||ai==="healer";
+  const primary=caster?"spellPower":"attack";
+  const secondary=caster?"attack":"spellPower";
+  const compare=(id:string,gold:number)=>{
+    if(id===h.equipment.weapon||gearScore(ix,h,id,"weapon")===undefined)return [];
+    const after=withWeapon(ix,h,id);
+    const stats=heroSheet(ix,after).derived;
+    const gain=stats[primary]-before[primary];
+    const other=stats[secondary]-before[secondary];
+    if(gain<0 || (!gain && (!caster || other<=0)))return [];
+    return [{id,gold,after,gain,other,accuracy:stats.accuracy}];
+  };
+  const rank=(a:ReturnType<typeof compare>[number],b:typeof a)=>
+    b.gain-a.gain||b.other-a.other||b.accuracy-a.accuracy||a.gold-b.gold;
+  const stash=new Set(t.stash);
+  const stored=[...stash].flatMap(id=>compare(id,0)).sort(rank)[0];
+  const market=shopStock(ix,t).flatMap(id=>stash.has(id)?[]:compare(id,buyPrice(ix.item(id))))
+    .filter(o=>!stored||rank(o,stored)<0).sort(rank);
+  const offer=market.find(o=>o.gold<=t.gold)??market.sort((a,b)=>a.gold-b.gold)[0];
+  return [stored,offer].flatMap(o=>{
+    if(!o)return [];
+    const {id,gold,after}=o;
+    const changes=gearChanges(ix,h,after,"weapon").filter(c=>c.delta);
+    const abilities=abilityChanges(ix,h,after);
+    const returned=h.equipment.offhand&&!after.equipment.offhand?h.equipment.offhand:undefined;
+    const row=after.row!==h.row?after.row:undefined;
+    const old=h.equipment.weapon?ix.item(h.equipment.weapon):undefined;
+    const item=ix.item(id);
+    const range=old&&!!old.ranged!==!!item.ranged?(item.ranged?"ranged":"melee"):undefined;
+    const damage=old&&old.damageType!==item.damageType?item.damageType:undefined;
+    return [{id,gold,changes,...abilities,returned,row,range,damage,
+      trade:changes.some(c=>c.delta<0)||!!abilities.lost.length||!!returned||!!row||!!range||!!damage,
+      apply:(town:TownState)=>gold?buyAndEquip(ix,town,h.id,id):equip(ix,town,h.id,id)}];
+  });
+}
+
+export function abilityChanges(ix:Index,h:Hero,after:Hero){
+  const names=(hero:Hero)=>knownAbilities(ix,hero).map(a=>a.ability.name);
+  const before=names(h),next=names(after);
+  return {lost:before.filter(a=>!next.includes(a)),gained:next.filter(a=>!before.includes(a))};
 }

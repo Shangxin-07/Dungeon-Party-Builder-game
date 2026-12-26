@@ -1,3 +1,4 @@
+import {equipmentChecks} from "./equipmentChecks";
 import {preparationChecks} from "./preparationChecks";
 import {accessibilityChecks} from "./accessibilityChecks";
 import {discoveryChecks} from "./discoveryChecks";
@@ -176,6 +177,7 @@ try {
   await decisionChecks(page,loadTown);
   await expeditionChecks(page,loadTown);
   await characterChecks(page,loadTown);
+  await equipmentChecks(page,loadTown,fits);
   await settlementChecks(page,loadTown,fits);
   await memorialChecks(page,loadTown,fits);
   await endingChecks(page,loadTown);

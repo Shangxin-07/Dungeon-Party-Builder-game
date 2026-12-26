@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.230 · Leadership, command and desertion** · [Audit and three town concepts](M12.1.md) · **Next up · M12.231–235, equipment and progression**
+**M12.235 · Equipment and progression** · [Audit and three town concepts](M12.1.md) · **Next up · M12.236–240, retirement and personal stories**
 
 ## M12 · Bringing the world to life
 
@@ -52,7 +52,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 216–220 | Accessibility and compatibility · complete | Exercise keyboard, zoom, motion, performance, saves and device coverage. |
 | 221–225 | Expedition preparation and Pit navigation · complete | Reach essential orders without scrolling through the entire draft. |
 | 226–230 | Leadership and desertion · complete | See command risk before dispatch and account for every hero afterwards. |
-| 231–235 | Equipment and progression | Find upgrades and finish a level with no perks left. |
+| 231–235 | Equipment and progression · complete | Find upgrades and finish a level with no perks left. |
 | 236–240 | Retirement and personal stories | Preserve memories while reducing repeated messages. |
 | 241–245 | Campaign continuity | Handle simultaneous losses, victories and unsaved work. |
 | 246–250 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
@@ -571,15 +571,22 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 
 [Regression scenarios](../src/ui/command230.test.ts) reproduce the reported situations with controlled crews. [Leadership rules](../src/content/leadership.ts) are unchanged. The 35% cap applies to each eligible check before a variant, shard-bearer or encounter worth at least 130% of normal power. Conscious followers are checked in order until one leaves. A lone survivor never rolls. A witness account cannot reveal the remaining crew’s outcome.
 
-### M12.231–250 · Remaining campaign work
+### M12.231–235 · Equipment and progression
+
+| Complete | What the player can check |
+|---|---|
+| 231 | Prepare expedition → Equipment compares weapons beside Kit out without requiring a floor warning. Compare a spare with a stronger affordable Market option. If none is affordable, see the cheapest qualifying option and its shortfall. |
+| 232 | Inspect the change in hero totals and the abilities gained or lost. A fighter swapping a Sword for a Greatsword gains 6 attack and Cleave but loses Disarm, accuracy, initiative and evasion. A mage swapping a Fine Staff for an Iron-shod Staff gains 3 spell power with unchanged attack. |
+| 233 | An exhausted perk pool shows Perks complete. When the class gains are the only change, Finish level records them and advances the queue. |
+| 234 | Track the perk and free point separately. Apply point handles a stat-only level. Class previews, milestone choices, preferred training and manual decisions remain available. |
+| 235 | Exercise levels 10–12, stocked and empty stores, a damaged Blacksmith, shared gold, an exhausted perk pool and both stat-only and perk-only levels. |
+
+[Weapon and progression tests](../src/ui/equipment235.test.ts) check real transactions and level history. [Browser checks](../scripts/equipmentChecks.ts) cover 320, 390, 1366 and 3840 pixels. Suggestions use familiar weapon types and compare against repaired equipment. Casters and healers prioritise spell power. Other heroes prioritise attack. The detailed Gear sheet still allows alternative builds. Prices, automatic Kit out rules and perk pools are unchanged.
+
+### M12.236–250 · Remaining campaign work
 
 | Planned | Acceptance check |
 |---|---|
-| 231 | Compare equipped weapons with upgrades in store and at the Market. Show affordable improvements beside Kit out. |
-| 232 | Explain physical and spell changes, lost abilities and meaningful trade-offs. Check starter swords and a Fine staff for a caster. |
-| 233 | Show a clear completed state when the perk pool runs out. Hide impossible Learn actions. |
-| 234 | Separate free stat points from perk choices and show the outstanding step on high-level heroes. |
-| 235 | Check levels 10–12 with full and empty stores, limited gold and no remaining perks. Preserve class preview and training advice. |
 | 236 | Make retirement targets optional, snoozable and sensitive to service. Avoid a daily prompt for 100 days. Preserve the farewell, workplace visit and inheritance. |
 | 237 | Review clustered pay requests, persistent investigations and missed leave deadlines. Group routine work while keeping personal stakes visible. |
 | 238 | Vary supper choices, shared gear descriptions and friendship anecdotes across the guild. Keep alignment voices distinct. |

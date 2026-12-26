@@ -1,5 +1,4 @@
 import {plural} from "../Heroes";
-import {knownAbilities} from "../../sim/abilities";
 import {useRef,useState} from "react";
 import {EQUIP_SLOTS,type EquipSlot,type Hero} from "../../sim/hero";
 import {forgeable,stateFor} from "../../sim/equipment";
@@ -10,7 +9,7 @@ import {ix} from "../game";
 import {ItemIcon} from "../art/Icon";
 import {DERIVED_LABELS} from "../Watch";
 import {describeItem,SLOT_NAMES,type Act} from "./shared";
-import {attackLine,gearOptions,gearChanges,previewGear,suggested} from "./gearComparison";
+import {weaponChoices,abilityChanges,attackLine,gearOptions,gearChanges,previewGear,suggested} from "./gearComparison";
 
 function Piece({id}:{id?:string}){
   if(!id)return <span>Empty</span>;
@@ -40,13 +39,12 @@ export function Loadout({town,h,act}:{town:TownState;h:Hero;act?:Act}){
   const proposed=after?.equipment[slot];
   const oldRune=old?stateFor(ix.item(old)).rune:"none";
   const losesRune=oldRune!=="none"&&(!proposed||stateFor(ix.item(proposed)).rune!==oldRune);
-  const skills=(hero:Hero)=>knownAbilities(ix,hero).map(a=>a.ability.name);
-  const current=skills(h),next=after?skills(after):current;
-  const lost=current.filter(a=>!next.includes(a)), gained=next.filter(a=>!current.includes(a));
+  const {lost,gained}=after?abilityChanges(ix,h,after):{lost:[],gained:[]};
+  const weapons=act?weaponChoices(ix,town,h):[];
   return <div className="loadout">
     <div className="loadout-slots">{EQUIP_SLOTS.map(key=>{
       const id=h.equipment[key];
-      const hint=act&&suggested(ix,town,h,key);
+      const hint=act&&(key==="weapon"?weapons[0]?.id:suggested(ix,town,h,key));
       const wear=id && ix.item(id).gear?.wear;
       return <button key={key} aria-pressed={key===slot} onClick={()=>{setSlot(key);choose("");say("");reveal()}}>
         {SLOT_NAMES[key]}<strong>{id?<><ItemIcon id={id}/> {ix.item(id).name}</>:"Empty"}</strong>
@@ -55,6 +53,10 @@ export function Loadout({town,h,act}:{town:TownState;h:Hero;act?:Act}){
       </button>;
     })}</div>
     <div ref={compare} className="compare-work">
+      {slot==="weapon"&&!deal&&!!weapons.length&&<div className="crew-actions">{weapons.map(w=>
+        <button className="btn" key={w.id} onClick={()=>{choose(options.find(o=>o.itemId===w.id)!.label);say("");reveal()}}>
+          Compare {ix.item(w.id).name} · {w.gold?w.gold+" gold":"stores"}{w.trade?" · Trade-off":""}
+        </button>)}</div>}
       {act&& (options.length?<label>Compare {SLOT_NAMES[slot].toLowerCase()}
         <select value={deal?.label??""} onChange={e=>{choose(e.target.value);say("");reveal()}}>
           <option value="">Choose equipment or work…</option>

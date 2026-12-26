@@ -1,3 +1,4 @@
+import {WeaponReview} from "./WeaponReview";
 import {coverTerms} from "./rotation";
 import {RotationPanel} from "./RotationPanel";
 import {fieldPlan} from "../tutorial/caseReview";
@@ -173,13 +174,13 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
  * Who a gear warning is about, and what the Market sells that would help
  * (playtest 2026-12-20): one button buys it and puts it on them.
  */
-function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warnings: { hero: string; text: string }[] }) {
-  if (!warnings.length) return null;
+function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warnings: ReturnType<typeof gearCheck> }) {
+  if (!warnings.length || town.camp) return null;
+  const away=awaySet(town);
   const offers = [...new Set(warnings.map((w) => w.hero))].flatMap((id) => {
     const h = town.roster.find((x) => x.id === id);
-    if (!h) return [];
-    const slot = warnings.some((w) => w.hero === id && / won't stop much /.test(w.text)) ? "armor" as const : "weapon" as const;
-    const item = shopUpgrade(ix, town, id, slot);
+    if (!h || away.has(id) || !warnings.some(w=>w.hero===id && w.slot==="armor")) return [];
+    const item = shopUpgrade(ix, town, id, "armor");
     return item ? [{ h, item }] : [];
   });
   if (!offers.length)
@@ -748,6 +749,7 @@ export function PartyPanel({
         <div className="crew-actions">{party.map(h=><button className="btn" key={h.id}
           onClick={()=>openGear(h.id)}>{h.name} · Gear ↗</button>)}</div>
         <PartyKit town={town} act={act} />
+        {step==="Equipment"&&<WeaponReview town={town} act={act}/>}
         <GearUpgrades town={town} act={act} warnings={gearWarnings} />
       </div>
       <div hidden={step!=="Readiness"} id="party-check">

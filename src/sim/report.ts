@@ -128,10 +128,10 @@ export function gearCheck(
   floor: number,
   party: readonly Hero[],
   brief = false,
-): { hero: string; text: string }[] {
+): { hero: string; slot: "armor"|"weapon"; text: string }[] {
   const threat = floorThreat(ix, floor);
   if (!threat.hit) return [];
-  const out: { hero: string; text: string }[] = [];
+  const out: { hero: string; slot: "armor"|"weapon"; text: string }[] = [];
   const usual = Math.round(threat.hit);
   for (const h of party) {
     const sheet = heroSheet(ix, h);
@@ -140,7 +140,7 @@ export function gearCheck(
       const worn = h.equipment.armor ? ix.item(h.equipment.armor).name.toLowerCase() : undefined;
       const what = worn ? `${h.name}'s ${worn}` : `${h.name}, with no armour,`;
       out.push({
-        hero: h.id,
+        hero: h.id, slot:"armor",
         text: `${what} won't stop much on floor ${floor}: a usual hit there is about ${usual}, and ${worn ? "it" : "they"} stop${worn ? "s" : ""} ${armor}.` + (brief ? "" : " Monsters tend to go for the thinnest armour they can reach."),
       });
     }
@@ -151,7 +151,7 @@ export function gearCheck(
     if (blows > BLOWS_FAIR) {
       const weapon = h.equipment.weapon ? ix.item(h.equipment.weapon).name.toLowerCase() : "fists";
       out.push({
-        hero: h.id,
+        hero: h.id, slot:"weapon",
         text: `${h.name}'s ${weapon} will take about ${Number.isFinite(blows) ? Math.round(blows) : "too many"} hits to fell a usual foe on floor ${floor}.`,
       });
     }

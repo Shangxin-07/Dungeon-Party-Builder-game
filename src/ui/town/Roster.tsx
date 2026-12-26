@@ -1,3 +1,4 @@
+import {levelSteps} from "../levelSteps";
 import {Service} from "./Service";
 import {planChoice,applyPlans} from "./trainingPlans";
 import { Badge } from "../town/Alignment";
@@ -146,7 +147,7 @@ export function Roster({
                 <option value="preferred">Class + preferred choices</option>
               </select>
             </label>
-            <p>{planChoice(town,h,plan)?.text??"Manual choice needed"}</p>
+            <p>{planChoice(town,h,plan)?.text??levelSteps(h.levelUps[0]!).pending}</p>
             <details open={!planChoice(town,h,plan)||undefined}>
               <summary>Choose manually</summary>
               {plan&&<button className="btn" onClick={()=>act(t=>{
