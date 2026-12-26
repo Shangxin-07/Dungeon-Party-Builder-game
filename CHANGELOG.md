@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.171–175 · Spending forecasts and stop conditions
+
+- See the next seven nights in Accounts and preview changes in Delegation. Check wages, overdue shares, upkeep and morning orders before committing gold. The estimate leaves out future loot and raid costs.
+- Set a rolling seven-day spending limit or put aside a week of wages for the full roster plus arrears and upkeep. See when the oldest charge drops out.
+- Hold new orders during a siege or while shares are unpaid. Paid jobs continue. Approve one run within your limits or wait for orders to resume automatically.
+- All new controls start off. Existing saves keep their daily orders and spending history.
+
 ## M12.166–170 · Crew rotations
 
 - Open Review rotation in Town or visit Guild → Crews. Compare all saved crews or choose a pair. See who needs rest, who is on leave and when crews are expected home.

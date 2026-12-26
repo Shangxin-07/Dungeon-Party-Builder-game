@@ -1,9 +1,11 @@
+import {SpendingForecast} from "./town/SpendingForecast";
+import {ordersFor} from "../sim/town/delegation";
 /**
  * The guild's books (M6): what the gold came from and went on over the last
  * week, and what the guild pays (M7.12: retainers at home, shares of the haul;
  * content/town.ts).
  */
-import { Fold } from "./Fold";
+import { Fold,showFold } from "./Fold";
 import type { LedgerKind, TownState } from "../sim/town";
 import { awaySet, owedTotal, retainer, retainerBill, shareUnits } from "../sim/town";
 import { ix } from "./game";
@@ -55,6 +57,10 @@ export function Accounts({ town }: { town: TownState }) {
         </p>
       ) : (
         <>
+          {!town.closed&&<>
+            <SpendingForecast town={town} orders={ordersFor(town)}/>
+            <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>Review spending limits →</button>
+          </>}
           <p className="muted">
             Heroes are paid like adventurers. At home each draws a retainer of {r.base} gold a day
             plus 1 for every {r.levelsPerGold} levels; the heroes at home cost{" "}
@@ -62,7 +68,7 @@ export function Accounts({ town }: { town: TownState }) {
             {bill ? (
               <>
                 , so {town.gold} gold lasts about <strong>{Math.floor(town.gold / bill)}</strong>{" "}
-                days without a haul
+                days on current retainers alone
               </>
             ) : null}
             . A party takes {sh.percent}% of what its haul is worth when it comes home, split

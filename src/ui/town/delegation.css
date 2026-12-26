@@ -11,3 +11,10 @@
 .order-preview {border-left:3px solid #dba650}
 .order-buttons {display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.65rem}
 .delegation-desk :is(button,summary) {min-height:44px;cursor:pointer;white-space:normal}
+.spending-forecast {max-width:52rem;background:#162536;border:1px solid #54697b;border-left:3px solid #dba650;border-radius:.6rem;padding:.8rem;margin-block:.7rem;line-height:1.45;color:#f4eddf;overflow-wrap:anywhere}
+.spending-forecast h3 {color:#ffda95;margin:0 0 .4rem;font:bold 1.15rem Georgia,serif}
+.spending-forecast p {margin:.45rem 0}
+.spending-forecast details>div {border-top:1px solid #54697b;padding-block:.55rem}
+.spending-forecast summary {cursor:pointer;min-height:44px;align-content:center}
+.order-grid label.order-rule {justify-content:flex-start;flex-wrap:nowrap;cursor:pointer}
+.order-grid .order-rule input {width:1.3rem;min-height:1.3rem;height:1.3rem;flex:none;accent-color:#dba650}

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.170 · Crew rotations** · [Audit and three town concepts](M12.1.md) · **Next up · M12.171–175, spending forecasts and stop conditions**
+**M12.175 · Spending forecasts and stop conditions** · [Audit and three town concepts](M12.1.md) · **Next up · M12.176–180, onboarding**
 
 ## M12 · Bringing the world to life
 
@@ -40,7 +40,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 156–160 | Workshop standing orders · complete | Keep a reserve of crafted goods, check shortages and give urgent manual work priority. |
 | 161–165 | Research queues · complete | Prioritise monster tiers, shard surveys and individual finds. Show missing evidence and preserve named desk assignments. |
 | 166–170 | Crew rotations · complete | Compare saved crews, leave, recovery, staffing and the wall. Allow extra room for relief or porters. |
-| 171–175 | Spending forecasts and stop conditions | Show cost and allow overrides. |
+| 171–175 | Spending forecasts and stop conditions · complete | Forecast seven nights, cap rolling spending, protect wages and upkeep, and review automatic holds. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
 ### First implementation sequence
@@ -404,9 +404,23 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Rotation tests](../src/ui/rotationAdvice.test.ts) cover a four-hero expedition with two porters, staff cover, leave and siege warnings. [Browser checks](../scripts/rotationChecks.ts) verify selection, reload and navigation at phone, laptop and 4K widths.
 
+### M12.171–175 · Spending forecasts and stop conditions
+
+| Step | Delivered |
+| --- | --- |
+| 171 | View seven nights in Accounts or preview draft changes in Delegation. Show pay shortfalls, waived upkeep and the following morning’s orders. |
+| 172 | Apply a rolling seven-day limit alongside the daily limit. Show remaining allowance and when the oldest charge expires. Refunds do not reset either cap. |
+| 173 | Optionally protect seven days of full-roster retainers, outstanding shares and a week of upkeep. Keep any higher minimum balance. |
+| 174 | Hold new orders while shares are unpaid or a siege is pending. Resume automatically when clear. Existing workshop jobs continue. |
+| 175 | Review a one-time approval without lifting the hold or bypassing financial limits. Preserve existing orders on older saves. |
+
+[Forecast tests](../src/sim/spending.test.ts) compare quiet turns, scheduled returns, wages, upkeep, production and spending controls. [Browser checks](../scripts/spendingChecks.ts) verify the Accounts route, overrides and reload from phone to 4K.
+
+The forecast assumes existing buildings, staffing and public return dates. It excludes future income, new haul shares, further wear and raid outcomes. Free research and crew recommendations stay independent of spending rules.
+
 ### Next work
 
-- **171–175** · Spending forecasts and stop conditions. Show likely costs, explain when delegation will stop and keep overrides within reach.
+- **176–180** · Onboarding. Review the opening through the first hire, first expedition and return on a phone and desktop.
 
 ### M12.40 · Screen checks
 

@@ -301,6 +301,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   41: (_ix, old) => ({...old,version:42}),
   42: (_ix, old) => ({...old,version:43}),
   43: (_ix, old) => ({...old,version:44}),
+  52: (_ix, old) => ({...old,version:53}), // Additional spending controls are opt-in.
   51: (_ix, old) => ({...old,version:52}), // Desks keep their existing assignments.
   50: (_ix, old) => ({...old,version:51}), // Workshop targets start off.
   49: (_ix, old) => ({...old,version:50}), // Existing repair reserves remain in force until edited.
