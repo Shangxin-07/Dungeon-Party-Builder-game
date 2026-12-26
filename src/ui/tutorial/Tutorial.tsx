@@ -260,7 +260,10 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
   useEffect(() => {
     const resuming=wasInactive.current;
     wasInactive.current=inactive;
+    // Two fit heroes unlock the next lesson. Let the player finish choosing
+    // the crew in Roster and open Equipment themselves via Review kit.
     if (!step || inactive || resuming || tucked) return;
+    if (step.id==="gear" && step.fold==="party" && document.getElementById("roster-body")?.getClientRects().length) return;
     reveal();
     let tries = 0;
     let frame = requestAnimationFrame(function look() {
@@ -297,6 +300,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
   const bringBack = () => {
     if (!step) return;
     if (inactive) {setPanel(undefined); browse("tour");}
+    if(step.fold==="party"&&step.target==="#party-kit")return showFold("party","party-kit");
     reveal();
     requestAnimationFrame(() => requestAnimationFrame(() =>
       findTarget(step)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" })));

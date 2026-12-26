@@ -20,6 +20,37 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
   const tools=page.locator(".desk-tools");
   const draft=page.locator("#party-body");
   const steps=draft.locator(".draft-nav");
+  // An independent quote for potions used to double-count the gear budget.
+  const short=structuredClone(town);
+  short.stash=[];
+  short.gold=75;
+  short.party=short.roster.slice(0,4).map(h=>h.id);
+  for(const h of short.roster){ h.pack=[]; h.equipment={}; }
+  await page.setViewportSize({width:390,height:844});
+  await load(exportSave(short,new Date(0)));
+  await nav.getByText("Guild",{exact:true}).click();
+  await tools.getByText("Prepare expedition").click();
+  await page.getByRole("button",{name:"Send them down",exact:true}).first().click();
+  const box=page.locator(".confirm-box");
+  const gear=box.getByRole("checkbox",{name:/Kit out first/});
+  const supplies=box.getByRole("checkbox",{name:/supplies/i});
+  const checkCost=async()=>{
+    const total=await box.locator(".confirm-check").evaluateAll(labels=>labels.reduce((n,el)=>
+      n+(el.querySelector("input")?.checked?Number(el.textContent?.match(/\((\d+) gold\)/)?.[1]??0):0),0));
+    assert.ok(total<=short.gold);
+    assert.ok((await box.innerText()).includes(total+" gold · "+(short.gold-total)+" left before departure"));
+  };
+  await gear.waitFor();
+  await checkCost();
+  await gear.uncheck();
+  await supplies.uncheck();
+  await checkCost();
+  await supplies.check();
+  await checkCost();
+  await gear.check();
+  await checkCost();
+  await page.keyboard.press("Escape");
+  console.log("Shared kit and supply budget passed");
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const)for(const count of [4,10]){
     await page.setViewportSize({width,height});
     town.party=town.roster.slice(0,count).map(h=>h.id);

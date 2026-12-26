@@ -3309,6 +3309,10 @@ sup.down {
 
 /* M9.13: Next day goes red when nothing was done since the last one, and asks first. */
 .townbar .next-day {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
   position: relative;
   margin-left: auto;
 }

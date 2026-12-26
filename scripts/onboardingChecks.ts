@@ -39,7 +39,21 @@ export async function onboardingChecks(page:Page){
   const miner=page.locator(".train-box").first();
   assert.equal(await miner.locator(".training-grid dt").count(),7);
   assert.match(await miner.locator(".training-head").innerText(),/\+\d/);
-  console.log("Guided camp through class selection passed");
+  const roster=page.locator("#roster-body");
+  for(let i=0;i<4;i++){
+    const train=roster.locator(".train-box").first();
+    await train.getByRole("button",{name:/^Train as /}).click();
+    await train.getByRole("button",{name:/^Yes, train/}).click();
+  }
+  const add=roster.getByRole("button",{name:"Add to party",exact:true});
+  await add.first().click();
+  await add.first().click();
+  await speaker.getByText(/Gear up/).waitFor();
+  await add.first().click();
+  await add.first().click();
+  await speaker.getByText("Review kit",{exact:true}).click();
+  await page.locator("#party-kit").getByText(/Kit out party/).waitFor();
+  console.log("Guided camp through four miners and equipment passed");
 
   for(const width of [360,1366]){
     await page.setViewportSize({width,height:width===360?800:768});

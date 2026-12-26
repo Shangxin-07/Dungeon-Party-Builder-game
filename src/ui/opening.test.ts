@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../content";
 import { tutorialSteps } from "../content/tutorial";
 import { indexLibrary } from "../sim/library";
-import { autoStart, kitParty, cantLaunch, newTown, rest, upgrade, type TownState } from "../sim/town";
+import { autoStart, launch, kitParty, cantLaunch, newTown, rest, upgrade, type TownState } from "../sim/town";
 import { guide } from "./tutorial/guide";
 import { currentStep, tutorialChecks } from "./tutorial/checks";
 import { overnight } from "./town/overnight";
@@ -124,4 +124,12 @@ describe("the opening guide", () => {
     t.haul = [{} as TownState["haul"][number]];
     expect(needsYou(ix,t).map(n=>n.target)).toEqual(["settle-haul","building-market"]);
   });
+});
+
+it("keeps the second departure in view when the draft clears",()=>{
+  const t=launch(ix,guild(),heroNames,"Party A");
+  t.party=[];
+  const hint=tip(t,"again");
+  expect(hint.text).toContain("Party A · expected day");
+  expect(hint.target).toBe(".next-day");
 });

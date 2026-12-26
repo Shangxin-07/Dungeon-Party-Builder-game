@@ -25,14 +25,19 @@ export function kitOut(ix: Index, town: TownState, heroId: string, buy = true): 
  * The send dialog offers this, so a crew sent from file doesn't go down empty.
  */
 export function packSupplies(ix: Index, town: TownState): TownState {
-  return town.party.reduce((t, id) => fillKit(ix, t, id, true, true), edit(town));
+  return town.party.reduce((t, id) => fillKit(ix, t, id, true, "supplies"), edit(town));
 }
 
 // Calculate this against the same party state for previews and purchases.
 export const kitReserve = (ix: Index, t: TownState) =>
   t.reserveDays ? t.reserveDays*retainerBill(ix,t)+owedTotal(t) : 0;
 
-function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly = false): TownState {
+/** The send dialog offers equipment and supplies independently. */
+export function equipParty(ix: Index, town: TownState): TownState {
+  return town.party.reduce((t,id)=>fillKit(ix,t,id,true,"equipment"),edit(town));
+}
+
+function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, only?: "supplies"|"equipment"): TownState {
   const h = hero(t, heroId);
   const stock = shopStock(ix, t);
   const pack = [...h.pack];
@@ -40,7 +45,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly
     const item = ix.item(id);
     const slot = item.slot as EquipSlot;
     const wearable = (EQUIP_SLOTS as readonly string[]).includes(item.slot);
-    if (packOnly && wearable) continue;
+    if ((only==="supplies" && wearable) || (only==="equipment" && !wearable)) continue;
     if (wearable) {
       const old = h.equipment[slot];
       if (old && (t.camp || old === id || !ix.item(old).tags.includes("makeshift"))) continue;
@@ -58,7 +63,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, packOnly
     if (wearable) equipFromStash(ix, t, h, id, slot);
     else packFromStash(ix, t, h, id);
   }
-  if (packOnly) return t;
+  if (only==="supplies") return t;
   if (!t.camp) upgradeFromStash(ix, t, h);
   // At the mining camp (DESIGN.md §8) there's no proper kit: whoever is left
   // with empty hands takes something makeshift from the store room, a ranged

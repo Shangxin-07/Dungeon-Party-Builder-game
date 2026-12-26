@@ -129,7 +129,7 @@ export function DebriefPanel({
   return (
     <section id={trip ? "trip-"+tripKey(trip) : undefined} className="panel debrief" aria-labelledby="debrief-heading">
       {!!others.length&&<details className="report-index">
-        <summary>Other trips · {others.length} reports</summary>
+        <summary>Other trips · {others.length} {others.length===1?"report":"reports"}</summary>
         {others.map(t=><div key={tripKey(t)}>
           <button className="btn" onClick={e=>{
             e.currentTarget.closest("details")!.open=false;

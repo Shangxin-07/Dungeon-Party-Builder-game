@@ -7,7 +7,7 @@ import { inCampClass } from "../../sim/hero";
 import type { Index } from "../../sim/library";
 import {
   awaySet, cantLaunch, fitForPost, hirePrice, postWorkers,
-  rosterSize, underConstruction, type TownState,
+  partySlots, rosterSize, underConstruction, type TownState,
 } from "../../sim/town";
 
 type Hint = Pick<TutorialStep, "title" | "text" | "todo" | "target" | "fold" | "building" | "moveSalvager">;
@@ -174,6 +174,9 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
   if (step.id === "again") {
     if (pendingPromotion(t)) return { ...step, title: "Your heroes earned a level", fold: "roster",
       target: "#level-up-" + pendingPromotion(t)!.id, text: "Spend the new level before the next trip. Open Guild → Roster → Review all level-ups to see who’s ready." };
+    if(!t.party.length&&t.outings.length)
+      return {...step,title:"Waiting for news",target:".next-day",fold:undefined,
+        text:t.outings.map(o=>o.name+" · expected day "+o.expected).join(". ")+". Use Next day to wait, or prepare another crew."};
     const why = cantLaunch(ix, t);
     if (why) return { ...step, text: why + " Check supplies before going back. I’ll return for your first level-up." };
   }
@@ -188,7 +191,7 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
     return {...step,text:"Try a delve on floor 1 with the default retreat rule. Save as Party A keeps this lineup and its orders. You can also save when sending."};
   if (step.id === "gear" && fit.some(h => t.party.includes(h.id))) {
     const unarmed=fit.filter(h=>t.party.includes(h.id) && (!h.equipment.weapon || ix.item(h.equipment.weapon).tags.includes("makeshift")));
-    const extra=t.freeHires ? "You still have "+t.freeHires+" free signing"+(t.freeHires===1?"":"s")+" in Recruits. " : "";
+    const extra=t.freeHires ? "You still have "+t.freeHires+" free signing"+(t.freeHires===1?"":"s")+" in Recruits. " : missing&&t.party.length<partySlots(ix,t)?"Add more heroes in Roster or choose Review kit. ":"";
     return !unarmed.length ? { ...step, text: extra+"Everyone has a proper weapon. Check armour and healing supplies, then choose Next for orders." }
       : {...step,text:extra+"Check weapons for "+unarmed.map(h=>h.name).join(", ")+". Kit out party uses stores first. Check the price and gold left for wages before buying. Choose Next for orders."};
   }

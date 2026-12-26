@@ -1,3 +1,4 @@
+import {equipParty,packSupplies} from "../sim/town/gear";
 import { casualties, firstDebrief } from "./town/casualties";
 import { newBody } from "../sim/town/bodies";
 import type { TripReport } from "../sim/town";
@@ -73,4 +74,20 @@ it("opens a casualty report ahead of a later clean return only on the same day",
   expect(firstDebrief([safe, loss])).toBe(loss);
   safe.back = 21;
   expect(firstDebrief([safe, loss])).toBe(safe);
+});
+
+it("keeps the gear checkbox independent of packs, even on a tight budget",()=>{
+  const t=guild();
+  t.roster.forEach(h=>{h.equipment={};h.pack=[]});
+  t.party=t.roster.map(h=>h.id);
+  t.gold=75;
+  t.stash=["healing-potion"];
+  const equipped=equipParty(ix,t);
+  expect(equipped.gold).toBeLessThan(t.gold);
+  expect(equipped.stash).toContain("healing-potion");
+  expect(equipped.roster.every(h=>h.pack.length===0)).toBe(true);
+  const packed=packSupplies(ix,equipped);
+  expect(packed.roster.flatMap(h=>h.pack)).toContain("healing-potion");
+  expect(packed.gold).toBeGreaterThanOrEqual(0);
+  expect(packed.roster.map(h=>h.equipment)).toEqual(equipped.roster.map(h=>h.equipment));
 });

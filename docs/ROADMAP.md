@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.250 · Campaign review and release candidate** · [Audit and three town concepts](M12.1.md) · [Campaign results](M12.250.md) · **Next up · Verify M12.250 on Pages after merge**
+**M12.250a · Final playtest corrections** · [Audit and three town concepts](M12.1.md) · [Campaign results](M12.250.md) · **Next up · M13 · Long campaigns and progression**
 
 ## M12 · Bringing the world to life
 
@@ -55,7 +55,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 231–235 | Equipment and progression · complete | Find upgrades and finish a level with no perks left. |
 | 236–240 | Retirement and personal stories · complete | Preserve memories while reducing repeated messages. |
 | 241–245 | Campaign continuity · complete | Handle simultaneous losses, victories and unsaved work. |
-| 246–250 | Campaign review · deployment pending | Test both endings and document the deployed build and remaining risks. |
+| 246–250 | Campaign review · complete | Test both endings and document the deployed build and remaining risks. |
 
 ### First implementation sequence
 
@@ -617,11 +617,18 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 | 247 | An eight-hero rotation shut the Coalstone on day 428 and reached floor 9. Recorded 39 over-command departures and 11 desertions. Confirmed the rescue flow separately. |
 | 248 | The six-hero run held four bound gates. Both final choices survived advancing a day, reloading and reopening the archive in browser scenarios. |
 | 249 | Reviewed a day-481 guild from 320px to 4K, including keyboard navigation, accessibility tree names and large text. Fixed silent autosave failures and corrected tutorial directions. Screen reader speech still needs a human check. |
-| 250 | The deployed M12.245 matches the merge of #211. The M12.250 candidate passes local checks. Verify the new Pages build against its merge commit after deployment. |
+| 250 | Verified M12.250 on Pages against the merge of #212 (3cade4e). |
+| 250a | Keep manual crew selection open, take kit review to the right panel and use one budget for departure purchases. Verify again on Pages after this patch ships. |
 
 [Campaign evidence and release check](M12.250.md) includes seeds, gold and losses, device coverage, reproduction commands and verification limits. Keep a file backup for large campaigns. The three slots share browser storage.
 
 **Carry into M13** · Prioritise matched tests of command and late wealth. The eight-hero run finished with 14,572 gold while the four-hero run finished with 448. Investigate save growth and repeated evening scenes. Compare net earnings, repairs, gifts, wages, resurrection and building spend across crew sizes before changing income. Explore late equipment, perks, leadership for ten, trust recovery, former guild members and underground settlements. Measure floor 6–7 combat, first-attempt bearer victories and raids against capped defences before tuning difficulty. One run lost Edwin twice and the other lost nobody in combat below the Hearthstone.
+
+**M13 follow-up from the final UI run**
+
+- Prioritise large saves. Check space before copying, offer file export on failure and test migrating multiple campaigns to IndexedDB without losing letters, history or existing slots. Reproduce with two copies of the 3.38 MB day-485 save in one browser profile.
+- Review initial training. Torv went from 56/56 to 56/72 HP. Reinhold had 31/35 mana. Decide whether training should preserve the amount missing and test already injured miners before changing starting balance.
+- Check recent recruit backstories across offers, including declined recruits. Vary repeated gear request headings with the actual item or need.
 
 ### M12.40 · Screen checks
 
