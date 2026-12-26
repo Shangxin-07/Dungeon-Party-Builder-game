@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {raidChecks} from "./raidChecks";
 import {caseChecks} from "./caseChecks";
 import {letterChecks} from "./letterChecks";
 import {expeditionChecks} from "./expeditionChecks";
@@ -108,10 +109,16 @@ try {
   await inbox.getByText("Close",{exact:true}).tap();
   console.log("Inbox, investigation and archive passed");
   const loadTown=async(raw:string)=>{
-    await page.evaluate(data=>localStorage.setItem("dpb-slot-1",data),raw);
+    // Each fixture opens a different town. Do not restore the previous
+    // document’s scroll offset over the first touch in the new town.
+    await page.evaluate(data=>{
+      history.scrollRestoration="manual";
+      localStorage.setItem("dpb-slot-1",data);
+    },raw);
     await page.reload();
     await nav.waitFor();
   };
+  await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);
   await letterChecks(page,loadTown);
   await expeditionChecks(page,loadTown);

@@ -2,6 +2,7 @@ import { dungeonDay, spawnRate, type DungeonState } from "./dungeon";
 import type { Index } from "./library";
 
 export interface Muster {
+  firstEstimate?: { day:number; strength:number };
   floor:number;
   due:number; // dungeon clock
   allies?:number;

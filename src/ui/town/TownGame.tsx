@@ -361,6 +361,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       />
     </section>
   );
+  const onWatchRaid = (raid:RaidReport) => {setWatching(raid);toTop()};
   const watchRaid = (raid: RaidReport) => (
     <section className="town" aria-labelledby="watch-heading">
       <h2 id="watch-heading">Night of day {raid.day}: raiders at the pit</h2>
@@ -460,10 +461,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <>
           <PitPanel
             town={town}
-            onWatchRaid={(r) => {
-              setWatching(r);
-              toTop();
-            }}
+            onWatchRaid={onWatchRaid}
           />
           {town.camp ? null : <PostsPanel town={town} act={act} />}
           {town.camp ? null : <ForemansPagesPanel town={town} />}
@@ -571,7 +569,7 @@ export function TownPlay({ initial }: { initial: Game }) {
             });
           }}
         />
-        {!town.camp&&!crisis&&<Morning key={slot} town={town} act={act}/>}
+        {!town.camp&&!crisis&&<Morning onWatch={onWatchRaid} key={slot} town={town} act={act}/>}
         <div role="status" aria-atomic="true" className="morning-report">
           {morning && <details key={town.day}><summary>Day {town.day} · Overnight accounts and work</summary>{morning}</details>}
         </div>

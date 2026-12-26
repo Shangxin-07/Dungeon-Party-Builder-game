@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.135 · Investigations** · [Audit and three town concepts](M12.1.md) · **Next up · M12.136–140, raid reports**
+**M12.140 · Raid reports** · [Audit and three town concepts](M12.1.md) · **Next up · M12.141–150, funerals and endings**
 
 ## M12 · Bringing the world to life
 
@@ -33,7 +33,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 121–125 | Expedition review · complete | Follow the crew from departure to the report, search or recovery. |
 | 126–130 | Personal letters · complete | Read, answer and revisit a hero’s correspondence in the inbox. |
 | 131–135 | Investigations · complete | Follow the original clue through fieldwork, evidence, handover and the final decision. |
-| 136–150 | Story presentation | Distinguish raids, funerals and endings. Preserve individual voices and rereading. |
+| 136–140 | Raid reports · complete | Trace the warning through the fight to the people and buildings that need help. |
+| 141–150 | Funerals and endings | Distinguish raids, funerals and endings. Preserve individual voices and rereading. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
@@ -314,9 +315,20 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Case checks](../scripts/caseChecks.ts) follow approval, crew planning, travel and a later decision at 320, 390, 1366 and 3840 pixels. [Regression tests](../src/ui/caseReview.test.ts) cover leave, skipped floors and inherited evidence. Investigations still have no deadline. Approving one never changes orders or sends anyone below.
 
+### M12.136–140 · Raid reports
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 136 | Warning | Compare the initial war band estimate with the attack that arrived. Recognise interceptions even if ordinary overflow got through. |
+| 137 | Defence | See the contributions from buildings, posts, the fortified grate, Brace and Muster as they stood that night. |
+| 138 | Breach | Distinguish strength through the wall from raider headcount. See the attackers and replay recent fights. |
+| 139 | Aftermath | Recognise the guard by face and alignment. Review deaths, injuries, households, stolen gold and damage. Follow links to care, repairs and rescue planning. |
+| 140 | Archive | Reopen reports in Pit → Defence across the last 60 nights. The last five breaches keep their full battle records. |
+
+[Browser checks](../scripts/raidChecks.ts) cover the morning audience, replay and archive at phone and desktop widths. [Report tests](../src/ui/raidReview.test.ts) check the historical figures and older saves. The guild records new warnings and defence details going forward. Older reports use only surviving evidence.
+
 ### Next work
 
-- **136–140** · Raid reports. Connect the warning, defence, breach and aftermath so players can see what happened and who needs help.
 - **141–150** · Funerals and endings. Preserve personal memories and the option to revisit the guild’s history.
 
 ### M12.40 · Screen checks

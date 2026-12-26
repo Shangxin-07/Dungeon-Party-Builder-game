@@ -135,11 +135,19 @@ export function postEffects(
 }
 
 /** Overflow strength held back each night: the pit defences, plus heroes on posts. */
+export function defenceParts(ix:Index, town:TownState, away:ReadonlySet<string>) {
+  const order=town.precautions?.due===town.dungeon.days ? town.precautions.kind : undefined;
+  return {
+    buildings:total(ix,town,"defence"),
+    posts:postEffects(ix,town,away).reduce((s,e)=>s+(e.type==="defence"?e.amount:0),0),
+    cage:town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0,
+    brace:order&&order!=="patrol"?5:0,
+    muster:order&&order!=="brace"?Math.min(6,fitDefenders(ix,town.roster.filter(h=>!away.has(h.id))).length*2):0,
+  };
+}
+
 export const defence = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set()) =>
-  total(ix, town, "defence") + (town.precautions?.due===town.dungeon.days ?
-    (town.precautions.kind!=="patrol"?5:0)+
-      (town.precautions.kind!=="brace"?Math.min(6,fitDefenders(ix,town.roster.filter(h=>!away.has(h.id))).length*2):0):0) + (town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0) +
-  postEffects(ix, town, away).reduce((s, e) => s + (e.type === "defence" ? e.amount : 0), 0);
+  Object.values(defenceParts(ix,town,away)).reduce((sum,n)=>sum+n,0);
 
 /** How many nights ahead the watchtowers (or a lookout) can see (0 = none). */
 export const warningDays = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set()) =>

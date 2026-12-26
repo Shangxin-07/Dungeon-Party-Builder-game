@@ -2,7 +2,8 @@ import {madeItBack} from "./casualties";
 import {useEffect, useRef, useState} from "react";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
-import {safetySummary} from "../../sim/town/safety";
+import {RaidReview,notableNight,nightTitle} from "./RaidReview";
+import type {RaidReport} from "../../sim/raid";
 import {Modal} from "../Controls";
 import {showFold} from "../Fold";
 import {Portrait} from "../art/Portrait";
@@ -34,9 +35,9 @@ export function RollEntry({town,hero,status,day}:{town:TownState;hero:Person;sta
 }
 
 // Open once when news arrives. Loading a save or navigating back leaves a review button.
-export function Morning({town,act}:{town:TownState;act:Act}){
+export function Morning({town,act,onWatch}:{town:TownState;act:Act;onWatch:(raid:RaidReport)=>void}){
   const night=town.pit.at(-1);
-  const wall=night?.day===town.day-1&&(night.attack||night.outcome!=="held"||night.intercepted)?night:undefined;
+  const wall=night?.day===town.day-1&&notableNight(night)?night:undefined;
   const raid=wall&&town.raids.find(r=>r.day===wall.day);
   const losses=town.lossReports?.filter(r=>!r.read)??[];
   const risen=town.roster.filter(h=>h.revival?.day===town.day);
@@ -54,10 +55,10 @@ export function Morning({town,act}:{town:TownState;act:Act}){
   if(!events.length)return null;
   const close=()=>setOpen(false);
   const go=(fold:string,target=fold+"-heading")=>{close();showFold(fold,target)};
-  const bodies=town.bodies.some(b=>fallen.some(h=>h.id===b.hero.id)||
+  const bodies=town.bodies.some(b=>
     losses.some(r=>r.people.some(h=>!h.resolved&&h.id===b.hero.id)));
   const title=[risen.length?"Back from the Temple":"",rescued.length?"Rescue":"",losses.length||fallen.length?"Casualty report":"",
-    wall?(wall.attack?.siege?"Siege":"Night watch")+" · "+(wall.intercepted?"War band intercepted":wall.result??wall.outcome):""].filter(Boolean).join(" / ");
+    wall?nightTitle(wall):""].filter(Boolean).join(" / ");
   return <>
     <button className="btn morning-link" onClick={()=>setOpen(true)}>{title} · Review →</button>
     {open&&<Modal name="Morning audience" close={close} kind="inbox">
@@ -78,17 +79,8 @@ export function Morning({town,act}:{town:TownState;act:Act}){
             <button className="btn" onClick={()=>go("lost")}>Plan a search</button>}
           <button className="btn" onClick={()=>act(t=>acknowledge(t,r.id))}>Acknowledge</button>
         </section>)}
-        {wall&&<section>
-          <h2>{wall.attack?ix.floor(wall.attack.floor).name+(wall.attack.siege?" siege":" war band"):"Night watch"} · {wall.intercepted?"War band intercepted":wall.result??wall.outcome}</h2>
-          <p>Night {wall.day} · {wall.strength} attack against {wall.defence} defence. {wall.strength>wall.defence?
-            (wall.strength-wall.defence)+" strength broke through.":"The wall held."}</p>
-          {fallen.map(h=><RollEntry key={h.id} hero={h} town={town} day={wall.day} status="Fell at the wall"/>)}
-          {raid&&<p>{raid.defenders.length?"Defenders · "+raid.defenders.map(h=>h.name).join(", "):"No defenders were fit to fight."} · {raid.goldStolen} gold stolen</p>}
-          {wall.safety&&<p>{safetySummary(wall.safety)}</p>}
-          {wall.damage?.map(id=><button key={id} className="btn" onClick={()=>go("buildings","building-"+id)}>
-            {ix.building(id).name} · {town.damaged.includes(id)?"Review repairs":"Repaired"}</button>)}
-          <button className="btn" onClick={()=>go("pit","wall-plan")}>Review defences</button>
-        </section>}
+        {wall&&<RaidReview town={town} night={wall} go={go} onWatch={r=>{close();onWatch(r)}}/>}
+        {fallen.map(h=><RollEntry key={h.id} hero={h} town={town} day={wall!.day} status="Fell at the wall"/>)}
         {bodies&&<button className="btn" onClick={()=>go("fallen")}>The fallen · Review resurrection and burial</button>}
       </section>
     </Modal>}

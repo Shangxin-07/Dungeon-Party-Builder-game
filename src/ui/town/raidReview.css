@@ -1,0 +1,14 @@
+.night-account {
+  background:#152334;color:#f6eee0;padding:clamp(.65rem,2vw,1.2rem);border:1px solid #75654a;
+  border-radius:.7rem;line-height:1.45;overflow-wrap:anywhere;margin-block:.7rem;max-width:48rem;
+}
+.night-account h2,.night-account h3 {color:#ffda95;margin:.4rem 0;font-family:Georgia,serif}
+.night-account p {margin:.55rem 0}
+.night-counts {display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:#0d1824;padding:.6rem 0;border-radius:.5rem;font-size:.9rem}
+.night-counts b {display:block;font: bold 1.5rem Georgia,serif}
+.night-counts span+span {border-left:1px solid #536174}
+.night-counts .bad,.night-loss {color:#ffb8aa}
+.night-guard {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.8rem;border-top:1px solid #455260;padding:.6rem 0}
+.night-account button,.night-account summary,.raid-ledger summary {min-height:44px;white-space:normal;cursor:pointer;overflow-wrap:anywhere}
+.night-account button,.audience .night-account .btn {max-width:100%;margin:.25rem 0}
+.raid-ledger>summary {color:#ffda95;padding:.7rem 0;border-top:1px solid #75654a}

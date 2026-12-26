@@ -39,32 +39,39 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
       els.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.className));
     assert.deepEqual(wide,[]);
   };
+  // showFold can mount the default report before selecting the requested one.
+  // Wait for the destination to receive focus after the jump, before another tap.
+  const partial=page.locator(".debrief.flash:focus .trip-review").filter({hasText:"Partial account"});
+  const planRescue=async()=>{
+    await page.locator(".trip-review").getByText(/Review rescue/).tap();
+    await page.locator(".lost .site.flash:focus").getByRole("button",{name:"Plan rescue",exact:true}).tap();
+    await page.locator(".lost .site.planned").waitFor();
+  };
   for(const [width,height] of [[320,640],[390,844],[1366,768],[3840,2160]] as const){
     await page.setViewportSize({width,height});
     await load(unknown);
     const reports=page.locator(".orders-desk button").filter({hasText:"Read report"});
     await reports.filter({hasText:"Partial account"}).tap();
+    await partial.waitFor();
     const review=page.locator(".trip-review");
     assert.doesNotMatch(await review.innerText(),/supplies through|room 4|trapped/i);
     await fits();
     await review.getByText(/Review search options/).tap();
-    await page.locator(".away-party").getByText("Plan rescue",{exact:true}).waitFor();
+    await page.locator(".away-party.flash:focus").getByText("Plan rescue",{exact:true}).waitFor();
     if(width===320){
       await load(empty);
       await reports.filter({hasText:"Trapped"}).tap();
-      await review.getByText(/Review rescue/).tap();
-      await page.locator(".lost").getByText("Plan rescue",{exact:true}).tap();
+      await planRescue();
       await page.locator(".lost").getByText("Choose heroes",{exact:true}).tap();
       await page.locator("#roster-heading").waitFor();
     }
     await load(found);
     await reports.filter({hasText:"Partial account"}).tap();
-    await review.getByText(/Read full report/).tap();
-    await review.getByText(/supplies through/).waitFor();
+    await partial.getByRole("button",{name:/Read full report/}).tap();
+    await page.locator(".debrief.flash:focus .trip-review").getByText(/supplies through/).waitFor();
     assert.doesNotMatch(await page.locator(".tally").innerText(),/of 2 home/);
     await fits();
-    await review.getByText(/Review rescue/).tap();
-    await page.locator(".lost").getByText("Plan rescue",{exact:true}).tap();
+    await planRescue();
     await page.locator(".lost").getByText("Review departure",{exact:true}).tap();
     await page.locator("#party-check").waitFor();
     console.log("Witness, overdue crew and confirmed rescue passed",width);

@@ -1,3 +1,5 @@
+import {useState} from "react";
+import {RaidReview,nightTitle,reportNights} from "./town/RaidReview";
 import {safetySummary} from "../sim/town/safety";
 /**
  * The pit (M4): the gauge of what climbs out each night against the town's
@@ -61,6 +63,8 @@ export function PitPanel({
   // Heroes down below hold no post and can't defend (DESIGN.md §8, §17).
   const below = awaySet(town);
   const def = defence(ix, town, below);
+  const reports=reportNights(town);
+  const [review,setReview]=useState<number>();
   const last = town.pit.at(-1);
   const ahead = forecast(ix, town);
   const options = wallOptions(ix, town);
@@ -92,6 +96,16 @@ export function PitPanel({
         numbers, patrols and allies. An exposed cage adds risk. Walls absorb strength first.
         Heroes fight the survivors and can win even when buildings take damage.
       </p>
+
+      {!!reports.length&&<details className="raid-ledger">
+        <summary>Raid reports ({reports.length}) · Latest night {reports[0]!.day}</summary>
+        {reports.map(n=><details key={n.day} name="raid-night" onToggle={e=>{
+          if(e.currentTarget.open)setReview(n.day);
+        }}>
+          <summary>Night {n.day} · {nightTitle(n)} · {n.strength} vs {n.defence}</summary>
+          {review===n.day&&<RaidReview town={town} night={n} onWatch={onWatchRaid}/>}
+        </details>)}
+      </details>}
 
       <div className="gauges">
         <Gauge
@@ -167,24 +181,6 @@ export function PitPanel({
       {town.pit.some(n=>n.safety)&&<details><summary>Household reports</summary>
         {[...town.pit].reverse().map(n=>n.safety&&<p key={n.day}>Night {n.day} · {n.safety.gap} through · {safetySummary(n.safety)}</p>)}
       </details>}
-      {town.raids.length ? (
-        <>
-          <h3>Recent raids</h3>
-          <ul className="raids">
-            {[...town.raids].reverse().map((r) => (
-              <li key={r.day} className={`raid raid-${r.outcome}`}>
-                {describeRaid(r)}{" "}
-                {r.log.length ? (
-                  <button type="button" className="link" onClick={() => onWatchRaid(r)}>
-                    Watch the fight
-                  </button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-
       <PressureMap town={town} />
     </Fold>
   );
