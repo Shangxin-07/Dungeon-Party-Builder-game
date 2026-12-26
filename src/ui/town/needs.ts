@@ -80,6 +80,7 @@ export const FOLD_TAB: Record<string, TabId> = {
   "foremans-pages": "pit",
   hearthstone: "pit",
   "pit-floors": "pit",
+  "dig-sites": "pit",
   lost: "pit",
   fallen: "pit",
   back: "debrief",

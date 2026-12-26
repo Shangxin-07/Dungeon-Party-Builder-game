@@ -103,6 +103,7 @@ function OfferCard({ town, act, o }: { town: TownState; act: Act; o: Offer }) {
                       <button
                         type="button"
                         className="btn small"
+                        aria-label={`Sell 1 · ${ix.item(id).name} for ${price} gold`}
                         onClick={() => act((t) => sellToCaravan(ix, t, o.id, id, 1))}
                       >
                         Sell 1
@@ -111,6 +112,7 @@ function OfferCard({ town, act, o }: { town: TownState; act: Act; o: Offer }) {
                         <button
                           type="button"
                           className="btn small"
+                          aria-label={`Sell all for ${have * price} gold · ${ix.item(id).name}`}
                           onClick={() => act((t) => sellToCaravan(ix, t, o.id, id, have))}
                         >
                           Sell all for {have * price}
@@ -136,6 +138,7 @@ function OfferCard({ town, act, o }: { town: TownState; act: Act; o: Offer }) {
                     <button
                       type="button"
                       className="btn small"
+                      aria-label={`Buy ${ix.item(w.item).name} for ${w.price} gold`}
                       disabled={town.gold < w.price}
                       onClick={() => act((t) => buyFromCaravan(ix, t, o.id, i))}
                     >

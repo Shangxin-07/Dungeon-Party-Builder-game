@@ -618,10 +618,11 @@ export function KitStrip({
 
 const sections=["Readiness","Gear","Stats","Growth","Personality","Relationships","History"] as const;
 
-export function CharacterSheet({town,hero:root,act,close,read,error}:{
+export function CharacterSheet({town,hero:root,act,close,read,error,initialTab="Readiness"}:{
+  initialTab?:typeof sections[number];
   town:TownState;hero:Hero;act:Act;close:()=>void;read:(id:string)=>void;error?:string;
 }){
-  const [tab,setTab]=useState<typeof sections[number]>("Readiness");
+  const [tab,setTab]=useState<typeof sections[number]>(initialTab);
   const pick=(name:typeof tab)=>{setTab(name);body.current?.scrollTo(0,0)};
   const body=useRef<HTMLDivElement>(null);
   const [route,navigate]=useState<{id:string;from:typeof tab}[]>([]);

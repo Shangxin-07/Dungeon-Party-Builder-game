@@ -1,6 +1,6 @@
 import {Morning} from "./Morning";
 import { CrewDesk } from "./CrewDesk";
-import { pickParty } from "../../sim/town/parties";
+import { filedCrew, pickParty } from "../../sim/town/parties";
 import { GuildBook } from "../tutorial/GuildBook";
 import { Inbox, openInbox, type Shelf } from "../tutorial/Inbox";
 import { deadlineRisk, inboxSummary, mailbox, personalLetter, preserveMail } from "../tutorial/mail";
@@ -37,7 +37,7 @@ import {
 } from "../../sim/town";
 import type { RaidReport } from "../../sim/raid";
 import { ix } from "../game";
-import { describeRaid, PitPanel } from "../Pit";
+import { describeRaid, PitPanel, PressureMap } from "../Pit";
 import {
   activeSlot,
   adoptLegacySave,
@@ -198,9 +198,20 @@ function focusReport(){
 export function TownPlay({ initial }: { initial: Game }) {
   const [game, setGame] = useState(initial);
   const { slot, town } = game;
+  // Remember the source across Roster edits, never across a trip or save slot.
+  const [source,setSource]=useState<{slot:number;day:number;party:TownState["parties"][number]}>();
+  const match=filedCrew(town);
+  useEffect(()=>{
+    if(town.restoreCrew||!town.party.length||town.orders.rescue)setSource(undefined);
+    else if(match)setSource({slot,day:town.day,party:match});
+  },[slot,town.day,match,town.restoreCrew,town.party.length,town.orders.rescue]);
+  const editing=source&&source.slot===slot&&source.day===town.day&&!town.restoreCrew&&!town.orders.rescue
+    ?town.parties.find(p=>p.name===source.party.name&&p.heroes.length===source.party.heroes.length&&
+      p.heroes.every(id=>source.party.heroes.includes(id))&&p.heroes.some(id=>town.party.includes(id)))
+    :undefined;
   const setTown = (t: TownState) => setGame((g) => ({ ...g, town: preserveMail(ix,g.town,t) }));
-  const [sheetId,openSheet]=useState<string>();
-  const selected=town.roster.find(h=>h.id===sheetId);
+  const [sheet,openSheet]=useState<{id:string;gear?:boolean}>();
+  const selected=town.roster.find(h=>h.id===sheet?.id);
   const [shelf,setShelf]=useState<{section:Shelf;letter?:string;floor?:number}>();
   useEffect(()=>{
     const show=(e:Event)=>{setWatching(false);setShelf({section:(e as CustomEvent<Shelf>).detail});};
@@ -240,7 +251,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   const [guideHost,setGuideHost]=useState<HTMLDivElement|null>(null);
   const [overview,setOverview]=useState(true);
   const origin=useRef<HTMLButtonElement|null>(null);
-  const [desk,setDesk]=useState<"crews"|"roster"|"journal"|"details">("details");
+  const [desk,setDesk]=useState<"crews"|"roster"|"journal"|"details"|"draft">("details");
   const pickTab = (t: TabId) => {
     setDesk("details");
     if (!town.camp) setOverview(false);
@@ -301,6 +312,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           setWatching(false);
           pickTab(t);
           if(id==="roster")setDesk("roster");
+          if(["party","parties-on-file","scouting"].includes(id))setDesk("draft");
         }
       }),
     [town],
@@ -480,18 +492,19 @@ export function TownPlay({ initial }: { initial: Game }) {
         </>
       ) : null}
       {centre === "pit" ? (
-        <>
+        <FoldGroup name="pit">
           <PitPanel
             town={town}
             onWatchRaid={onWatchRaid}
           />
+          <PressureMap town={town}/>
           {town.camp ? null : <PostsPanel town={town} act={act} />}
           {town.camp ? null : <ForemansPagesPanel town={town} />}
           {town.camp ? null : <HearthstonePanel town={town} act={act} />}
           {town.camp ? null : <DigSitesPanel town={town} act={act} />}
           <LostPanel town={town} act={act} />
           <FallenPanel town={town} act={act} />
-        </>
+        </FoldGroup>
       ) : null}
       {centre === "debrief" ? (
         town.trips.length || town.haul.length ? (
@@ -558,7 +571,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   );
   return (
     <section
-      className={"town town-panes"+(home?" is-home":town.camp||crisis?"":" destination-page view-"+tab+(planning?" planning":"")+(journal?" journal":"")+(watching?" replaying":""))}
+      className={"town town-panes"+(home?" is-home":town.camp||crisis?"":" destination-page view-"+tab+(desk==="draft"?" drafting":"")+(planning?" planning":"")+(journal?" journal":"")+(watching?" replaying":""))}
       aria-label="Town"
       onClickCapture={e=>{
         const button=(e.target as Element).closest("button");
@@ -574,9 +587,9 @@ export function TownPlay({ initial }: { initial: Game }) {
         <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>destination("journal")}>Journal</button>
       </nav>}
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
-      {selected&&<CharacterSheet key={selected.id} town={town} hero={selected} act={act}
+      {selected&&<CharacterSheet initialTab={sheet?.gear?"Gear":"Readiness"} key={selected.id} town={town} hero={selected} act={act}
         close={()=>openSheet(undefined)} error={error} read={id=>{openSheet(undefined);read(id)}}/>}
-      <SheetAccess.Provider value={{ids:new Set(town.roster.map(h=>h.id)),open:openSheet}}>
+      <SheetAccess.Provider value={{ids:new Set(town.roster.map(h=>h.id)),open:id=>openSheet({id})}}>
       <div className="town-top" hidden={!!watching}>
         <TownBar
           town={town}
@@ -649,8 +662,10 @@ export function TownPlay({ initial }: { initial: Game }) {
           {!!earnedEndings(town).length&&<button onClick={()=>showFold("memorial","ending-archive")}>Endings</button>}
         </>:tab==="pit"||tab==="debrief"?<>
           <button onClick={()=>showFold("pit","pit-heading")}>Defence</button>
+          <button onClick={()=>showFold("pit-floors","pit-floors-heading")}>Floor pressure</button>
           <button onClick={()=>showFold("posts","posts-heading")}>Posts</button>
-          <button onClick={()=>showFold("hearthstone","hearthstone-heading")}>Hearthstone</button>
+          <button onClick={()=>showFold("research","research-heading")}>Research</button>
+          <button onClick={()=>showFold("hearthstone","hearthstone-heading")}>Hearthstone &amp; seals</button>
           <button onClick={()=>pickTab("debrief")}>Expedition reports</button>
         </>:<>
           <button onClick={()=>showFold("townmap","townmap-heading")}>Map</button>
@@ -691,7 +706,7 @@ export function TownPlay({ initial }: { initial: Game }) {
               town={town}
               act={act}
               party={
-                town.camp || desk==="roster" ? undefined : <PartyPanel town={town} act={act} onLaunch={launchParty} />
+                town.camp || desk==="roster" ? undefined : <PartyPanel openGear={id=>openSheet({id,gear:true})} editing={editing} town={town} act={act} onLaunch={launchParty} />
               }
               send={town.camp || desk==="roster" ? undefined : <SendButton town={town} onLaunch={launchParty} />}
             />

@@ -46,7 +46,7 @@ export function Crews({town,onCrews}:{town:TownState;onCrews?:()=>void}) {
         <span className={"crew-status "+(trip?trip.tone??"away":warning?"warn":"good")}>
           <span aria-hidden="true">{trip?trip.tone?"!":"↓":warning?"!":"✓"}</span> {status}
         </span>
-        {!out&&<span className="crew-check">{crewReadiness(ix,town,slot,heroes)}</span>}
+        {!out&&<>{" "}<span className="crew-check">{crewReadiness(ix,town,slot,heroes)}</span></>}
         {why&&risk&&<span className="warn">{risk}</span>}
         <span className="portraits">{heroes.map(h=><span key={h.id}>
           <Portrait hero={h} size={42}/>{h.name}<Badge hero={h} mini/>

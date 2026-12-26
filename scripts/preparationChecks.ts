@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import type {Page} from "playwright-core";
+import {heroNames} from "../src/content";
+import {ix} from "../src/ui/game";
+import {autoStart,newTown,addParty} from "../src/sim/town";
+import {newRecord} from "../src/sim/town/state";
+import {makeHero} from "../src/sim/town/start";
+import {exportSave} from "../src/sim/save";
+
+export async function preparationChecks(page:Page,load:(raw:string)=>Promise<void>,fits:(label:string)=>Promise<void>){
+  const town=autoStart(ix,newTown(ix,heroNames,4));
+  town.buildings["guild-hall"]=5;
+  town.buildings.library=1;
+  while(town.roster.length<11){
+    const hero=makeHero(ix,town,heroNames,"fighter");
+    town.roster.push(hero);
+    town.records[hero.id]=newRecord(town.day);
+  }
+  const nav=page.locator(".destinations");
+  const tools=page.locator(".desk-tools");
+  const draft=page.locator("#party-body");
+  const steps=draft.locator(".draft-nav");
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const)for(const count of [4,10]){
+    await page.setViewportSize({width,height});
+    town.party=town.roster.slice(0,count).map(h=>h.id);
+    await load(exportSave(addParty(ix,town),new Date(0)));
+    await nav.getByText("Guild",{exact:true}).click();
+    await tools.getByText("Prepare expedition").click();
+    await page.locator("#party-heading:focus").waitFor();
+    assert.equal(await page.locator(".hero-cards:visible").count(),0);
+    const pixels=await draft.evaluate(el=>el.clientHeight);
+    await draft.locator(".draft-tools summary").click();
+    await draft.locator(".crew-actions button").filter({hasText:/^Add /}).first().click();
+    const actions=draft.locator(".draft-save button");
+    assert.deepEqual(await actions.allTextContents(),["Update Party A","Save as Party B"]);
+    await actions.first().click();
+    await page.locator(".confirm-box .compare-orders").first().waitFor();
+    await page.keyboard.press("Escape");
+    await draft.locator(".crew-actions button").filter({hasText:/^Remove /}).last().click();
+    await draft.locator(".draft-tools summary").click();
+    await steps.getByText("Orders").click();
+    const floor=draft.locator("#party-orders").getByRole("combobox",{name:"Floor",exact:true});
+    await floor.selectOption("3");
+    for(const step of ["Equipment","Readiness","Depart","Crew","Orders"]){
+      await steps.getByText(step,{exact:true}).click();
+      await fits("draft "+step+" "+width);
+      assert.match(await draft.locator(".draft-summary").innerText(),/floor 3/);
+      if(step==="Equipment"){
+        const gear=draft.getByRole("button",{name:/· Gear ↗/}).first();
+        await gear.click();
+        await page.locator(".character .compare-work").waitFor();
+        await page.keyboard.press("Escape");
+        assert.ok(await gear.evaluate(el=>document.activeElement===el));
+      }
+      if(step==="Depart")assert.match(await draft.innerText(),/full route/);
+    }
+    assert.equal(await floor.inputValue(),"3");
+    await draft.locator(".draft-back").press("Enter");
+    await steps.locator("button:focus").waitFor();
+    await nav.getByText("Pit",{exact:true}).click();
+    await tools.getByText("Floor pressure").click();
+    await page.getByLabel("Inspect floor").selectOption("2");
+    assert.equal(await page.locator(".pressure tbody tr:not(.seal-row)").count(),1);
+    await fits("pressure "+width);
+    await tools.getByText(/Hearthstone/).click();
+    await page.locator("#hearthstone-body nav").getByText(/^Floor 1/).first().click();
+    assert.equal(await page.locator('[id^="seal-"].shard-floor').count(),1);
+    await tools.getByText("Research",{exact:true}).click();
+    await page.locator("#research-heading:focus").waitFor();
+    console.log("Draft, update, floor and seal navigation passed",width,count,pixels+"px crew panel");
+  }
+}

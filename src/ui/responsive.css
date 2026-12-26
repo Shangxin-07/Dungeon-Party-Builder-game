@@ -167,3 +167,26 @@ dialog .confirm-box {
   .haul-choices .haul label { display:block; min-height:44px; white-space:normal; padding:.25rem; }
   .haul-choices .choice-name { display:inline; text-transform:capitalize; }
 }
+
+/* Keep compact controls usable with touch, including on hybrid devices. */
+@media (max-width: 780px), (any-pointer: coarse) {
+  .page-town .masthead :is(.menu-burger,.tut-restart),
+  .page-town .living-town .scene-toggle,
+  .page-town label:has(> input[type="checkbox"]) {
+    min-height:44px;
+    min-width:44px;
+  }
+  .page-town label:has(> input[type="checkbox"]) {
+    display:inline-flex;
+    align-items:center;
+    gap:.3rem;
+  }
+  .page-town input[type="checkbox"] { width:1.2rem; height:1.2rem; flex:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-ring, .tut-away { animation:none; transition:none; }
+}
+@media (forced-colors: active) {
+  :is(button,summary,input,select):focus-visible { outline:3px solid Highlight; }
+  :is([aria-pressed="true"],[aria-current="page"]) { border-bottom:3px solid ButtonText; }
+}

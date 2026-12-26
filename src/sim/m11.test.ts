@@ -138,7 +138,7 @@ it("renders only this crew’s promises and personal leads in the builder",()=>{
   const t=guild(),a=t.roster[0]!,b=t.roster[1]!;
   t.stories={threads:[{who:a.id,name:a.name,key:"farm",stage:"offer"}]};
   t.companions.requests.push({who:a.id,friend:b.id,id:"pair",name:b.name,day:1,reason:"Together",state:"accepted"});
-  const view=()=>renderToStaticMarkup(createElement(PartyPanel,{town:t,act:()=>{},onLaunch:()=>{}}));
+  const view=()=>renderToStaticMarkup(createElement(PartyPanel,{town:t,openGear:()=>{},act:()=>{},onLaunch:()=>{}}));
   t.party=[b.id];
   expect(view()).not.toContain(tales.farm.title);
   expect(view()).not.toContain("Promised · "+a.name);

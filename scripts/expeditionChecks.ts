@@ -123,6 +123,7 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
     await button("Next event").tap();
     assert.match(await effects.innerText(),/Dazed/);
     await button("Skip to end").tap();
+    assert.equal(await page.locator("ol.log > li").count(),Number(await page.getByRole("slider",{name:"Replay position"}).getAttribute("max")));
     await button("Previous room").tap();
     assert.match(await room.innerText(),/Room /);
     await button("Resume").tap();

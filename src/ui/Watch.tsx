@@ -8,7 +8,7 @@ import {FloorScene} from "./art/FloorScene";
  */
 import { HeroIcon, ItemIcon, MonsterIcon } from "./art/Icon";
 import { Encounter } from "./Encounter";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { DERIVED, STATS, type Derived } from "../content/types";
 import { knownAbilities } from "../sim/abilities";
 import type { CombatEvent, FoeSheet } from "../sim/combat";
@@ -66,7 +66,8 @@ export function stateAt(log: readonly ExpeditionEvent[], shown: number) {
   let beforeHp: number | undefined;
   const conditions=new Map<string,Map<string,NonNullable<CombatEvent["condition"]>>>();
   const moved = new Map<string,Hero["row"]>();
-  for (const e of log.slice(0, shown)) {
+  for (let i = 0; i < shown && i < log.length; i++) {
+    const e = log[i]!;
     if (e.hour !== undefined) hour = e.hour;
     if (e.party) {
       for (const p of e.party) {
@@ -426,6 +427,14 @@ function startBar(hero: Hero): Bar {
   };
 }
 
+// Keep completed blocks mounted and scrollable while only the last block grows.
+const blockSize = 64;
+const LogBlock = memo(function LogBlock({log, start, end, departure}: {
+  log: readonly ExpeditionEvent[]; start: number; end: number; departure: number;
+}) {
+  return log.slice(start, end).map((e, i) => <Line key={start+i} departure={departure} e={e} />);
+});
+
 function Line({ e, departure }: { e: ExpeditionEvent; departure:number }) {
   if (e.kind === "floor") return <li className="log-floor">{e.text}</li>;
   if (e.kind === "room")
@@ -601,7 +610,7 @@ export function TripPlayer({
     if (el) el.scrollTop = el.scrollHeight;
   }, [shown]);
 
-  const state = stateAt(log, shown);
+  const state = useMemo(() => stateAt(log, shown), [log, shown]);
   const done = shown >= log.length;
   const party=heroes.map(h=>state.party.find(b=>b.uid===h.id)??startBar(h));
 
@@ -720,9 +729,10 @@ export function TripPlayer({
         </div>
 
         <ol className="log" aria-live="polite" ref={logRef}>
-          {log.slice(0, shown).map((e, i) => (
-            <Line departure={departure} key={i} e={e} />
-          ))}
+          {Array.from({length: Math.ceil(shown / blockSize)}, (_, i) =>
+            <LogBlock key={i} log={log} departure={departure} start={i * blockSize}
+              end={Math.min(shown, (i + 1) * blockSize)} />
+          )}
         </ol>
       </div>
 

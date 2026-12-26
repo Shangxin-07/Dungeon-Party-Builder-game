@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.215 · Art and visual consistency** · [Audit and three town concepts](M12.1.md) · **Next up · M12.216–220, accessibility and compatibility**
+**M12.225 · Expedition preparation and Pit navigation** · [Audit and three town concepts](M12.1.md) · **Next up · M12.226–230, leadership and desertion**
 
 ## M12 · Bringing the world to life
 
@@ -49,8 +49,13 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 201–205 | Retirement and service · complete | Give long service a visible future, a farewell and a place in guild history. |
 | 206–210 | Story variety and discoveries · complete | Reduce repeated lines and celebrate significant victories. |
 | 211–215 | Art and visual consistency · complete | Replace placeholder art and review important moments. |
-| 216–220 | Accessibility and compatibility | Exercise keyboard, zoom, motion, performance, saves and device coverage. |
-| 221–225 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
+| 216–220 | Accessibility and compatibility · complete | Exercise keyboard, zoom, motion, performance, saves and device coverage. |
+| 221–225 | Expedition preparation and Pit navigation · complete | Reach essential orders without scrolling through the entire draft. |
+| 226–230 | Leadership and desertion | See command risk before dispatch and account for every hero afterwards. |
+| 231–235 | Equipment and progression | Find upgrades and finish a level with no perks left. |
+| 236–240 | Retirement and personal stories | Preserve memories while reducing repeated messages. |
+| 241–245 | Campaign continuity | Handle simultaneous losses, victories and unsaved work. |
+| 246–250 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
 
 ### First implementation sequence
 
@@ -506,22 +511,85 @@ The M12.180 day-240 playtest exposed problems on mature Guild pages and in decis
 | 214 | A sealed envelope marks decisions and a gold laurel honours shard recoveries and retirement toasts. Each keeps its written heading. |
 | 215 | Reviewed the new art at 18–30 px and checked directory, expedition and hero sheet layouts. Kept the layered portrait system and alignment badges. |
 
-### Next work · M12.216–225
+### M12.215 · Two guided campaigns
 
-| Planned | What players should be able to do |
+Both testers used the browser UI with scripted input. These are two different strategies and do not establish drop rates, desertion probabilities or typical new-player speed.
+
+| Campaign | Crew and progress | Consequences |
+|---|---|---|
+| Day 250 | Four original miners shut the Hearthstone on day 207. Reached floor 7 and collected 5/12 Coalstone shards. Four gates held. | Edwin died twice, returned twice, then retired as Advisor. Bertha finished his trail. Ylva's low trust made cover expensive. Finished with 108 gold. |
+| Day 260 | Up to ten heroes shut the Hearthstone on day 197. Eight shut the Coalstone on day 260, opening the Emberstone route. Six floors sealed. | Heloise died. Baird and Bjarne deserted. A search party brought the missing crew back. About 5,300 gold sat idle on day 257. |
+
+Preserve adaptive guidance, readable alignment, direct inbox decisions, named bench warnings, net haul reports, overdue searches, distinct shard moments and the ability to keep playing. Check that long memories survive retirement, resurrection and succession. Keep the option to send a risky party.
+
+Both runs found long phone pages despite good horizontal fit. Prepare expedition measured 13,272 px at 390 px wide in the smaller guild and about 21 screens in the larger one. The smaller guild's Pit measured 10,862 px. One tester found the deeper goal immediately and the other needed a clearer handoff. Keep the ending readable when a companion is lost.
+
+### M12.216–220 · Accessibility and compatibility
+
+| M12 | Work and checks |
 |---|---|
-| 216 | Complete common tasks with keyboard alone and check screen reader announcements and focus return. |
-| 217 | Test zoom, contrast, reduced motion, touch targets and non-colour cues. |
-| 218 | Profile mature settlements, long histories and replay performance. |
-| 219 | Load older saves and verify settings, delegation, crew orders and story continuity. |
-| 220 | Repeat responsive checks from 320px and tablet through laptop, desktop and 4K. |
-| 221 | Play a fresh guided campaign through the Hearthstone decision. |
-| 222 | Test the alternative ending, archived outcomes and continued play. |
-| 223 | Resolve campaign blockers and add regression cases for the final fixes. |
-| 224 | Reconcile the guide, changelog and known limitations with the tested build. |
-| 225 | Verify GitHub Pages against the release commit and record outstanding risks. |
+| 216 | Name Market and caravan transactions by item and price. Expose the balance as a live status. Exercise keyboard purchases, sales, menu and inbox focus return. |
+| 217 | Increase small touch targets, respect reduced motion in tutorial jumps and highlights, and distinguish focus and selection in forced colours. Check enlarged type and alignment words and emblems. |
+| 218 | Keep completed replay blocks mounted, reuse unchanged playback state and reuse filtered diaries when expanding history. Check forward and backward seeks against the full log. |
+| 219 | Exercise every earlier save schema. Check delegation limits, a chosen leader, retreat rules and a diary milestone through migration and a second load. Check interface preferences independently. |
+| 220 | Exercise narrow phones, tablet, landscape, laptop, desktop and 4K. Fit the Market into a 320 px viewport with and without stock. |
 
-**Carry into M13** · Measure late-game gold after construction ends, raid pressure against capped defences and high-level perk variety across multiple campaigns before changing balance.
+### M12.221–225 · Expedition preparation and Pit navigation
+
+| M12 | Delivered |
+|---|---|
+| 221 | Crew, Orders, Equipment, Readiness, Depart and Saved share one draft. Switch steps or open an individual Gear sheet and return without losing changes. The guided opening takes players to the right step. |
+| 222 | Keep the objective visible, including rescues, seals, challenges and the correct heart. Expose hunting and stair controls. Estimate full routes with short and long floors, cage travel and possible early completion of a hunt. Retain the established search date. |
+| 223 | Separate defence and floor pressure. Open one Pit panel at a time, select a floor, jump to a gateway, filter seals and open Research. The tally clue sends crews to floor 5, the Old Delve, to recover a shard for floor 4, the Flooded Shafts. |
+| 224 | Offer Update before Save as when modifying a saved crew. Retain the portrait and order confirmation and temporary lineup protection. Lay out rotation advice across available desktop width. |
+| 225 | Exercise four and ten adventurers at all six sizes. Check a changed crew, cancellation, order retention, Gear focus return, Pit filters and Research. Give readiness its own line below the defence forecast. |
+
+**Measured in Chromium** · Same M11.125 day-100 save, four heroes, default interface scale, first draft and defence views. Values are CSS pixels. Phones and tablet use document height. Wider screens use the scrolling destination’s height. The other tester’s 21-screen late-game draft came from a different save.
+
+| Viewport | Draft before → Crew now | Pit before → Defence now |
+|---|---|---|
+| 320 × 640 | 7,955 → 2,746 | 2,658 → 2,392 |
+| 390 × 844 | 7,183 → 2,538 | 2,528 → 2,204 |
+| 768 × 1024 | 5,472 → 2,007 | 2,226 → 1,838 |
+| 1366 × 768 | 3,765 → 1,523 | 1,934 → 1,621 |
+| 1920 × 1080 | 3,396 → 1,437 | 2,007 → 1,601 |
+| 3840 × 2160 | 4,090 → 2,093 | 2,685 → 2,093 |
+
+From Town, Guild → Prepare expedition → Send them down takes three taps before any confirmation. Orders adds one tap. The tutorial, blocked departures and a final confirmation can require additional actions. Individual steps still scroll for large parties.
+
+**Floor 5 timing check** · A 75% hunt with a level 4 cage previously quoted 87 hours, including 60 for side tunnels. Kills on the main route count towards the hunt. A day-100 departure now shows days 101–104 for different route lengths, with day 103 used for planning and day 104 for an overdue search. Retreat can shorten the trip further. No hidden outcome or monster population is read.
+
+### M12.226–250 · Remaining campaign work
+
+| Planned | Acceptance check |
+|---|---|
+| 226 | Use the picked leader and the same command calculation on the saved card, draft and confirmation. Regress the contradictory 6/7 warning. |
+| 227 | Explain Doubted separately from exceeding capacity. Show remaining trips and effective risk even at 7.5/8. |
+| 228 | Before sending, name those at risk, show the trigger and conditional odds, and offer a leader change or smaller crew. Verify the reported 35% cap against the rules. |
+| 229 | Lead with missing names in Morning orders, reports and endings. Count everyone who departed, including deserters. Preserve the ten out, nine home case and distinguish witnesses from losses. |
+| 230 | Show trust, refusal and payment before recommending a replacement. Test Ylva's costly substitution, Baird's departure and Bjarne's next trip. Fix doubled articles in desertion text. |
+| 231 | Compare equipped weapons with upgrades in store and at the Market. Show affordable improvements beside Kit out. |
+| 232 | Explain physical and spell changes, lost abilities and meaningful trade-offs. Check starter swords and a Fine staff for a caster. |
+| 233 | Show a clear completed state when the perk pool runs out. Hide impossible Learn actions. |
+| 234 | Separate free stat points from perk choices and show the outstanding step on high-level heroes. |
+| 235 | Check levels 10–12 with full and empty stores, limited gold and no remaining perks. Preserve class preview and training advice. |
+| 236 | Make retirement targets optional, snoozable and sensitive to service. Avoid a daily prompt for 100 days. Preserve the farewell, workplace visit and inheritance. |
+| 237 | Review clustered pay requests, persistent investigations and missed leave deadlines. Group routine work while keeping personal stakes visible. |
+| 238 | Vary supper choices, shared gear descriptions and friendship anecdotes across the guild. Keep alignment voices distinct. |
+| 239 | Attribute alignment evidence and farewell quotations to the right people. Remove duplicated workshop separators. Review near-identical recruits while keeping saved portraits intact. |
+| 240 | Test long callbacks, including the day 66 choice remembered on days 141 and 260, grief after resurrection and a retired hero's unfinished trail. |
+| 241 | Sequence death, desertion, victory and raid notices. Closing a notice should have an explicit outcome. Regress Edwin's death over the ending and the resurfacing death notice. |
+| 242 | Give funeral readings descriptive titles, remove duplicates and retain distinct memories on the same day. |
+| 243 | Name rescuers and survivors in the morning result. Preserve the suggested search party and overdue warning. |
+| 244 | Preserve unsaved delegation edits or warn before discarding them. Check keyboard, phone and slot changes. |
+| 245 | Explain the next stone, deeper stair and source of raids after shutdown. Recheck Diggings raids after day 207 and the Coalstone transition. |
+| 246 | Run a fresh guided campaign through the Hearthstone with a small crew. Recheck seals, spending, deaths and retirement. |
+| 247 | Run a larger rotation through the Coalstone and enter the Emberstone floors. Exercise command pressure and rescue. |
+| 248 | Check the alternative ending, bound stones, archive, reload and continued play. Resolve blockers and retain regression cases. |
+| 249 | Repeat device, keyboard, zoom, contrast, assistive technology and performance checks on a mature save. Reconcile guide and changelog with observed behaviour. |
+| 250 | Verify the deployed GitHub Pages build against the release commit and document outstanding risks. |
+
+**Carry into M13** · Compare net earnings, repairs, gifts, wages, resurrection and building spend across crew sizes before changing income. Explore late equipment, perks, leadership for ten, trust recovery, former guild members and underground settlements. Measure floor 6–7 combat, first-attempt bearer victories and raids against capped defences before tuning difficulty. One run lost Edwin twice and the other lost nobody in combat below the Hearthstone.
 
 ### M12.40 · Screen checks
 
