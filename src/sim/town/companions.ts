@@ -1,3 +1,4 @@
+import {draw} from "./episodes";
 import {jointReturn} from "./lives";
 import {wordSpreads} from "./leadership";
 import {growTogether,fulfilTributes,memory} from "./legacy";
@@ -24,7 +25,7 @@ export type Bond = {
 export type Request = {
   advocate?:string; joint?:boolean; extended?:boolean;
   id: string; who: string; friend: string; name: string; day: number;
-  reason: string; state: "open" | "later" | "accepted" | "declined" | "together" | "apart" | "settled" | "expired";
+  phrasing?:number; reason: string; state: "open" | "later" | "accepted" | "declined" | "together" | "apart" | "settled" | "expired";
   skipped?:boolean; price?:number|null; prior?:number; proof?:boolean; repair?:boolean;
   target?:number; deadline?:number; mayLeave?:boolean; missed?:boolean;
   agreed?: boolean; outing?: string; answered?: number;
@@ -383,5 +384,5 @@ export function rememberCrew(ix: Index,t: TownState,o: Outing, discoveries?:impo
     b.connection && b.returns<2 ? b.name+" is my "+b.connection+". I knew them before I joined." :
     "We’ve come home together "+(b.returns===1?"once":b.returns===2?"twice":b.returns===3?"three times":b.returns+" times")+".";
   const m=opinion(t,h.id);
-  book.requests.push({id:"crew-"+o.id,prior:m.breaches,proof:m.breaches>=2 && m.score<0,...(target ? {target} : {}),who:h.id,friend:b.id,name:b.name,day:t.day,reason,state:"open"});
+  book.requests.push({id:"crew-"+o.id,phrasing:draw(t,"crew-request",8),prior:m.breaches,proof:m.breaches>=2 && m.score<0,...(target ? {target} : {}),who:h.id,friend:b.id,name:b.name,day:t.day,reason,state:"open"});
 }

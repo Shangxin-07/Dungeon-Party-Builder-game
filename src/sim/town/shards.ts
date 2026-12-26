@@ -91,13 +91,17 @@ export const shardsHeld = (town: TownState, set: ShardSetDef) => town.materials[
  * A trip's shards are found (DESIGN.md §20): on the day the town hears of the
  * trip, whether they came home or lie below with a lost party. `home`: news.
  */
-export function noteShards(ix: Index, t: TownState, result: ExpeditionResult, home: boolean): void {
+export function noteShards(ix: Index, t: TownState, result: ExpeditionResult, home: boolean, crew?: string): void {
   for (const id of result.shards ?? []) {
     if (!shardPlaces(ix).has(id)) continue;
-    t.shards[id] = { ...t.shards[id], found: t.day };
+    t.shards[id] = { ...t.shards[id], found: t.day, ...(home && crew ? {recoveredBy:crew} : {}) };
   }
   if (!home) return;
   trackHunt(ix,t,result);
+  for(const id of new Set(result.shards??[])){
+    const place=shardPlaces(ix).get(id);
+    if(place?.source.kind==="bearer")news(t,ix.monster(place.source.monster).name+" defeated in "+ix.floor(place.source.floor).name+". The crew brought the shard home.","story");
+  }
   // The valley hears of every shard the guild brings home (M8.19).
   gainRenown(ix, t, "shard", (result.shards ?? []).filter((id) => shardPlaces(ix).has(id)).length);
   const sets = new Set((result.shards ?? []).flatMap((id) => shardPlaces(ix).get(id)?.set ?? []));

@@ -476,6 +476,7 @@ interface OfferCommon {
   days: number;
   /** Not before this town day. */
   minDay?: number;
+  minFloor?: number;
   /** Only with this building standing. */
   needs?: string;
 }

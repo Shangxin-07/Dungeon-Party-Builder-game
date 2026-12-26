@@ -1,3 +1,4 @@
+import {SiteArt} from "./BuildingPicture";
 import { benchActivity } from "./map/activity";
 import {EQUIP_SLOTS} from "../../sim/hero";
 import {describeItem} from "./shared";
@@ -120,15 +121,22 @@ function Shop({
     .sort((a, b) => stoneFloor(a.recipe) - stoneFloor(b.recipe));
   return (
     <section className="workshop" id={"bench-"+id}>
-      <h3>
-        {def.name}{" "}
+      <h3 className="site-heading">
+        <SiteArt building={def} level={town.buildings[id]??0}/>
+        <span>{def.name} · Level {town.buildings[id]}<br/>
         <span className="muted small">
           {seats - availableBenches(ix, town, id) + settlers}/{seats} {seats === 1 ? "bench" : "benches"}
         </span>
+        </span>
       </h3>
+      <div className="bench-state" data-paused={activity.needsWorker||activity.waiting}>
+        {front&&<ItemIcon id={front.makes} size={24}/>}
+        <strong>{activity.state}{front&&" · "+activity.percent+"%"}</strong>
+        {front&&<progress value={activity.percent} max={100} aria-label={recipeWords(ix,front)}/>}
+      </div>
       {town.delegation?.production?.[id]&&<p className="small">Standing order · Keep {town.delegation.production[id]!.target} × {ix.item(ix.recipe(town.delegation.production[id]!.recipe).makes).name} in store{town.delegation.paused?" · Paused":""}</p>}
       {front && <p className="small">
-        {recipeWords(ix,front)} · {activity.waiting?"Awaiting parts":activity.needsWorker?"Paused · no active worker":"Expected day "+activity.day}
+        {recipeWords(ix,front)}{activity.day && " · Expected day "+activity.day}
         {cover && <button className="btn small" onClick={()=>act(t=>staffPausedBench(ix,t,id,cover.job,cover.spare.id))}>
           {cover.release?"Replace "+town.roster.find(h=>h.id===cover.release)?.name+" with ":"Assign "}{cover.spare.name} until reassigned
         </button>}
@@ -264,15 +272,7 @@ function RecipeList({
         const batch=stones?0:Math.min(3,batchLimit(ix,town,id,r.id));
         return (
           <li key={r.id} className={`recipe${ready && !why ? "" : " recipe-off"}`}>
-            {/* A seal stone has no picture of its own: its floor's shard stands in. */}
-            <ItemIcon
-              id={
-                stones
-                  ? (Object.keys(r.materials).find((m) => m.startsWith("shard-")) ?? r.makes)
-                  : r.makes
-              }
-              size={28}
-            />
+            <ItemIcon id={r.makes} size={28} />
             <button
               type="button"
               className="btn small"
@@ -297,7 +297,7 @@ function RecipeList({
               </button>}
               {plan&&plan.rows.some(row=>row.source)&&<details>
                 <summary>Component plan · {plan.total} gold remaining including final job</summary>
-                {plan.rows.map(row=><div key={row.id}>{ix.item(row.id).name} · {row.have}/{row.need} in store
+                {plan.rows.map(row=><div key={row.id}><ItemIcon id={row.id}/>{ix.item(row.id).name} · {row.have}/{row.need} in store
                   {row.queued>0&&" · "+row.queued+" queued"}
                   {row.source&&" · "+ix.building(row.source.workshop).name}
                   {row.batches>0&&" × "+row.batches}

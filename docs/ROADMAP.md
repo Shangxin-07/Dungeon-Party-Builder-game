@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.200 · Reserves and development** · [Audit and three town concepts](M12.1.md) · **Next up · M12.201–205, retirement and service**
+**M12.215 · Art and visual consistency** · [Audit and three town concepts](M12.1.md) · **Next up · M12.216–220, accessibility and compatibility**
 
 ## M12 · Bringing the world to life
 
@@ -46,9 +46,9 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 186–190 | Navigation and replay · complete | Compact administration, keyboard focus, touch controls, responsive layouts and a dedicated replay. |
 | 191–195 | Decisions in the inbox · complete | Answer personal requests in place with context and consequences. |
 | 196–200 | Reserves and development · complete | Fill vacancies, review simultaneous returns and simplify training. |
-| 201–205 | Retirement | Give long service a visible future, a farewell and a place in guild history. |
-| 206–210 | Story variety and discoveries | Reduce repeated lines and celebrate significant victories. |
-| 211–215 | Art and visual consistency | Replace placeholder art and review important moments. |
+| 201–205 | Retirement and service · complete | Give long service a visible future, a farewell and a place in guild history. |
+| 206–210 | Story variety and discoveries · complete | Reduce repeated lines and celebrate significant victories. |
+| 211–215 | Art and visual consistency · complete | Replace placeholder art and review important moments. |
 | 216–220 | Accessibility and compatibility | Exercise keyboard, zoom, motion, performance, saves and device coverage. |
 | 221–225 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
 
@@ -476,25 +476,40 @@ The M12.180 day-240 playtest exposed problems on mature Guild pages and in decis
 | 199 | Identify same-day reports by crew and members. Reopen retained reports from the index above the debrief. |
 | 200 | Review level-ups together. Save a plan per hero and confirm the batch or choose individual upgrades manually. |
 
-### Next work · M12.201–225
+### M12.201–205 · Retirement and service
+
+| Done | What changed |
+|---|---|
+| 201 | Morning orders names a veteran and their ambition from two trips before their current target. Clearing the early reminder leaves the eligibility notice intact. |
+| 202 | Guild → Roster → Retirement & service shows careers, preferred roles, obligations and post benefits. Confirm the permanent departure, review vacancies and choose who carries on unfinished stories. |
+| 203 | A farewell shows the veteran’s portrait, their words and a commemorative gift from a companion or the guild. Reopen it in the roster. |
+| 204 | Visit former adventurers at the Blacksmith, Tavern or Guild Hall. An old companion at home can catch up once a week while the workplace is open. Both diaries remember the visit. |
+| 205 | Town history records retirement and dismissal separately from deaths. Journal → Service shows roles and farewells. Newly archived guilds keep the service roll. |
+
+### M12.206–210 · Story variety and discoveries
+
+| Done | What changed |
+|---|---|
+| 206 | Heroes ask for a specific weapon upgrade from the shop or stash. The guild remembers recent requests. |
+| 207 | More friendship moments, gifts and alignment encounters. Heroes explain a companion request with one motive. |
+| 208 | At most one new pay request opens each day. Contracts favour jobs unseen for three weeks, including a footbridge and ferry lights. |
+| 209 | Local family and friend visits take one day. Family scenes vary and letters follow the personal trail and original alignment. |
+| 210 | Morning orders and reports call out recovered shards, naming the bearer or discovery and the seal it advances. Town history keeps the crew’s name after reports expire. |
+
+### M12.211–215 · Art and visual consistency
+
+| Done | What changed |
+|---|---|
+| 211 | Audited all 427 catalogue items. The 261 rune variants already use their base weapon with a rune overlay. The remaining gaps were 13 materials and 18 Seal Stones. A rendering test now catches initials across the catalogue. |
+| 212 | Added a [4 × 4 icon sheet](../src/ui/art/icons/components.png). Thirteen components have individual art. Cleansed stones glow blue and bound stones wear chains. Floor names remain visible in recipes. |
+| 213 | The directory and workshops use the map’s building sprites. Cards mark upgrade stages even when two levels share a frame. Workshop output, progress and blockers appear together. Only productive benches count as running. |
+| 214 | A sealed envelope marks decisions and a gold laurel honours shard recoveries and retirement toasts. Each keeps its written heading. |
+| 215 | Reviewed the new art at 18–30 px and checked directory, expedition and hero sheet layouts. Kept the layered portrait system and alignment badges. |
+
+### Next work · M12.216–225
 
 | Planned | What players should be able to do |
 |---|---|
-| 201 | Hear about retirement eligibility and ambitions in advance. |
-| 202 | Discuss retirement with a career summary and clear permanent consequences. |
-| 203 | Mark a departure with a farewell, companions and gifts. |
-| 204 | Meet former heroes in their town occupations and keep relationships alive. |
-| 205 | Recognise service in guild history and distinguish retirement from death or dismissal. |
-| 206 | Receive equipment requests grounded in actual kit and guild-wide dialogue history. |
-| 207 | Hear more varied friendship, gift, ambition and alignment conversations. |
-| 208 | See staggered pay requests and a more varied mix of contracts. |
-| 209 | Follow consistent family, travel and local leave stories with coherent letters. |
-| 210 | Celebrate a named shard bearer’s defeat or major discovery separately from ordinary loot. |
-| 211 | Audit missing icons, placeholders and letter fallbacks at actual display sizes. |
-| 212 | Replace initials for grave ash, votive silver, eel hide, fang steel and ash salt with matching item art. |
-| 213 | Identify buildings, workshop activity and upgrade stages visually. |
-| 214 | Recognise important decisions and celebrations through consistent presentation. |
-| 215 | Review visual consistency across town, expeditions and character sheets. Preserve portrait variety. |
 | 216 | Complete common tasks with keyboard alone and check screen reader announcements and focus return. |
 | 217 | Test zoom, contrast, reduced motion, touch targets and non-colour cues. |
 | 218 | Profile mature settlements, long histories and replay performance. |

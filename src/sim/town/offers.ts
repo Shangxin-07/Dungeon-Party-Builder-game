@@ -48,6 +48,7 @@ const offerDef = (ix: Index, o: Offer): OfferDef => ix.offer(o.def);
 
 /** Could this offer turn up today? */
 function canTurnUp(t: TownState, def: OfferDef): boolean {
+  if (def.minFloor && t.dungeon.floors.length < def.minFloor) return false;
   if (def.minDay && t.day < def.minDay) return false;
   if (def.needs && !standing(t, def.needs)) return false;
   if (def.kind === "petition" && def.minFolk && t.folk.count < def.minFolk) return false;
@@ -100,9 +101,16 @@ export function offersDay(ix: Index, t: TownState, names: readonly string[]): vo
     if (!rng.chance(rules.chancePerDay + total(ix, t, "offerChance") / 100)) return undefined;
     const options = ix.lib.offers.filter((d) => canTurnUp(t, d));
     if (!options.length) return undefined;
-    return pickWeighted(rng, options);
+    // Rotate recurring town work. Keep the dice for caravans and visitors unchanged.
+    const fresh=options.filter(d=>{
+      if(d.kind!=="contract"&&d.kind!=="petition")return true;
+      const last=t.sceneCounts?.["job/"+d.id];
+      return last===undefined||t.day-last>=21;
+    });
+    return pickWeighted(rng, fresh.length?fresh:options);
   });
   if (!def) return;
+  if(def.kind==="contract"||def.kind==="petition")(t.sceneCounts??={})["job/"+def.id]=t.day;
   const hero = visitorHero(ix, t, def, names);
   const o: Offer = {
     id: `x${t.nextThingId++}`,

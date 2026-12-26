@@ -25,14 +25,19 @@ import {TownError,type TownState} from "./state";
 import {voice} from "./voice";
 
 export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
-type Role=typeof roles[number];
+export type Role=typeof roles[number];
+export type Retiree={
+  hero:Hero;role:Role;day:number;farewell?:string;
+  gift?:string;guest?:{id:string;name:string;returns:number};
+  reunion?:{day:number;visitor:string;name:string;text:string;count:number};
+};
 export type Settlement={
   dreams?:Record<string,Role>;
   archives?:TownState["parties"];
   announced?:string[];
   wallets:Record<string,number>;
   called:string[];
-  retired:{farewell?:string;hero:Hero;role:Role;day:number}[];
+  retired:Retiree[];
   visits:number;
   careful?:boolean;
 };
@@ -215,8 +220,13 @@ const keepsakes:((x:Hero)=>string)[]=[
   x=>"I had a wooden hen made for "+x.name+". Squeeze the tail and it pecks.",
   x=>"Six pear drops for "+x.name+". One for every pocket.",
   x=>x.name+" laughed at the tiny broom. It’s for sweeping crumbs out of a pack.",
-  x=>"I got "+x.name+" a pair of bone needles. The eyes are big enough to see by firelight."
-    ];
+  x=>"I got "+x.name+" a pair of bone needles. The eyes are big enough to see by firelight.",
+  x=>"I found a thimble for "+x.name+". The old one had daylight through it.",
+  x=>x.name+" likes the hard pears. I found the last two on the stall.",
+  x=>"I got "+x.name+" a little folding ruler. We measured everything at supper.",
+  x=>"A pocket mirror for "+x.name+". It’s got a hare on the back.",
+  x=>"I gave "+x.name+" a blue wool cap. It came down over both eyes.",
+ ];
 
 
 export const trips=(t:TownState,h:Hero)=>t.records[h.id]?.trips??0;
@@ -341,14 +351,68 @@ export function succession(town:TownState,slot:number,id?:string,formerId?:strin
   memory(t,x,"Joining "+p.name,"I’m taking "+gap.name+"’s place in "+p.name+".");
   return t;
 }
+export function serviceNotice(t:TownState){
+  if(t.camp||t.closed)return;
+  const goals=dreams(t);
+  return t.roster.flatMap(h=>{
+    const left=retireAt(t,h)-trips(t,h);
+    const phase=left>0?"soon" as const:"ready" as const;
+    const seen=t.records[h.id]?.retirementSeen;
+    if(h.porter||h.untrained||left>2||seen==="ready"||seen===phase)return [];
+    return [{h,left,phase,role:goals[h.id]!}];
+  }).sort((a,b)=>a.left-b.left)[0];
+}
+
+export function weeklyBenefit(t:TownState,h:Hero,role:Role){
+  const original=h.favourite==="tavern"?"Innkeeper":h.classId==="fighter"?"Blacksmith":
+    ["mage","cleric"].includes(h.classId)?"Advisor":"Innkeeper";
+  return (t.settlement?.dreams?.[h.id]??(t.roster.some(x=>x.id===h.id)?dreams(t)[h.id]:original))===role?2:1;
+}
+
+export function visitors(t:TownState,id:string){
+  const away=awaySet(t);
+  const bonds=t.companions.bonds[id]??[];
+  return t.roster.filter(h=>!away.has(h.id)&&h.condition==="ok"&&
+    bonds.some(b=>b.id===h.id&&(b.returns||b.connection||b.relationship)));
+}
+
+export function visitRetiree(town:TownState,id:string,visitor:string){
+  const t=edit(town),r=t.settlement?.retired.find(x=>x.hero.id===id);
+  const h=visitors(t,id).find(x=>x.id===visitor);
+  if(!r||!h||t.closed||!standing(t,workplace(r.role))||t.day< (r.reunion?.day??r.day)+7)
+    throw new TownError("Wait for a friend at home and an open workplace.");
+  const bond=t.companions.bonds[id]!.find(b=>b.id===visitor)!;
+  const count=(r.reunion?.count??0)+1;
+  const lines={
+    Innkeeper:["still knows how I take my tea.","saved me the heel of the loaf. We used to fight over it.","let me lick the spoon while the kitchen was empty."],
+    Advisor:["left a blank space on the map for me to fill in.","asked me to check the names in the old roll.","kept our first report, spelling mistakes and all."],
+    Blacksmith:["still knows the shape of my hand. The grip fits perfectly.","let me work the bellows until the rain stopped.","showed me a crooked nail from the old gate."]
+  }[r.role];
+  const shared=bond.rescues?" We still remember the rescue.":bond.returns?
+    " We made it home together "+(bond.returns===1?"once":bond.returns+" times")+".":"";
+  const reply=bond.relationship==="rivals"?" We still disagree about who was braver.":
+    h.alignment==="evil"?" I missed that stubborn bastard.":" I’d forgotten how much I missed those talks.";
+  const text=r.hero.name+" "+lines[(count-1)%lines.length]+(count===1?shared:count===2?reply:"");
+  r.reunion={day:t.day,visitor,name:h.name,text,count};
+  memory(t,h,"Visiting "+r.hero.name,text);
+  memory(t,r.hero,"An old companion",h.name+" came to see me at work.");
+  return t;
+}
+
 export function retire(town:TownState,id:string,role:Role,heir?:string){
   const t=edit(town),h=t.roster.find(p=>p.id===id);
   if(!h||!roles.includes(role)||retireBlock(t,h,role))throw new TownError("Retirement unavailable.");
   const callings=life(t).dreams=dreams(t);
-  const friend=successors(t,id)[0];
+  const home=new Set(visitors(t,id).map(v=>v.id));
+  const friend=successors(t,id).find(x=>home.has(x.id));
   const bond=t.companions.bonds[id]?.find(b=>b.id===friend?.id);
   const line=role==="Innkeeper"?"I’ll leave a lamp lit until the last of you is home.":role==="Advisor"?"This time I’ll be the one reading the reports. Bring everyone back.":"I know where a blade breaks. I’ll make yours hold.";
-  const farewell=line+(friend&&bond?" "+friend.name+" · "+(bond.connection==="cousin"?"Family looks after family. I’ll make you proud.":bond.connection?"You got me through the door. I’ll take it from here.":"After "+bond.returns+" trips together, who’s going to watch my back?"):"");
+  const goodbye=bond?.relationship==="rivals"?"You’ll have to find someone else to argue with.":
+    bond?.connection==="cousin"?"Family looks after family. I’ll make you proud.":
+    bond?.rescues?"I’m here because you came back for me.":
+    bond?.returns?"After "+bond.returns+(bond.returns===1?" trip":" trips")+" together, who’s going to watch my back?":
+    "Save me a seat at supper.";
+  const farewell=line+(friend?" "+friend.name+"… "+goodbye:"");
   const without=(ids:string[])=>ids.filter(i=>i!==id);
   for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);h.equipment={};h.pack=[];
@@ -364,7 +428,15 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
   if(t.stories?.need?.who===id)delete t.stories.need;
 
   reconcile(t);
-  life(t).retired.push({hero:h,role,day:t.day,farewell});
+  const gift={
+    Innkeeper:"a serving board carved with the outline of a pit lamp",
+    Advisor:"a leather map case stamped with the guild seal",
+    Blacksmith:"a brass stamp for signing finished work"
+  }[role];
+  const guest=friend&&bond?{id:friend.id,name:friend.name,returns:bond.returns}:undefined;
+  life(t).retired.push({hero:h,role,day:t.day,farewell,gift,guest});
+  if(friend&&guest)memory(t,friend,"A toast to "+h.name,"I gave "+h.name+" "+gift+". We saved a place at the table.");
+  if(t.trainingPlans)delete t.trainingPlans[id];
   memory(t,h,"A new calling","I’ve hung up my kit. "+(role===callings[id]?"Always wanted this job. ":"")+"I’m your "+role+" now.");
   memory(t,h,"Farewell · "+role,farewell);
   let result=t;
@@ -408,9 +480,7 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   if(t.day%7===0&&crew.length)spend(ix,t,crew[(t.day/7)%crew.length]!);
   for(const {hero,day,role} of t.settlement?.retired??[]){
     if(t.day<=day||(t.day-day)%7||!standing(t,workplace(role)))continue;
-    const original=hero.favourite==="tavern"?"Innkeeper":hero.classId==="fighter"?"Blacksmith":
-      ["mage","cleric"].includes(hero.classId)?"Advisor":"Innkeeper";
-    const bonus=(callings[hero.id]??original)===role?2:1;
+    const bonus=weeklyBenefit(t,hero,role);
     if(role==="Blacksmith")t.materials["iron-bands"]=(t.materials["iron-bands"]??0)+bonus;
     else for(const h of home)if(role==="Innkeeper"||trips(t,h)<5)nudgeMorale(ix,h,bonus,hero.name+" · "+role,t.day);
     news(t,hero.name+" · "+(role==="Blacksmith"?bonus+" iron bands forged.":"+"+bonus+" morale for "+(role==="Advisor"?"new hands":"everyone")+" at home."),"good");

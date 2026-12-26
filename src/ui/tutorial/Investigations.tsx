@@ -1,3 +1,4 @@
+import {Moment} from "../art/Moment";
 import {Portrait} from "../art/Portrait";
 import {Badge} from "../town/Alignment";
 import {showFold} from "../Fold";
@@ -42,6 +43,7 @@ export function CaseFile({town,act,q,close}:{town:TownState;act:Act;q:Investigat
       (x.closed===q.closed&&(x.decisionOrder??0)<(q.decisionOrder??0))))
     .sort((a,b)=>(b.closed??0)-(a.closed??0)||(b.decisionOrder??0)-(a.decisionOrder??0))[0];
   const ready=hero&&!hold&&!q.outcome&&!heir;
+  const decision=!q.outcome&&(heir||(ready&&!field));
   return <article className="case-file" aria-label={clue[0]}>
     <div className="case-heading">
       {hero&&<Portrait hero={hero} size={52}/>}
@@ -51,7 +53,7 @@ export function CaseFile({town,act,q,close}:{town:TownState;act:Act;q:Investigat
         {q.origin!==q.name&&<small> · Started by {q.origin}</small>}
       </div>
     </div>
-    <div className="case-stage" role="status">{stage}{!q.outcome&&" · No deadline"}</div>
+    <div className={decision?"case-stage decision-status":"case-stage"} role="status">{decision&&<Moment kind="decision"/>}{stage}{!q.outcome&&" · No deadline"}</div>
     <small>{investigationDates(q)}</small>
     {hold&&<p className="warn">{hold}</p>}
     {quiet&&<p>{q.name} has personal matters on their mind. You can still discuss the case here.</p>}

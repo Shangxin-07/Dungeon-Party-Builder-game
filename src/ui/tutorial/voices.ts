@@ -23,12 +23,19 @@ export function companionWords(h: Hero,q: Request) {
 
   if (q.state==="declined") return h.alignment==="good" ?
     "I understand. Please look after "+n+" while I’m away." : "Right. I’ll tell "+n+" myself.";
+  const index=q.phrasing??0;
+  const glory=[
+    "I want a witness when I do something worth singing about.","I want us both in the song this time.",
+    "The next good story ought to have our names in it.","I’ve got a reputation to earn.",
+    "Someday they’ll tell the new hands about us.","I’d like to give the tavern something to talk about.",
+    "I want a name they remember past payday.","I’d like to be the one they cheer for once."
+  ][index]!;
   const why=h.morale<35 ? "I’m barely holding it together." :
     h.backstory==="miners-child" ? "I still think of the last shift my father worked." :
     h.backstory==="deserter" ? "I’ve had enough of marching with strangers." :
     h.motivation==="gold" ? "I know I’ll get my share." :
     h.motivation==="knowledge" ? "I need someone I trust while I take notes." :
-    h.motivation==="glory" ? "I want a witness when I do something worth singing about." :
+    h.motivation==="glory" ? glory :
     "We look after each other.";
   const ask=h.alignment==="evil" ? (h.classId==="mage" ?
     "Put "+n+" on my next expedition. I decide who guards me while I cast." :
@@ -41,9 +48,7 @@ export function companionWords(h: Hero,q: Request) {
   // The cleric and mage already give a reason in their own words.
   const specific=(h.alignment==="good" && h.classId==="cleric") ||
     (h.alignment==="evil" && h.classId==="mage");
-  const ambition=q.target ? (h.motivation==="knowledge" ?
-    "I want to finish my notes. " : "I want to make a name for myself. ")+
-    "Aim for floor "+q.target+" or deeper. " : "";
+  const ambition=q.target ? "Aim for floor "+q.target+" or deeper. " : "";
   const past=q.proof?"Keep your promises. I want to see the orders. ":q.prior?"I remember the last time you let me down. ":"";
   return past+ask+" "+ambition+q.reason+(specific && h.morale>=35 ? "" : " "+why);
 }

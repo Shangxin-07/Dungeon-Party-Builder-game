@@ -1,3 +1,5 @@
+import {Moment} from "../art/Moment";
+import {serviceNotice} from "../../sim/town/settlement";
 import { awaySet } from "../../sim/town";
 import { OpeningDay } from "./map/Opening";
 import { TownMap } from "./TownMap";
@@ -11,7 +13,7 @@ import { openInbox } from "../tutorial/Inbox";
 import { Badge, Mix } from "./Alignment";
 import { awayLine } from "./Away";
 import { crewReadiness, formationRisk, rescueTiming, staffing } from "./overviewStatus";
-import { casualties, reportLine, type SaleChoices } from "./casualties";
+import { shardHonours, casualties, reportLine, type SaleChoices } from "./casualties";
 import { filedReadiness } from "./advice";
 import type { Need } from "./needs";
 import {delegationStatus} from "./Delegation";
@@ -76,6 +78,7 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
     const timing=!site.visitor&&rescueTiming(town,site);
     return timing?[{...timing,site}]:[];
   }).sort((a,b)=>a.first-b.first);
+  const veteran=serviceNotice(town);
   const reports=town.trips.filter(t=>t.back===town.day).sort((a,b)=>Number(!!casualties(b))-Number(!!casualties(a)));
   const orders=needs.filter(n=>(n.key!=="losses"||!reports.length)&&(n.key!=="lost"||!rescue.length))
     .sort((a,b)=>Number(b.tone==="warn")-Number(a.tone==="warn"));
@@ -121,8 +124,12 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
         <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
       {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
+        {shardHonours(t).map(s=><span className="shard-honour" key={s.id}><strong><Moment kind="honour"/>{s.title}</strong><small>{s.detail}</small></span>)}
         <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →
         {reports.length>1&&<small className="report-names">{t.party.map(h=>h.name).join(", ")}</small>}</button>)}
+      {veteran&&<button onClick={()=>showFold("roster","retirement")}>
+        <strong>{veteran.h.name} · {veteran.role} ambition</strong> · {veteran.left>0?veteran.left+(veteran.left===1?" trip":" trips")+" to retirement target":"Retirement target reached"} · Review service →
+      </button>}
       {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
         <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
       {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}

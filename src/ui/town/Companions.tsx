@@ -160,7 +160,9 @@ export function Memories({town,h,act}:MemoryProps) {
 export function companionsFor(town:TownState,h:Hero) {
   const bonds=town.companions.bonds[h.id]??[];
   const peers=new Map(town.roster.filter(p=>p.id!==h.id).map(p=>[p.id,p]));
-  const ties=new Map([...peers].map(([id,p])=>[id,tieBetween(ix,h,p)]));
+  const known=new Map(peers);
+  for(const r of town.settlement?.retired??[])known.set(r.hero.id,r.hero);
+  const ties=new Map([...known].map(([id,p])=>[id,tieBetween(ix,h,p)]));
   const byId=new Map(bonds.map(b=>[b.id,b]));
   const ids=new Set([...byId.keys(),...[...ties.keys()].filter(id=>ties.get(id))]);
   return [...ids].map(id=>({id,peer:peers.get(id),tie:ties.get(id),bond:byId.get(id)}))
@@ -197,12 +199,13 @@ export function Bonds({town,h,rows=companionsFor(town,h),visit}:MemoryProps & {
     return <details className="bond-entry" key={id}>
       <summary>
         <span className="bond-person">
-          {peer&&<Portrait hero={peer} size={42}/>}
-          <span><strong>{peer?.name??b?.name}</strong> {peer&&<Badge hero={peer} mini/>}
+          {(peer||retired)&&<Portrait hero={peer??retired!.hero} size={42}/>}
+          <span><strong>{peer?.name??retired?.hero.name??b?.name}</strong> {peer&&<Badge hero={peer} mini/>}
             <small>{label}{b&&trust(b)>=2?" · trusted":""}
               {b?.returns?" · "+b.returns+(b.returns===1?" return":" returns"):""}
               {memorial?" · "+memorial.fate+" day "+memorial.day:retired?" · retired as "+retired.role:!peer?" · absent":""}
             </small>
+            {retired?.reunion?.visitor===h.id&&<small>Visited day {retired.reunion.day} · {retired.reunion.text}</small>}
             {effects.map(line=><small className="pair-effect" key={line}>{line}</small>)}
           </span>
         </span>

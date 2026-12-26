@@ -64,12 +64,20 @@ export function culture(t:TownState){
   const score=(t.personal?.care??0)+(t.leadership?.score??0);
   return score>=3?"Look after our own":score<=-3?"Orders above all":"Finding our feet";
 }
+export function leaveDays(t:TownState|undefined,q:Need){
+  if(q.recovery)return 1;
+  const home=q.personId&&t?.people?.[q.personId]?.life?.home;
+  if(home&&t?.homes?.[home]?.local&&(q.kind==="family"||q.kind==="friend"))return 1;
+  return trips[q.kind].days;
+}
+
 export function needWords(h:Hero,q:Need,t?:TownState) {
+  const days=leaveDays(t,q);
   if(q.recovery)return q.recovery.ask+" One day off. Leave by day "+q.due+".";
   const ask=line(q,0,t)+" "+(q.kind==="family"?voice(h,"Please find someone to take my watch.","I need to leave as soon as I can.","Don’t make me bloody beg."):request(h,q.phrasing??(q.scene??0)%5));
   return (q.later?"I’ve asked before. ":"")+ask+" Leave by day "+q.due+
     (q.kind==="family"?" or I’ll miss my last goodbye.":" or I’ll miss my chance.")+
-    " Away "+trips[q.kind].days+(trips[q.kind].days===1?" day.":" days.");
+    (days<trips[q.kind].days?" In town · one day off.":" Away "+days+(days===1?" day.":" days."));
 }
 export function blocked(t:TownState,h:Hero,kind:Purpose){
   if(t.camp||h.untrained||!readyAtHome(h,awaySet(t)))return "Needs to be fit and home";
@@ -83,7 +91,7 @@ export function blocked(t:TownState,h:Hero,kind:Purpose){
 }
 function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:number){
   const id=h.id;
-  const back=t.day+trips[kind].days;
+  const back=t.day+(q?leaveDays(t,q):trips[kind].days);
   const scene=q?q.scene??0:nextScene(t,h,kind);
   const visit:Leave={id,kind,back,recovery:q?.recovery,asked:!!q,alternate:q?.alternate,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
   if(!q)openVisit(t,p,visit,true);

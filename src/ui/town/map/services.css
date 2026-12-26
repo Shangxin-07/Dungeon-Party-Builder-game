@@ -36,3 +36,16 @@
 .bench-link span {color:#ffdc9a}
 .bench-link progress {accent-color:#91dfb7;width:100%;height:.5rem}
 .town-panes .service-card button:hover,.town-panes button.bench-link:hover {background:#364b60}
+
+.site-heading {display:flex;align-items:center;gap:.65rem;min-width:0;overflow-wrap:anywhere}
+.site-art {display:block;flex:0 0 clamp(3.75rem,4vw,4.5rem)}
+.site-art .building-frame > svg {height:3.25rem}
+.site-art .unbuilt {filter:grayscale(1);opacity:.65}
+.building-picture {position:relative;padding-top:1rem}
+.site-stages {position:absolute;inset:.35rem 20% auto;display:flex;gap:.22rem}
+.site-stages i {flex:1;height:.34rem;background:#384655;border:1px solid #778698;border-radius:4px}
+.site-stages .built {background:#f2c36e;border-color:#ffe6aa}
+.site-stages .building {background:repeating-linear-gradient(120deg,#fff1bd 0 3px,#846331 3px 6px)}
+.bench-state {display:flex;align-items:center;gap:.35rem;flex-wrap:wrap;font-size:.93rem;color:#afe5cb}
+.bench-state progress {accent-color:currentColor;min-width:0;flex:1 1 4rem;height:.65rem}
+.bench-state[data-paused=true] {color:#ffc39f}

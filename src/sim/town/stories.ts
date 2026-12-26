@@ -1,3 +1,4 @@
+import {fragment} from "./episodes";
 import { chosen, disposition } from "./routes";
 import {gearScore} from "./gear";
 import {project,projectTerms} from "./leadership";
@@ -83,7 +84,7 @@ const letters:Record<Tale,[string,string]>={
   steps:["They fit inside my hand now. Both of them.","The Temple sent us twelve tiny thank-you notes."]
 };
 export type Thread={heir?:string;heirName?:string;chapter?:"lead"|"search"|"found"|"closed";finale?:string;who:string;name:string;key:Tale;stage:"offer"|"search"|"found"|"done"|"left";reply?:{day:number;share:boolean;text?:string};miss?:number;ending?:string};
-type Need={who:string;day:number;kind:"rest"|"equipment"|"training"|"library"|"tavern";level:number;weapon?:string;target?:string;label?:string};
+type Need={pitch?:string;who:string;day:number;kind:"rest"|"equipment"|"training"|"library"|"tavern";level:number;weapon?:string;target?:string;label?:string};
 export type Stories={
   risks?:Record<string,string>; nextVisit?:number;lastHost?:string;
   tributes?:import("./legacy").Tribute[];memories?:import("./legacy").Memory[];threads:Thread[];need?:Need;asked?:string[]};
@@ -109,6 +110,17 @@ export function needWords(n:Need){
     case "tavern":return "a working Tavern";
   }
 }
+export function weaponGoal(ix:Index,t:TownState,h:Hero){
+  const worn=h.equipment.weapon;
+  const score=worn?gearScore(ix,h,worn,"weapon")??0:-Infinity;
+  const base=worn&&(ix.item(worn).baseWeapon??worn);
+  return [...new Set([...t.stash,...shopStock(ix,t)])]
+    .filter(id=>(ix.item(id).baseWeapon??id)!==base)
+    .map(id=>({item:ix.item(id),score:gearScore(ix,h,id,"weapon")??-Infinity}))
+    .filter(v=>v.score>score)
+    .sort((a,b)=>Number(b.item.tags.includes(h.likes??""))-Number(a.item.tags.includes(h.likes??""))||b.score-a.score)[0]?.item;
+}
+
 export function storyReturn(t:TownState,crew:Hero[],floor:number,ix?:Index, discoveries?:import("./state").Discovery[]){
   const home=t.roster.filter(h=>!h.porter&&crew.some(x=>x.id===h.id));
   if(!home.length||floor<1)return;
@@ -144,11 +156,19 @@ export function storyReturn(t:TownState,crew:Hero[],floor:number,ix?:Index, disc
       wish==="library"||wish==="tavern" ? standing(t,wish)?"training":wish :
       wish==="rest"?"rest":wish;
     const weapon=x.equipment.weapon;
-    const wanted=ix&&kind==="equipment"&&x.likes?
-      shopStock(ix,t).map(id=>ix.item(id)).find(it=>it.slot==="weapon"&&it.tags.includes(x.likes!)&&gearScore(ix,x,it.id,"weapon")!==undefined):undefined;
-    if(kind==="equipment"&&weapon&&(!wanted||ix?.item(weapon).tags.includes(x.likes!)))kind="training";
-    s.need={kind,day:t.day,who:x.id,level:x.level,weapon,
-      target:kind==="equipment"?wanted?.id:undefined,label:kind==="equipment"?wanted?.name:undefined};
+    const wanted=ix&&kind==="equipment"?weaponGoal(ix,t,x):undefined;
+    if(kind==="equipment"&&weapon&&!wanted)kind="training";
+    s.need={kind,day:t.day,who:x.id,level:x.level,weapon,target:wanted?.baseWeapon??wanted?.id,label:wanted?.name};
+    if(kind==="equipment"){
+      const current=weapon&&ix?ix.item(weapon).name:undefined;
+      const opener=fragment(t,"kit-request",[
+        "I’ve been thinking about my next shift.","I’ve checked the weapon rack.",
+        "Got a moment to talk about my kit?","I’d like to try something before we go below.",
+        "I’ve got a favour to ask.","I’ve been weighing up my options."
+      ]);
+      s.need.pitch=opener+" "+(current?"I carry the "+current+". ":"I’ve got no weapon. ")+
+        voice(x,"Could you find me ","I’d like ","Get me ")+needWords(s.need)+(x.alignment==="good"?"?":".");
+    }
     (s.asked??=[]).push(x.id);
   }
 }
@@ -170,7 +190,8 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
     if(!r||r.text||r.day>t.day||!h||awaySet(t).has(h.id))continue;
     q.chapter="lead";
     const path=chosen(t,q);
-    r.text=inheritedWords(q,letters[q.key][r.share?1:0]+(path?" "+path.reply:""));
+    r.text=inheritedWords(q,letters[q.key][r.share?1:0]);
+    if(path)r.text+=" "+path.reply;
     r.day=t.day;
     if(r.share)t.stash.push("bandages","bandages");
     else nudgeMorale(ix,h,4,tales[q.key].title,t.day);
@@ -183,7 +204,7 @@ export function personalDay(ix:Index,t:TownState,away:Set<string>){
   if(!h){delete s.need;return;}
   if(awaySet(t).has(h.id))return;
   const done=n.kind==="rest"?t.day>n.day&&!away.has(h.id):
-    n.kind==="training"?h.level>n.level:n.kind==="equipment"?h.equipment.weapon&&(n.target?(ix.item(h.equipment.weapon).baseWeapon??h.equipment.weapon)===n.target:
+    n.kind==="training"?h.level>n.level:n.kind==="equipment"?h.equipment.weapon&&(n.target?(ix.item(h.equipment.weapon).baseWeapon??h.equipment.weapon)===(ix.item(n.target).baseWeapon??n.target):
       (!n.weapon || (ix.item(h.equipment.weapon).baseWeapon??h.equipment.weapon)!==(ix.item(n.weapon).baseWeapon??n.weapon))||!!h.likes&&ix.item(h.equipment.weapon).tags.includes(h.likes)):
     standing(t,n.kind);
   if(!done)return;

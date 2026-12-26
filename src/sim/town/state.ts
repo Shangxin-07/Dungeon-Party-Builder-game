@@ -21,7 +21,8 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
-  dismissedHero?:{name:string;classId:string};
+  retirementSeen?:"soon"|"ready";
+  dismissedHero?:{name:string;classId:string;day?:number};
   returnsFromDeath?:{day:number;died:number;party?:string;name?:string}[];
   payLine?:number;
   lessons?: number;
@@ -55,6 +56,7 @@ export interface Trapped {
 
 /** What the guild has done about one of the Hearthstone's shards (DESIGN.md §20). */
 export interface ShardFind {
+  recoveredBy?: string;
   tracks?: number;
   /** Day a party found it (it may still be below, if that party was lost). */
   found?: number;

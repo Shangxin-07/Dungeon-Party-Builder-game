@@ -95,28 +95,25 @@ export const disposition = (h: Pick<Hero,"alignment">) =>
   h.alignment === "good" ? 0 : h.alignment === "evil" ? 2 : 1;
 
 // The approach also determines who responds after the guild makes its decision.
-const replies=[
-  "Someone I helped has offered to stand a watch for me.",
-  "A parcel came for the next traveller in trouble. No signature.",
-  "A stranger asked how to help. We spent the morning making a list.",
-  "There’s a thank-you scratched on my door. Too low for a grown hand.",
-  "Somebody has started a collection for the next crew.",
-  "My figures came back with one correction. Fair enough.",
-  "I’ve drawn the route from memory. I got every turn right.",
-  "I wrote down exactly how it happened before the stories got taller.",
-  "I checked the dates again. We had less time than I realised.",
-  "The clerk wants a copy for the archive. I’m keeping the original.",
-  "Someone wants to know how I got away with it. I’ll charge for the lesson.",
-  "There was a complaint. I framed it.",
-  "I heard a different version at the gate. I sound even worse in that one.",
-  "A very angry letter arrived. Lovely handwriting, though.",
-  "The less the clerk knows about my methods, the better."
-] as const;
+const replies:Record<Thread["key"],[string,string,string]>={
+  farm:["I’ve saved some seed for the neighbours.","I can still tell good grain by the smell.","I’ll be damned if the collector gets a grain."],
+  kin:["There’s room at my table for the whole warren.","I’m brushing up on my goblin.","Let the neighbours complain about the noise."],
+  debt:["I want to help the next one in debt.","I’m keeping copies of everything I sign.","I’d pay good money to see the bailiff’s face."],
+  grave:["I’ll bring flowers on my day off.","I’ve oiled the spade and put it away.","If anyone digs that up again, I’ll bury them too."],
+  shrine:["I’ll sweep the steps for the next pilgrim.","I know the way up there by heart now.","Next time the gods can come down to me."],
+  ink:["I’ll teach the little ones to read it.","I’ve worn out two nibs already.","Let the scholars bloody well argue over it."],
+  pay:["I wish the whole company could be here.","I’ve put the old roll in order.","The captain can choke on his arrears."],
+  coast:["I’ll carry medicine again if they need me.","I’ve marked the safe crossings on my chart.","I’m still not paying that bloody toll."],
+  steps:["I’ll go back and sit with the little ones.","I can picture the Temple door when I close my eyes.","Those little devils had better remember me."],
+  tally:["I’ll walk the families down there myself.","I can trace those cuts in my sleep.","Seven names. Nobody gets to rub them out again."],
+  badge:["I’ll stand beside anyone who speaks up.","I remember every word of that order.","The bastard who gave that order can lose some sleep now."],
+  bell:["I want every new hand to know the signal.","I’ve checked the line from end to end.","If that bell sticks again I’ll ring it with the foreman’s head."]
+};
 
 function route(key:Thread["key"], index:number) {
   const pair = paths[key][index % 5]!;
   const offset = Math.floor(index / 5) * 2;
-  return { action:pair[offset]!, discovery:pair[offset+1]!, reply:replies[index]! };
+  return { action:pair[offset]!, discovery:pair[offset+1]!, reply:replies[key][offset/2]! };
 }
 
 export function choices(key:Thread["key"], h:Pick<Hero,"alignment">) {

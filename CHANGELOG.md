@@ -2,6 +2,30 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.211–215 · Art and visual consistency
+
+- Spot grave ash, votive silver, eel hide, fang steel, ash salt and eight more materials by their own pictures.
+- Tell a cleansed Seal Stone from a bound one by its glowing rune or iron chains. Workshop recipes show the finished stone beside its name and floor.
+- Find a building by its picture in the directory or at the workbench. Upgrade markers show how far it can grow.
+- See what a workshop is making and why work has stopped. A progress bar and status label distinguish active jobs from idle benches and orders waiting for workers or parts.
+- Look for a sealed envelope when a decision is waiting and a golden laurel when a crew brings a shard home or the guild raises a retirement toast.
+
+## M12.206–210 · Story variety and discoveries
+
+- Heroes asking for a weapon name an upgrade you can find in the stash or shop.
+- Friends exchange new keepsakes. Companion requests and encounters in the pit have more ways to express what heroes want.
+- One new hero at most asks for a raise each day. Townsfolk favour less recent contracts and need help with a footbridge and the night ferry.
+- Visiting a friend or relative in town takes one day. Personal letters recall the story behind the choice.
+- Morning orders and debriefs give recovered shards their own place above the haul, with the bearer’s name or discovery and the seal it helps complete. Town history remembers which crew brought it home.
+
+## M12.201–205 · Retirement and service
+
+- Morning orders tells you when a veteran is close to their retirement target and what they hope to do next. They can keep adventuring for as long as you like.
+- Open Retirement & service in the Roster to compare jobs, review a career and see which crews will need a replacement. Choose a story successor now or later.
+- Give a departing hero a toast and a keepsake. Their farewell stays on file.
+- Visit the new Blacksmith, Innkeeper or Advisor at work. Once a week, send an old companion to catch up and read what they remember in their diaries.
+- Find retired heroes in Journal → Service. Dismissals and deaths have separate entries.
+
 ## M12.196–200 · Reserves and development
 
 - Open Reserves in Crews to see who is free, who is working and when absent heroes are expected back.

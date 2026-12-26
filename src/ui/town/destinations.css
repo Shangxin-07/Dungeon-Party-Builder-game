@@ -179,3 +179,27 @@
 .report-index button.btn { white-space:normal;text-align:left;flex:1;min-width:0;overflow-wrap:anywhere }
 .report-index button { min-height:44px }
 .report-index small,.report-names { display:block;margin-top:.3rem }
+
+.service-board,.town-veteran,.service-cards article {
+  border:1px solid #596d80;background:#162536;color:#f4eddf;border-radius:.65rem;
+  margin:.6rem 0;padding:.75rem;line-height:1.45;overflow-wrap:anywhere;min-width:0
+}
+.service-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.65rem}
+.service-cards article {background:#1c3044}
+.service-career {display:flex;gap:.75rem;align-items:center;flex-wrap:wrap}
+.service-career > div {flex:1 1 9rem;min-width:0}
+:is(.service-board,.town-veteran) summary {color:#ffd894;min-height:44px;align-content:center;cursor:pointer}
+:is(.service-board,.town-veteran,.service-dialog) .btn {white-space:normal;min-height:44px;max-width:100%;margin:.25rem 0}
+.service-cards button,.service-dialog .mail-list button {width:100%}
+.service-cards small {display:block}
+.service-dialog .mail-list label {display:block;margin-bottom:.65rem}
+.service-dialog select {display:block;width:100%;min-height:44px;font:inherit}
+:is(.service-board,.town-veteran,.service-dialog) blockquote {margin:.8rem 0;padding:.45rem .8rem;border-left:3px solid #e9b85f;color:#ffdfae}
+
+.shard-honour {
+  display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;
+  background:#292439;border-left:4px solid #eebb67;border-radius:.4rem;
+  padding:.7rem;margin:.4rem 0;color:#fae8d0;text-align:left
+}
+.shard-honour strong,.shard-honour small {display:block}
+.shard-honour strong {color:#ffd888;font: bold 1.1rem Georgia,serif}

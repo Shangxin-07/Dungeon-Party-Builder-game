@@ -1,3 +1,4 @@
+import {recoveryDetails,shardHonours} from "./casualties";
 import { sealHistory } from "../../sim/town/story";
 import type { Memorial, TownState } from "../../sim/town/state";
 import { household } from "../../sim/town/origins";
@@ -48,6 +49,15 @@ export function remembrance(t:TownState,m:Memorial){
 export function townHistory(t:TownState){
   const events:{day:number;text:string;heroId?:string}[]=[];
   if(t.guildOpened!=null)events.push({day:t.guildOpened,text:"The Guild Hall opened."});
+  for(const honour of recoveryDetails(Object.keys(t.shards))){
+    const find=t.shards[honour.id]!;
+    if(find.recoveredBy && find.found!=null)
+      events.push({day:find.found,text:find.recoveredBy+" · "+honour.title+" · "+honour.detail});
+  }
+  // Older saves only know the crew while its report is still on file.
+  for(const trip of t.trips){
+    for(const honour of shardHonours(trip))if(!t.shards[honour.id]?.recoveredBy)events.push({day:trip.back??trip.day,text:(trip.name??"The crew")+" · "+honour.title+" · "+honour.detail});
+  }
   for(const {floor,seal} of sealHistory(t)){
     events.push({day:seal.day,text:"Floor "+floor+" sealed by "+(seal.by??"the guild")+
       (seal.crew?.length?" · "+seal.crew.join(", "):"")});
@@ -58,7 +68,12 @@ export function townHistory(t:TownState){
     if(m.fate==="dead" && m.buried!=null)
       events.push({day:m.buried,text:m.name+" was laid to rest.",heroId:m.heroId});
   }
+  for(const r of t.settlement?.retired??[]){
+    events.push({day:r.day,text:r.hero.name+" retired after "+(t.records[r.hero.id]?.trips??0)+" trips and became "+r.role+"."});
+  }
   for(const [id,record] of Object.entries(t.records)){
+    const dismissed=record.dismissedHero;
+    if(dismissed?.day!=null)events.push({day:dismissed.day,text:dismissed.name+" was dismissed from the guild."});
     for(const r of record.returnsFromDeath??[]){
       const name=r.name??knownName(t,id)??"A former guild member";
       events.push({day:r.day,text:name+" returned from the Temple after falling on day "+r.died+(r.party?" with "+r.party:"")+"."});

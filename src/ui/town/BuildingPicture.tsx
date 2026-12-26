@@ -14,6 +14,13 @@ function cardArt(b: BuildingDef) {
   return b.art?.card ?? b.art?.sprite;
 }
 
+/** The directory and bench use the same current frame as the building card. */
+export function SiteArt({building,level}:{building:BuildingDef;level:number}){
+  return <span className="site-art" aria-hidden="true">
+    <Frame building={building} level={Math.max(1,level)} className={level?"":"unbuilt"}/>
+  </span>;
+}
+
 /** One frame of a building's sprite sheet, fitted to the box and stood on its bottom edge. */
 function Frame({
   building,
@@ -31,7 +38,7 @@ function Frame({
   if (!sprite || !sheet) return null;
   const frame = spriteFrame(sprite.frames, level);
   return (
-    <figure className={`building-frame ${className}`}>
+    <span className={`building-frame ${className}`}>
       <svg
         viewBox={`0 0 ${sheet.frameWidth} ${sheet.frameHeight}`}
         preserveAspectRatio="xMidYMax meet"
@@ -53,8 +60,8 @@ function Frame({
           />
         </svg>
       </svg>
-      {label ? <figcaption className="small muted">{label}</figcaption> : null}
-    </figure>
+      {label ? <span className="frame-label small muted">{label}</span> : null}
+    </span>
   );
 }
 
@@ -86,25 +93,28 @@ export function BuildingPicture({
     frames =
       level && looks(level) !== looks(going)
         ? [
-            { level, label: "Now" },
+            { level, label: `Now · ${level}` },
             { level: going, label: `Level ${going}, going up`, className: "going" },
           ]
         : [
             {
               level: going,
-              label: level ? undefined : "Going up",
-              className: level ? "" : "going",
+              label: `Level ${going}, going up`,
+              className: "going",
             },
           ];
   else if (!level) frames = [{ level: 1, className: "unbuilt" }];
   else if (next && !damaged && looks(level) !== looks(next))
     frames = [
-      { level, label: "Now" },
+      { level, label: `Now · ${level}` },
       { level: next, label: `Level ${next}` },
     ];
   else frames = [{ level, className: damaged ? "damaged" : "" }];
   return (
     <div className={`building-picture${frames.length > 1 ? " two" : ""}`}>
+      <span className="site-stages" aria-label={`Level ${level} of ${b.levels.length}`} role="img">
+        {b.levels.map((_,i)=><i key={i} className={i<level?"built":i+1===going?"building":""}/>)}
+      </span>
       {frames.map((f, i) => (
         <Fragment key={i}>
           {i ? (

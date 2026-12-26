@@ -1,3 +1,4 @@
+import {Moment} from "../art/Moment";
 import { useEffect, useRef } from "react";
 import { Reflection } from "../town/Outlook";
 import { StoryChoices, TributeChoices } from "../town/StoryChoices";
@@ -30,6 +31,7 @@ export function PersonalLetter({town,act,message,status,close}:{
   const actions=useRef<HTMLDivElement>(null);
   const m=message;
   const hero=m.hero!;
+  const actionable=(m.leave||m.request||m.letter||m.tribute||m.thread||m.payroll||m.reflection||m.evening)&&!status.startsWith("Paused");
   const book=ledgerFor(town);
   const risk=deadlineRisk(town,m);
   const share=hero.raiseAsk?.kind==="share";
@@ -49,9 +51,9 @@ export function PersonalLetter({town,act,message,status,close}:{
       </div>
     </div>
     <h2 id="letter-title" tabIndex={-1}>{m.title}</h2>
-    <div className={"letter-status small"+(m.priority==="urgent"?" warn":"")}>
-      <span>{m.leave&&trips[m.leave.kind].name+" · "}{status}</span>
-      {(m.leave||m.request||m.letter||m.tribute||m.thread||m.payroll||m.reflection||m.evening)&&!status.startsWith("Paused")&&
+    <div className={"letter-status small"+(actionable?" decision-status":"")+(m.priority==="urgent"?" warn":"")}>
+      <span>{actionable&&<Moment kind="decision"/>}{m.leave&&trips[m.leave.kind].name+" · "}{status}</span>
+      {actionable&&
         <button className="link reply-jump" onClick={()=>{
           actions.current?.focus({preventScroll:true});
           actions.current?.scrollIntoView({block:"nearest"});

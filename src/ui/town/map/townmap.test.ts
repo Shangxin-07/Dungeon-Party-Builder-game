@@ -169,6 +169,7 @@ describe("living services",()=>{
     expect(smith(t).bench?.state).toBe("Idle");
     t=queueJob(ix,t,"blacksmith","iron-bands");
     expect(smith(t).bench?.needsWorker).toBe(true);
+    expect(smith(t).bench?.output).toBe("iron-bands");
     t.folk.jobs["workshop:blacksmith"]=1;
     expect(smith(t).bench?.count).toBe(1);
     expect(smith(t).bench?.day).toBeGreaterThan(t.day);

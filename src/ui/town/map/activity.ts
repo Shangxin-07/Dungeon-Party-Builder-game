@@ -15,11 +15,11 @@ export function benchActivity(ix:Index,t:TownState,id:string,away:ReadonlySet<st
   const waiting=!!first && waitingOnParts(ix,first);
   const needsWorker=!!first && !waiting && !count;
   const state=!first?"Idle":waiting?"Awaiting parts":needsWorker?"Needs a worker":"Working";
-  const day=count ? t.day+Math.ceil(queueDays(ix,t,id,away)[0]!) : undefined;
+  const day=state==="Working" ? t.day+Math.ceil(queueDays(ix,t,id,away)[0]!) : undefined;
   const percent=first && recipe ? Math.min(99,Math.round(100*first.done/recipe.work)) : 0;
   const text=[state,recipe?.name,recipe && percent+"%",day && "est. day "+day,
     queue.length>1 && "+"+(queue.length-1)+" queued"].filter(Boolean).join(" · ");
-  return {state,text,count,needsWorker,waiting,day,percent,job:recipe?.name};
+  return {state,text,count,needsWorker,waiting,day,percent,output:recipe?.makes,job:recipe?.name};
 }
 
 export function buildingPlan(ix:Index,t:TownState,id:string) {

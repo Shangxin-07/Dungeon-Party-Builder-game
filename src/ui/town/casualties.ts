@@ -1,3 +1,4 @@
+import {shardPlaces,stoneName} from "../../sim/shards";
 import { tripBalance } from "./advice";
 import { haulSale, haulPlan, type HaulChoice, type TownState, type TripReport } from "../../sim/town";
 
@@ -6,6 +7,23 @@ import { ix } from "../game";
 /** Reaching survivors is not enough if the search party also falls. */
 export function madeItBack(t: TripReport) {
   return !t.account && (t.result.outcome === "returned" || t.result.outcome === "retreated");
+}
+
+/** Only a completed return can announce a recovered shard. The source
+ * floor and the gateway it seals can be different. */
+export function shardHonours(t:TripReport){
+  return madeItBack(t)?recoveryDetails(t.result.shards??[]):[];
+}
+
+export function recoveryDetails(ids:string[]){
+  return [...new Set(ids)].flatMap(id=>{
+    const place=shardPlaces(ix).get(id);
+    if(!place)return [];
+    const {set,source}=place;
+    const title=source.kind==="bearer"?ix.monster(source.monster).name+" defeated":
+      source.kind==="library"?"Library trail solved":"Hidden shard uncovered";
+    return [{id,title,detail:ix.floor(source.floor).name+" · "+stoneName(set)+" shard for the floor "+set.floor+" seal"}];
+  });
 }
 
 export function casualties(t: TripReport) {

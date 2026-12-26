@@ -51,4 +51,4 @@ export const components = [
   ["heart-coal","Heart coal","Ember-touched creatures."],
   ["mithril-ore","Mithril ore","The Old Delve, constructs and crystal-grown foes."],
   ["prism-splinter","Prism splinter","Crystal-grown creatures."],
-].map(([id,name,blurb]) => defineMaterial({id:id!,name:name!,blurb:blurb!,value:0}));
+].map(([id,name,blurb],cell) => defineMaterial({id:id!,name:name!,blurb:blurb!,value:0,icon:{sheet:"components",cell}}));

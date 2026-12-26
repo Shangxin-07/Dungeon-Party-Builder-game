@@ -1,3 +1,4 @@
+import {Moment} from "../art/Moment";
 import {CaseFile,Investigations} from "./Investigations";
 import {caseRow} from "./caseReview";
 import { useLayoutEffect, useRef, useState } from "react";
@@ -72,7 +73,7 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
         <CaseFile town={town} act={act} q={file} close={close}/>
       </div>:opened ? current ?
         current.m.trailId?<article className="mail-list letter-actions">
-          <h2>{current.m.title}</h2>
+          <h2>{shelf==="Decisions"&&<Moment kind="decision"/>}{current.m.title}</h2>
           <p>{current.m.text} The new owner can continue on a later expedition.</p>
           <Investigations town={town} act={act} trailId={current.m.trailId}/>
         </article>:<PersonalLetter town={town} act={act} message={current.m} status={current.label} close={close}/> :
@@ -100,7 +101,7 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
           }}>
             {m.hero&&<Portrait hero={m.hero} size={52}/>}
             <span><strong>{m.investigation?.name??speakerName(town,m)}</strong> {m.hero&&<Badge hero={m.hero}/>}
-              <span className="mail-title">{m.title}</span>
+              <span className="mail-title">{shelf==="Decisions"&&<Moment kind="decision"/>}{m.title}</span>
               {personalLetter(m)&&<span className="letter-preview small">{m.text}</span>}
               <span className={label==="Due today"?"small warn":"small"}>{label}</span>
               {shelf==="Decisions"&&deadlineRisk(town,m)&&<span className="mail-title small">{deadlineRisk(town,m)}</span>}
