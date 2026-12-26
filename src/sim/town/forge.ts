@@ -2,7 +2,7 @@ import { armourRunes, forgeable, gearId, qualities, stateFor, weaponRunes, type 
 import type { EquipSlot, Hero } from "../hero";
 import type { Index } from "../library";
 import { book, edit, news, useMaterials } from "./internal";
-import { awaySet, standing, retainerBill, owedTotal } from "./read";
+import { awaySet, standing } from "./read";
 import { TownError, type TownState } from "./state";
 
 export type ForgeRef = { item:string; heroId?:string; slot?:EquipSlot };
@@ -140,7 +140,7 @@ export function repairPlan(ix:Index,t:TownState,scope:RepairScope="worn") {
   return {pieces,cost:pieces.reduce((sum,p)=>sum+p.price,0)};
 }
 
-function service(t:TownState,pieces:ReturnType<typeof repairPlan>["pieces"]) {
+export function serviceRepairs(t:TownState,pieces:ReturnType<typeof repairPlan>["pieces"]) {
   let cost = 0;
   for (const p of pieces) {
     t.roster.find(h=>h.id===p.owner)!.equipment[p.slot]=p.result;
@@ -157,21 +157,6 @@ export function repairBatch(ix:Index,town:TownState,scope:RepairScope,quote:numb
   if (!pieces.length || cost!==quote) throw new TownError("Repair list changed. Check the new total.");
   if (town.gold<cost) throw new TownError("Not enough gold for those repairs.");
   const t=edit(town);
-  service(t,pieces);
+  serviceRepairs(t,pieces);
   return t;
-}
-
-// Run only after wages and arrivals. Reserve all outstanding debt plus at least
-// one more payroll, even when the requested reserve is zero.
-export function maintain(ix:Index,t:TownState) {
-  const reserve=t.repairReserve;
-  if (reserve===undefined || !Number.isSafeInteger(reserve) || reserve<0 ||
-      t.camp || t.closed || !standing(t,"blacksmith")) return;
-  let budget=t.gold-Math.max(reserve,retainerBill(ix,t)+owedTotal(t));
-  const jobs=repairPlan(ix,t).pieces.filter(p=>{
-    if (p.price>budget) return false;
-    budget-=p.price;
-    return true;
-  });
-  service(t,jobs);
 }

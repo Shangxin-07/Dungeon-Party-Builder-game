@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 49;
+export const TOWN_VERSION = 50;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -300,6 +300,8 @@ export interface TownState {
   reserveDays?: number;
   /** Opt-in maintenance, with a minimum balance in gold. */
   repairReserve?: number;
+  delegation?: import("./delegation").Orders;
+  delegationLog?: {day:number;repairs:number;crafting:number;bought:number;items:Record<string,number>}[];
   homes?:Record<string,import("./civilians").Home>;
   people?:Record<string,import("./people").Person>;
   visitArchive?:import("./visitHistory").Archive;

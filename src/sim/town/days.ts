@@ -5,7 +5,7 @@ import {resolveSafety,afterSafety} from "./safety";
 import {verdict} from "../raid";
 import {bandPower,guildNight} from "../pressure";
 import {operations,reservationMorning} from "./services";
-import { maintain } from "./forge";
+import { maintain } from "./delegation";
 import {homeLife} from "./lives";
 import {note} from "../chronicle";
 import {leaveDay} from "./leave";

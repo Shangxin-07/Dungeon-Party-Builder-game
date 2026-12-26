@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.151–155 · Optional delegation
+
+- Open Delegation from Town to choose when the Blacksmith repairs gear at home and how many supplies to keep in store. You still decide what goes into each pack.
+- Preview the bill before enabling orders. Repairs get first call on the daily budget. The guild keeps enough for wages and arrears or your higher reserve.
+- Run orders now, skip tomorrow or pause until you resume. Review purchases and repairs for the last seven days you spent gold on orders.
+- New guilds start with orders off. Existing daily repair settings carry over, with no automatic purchases.
+
 ## M12.146–150 · Endings
 
 - See who stilled each heart and read the pages left behind. New saves keep the crew and known losses even after the expedition report expires.

@@ -14,6 +14,7 @@ import { crewReadiness, formationRisk, rescueTiming, staffing } from "./overview
 import { casualties, reportLine } from "./casualties";
 import { filedReadiness } from "./advice";
 import type { Need } from "./needs";
+import {delegationStatus} from "./Delegation";
 import { ServicesLink } from "./Recovery";
 import { tripKey } from "./shared";
 import "./overview.css";
@@ -136,6 +137,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
           {s.name} · {s.paused&&<strong className="warn">Paused · </strong>}{s.job&&s.job+" · "}{s.status} →</button>)}</div>
       </details>
       <ServicesLink town={town}/>
+      <button onClick={()=>showFold("delegation","delegation-heading")}>Delegation · {delegationStatus(town)}</button>
       {[["Town map","townmap"],["Buildings","buildings"],["Posts","posts"],["Workshops","workshops"],
         ["Market","market"],["Research","research"],["Townsfolk","folk"],["Recruits","recruits"],...(town.trips.length||town.haul.length?[["Reports","back"]]:[]),
         ["Accounts","accounts"],["Memorial","memorial"]].map(([label,id])=>
