@@ -105,7 +105,7 @@ export function hearOfLoss(
   landAllKills(t, o);
   placeSeal(ix, t, o, true);
   stoneNews(ix, t, o);
-  coreNews(ix, t, o);
+  coreNews(ix, t, o, how!=="given-up");
   // An interrupted trip cannot settle a promise. Keep it paused for survivors.
   for (const q of t.companions.requests) if (q.outing===o.id && !q.answered) delete q.outing;
   const result = o.result;

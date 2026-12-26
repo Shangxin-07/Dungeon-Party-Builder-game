@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import type {Page} from "playwright-core";
+import {heroNames} from "../src/content";
+import {ix} from "../src/ui/game";
+import {autoStart,newTown,launch} from "../src/sim/town";
+import {coreNews} from "../src/sim/town/core";
+import {storyDay} from "../src/sim/town/story";
+import {exportSave} from "../src/sim/save";
+
+export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
+  const t=autoStart(ix,newTown(ix,heroNames,4));
+  const expedition=launch(ix,t,heroNames,"Lantern watch").outings[0]!;
+  t.day=250;
+  t.gold=5000;
+  t.buildings.temple=1;
+  t.buildings["black-market"]=1;
+  Object.assign(t.materials,{"deep-silver":20,"iron-bands":20,"bone-dust":20,"spider-silk":20,glowcap:20});
+  for(const [i,h] of ix.lib.hearts.entries()){
+    expedition.left=70+i*80;
+    expedition.result.core={heart:h.id,day:2,shut:true};
+    coreNews(ix,t,expedition);
+  }
+  storyDay(ix,t);
+  const save=exportSave(t,new Date(0));
+  const book=page.locator(".final-page");
+  const fit=async()=>{
+    assert.deepEqual(await page.locator(".final-page,.final-page div,.final-page button,.way-options section").evaluateAll(els=>
+      els.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.className)),[]);
+  };
+  for(const [width,height,mend] of [[320,640,true],[390,844,false],[1366,768,false],[3840,2160,true]] as const){
+    await page.setViewportSize({width,height});
+    await load(save);
+    await book.getByText(/Tamm, foreman/).waitFor();
+    await book.locator(".final-roll .creed").first().waitFor();
+    await fit();
+    await book.getByText("Keep playing").tap();
+    await book.getByText("The Coalstone sleeps",{exact:true}).waitFor();
+    await book.getByText("Keep playing").tap();
+    await book.getByText("Compare endings").tap();
+    await page.locator("#final-way.flash").waitFor();
+    const name=mend?"Mend it":"Bind it";
+    const title=mend?"The Emberstone is whole":"The Emberstone is bound";
+    const other=mend?"The Emberstone is bound":"The Emberstone is whole";
+    const choice=page.locator(".way-options").getByRole("button",{name,exact:true});
+    await fit();
+    await choice.tap();
+    const confirm=page.getByRole("alertdialog");
+    await confirm.getByText("Keep deciding").tap();
+    await choice.tap();
+    await confirm.getByText(/3000 gold left/).waitFor();
+    await confirm.getByRole("button",{name,exact:true}).tap();
+    await book.getByText(title,{exact:true}).waitFor();
+    await book.locator(".final-voice .creed").first().waitFor();
+    await fit();
+    await book.getByText("Keep playing").tap();
+    await book.waitFor({state:"detached"});
+    await page.reload();
+    await page.locator(".destinations").getByText("Journal",{exact:true}).tap();
+    await page.locator("#destination-tools").getByText("Endings",{exact:true}).tap();
+    const archive=page.locator("#ending-archive.flash");
+    await archive.waitFor();
+    assert.equal(await archive.getByText(new RegExp(other)).count(),0);
+    await archive.getByText(new RegExp(title)).tap();
+    await book.getByText(title,{exact:true}).waitFor();
+    await book.getByText("Close",{exact:true}).tap();
+    if(width===390){
+      await page.getByText("Retire this guild",{exact:true}).tap();
+      await confirm.getByText("Confirm retirement").tap();
+      await page.locator(".guild-end #ending-archive").getByText(new RegExp(title)).tap();
+      await book.getByText("Close",{exact:true}).tap();
+    }
+    console.log("Endings and archive passed",width,name);
+  }
+}

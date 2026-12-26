@@ -66,7 +66,7 @@ import { Memorial } from "./Memorial";
 import { HearthstonePanel } from "./Hearthstone";
 import { DigSitesPanel } from "./DigSites";
 import { ForemansPagesPanel } from "./ForemansPages";
-import { EndingPanel } from "./Ending";
+import { EndingPanel, earnedEndings } from "./Ending";
 import { CampPanel, PostsPanel } from "./Posts";
 import { ResearchPanel } from "./Research";
 import {stalledWorkshops} from "../../sim/town/workshops";
@@ -623,6 +623,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           <button onClick={()=>showFold("needs","needs-heading")}>News &amp; offers</button>
           <button onClick={()=>showFold("accounts","accounts-heading")}>Accounts</button>
           <button onClick={()=>showFold("memorial","memorial-heading")}>Memorial</button>
+          {!!earnedEndings(town).length&&<button onClick={()=>showFold("memorial","ending-archive")}>Endings</button>}
         </>:tab==="pit"||tab==="debrief"?<>
           <button onClick={()=>showFold("pit","pit-heading")}>Defence</button>
           <button onClick={()=>showFold("posts","posts-heading")}>Posts</button>
@@ -637,7 +638,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         </>}
       </nav>}
       {menu}
-      <EndingPanel town={town} />
+      <EndingPanel town={town} act={act} />
       {error ? (
         <p className="error" role="alert">
           {error}

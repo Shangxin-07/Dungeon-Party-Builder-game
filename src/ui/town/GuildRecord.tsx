@@ -1,3 +1,5 @@
+import {townHistory} from "./remembrance";
+import {EndingArchive,earnedEndings} from "./Ending";
 import { useState } from "react";
 import { heroNames } from "../../content";
 import { acceptVolunteers, closeGuild, insolvency } from "../../sim/town/career";
@@ -11,7 +13,11 @@ import type { Act } from "./shared";
 const HISTORY = "dpb-guild-history";
 function record(t: TownState) {
   const c = t.career;
+  const chapters=earnedEndings(t);
+  const last=chapters.at(-1);
+  const voices=last&&t.endings?.[last.id]?.roll.flatMap(h=>h.words?[{name:h.name,words:h.words}]:[]);
   const events = [
+    ...chapters.map(ch=>({day:ch.day,text:ch.title+" · "+ch.by})),
     ...(c?.firstRaid ? [{ day: c.firstRaid, text: "First raid reached town." }] : []),
     ...(t.volunteersDay ? [{ day: t.volunteersDay, text: "Emergency volunteers joined." }] : []),
     ...t.news.filter(n => n.tone === "story" || n.tone === "bad" || n.tone === "good").slice(-5)
@@ -26,6 +32,15 @@ function record(t: TownState) {
     fallen: t.memorial.map(m => m.name + " · " + (m.fate === "lost" ? "lost" : "died") +
       (m.cause === "raid" ? " defending town" : m.fate === "lost" ? "" : " on floor " + m.floor) + " · day " + m.day),
     events,
+    // Keep a compact closing page even after the original slot is reused.
+    closing:t.closed?{
+      shift:t.firstShift?.map(h=>h.name),
+      voices,
+      history:townHistory(t).map(e=>({day:e.day,text:e.text})),
+      stones:t.memorial.flatMap(m=>m.buried!=null&&m.funeral?[{
+        name:m.name,day:m.buried,...m.funeral,
+      }]:[]),
+    }:undefined,
   };
 }
 type Entry = ReturnType<typeof record>;
@@ -45,6 +60,19 @@ function Summary({ entry: e }: { entry: Entry }) {
       {e.trips !== undefined && <span>Departures <strong>{e.trips}</strong></span>}
       {e.raids !== undefined && <span>Raids repelled <strong>{e.repelled}/{e.raids}</strong></span>}
     </div>
+    {e.closing&&<div className="closing-book">
+      {!!e.closing.shift?.length&&<p><strong>First shift</strong> · {e.closing.shift.join(", ")}</p>}
+      {e.closing.voices?.map((v,i)=><blockquote key={i}>{v.name} · “{v.words}”</blockquote>)}
+      {!!e.closing.history.length&&<details><summary>Town history ({e.closing.history.length})</summary>
+        {e.closing.history.map((h,i)=><p key={i}>Day {h.day} · {h.text}</p>)}
+      </details>}
+      {!!e.closing.stones.length&&<details><summary>Farewells ({e.closing.stones.length})</summary>
+        {e.closing.stones.map((s,i)=><section key={i}><strong>{s.name} · Day {s.day}</strong>
+          {s.inscription&&<p>{s.inscription}</p>}
+          <p>{s.reading?s.reading.source+" · "+s.reading.words:"A moment of silence"}</p>
+        </section>)}
+      </details>}
+    </div>}
     {e.wall&&<p>Organised attacks and breaches · {e.wall.Intercepted} intercepted · {e.wall.Held} held by walls · {e.wall.Repelled} repelled · {e.wall["Costly victory"]} costly victories · {e.wall.Overrun} overruns · {e.wall.damaged} buildings damaged</p>}
     {!!e.events.length && <><h3>From the ledger</h3>
       <ul>{e.events.map((n,i) => <li key={i}>Day {n.day} · {n.text}</li>)}</ul></>}
@@ -71,11 +99,12 @@ export function GuildRecord({ town, act, onNew }: { town: TownState; act: Act; o
       town.closed ? "Retired · The guild closes its doors" : "Guild record"}</h2>
     {town.closed && <p>{town.closed === "defeat" ?
       "No adventurers remained and the treasury and stores could not cover another hire." :
-      "You chose to end the guild’s watch over the pit."}</p>}
+      "You chose to end the guild’s watch over the pit. The clerk has put the last page away with the first."}</p>}
+    <EndingArchive town={town}/>
     <Summary entry={record(town)} />
     {town.closed ? <>
       {onNew && <button className="btn btn-main" onClick={onNew}>Start a guild in an empty slot</button>}
-      <p className="muted small">Use Menu → Load to change slots. Menu → Save lets you keep a file of this run.</p>
+      <p className="muted small">Full ending pages stay in this save. Use Menu → Load to change slots. Menu → Save lets you keep a file of this run.</p>
     </> : town.outings.length ? <p>Resolve outstanding expeditions before retiring.</p> :
       <button className="btn" onClick={end}>{crisis ? "Accept defeat" : "Retire this guild"}</button>}
     {failed && <p role="alert">History could not be stored. Download a copy from Menu → Save.</p>}

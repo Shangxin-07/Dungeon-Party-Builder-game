@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.146–150 · Endings
+
+- See who stilled each heart and read the pages left behind. New saves keep the crew and known losses even after the expedition report expires.
+- Compare the Temple and Black Market offers, including daily morale effects and what remains in the treasury. Either choice is permanent. You can keep playing afterwards.
+- Hear how heroes at home feel about the result. Their words stay with the guild even if they leave or change alignment.
+- Reopen earned pages under Journal → Endings or in a retired guild’s record. The browser’s guild history also keeps closing voices, town milestones and farewells.
+
 ## M12.141–145 · Funerals
 
 - Review the cost and consequences before burial. Cancel to keep the Temple option open for eligible heroes.

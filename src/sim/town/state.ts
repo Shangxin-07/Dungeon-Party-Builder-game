@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 48;
+export const TOWN_VERSION = 49;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -323,6 +323,13 @@ export interface TownState {
     archive?: Correspondence[];
     dismissed: Record<string, number>;
   };
+  /** Only recorded when news reaches town or the guild commits to a way. */
+  endings?: Record<string,{
+    read?:boolean;
+    renown:number;
+    sealed:number;
+    roll: (Pick<Hero,"id"|"name"|"surname"|"classId"|"alignment"> & {fell?:boolean;words?:string})[];
+  }>;
   volunteersDay?: number;
   closed?: "defeat" | "retired";
   version: number;

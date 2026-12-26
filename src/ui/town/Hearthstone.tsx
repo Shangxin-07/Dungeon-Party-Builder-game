@@ -114,7 +114,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
         </div>
       ))}
       {ix.lib.hearts
-        .filter((h, i) => i === 0 || town.story[h.revealedBy] !== undefined)
+        .filter((h, i) => i === 0 || town.story[h.revealedBy] !== undefined || town.dungeon.hearts[h.id]?.shut)
         .map((h) => (
           <CoreLine key={h.id} town={town} heart={h} act={act} />
         ))}
@@ -185,36 +185,33 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
         {shut?.by} stilled it. Its floor breeds no more, and the guild has to decide what becomes of
         the stone. Whichever it chooses is for good.
       </p>
-      {heart.ways!.map((way) => {
-        const why = cantChooseWay(ix, town, heart, way.id);
-        return (
-          <div key={way.id} className="small">
-            <p>
-              <strong>{way.name}</strong> ({ix.building(way.workshop).name},{" "}
-              {gatewayCostWords(ix, way)}): {way.blurb} <em>{way.blessing.name}</em>:{" "}
-              {way.blessing.text}
-            </p>
-            <button
-              type="button"
-              className="btn"
-              disabled={!!why}
-              title={why}
-              onClick={async () => {
-                if (
-                  await askConfirm({
-                    message: `${way.name}? The ${heart.stone} stays that way for good.`,
-                    ok: way.name,
-                  })
-                )
-                  act((t) => chooseWay(ix, t, heart, way.id));
-              }}
-            >
-              {way.name}
-            </button>
-            {why&&<span className="small warn"> {why}</span>}
-          </div>
-        );
-      })}
+      <div className="way-options">{heart.ways!.map(way=>{
+        const why=cantChooseWay(ix,town,heart,way.id);
+        const cost=gatewayCostWords(ix,way);
+        const workshop=ix.building(way.workshop).name;
+        const feelings=ix.lib.alignments.flatMap(a=>a.rules.filter(r=>r.fact===way.fact)
+          .map(r=>a.name+" "+(r.amount>0?"+":"")+r.amount)).join(" · ");
+        return <section key={way.id} data-stone={way.id}>
+          <h3>{way.name} · {workshop}</h3>
+          <p>{way.blurb}</p>
+          <strong>{way.blessing.name}</strong>
+          <p>{way.blessing.text}</p>
+          <p>Base daily morale at home · {feelings}</p>
+          <p>{cost}</p>
+          <p>{town.gold>=way.gold?(town.gold-way.gold)+" gold left":(way.gold-town.gold)+" gold short"}</p>
+          {why&&<p className="warn">{why}</p>}
+          {(!(town.buildings[way.workshop]??0)||town.damaged.includes(way.workshop))&&
+            <button className="btn" onClick={()=>showFold("buildings","building-"+way.workshop)}>Review {workshop} →</button>}
+          <button className="btn btn-main" disabled={!!why} onClick={async()=>{
+            if(await askConfirm({
+              message:way.name+"? This decision is permanent.",
+              detail:<><p>{way.blessing.text}</p><p>{cost}</p>
+                <p>{town.gold-way.gold} gold left. You can keep playing after the ending.</p></>,
+              ok:way.name,cancel:"Keep deciding",danger:true,
+            }))act(t=>chooseWay(ix,t,heart,way.id));
+          }}>{way.name}</button>
+        </section>;
+      })}</div>
     </>
   );
 }
