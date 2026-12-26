@@ -3236,9 +3236,17 @@ sup.down {
   gap: 8px;
 }
 
-.training-grid .gate-mark {
-  font-size: 0.6rem;
+.training-head { flex-wrap:wrap; align-items:center; }
+.training-head .link { min-height:44px; }
+.training-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,4.9rem),1fr));
+  gap:.4rem;
 }
+.training-grid.manual { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.4rem),1fr)); }
+.training-grid > div { background:rgba(0,0,0,.16); border-radius:.35rem; padding:.4rem .15rem; }
+.training-grid dt { font-size:.8rem; }
+.training-grid dd { white-space:nowrap; font-size:.9rem; }
+.training-grid .gate-mark { font-size:.72rem; }
 
 .training-grid .gate.met dt {
   color: var(--good, #7fbf6a);
@@ -3258,8 +3266,8 @@ sup.down {
   font: inherit;
   font-size: 0.75rem;
   line-height: 1;
-  width: 18px;
-  height: 18px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: var(--text);
   background: var(--panel);

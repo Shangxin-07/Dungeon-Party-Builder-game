@@ -4,6 +4,7 @@ Highlights by milestone, newest first. Commit links point to selected changes on
 
 ## M12.181–190 · Clearer expeditions and easier navigation
 
+- See stat gains as you choose a first class. Adjust training points directly on a recruit, miner or porter.
 - Scroll through the Roster and Prepare expedition on a large screen without losing the page in empty space. Guild administration takes less room and the Mine Cage has a full row.
 - Morning orders and the briefing estimate gold after shares, including the goods you plan to sell from each trip. Keep or salvage a piece and the estimate changes.
 - Before sending a crew, see which jobs will stop or slow down, who will leave a Library desk and which posts will lose their last worker.

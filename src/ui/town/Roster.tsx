@@ -27,7 +27,7 @@ import { Portrait } from "../art/Portrait";
 import { Fold } from "../Fold";
 import { useContext, useRef, useState, type ReactNode } from "react";
 import type { Spend } from "../../sim/training";
-import { ClassPicker, PointsGrid, useTraining } from "./Training";
+import { ClassPicker, TrainingPreview, useTraining } from "./Training";
 import {
   EQUIP_SLOTS,
   fatigueTier,
@@ -217,8 +217,9 @@ function TrainBox({
   const name = ix.cls(tr.classId).name;
   return (
     <div className="train-box">
-      <ClassPicker stats={h.stats} training={tr} />
-      <PointsGrid stats={h.stats} training={tr} />
+      <ClassPicker stats={h.stats} training={{...tr,pick:id=>{setAsking(false);tr.pick(id);}}} />
+      <p className="small muted quiet">{ix.cls(tr.classId).blurb}</p>
+      <TrainingPreview stats={h.stats} classId={tr.classId} training={tr} />
       {asking ? (
         <div className="recruit-confirm">
           <p className="small">
@@ -229,6 +230,7 @@ function TrainBox({
             <button
               type="button"
               className="btn btn-on"
+              disabled={!!tr.wrong}
               onClick={() => onTrain(tr.classId, tr.spend)}
             >
               Yes, train {h.name}
