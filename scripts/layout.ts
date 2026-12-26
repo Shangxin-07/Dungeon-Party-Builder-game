@@ -4,7 +4,7 @@ import {decisionChecks} from "./decisionChecks";
 import {onboardingChecks} from "./onboardingChecks";
 import {endingChecks} from "./endingChecks";
 import {spendingChecks} from "./spendingChecks";
-import {rotationChecks} from "./rotationChecks";
+import {rotationChecks,developmentChecks} from "./rotationChecks";
 import {studyQueueChecks} from "./studyQueueChecks";
 import {delegationChecks} from "./delegationChecks";
 import {raidChecks} from "./raidChecks";
@@ -161,6 +161,7 @@ try {
   await delegationChecks(page,loadTown);
   await studyQueueChecks(page,loadTown);
   await rotationChecks(page,loadTown);
+  await developmentChecks(page,loadTown);
   await spendingChecks(page,loadTown);
   await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);

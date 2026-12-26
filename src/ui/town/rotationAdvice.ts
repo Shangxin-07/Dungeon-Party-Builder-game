@@ -1,14 +1,15 @@
+import type {Hero} from "../../sim/hero";
 import type {Index} from "../../sim/library";
 import {cantLaunch,nextCommand,outingOf,partyOnFile,pickParty,type TownState} from "../../sim/town";
 import {departureWatch,dutyChanges} from "../../sim/town/career";
 import {forwardCamp} from "../../sim/town/digging";
 import {pendingLeave} from "../../sim/town/leave";
 import {onTownDuty} from "../../sim/town/loyalty";
-import {readyForRotation} from "../../sim/town/parties";
+import {crewKey,pickAvailable,readyForRotation} from "../../sim/town/parties";
 import {forecastWords,maxHp,usualDays} from "../../sim/town/read";
-import {restDays,trained} from "./rotation";
+import {crewCapacity,restDays,trained} from "./rotation";
 
-export const crewKey=(ids:string[])=>[...ids].sort().join("|");
+export {crewKey};
 
 export function rotationChoices(t:TownState){
   const keys=t.parties.map(p=>crewKey(p.heroes));
@@ -84,4 +85,38 @@ export function rotationAdvice(ix:Index,t:TownState){
   const next=t.orders.rescue?undefined:rows.filter(r=>!r.blocks.length)
     .sort((a,b)=>a.duties.length-b.duties.length||a.last-b.last||a.fatigue-b.fatigue)[0];
   return {rows,next,choices};
+}
+
+export function reserveStatus(ix:Index,t:TownState,h:Hero){
+  const trip=outingOf(t,h.id);
+  const leave=t.personal?.away.find(l=>l.id===h.id);
+  const jobs=[
+    ...Object.keys(t.posts).filter(k=>t.posts[k]?.includes(h.id)).map(k=>ix.post(k).name),
+    ...Object.keys(t.workshops).filter(k=>t.workshops[k]?.workers.includes(h.id)).map(k=>ix.building(k).name),
+    ...(t.research.desks.some(d=>d.hero===h.id)?["Library desk"]:[])
+  ];
+  const hp=maxHp(ix,h);
+  const nights=Math.max(restDays(ix,h,t),Math.ceil((hp-h.hp)/Math.ceil(hp*ix.lib.town.restPercent/100)));
+  const status=trip?trip.name+(t.day>trip.expected?" overdue since day ":" · expected day ")+trip.expected:
+    leave?(leave.returns===undefined?"On leave until day ":"Expect word day ")+leave.back:
+    h.condition!=="ok"?"Needs care":nights>0?"Full rest around day "+(t.day+nights):"Ready now";
+  return {status,duty:jobs.join(" · ")||"No town duty",available:readyForRotation(ix,t,h)&&h.hp>=hp};
+}
+
+/** Make a one-trip draft only. Saved orders and the rotation remain untouched. */
+export function coverDraft(ix:Index,t:TownState,slot:number,h:Hero){
+  const p=t.parties[slot];
+  if(!p||t.orders.rescue||!reserveStatus(ix,t,h).available||
+     !partyOnFile(t,slot).heroes.some(x=>readyForRotation(ix,t,x)))return;
+  const draft=pickAvailable(ix,t,slot);
+  if(h.porter){
+    if(draft.porters.includes(h.id)||draft.porters.length>=ix.lib.town.porters.slots)return;
+    draft.porters.push(h.id);
+  }else{
+    if(!trained(ix,t).includes(h)||h.untrained||t.parties.some(f=>f.heroes.includes(h.id))||
+       draft.party.length>=Math.max(p.heroes.length,crewCapacity(ix,t)))return;
+    draft.party.push(h.id);
+  }
+  delete draft.restoreCrew;
+  return draft;
 }

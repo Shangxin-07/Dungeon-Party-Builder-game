@@ -166,3 +166,16 @@
   .destination-page.view-guild .speaker:not(.compact) .speaker-tools { flex-wrap:wrap; }
   .destination-page.view-guild .speaker:not(.compact) .speaker-head { grid-row:1 / span 3; }
 }
+
+.reserve-grid,.development-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.75rem }
+.reserve-grid article,.development-grid > section { padding:.75rem;border-radius:.55rem;background:#162536;color:#f4eddf;border:1px solid #54697b;min-width:0;overflow-wrap:anywhere }
+.reserve-grid article > :first-child { vertical-align:middle;margin-right:.45rem }
+.reserve-grid .btn,.development-grid .btn { max-width:100%;white-space:normal;min-height:44px }
+.development-grid { margin-block:.75rem }
+.development-grid label,.development-grid select,.development-grid summary,.report-index summary { display:block;max-width:100%;margin-top:.5rem;min-height:44px }
+.development-grid summary,.report-index summary { display:list-item;cursor:pointer;align-content:center;color:#ffda95 }
+.report-faces { display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.4rem }
+.report-index > div { display:flex;align-items:center;gap:.5rem;margin-block:.4rem }
+.report-index button.btn { white-space:normal;text-align:left;flex:1;min-width:0;overflow-wrap:anywhere }
+.report-index button { min-height:44px }
+.report-index small,.report-names { display:block;margin-top:.3rem }

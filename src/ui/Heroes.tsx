@@ -1,3 +1,4 @@
+import {trainOne} from "./town/trainingPlans";
 import { temperament } from "../sim/temperament";
 import { priorityText } from "../sim/priorities";
 /**
@@ -253,16 +254,7 @@ function ClassPicker({ hero, town, act }: { hero: Hero; town: TownState; act: Ac
         </span>
       </h4>
       <p className="small">Select a class to preview the changes with current gear. Quick training commits immediately.</p>
-      {open.some(o=>o.cls.id===hero.classId)&&<button type="button" className="btn" onClick={()=>act(t=>{
-        const next=chooseLevelClass(ix,t,hero.id,hero.classId);
-        const h=next.roster.find(x=>x.id===hero.id)!;
-        const level=h.levelUps[0];
-        if(!level||level.level!==up.level||(!level.wants&&level.offers.length))return next;
-        if(ix.cls(hero.classId).milestones?.[levelIn(h,hero.classId)])return next;
-        const stat=ix.cls(hero.classId).mainStats.find(s=>h.stats[s]<30);
-        if(level.freeStat&&!stat)return next;
-        return chooseLevelUp(ix,next,h.id,level.wants,level.freeStat?stat:undefined);
-      })}>Quick training · Continue {ix.cls(hero.classId).name} and take preferred choices where possible. Choose milestones manually.</button>}
+      {open.some(o=>o.cls.id===hero.classId)&&<button type="button" className="btn" onClick={()=>act(t=>trainOne(t,hero,"preferred"))}>Quick training · Continue {ix.cls(hero.classId).name} and take preferred choices where possible. Choose milestones manually.</button>}
       <div className="offers" role="group" aria-label="Classes">
         {open.map(o=>{
           const next=o.level+1;
