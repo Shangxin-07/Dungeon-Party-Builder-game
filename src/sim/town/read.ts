@@ -18,7 +18,7 @@ import { describeParty, partyAlignment } from "../alignment";
 import { fatigueTier, heroSheet, inCampClass, type Hero } from "../hero";
 import type { Index } from "../library";
 import { isLow } from "../morale";
-import { partyCommand, type Command } from "../leadership";
+import { commandIssue, partyCommand, type Command } from "../leadership";
 import { gearCheck } from "../report";
 import { isScouting, isSneaking, lairOf, sealOf, type StandingOrders } from "../expedition";
 import { knownLairs, lairSlain } from "../stealth";
@@ -420,17 +420,8 @@ export function launchWarnings(ix: Index, town: TownState): string[] {
   }
   // Command (M7.05): over it, the party is unruly.
   const cmd = nextCommand(ix, town);
-  if (cmd.leader && cmd.over > 0) {
-    const risky = party
-      .filter((h) => (cmd.disobey[h.id] ?? 0) >= 0.1)
-      .sort((a, b) => (cmd.disobey[b.id] ?? 0) - (cmd.disobey[a.id] ?? 0))
-      .map((h) => h.name);
-    out.push(
-      `The party needs ${fmtCommand(cmd.used)} command and ${cmd.leader.name} has ${cmd.command}: ` +
-        `it's unruly, so orders may be ignored${risky.length ? `, most likely by ${listAnd(risky)}` : ""}, ` +
-        `and someone may desert before a bad fight.`,
-    );
-  }
+  if (cmd.leader && cmd.over && party.length > 1)
+    out.push(cmd.leader.name + " · " + commandIssue(cmd) + ". The party is unruly. Heroes may ignore orders or desert before a bad fight.");
   const grudges = party.flatMap((h) =>
     (h.grudges ?? [])
       .filter((id) => party.some((x) => x.id === id))

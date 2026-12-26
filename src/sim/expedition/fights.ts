@@ -261,7 +261,7 @@ export class TripFights extends TripCare {
   /** A hero runs for it: a porter's odds of getting home alone, from this floor. */
   protected desert(h: Hero, monsters: readonly string[]): void {
     const names = [...new Set(monsters.map((id) => this.ix.monster(id).name.toLowerCase()))];
-    const from = list(names);
+    const from = list(names.map(name => name.replace(/^the /i, "")));
     this.emit(
       "desert",
       `${h.name} takes one look at the ${from} and slips away into the dark, alone.`,

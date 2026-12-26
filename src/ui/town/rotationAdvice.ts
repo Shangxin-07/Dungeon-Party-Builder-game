@@ -1,3 +1,4 @@
+import {commandIssue} from "../../sim/leadership";
 import type {Hero} from "../../sim/hero";
 import type {Index} from "../../sim/library";
 import {cantLaunch,nextCommand,outingOf,partyOnFile,pickParty,type TownState} from "../../sim/town";
@@ -60,7 +61,8 @@ export function rotationAdvice(ix:Index,t:TownState){
       const why=cantLaunch(ix,draft);
       if(why)blocks.push(why);
       if(heroes.length===1||!heroes.some(h=>h.row==="front"))blocks.push("Review formation.");
-      if(nextCommand(ix,draft).over>0)blocks.push("Over command.");
+      const issue=commandIssue(nextCommand(ix,draft));
+      if(issue)blocks.push(issue);
       const kit=heroes.filter(h=>!h.equipment.weapon||(h.row==="front"&&!h.equipment.armor));
       if(kit.length)blocks.push("Check kit · "+kit.map(h=>h.name).join(", ")+".");
       if(!why&&!t.orders.rescue){

@@ -39,6 +39,7 @@ import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait, SheetAccess } from "../art/Portrait";
 import { ix } from "../game";
 export { pendingSales } from "./casualties";
+import {reportedCrew, returnCount} from "../../sim/town/rollCall";
 import { shardHonours, pendingSales, reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
@@ -192,6 +193,7 @@ function Debrief({
   const net = balance?.net === undefined ? undefined : balance.net + expected;
   return (
     <div className="tally">
+      {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong></p>}
       {shardHonours(trip).map(s=><section key={s.id} className="shard-honour">
         <strong><Moment kind="honour"/>{s.title}</strong>
         <div>{s.detail}</div>
@@ -207,7 +209,6 @@ function Debrief({
         <strong>{ix.floor(r.stoneSet.floor).name} sealed · {ix.item(r.stoneSet.stone).name}</strong>
         <p>{sealCelebration(r.stoneSet.floor)} {floorWay(ix,r.stoneSet.stone,r.stoneSet.floor)?.blessing.name} applies while the gateway holds. Check strain in the Hearthstone panel.</p>
       </section> : stoneOrder(r.orders) && <p className="warn">Seal not set · The stairs remain unguarded by this stone. Check the returning packs or the lost party site.</p>)}
-      {casualties(trip) && <p className="warn"><strong>{casualties(trip)}</strong></p>}
       {!trip.account&&trip.discoveries?.map((d,i)=>{
         const h=r.party.find(x=>x.id===d.who);
         return h&&<article key={i} className="roll-entry">
@@ -254,16 +255,11 @@ function Debrief({
         <TurnNote event={r.log[turn]!}/>
         <button type="button" className="btn" onClick={()=>onWatch(trip,turn+1)}>Replay the decision</button>
       </section>}
-      {trip.leader || trip.deserters?.length ? (
+      {trip.leader ? (
         <p className="small">
-          {trip.leader ? `Led by ${trip.leader}.` : ""}
+          Led by {trip.leader}.
           {trip.traits?.length
             ? ` ${trip.leader} came back ${trip.traits.join(" and ").toLowerCase()}.`
-            : ""}
-          {trip.deserters?.length && !trip.account
-            ? ` Deserted: ${trip.deserters
-                .map((d) => `${d.name} on floor ${d.floor}${d.home ? "" : " (never made it home)"}`)
-                .join(", ")}.`
             : ""}
         </p>
       ) : null}
@@ -399,7 +395,7 @@ function Debrief({
       </details>
       <details>
         <summary>
-          <strong>The party:</strong> {!madeItBack(trip) ? "crew lost below" : (r.party.length - dead.length)+" of "+r.party.length+" home"}
+          <strong>The party:</strong> {trip.account ? "Partial account" : returnCount(reportedCrew(trip)!)}
           {dead.length ? `; the fallen: ${dead.map((h) => h.name).join(", ")}` : ""}
         </summary>
         <TripTown trip={trip} brief />
@@ -610,7 +606,7 @@ function summary(trip: TripReport): string {
   if (trip.account)
     return `${name} (${when}): ${trip.account.by} came home alone and says they left the party on floor ${trip.account.floor}.`;
   const time = r.hours !== undefined ? `, ${timeBelow(r.hours)} below` : "";
-  const result=[heartReport(trip),casualties(trip)].filter(Boolean).join(" · ");
+  const result=[casualties(trip),heartReport(trip)].filter(Boolean).join(" · ");
   if(result) return name+" ("+when+") · "+result+" · deepest floor "+r.deepestFloor+".";
   const coin = trip.coins ?? trip.goldEarned;
   return (

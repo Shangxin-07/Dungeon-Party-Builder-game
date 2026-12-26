@@ -1,3 +1,4 @@
+import {commandIssue} from "../../sim/leadership";
 import { cantLaunch, outingOf, partyOnFile, pickParty } from "../../sim/town";
 import {healingNights} from "../../sim/town/read";
 import {reconstruction,dependency} from "../../sim/town/buildings";
@@ -174,7 +175,8 @@ export function preparation(ix: Index, t: TownState, party: Hero[]) {
   const low = party.filter(h => isLow(ix, h));
   if (low.length) issues.push("low morale · " + low.map(h => h.name).join(", "));
   if (!party.some(h => h.row === "front")) issues.push("no front row");
-  if (nextCommand(ix, t).over > 0) issues.push("over command");
+  const command = commandIssue(nextCommand(ix,t));
+  if (command) issues.push(command);
   if (!supplies) issues.push("no healing supplies");
   issues.push(...equipmentAdvice(ix, floor, party));
   if (!guard) issues.push("no home guard");

@@ -216,19 +216,30 @@ export function positionScout(ix:Index,h:Hero){
 }
 
 function equipFromStash(ix: Index, t: TownState, h: Hero, itemId: string, slot: EquipSlot) {
-  const item = ix.item(itemId);
   takeFromStash(t, itemId);
   const old = h.equipment[slot];
   if (old) t.stash.push(old);
+  const displaced = putOn(ix,h,itemId,slot);
+  if (displaced) t.stash.push(displaced);
+  return keepHpInBounds(ix, t, h);
+}
+
+// Previews need the same row and hand rules without copying the entire campaign.
+function putOn(ix:Index,h:Hero,itemId:string,slot:EquipSlot) {
   h.equipment[slot] = itemId;
   if(slot==="weapon")positionScout(ix,h);
   // A bow or crossbow takes both hands: the off-hand blade goes back.
   const off = h.equipment.offhand;
-  if (slot === "weapon" && item.ranged && off && ix.item(off).slot === "weapon") {
-    t.stash.push(off);
+  if (slot === "weapon" && ix.item(itemId).ranged && off && ix.item(off).slot === "weapon") {
     delete h.equipment.offhand;
+    return off;
   }
-  return keepHpInBounds(ix, t, h);
+}
+
+export function withWeapon(ix:Index,h:Hero,id:string):Hero {
+  const after={...h,equipment:{...h.equipment}};
+  putOn(ix,after,id,"weapon");
+  return after;
 }
 
 /** Weapons in the store room this hero could carry in the off hand (M9.04). */

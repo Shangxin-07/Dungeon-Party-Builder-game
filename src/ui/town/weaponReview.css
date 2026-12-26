@@ -1,0 +1,27 @@
+.weapon-review { margin: 1rem 0; }
+.weapon-review h4 { margin: 0; color: #ffdfa4; }
+.weapon-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: .65rem;
+  margin-top: .6rem;
+  align-items: start;
+}
+.weapon-list article {
+  padding: .75rem;
+  background: #192c40;
+  color: #fff3d9;
+  border: 1px solid #526e87;
+  border-radius: .6rem;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.weapon-list summary {
+  min-height: 44px;
+  padding: .45rem 0;
+  border-top: 1px solid #526e87;
+  margin-top: .45rem;
+  cursor: pointer;
+}
+.weapon-list summary > span:last-child { display:block; font-size:.9em; color:#c8d9eb; }
+.weapon-list .btn { min-height:44px; width:100%; white-space:normal; margin-top:.6rem; }

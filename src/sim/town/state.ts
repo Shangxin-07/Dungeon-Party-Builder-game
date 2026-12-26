@@ -334,6 +334,7 @@ export interface TownState {
     read?:boolean;
     renown:number;
     sealed:number;
+    attendance?: import("./rollCall").RollCall;
     roll: (Pick<Hero,"id"|"name"|"surname"|"classId"|"alignment"> & {fell?:boolean;words?:string})[];
   }>;
   volunteersDay?: number;

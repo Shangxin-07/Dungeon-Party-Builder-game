@@ -1,3 +1,5 @@
+import {coverTerms} from "./rotation";
+import {commandIssue} from "../../sim/leadership";
 import {Portrait} from "../art/Portrait";
 import {Badge} from "./Alignment";
 import {useState} from "react";
@@ -52,11 +54,12 @@ export function RotationPanel({town:t,act}:{town:TownState;act:Act}){
             const members=draft.roster.filter(m=>draft.party.includes(m.id));
             const left=t.parties[r.slot]!.heroes.filter(id=>!draft.party.includes(id));
             const why=cantLaunch(ix,draft);
-            return <details key={r.slot}><summary>{r.name} · {h.porter?"Add porter":"Cover"}{next===r?" · recommended crew":""}</summary>
+            const issue=commandIssue(nextCommand(ix,draft));
+            return <details key={r.slot}><summary>{r.name} · {h.porter?"Add porter":"Cover"}{!h.porter&&" · "+coverTerms(draft,h)}{next===r&&!why&&!issue?" · recommended crew":""}</summary>
               <div>{members.map(m=>m.name).join(", ")}</div>
               {left.length>0&&<div>Left out · {left.map(id=>t.roster.find(m=>m.id===id)?.name??"former member").join(", ")}</div>}
               <div>{describeParty(ix,members)} · {draft.porters.length}/{ix.lib.town.porters.slots} porters</div>
-              {[why,nextCommand(ix,draft).over>0&&"Over command",...dutyChanges(ix,draft)].filter(Boolean).map((w,i)=><div key={i} className="warn">{w}</div>)}
+              {[why,issue,...dutyChanges(ix,draft)].filter(Boolean).map((w,i)=><div key={i} className="warn">{w}</div>)}
               <button className="btn" onClick={()=>{act(current=>current===t?draft:current);showFold("party","party-heading")}}>Draft for one trip</button>
             </details>;
           })}

@@ -206,3 +206,43 @@ function rollTrait(ix: Index, leader: Hero, ev: LeaderEvent, rng: Rng): TraitDef
   let roll = rng.next() * total;
   return (odds.find((x) => (roll -= x.w) < 0) ?? odds.at(-1)!).t;
 }
+
+/** Capacity is independent of temporary unrest. Never describe Doubted as a smaller cap. */
+export function commandIssue(c: Command): string {
+  const left = c.leader?.lead?.traits.find(t => t.id === "doubted")?.left;
+  const excess = Math.max(0, c.used - c.command);
+  return [
+    excess ? excess + " over command" : "",
+    c.over > excess ? "Doubted" + (left == null ? "" : " for " + left + (left === 1 ? " more trip" : " more trips")) +
+      " (+" + (c.over - excess) + " unrest)" : "",
+  ].filter(Boolean).join(" · ");
+}
+
+function percent(n: number) {
+  return n > 0 && n < 0.001 ? "<0.1%" : Math.round(n * 1000) / 10 + "%";
+}
+
+/** Checks run in marching order and stop after one desertion. These are per-check odds. */
+export function commandWarnings(ix: Index, party: Hero[], chosen?: string): string[] {
+  const c = partyCommand(ix, party, chosen);
+  if (!c.leader || !c.over || party.length < 2) return [];
+  const groups = new Map<string, string[]>();
+  for (const h of party) {
+    const chance = c.desert[h.id];
+    if (!chance) continue;
+    const key = percent(chance);
+    groups.set(key, [...groups.get(key) ?? [], h.name]);
+  }
+  const alternative = party.map(h => partyCommand(ix, party, h.id))
+    .filter(a => !a.over).sort((a,b) => b.command - b.used - (a.command - a.used))[0];
+  const advice = alternative
+    ? "Try " + alternative.leader!.name + " as leader (" + alternative.used + "/" + alternative.command + ") to remove this risk."
+    : c.used > c.command ? "Try a smaller crew or another leader." : "Choose another leader. Reducing crew size alone won’t clear Doubted.";
+  return [
+    c.leader.name + " · Command " + c.used + "/" + c.command + " · " + commandIssue(c) +
+      ". This crew is unruly. Heroes may ignore orders or desert and never return.",
+    "Desertion per check · " + [...groups].map(([chance,names]) => names.join(", ") + " " + chance).join(" · "),
+    "Before a variant, shard-bearer or fight at least " + percent(ix.lib.leadership.desert.badFight) +
+      " of usual strength, conscious followers are checked in order. At most one leaves per fight. " + advice,
+  ];
+}

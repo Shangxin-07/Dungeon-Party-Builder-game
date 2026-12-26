@@ -78,6 +78,11 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await select.selectOption("Equip · Staff");
     await sheet.locator(".commit-gear").tap();
     await sheet.getByText("Completed · Equip · Staff").waitFor();
+    await select.selectOption("Reforge to Fine");
+    const gains=await sheet.locator(".compare-work table").innerText();
+    assert.match(gains,/Spell power.*\+1/);
+    assert.match(gains,/Attack.*\+1/);
+    await check();
     await sheet.getByText("Close",{exact:true}).tap();
     await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
     await page.locator(".desk-tools").getByText("Roster",{exact:true}).tap();

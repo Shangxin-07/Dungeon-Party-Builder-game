@@ -1,3 +1,5 @@
+import {WeaponReview} from "./WeaponReview";
+import {coverTerms} from "./rotation";
 import {RotationPanel} from "./RotationPanel";
 import {fieldPlan} from "../tutorial/caseReview";
 import {FloorScene} from "../art/FloorScene";
@@ -44,7 +46,7 @@ import {
 } from "../../sim/expedition";
 import { knownLairs, lairSlain, partyStealth, sneakChance } from "../../sim/stealth";
 import { heroSheet, heroTitle } from "../../sim/hero";
-import { commandOf, leadershipOf, traitsOf } from "../../sim/leadership";
+import { commandIssue, traitsOf } from "../../sim/leadership";
 import {
   cantLaunch, buyPrice, shopStock, retainerBill, owedTotal,
   kitParty,
@@ -172,13 +174,13 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
  * Who a gear warning is about, and what the Market sells that would help
  * (playtest 2026-12-20): one button buys it and puts it on them.
  */
-function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warnings: { hero: string; text: string }[] }) {
-  if (!warnings.length) return null;
+function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warnings: ReturnType<typeof gearCheck> }) {
+  if (!warnings.length || town.camp) return null;
+  const away=awaySet(town);
   const offers = [...new Set(warnings.map((w) => w.hero))].flatMap((id) => {
     const h = town.roster.find((x) => x.id === id);
-    if (!h) return [];
-    const slot = warnings.some((w) => w.hero === id && / won't stop much /.test(w.text)) ? "armor" as const : "weapon" as const;
-    const item = shopUpgrade(ix, town, id, slot);
+    if (!h || away.has(id) || !warnings.some(w=>w.hero===id && w.slot==="armor")) return [];
+    const item = shopUpgrade(ix, town, id, "armor");
     return item ? [{ h, item }] : [];
   });
   if (!offers.length)
@@ -747,6 +749,7 @@ export function PartyPanel({
         <div className="crew-actions">{party.map(h=><button className="btn" key={h.id}
           onClick={()=>openGear(h.id)}>{h.name} · Gear ↗</button>)}</div>
         <PartyKit town={town} act={act} />
+        {step==="Equipment"&&<WeaponReview town={town} act={act}/>}
         <GearUpgrades town={town} act={act} warnings={gearWarnings} />
       </div>
       <div hidden={step!=="Readiness"} id="party-check">
@@ -1013,6 +1016,7 @@ export function PartiesOnFile({
           const partial=available.length>0&&(available.length<heroes.length||porters.some(h=>!readyForRotation(ix,town,h)));
           const absent=town.personal?.away.filter(r=>[...p.heroes,...p.porters].includes(r.id))??[];
           const gap=p.former?.find(f=>!f.replacement);
+          const filedCrewTerms = {...town, party:heroes.map(h=>h.id), orders:p.orders};
           const candidates=successors(town,gap?.id??"").filter(h=>!p.heroes.includes(h.id))
             .sort((a,b)=>Number(b.classId===gap?.classId)-Number(a.classId===gap?.classId));
           const sameCrew =
@@ -1055,12 +1059,12 @@ export function PartiesOnFile({
                   if(await askConfirm({message:"Replace "+m.name+" with "+x.name+" on "+p.name+"? A return won’t undo this.",
                     check:items.length?{label:"Inherit from stores · "+items.join(", "),onChange:v=>{inherit=v;}}:undefined,ok:"Replace"}))
                     act(t=>fillLoss(ix,t,slot,m.heroId!,x.id,inherit));
-                }}>{i===0?"★ ":""}{x.name} · {ix.cls(x.classId).name} · {x.alignment}{town.parties.some(a=>a.heroes.includes(x.id))?" · on file":""}</button>)}
+                }}>{i===0?"★ ":""}{x.name} · {ix.cls(x.classId).name} · {x.alignment} · {coverTerms(filedCrewTerms,x)}{town.parties.some(a=>a.heroes.includes(x.id))?" · on file":""}</button>)}
                 <button className="link" onClick={()=>showFold("recruits","recruits-heading")}>Check recruits</button></>}
               </details>)}
               {p.former?.map(f=><div key={f.id} className="small">{f.name} retired day {f.day} · {f.replacement?"succeeded by "+f.replacement:"vacant "+ix.cls(f.classId).name+" place"}</div>)}
               {gap&&!locked&&<div className="small"><div>Rebuild {p.name} · {p.heroes.length} remaining</div>
-                {candidates.map((x,i)=><button className="btn small" key={x.id} onClick={()=>act(t=>succession(t,slot,x.id))}>Add {x.name} · {ix.cls(x.classId).name}{!i?" ★":""}</button>)}
+                {candidates.map((x,i)=><button className="btn small" key={x.id} onClick={()=>act(t=>succession(t,slot,x.id))}>Add {x.name} · {ix.cls(x.classId).name}{!i?" ★":""} · {coverTerms(filedCrewTerms,x)}</button>)}
                 {!candidates.length&&<button onClick={()=>showFold("recruits","recruits-heading")}>Check recruits</button>}
                 <button className="link" onClick={async()=>{if(await askConfirm({message:"Archive "+p.name+" and remove its quick send button? The crew history stays on file.",ok:"Archive"}))act(t=>succession(t,slot));}}>Archive {p.name}</button></div>}
               <CrewRequests town={town} act={act} crew={p.heroes}/>
@@ -1123,7 +1127,7 @@ export function PartiesOnFile({
                   {orderSummary(p.orders)}
                 </span>
               </div>
-              {!out && heroes.length>0 && <div className="small">{crewLine(ix,town,heroes,"filed")}</div>}
+              {!out && heroes.length>0 && <div className="small">{crewLine(ix,town,heroes,"filed",p.leader)}</div>}
               <div className="party-row-foot small" title={`${describeRetreat(p.orders.retreat)}`}>
                 {partial&&<div className="small">
                   <button className="btn small" onClick={()=>{act(t=>pickAvailable(ix,t,slot));showFold("party","party-check");}}>Pick available · {available.length}/{heroes.length}</button>{" "}
@@ -1132,7 +1136,7 @@ export function PartiesOnFile({
                     {town.roster.filter(h=>!p.heroes.includes(h.id)&&!h.porter&&!h.untrained&&readyForRotation(ix,town,h)).map(h=>
                       <button key={h.id} className="btn small" onClick={()=>{
                         act(t=>toggleParty(ix,pickAvailable(ix,t,slot),h.id));showFold("party","party-check");
-                      }}>Use {h.name} · {ix.cls(h.classId).name}</button>)}
+                      }}>Use {h.name} · {ix.cls(h.classId).name} · {coverTerms({...town,party:available.map(m=>m.id),orders:town.orders.rescue?town.orders:p.orders},h)}</button>)}
                   </div>}
                 </div>}
                 {locked ? <span className="warn">{[...(out?["Away below with "+out.name]:[]),...absent.map(r=>town.roster.find(h=>h.id===r.id)?.name+" on leave until day "+r.back)].join(" · ")} · saved lineup protected</span> : drifted ? (
@@ -1218,8 +1222,7 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
   const cmd = nextCommand(ix, town);
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
   if (!cmd.leader) return null;
-  const traits = traitsOf(ix, cmd.leader);
-  const over = cmd.used - cmd.command;
+  const traits = traitsOf(ix, cmd.leader).filter(t => !t.unruly);
   return (
     <div className={`command small${cmd.over > 0 ? " warn" : ""}`}>
       <label title="The leader's Leadership (CHA + WIL, and better with every trip they lead) sets how many heroes they can lead well. Cunning monsters go for the leader first.">
@@ -1228,11 +1231,13 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
           value={cmd.leader.id}
           onChange={(e) => act((t) => setLeader(ix, t, e.target.value))}
         >
-          {party.map((h) => (
-            <option key={h.id} value={h.id}>
-              {h.name} (Leadership {leadershipOf(ix, h)}, command {commandOf(ix, h)})
-            </option>
-          ))}
+          {party.map(h => {
+            const option = nextCommand(ix,{...town,leader:h.id});
+            const issue = commandIssue(option);
+            return <option key={h.id} value={h.id}>
+              {h.name} (Leadership {option.leadership}, command {option.used}/{option.command}){issue && " · "+issue}
+            </option>;
+          })}
         </select>
       </label>{" "}
       <span
@@ -1251,9 +1256,7 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
         <span>
           {" "}
           ·{" "}
-          {over > 0
-            ? `${fmtCommand(over)} over: the party is unruly, and may ignore orders or desert.`
-            : "Doubted: the party is unruly even within command."}
+          {commandIssue(cmd)}{party.length > 1 && ". Followers may ignore orders or desert before a bad fight."}
         </span>
       ) : (
         <span className="muted"> · within command.</span>

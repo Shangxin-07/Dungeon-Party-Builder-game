@@ -61,27 +61,7 @@ export function launch(
   if (town.closed) throw new TownError("This guild has closed.");
   const why = cantLaunch(ix, town);
   if (why) throw new TownError(why);
-  const t = edit(town);
-  if(!t.orders.mission&&t.orders.targetFloor>=3)for(const id of t.party){
-    const m=opinion(t,id);
-    delete m.advance;
-    if(m.score>=3)nudgeMorale(ix,findHero(t,id)!,2,"Trust in the guild master",t.day);
-  }
-  for (const h of t.roster) {
-    const r = h.revival;
-    if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id))) {
-      r.rushed = true;
-      wordSpreads(t,h.id,-1,"Denied "+h.name+" a night to recover after resurrection");
-      betray(t,h.id,"resurrection",5,"Sent back below on resurrection day");
-    }
-  }
-  recordOrders(t);
-  sendOff(ix,t);
-  const crew = crewPlan(ix,t,t.party);
-  for (const h of t.roster) if (crew.boost.includes(h.id)) {
-    (t.companions.rewarded??={})[h.id]=crew.count;
-    nudgeMorale(ix,h,1,"Setting out with a familiar crew",t.day);
-  }
+  const {t, crew} = prepareDeparture(ix, town);
   const party = structuredClone(t.party.map((id) => findHero(t, id)!));
   const porters = structuredClone(t.porters.map((id) => findHero(t, id)!));
   const seed = roll(t, (rng) => rng.int(0, 2 ** 31 - 1));
@@ -279,3 +259,29 @@ export const outingView = (ix: Index, t: TownState, o: Outing) => ({
   status: outingStatus(ix, t, o),
   floor: o.result.orders.targetFloor,
 });
+
+/** Apply departure morale to a private copy for both launch and the final risk preview. */
+export function prepareDeparture(ix: Index, town: TownState) {
+  const t = edit(town);
+  if(!t.orders.mission&&t.orders.targetFloor>=3)for(const id of t.party){
+    const m=opinion(t,id);
+    delete m.advance;
+    if(m.score>=3)nudgeMorale(ix,findHero(t,id)!,2,"Trust in the guild master",t.day);
+  }
+  for (const h of t.roster) {
+    const r = h.revival;
+    if (r && r.count > 1 && r.day === t.day && !r.rushed && (t.party.includes(h.id) || t.porters.includes(h.id))) {
+      r.rushed = true;
+      wordSpreads(t,h.id,-1,"Denied "+h.name+" a night to recover after resurrection");
+      betray(t,h.id,"resurrection",5,"Sent back below on resurrection day");
+    }
+  }
+  recordOrders(t);
+  sendOff(ix,t);
+  const crew = crewPlan(ix,t,t.party);
+  for (const h of t.roster) if (crew.boost.includes(h.id)) {
+    (t.companions.rewarded??={})[h.id]=crew.count;
+    nudgeMorale(ix,h,1,"Setting out with a familiar crew",t.day);
+  }
+  return {t, crew};
+}

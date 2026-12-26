@@ -52,6 +52,10 @@ describe("the opening guide", () => {
     h.levelUps[0]!.classId = h.classId;
     h.levelUps[0]!.offers = ["devout"];
     expect(tip(t, "promotion").text).toContain("perk");
+    h.levelUps[0]!.offers=[];
+    expect(tip(t, "promotion").todo).toContain("Finish level");
+    h.levelUps[0]!.freeStat=true;
+    expect(tip(t, "promotion").todo).toContain("Apply point");
     h.levelUps = [];
     expect(at("promotion")).toBe("future");
   });
