@@ -42,6 +42,7 @@ import {
   activeSlot,
   adoptLegacySave,
   downloadRaw,
+  downloadSave,
   inspectSlot,
   type SlotState,
   setActiveSlot,
@@ -337,10 +338,13 @@ export function TownPlay({ initial }: { initial: Game }) {
     window.scrollTo({ top: 0 });
   };
 
-  useEffect(() => {
-    writeSlot(slot, town);
-    setActiveSlot(slot);
-  }, [slot, town]);
+  const [saveFailed,setSaveFailed]=useState(false);
+  const saveCurrent=()=>{
+    const saved=writeSlot(slot,town);
+    setSaveFailed(!saved);
+    if(saved)setActiveSlot(slot);
+  };
+  useEffect(saveCurrent,[slot,town]);
 
   const act: Act = (f) => {
     try {
@@ -554,6 +558,12 @@ export function TownPlay({ initial }: { initial: Game }) {
     toTop();
   };
   const empty = town.closed ? SLOTS.find(n => n !== slot && inspectSlot(n).state === "empty") : undefined;
+  const saveWarning=saveFailed&&<div className="error" role="alert">
+    Autosave failed for slot {slot}. Browser storage may be full or blocked.
+    Download this guild before reloading or switching slots.{" "}
+    <button className="btn" onClick={()=>downloadSave(town)}>Download current guild</button>{" "}
+    <button className="btn" onClick={saveCurrent}>Retry autosave</button>
+  </div>;
   const menu = <MenuSaves render={(mode, close) => (
     <>
       {error && <p className="error" role="alert">{error}</p>}
@@ -565,6 +575,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   if (town.closed || (crisis && !deferred)) return (
     <section className="town guild-end" aria-label="Guild record">
       {menu}
+      {saveWarning}
       {town.closed ? <GuildRecord town={town} act={act} onNew={empty === undefined ? undefined : () => {
         if (inspectSlot(empty).state === "empty") switchGame(empty, freshTown());
         else setError("This slot is occupied. Choose another under Menu → Load.");
@@ -593,6 +604,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       {selected&&<CharacterSheet initialTab={sheet?.gear?"Gear":"Readiness"} key={selected.id} town={town} hero={selected} act={act}
         close={()=>openSheet(undefined)} error={error} read={id=>{openSheet(undefined);read(id)}}/>}
       <SheetAccess.Provider value={{ids:new Set(town.roster.map(h=>h.id)),open:id=>openSheet({id})}}>
+      {saveWarning}
       <div className="town-top" hidden={!!watching}>
         <TownBar
           town={town}

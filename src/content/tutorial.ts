@@ -173,7 +173,7 @@ export const tutorialSteps: TutorialStep[] = [
     fold: "party",
     target: "[aria-labelledby='party-heading'] .fold-actions",
     title: "Send them down",
-    text: "Send them down opens a final review. Check who stays to defend the town before you confirm.",
+    text: "Check command and who stays to defend the town. An overloaded or doubted leader risks desertion even among heroes with high morale.",
     until: "sent",
     todo: "Press Send them down.",
   },
@@ -230,6 +230,6 @@ export const tutorialSteps: TutorialStep[] = [
     fold: "party",
     target: ".party-orders",
     title: "Where next?",
-    text: "Use Level-ups in News for future promotions. Keep delving for loot or scout the next floor to learn what’s there before committing the party.",
+    text: "For future promotions, open Guild → Roster → Review all level-ups. Keep delving for loot or scout the next floor to learn what’s there before committing the party.",
   },
 ];

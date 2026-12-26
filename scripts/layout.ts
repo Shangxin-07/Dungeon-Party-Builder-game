@@ -1,3 +1,4 @@
+import {matureChecks,saveFailureCheck} from "./matureChecks";
 import {equipmentChecks} from "./equipmentChecks";
 import {preparationChecks} from "./preparationChecks";
 import {accessibilityChecks} from "./accessibilityChecks";
@@ -130,6 +131,12 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  if(process.env.CAMPAIGN_SAVE){
+    await matureChecks(page,loadTown,fits,process.env.CAMPAIGN_SAVE);
+    await page.evaluate(()=>localStorage.clear());
+    await loadTown(save);
+  }
+  await saveFailureCheck(page,loadTown,save);
   // M12.181–190
   // The scrolling destination must contain its positioned descendants (M9.19).
   for(const [width,height] of [[1366,768],[1920,1080],[3840,2160]] as const){

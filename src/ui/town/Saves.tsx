@@ -60,7 +60,7 @@ export function Saves({
     <>
       <p className="muted small">
         {mode === "save"
-          ? `Your guild saves itself in this browser after everything you do (you're playing slot ${slot}). Put a copy in another slot or in a file to keep it safe, or to move it to another computer.`
+          ? `Autosave uses slot ${slot}. All slots share browser storage. For a long campaign, save a copy to a file before switching guilds or clearing browser data.`
           : `Keep up to ${SLOTS.length} guilds going, one in each slot, or load one from a file.`}
       </p>
       <ul className="slots">

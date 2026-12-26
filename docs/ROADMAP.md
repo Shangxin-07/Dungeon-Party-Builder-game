@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.245 · Campaign continuity** · [Audit and three town concepts](M12.1.md) · **Next up · M12.246–250, campaign review and release**
+**M12.250 · Campaign review and release candidate** · [Audit and three town concepts](M12.1.md) · [Campaign results](M12.250.md) · **Next up · Verify M12.250 on Pages after merge**
 
 ## M12 · Bringing the world to life
 
@@ -55,7 +55,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 231–235 | Equipment and progression · complete | Find upgrades and finish a level with no perks left. |
 | 236–240 | Retirement and personal stories · complete | Preserve memories while reducing repeated messages. |
 | 241–245 | Campaign continuity · complete | Handle simultaneous losses, victories and unsaved work. |
-| 246–250 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
+| 246–250 | Campaign review · deployment pending | Test both endings and document the deployed build and remaining risks. |
 
 ### First implementation sequence
 
@@ -611,15 +611,17 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 
 ### M12.246–250 · Campaign review and release
 
-| Planned | Acceptance check |
+| M12 | Review result |
 |---|---|
-| 246 | Run a fresh guided campaign through the Hearthstone with a small crew. Recheck seals, spending, deaths and retirement. |
-| 247 | Run a larger rotation through the Coalstone and enter the Emberstone floors. Exercise command pressure and rescue. |
-| 248 | Check the alternative ending, bound stones, archive, reload and continued play. Resolve blockers and retain regression cases. |
-| 249 | Repeat device, keyboard, zoom, contrast, assistive technology and performance checks on a mature save. Reconcile guide and changelog with observed behaviour. |
-| 250 | Verify the deployed GitHub Pages build against the release commit and document outstanding risks. |
+| 246 | The guided UI opening reached class selection. A separate four-hero rotation shut the Hearthstone on day 313. It had four unpaid days, six mends and two deaths. Checked retirement and service in the browser. |
+| 247 | An eight-hero rotation shut the Coalstone on day 428 and reached floor 9. Recorded 39 over-command departures and 11 desertions. Confirmed the rescue flow separately. |
+| 248 | The six-hero run held four bound gates. Both final choices survived advancing a day, reloading and reopening the archive in browser scenarios. |
+| 249 | Reviewed a day-481 guild from 320px to 4K, including keyboard navigation, accessibility tree names and large text. Fixed silent autosave failures and corrected tutorial directions. Screen reader speech still needs a human check. |
+| 250 | The deployed M12.245 matches the merge of #211. The M12.250 candidate passes local checks. Verify the new Pages build against its merge commit after deployment. |
 
-**Carry into M13** · Compare net earnings, repairs, gifts, wages, resurrection and building spend across crew sizes before changing income. Explore late equipment, perks, leadership for ten, trust recovery, former guild members and underground settlements. Measure floor 6–7 combat, first-attempt bearer victories and raids against capped defences before tuning difficulty. One run lost Edwin twice and the other lost nobody in combat below the Hearthstone.
+[Campaign evidence and release check](M12.250.md) includes seeds, gold and losses, device coverage, reproduction commands and verification limits. Keep a file backup for large campaigns. The three slots share browser storage.
+
+**Carry into M13** · Prioritise matched tests of command and late wealth. The eight-hero run finished with 14,572 gold while the four-hero run finished with 448. Investigate save growth and repeated evening scenes. Compare net earnings, repairs, gifts, wages, resurrection and building spend across crew sizes before changing income. Explore late equipment, perks, leadership for ten, trust recovery, former guild members and underground settlements. Measure floor 6–7 combat, first-attempt bearer victories and raids against capped defences before tuning difficulty. One run lost Edwin twice and the other lost nobody in combat below the Hearthstone.
 
 ### M12.40 · Screen checks
 

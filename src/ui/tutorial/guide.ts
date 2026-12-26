@@ -173,7 +173,7 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
   }
   if (step.id === "again") {
     if (pendingPromotion(t)) return { ...step, title: "Your heroes earned a level", fold: "roster",
-      target: "#level-up-" + pendingPromotion(t)!.id, text: "Spend the new level before the next trip. You can always find these choices under Level-ups in News." };
+      target: "#level-up-" + pendingPromotion(t)!.id, text: "Spend the new level before the next trip. Open Guild → Roster → Review all level-ups to see who’s ready." };
     const why = cantLaunch(ix, t);
     if (why) return { ...step, text: why + " Check supplies before going back. I’ll return for your first level-up." };
   }
