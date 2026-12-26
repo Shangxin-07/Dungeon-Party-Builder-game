@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.136–140 · Raid reports
+
+- Compare the first warning with the attack that reached town. See how much the buildings, posts, grate, Brace and Muster contributed that night.
+- See how much strength broke through, how many raiders reached town and who fought them. Review each defender’s kills, wounds and fate.
+- Check on households, plan a rescue or open repairs from the report. A later rescue or repair updates the follow-up without rewriting the night.
+- Revisit raids, held attacks and interceptions under Pit → Defence → Raid reports. The ledger covers 60 nights and keeps full battle records for the five most recent breaches.
+
 ## M12.131–135 · Investigations
 
 - Open Cases in the guild inbox to search open and closed investigations. Read the original clue, dated field notes and earlier decisions from the same investigator.

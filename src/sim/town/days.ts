@@ -3,7 +3,7 @@ import { growingUp } from "./generations";
 import { breach } from "./breach";
 import {resolveSafety,afterSafety} from "./safety";
 import {verdict} from "../raid";
-import {guildNight} from "../pressure";
+import {bandPower,guildNight} from "../pressure";
 import {operations,reservationMorning} from "./services";
 import { maintain } from "./forge";
 import {homeLife} from "./lives";
@@ -37,7 +37,7 @@ import {
   newRecord,
 } from "./state";
 import {
-  defence,
+  defenceParts,
   restMorale,
   healingBonus,
   risingNight,
@@ -95,8 +95,13 @@ export function nightfall(
       (blocked?" The reinforced grate stopped the shaft party.":shaftRisk(t)?" Goblin sappers rode the cage up.":"")+
       (prepared?.kind==="both"?" Gate braced and watch called.":prepared?.kind==="brace"?" The gate was braced.":prepared?" The watch was called.":""),"bad");
   }
-  const walls=defence(ix,t,away);
+  const parts=defenceParts(ix,t,away);
+  const walls=Object.values(parts).reduce((sum,n)=>sum+n,0);
   t.dungeon = dungeon;
+  if(!pending&&warning){
+    const power=bandPower(dungeon,warning);
+    warning.firstEstimate={day:t.day+1,strength:power?power+shaftRisk(t):0};
+  }
   sealsBroke(t, day.broke);
   gatewayNews(ix, t, day);
   const breachBonus=day.strength?shaftRisk(t):0;
@@ -146,11 +151,21 @@ export function nightfall(
   }
   const planned=!!t.safety?.orders.length;
   const safety=t.camp?undefined:resolveSafety(t,raid.leftover);
+  // Keep a short account even after the full combat log rotates out.
+  const watch:import("./state").PitNight["watch"]=attack||intercepted||raid.leftover ? {
+    source:attack??(intercepted?pending:undefined), parts, shaft:breachBonus,
+    stolen:raid.goldStolen, raiders:raid.raiders,
+    guard:raid.defenders.map(({id,name,alignment,classId,level,hp})=>{
+      const after=raid.after.find(h=>h.id===id);
+      return {id,name,alignment,classId,level,lostHp:Math.max(0,hp-(after?.hp??hp)),
+        died:after?.condition==="dead",kills:raid.heroKills[id]??0};
+    }),
+  }:undefined;
   t.pit = [
     ...t.pit,
     {
       day: t.day,
-      climbed: raid.climbed,
+      watch, climbed: raid.climbed,
       ...(attack ? {attack:{floor:attack.floor,siege:!!attack.siege}} : {}),
       ...(safety&&(raid.leftover||attack||planned)?{safety}:{}),
       level: raid.level,
@@ -214,6 +229,8 @@ export function nightfall(
       if (wasDowned(raid.log, h.id)) {
         const inj = maybeInjure(ix, t, h);
         if (inj) {
+          const defender=watch?.guard.find(d=>d.id===h.id);
+          if(defender)defender.injury=ix.injury(inj).name;
           applyMorale(ix, h, { injured: 1 }, t.day);
           news(
             t,

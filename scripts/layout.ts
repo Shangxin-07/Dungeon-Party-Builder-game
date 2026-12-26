@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {raidChecks} from "./raidChecks";
 import {caseChecks} from "./caseChecks";
 import {letterChecks} from "./letterChecks";
 import {expeditionChecks} from "./expeditionChecks";
@@ -112,6 +113,7 @@ try {
     await page.reload();
     await nav.waitFor();
   };
+  await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);
   await letterChecks(page,loadTown);
   await expeditionChecks(page,loadTown);

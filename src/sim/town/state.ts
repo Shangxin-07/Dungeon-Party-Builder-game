@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 46;
+export const TOWN_VERSION = 47;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -139,6 +139,16 @@ export interface Memorial {
 
 /** One night at the pit, for the pit gauge and its history. */
 export interface PitNight {
+  watch?: {
+    source?: import("../pressure").Muster;
+    parts: ReturnType<typeof import("./read").defenceParts>;
+    shaft: number;
+    stolen: number;
+    raiders: string[];
+    guard: (Pick<Hero,"id"|"name"|"alignment"|"classId"|"level"> & {
+      lostHp:number; died:boolean; kills:number; injury?:string;
+    })[];
+  };
   attack?:{floor:number;siege:boolean};
   safety?:import("./safety").NightWatch;
   result?:import("../raid").DefenceResult;
