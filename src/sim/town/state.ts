@@ -21,6 +21,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  retirementPrompt?:{phase:"soon"|"ready"; day:number};
   retirementSeen?:"soon"|"ready";
   dismissedHero?:{name:string;classId:string;day?:number};
   returnsFromDeath?:{day:number;died:number;party?:string;name?:string}[];
@@ -116,6 +117,7 @@ export interface Departure {
 
 /** Someone the guild has lost. */
 export interface Memorial {
+  portraitVariant?:number;
   /** The words chosen at burial, independent of later diary or tribute changes. */
   funeral?: { inscription?: string; reading?: {source:string; day:number; words:string} };
   /** Recorded at the loss. Older rolls may only have a given name. */
@@ -277,6 +279,7 @@ export interface TripReport {
   /** Names of heroes trapped after a wipe, and of those freed by a rescue. */
   trapped?: string[];
   rescued?: string[];
+  rescuedCivilian?:string;
   /** Heroes' own gear brought home to the store room. */
   recovered?: HaulItem[];
   /** Names of heroes who quit when they got back. */
@@ -300,6 +303,7 @@ export interface TownState {
   rotationPair?:string[];
   trainingPlans?:Record<string,"class"|"preferred">;
   cage?:import("./cage").Cage;
+  morningSeen?:{day:number;keys:string[]};
   lossReports?: import("./lossReport").LossReport[];
   reserveDays?: number;
   /** Opt-in maintenance, with a minimum balance in gold. */

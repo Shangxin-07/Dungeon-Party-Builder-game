@@ -80,10 +80,12 @@ describe("Funerals",()=>{
     t.stories={threads:[],tributes:[{...tribute,id:"before",day:2,words:"Earlier life."},
       {...tribute,id:"namesake",fallen:"someone-else",words:"Other hero."},tribute]};
     t.records[h.id]!.diary=[{day:6,words:"Later.",milestone:true},
-      {day:3,words:"First watch.",milestone:true},{day:2,words:"First watch.",milestone:false}];
+      {day:3,words:"First watch.",milestone:true},{day:2,words:"First watch.",milestone:false},
+      {day:3,words:"Day 3 · FIRST   watch!",milestone:false},{day:3,words:"I saw the dawn.",milestone:false}];
     expect(funeralReadings(t,m)).toEqual([
       {source:friend.name,day:5,words:tribute.words},
       {source:h.name+"’s diary",day:3,words:"First watch."},
+      {source:h.name+"’s diary",day:3,words:"I saw the dawn."},
     ]);
     expect(funeralReadings(t,{...m,fate:"lost"})).toEqual([]);
   });

@@ -159,3 +159,21 @@ describe("Town life",()=>{
     expect(u.materials.timber).toBe((t.materials.timber??0)+4);
   });
 });
+
+it("rotates supper terms and honours the saved prices and rest effects",()=>{
+  const menus=new Set<string>();
+  for(let i=0;i<4;i++){
+    const t=ready();
+    (t.sceneCounts??={})["tavern-menu"]=i;
+    const e=open(t);
+    menus.add(e.choices.join("/"));
+    for(const h of t.roster)h.fatigue=12;
+    const saved=copy(t);
+    const paid=chooseEvening(ix,saved,e.day,0);
+    expect(paid.gold).toBe(500-e.cost!);
+    const free=chooseEvening(ix,saved,e.day,1);
+    expect(free.gold).toBe(500);
+    expect(free.roster.find(x=>x.id===e.who)!.fatigue).toBe(12-[0,4,3,5][i]!);
+  }
+  expect(menus.size).toBe(4);
+});

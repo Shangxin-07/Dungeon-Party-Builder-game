@@ -44,10 +44,18 @@ export class TripFights extends TripCare {
       findLoot: (t, from) => this.findLoot(t, from, true),
       alignment: () => this.alignmentNow(),
       leader: () => this.leader(),
-      compromise: memory => { this.deeds.compromise ??= memory; },
-      deed: (fact,memory) => {
+      compromise: (memory,lead) => {
+        if(this.deeds.compromise)return;
+        this.deeds.compromise=memory;
+        if(lead)(this.deeds.actors??={}).compromise={id:lead.id,name:lead.name};
+      },
+      deed: (fact,memory,lead) => {
         this.deeds[fact]++;
-        if(memory)(this.deeds.memories??={})[fact]=memory;
+        if(memory){
+          (this.deeds.memories??={})[fact]=memory;
+          if(lead)(this.deeds.actors??={})[fact]={id:lead.id,name:lead.name};
+          else delete this.deeds.actors?.[fact];
+        }
       },
       gift: (gold, news) => this.gifts.push({ gold, news }),
     };

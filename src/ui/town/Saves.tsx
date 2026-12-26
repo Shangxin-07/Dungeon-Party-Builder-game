@@ -29,11 +29,13 @@ export function Saves({
   slot,
   town,
   onSwitch,
+  onReplace,
   onError,
 }: {
   mode: "save" | "load";
   slot: number;
   town: TownState;
+  onReplace: (slot:number)=>void;
   onSwitch: (slot: number, town: TownState) => void;
   onError: (message: string) => void;
 }) {
@@ -49,6 +51,7 @@ export function Saves({
   const deleteSlot = async (n: number, message: string) => {
     if (!(await askConfirm({ message, ok: "Delete", danger: true }))) return;
     clearSlot(n);
+    onReplace(n);
     onError("");
     reread();
   };
@@ -113,6 +116,7 @@ export function Saves({
                         return;
                       if (!writeSlot(n, town))
                         onError("This browser wouldn't save it. Try saving to a file instead.");
+                      else onReplace(n);
                       reread();
                     }}
                   >

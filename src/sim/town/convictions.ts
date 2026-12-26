@@ -92,6 +92,14 @@ export function tripOutlook(
   t:TownState, h:Hero, deeds?:Trip["deeds"],
   recovery?:Pick<Trip,"rescued"|"bodies">, civilian?:string,
 ) {
+  const evidence=(kind:"goodDeeds"|"evilDeeds"|"compromise",words:string)=>{
+    const actor=deeds?.actors?.[kind];
+    if(!actor)return words; // Older outings did not record a leader for each event.
+    if(actor.id===h.id)return "I led the party. "+words;
+    const response=kind==="goodDeeds"?"It made me think about who we help.":
+      kind==="evilDeeds"?"I went along with it. What does that make me?":"I can see why we took the middle road.";
+    return "I followed "+actor.name+"’s lead. "+words+" "+response;
+  };
   const helped:string[]=[];
   if(civilian) helped.push("We brought "+civilian+" back from the Diggings.");
   if(recovery?.rescued.length) helped.push("We rescued "+recovery.rescued.map(x=>x.name).join(", ")+".");
@@ -100,11 +108,13 @@ export function tripOutlook(
   const balance=(deeds?.goodDeeds??0)-(deeds?.evilDeeds??0)+(helped.length?1:0);
   if(!balance) {
     if(deeds?.compromise && !deeds.goodDeeds && !deeds.evilDeeds && !helped.length)
-      consider(t,h,"neutral","Trip "+t.records[h.id]!.trips+" · "+deeds.compromise);
+      consider(t,h,"neutral","Trip "+t.records[h.id]!.trips+" · "+evidence("compromise",deeds.compromise));
     return;
   }
   const good=balance>0;
-  const memory=deeds?.memories?.[good?"goodDeeds":"evilDeeds"];
+  const kind=good?"goodDeeds":"evilDeeds";
+  const event=deeds?.memories?.[kind];
+  const memory=event&&evidence(kind,event);
   const why=good && helped.length ? helped.join(" ") : memory ?? (good?"We chose to help.":"We put ourselves first.");
   consider(t,h,good?"good":"evil","Trip "+t.records[h.id]!.trips+" · "+why);
 }

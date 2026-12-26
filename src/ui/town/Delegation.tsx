@@ -1,7 +1,6 @@
 import {SpendingForecast} from "./SpendingForecast";
 import {stockRecipes,type Production} from "../../sim/town/production";
 import {benches,costWords,recipeWords,workshopIds} from "../../sim/town/workshops";
-import {useState} from "react";
 import {orderBudget,orderHold,orderPlan,ordersFor,runNow,setOrders,supplies,validOrders,type Orders} from "../../sim/town/delegation";
 import type {TownState} from "../../sim/town";
 import {Fold,showFold} from "../Fold";
@@ -10,7 +9,12 @@ import {ix} from "../game";
 import type {Act} from "./shared";
 import "./delegation.css";
 
-type Props={town:TownState;act:Act};
+// Raw strings keep temporarily empty number fields editable across navigation.
+export type DelegationDraft={
+  production:Production; wear:Orders["wear"]; reserve:string; limit:string; weekly:string;
+  protectWeek:boolean; holdDebt:boolean; holdSiege:boolean; counts:Record<string,string>;
+};
+type Props={town:TownState;act:Act;edits?:DelegationDraft;change:(value?:DelegationDraft)=>void};
 export function delegationStatus(t:TownState){
   const o=ordersFor(t);
   if(!o)return "Off";
@@ -24,24 +28,22 @@ export function delegationStatus(t:TownState){
   return o.limit===undefined?"Daily":"Up to "+o.limit+" gold/day";
 }
 
-export function Delegation({town,act}:Props){
+export function Delegation({town,act,edits,change}:Props){
   const saved=ordersFor(town);
-  return <Fold id="delegation" title="Delegation" summary={delegationStatus(town)}>
-    <Desk key={JSON.stringify(saved)} town={town} act={act} saved={saved}/>
+  return <Fold id="delegation" title="Delegation" summary={edits?"Unsaved changes · "+delegationStatus(town):delegationStatus(town)}>
+    <Desk edits={edits} change={change} town={town} act={act} saved={saved}/>
   </Fold>;
 }
 
 const number=(s:string)=>/^\d+$/.test(s)?Number(s):NaN;
-function Desk({town:t,act,saved}:Props&{saved?:Orders}){
-  const [production,setProduction]=useState<Production>(saved?.production??{});
-  const [wear,setWear]=useState(saved?.wear??0);
-  const [reserve,setReserve]=useState(String(saved?.reserve??100));
-  const [limit,setLimit]=useState(saved?String(saved.limit??""):"50");
-  const [weekly,setWeekly]=useState(String(saved?.weekLimit??""));
-  const [protectWeek,setProtect]=useState(!!saved?.protectWeek);
-  const [holdDebt,setDebt]=useState(!!saved?.holdDebt);
-  const [holdSiege,setSiege]=useState(!!saved?.holdSiege);
-  const [counts,setCounts]=useState<Record<string,string>>({});
+function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
+  const fields:DelegationDraft=edits??{
+    production:saved?.production??{},wear:saved?.wear??0,reserve:String(saved?.reserve??100),
+    limit:saved?String(saved.limit??""):"50",weekly:String(saved?.weekLimit??""),
+    protectWeek:!!saved?.protectWeek,holdDebt:!!saved?.holdDebt,holdSiege:!!saved?.holdSiege,counts:{}
+  };
+  const {production,wear,reserve,limit,weekly,protectWeek,holdDebt,holdSiege,counts}=fields;
+  const patch=(value:Partial<DelegationDraft>)=>change({...fields,...value});
   const targets=Object.fromEntries(supplies(ix).map(i=>[i.id,number(counts[i.id]??String(saved?.targets[i.id]??0))]));
   const draft:Orders={...saved,production,wear,protectWeek,holdDebt,holdSiege,
     weekLimit:weekly===""?undefined:number(weekly),reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)};
@@ -53,16 +55,21 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
     Object.keys(targets).some(id=>targets[id]!== (saved.targets[id]??0));
   const hold=orderHold(t,draft);
   const plan=orderPlan(ix,t,draft,!!hold);
-  const update=(o?:Orders)=>act(town=>setOrders(ix,town,o));
+  const update=(o?:Orders)=>act(town=>{
+    const next=setOrders(ix,town,o);
+    change();
+    return next;
+  });
   const paused=saved?.paused;
   const skipped=saved?.skipDay===t.day;
   return <section className="delegation-desk" aria-label="Daily orders">
     <p>Each morning after pay and arrivals, repair equipped gear at home first, then start workshop batches, then buy supplies. Packs stay under your control.</p>
+    {edits&&<p role="status" className="warn">Unsaved changes · kept in this slot until you reload. Only saved orders run each morning.</p>}
     {saved&&<div className="order-buttons">
       <button className="btn" disabled={changed} onClick={()=>update({...saved,paused:!paused})}>{paused?"Resume orders":"Pause orders"}</button>
       {!paused&&<button className="btn" disabled={changed} onClick={()=>update({...saved,skipDay:saved.skipDay===t.day+1?undefined:t.day+1})}>
         {saved.skipDay===t.day+1?"Undo skip":"Skip tomorrow"}</button>}
-      <button className="btn" onClick={()=>update()}>Turn off</button>
+      <button className="btn" disabled={changed} onClick={()=>update()}>Turn off</button>
     </div>}
     {hold&&!paused&&!skipped&&<p className="warn">On hold · {hold}. The forecast respects the hold. The order preview below shows a one-time approval.</p>}
     {valid&&<SpendingForecast town={t} orders={draft} draft={changed&&configured}/>}
@@ -70,7 +77,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
       <section>
         <h3>Blacksmith</h3>
         <label>Repair at
-          <select value={wear} onChange={e=>setWear(Number(e.target.value) as Orders["wear"])}>
+          <select value={wear} onChange={e=>patch({wear:Number(e.target.value) as Orders["wear"]})}>
             <option value={0}>Off</option><option value={1}>Any wear</option>
             <option value={6}>Worn · 6/12</option><option value={12}>Battered · 12/12</option>
           </select>
@@ -79,25 +86,25 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
         {!!wear&&!plan.smith&&<button className="link" onClick={()=>showFold("buildings","building-blacksmith")}>Requires a working Blacksmith →</button>}
         <h3>Shared budget</h3>
         <label>Daily limit in gold
-          <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={limit} onChange={e=>setLimit(e.target.value)}/>
+          <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={limit} onChange={e=>patch({limit:e.target.value})}/>
         </label>
         <small>Leave blank for no cap. Zero blocks gold costs. Free jobs still use materials.</small>
         <label>Seven-day limit in gold
-          <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={weekly} onChange={e=>setWeekly(e.target.value)}/>
+          <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={weekly} onChange={e=>patch({weekly:e.target.value})}/>
         </label>
         <small>{plan.weekUsed} gold charged today and over the previous six days. Refunds do not restore this allowance.</small>
         {valid&&draft.weekLimit!==undefined&&<small>{Math.max(0,draft.weekLimit-plan.weekUsed)} gold left under this limit.
           {plan.nextExpiry&&" Oldest charge drops out on day "+plan.nextExpiry+"."}</small>}
         <label>Minimum gold to keep
-          <input type="number" min="0" step="1" inputMode="numeric" value={reserve} onChange={e=>setReserve(e.target.value)}/>
+          <input type="number" min="0" step="1" inputMode="numeric" value={reserve} onChange={e=>patch({reserve:e.target.value})}/>
         </label>
         <p>Always protect {plan.payroll} gold for payroll and arrears, including your kit reserve.</p>
-        <label className="order-rule"><input type="checkbox" checked={protectWeek} onChange={e=>setProtect(e.target.checked)}/>
+        <label className="order-rule"><input type="checkbox" checked={protectWeek} onChange={e=>patch({protectWeek:e.target.checked})}/>
           Protect a full week of roster wages, arrears and upkeep ({plan.weekReserve} gold)</label>
         <h3>Automatic holds</h3>
         <small>Stop all new orders, including material-only batches. Resume automatically when clear. Paid jobs continue.</small>
-        <label className="order-rule"><input type="checkbox" checked={holdDebt} onChange={e=>setDebt(e.target.checked)}/>While shares are unpaid</label>
-        <label className="order-rule"><input type="checkbox" checked={holdSiege} onChange={e=>setSiege(e.target.checked)}/>While a siege is pending</label>
+        <label className="order-rule"><input type="checkbox" checked={holdDebt} onChange={e=>patch({holdDebt:e.target.checked})}/>While shares are unpaid</label>
+        <label className="order-rule"><input type="checkbox" checked={holdSiege} onChange={e=>patch({holdSiege:e.target.checked})}/>While a siege is pending</label>
       </section>
       <section>
         <h3>Store room targets</h3>
@@ -109,7 +116,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
             {l.count>0&&<small className="good">Buy {l.count} · {l.price*l.count} gold</small>}
           </span>
           <input aria-label={l.item.name+" target"} type="number" inputMode="numeric" min="0" max="99" step="1"
-            value={counts[l.item.id]??String(l.target)} onChange={e=>setCounts({...counts,[l.item.id]:e.target.value})}/>
+            value={counts[l.item.id]??String(l.target)} onChange={e=>patch({counts:{...counts,[l.item.id]:e.target.value}})}/>
         </label>)}
       </section>
     </div>
@@ -132,7 +139,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
               const r=options.find(r=>r.id===e.target.value);
               if(r)next[id]={recipe:r.id,target:r.count??1};
               else delete next[id];
-              setProduction(next);
+              patch({production:next});
             }}>
               <option value="">Off</option>
               {options.map(r=><option key={r.id} value={r.id}>{recipeWords(ix,r)} · {costWords(ix,r)}</option>)}
@@ -141,7 +148,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
           {line&&rule&&<>
             <label>Keep in store
               <input aria-label={name+" stock target"} type="number" inputMode="numeric" min="1" max="99" step="1"
-                value={Number.isNaN(rule.target)?"":rule.target} onChange={e=>setProduction({...production,[id]:{...rule,target:number(e.target.value)}})}/>
+                value={Number.isNaN(rule.target)?"":rule.target} onChange={e=>patch({production:{...production,[id]:{...rule,target:number(e.target.value)}}})}/>
             </label>
             <p><ItemIcon id={line.r.makes} size={24}/> {ix.item(line.r.makes).name} · {line.have} stored · {line.queued} queued</p>
             <small>Batch of {line.r.count??1} · {costWords(ix,line.r)}</small>
@@ -169,10 +176,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
     </section>
     <div className="order-buttons">
       <button className="btn btn-main" disabled={!changed||!valid||!configured} onClick={()=>update(draft)}>{saved?"Save changes":"Enable daily orders"}</button>
-      {saved&&changed&&<button className="btn" onClick={()=>{
-        setWeekly(String(saved.weekLimit??""));setProtect(!!saved.protectWeek);setDebt(!!saved.holdDebt);setSiege(!!saved.holdSiege);
-        setProduction(saved.production??{});setWear(saved.wear);setCounts({});setReserve(String(saved.reserve));setLimit(String(saved.limit??""));
-      }}>Discard changes</button>}
+      {edits&&<button className="btn" onClick={()=>change()}>Discard changes</button>}
       {saved&&!changed&&<button className="btn" disabled={!plan.cost&&!plan.batches.length} onClick={()=>act(town=>runNow(ix,town,!!hold))}>{hold?"Approve once":"Run now"} · {plan.cost} gold</button>}
     </div>
     {!!t.delegationLog?.length&&<details><summary>Order history · last {t.delegationLog.length} active {t.delegationLog.length===1?"day":"days"}</summary>

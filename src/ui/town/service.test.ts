@@ -2,7 +2,7 @@ import {expect,it} from "vitest";
 import {heroNames} from "../../content";
 import {exportSave,importSave} from "../../sim/save";
 import {autoStart,dismiss,newTown} from "../../sim/town";
-import {retire,retireAt,serviceNotice,settlementDay,visitRetiree,visitors,weeklyBenefit} from "../../sim/town/settlement";
+import {deferService,retire,retireAt,serviceNotice,settlementDay,visitRetiree,visitors,weeklyBenefit} from "../../sim/town/settlement";
 import {ix} from "../game";
 import {townHistory} from "./remembrance";
 
@@ -17,6 +17,7 @@ function fixture(){
 
 it("gives separate advance and eligibility reminders without compelling retirement",()=>{
   const {t,h}=fixture(),record=t.records[h.id]!;
+  t.day+=30;
   record.trips=retireAt(t,h)-3;
   expect(serviceNotice(t)).toBeUndefined();
   record.trips++;
@@ -36,7 +37,8 @@ it("records a keepsake and weekly reunion without spending gold or inventing ret
   expect(u.gold).toBe(t.gold);
   const veteran=u.settlement!.retired[0]!;
   expect(veteran.guest?.name).toBe(x.name);
-  expect(veteran.farewell).toContain("6 trips");
+  expect(veteran.reply).toContain("6 trips");
+  expect(veteran.farewell).not.toContain("6 trips");
   expect(veteran.gift).toContain("stamp");
   expect(u.records[x.id]?.diary?.[0]?.words).toContain("stamp");
   expect(()=>visitRetiree(u,h.id,x.id)).toThrow();
@@ -68,4 +70,30 @@ it("distinguishes a guild presentation, dismissal and a death in the history",()
   expect(lines).toContain(h.name+" retired");
   expect(lines).toContain(x.name+" was dismissed");
   expect(lines).not.toContain("died");
+});
+
+it("expires a prompt, respects snooze over a target crossing and leaves the job open",()=>{
+  const {t,h}=fixture();
+  t.records[h.id]!.trips=retireAt(t,h)-1;
+  expect(serviceNotice(t)).toBeUndefined();
+  t.day+=30;
+  settlementDay(ix,t);
+  expect(serviceNotice(t)?.phase).toBe("soon");
+  const u=importSave(ix,exportSave(deferService(t,h.id,30),new Date(0)));
+  u.records[h.id]!.trips++;
+  u.day+=29;
+  settlementDay(ix,u);
+  expect(serviceNotice(u)).toBeUndefined();
+  u.day++;
+  settlementDay(ix,u);
+  expect(serviceNotice(u)?.phase).toBe("ready");
+  u.day+=3;
+  expect(serviceNotice(u)).toBeUndefined();
+  const later=deferService(u,h.id,7);
+  later.day+=7;
+  expect(serviceNotice(later)?.h.id).toBe(h.id);
+  const stopped=deferService(later,h.id,"stop");
+  stopped.day+=100;
+  expect(serviceNotice(stopped)).toBeUndefined();
+  expect(retire(stopped,h.id,"Blacksmith").settlement?.retired[0]?.hero.id).toBe(h.id);
 });

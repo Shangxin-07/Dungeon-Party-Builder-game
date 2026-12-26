@@ -1,3 +1,4 @@
+import {beyondStone} from "../../sim/town/progression";
 import {useState} from "react";
 import type {CoreRules,HeartWay} from "../../content/types";
 import {desertionLine,reportedCrew,returnCount} from "../../sim/town/rollCall";
@@ -57,6 +58,7 @@ function FinalPage({town:t,chapter,close,fresh=false}:{
 }){
   const {heart,way,id,title,day,by}=chapter;
   const page=endingPage(ix,t,heart.id,way?.id);
+  const route=!way&&beyondStone(ix,heart.id);
   const entry=t.endings?.[id];
   const board=shiftBoard(t);
   const pending=heart.ways&&!heartWay(t,heart);
@@ -78,6 +80,7 @@ function FinalPage({town:t,chapter,close,fresh=false}:{
           {desertionLine(attendance)||returnCount(attendance)}
         </p>}
         <p>{way?.ending.text??page?.news??heart.text.shut}</p>
+        {route&&<p className="final-blessing">{route}</p>}
         {way&&<div className="final-blessing"><strong>{way.blessing.name}</strong><p>{way.blessing.text}</p></div>}
         {way&&entry?.roll.map(h=><div className="final-voice" key={h.id}>
           <Portrait hero={h} size={48}/>

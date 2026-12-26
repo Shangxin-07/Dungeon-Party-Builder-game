@@ -26,6 +26,23 @@ export async function delegationChecks(page:Page,load:(raw:string)=>Promise<void
     await desk.getByLabel("Roll of Bandages target").fill("3");
     await desk.getByLabel("Daily limit in gold").fill("29");
     assert.match(await desk.innerText(),/29 gold → 471 left/);
+    await page.locator(".destinations").getByText("Guild",{exact:true}).press("Enter");
+    await page.locator(".destinations").getByText("Town",{exact:true}).press("Enter");
+    await shortcut.tap();
+    assert.equal(await desk.getByLabel("Daily limit in gold").inputValue(),"29");
+    if(width===320||width===1366){
+      await page.evaluate(raw=>localStorage.setItem("dpb-slot-2",raw),exportSave(t,new Date(0)));
+      const play=async()=>{
+        await page.locator(".menu-burger").click();
+        await page.locator(".menu-list").getByText("Load",{exact:true}).click();
+        await page.locator(".slots").getByRole("button",{name:"Play",exact:true}).first().press("Enter");
+        await shortcut.tap();
+      };
+      await play();
+      assert.equal(await desk.getByLabel("Daily limit in gold").inputValue(),"50");
+      await play();
+      assert.equal(await desk.getByLabel("Daily limit in gold").inputValue(),"29");
+    }
     await desk.getByText("Enable daily orders").tap();
     await desk.getByText("Run now · 29 gold").tap();
     await desk.getByText("Pause orders").tap();

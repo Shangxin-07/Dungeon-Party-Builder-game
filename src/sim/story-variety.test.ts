@@ -25,7 +25,7 @@ it.each([1,2,3,4,5])("checks the first rotation of recurring scenes in guild %i"
       const line=conversations(ix,t).find(e=>e.hero?.id===h.id && e.id.startsWith("morale-"));
       expect(line).toBeDefined();
       pay.add(line!.text);
-      t.day++;
+      t.day+=3;
     }
   }
   expect(pay.size).toBe(18);

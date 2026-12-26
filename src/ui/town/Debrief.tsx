@@ -40,7 +40,7 @@ import { Portrait, SheetAccess } from "../art/Portrait";
 import { ix } from "../game";
 export { pendingSales } from "./casualties";
 import {reportedCrew, returnCount} from "../../sim/town/rollCall";
-import { shardHonours, pendingSales, reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
+import { shardHonours, pendingSales, reportLine, rescueLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
@@ -612,7 +612,7 @@ function summary(trip: TripReport): string {
   return (
     `${name} (${when}${time}) reached floor ${r.deepestFloor} and ${WHAT[r.outcome]}.` +
     // A search says what it found (playtest 2026-12-20).
-    `${madeItBack(trip) && r.rescued?.length ? ` Brought ${listNames(r.rescued.map((h) => h.name))} home alive.` : ""}` +
+    (rescueLine(trip) ? " "+rescueLine(trip)+"." : "") +
     `${madeItBack(trip) && r.bodies?.length ? ` Carried home ${listNames(r.bodies.map((b) => b.hero.name))}.` : ""}` +
     `${coin ? ` +${coin} gold${trip.coins !== undefined ? " in coin" : ""}.` : ""}` +
     `${trip.held ? ` ${trip.held} ${trip.held === 1 ? "piece" : "pieces"} of haul.` : ""}` +

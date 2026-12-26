@@ -29,6 +29,30 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
   }
   storyDay(ix,t);
   const save=exportSave(t,new Date(0));
+  const combined=structuredClone(t);
+  const edwin=combined.roster[0]!;
+  combined.lossReports=[{id:"edwin",day:t.day,party:"Lantern watch",account:"The stairs fell.",
+    people:[{id:"edwin",name:"Edwin",alignment:edwin.alignment,classId:edwin.classId,state:"dead"}]}];
+  combined.pit.push({day:t.day-1,climbed:6,level:1,strength:12,defence:20,outcome:"held",damage:[],attack:{floor:1,siege:false}});
+  const audience=page.getByRole("dialog",{name:"Morning audience"});
+  await load(exportSave(combined,new Date(0)));
+  await audience.getByText(/Edwin · Fallen/).waitFor();
+  console.log("Casualty before victory");
+  assert.equal(await page.locator(".final-page").count(),0);
+  await page.keyboard.press("Escape");
+  for(let i=0;i<3;i++){
+    const ending=page.locator(".final-page");
+    await ending.waitFor();
+    assert.equal(await audience.count(),0);
+    await ending.getByText("Keep playing").tap();
+  }
+  await audience.locator(".night-account").waitFor();
+  assert.doesNotMatch(await audience.innerText(),/Edwin · Fallen/);
+  await audience.getByText("Close",{exact:true}).click();
+  await page.reload();
+  await page.locator(".morning-link").click();
+  assert.doesNotMatch(await audience.innerText(),/Edwin · Fallen/);
+  await page.keyboard.press("Escape");
   const book=page.locator(".final-page");
   const fit=async()=>{
     assert.deepEqual(await page.locator(".final-page,.final-page div,.final-page button,.way-options section").evaluateAll(els=>
@@ -38,6 +62,7 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     await page.setViewportSize({width,height});
     await load(save);
     await book.getByText(/Tamm, foreman/).waitFor();
+    assert.match(await book.innerText(),/floor 6 .*Coalstone on floor 7/);
     await book.locator(".final-roll .creed").first().waitFor();
     const missing=expedition.result.party.at(-1)!;
     assert.ok((await book.innerText()).includes("Lost after deserting · "+missing.name));
@@ -45,6 +70,7 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     await fit();
     await book.getByText("Keep playing").tap();
     await book.getByText("The Coalstone sleeps",{exact:true}).waitFor();
+    assert.match(await book.innerText(),/floor 8 .*Emberstone on floor 10/);
     await book.getByText("Keep playing").tap();
     await book.getByText("Compare endings").tap();
     await page.locator("#final-way.flash").waitFor();

@@ -21,6 +21,8 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
     await page.setViewportSize({width,height});
     await load(save);
     await page.locator(".orders-desk").getByText(/Review service/).tap();
+    await page.locator("#retirement").getByText("In 30 days",{exact:true}).tap();
+    await page.locator("#retirement").getByText(/Reminder on day/).waitFor();
     await discuss.tap();
     await fits();
     assert.match(await modal.innerText(),/Permanent.*returns all kit/);
@@ -29,6 +31,7 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
     await modal.getByText("Confirm retirement").tap();
     await modal.getByText("A toast to "+h.name).waitFor();
     assert.match(await modal.innerText(),/brass stamp/);
+    assert.equal(await modal.locator("blockquote").count(),2);
     await fits();
     await modal.getByText(/at work/).tap();
     const worker=page.locator("#building-blacksmith .town-veteran");

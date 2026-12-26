@@ -64,7 +64,11 @@ it("keeps the expedition result out of a partial account",()=>{
 it("only reports a rescue if the search party also made it home",()=>{
   const t=launchAndWait(ix,guild(),heroNames);
   const trip=t.trips[0]!;
-  trip.result.rescued=[t.roster[0]!];
+  trip.result.rescued=[{...t.roster[0]!,name:"Edwin"}];
+  trip.rescuedCivilian="Una";
+  trip.result.outcome="returned";
+  expect(reportLine(trip)).toContain("Rescued · Edwin, Una · Brought home by "+trip.result.party[0]!.name);
+  expect(reportLine({...trip,account:{by:"Wren",floor:1,room:2}})).not.toContain("Una");
   for(const outcome of ["wiped","holed","retreated","returned"] as const){
     trip.result.outcome=outcome;
     expect(reportLine(trip).includes("Rescued")).toBe(outcome==="retreated"||outcome==="returned");

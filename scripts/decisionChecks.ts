@@ -15,6 +15,7 @@ export async function decisionChecks(page:Page,load:(raw:string)=>Promise<void>)
     {who:b.id,name:b.name,key:"farm",stage:"found"}
   ]};
   c.raiseAsk={amount:2,day:t.day,waited:ix.lib.town.raises.patienceDays-1};
+  b.raiseAsk={amount:1,day:t.day,waited:0};
   d.alignment="good";
   t.records[d.id]!.reflection={toward:"neutral",reasons:["First","Second","Third"].map(why=>({day:t.day,why}))};
   const save=exportSave(t,new Date(0));
@@ -31,7 +32,9 @@ export async function decisionChecks(page:Page,load:(raw:string)=>Promise<void>)
     assert.match(await confirm.innerText(),/refusing the raise/);
     await confirm.getByText("Stay here").click();
     await page.locator(".orders-desk button").filter({hasText:"Decisions ("}).click();
-    await row("A word about pay").click();
+    await box.getByText("Pay reviews · 2 waiting").click();
+    assert.equal(await box.locator(".mail-row").count(),2);
+    await row("A word about pay").first().click();
     await fits();
     await box.getByText("Grant raise").click();
     assert.match(await receipt.innerText(),/Granted a raise of 2/);
@@ -53,7 +56,7 @@ export async function decisionChecks(page:Page,load:(raw:string)=>Promise<void>)
     await receipt.waitFor();
     await page.reload();
     await page.locator(".orders-desk button").filter({hasText:"Decisions ("}).click();
-    assert.equal(await row("A word about pay").count(),0);
+    assert.equal(await row("A word about pay").count(),1);
     await box.getByText("Archive",{exact:true}).click();
     await box.locator("summary").filter({hasText:"Winter wheat"}).click();
     assert.match(await receipt.innerText(),/\+2 END/);

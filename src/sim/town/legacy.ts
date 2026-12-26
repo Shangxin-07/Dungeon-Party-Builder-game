@@ -108,7 +108,10 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
             " knocked twice on my door. That’s our signal for a walk."," knows which boot gives me trouble.",
             " waits at the last step so we come out together."," taught me the tune we whistle at blind corners.",
             " has started signing us up for the same watch."," knows I hate the dark. Never mentions it."
-          ])+(b.rescues?" I trust them with my life.":" We’re friends."));
+          ])+(b.rescues?" I trust them with my life.":voice(h,
+            fragment(t,"friends-good",[" I want to be that kind of friend too."," I’m glad we found each other."," I’ll take their next watch."]),
+            fragment(t,"friends-neutral",[" We’re friends."," We work well together."," I’ve got someone I can count on."]),
+            fragment(t,"friends-evil",[" Damn it. I’d go back for them."," Tell anyone we’re friends and I’ll deny it."," I’d even split the last coin. Almost."]))));
         }
       }
     }

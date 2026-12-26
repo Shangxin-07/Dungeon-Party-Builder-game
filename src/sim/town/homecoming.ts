@@ -232,7 +232,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     t.roster = t.roster.filter((h) => h.id !== after.id);
     remember(t, {
       surname: after.surname, alignment: after.alignment, party: o.name,
-      heroId: after.id,
+      heroId: after.id, portraitVariant:after.portraitVariant,
       name: after.name,
       classId: after.classId,
       day: t.day,
@@ -310,7 +310,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     t.roster = t.roster.filter((h) => h.id !== d.id);
     remember(t, {
       surname: d.hero.surname, alignment: d.hero.alignment, party: o.name,
-      heroId: d.id,
+      heroId: d.id, portraitVariant:d.hero.portraitVariant,
       name: d.name,
       classId: d.hero.classId,
       day: o.left,
@@ -523,6 +523,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     morale,
     trapped: [],
     rescued: rescued.map((h) => h.name),
+    ...(saved?{rescuedCivilian:saved.name}:{}),
     recovered,
     quit,
     injuries,

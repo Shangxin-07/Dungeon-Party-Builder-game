@@ -189,7 +189,9 @@ export interface ExpeditionResult {
    * Kind and cruel deeds the party did (DESIGN.md §7, content/events/), as
    * morale facts. Optional: trips saved before M6.23 don't have them.
    */
-  deeds?: { goodDeeds: number; evilDeeds: number; compromise?:string; memories?:Partial<Record<"goodDeeds"|"evilDeeds",string>> };
+  deeds?: { goodDeeds: number; evilDeeds: number; compromise?:string;
+    actors?:Partial<Record<"goodDeeds"|"evilDeeds"|"compromise",{id:string;name:string}>>;
+    memories?:Partial<Record<"goodDeeds"|"evilDeeds",string>> };
   /** Gold that will reach the town for what the party did: a reward later. */
   gifts?: { gold: number; news: string }[];
   /** Fights monsters talked their way out of (DESIGN.md §7). */

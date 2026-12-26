@@ -44,6 +44,9 @@ export function RaidReview({town,night:n,go=showFold,onWatch}:{
   });
   return <article className="night-account" aria-label={"Raid report for night "+n.day}>
     <h2>Night {n.day} · {nightTitle(n)}</h2>
+    {n.attack?<p>Marched from floor {n.attack.floor} · {ix.floor(n.attack.floor).name}.
+      {n.attack.floor===1?" The Diggings lie above the first gateway. Hunt here to thin the next war band.":" Patrol the source floor or close a gateway above it."}</p>:
+      n.climbed>0&&<p>Overflow from the Diggings reached the surface. The first gateway is below this floor.</p>}
     {first&&<p>Day {first.day} warning · {first.strength} projected attack</p>}
     {w?.source?.allies&&!n.intercepted&&<p>Reinforcements from {ix.floor(w.source.allies).name}</p>}
     {n.intercepted&&<p>The war band scattered. Only ordinary overflow could reach the wall.</p>}

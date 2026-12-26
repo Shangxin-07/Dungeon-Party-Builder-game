@@ -1,3 +1,4 @@
+import { distinguishPortrait } from "../portrait";
 import { draw } from "./episodes";
 import { nameHouseholds } from "./people";
 import type { Hero } from "../hero";
@@ -16,6 +17,7 @@ export function diversify(ix: Index, t: TownState, h: Hero) {
     t.evenings?.visitor?.hero,
     t.evenings?.pending?.guest,
   ];
+  distinguishPortrait(h,visible);
   const counts = (t.sceneCounts ??= {});
   const choices = ix.lib.backstories
     .map((b) => {

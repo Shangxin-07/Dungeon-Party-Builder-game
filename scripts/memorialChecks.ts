@@ -48,7 +48,8 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
     await arrange.tap();
     const dialog=page.getByRole("dialog",{name:/Arrange a funeral/});
     await dialog.getByText(/Burial is permanent/).waitFor();
-    await dialog.getByText(/seat by the fire/).waitFor();
+    await dialog.locator("blockquote").filter({hasText:/seat by the fire/}).waitFor();
+    assert.match(await dialog.locator("option").first().innerText(),/seat by the fire/);
     await dialog.getByRole("button",{name:"Cancel"}).tap();
     await site.getByRole("button",{name:"Resurrect",exact:true}).waitFor();
     if(burial){
@@ -56,7 +57,7 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
       await dialog.locator("select").selectOption("-1");
       assert.equal(await dialog.locator("blockquote").count(),0);
       await dialog.locator("select").selectOption("1");
-      await dialog.getByText(/shared the last apple/).waitFor();
+      await dialog.locator("blockquote").filter({hasText:/shared the last apple/}).waitFor();
       await dialog.locator("textarea").fill("There was always enough for two.");
       const confirm=dialog.getByRole("button",{name:/Lay .* to rest/});
       assert.ok(await confirm.evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));

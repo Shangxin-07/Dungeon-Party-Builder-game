@@ -2,6 +2,22 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.241–245 · Campaign continuity
+
+- Morning reports open one at a time. You’ll hear who died or deserted before celebrating a victory. Closing a casualty report marks the losses you saw as read.
+- Choose a funeral reading by its opening words, source and day. Repeated passages appear once, even when the punctuation differs.
+- Rescue reports name who came home and who brought them back. If the search failed, you can see whether the crew reached the site.
+- Leave Delegation and come back without losing edits. Each save slot keeps its own draft until you reload or replace the save. Only saved orders run each morning.
+- After a shutdown, the game points to the next stair and stone. Raid reports explain why monsters already above a seal can still attack.
+
+## M12.236–240 · Retirement and personal stories
+
+- Retirement stays optional. Morning orders give each reminder three days. Ask again in a week or a month, or stop reminders for that hero. The service board stays available.
+- New pay requests arrive at least three days apart. Decisions groups outstanding pay reviews and keeps individual answers and deadlines. Investigation reminders quiet down after reading. Leave returns to the advisor on the last day.
+- Four Tavern menus give friends different ways to celebrate or rest. Friends also remember sharing kit, and their alignment colours how they talk about each other.
+- Alignment letters distinguish leading a decision from following someone else. Farewells give each speaker their own words. New recruits avoid close portrait matches where possible, and paused workshops omit empty job labels.
+- Added checks for decisions remembered months later, grief after resurrection and passing an unfinished trail to another hero.
+
 ## M12.231–235 · Equipment and progression
 
 - Each quality step now adds 1 spell power as well as 1 attack to the Staff, Iron-shod Staff, Wand and Mace. Existing gear updates automatically. Exceptional and Masterwork bows and crossbows get 1 extra accuracy, and daggers get 1 extra initiative.

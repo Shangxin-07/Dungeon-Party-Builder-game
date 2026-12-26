@@ -9,7 +9,7 @@ import {createContext,useContext} from "react";
  */
 import type { Hero } from "../../sim/hero";
 import { mainClass } from "../../sim/levels";
-import { hashText } from "../../sim/rng";
+import { portraitPicker } from "../../sim/portrait";
 import { ix } from "../game";
 import { portraitFit, portraitLayers } from "./portraitFit";
 import beards from "./faces/beards.png?inline";
@@ -52,13 +52,12 @@ export interface Face {
 
 /** Who a portrait is of: a hero, or what the memorial remembers of one. */
 export type Sitter = Pick<Hero, "id" | "name" | "classId"> &
-  Partial<Pick<Hero, "classes" | "porter" | "injuries" | "alignment">>;
+  Partial<Pick<Hero, "portraitVariant" | "classes" | "porter" | "injuries" | "alignment">>;
 
 /** Everything about a hero's face, worked out from who they are. Pure. */
 export function faceOf(hero: Sitter, risen = false): Face {
   // Risen heroes are named "Bram, Risen": hash the name they were born with.
-  const seed = `${hero.id}:${hero.name.replace(/, Risen$/, "")}`;
-  const pick = (what: string, n: number) => hashText(`${seed}:${what}`) % n;
+  const pick = portraitPicker(hero);
   const head = pick("head", 8);
   const colours = Object.keys(HAIR) as (keyof typeof HAIR)[];
   // Older-looking heads (2) go grey more often.
