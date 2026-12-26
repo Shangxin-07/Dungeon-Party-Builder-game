@@ -1,3 +1,4 @@
+import {fieldPlan} from "../tutorial/caseReview";
 import {FloorScene} from "../art/FloorScene";
 import {useContext} from "react";
 import {SheetAccess} from "../art/Portrait";
@@ -325,7 +326,7 @@ export function PartyPanel({
       <div id="personal-goals">
         <label className="small"><input type="checkbox" checked={all} onChange={e=>setAll(e.target.checked)}/> Show goals and promises for the whole guild</label>
         {town.investigations?.filter(q=>relevant(q.owner)&&q.accepted!==undefined&&q.found===undefined&&!q.outcome).map(q=>
-          <p key={q.floor}>{q.name} · Investigate a room on floor {q.floor} and return.</p>)}
+          <p key={q.floor} id={"investigate-floor-"+q.floor}>{q.name} · Investigate a room on floor {q.floor} and return. {fieldPlan(town,q)}</p>)}
         {protest&&<section className="small">
           <strong>{protest.h.name} · {protest.hard?"Refusing orders":"Danger pay"}</strong>
           <p>{protest.quote} {protest.support}</p>
