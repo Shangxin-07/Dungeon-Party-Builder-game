@@ -1,3 +1,4 @@
+import {coverTerms} from "./rotation";
 import {tieBetween,tieText} from "../../sim/ties";
 import {describePassives} from "../Heroes";
 import {nudgeMorale} from "../../sim/morale";
@@ -46,6 +47,8 @@ export function suggestSwap(t:TownState,q:Request) {
   const missing=[q.who,q.friend].filter(id=>!t.party.includes(id));
   if(missing.length!==1 || t.party.length<2 || waitingFor(t,q)) return;
   const incoming=missing[0]!;
+  const candidate=t.roster.find(h=>h.id===incoming);
+  if(!candidate)return;
   const candidates=t.party.flatMap(out=>{
     if(out===q.who || out===q.friend || t.companions.requests.some(r=>!r.answered &&
         (r.state==="accepted"||r.state==="apart") && (out===r.who||out===r.friend))) return [];
@@ -57,7 +60,7 @@ export function suggestSwap(t:TownState,q:Request) {
     const score=(prep.guard?30:0)+prep.walls*3+(prep.front?18:0)+(clerk?12:0)+
       (prep.front<party.length?4:0)+(alignment.divided?0:6)-alignment.clashing.length*2+
       Math.min(3,prep.supplies)-(t.leader===out?3:0);
-    return [{out,incoming,score,prep,clerk,alignment:alignment.alignment?.name??"Divided"}];
+    return [{out,incoming,terms:coverTerms({...t,party},candidate),score,prep,clerk,alignment:alignment.alignment?.name??"Divided"}];
   });
   return candidates.sort((a,b)=>b.score-a.score)[0];
 }
@@ -101,9 +104,9 @@ export function CrewRequests({town,act,crew,all=false}:{town:TownState;act:Act;c
         {q.state==="apart" && settlement!==null && town.gold<settlement && <p>Need {settlement-town.gold} more gold to settle.</p>}
         {q.state!=="accepted" && q.state!=="apart" && <div>“{q.reason}”</div>}
         {q.repair && together && town.orders.targetFloor>=(q.target??1) && <strong>This trip can repair the promise on return.</strong>}
-        {swap && <div><button className="btn small" onClick={()=>act(t=>toggleParty(ix,toggleParty(ix,t,swap.out),swap.incoming))}>
+        {swap && <div><div>{name(swap.incoming)} · {swap.terms}</div><button className="btn small" onClick={()=>act(t=>toggleParty(ix,toggleParty(ix,t,swap.out),swap.incoming))}>
           Swap {name(swap.out)} for {name(swap.incoming)}</button>
-          <div>Suggested · {swap.alignment} · {swap.prep.front} front · {swap.clerk?"cleric":"no cleric"} · {swap.prep.supplies} heals · {swap.prep.guard} on guard · {swap.prep.walls} defence</div></div>}
+          <div>After swap · {swap.alignment} · {swap.prep.front} front · {swap.clerk?"cleric":"no cleric"} · {swap.prep.supplies} heals · {swap.prep.guard} on guard · {swap.prep.walls} defence</div></div>}
         <div className="row-buttons">{[q.who,q.friend].filter(id=>!ids.includes(id)).map(id=>
           <button key={id} className="link small" onClick={()=>act(t=>toggleParty(ix,t,id))}>
             Add {town.roster.find(h=>h.id===id)?.name}</button>)}</div>

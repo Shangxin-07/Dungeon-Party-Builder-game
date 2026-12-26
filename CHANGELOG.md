@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.226–230 · Leadership, command and desertion
+
+- Compare command use for each possible leader. Saved crews, preparation and the send dialog use your chosen leader. Doubted shows its remaining trips separately from excess command.
+- See who might desert before a dangerous fight, their chance per check and a safer leader when one is available. Review party takes you back to the crew when command is at risk.
+- Morning orders and debriefs name missing heroes before celebrating a victory. A deserter who came home alone counts as home. A partial account leaves the rest of the crew’s fate unknown.
+- New ending pages keep the return count and desertions alongside the crew who stayed, even after the trip report leaves the archive.
+- Check trust, refusals and the price of a deep trip before choosing cover. Corrected doubled articles in desertion accounts.
+
 ## M12.221–225 · Expedition preparation and Pit navigation
 
 - Switch between Crew, Orders, Equipment, Readiness, Depart and Saved without losing your draft. The objective and retreat order appear above the steps. Open a hero’s Gear sheet directly from Equipment.

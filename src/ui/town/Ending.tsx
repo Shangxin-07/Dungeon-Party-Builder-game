@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {CoreRules,HeartWay} from "../../content/types";
+import {desertionLine,reportedCrew,returnCount} from "../../sim/town/rollCall";
 import {endingPage,shiftBoard} from "../../sim/town/story";
 import {heartWay,renownRank,type TownState} from "../../sim/town";
 import {ix} from "../game";
@@ -62,6 +63,7 @@ function FinalPage({town:t,chapter,close,fresh=false}:{
   // An older save might still have the original report. Never use a
   // partial account or substitute today's party for a missing one.
   const legacy=t.trips.find(r=>!r.account&&r.result.core?.heart===heart.id&&r.result.core.shut);
+  const attendance=t.endings?.[heart.id]?.attendance??(legacy&&reportedCrew(legacy));
   const crew=t.endings?.[heart.id]?.roll??legacy?.result.party.map(h=>({
     ...h,fell:h.condition==="dead",
   }));
@@ -72,6 +74,9 @@ function FinalPage({town:t,chapter,close,fresh=false}:{
       <div className="final-scroll">
         <div className="final-emblem" aria-hidden="true"><i/></div>
         <h2>{title}</h2>
+        {attendance && <p className={attendance.departures.length?"warn":""}>
+          {desertionLine(attendance)||returnCount(attendance)}
+        </p>}
         <p>{way?.ending.text??page?.news??heart.text.shut}</p>
         {way&&<div className="final-blessing"><strong>{way.blessing.name}</strong><p>{way.blessing.text}</p></div>}
         {way&&entry?.roll.map(h=><div className="final-voice" key={h.id}>

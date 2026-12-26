@@ -1,3 +1,4 @@
+import {desertionLine,reportedCrew} from "../../sim/town/rollCall";
 import {shardPlaces,stoneName} from "../../sim/shards";
 import { tripBalance } from "./advice";
 import { haulSale, haulPlan, type HaulChoice, type TownState, type TripReport } from "../../sim/town";
@@ -31,6 +32,7 @@ export function casualties(t: TripReport) {
   const dead = t.result.party.filter(h => h.condition === "dead").map(h => h.name);
   const recovered = !madeItBack(t) ? [] : (t.result.bodies ?? []).map(b => b.hero.name);
   return [
+    desertionLine(reportedCrew(t)!),
     dead.length ? "Fallen · " + dead.join(", ") : "",
     t.trapped?.length ? "Trapped · " + t.trapped.join(", ") : "",
     recovered.length ? "Bodies brought home · " + recovered.join(", ") : "",
@@ -65,7 +67,7 @@ export function reportLine(t:TripReport,town?:TownState,picked?:SaleChoices){
   if(t.account)return "Partial account · "+t.account.by+" left on floor "+t.account.floor;
   const rescued=madeItBack(t)&&t.result.rescued?.map(h=>h.name).join(", ");
   const outcome={returned:"Orders carried out",retreated:"Turned back",wiped:"Party fell",holed:"Holed up below"}[t.result.outcome];
-  const major=[heartReport(t),casualties(t),rescued&&"Rescued · "+rescued].filter(Boolean).join(" · ");
+  const major=[casualties(t),heartReport(t),rescued&&"Rescued · "+rescued].filter(Boolean).join(" · ");
   if(major)return major;
   const balance=tripBalance(t)!;
   const estimate=balance.pending>0;

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.225 · Expedition preparation and Pit navigation** · [Audit and three town concepts](M12.1.md) · **Next up · M12.226–230, leadership and desertion**
+**M12.230 · Leadership, command and desertion** · [Audit and three town concepts](M12.1.md) · **Next up · M12.231–235, equipment and progression**
 
 ## M12 · Bringing the world to life
 
@@ -51,7 +51,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 211–215 | Art and visual consistency · complete | Replace placeholder art and review important moments. |
 | 216–220 | Accessibility and compatibility · complete | Exercise keyboard, zoom, motion, performance, saves and device coverage. |
 | 221–225 | Expedition preparation and Pit navigation · complete | Reach essential orders without scrolling through the entire draft. |
-| 226–230 | Leadership and desertion | See command risk before dispatch and account for every hero afterwards. |
+| 226–230 | Leadership and desertion · complete | See command risk before dispatch and account for every hero afterwards. |
 | 231–235 | Equipment and progression | Find upgrades and finish a level with no perks left. |
 | 236–240 | Retirement and personal stories | Preserve memories while reducing repeated messages. |
 | 241–245 | Campaign continuity | Handle simultaneous losses, victories and unsaved work. |
@@ -559,15 +559,22 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 
 **Floor 5 timing check** · A 75% hunt with a level 4 cage previously quoted 87 hours, including 60 for side tunnels. Kills on the main route count towards the hunt. A day-100 departure now shows days 101–104 for different route lengths, with day 103 used for planning and day 104 for an overdue search. Retreat can shorten the trip further. No hidden outcome or monster population is read.
 
-### M12.226–250 · Remaining campaign work
+### M12.226–230 · Leadership, command and desertion
+
+| Complete | What the player can check |
+|---|---|
+| 226 | Compare leaders in Crew. The saved card uses its filed leader. The draft and send preview respect an explicit change, even when only the leader changed. A crew using 6/7 under its chosen leader no longer inherits the default leader’s warning. |
+| 227 | Doubted adds 0.5 unrest for three trips led. Bjarne can face a desertion check at 7.5/8 even though the crew fits. The panel shows the time left. |
+| 228 | Review the names, odds after departure morale changes and trigger before committing. Review party opens Crew for a leader change or a smaller party. |
+| 229 | Baird’s loss appears ahead of the Hearthstone victory. Nine of ten came home. Anyone returning alone counts towards that total. Rescued heroes belong to their original crew. New endings keep the tally after the report expires. Older endings use a matching full report if one survives. |
+| 230 | Compare Ylva’s trust and one-trip price at the planned depth before drafting cover. A refusal stays visible even if the rest of the crew is ready. Desertion text uses one article for a named foe. |
+
+[Regression scenarios](../src/ui/command230.test.ts) reproduce the reported situations with controlled crews. [Leadership rules](../src/content/leadership.ts) are unchanged. The 35% cap applies to each eligible check before a variant, shard-bearer or encounter worth at least 130% of normal power. Conscious followers are checked in order until one leaves. A lone survivor never rolls. A witness account cannot reveal the remaining crew’s outcome.
+
+### M12.231–250 · Remaining campaign work
 
 | Planned | Acceptance check |
 |---|---|
-| 226 | Use the picked leader and the same command calculation on the saved card, draft and confirmation. Regress the contradictory 6/7 warning. |
-| 227 | Explain Doubted separately from exceeding capacity. Show remaining trips and effective risk even at 7.5/8. |
-| 228 | Before sending, name those at risk, show the trigger and conditional odds, and offer a leader change or smaller crew. Verify the reported 35% cap against the rules. |
-| 229 | Lead with missing names in Morning orders, reports and endings. Count everyone who departed, including deserters. Preserve the ten out, nine home case and distinguish witnesses from losses. |
-| 230 | Show trust, refusal and payment before recommending a replacement. Test Ylva's costly substitution, Baird's departure and Bjarne's next trip. Fix doubled articles in desertion text. |
 | 231 | Compare equipped weapons with upgrades in store and at the Market. Show affordable improvements beside Kit out. |
 | 232 | Explain physical and spell changes, lost abilities and meaningful trade-offs. Check starter swords and a Fine staff for a caster. |
 | 233 | Show a clear completed state when the perk pool runs out. Hide impossible Learn actions. |

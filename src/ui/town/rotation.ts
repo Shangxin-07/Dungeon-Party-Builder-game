@@ -1,3 +1,6 @@
+import {advancePrice,opinion,refuses} from "../../sim/town/loyalty";
+import {boundary} from "../../sim/town/care";
+import {commandIssue} from "../../sim/leadership";
 import { describeParty, partyAlignment } from "../../sim/alignment";
 import { openClasses } from "../../sim/training";
 import { inCampClass, type Hero } from "../../sim/hero";
@@ -25,12 +28,12 @@ export function joining(ix: Index, t: TownState, h: Hero) {
   const party = [...crew,h];
   const mood = partyAlignment(ix,party);
   const issue = mood.divided || mood.friction || !!mood.mismatched.length;
-  const over = nextCommand(ix,{...t, roster:[...t.roster.filter(m => m.id !== h.id), h],
-    party:party.map(m => m.id)}).over;
+  const issueText = commandIssue(nextCommand(ix,{...t, roster:[...t.roster.filter(m => m.id !== h.id), h],
+    party:party.map(m => m.id)}));
   const text = mood.divided ? describeParty(ix,party) :
     mood.clashing.length ? "Daily morale loss for " + mood.clashing.map(m => m.name).join(", ") :
     describeParty(ix,party) + (mood.friction ? " · Good and Evil friction" : "");
-  return { issue: issue || over > 0, text: text + (over > 0 ? " · over command" : "") };
+  return { issue: issue || !!issueText, text: text + (issueText ? " · " + issueText : "") };
 }
 
 function openings(ix: Index, t: TownState) {
@@ -169,16 +172,30 @@ export function fileRotation(ix: Index,t: TownState,teams: Hero[][]) {
   return {...next,rotationPair:teams.map(c=>c.map(h=>h.id).sort().join("|"))};
 }
 
-export function crewLine(ix: Index, t: TownState, heroes: Hero[], context:"suggested"|"filed"="suggested") {
+export function crewLine(ix: Index, t: TownState, heroes: Hero[], context:"suggested"|"filed"="suggested", leader?:string) {
   const away = awaySet(t);
   const days = Math.max(0,...heroes.map(h=>restDays(ix,h,t)));
   const cond = heroes.some(h=>away.has(h.id)) ? "Away" :
     days ? "Rest " + days + (days === 1 ? " day" : " days") : "Rested";
   const front = heroes.some(h=>h.row === "front");
-  const over = nextCommand(ix,{...t,party:heroes.map(h=>h.id),leader:undefined,porters:[]}).over;
+  const issue = commandIssue(nextCommand(ix,{...t,party:heroes.map(h=>h.id),leader,porters:[]}));
   // Filed cards already show both Mix and the formation warning beside Send.
   const formation=context==="filed"?"":" · "+describeParty(ix,heroes)+(!front?" · no front row":"");
   return cond + formation +
-    (over ? " · over command" : "") +
+    (issue ? " · " + issue : "") +
     (heroes.some(h=>hasClass(h,"cleric")) ? "" : " · no cleric, check healing supplies");
+}
+
+/** Quote against the proposed orders, even before the reserve joins the draft. */
+export function coverTerms(t: TownState, h: Hero) {
+  if (h.porter) return "";
+  const draft = t.party.includes(h.id) ? t : {...t, party:[...t.party,h.id]};
+  const trust = opinion(draft,h.id);
+  const label = "Trust " + trust.score;
+  const limit = boundary(draft,h);
+  if (limit) return label + " · " + limit;
+  if (!refuses(draft,h.id)) return label + (trust.advance ? " · advance paid" : "");
+  const cost = advancePrice(draft,h.id);
+  return label + " · refuses floor " + draft.orders.targetFloor + " without " + cost +
+    " gold for this trip" + (cost > t.gold ? " · short " + (cost-t.gold) + " gold" : "");
 }

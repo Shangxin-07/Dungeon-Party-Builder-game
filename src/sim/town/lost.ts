@@ -154,10 +154,12 @@ export function hearOfLoss(
     t.porters = t.porters.filter((x) => x !== id);
     const trapped = site?.trapped.some((x) => x.hero.id === id);
     const body = site?.bodies.some((b) => b.hero.id === id);
+    // A surviving porter saw the crew fall, but cannot vouch for a deserter’s fate.
+    const witnessed = knowWhere && !result.deserters?.some(d => d.id === id);
     people.push({id,name:h.name,classId:h.classId,alignment:h.alignment,
-      state:!knowWhere?"missing":trapped?"trapped":"dead"});
+      state:!witnessed?"missing":trapped?"trapped":"dead"});
     if (trapped && knowWhere) continue;
-    const known = knowWhere && (!trapped || !!body);
+    const known = witnessed && (!trapped || !!body);
     if (known) dead++;
     else missing.push(h.name);
     remember(t, {

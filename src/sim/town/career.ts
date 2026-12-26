@@ -1,3 +1,5 @@
+import { commandWarnings } from "../leadership";
+import { prepareDeparture } from "./launch";
 import { describeParty, partyAlignment } from "../alignment";
 import { benchWarnings, benchDelays } from "./workshops";
 import { canStudy, deskTopic, researchDesks } from "./research";
@@ -183,7 +185,10 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   reasons.push(...equipmentAdvice(ix, floor, heroes));
   if (noFront) reasons.push("The back row is exposed.");
   if (noHealing) reasons.push("Nobody carries healing supplies.");
-  if (nextCommand(ix,t).over > 0) reasons.push("The party exceeds its leader’s command.");
+  if (nextCommand(ix,t).over && heroes.length > 1 && heroes.length === t.party.length) {
+    const {t: ready} = prepareDeparture(ix,t);
+    reasons.unshift(...commandWarnings(ix, ready.party.map(id => ready.roster.find(h => h.id === id)!), ready.leader));
+  }
   const worn = heroes.filter(h => h.hp <= maxHp(ix,h) / 2 || fatigueTier(ix,h));
   if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
   const {walls,ride,tonight,raid,risk:w}=departureWatch(ix,t,walk);

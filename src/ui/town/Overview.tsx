@@ -124,8 +124,8 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
         <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
       {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
-        {shardHonours(t).map(s=><span className="shard-honour" key={s.id}><strong><Moment kind="honour"/>{s.title}</strong><small>{s.detail}</small></span>)}
         <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →
+        {shardHonours(t).map(s=><span className="shard-honour" key={s.id}><strong><Moment kind="honour"/>{s.title}</strong><small>{s.detail}</small></span>)}
         {reports.length>1&&<small className="report-names">{t.party.map(h=>h.name).join(", ")}</small>}</button>)}
       {veteran&&<button onClick={()=>showFold("roster","retirement")}>
         <strong>{veteran.h.name} · {veteran.role} ambition</strong> · {veteran.left>0?veteran.left+(veteran.left===1?" trip":" trips")+" to retirement target":"Retirement target reached"} · Review service →

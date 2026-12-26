@@ -13,6 +13,7 @@
  *   and the new bottom floor breeds and pushes its extras up as before.
  * - Leaving it beating is fine too: it's never forced.
  */
+import {rollCall} from "./rollCall";
 import type { BuildingEffect, CoreRules, HeartWay } from "../../content/types";
 import { addNewFloors, heartOn, heartState, nextHeart } from "../dungeon";
 import { coreOrder, type StandingOrders } from "../expedition";
@@ -106,6 +107,7 @@ export function coreNews(ix: Index, t: TownState, o: Outing, witnessed=true): vo
     gainRenown(ix, t, "core");
     (t.endings??={})[heart.id]={
       renown:t.renown, sealed:sealHistory(t).length,
+      ...(witnessed && o.result.party ? {attendance:rollCall(o.result)} : {}),
       roll:(o.result.party??[]).map(({id,name,surname,classId,alignment,condition})=>
         ({id,name,surname,classId,alignment,fell:witnessed&&condition==="dead"})),
     };

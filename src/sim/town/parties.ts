@@ -42,7 +42,7 @@ export function toggleParty(ix: Index, town: TownState, heroId: string): TownSta
  */
 export function setLeader(_ix: Index, town: TownState, heroId: string): TownState {
   if (!town.party.includes(heroId)) throw new TownError("Only someone in the party can lead it.");
-  return { ...town, leader: heroId };
+  return { ...town, leader: heroId, editedFor: [...town.party] };
 }
 
 export function setOrders(_ix: Index, town: TownState, orders: StandingOrders): TownState {

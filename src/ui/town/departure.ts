@@ -12,7 +12,7 @@ import {
   saveParty,
 } from "../../sim/town/parties";
 import { kitParty } from "../../sim/town/gear";
-import { launch, packSupplies, type TownState } from "../../sim/town";
+import { nextCommand, launch, packSupplies, type TownState } from "../../sim/town";
 import { departureRisks } from "../../sim/town/career";
 import { askConfirm } from "../Confirm";
 import { campaignNames as heroNames } from "../../content/names";
@@ -36,7 +36,7 @@ export async function confirmDeparture(
   const explicit = !prep || sameIds(town.editedFor ?? [], picked.party);
   const changed =
     file && selected && explicit && !town.orders.rescue
-      ? fileDrift(ix, town, file).filter((d) => d !== "leader")
+      ? fileDrift(ix, town, file)
       : [];
   let edited = changed.length > 0;
   let keep = false;
@@ -155,6 +155,7 @@ export async function confirmDeparture(
     const preview = () => {
       const ready = prepare();
       const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready, walk && canWalk())];
+      const cmd = nextCommand(ix,ready);
       if(ready.orders.mission==="rescue"){
         const timing=rescueTiming(ready);
         notes.unshift(timing?.text??"The crew’s condition is unknown. A search may find no survivors.");
@@ -166,6 +167,9 @@ export async function confirmDeparture(
       const source=bearer && shardPlace(ix,bearer).source;
       if(stone)notes.unshift("Set the "+ix.item(stone).name+" on the stairs. Expect a surge from below. A new gateway starts Shut and can breach under pressure.");
       if(source && source.kind==="bearer")notes.unshift("Challenge "+ix.monster(source.monster).name+" after walking the floor. The crew needs "+source.stand+" conscious levels to fight.");
+      const danger = !!notes.length;
+      if (cmd.leader && (!cmd.over || ready.party.length === 1))
+        notes.push(cmd.leader.name + " · Command " + cmd.used + "/" + cmd.command);
       const mode = ready.orders.rescue
         ? " · " + (ready.orders.mission ?? "rescue")
         : edited
@@ -178,16 +182,18 @@ export async function confirmDeparture(
           "Send " + (file?.name ?? "this crew") + " to floor " + ready.orders.targetFloor + mode + "?",
         detail: file && edited && keep ? crewComparison(town,file,ready.parties[slot]!) : undefined,
         notes,
-        danger: !!notes.length || (edited && keep),
-        ok: notes.length ? "Send anyway" : "Send party",
+        danger: danger || (edited && keep),
+        ok: danger ? "Send anyway" : "Send party",
       };
     };
     const yes = await askConfirm({ ...preview(), preview, checks, cancel: "Review party" });
     if (!yes) {
       // "Review party" loads the crew it was about (playtest 2026-12-20:
       // from a party on file it used to leave the builder empty).
-      if (prep && !sameIds(town.party, picked.party)) setTown(picked);
-      showFold("party", "party-check");
+      const draft = base();
+      const reviewCommand = nextCommand(ix,draft).over > 0 && draft.party.length > 1;
+      if (prep && (!selected || reviewCommand)) setTown(draft);
+      showFold("party", reviewCommand ? "party-heading" : "party-check");
       return;
     }
   }

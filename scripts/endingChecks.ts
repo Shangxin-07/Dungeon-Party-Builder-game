@@ -18,7 +18,14 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
   for(const [i,h] of ix.lib.hearts.entries()){
     expedition.left=70+i*80;
     expedition.result.core={heart:h.id,day:2,shut:true};
-    coreNews(ix,t,expedition);
+    if(i===0){
+      const leaving=expedition.result.party.pop()!;
+      expedition.result.deserters=[{hero:leaving,id:leaving.id,name:leaving.name,home:false,
+        left:2,back:8,floor:h.floor,room:1,saw:1,from:"the guardian"}];
+      coreNews(ix,t,expedition);
+      expedition.result.party.push(leaving);
+      delete expedition.result.deserters;
+    }else coreNews(ix,t,expedition);
   }
   storyDay(ix,t);
   const save=exportSave(t,new Date(0));
@@ -32,6 +39,9 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     await load(save);
     await book.getByText(/Tamm, foreman/).waitFor();
     await book.locator(".final-roll .creed").first().waitFor();
+    const missing=expedition.result.party.at(-1)!;
+    assert.ok((await book.innerText()).includes("Lost after deserting · "+missing.name));
+    assert.equal(await book.locator(".final-roll .creed").count(),expedition.result.party.length-1);
     await fit();
     await book.getByText("Keep playing").tap();
     await book.getByText("The Coalstone sleeps",{exact:true}).waitFor();
