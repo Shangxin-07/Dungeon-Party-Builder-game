@@ -109,7 +109,12 @@ try {
   await inbox.getByText("Close",{exact:true}).tap();
   console.log("Inbox, investigation and archive passed");
   const loadTown=async(raw:string)=>{
-    await page.evaluate(data=>localStorage.setItem("dpb-slot-1",data),raw);
+    // Each fixture opens a different town. Do not restore the previous
+    // document’s scroll offset over the first touch in the new town.
+    await page.evaluate(data=>{
+      history.scrollRestoration="manual";
+      localStorage.setItem("dpb-slot-1",data);
+    },raw);
     await page.reload();
     await nav.waitFor();
   };
