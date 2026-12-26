@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.150 · Endings** · [Audit and three town concepts](M12.1.md) · **Next up · M12.151–155, optional delegation**
+**M12.165 · Research queues** · [Audit and three town concepts](M12.1.md) · **Next up · M12.166–170, crew rotations**
 
 ## M12 · Bringing the world to life
 
@@ -36,7 +36,10 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 136–140 | Raid reports · complete | Trace the warning through the fight to the people and buildings that need help. |
 | 141–145 | Funerals · complete | Choose a reading and an inscription before burial. Revisit the farewell in the Memorial. |
 | 146–150 | Endings · complete | Remember the crews, compare the last decision and revisit the guild’s history. |
-| 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
+| 151–155 | Optional delegation · complete | Choose daily repairs and supply targets, preview the shared budget and override orders. |
+| 156–160 | Workshop standing orders · complete | Keep a reserve of crafted goods, check shortages and give urgent manual work priority. |
+| 161–165 | Research queues · complete | Prioritise monster tiers, shard surveys and individual finds. Show missing evidence and preserve named desk assignments. |
+| 166–175 | Further delegation | Rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
 ### First implementation sequence
@@ -352,9 +355,45 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Browser checks](../scripts/endingChecks.ts) exercise both choices, cancellation, continued play, reload and retirement. [Regression tests](../src/ui/town/ending.test.ts) cover unwitnessed losses, absent speakers, earlier saves and changed rosters. Earlier saves can reopen earned pages. Crew details depend on surviving full reports. The choices retain their existing costs and effects.
 
+### M12.151–155 · Optional delegation
+
+| Step | Delivered |
+| --- | --- |
+| 151 | Town → Delegation shows the current rule. New guilds start with automation off. Existing Blacksmith orders retain their threshold and reserve. |
+| 152 | Choose any wear, worn or battered. Repair affordable equipped items at home, worst wear first. |
+| 153 | Buy up to each store room target from working shops. Leave packs and surplus stock alone. |
+| 154 | Preview costs, unavailable stock and budget limits. Protect arrears, at least one payroll and any higher reserve. Recheck after arrivals and pay. |
+| 155 | Run now, skip tomorrow, pause, resume or turn off. Review the last seven days with spending. Same-day runs share one allowance across saves. |
+
+[Simulation checks](../src/sim/delegation.test.ts) cover spending and scheduling. [Browser checks](../scripts/delegationChecks.ts) exercise the controls and reload at phone, laptop and 4K widths.
+
+### M12.156–160 · Workshop standing orders
+
+| Step | Delivered |
+| --- | --- |
+| 156 | Set one recipe and a stock target per workshop in Town → Delegation. Seal stones stay manual. |
+| 157 | Count goods in store and unreserved batches already queued. Credit upcoming supplies before shopping. |
+| 158 | Check working benches, workers, level, ingredients and the shared gold limit. Show the reason a batch must wait. |
+| 159 | Start one whole batch per empty, staffed workshop after repairs. Keep the charge in the daily allowance even after a refund. |
+| 160 | Move manual jobs ahead without losing progress. Cancel a standing batch to refund it and clear its matching target. |
+
+[Production tests](../src/sim/production.test.ts) cover shared inputs, refunds, linked components and stock replenishment. [Browser checks](../scripts/delegationChecks.ts) exercise the saved target and urgent work from phone to 4K.
+
+### M12.161–165 · Research queues
+
+| Step | Delivered |
+| --- | --- |
+| 161 | Open Research from Town or Delegation. Queue an individual shelf find, a monster’s next tier or a shard survey. |
+| 162 | Show missing field reports and offer a shortcut to queue known prerequisite monsters. Blocked surveys retain their place. |
+| 163 | Show available researchers, their combined pace and the active priority’s estimated duration. Recheck after each desk works. |
+| 164 | Move urgent work first, reorder, remove or pause without losing points. Named assignments continue independently. |
+| 165 | Restore priorities after reload, retire completed milestones and resume automatic study when the list empties. Paid commissions remain manual. |
+
+[Simulation checks](../src/sim/studyQueue.test.ts) cover two desks sharing a day, blocked surveys, shelf finds and progress from other sources. [Browser checks](../scripts/studyQueueChecks.ts) exercise priority changes, reload and manual overrides at phone through 4K widths.
+
 ### Next work
 
-- **151–155** · Optional delegation. Start with stock targets for repairs and restocking, spending limits and a manual override.
+- **166–170** · Crew rotations. Recommend the next rested crew and explain leave, staffing and defence constraints before departure.
 
 ### M12.40 · Screen checks
 

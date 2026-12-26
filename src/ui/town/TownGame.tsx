@@ -59,6 +59,7 @@ import { AwayPanel, awayLine } from "./Away";
 import { PartyPanel, SendButton } from "./Party";
 import { Roster, CharacterSheet } from "./Roster";
 import { Recruits } from "./Recruits";
+import {Delegation} from "./Delegation";
 import { Market } from "./Market";
 import { Buildings } from "./Buildings";
 import { TownMap } from "./TownMap";
@@ -632,6 +633,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         </>:<>
           <button onClick={()=>showFold("townmap","townmap-heading")}>Map</button>
           <button onClick={()=>showFold("market","market-heading")}>Market</button>
+          <button onClick={()=>showFold("delegation","delegation-heading")}>Delegation</button>
           <button onClick={()=>showFold("buildings","buildings-heading")}>Buildings</button>
           <button onClick={()=>showFold("research","research-heading")}>Research</button>
           <button onClick={()=>showFold("workshops","workshops-heading")}>Workshops</button>
@@ -700,6 +702,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <div className={paneClass("right")} aria-label="The town's works">
           <FoldGroup name="right">
             <Market town={town} act={act} />
+            {!town.camp&&<Delegation town={town} act={act}/>}
             <Buildings town={town} act={act} />
             {town.camp ? null : <ResearchPanel town={town} act={act} />}
             {town.camp ? null : <WorkshopsPanel town={town} act={act} />}

@@ -1,10 +1,11 @@
+import {StudyQueue} from "./StudyQueue";
 import { knownMonsters } from "../../sim/research";
 /**
  * Research at the Library (M7.07, DESIGN.md §17.7): who's at the desks and
  * what they study, how far each topic has got, and what finishing it gives.
  * Worked out in src/sim/town/research.ts.
  */
-import { fieldCases, investigateReports, commissionSurvey, surveyQuote } from "../../sim/town/research";
+import { studyOptions,studyQueue,fieldCases, investigateReports, commissionSurvey, surveyQuote } from "../../sim/town/research";
 import { Fold } from "../Fold";
 import {
   assignDesk,
@@ -30,11 +31,15 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
   const topics = researchTopics(ix, town);
   const open = topics.filter((x) => !x.done);
   const below = awaySet(town);
-  const working = r.desks.filter((d) => {
+  const options=studyOptions(ix,town,topics);
+  const queue=studyQueue(ix,town,options);
+  const queued=queue.length>0;
+  const working = r.desks.slice(0,desks).filter((d) => {
     const h = town.roster.find((x) => x.id === d.hero);
     return h && canStudy(h, below);
   });
-  const daily = working.reduce(
+  const followers=working.flatMap(d=>open.some(x=>x.id===d.topic)?[]:town.roster.filter(h=>h.id===d.hero));
+  const daily = working.filter(d=>deskTopic(ix,town,d,topics,queue)).reduce(
     (s, d) => s + studyRate(ix, town.roster.find((x) => x.id === d.hero)!),
     0,
   );
@@ -50,15 +55,17 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
         desks
           ? [
               `${r.desks.length}/${desks} desks`,
+              ...(queued?[r.paused?"Queue paused":!queue.some(q=>!q.blocked)?"Queue waiting for evidence":!followers.length?"Queue needs staff":queue.length+" queued"]:[]),
               ...(daily ? [`${pts(daily)} points a day`] : []),
               ...(studiedCount
                 ? [`${studiedCount} ${studiedCount === 1 ? "monster" : "monsters"} studied`]
                 : []),
               ...(r.shelf.length ? [`${r.shelf.length} on the shelf`] : []),
             ].join(", ")
-          : "build a Library to start"
+          : town.damaged.includes("library")?"repair the Library":"build a Library to start"
       }
     >
+      <StudyQueue town={town} act={act} options={options} queue={queue} followers={followers}/>
       {fieldCases(ix,town).map(q=><p id={"field-"+q.id} className="small" key={q.id}>
         Missing shard evidence · floor {q.floor} · {Math.min(3,q.count)}/3 successful non-rescue trips with this as the deepest floor.{" "}
         <button disabled={q.count<3} onClick={()=>act(t=>investigateReports(ix,t,q.id))}>
@@ -80,7 +87,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
             {r.desks.map((d) => {
               const h = town.roster.find((x) => x.id === d.hero);
               if (!h) return null;
-              const now = deskTopic(ix, town, d);
+              const now = deskTopic(ix,town,d,topics,queue);
               const out = below.has(h.id);
               return (
                 <li key={d.hero} className="card">
@@ -95,14 +102,14 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
                   </p>
                   <label className="small">
                     Studying{" "}
-                    <select
+                    <select className="study-select" aria-label={h.name+" study assignment"}
                       value={d.topic && open.some((x) => x.id === d.topic) ? d.topic : ""}
                       onChange={(e) =>
                         act((t) => assignDesk(ix, t, h.id, e.target.value || undefined))
                       }
                     >
                       <option value="">
-                        Whatever is nearest done{now ? ` (now: ${now.name})` : ""}
+                        {queued?"Follow queue":"Automatic study"}
                       </option>
                       {open.map((x) => (
                         <option key={x.id} value={x.id}>
@@ -110,7 +117,8 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
                         </option>
                       ))}
                     </select>
-                  </label>{" "}
+                  </label>
+                  <p className="small">{now?"Current topic · "+now.name:queued?"Waiting for the queue":"No open topic"}</p>
                   <button
                     type="button"
                     className="link small"
@@ -141,7 +149,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
           ) : null}
         </>
       ) : (
-        <p className="small">Build a Library (Buildings) for research desks.</p>
+        <p className="small">{town.damaged.includes("library")?"Repair":"Build"} the Library for research desks.</p>
       )}
       {topics.length ? (
         <table className="research">

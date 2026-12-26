@@ -4,14 +4,14 @@ import {describeItem} from "./shared";
 import {queueChain,chainQuote,waitingOnParts,componentPlan,queueComponents,batchLimit,queueBatch,installTools,toolRate,toolCost,toolBlock} from "../../sim/town/workshops";
 import { Forge } from "./Forge";
 import { Enchant } from "./Enchant";
-import { reliefWorker, staffPausedBench, availableBenches } from "../../sim/town/workshops";
+import { manualFirst,reliefWorker, staffPausedBench, availableBenches } from "../../sim/town/workshops";
 import { benchFolk } from "../../sim/town";
 /**
  * Workshops (M7.14, DESIGN.md §18.1): who works each bench, what's queued and
  * how long it'll take, and what can be made. Worked out in
  * src/sim/town/workshops.ts; recipes are content (content/recipes/).
  */
-import { Fold } from "../Fold";
+import { Fold,showFold } from "../Fold";
 import {
   assignBench,
   awaySet,
@@ -64,6 +64,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
         job, and come back if you call it off. A strong arm speeds up the forge and the saw, a sharp
         mind the still; porters work at half pace.
       </p>
+      <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>Manage standing orders →</button>
       {open.length ? (
         open.map((id) => <Shop key={id} id={id} town={town} act={act} below={below} />)
       ) : (
@@ -125,6 +126,7 @@ function Shop({
           {seats - availableBenches(ix, town, id) + settlers}/{seats} {seats === 1 ? "bench" : "benches"}
         </span>
       </h3>
+      {town.delegation?.production?.[id]&&<p className="small">Standing order · Keep {town.delegation.production[id]!.target} × {ix.item(ix.recipe(town.delegation.production[id]!.recipe).makes).name} in store{town.delegation.paused?" · Paused":""}</p>}
       {front && <p className="small">
         {recipeWords(ix,front)} · {activity.waiting?"Awaiting parts":activity.needsWorker?"Paused · no active worker":"Expected day "+activity.day}
         {cover && <button className="btn small" onClick={()=>act(t=>staffPausedBench(ix,t,id,cover.job,cover.spare.id))}>
@@ -196,6 +198,8 @@ function Shop({
             const blocked=firstBlocked>=0 && i>firstBlocked;
             return (
               <li key={job.id}>
+                {job.standingOrder&&<strong>Standing order · </strong>}
+                {job.standingOrder&&i===0&&shop.queue.length>1&&<button className="btn" onClick={()=>act(t=>manualFirst(t,id))}>Do manual jobs first</button>}
                 <ItemIcon id={r.makes} size={18} /> {recipeWords(ix, r)}:{" "}
                 {Math.min(99,Math.round((job.done / r.work) * 100))}%,{" "}
                 <span className="muted">{waitingOnParts(ix,job)?"waiting for reserved parts":blocked?"behind a blocked order":days(total)}{job.forJob?" · reserved for final job":""}</span>{" "}
@@ -204,7 +208,7 @@ function Shop({
                   className="link small"
                   onClick={() => act((t) => cancelJob(ix, t, id, job.id))}
                 >
-                  {job.forJob||job.held?"Cancel linked order":"call off"}
+                  {job.standingOrder&&town.delegation?.production?.[id]?.recipe===job.recipe?"Cancel batch and clear target":job.forJob||job.held?"Cancel linked order":"call off"}
                 </button>
               </li>
             );

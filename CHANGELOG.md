@@ -2,6 +2,27 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.161–165 · Research queues
+
+- Open Research from Town or Delegation and choose what the Library works on next. Queue one monster tier, a shard survey or a particular find from the shelf.
+- See which reports or studies a survey needs, who can work today and how long the current priority should take. A blocked survey keeps its place while researchers work on the next available topic.
+- Move urgent work first, pause the queue or assign someone a specific topic. Progress stays with the topic. Automatic study resumes when the queue empties.
+- Existing desks keep their assignments. Paid research still needs your approval.
+
+## M12.156–160 · Workshop standing orders
+
+- Choose a recipe and target for each workshop in Town → Delegation. For example, keep four sets of iron bands in store for gate repairs.
+- See what is stored, queued or missing. An idle workshop starts a full batch only when someone can work it. The guild pays for repairs first, then workshop jobs, then supplies.
+- Give urgent manual jobs priority without losing progress on the standing batch. You can also cancel the batch for a refund and clear its target.
+- Earlier saves start with workshop orders off. Seal stones still require your decision.
+
+## M12.151–155 · Optional delegation
+
+- Open Delegation from Town to choose when the Blacksmith repairs gear at home and how many supplies to keep in store. You still decide what goes into each pack.
+- Preview the bill before enabling orders. Repairs get first call on the daily budget. The guild keeps enough for wages and arrears or your higher reserve.
+- Run orders now, skip tomorrow or pause until you resume. Review purchases and repairs for the last seven days you spent gold on orders.
+- New guilds start with orders off. Existing daily repair settings carry over, with no automatic purchases.
+
 ## M12.146–150 · Endings
 
 - See who stilled each heart and read the pages left behind. New saves keep the crew and known losses even after the expedition report expires.

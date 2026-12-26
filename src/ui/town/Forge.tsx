@@ -1,3 +1,5 @@
+import {showFold} from "../Fold";
+import {ordersFor} from "../../sim/town/delegation";
 import { useState } from "react";
 import { stateFor, qualities } from "../../sim/equipment";
 import type { TownState } from "../../sim/town";
@@ -16,11 +18,10 @@ function Details({id}:{id:string}) {
 
 function Maintenance({town,act}:Props) {
   const [scope,setScope]=useState<RepairScope>("worn");
-  const [reserve,setReserve]=useState(String(town.repairReserve??100));
+  const orders=ordersFor(town);
   const {pieces,cost}=repairPlan(ix,town,scope);
   const left=town.gold-cost;
   const floor=retainerBill(ix,town)+owedTotal(town);
-  const valid=/^\d+$/.test(reserve) && Number.isSafeInteger(Number(reserve));
   return <details open={pieces.length>0}>
     <summary>Maintenance · {pieces.length} selected · {cost} gold</summary>
     <label>Equipment at home{" "}
@@ -40,13 +41,9 @@ function Maintenance({town,act}:Props) {
       <p className={left<floor?"warn":"small"}>{left<0?"Short "+(-left):left+" left"} · {floor} for wages and arrears</p>
       <button disabled={left<0} onClick={()=>act(t=>repairBatch(ix,t,scope,cost))}>Repair selected · {cost} gold</button>
     </> : <p>No matching equipment at home.</p>}
-    <p className="small">Optional daily repairs at 6 wear. Worst first, after wages. Keep at least one payroll plus arrears.</p>
-    <label>Minimum gold to keep <input type="number" min="0" step="1" style={{width:"7em"}}
-      value={reserve} onChange={e=>setReserve(e.target.value)}/></label>{" "}
-    <button disabled={!valid || town.repairReserve===Number(reserve)}
-      onClick={()=>act(t=>({...t,repairReserve:Number(reserve)}))}>{town.repairReserve===undefined?"Enable daily repairs":"Update reserve"}</button>
-    {town.repairReserve!==undefined && <button onClick={()=>act(t=>({...t,repairReserve:undefined}))}>
-      Disable daily repairs · {town.repairReserve} reserved</button>}
+    <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>
+      Daily repairs · {orders?.wear?orders.paused?"Paused":"at "+orders.wear+"/12 wear":"Off"} · Manage delegation →
+    </button>
   </details>;
 }
 

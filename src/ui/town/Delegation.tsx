@@ -1,0 +1,157 @@
+import {stockRecipes,type Production} from "../../sim/town/production";
+import {benches,costWords,recipeWords,workshopIds} from "../../sim/town/workshops";
+import {useState} from "react";
+import {orderPlan,ordersFor,runNow,setOrders,supplies,validOrders,type Orders} from "../../sim/town/delegation";
+import type {TownState} from "../../sim/town";
+import {Fold,showFold} from "../Fold";
+import {ItemIcon} from "../art/Icon";
+import {ix} from "../game";
+import type {Act} from "./shared";
+import "./delegation.css";
+
+type Props={town:TownState;act:Act};
+export function delegationStatus(t:TownState){
+  const o=ordersFor(t);
+  if(!o)return "Off";
+  if(o.paused)return "Paused";
+  if(o.skipDay===t.day+1)return "Skipping tomorrow";
+  if(o.skipDay===t.day)return "Skipped today";
+  return o.limit===undefined?"Daily":"Up to "+o.limit+" gold/day";
+}
+
+export function Delegation({town,act}:Props){
+  const saved=ordersFor(town);
+  return <Fold id="delegation" title="Delegation" summary={delegationStatus(town)}>
+    <Desk key={JSON.stringify(saved)} town={town} act={act} saved={saved}/>
+  </Fold>;
+}
+
+const number=(s:string)=>/^\d+$/.test(s)?Number(s):NaN;
+function Desk({town:t,act,saved}:Props&{saved?:Orders}){
+  const [production,setProduction]=useState<Production>(saved?.production??{});
+  const [wear,setWear]=useState(saved?.wear??0);
+  const [reserve,setReserve]=useState(String(saved?.reserve??100));
+  const [limit,setLimit]=useState(saved?String(saved.limit??""):"50");
+  const [counts,setCounts]=useState<Record<string,string>>({});
+  const targets=Object.fromEntries(supplies(ix).map(i=>[i.id,number(counts[i.id]??String(saved?.targets[i.id]??0))]));
+  const draft:Orders={...saved,production,wear,reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)};
+  const valid=validOrders(ix,draft);
+  const configured=Object.keys(production).length>0||!!wear||Object.values(targets).some(n=>n>0);
+  const changed=!saved||saved.wear!==wear||saved.reserve!==draft.reserve||saved.limit!==draft.limit||
+    workshopIds(ix).some(id=>production[id]?.recipe!==saved.production?.[id]?.recipe||production[id]?.target!==saved.production?.[id]?.target)||
+    Object.keys(targets).some(id=>targets[id]!== (saved.targets[id]??0));
+  const plan=orderPlan(ix,t,draft);
+  const update=(o?:Orders)=>act(town=>setOrders(ix,town,o));
+  const paused=saved?.paused;
+  const skipped=saved?.skipDay===t.day;
+  return <section className="delegation-desk" aria-label="Daily orders">
+    <p>Each morning after pay and arrivals, repair equipped gear at home first, then start workshop batches, then buy supplies. Packs stay under your control.</p>
+    {saved&&<div className="order-buttons">
+      <button className="btn" disabled={changed} onClick={()=>update({...saved,paused:!paused})}>{paused?"Resume orders":"Pause orders"}</button>
+      {!paused&&<button className="btn" disabled={changed} onClick={()=>update({...saved,skipDay:saved.skipDay===t.day+1?undefined:t.day+1})}>
+        {saved.skipDay===t.day+1?"Undo skip":"Skip tomorrow"}</button>}
+      <button className="btn" onClick={()=>update()}>Turn off</button>
+    </div>}
+    <div className="order-grid">
+      <section>
+        <h3>Blacksmith</h3>
+        <label>Repair at
+          <select value={wear} onChange={e=>setWear(Number(e.target.value) as Orders["wear"])}>
+            <option value={0}>Off</option><option value={1}>Any wear</option>
+            <option value={6}>Worn · 6/12</option><option value={12}>Battered · 12/12</option>
+          </select>
+        </label>
+        {!!wear&&<p>{plan.jobs.length} eligible · Worst wear first</p>}
+        {!!wear&&!plan.smith&&<button className="link" onClick={()=>showFold("buildings","building-blacksmith")}>Requires a working Blacksmith →</button>}
+        <h3>Shared budget</h3>
+        <label>Daily limit in gold
+          <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={limit} onChange={e=>setLimit(e.target.value)}/>
+        </label>
+        <small>Leave blank for no cap. Zero blocks gold costs. Free jobs still use materials.</small>
+        <label>Minimum gold to keep
+          <input type="number" min="0" step="1" inputMode="numeric" value={reserve} onChange={e=>setReserve(e.target.value)}/>
+        </label>
+        <p>Always protect {plan.payroll} gold for payroll and arrears, including your kit reserve.</p>
+      </section>
+      <section>
+        <h3>Store room targets</h3>
+        <p>Zero turns an item off. Surplus stays in store.</p>
+        {plan.lines.map(l=><label key={l.item.id}>
+          <span><ItemIcon id={l.item.id} size={24}/> {l.item.name}
+            <small>{l.have} stored · {l.queued>0&&l.queued+" in production · "} {l.price} gold each</small>
+            {!l.available&&<small className={l.need?"warn":""}>Unavailable · {l.item.id==="bandages"||l.item.id==="healing-potion"?"Market":"Apothecary"+(l.item.id==="greater-healing-potion"?" level 2":"")}</small>}
+            {l.count>0&&<small className="good">Buy {l.count} · {l.price*l.count} gold</small>}
+          </span>
+          <input aria-label={l.item.name+" target"} type="number" inputMode="numeric" min="0" max="99" step="1"
+            value={counts[l.item.id]??String(l.target)} onChange={e=>setCounts({...counts,[l.item.id]:e.target.value})}/>
+        </label>)}
+      </section>
+    </div>
+    <button className="btn" onClick={()=>showFold("research","research-heading")}>Research queue · manage separately →</button>
+    <h3>Workshop standing orders</h3>
+    <p>Choose one recipe per workshop. Each staffed workshop with an empty queue starts one whole batch below target, in the order shown. Queued output counts towards both workshop and shopping targets. Pausing stops new orders. Paid work continues.</p>
+    <div className="order-grid">
+      {workshopIds(ix).map(id=>{
+        const options=stockRecipes(ix,id);
+        if(!options.length)return null;
+        const name=ix.building(id).name;
+        const rule=production[id];
+        const line=plan.production.find(p=>p.id===id);
+        return <section key={id}>
+          <h3>{name}</h3>
+          <label>Recipe
+            <select aria-label={name+" recipe"} value={rule?.recipe??""} onChange={e=>{
+              const next={...production};
+              const r=options.find(r=>r.id===e.target.value);
+              if(r)next[id]={recipe:r.id,target:r.count??1};
+              else delete next[id];
+              setProduction(next);
+            }}>
+              <option value="">Off</option>
+              {options.map(r=><option key={r.id} value={r.id}>{recipeWords(ix,r)} · {costWords(ix,r)}</option>)}
+            </select>
+          </label>
+          {line&&rule&&<>
+            <label>Keep in store
+              <input aria-label={name+" stock target"} type="number" inputMode="numeric" min="1" max="99" step="1"
+                value={Number.isNaN(rule.target)?"":rule.target} onChange={e=>setProduction({...production,[id]:{...rule,target:number(e.target.value)}})}/>
+            </label>
+            <p><ItemIcon id={line.r.makes} size={24}/> {ix.item(line.r.makes).name} · {line.have} stored · {line.queued} queued</p>
+            <small>Batch of {line.r.count??1} · {costWords(ix,line.r)}</small>
+            <p className={line.reason?"":"good"}>{line.reason??"Ready to queue one batch"}</p>
+            {!changed&&(benches(ix,t,id)
+              ?<button className="link" onClick={()=>showFold("workshops","bench-"+id)}>Manage bench →</button>
+              :<button className="link" onClick={()=>showFold("buildings","building-"+id)}>Review building →</button>)}
+          </>}
+        </section>;
+      })}
+    </div>
+    <section className="order-preview" aria-live="polite">
+      <h3>{changed?"Draft":"Saved orders"} · {plan.used} gold spent today</h3>
+      {!valid?<p className="warn">Use whole numbers. Workshop targets must be 1–99, shop targets 0–99 and gold at least zero.</p>:
+        !configured?<p>Choose repairs, a workshop recipe or a supply target to begin.</p>:
+        paused||skipped?<p>{paused?"Orders paused.":"Today’s shift was skipped."}</p>:<>
+          <strong>At current prices · {plan.cost} gold → {t.gold-plan.cost} left</strong>
+          <p>Repairs {plan.crafting} gold · Workshops {plan.workshopGold} gold · Supplies {plan.cost-plan.crafting-plan.workshopGold} gold · Reserve {plan.reserve} gold</p>
+          {plan.batches.map(p=><div key={p.id}>{ix.building(p.id).name} · {recipeWords(ix,p.r)} · {costWords(ix,p.r)}</div>)}
+          {plan.repairs.map(p=><div key={p.owner+p.slot}>{t.roster.find(h=>h.id===p.owner)?.name} · {ix.item(p.item).name} · {p.price} gold</div>)}
+          {plan.reason&&<p className="warn">{plan.reason} prevents further spending.</p>}
+          <small>Rechecked each morning. Run now uses today’s remaining allowance.</small>
+        </>}
+    </section>
+    <div className="order-buttons">
+      <button className="btn btn-main" disabled={!changed||!valid||!configured} onClick={()=>update(draft)}>{saved?"Save changes":"Enable daily orders"}</button>
+      {saved&&changed&&<button className="btn" onClick={()=>{
+        setProduction(saved.production??{});setWear(saved.wear);setCounts({});setReserve(String(saved.reserve));setLimit(String(saved.limit??""));
+      }}>Discard changes</button>}
+      {saved&&!changed&&<button className="btn" disabled={!plan.cost&&!plan.batches.length} onClick={()=>act(town=>runNow(ix,town))}>Run now · {plan.cost} gold</button>}
+    </div>
+    {!!t.delegationLog?.length&&<details><summary>Order history · last {t.delegationLog.length} active {t.delegationLog.length===1?"day":"days"}</summary>
+      <small>Gross charges count towards the daily limit even if you cancel a job for a refund.</small>
+      {t.delegationLog.map(l=><p key={l.day}>Day {l.day} · <strong>{l.crafting+l.bought+(l.workshopGold??0)} gold</strong>
+        {!!l.repairs&&" · "+l.repairs+" repaired ("+l.crafting+" gold)"}
+        {l.recipes?.map(id=>" · Queued "+recipeWords(ix,ix.recipe(id))+" ("+(ix.recipe(id).gold??0)+" gold)")}
+        {Object.entries(l.items).map(([id,n])=>" · "+n+" × "+ix.item(id).name)}</p>)}
+    </details>}
+  </section>;
+}

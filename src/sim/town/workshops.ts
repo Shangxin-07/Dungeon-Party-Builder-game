@@ -91,13 +91,27 @@ export function cantQueue(
 export function queueJob(ix: Index, town: TownState, shopId: string, recipeId: string): TownState {
   const why = cantQueue(ix, town, shopId, recipeId);
   if (why) throw new TownError(why);
-  const r = ix.recipe(recipeId);
   const t = edit(town);
+  startJob(t,ix.recipe(recipeId));
+  return t;
+}
+
+/** Apply a checked quote to the working copy. */
+export function startJob(t:TownState,r:RecipeDef,automatic=false){
+  const shopId=r.workshop;
   useMaterials(t, r.materials);
   book(t, "crafting", -(r.gold ?? 0));
   const shop = shopOf(t, shopId);
-  shop.queue.push({ id: `j${t.nextThingId++}`, recipe: recipeId, done: 0 });
+  shop.queue.push({ id: `j${t.nextThingId++}`, recipe: r.id, done: 0, ...(automatic?{standingOrder:true}:{}) });
   t.workshops[shopId] = shop;
+}
+
+/** Preserve progress and the relative order of linked manual jobs. */
+export function manualFirst(town:TownState,id:string){
+  const t=edit(town);
+  const queue=t.workshops[id]?.queue;
+  if(t.closed||!queue?.[0]?.standingOrder||queue.length<2)throw new TownError("No standing job to move.");
+  queue.push(queue.shift()!);
   return t;
 }
 
@@ -140,6 +154,12 @@ export function cancelJob(ix: Index, town: TownState, shopId: string, jobId: str
   const shop = t.workshops[shopId];
   const job = shop?.queue.find((j) => j.id === jobId);
   if (!shop || !job) throw new TownError("That job isn't in the queue.");
+  if(job.standingOrder&&t.delegation?.production?.[shopId]?.recipe===job.recipe){
+    const orders=t.delegation;
+    delete t.delegation.production[shopId];
+    if(!orders.wear&&!Object.values(orders.targets).some(Boolean)&&!Object.keys(orders.production??{}).length)
+      delete t.delegation;
+  }
   const final=job.forJob??job.id;
   for(const w of Object.values(t.workshops)){
     w.queue=w.queue.filter(j=>{
@@ -222,7 +242,7 @@ export function benchFolk(ix: Index, town: TownState, shopId: string, away:Reado
 }
 
 /** Everyone working a workshop today: heroes at home and fit, then townsfolk. */
-function hands(
+export function hands(
   ix: Index,
   town: TownState,
   shopId: string,

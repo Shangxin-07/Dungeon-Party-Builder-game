@@ -72,6 +72,7 @@ export const FOLD_TAB: Record<string, TabId> = {
   townmap: "town",
   folk: "town",
   market: "works",
+  delegation: "works",
   buildings: "works",
   workshops: "works",
   research: "works",

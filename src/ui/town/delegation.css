@@ -1,0 +1,13 @@
+.delegation-desk {line-height:1.45;overflow-wrap:anywhere;max-width:64rem;color:#f4eddf}
+.delegation-desk p {margin:.55rem 0}
+.order-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.7rem;margin-block:.8rem}
+.order-grid section,.order-preview {background:#162536;border:1px solid #54697b;border-radius:.6rem;padding:.8rem;min-width:0}
+.delegation-desk h3 {font:bold 1.15rem Georgia,serif;color:#ffda95;margin:.5rem 0}
+.order-grid label {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.55rem 0;border-top:1px solid #435566}
+.order-grid small {display:block}
+.order-grid input,.order-grid select {background:#0e1925;color:#fff1de;border:1px solid #9c8862;border-radius:.4rem;min-height:44px;max-width:100%;font:inherit;padding:.35rem;box-sizing:border-box}
+.order-grid input {width:6rem}
+.order-grid label span {flex:1 1 9rem}
+.order-preview {border-left:3px solid #dba650}
+.order-buttons {display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.65rem}
+.delegation-desk :is(button,summary) {min-height:44px;cursor:pointer;white-space:normal}
