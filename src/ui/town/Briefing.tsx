@@ -1,3 +1,4 @@
+import {Moment} from "../art/Moment";
 import { useMemo } from "react";
 import { mailbox } from "../tutorial/mail";
 import { openInbox } from "../tutorial/Inbox";
@@ -33,7 +34,7 @@ export function Briefing({picked,town,needs,risk}:{picked?:SaleChoices;town:Town
     </button>}
     {section("Crew and supplies",group(["raises","levelups","restock","haul"]))}
     {trips.map(t=><button key={t.seed+":"+(t.account?.by??"")} className="link" onClick={()=>showFold("back","trip-"+tripKey(t))}>
-      {shardHonours(t).map(s=><strong key={s.id}>◆ {s.title} · </strong>)}{t.name??"Party"} · {reportLine(t,town,picked)}</button>)}
+      {shardHonours(t).map(s=><strong key={s.id}><Moment kind="honour"/>{s.title} · </strong>)}{t.name??"Party"} · {reportLine(t,town,picked)}</button>)}
     {promises.map(q=><button className="link" key={q.id} onClick={()=>showFold("party","crew-requests")}>
       {town.roster.find(h=>h.id===q.who)?.name??"Companion"} + {q.name} · {q.state==="apart"?"repair by day "+q.deadline:"next trip"}{q.target?" · floor "+q.target+"+":""}</button>)}
     {section("Town",group(["offers","damaged","idle"]))}

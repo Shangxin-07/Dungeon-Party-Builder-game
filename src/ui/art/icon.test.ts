@@ -1,8 +1,9 @@
+import {library} from "../../content";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ICON_SHEETS } from "../../content/types";
-import { Icon, ICON_ART, monsterIconRef, PEOPLE, SPARE } from "./Icon";
+import { ItemIcon, Icon, ICON_ART, monsterIconRef, PEOPLE, SPARE } from "./Icon";
 
 describe("icons (M8)", () => {
   it("falls back to the name's initial, skipping a leading 'The'", () => {
@@ -41,4 +42,15 @@ describe("icons (M8)", () => {
       ICON_ART.weapons = real;
     }
   });
+});
+
+it("renders the whole item catalogue without initials, including runes and both seal methods",()=>{
+  for(const item of library.items){
+    const html=renderToStaticMarkup(createElement(ItemIcon,{id:item.id,size:18}));
+    expect(html,item.id).not.toContain("icon-letter");
+    expect(html,item.id).toContain("background-position");
+  }
+  const stone=(way:string)=>renderToStaticMarkup(createElement(ItemIcon,{id:"seal-stone-diggings-"+way,size:20}));
+  expect(stone("cleansed")).toContain("background-position:-20px -60px");
+  expect(stone("bound")).toContain("background-position:-40px -60px");
 });

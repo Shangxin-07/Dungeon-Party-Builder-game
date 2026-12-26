@@ -1,3 +1,4 @@
+import {Moment} from "../art/Moment";
 import {useState} from "react";
 import type {Hero} from "../../sim/hero";
 import {standing,type TownState} from "../../sim/town";
@@ -107,7 +108,7 @@ export function Service({town:t,act}:Props){
     </details>
     {hero&&choice&&<Modal name="Discuss retirement" kind="inbox" close={()=>choose(undefined)}>
       <section className="mailbox service-dialog">
-        <header><h2>Retire as {choice.role}?</h2><button className="btn" onClick={()=>choose(undefined)}>Cancel</button></header>
+        <header><h2><Moment kind="decision"/>Retire as {choice.role}?</h2><button className="btn" onClick={()=>choose(undefined)}>Cancel</button></header>
         <div className="mail-list">
           <SheetAccess.Provider value={null}><Career h={hero} town={t}/></SheetAccess.Provider>
           <p>Preferred post · {goals[hero.id]}. At the {ix.building(workplace(choice.role)).name}, {hero.name} provides {benefit(t,hero,choice.role)} while open.</p>
@@ -122,7 +123,7 @@ export function Service({town:t,act}:Props){
     </Modal>}
     {guest&&<Modal name="Retirement farewell" kind="inbox" close={()=>setCelebrate("")}>
       <section className="mailbox service-dialog">
-        <header><h2>A toast to {guest.hero.name}</h2><button className="btn" onClick={()=>setCelebrate("")}>Close</button></header>
+        <header><h2><Moment kind="honour"/>A toast to {guest.hero.name}</h2><button className="btn" onClick={()=>setCelebrate("")}>Close</button></header>
         <div className="mail-list">
           <Toast town={t} r={guest}/>
           <button className="btn btn-main" onClick={()=>{setCelebrate("");showFold("buildings","building-"+workplace(guest.role));}}>Visit {guest.hero.name} at work →</button>

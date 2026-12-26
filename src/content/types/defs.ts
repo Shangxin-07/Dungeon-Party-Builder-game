@@ -47,6 +47,7 @@ export const ICON_SHEETS = {
   forge: { cols: 2, rows: 1 },
   heirlooms: { cols: 4, rows: 3 },
   armour: { cols: 4, rows: 4 },
+  components: { cols: 4, rows: 4 },
   supplies: { cols: 4, rows: 3 },
   "monsters-3": { cols: 4, rows: 3 },
   "monsters-4": { cols: 4, rows: 2 },

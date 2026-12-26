@@ -1,3 +1,4 @@
+import {Moment} from "../art/Moment";
 import { ExpeditionReview } from "./ExpeditionReview";
 import {TurnNote} from "../ReplayTimeline";
 import {FloorScene} from "../art/FloorScene";
@@ -192,7 +193,7 @@ function Debrief({
   return (
     <div className="tally">
       {shardHonours(trip).map(s=><section key={s.id} className="shard-honour">
-        <strong>◆ {s.title}</strong>
+        <strong><Moment kind="honour"/>{s.title}</strong>
         <div>{s.detail}</div>
         <small>{trip.name??"The crew"} · {trip.party.map(h=>h.name).join(", ")}</small>
       </section>)}

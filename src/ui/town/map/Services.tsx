@@ -1,3 +1,5 @@
+import {SiteArt} from "../BuildingPicture";
+import {ItemIcon} from "../../art/Icon";
 import { useState } from "react";
 import type { TownState } from "../../../sim/town";
 import { showFold } from "../../Fold";
@@ -8,8 +10,8 @@ import "./services.css";
 
 function Bench({id,activity}:{id:string;activity:NonNullable<MapBuilding["bench"]>}) {
   return <button className="btn bench-link" onClick={()=>showFold("workshops","bench-"+id)}>
-    <strong>{activity.text}</strong>
-    {activity.day && <progress aria-label={activity.job} max={100} value={activity.percent}/>}
+    <strong>{activity.output && <ItemIcon id={activity.output} size={22}/>}{activity.text}</strong>
+    {activity.job && <progress aria-label={activity.job} max={100} value={activity.percent}/>}
     <span>{activity.needsWorker?"Assign worker":activity.waiting?"Review parts":activity.job?"View order":"Queue work"} →</span>
   </button>;
 }
@@ -23,12 +25,12 @@ export function BenchLink({town,id}:{town:TownState;id:string}) {
 export function ActivitySign({b,x,y}:{b:MapBuilding;x:number;y:number}) {
   const alert=b.damaged&&!b.work?.repair || b.plan.closed || b.bench?.needsWorker;
   if (!alert && !b.work && !b.bench) return null;
-  const fill=alert?"#ffad98":b.work||b.bench?.waiting?"#ffda89":b.bench?.count?"#99ebbb":"#c5d4e8";
+  const fill=alert?"#ffad98":b.work||b.bench?.waiting?"#ffda89":b.bench?.state==="Working"?"#99ebbb":"#c5d4e8";
   // Fixed geometry keeps the signs legible without relying on a phone's symbol font.
   const path=alert?"M-3 -13H3V4H-3ZM-3 7H3V13H-3Z":
     b.work?"M-13 -12H9L14 -3H3V14H-3V-3H-13Z":
     b.bench?.waiting?"M-11 -12H11V-7L4 0L11 7V12H-11V7L-4 0L-11 -7Z":
-    b.bench?.count?"M-8 -12L13 0L-8 12Z":"M-9 -10H-3V10H-9ZM3 -10H9V10H3Z";
+    b.bench?.state==="Working"?"M-8 -12L13 0L-8 12Z":"M-9 -10H-3V10H-9ZM3 -10H9V10H3Z";
   return <g aria-hidden="true" transform={`translate(${x} ${y})`} pointerEvents="none">
     <circle r="20" stroke="#182333" strokeWidth="4" fill={fill}/>
     <path d={path} fill="#162131"/>
@@ -39,7 +41,7 @@ export function ServiceList({buildings}:{buildings:MapBuilding[]}) {
   const [filter,setFilter]=useState("All");
   const [expanded,setExpanded]=useState(false);
   const urgent=buildings.filter(b=>b.work||b.damaged||b.bench?.waiting||b.bench?.needsWorker||b.plan.closed);
-  const active=buildings.filter(b=>b.bench?.count).length;
+  const active=buildings.filter(b=>b.bench?.state==="Working").length;
   const idle=buildings.filter(b=>b.bench?.state==="Idle").length;
   const groups=[
     {name:"All",sites:buildings},
@@ -55,7 +57,7 @@ export function ServiceList({buildings}:{buildings:MapBuilding[]}) {
     const label=repair?"Damaged · Review repairs":plan.status==="Open" && plan.canAct?"Upgrade available":plan.status;
     return <article key={def.id} className="service-card" data-site={def.id}>
       <button className="btn site-info" onClick={()=>showFold("buildings","building-"+def.id)}>
-        <strong>{def.name}{level>0 && " · Level "+level}</strong>
+        <strong className="site-heading"><SiteArt building={def} level={level}/>{def.name}{level>0 && " · Level "+level}</strong>
         <span className={repair||plan.closed?"warn":""}>{b.work&&!repair?label+" · "+plan.detail:label} →</span>
         {(!b.work || repair) && <small>{repair && "Offline · "}{plan.detail}</small>}
       </button>

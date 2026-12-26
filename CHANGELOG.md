@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.211–215 · Art and visual consistency
+
+- Spot grave ash, votive silver, eel hide, fang steel, ash salt and eight more materials by their own pictures.
+- Tell a cleansed Seal Stone from a bound one by its glowing rune or iron chains. Workshop recipes show the finished stone beside its name and floor.
+- Find a building by its picture in the directory or at the workbench. Upgrade markers show how far it can grow.
+- See what a workshop is making and why work has stopped. A progress bar and status label distinguish active jobs from idle benches and orders waiting for workers or parts.
+- Look for a sealed envelope when a decision is waiting and a golden laurel when a crew brings a shard home or the guild raises a retirement toast.
+
 ## M12.206–210 · Story variety and discoveries
 
 - Heroes asking for a weapon name an upgrade you can find in the stash or shop.

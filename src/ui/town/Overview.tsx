@@ -1,3 +1,4 @@
+import {Moment} from "../art/Moment";
 import {serviceNotice} from "../../sim/town/settlement";
 import { awaySet } from "../../sim/town";
 import { OpeningDay } from "./map/Opening";
@@ -123,7 +124,7 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
         <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
       {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
-        {shardHonours(t).map(s=><span className="shard-honour" key={s.id}><strong>◆ {s.title}</strong><small>{s.detail}</small></span>)}
+        {shardHonours(t).map(s=><span className="shard-honour" key={s.id}><strong><Moment kind="honour"/>{s.title}</strong><small>{s.detail}</small></span>)}
         <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →
         {reports.length>1&&<small className="report-names">{t.party.map(h=>h.name).join(", ")}</small>}</button>)}
       {veteran&&<button onClick={()=>showFold("roster","retirement")}>

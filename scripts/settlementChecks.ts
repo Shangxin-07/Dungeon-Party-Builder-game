@@ -37,6 +37,7 @@ export async function settlementChecks(page:Page,load:(raw:string)=>Promise<void
       } else await jumps.getByText("Directory").tap();
       await filter.waitFor();
       await list.locator(".service-card").nth(ix.lib.buildings.length-1).waitFor();
+      assert.equal(await list.locator(".site-art image").count(),ix.lib.buildings.length);
       await fits("full directory "+width);
       await filter.selectOption("Repairs");
       assert.equal(await list.locator(".service-card").count(),2);
@@ -49,7 +50,10 @@ export async function settlementChecks(page:Page,load:(raw:string)=>Promise<void
       await list.locator("[data-site=blacksmith]").waitFor();
       await filter.selectOption("Workshops");
       await list.locator("[data-site=blacksmith] .bench-link").tap();
-      await page.locator("#bench-blacksmith").waitFor();
+      await page.locator("#bench-blacksmith .site-art image").waitFor({state:"attached"});
+      await page.locator("#bench-blacksmith .bench-state progress").waitFor();
+      assert.equal(await page.locator("#bench-blacksmith .icon-letter").count(),0);
+      await fits("workshop "+width);
       await home.tap();
       await list.locator("summary").tap();
       await jumps.getByText("Staffing").tap();

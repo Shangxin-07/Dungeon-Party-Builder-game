@@ -1,3 +1,4 @@
+import components from "./icons/components.png?inline";
 import heirlooms from "./heirlooms.svg";
 /**
  * Small icons next to names (M8, DESIGN.md §19.4). Content names a cell of an
@@ -39,6 +40,7 @@ export const ICON_ART: Partial<Record<IconSheet, { url: string; cell: number }>>
   weapons: { url: weapons, cell: 64 },
   heirlooms: { url: heirlooms, cell: 16 },
   armour: { url: armour, cell: 64 },
+  components: { url: components, cell: 64 },
   supplies: { url: supplies, cell: 64 },
   "monsters-3": { url: monsters3, cell: 64 },
   "monsters-4": { url: monsters4, cell: 64 },
@@ -151,6 +153,9 @@ export function ItemIcon({ id, size = 20 }: { id: string; size?: number }) {
     <span aria-hidden="true" style={{position:"absolute",bottom:0,right:0,color:"#adfff5",fontSize:size*0.55,
       lineHeight:1,textShadow:"0 0 3px #05354a, 0 0 2px black"}}>✦</span>
   </span>;
+  // All floors share the same two forging methods. Keep the floor in the name.
+  if(item?.tags.includes("seal-stone"))
+    return <Icon icon={{sheet:"components",cell:item.tags.includes("seal:bound")?14:13}} name={item.name} size={size}/>;
   const from = item?.research?.monsters?.[0];
   const icon = item?.icon ?? (from ? ix.lib.monsters.find((m) => m.id === from)?.icon : undefined);
   return <Icon icon={icon} name={item?.name ?? id} size={size} />;
