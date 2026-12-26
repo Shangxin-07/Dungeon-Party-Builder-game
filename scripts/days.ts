@@ -1,3 +1,5 @@
+import {writeFileSync} from "node:fs";
+import {setCore,cantReachCore} from "../src/sim/town/core";
 import { fieldCases, investigateReports } from "../src/sim/town/research";
 import { maintenance, reinforce } from "../src/sim/town/gateways";
 import {storyStep} from "../src/sim/town/progression";
@@ -133,6 +135,12 @@ function arg(name: string): string | undefined {
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
 const flag = (name: string) => process.argv.includes(`--${name}`);
+
+const size=Number(arg("crew-size")??Infinity);
+if(arg("crew-size")!==undefined&&(!Number.isInteger(size)||size<2))throw new Error("Use a crew size of at least two.");
+if(flag("save-review")&&(!arg("save-review")||Number(arg("runs")??1)!==1))throw new Error("Supply one output path for a single run.");
+const crewSize=(t:TownState)=>Math.min(size,partySlots(ix,t));
+const way=flag("bound")?"bound":"cleansed";
 
 const errors = validateLibrary(library);
 if (errors.length) {
@@ -483,11 +491,11 @@ function step(t: TownState): TownState {
   // Only with a full party at home to send. Without one, give them up for
   // lost, to free their places on the roster and stop their wages.
   const atHome = t.roster.filter((h) => !h.porter && !awaySet(t).has(h.id)).length;
-  if (atHome < partySlots(ix, t))
+  if (atHome < crewSize(t))
     for (const o of t.outings)
       if (outingStatus(ix, t, o) === "lost" && o.givenUp === undefined) t = giveUp(ix, t, o.id);
   const missing =
-    atHome >= partySlots(ix, t)
+    atHome >= crewSize(t)
       ? t.outings.find((o) => outingStatus(ix, t, o) === "lost")
       : undefined;
   const bodies = known.find(
@@ -513,7 +521,7 @@ function step(t: TownState): TownState {
   const fighters = () => t.roster.filter((h) => !h.porter && !awaySet(t).has(h.id));
   const allFighters = () => t.roster.filter((h) => !h.porter);
   for (const p of t.roster.filter((h) => h.porter && !fightsToTrain(ix, h) && !awaySet(t).has(h.id)))
-    if (allFighters().length < partySlots(ix, t) + 1) {
+    if (allFighters().length < crewSize(t) + 1) {
       t = trainPorter(ix, t, p.id, bestClass(ix, p.stats));
       t = kitOut(ix, t, p.id);
     }
@@ -535,7 +543,7 @@ function step(t: TownState): TownState {
   // Keep a hero on the bench so the party can rotate (a whole second party with --parties).
   if (
     rotate &&
-    allFighters().length < partySlots(ix, t) * (twoParties ? 2 : 1) + (twoParties ? 0 : 1) &&
+    allFighters().length < crewSize(t) * (twoParties ? 2 : 1) + (twoParties ? 0 : 1) &&
     t.roster.length < rosterSize(ix, t) &&
     t.recruits.length &&
     t.gold >= hirePrice(ix, t, t.recruits[0]!) + 60
@@ -548,7 +556,7 @@ function step(t: TownState): TownState {
   if (twoParties) {
     // Two fixed parties in roster order; send the one at home whose most
     // worn-out hero is freshest. Both can be below at once (M7.02).
-    const n = partySlots(ix, t);
+    const n = crewSize(t);
     const fs = allFighters();
     const worst = (hs: Hero[]) => Math.max(...hs.map(tiredness));
     // A half still being hired for waits until it's whole, unless it's the only one.
@@ -565,7 +573,7 @@ function step(t: TownState): TownState {
   } else if (rotate) {
     const best = fighters()
       .sort((a, b) => tiredness(a) - tiredness(b))
-      .slice(0, partySlots(ix, t));
+      .slice(0, crewSize(t));
     if (!best.some((h) => h.row === "front")) {
       const front = fighters()
         .filter((h) => h.row === "front" && !best.includes(h))
@@ -574,7 +582,7 @@ function step(t: TownState): TownState {
     }
     t = { ...t, party: best.map((h) => h.id) };
   }
-  while (t.party.length < partySlots(ix, t)) {
+  while (t.party.length < crewSize(t)) {
     const spare = fighters().find((h) => !t.party.includes(h.id));
     if (spare) t = toggleParty(ix, t, spare.id);
     else if (
@@ -610,7 +618,7 @@ function step(t: TownState): TownState {
     const goal=storyStep(ix,t);
     const set=flag("maintain")?ix.lib.shards.find(s=>s.floor<=(flag("expansion")?t.dungeon.floors.length-1:2)&&!t.dungeon.stones[s.floor]&&(t.materials[s.item]??0)>=s.shards.length):ix.lib.shards.find(s=>s.floor===goal.floor);
     if(set && (t.materials[set.item]??0)>=set.shards.length) {
-      const recipe=sealStoneId(set,"cleansed");
+      const recipe=sealStoneId(set,way);
       const quote=chainQuote(ix,t,recipe);
       if(t.gold>=quote.total+7*retainerBill(ix,t)) {
         const shop=ix.recipe(recipe).workshop;
@@ -636,7 +644,7 @@ function step(t: TownState): TownState {
   if (!ready) return rest(ix, t, heroNames);
   // Nobody goes down alone: wait for recruits (M7.02: with parties out of
   // sight for days, a lone hero sent after them was a common way to lose a guild).
-  if (t.party.length < Math.min(2, partySlots(ix, t))) return rest(ix, t, heroNames);
+  if (t.party.length < Math.min(2, crewSize(t))) return rest(ix, t, heroNames);
   const site2 = t.sites.find((s) => s.id === t.orders.rescue);
   let destination=Math.min(t.dungeon.floors.length,Math.max(targetFloor(t),site2?.floor??0));
   let hunt=clear;
@@ -665,9 +673,11 @@ function step(t: TownState): TownState {
     if(trail)t=setOrders(ix,t,{...t.orders,clearPercent:undefined,bearer:trail.id});
   }
   if(flag("first-stone") && !t.orders.rescue && (!Object.keys(t.dungeon.stones).length || flag("maintain"))) {
-    const id=ix.lib.shards.filter(s=>!t.dungeon.stones[s.floor]).map(set=>sealStoneId(set,"cleansed")).find(id=>t.materials[id]);
+    const id=ix.lib.shards.filter(s=>!t.dungeon.stones[s.floor]).map(set=>sealStoneId(set,way)).find(id=>t.materials[id]);
     if(id) t=setStone(ix,t,id);
   }
+  if(flag("through")&&!t.orders.rescue&&!t.orders.mission&&!cantReachCore(ix,t)&&!t.outings.some(o=>o.result.orders.core))
+    t=setCore(ix,t,true);
   if (sealStairs && !t.orders.rescue && !t.orders.stone) {
     const floor = t.orders.targetFloor;
     const left = sealsNow(ix, t).find((x) => x.floor === floor)?.days ?? 0;
@@ -743,6 +753,7 @@ const goldAt: Record<number, number[]> = {};
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
   let smithGold = 0;
+  const initialOver=tally.overCommand,initialDeserted=tally.deserted;
   const audit={midGold:0,idle:0,choices:0,repeats:0,raised:tally.resurrected,rescued:tally.rescued};
   const scenes=new Set<string>();
   const titles=new Set<string>();
@@ -952,6 +963,13 @@ function play(seed: number, print: boolean) {
     rescued:tally.rescued-audit.rescued,memorial:t.memorial.length,gold:t.gold,
     spent:[...books.values()].reduce((n,l)=>n+Math.max(0,-l.amount),0),
     seals:Object.entries(t.dungeon.stones).map(([floor,s])=>({floor,day:s.day,mends:s.mended?.length??0,damaged:s.damaged}))}));
+  if(flag("through"))console.log("Route",JSON.stringify({
+    seed,day:t.day,hearts:t.dungeon.hearts,
+    deepest:Math.max(0,...Object.values(t.records).map(r=>r.deepest)),
+    crewCap:size,way,overCommand:tally.overCommand-initialOver,deserters:tally.deserted-initialDeserted,
+  }));
+  const file=arg("save-review");
+  if(file)writeFileSync(file,exportSave(t,new Date(0)));
   if(flag("progress"))console.log("Progress",JSON.stringify({seed,policy,rankDays,lessonGold,surveyGold,progress,first,losses:t.memorial.length}));
   if(flag("care"))console.log("Recovery",JSON.stringify({seed,day:t.day,...care,finalGold:t.gold}));
   if(flag("metrics"))console.log("Campaign",JSON.stringify({seed,policy,days,smithGold,checkpoints,trips,

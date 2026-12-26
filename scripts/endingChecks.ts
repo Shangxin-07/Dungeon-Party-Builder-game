@@ -90,6 +90,11 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     await fit();
     await book.getByText("Keep playing").tap();
     await book.waitFor({state:"detached"});
+    // Continuing must advance the same town and preserve its choice on reload.
+    await page.locator(".next-day button").first().click();
+    const advance=page.locator(".confirm-box").getByText("Next day",{exact:true});
+    if(await advance.count())await advance.click();
+    await page.waitForFunction(day=>JSON.parse(localStorage.getItem("dpb-slot-1")!).town.day===day,t.day+1);
     await page.reload();
     await page.locator(".destinations").getByText("Journal",{exact:true}).tap();
     await page.locator("#destination-tools").getByText("Endings",{exact:true}).tap();

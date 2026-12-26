@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.246–250 · Campaign review and release checks
+
+- If browser storage fills up or blocks a save, the game warns you. Download the current guild straight from the warning or retry autosave after freeing space.
+- The Save menu explains why a file backup matters when several large guilds share one browser.
+- The guide points to Guild → Roster for level-ups and explains why command matters even at high morale.
+- Checked small and large rotations, bound stones, both final choices and the ending archive. Added repeatable checks for navigating a mature guild and recovering from a failed save.
+
 ## M12.241–245 · Campaign continuity
 
 - Morning reports open one at a time. You’ll hear who died or deserted before celebrating a victory. Closing a casualty report marks the losses you saw as read.
