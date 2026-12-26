@@ -1,3 +1,5 @@
+import {incoming,productionPlan,validProduction,type Production} from "./production";
+import {startJob} from "./workshops";
 import type {Index} from "../library";
 import {TownError,type TownState} from "./state";
 import {book,edit} from "./internal";
@@ -5,6 +7,7 @@ import {buyPrice,owedTotal,retainerBill,shopStock,standing} from "./read";
 import {repairPlan,serviceRepairs} from "./forge";
 
 export type Orders={
+  production?:Production;
   wear:0|1|6|12;
   targets:Record<string,number>;
   reserve:number;
@@ -24,7 +27,7 @@ const whole=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export function validOrders(ix:Index,o:Orders){
   return [0,1,6,12].includes(o.wear)&&whole(o.reserve)&&
     (o.limit===undefined||whole(o.limit))&&
-    !!o.targets&&Object.entries(o.targets).every(([id,n])=>
+    validProduction(ix,o.production??{})&&!!o.targets&&Object.entries(o.targets).every(([id,n])=>
       whole(n)&&n<=99&&supplies(ix).some(i=>i.id===id));
 }
 
@@ -43,7 +46,7 @@ export function orderPlan(ix:Index,t:TownState,o:Orders){
   const payroll=retainerBill(ix,t)*Math.max(1,t.reserveDays??0)+owedTotal(t);
   const reserve=Math.max(payroll,o.reserve);
   const spent=t.delegationLog?.find(l=>l.day===t.day);
-  const used=spent?spent.crafting+spent.bought:0;
+  const used=spent?spent.crafting+spent.bought+(spent.workshopGold??0):0;
   const cash=Math.max(0,t.gold-reserve);
   const allowance=o.limit===undefined?Infinity:Math.max(0,o.limit-used);
   const stopped=t.closed||t.camp||o.paused||o.skipDay===t.day||!validOrders(ix,o);
@@ -56,21 +59,26 @@ export function orderPlan(ix:Index,t:TownState,o:Orders){
     left-=p.price;
     return true;
   });
+  const production=productionPlan(ix,t,o.production??{},left,stopped?"Orders stopped":undefined);
+  const batches=production.filter(p=>!p.reason);
+  const workshopGold=batches.reduce((sum,p)=>sum+p.price,0);
+  left-=workshopGold;
   const stock=shopStock(ix,t);
   const lines=supplies(ix).map(item=>{
     const target=o.targets[item.id]??0;
     const have=t.stash.filter(id=>id===item.id).length;
     const price=buyPrice(item);
     const available=stock.includes(item.id);
-    const need=Math.max(0,target-have);
+    const queued=incoming(ix,t,item.id)+batches.reduce((n,p)=>n+(p.r.makes===item.id?p.r.count??1:0),0);
+    const need=Math.max(0,target-have-queued);
     const count=available&&!stopped?Math.min(need,Math.floor(left/price)):0;
     left-=count*price;
-    return {item,have,target,price,available,need,count};
+    return {item,have,queued,target,price,available,need,count};
   });
   const crafting=repairs.reduce((sum,p)=>sum+p.price,0);
   const cost=budget-left;
   const limited=(smith&&jobs.length>repairs.length)||lines.some(l=>l.available&&l.count<l.need);
-  return {payroll,reserve,used,budget,jobs,repairs,smith,lines,crafting,cost,
+  return {production,batches,workshopGold,payroll,reserve,used,budget,jobs,repairs,smith,lines,crafting,cost,
     reason:limited&&!stopped?(cash<allowance?"Gold reserve":"Daily limit"):undefined};
 }
 
@@ -80,7 +88,7 @@ export function maintain(ix:Index,t:TownState){
   const o=ordersFor(t);
   if(!o||t.camp||t.closed||o.paused||o.skipDay===t.day||!validOrders(ix,o))return;
   const plan=orderPlan(ix,t,o);
-  if(!plan.cost)return;
+  if(!plan.cost&&!plan.batches.length)return;
   const log=t.delegationLog??=[];
   let row=log.find(l=>l.day===t.day);
   if(!row){
@@ -91,6 +99,11 @@ export function maintain(ix:Index,t:TownState){
   serviceRepairs(t,plan.repairs);
   row.repairs+=plan.repairs.length;
   row.crafting+=plan.crafting;
+  for(const {r,price} of plan.batches){
+    startJob(t,r,true);
+    (row.recipes??=[]).push(r.id);
+    row.workshopGold=(row.workshopGold??0)+price;
+  }
   for(const {item,count,price} of plan.lines){
     if(!count)continue;
     book(t,"bought",-count*price);

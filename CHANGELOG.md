@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.156–160 · Workshop standing orders
+
+- Choose a recipe and target for each workshop in Town → Delegation. For example, keep four sets of iron bands in store for gate repairs.
+- See what is stored, queued or missing. An idle workshop starts a full batch only when someone can work it. The guild pays for repairs first, then workshop jobs, then supplies.
+- Give urgent manual jobs priority without losing progress on the standing batch. You can also cancel the batch for a refund and clear its target.
+- Earlier saves start with workshop orders off. Seal stones still require your decision.
+
 ## M12.151–155 · Optional delegation
 
 - Open Delegation from Town to choose when the Blacksmith repairs gear at home and how many supplies to keep in store. You still decide what goes into each pack.

@@ -301,6 +301,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   41: (_ix, old) => ({...old,version:42}),
   42: (_ix, old) => ({...old,version:43}),
   43: (_ix, old) => ({...old,version:44}),
+  50: (_ix, old) => ({...old,version:51}), // Workshop targets start off.
   49: (_ix, old) => ({...old,version:50}), // Existing repair reserves remain in force until edited.
   48: (_ix, old) => ({...old,version:49}), // Earlier endings remain available without inventing witnesses.
   47: (_ix, old) => ({...old,version:48}), // Existing graves keep their original records.
@@ -492,6 +493,11 @@ export function missingContent(ix: Index, town: TownState): string[] {
   const cls = (id?: string) => check("class", ix.cls, id);
   const building = (id?: string) => check("building", ix.building, id);
   const monster = (id?: string) => check("monster", ix.monster, id);
+  for(const [id,rule] of Object.entries(town.delegation?.production??{})){
+    building(id);
+    check("recipe",ix.recipe,rule.recipe);
+  }
+  for(const day of town.delegationLog??[])for(const id of day.recipes??[])check("recipe",ix.recipe,id);
   const hero = (h: Hero) => {
     cls(h.classId);
     Object.keys(h.classes ?? {}).forEach(cls);

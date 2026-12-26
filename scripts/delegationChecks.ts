@@ -12,6 +12,9 @@ export async function delegationChecks(page:Page,load:(raw:string)=>Promise<void
   t.buildings.blacksmith=1;
   t.buildings.market=1;
   t.stash=[];
+  t.materials["iron-ore"]=8;
+  t.materials["iron-bands"]=0;
+  t.workshops.blacksmith={workers:[t.roster[0]!.id],queue:[]};
   t.roster[0]!.equipment.weapon=gearId({...stateFor(ix.item("longsword")),wear:12});
   const desk=page.locator(".delegation-desk");
   const shortcut=page.locator(".town-links").getByText(/Delegation/);
@@ -19,7 +22,7 @@ export async function delegationChecks(page:Page,load:(raw:string)=>Promise<void
     await page.setViewportSize({width,height});
     await load(exportSave(t,new Date(0)));
     await shortcut.tap();
-    await desk.locator("select").selectOption("12");
+    await desk.getByLabel("Repair at").selectOption("12");
     await desk.getByLabel("Roll of Bandages target").fill("3");
     await desk.getByLabel("Daily limit in gold").fill("29");
     assert.match(await desk.innerText(),/29 gold → 471 left/);
@@ -36,6 +39,23 @@ export async function delegationChecks(page:Page,load:(raw:string)=>Promise<void
     await desk.getByText("Undo skip").waitFor();
     await desk.getByText("Turn off").tap();
     await desk.getByText("Enable daily orders").waitFor();
-    console.log("Delegation passed at",width);
+    await desk.getByLabel("Blacksmith recipe").selectOption("iron-bands");
+    await desk.getByLabel("Blacksmith stock target").fill("5");
+    await desk.getByText("Ready to queue one batch").waitFor();
+    await desk.getByText("Enable daily orders").tap();
+    await desk.getByText("Run now · 0 gold").tap();
+    await desk.getByText("Waiting for the queue to clear").waitFor();
+    await page.reload();
+    await shortcut.tap();
+    assert.equal(await desk.getByLabel("Blacksmith stock target").inputValue(),"5");
+    assert.ok(await desk.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+    await desk.getByText("Manage bench →").tap();
+    const smith=page.locator("#bench-blacksmith");
+    await smith.getByRole("button",{name:"Make 2 sets of iron bands",exact:true}).tap();
+    await smith.getByText("Do manual jobs first").tap();
+    assert.match(await smith.locator(".queue li").last().innerText(),/Standing order/);
+    await smith.getByText("Cancel batch and clear target").tap();
+    assert.equal(await smith.locator(".queue li").count(),1);
+    console.log("Delegation and workshop priority passed at",width);
   }
 }

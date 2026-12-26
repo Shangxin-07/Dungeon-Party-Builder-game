@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.155 · Optional delegation** · [Audit and three town concepts](M12.1.md) · **Next up · M12.156–160, workshop standing orders**
+**M12.160 · Workshop standing orders** · [Audit and three town concepts](M12.1.md) · **Next up · M12.161–165, research queues**
 
 ## M12 · Bringing the world to life
 
@@ -37,7 +37,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 141–145 | Funerals · complete | Choose a reading and an inscription before burial. Revisit the farewell in the Memorial. |
 | 146–150 | Endings · complete | Remember the crews, compare the last decision and revisit the guild’s history. |
 | 151–155 | Optional delegation · complete | Choose daily repairs and supply targets, preview the shared budget and override orders. |
-| 156–175 | Further delegation | Workshop standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
+| 156–160 | Workshop standing orders · complete | Keep a reserve of crafted goods, check shortages and give urgent manual work priority. |
+| 161–175 | Further delegation | Research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
 ### First implementation sequence
@@ -365,9 +366,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Simulation checks](../src/sim/delegation.test.ts) cover spending and scheduling. [Browser checks](../scripts/delegationChecks.ts) exercise the controls and reload at phone, laptop and 4K widths.
 
+### M12.156–160 · Workshop standing orders
+
+| Step | Delivered |
+| --- | --- |
+| 156 | Set one recipe and a stock target per workshop in Town → Delegation. Seal stones stay manual. |
+| 157 | Count goods in store and unreserved batches already queued. Credit upcoming supplies before shopping. |
+| 158 | Check working benches, workers, level, ingredients and the shared gold limit. Show the reason a batch must wait. |
+| 159 | Start one whole batch per empty, staffed workshop after repairs. Keep the charge in the daily allowance even after a refund. |
+| 160 | Move manual jobs ahead without losing progress. Cancel a standing batch to refund it and clear its matching target. |
+
+[Production tests](../src/sim/production.test.ts) cover shared inputs, refunds, linked components and stock replenishment. [Browser checks](../scripts/delegationChecks.ts) exercise the saved target and urgent work from phone to 4K.
+
 ### Next work
 
-- **156–160** · Workshop standing orders. Set production targets, show missing materials or workers and let players interrupt production for urgent jobs.
+- **161–165** · Research queues. Choose study priorities, show which projects need evidence or staff and allow an urgent change of subject.
 
 ### M12.40 · Screen checks
 
