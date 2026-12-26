@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.201–205 · Retirement and service
+
+- Morning orders tells you when a veteran is close to their retirement target and what they hope to do next. They can keep adventuring for as long as you like.
+- Open Retirement & service in the Roster to compare jobs, review a career and see which crews will need a replacement. Choose a story successor now or later.
+- Give a departing hero a toast and a keepsake. Their farewell stays on file.
+- Visit the new Blacksmith, Innkeeper or Advisor at work. Once a week, send an old companion to catch up and read what they remember in their diaries.
+- Find retired heroes in Journal → Service. Dismissals and deaths have separate entries.
+
 ## M12.196–200 · Reserves and development
 
 - Open Reserves in Crews to see who is free, who is working and when absent heroes are expected back.

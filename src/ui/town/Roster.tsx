@@ -1,3 +1,4 @@
+import {Service} from "./Service";
 import {planChoice,applyPlans} from "./trainingPlans";
 import { Badge } from "../town/Alignment";
 import {Homes} from "./Homes";
@@ -118,6 +119,7 @@ export function Roster({
       summary={`${town.roster.length} in the guild${away ? `, ${away} away` : ""}`}
     >
       <a className="link portrait-link" href="?playtest=portraits" target="_blank" rel="noopener">Portrait studies ↗</a>
+      {!town.camp&&<Service town={town} act={act}/>}
       {upgrades.length>0&&<details id="review-upgrades">
         <summary>Review all level-ups · {upgrades.length} {upgrades.length===1?"hero":"heroes"}</summary>
         <p>Choose a plan for each hero at home or train manually below. Plans are saved. They run only when you apply them, one level per hero.</p>

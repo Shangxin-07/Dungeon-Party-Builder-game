@@ -23,6 +23,7 @@ import { ix } from "../game";
 import type { Act } from "./shared";
 import { LAYOUT_KEYS, useStoredChoice } from "../stored";
 import { costWords } from "./map/cost";
+import {TownVeteran} from "./Service";
 import { BuildingPicture } from "./BuildingPicture";
 
 /** "5 built, 1 going up, 1 damaged". */
@@ -115,6 +116,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   {b.name}{" "}
                   <span className="muted small">{level ? `level ${level}` : "not built"}</span>
                 </h3>
+                <TownVeteran town={town} act={act} building={b.id}/>
                 {b.id==="graveyard" && <button className="btn" onClick={()=>showFold("memorial","memorial-heading")}>Visit memorial →</button>}
                 {b.id==="graveyard" && !!town.bodies.length && <button className="btn" onClick={()=>showFold("fallen","fallen-heading")}>Review the fallen · {town.bodies.length} →</button>}
                 {b.id==="mine-cage" && <Cage town={town} act={act}/>}

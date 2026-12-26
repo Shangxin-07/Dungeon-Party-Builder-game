@@ -29,6 +29,11 @@ function record(t: TownState) {
     heroes: t.roster.length, wall:t.wallRecord,
     deepest: Math.max(0, ...Object.values(t.records).map(r => r.deepest),
       ...t.memorial.map(m => m.record.deepest)),
+    service:t.settlement?.retired.map(({hero,role,day,farewell,gift,guest})=>({
+      name:hero.name,role,day,farewell,gift,guest:guest?.name,trips:t.records[hero.id]?.trips??0,
+      kills:t.records[hero.id]?.kills??0,deepest:t.records[hero.id]?.deepest??0
+    })),
+    dismissed:Object.values(t.records).flatMap(r=>r.dismissedHero?[r.dismissedHero]:[]),
     fallen: t.memorial.map(m => m.name + " · " + (m.fate === "lost" ? "lost" : "died") +
       (m.cause === "raid" ? " defending town" : m.fate === "lost" ? "" : " on floor " + m.floor) + " · day " + m.day),
     events,
@@ -76,6 +81,16 @@ function Summary({ entry: e }: { entry: Entry }) {
     {e.wall&&<p>Organised attacks and breaches · {e.wall.Intercepted} intercepted · {e.wall.Held} held by walls · {e.wall.Repelled} repelled · {e.wall["Costly victory"]} costly victories · {e.wall.Overrun} overruns · {e.wall.damaged} buildings damaged</p>}
     {!!e.events.length && <><h3>From the ledger</h3>
       <ul>{e.events.map((n,i) => <li key={i}>Day {n.day} · {n.text}</li>)}</ul></>}
+    <section id={e.closing?undefined:"guild-service"}>
+    {!!e.service?.length&&<><h3>Retired into town service</h3>
+      {e.service.map(r=><details key={r.role}><summary>{r.name} · {r.role} since day {r.day}</summary>
+        <p>{r.trips} trips · {r.kills} kills · deepest floor {r.deepest}</p>
+        {r.farewell&&<blockquote>“{r.farewell}”</blockquote>}
+        {r.gift&&<p>{r.guest??"The guild"} gave {r.name} {r.gift}.</p>}
+      </details>)}</>}
+    {!!e.dismissed?.length&&<details><summary>Dismissed from service · {e.dismissed.length}</summary>
+      {e.dismissed.map((h,i)=><p key={i}>{h.name} · {ix.cls(h.classId).name}{h.day!==undefined&&" · day "+h.day}</p>)}</details>}
+    </section>
     <h3>In memory</h3>
     {e.fallen.length ? <ul>{e.fallen.map((line,i) => <li key={i}>{line}</li>)}</ul> : <p>No names on the memorial.</p>}
   </>;

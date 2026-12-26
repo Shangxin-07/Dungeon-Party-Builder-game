@@ -282,7 +282,7 @@ export function dismiss(_ix: Index, town: TownState, heroId: string): TownState 
   for (const slot of EQUIP_SLOTS) if (h.equipment[slot]) t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);
   const record=t.records[heroId];
-  if(record)record.dismissedHero={name:h.name,classId:h.classId};
+  if(record)record.dismissedHero={name:h.name,classId:h.classId,day:t.day};
   leaveGuild(t, heroId);
   tidyWork(t);
   farewell(t,h,true);

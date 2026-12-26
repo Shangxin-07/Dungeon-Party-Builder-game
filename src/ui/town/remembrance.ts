@@ -58,7 +58,12 @@ export function townHistory(t:TownState){
     if(m.fate==="dead" && m.buried!=null)
       events.push({day:m.buried,text:m.name+" was laid to rest.",heroId:m.heroId});
   }
+  for(const r of t.settlement?.retired??[]){
+    events.push({day:r.day,text:r.hero.name+" retired after "+(t.records[r.hero.id]?.trips??0)+" trips and became "+r.role+"."});
+  }
   for(const [id,record] of Object.entries(t.records)){
+    const dismissed=record.dismissedHero;
+    if(dismissed?.day!=null)events.push({day:dismissed.day,text:dismissed.name+" was dismissed from the guild."});
     for(const r of record.returnsFromDeath??[]){
       const name=r.name??knownName(t,id)??"A former guild member";
       events.push({day:r.day,text:name+" returned from the Temple after falling on day "+r.died+(r.party?" with "+r.party:"")+"."});

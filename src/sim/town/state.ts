@@ -21,7 +21,8 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
-  dismissedHero?:{name:string;classId:string};
+  retirementSeen?:"soon"|"ready";
+  dismissedHero?:{name:string;classId:string;day?:number};
   returnsFromDeath?:{day:number;died:number;party?:string;name?:string}[];
   payLine?:number;
   lessons?: number;

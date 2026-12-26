@@ -1,3 +1,4 @@
+import {serviceChecks} from "./serviceChecks";
 import {decisionChecks} from "./decisionChecks";
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
@@ -162,6 +163,7 @@ try {
   await studyQueueChecks(page,loadTown);
   await rotationChecks(page,loadTown);
   await developmentChecks(page,loadTown);
+  await serviceChecks(page,loadTown);
   await spendingChecks(page,loadTown);
   await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);
