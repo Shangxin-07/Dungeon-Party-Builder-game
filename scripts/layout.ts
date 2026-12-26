@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {onboardingChecks} from "./onboardingChecks";
 import {endingChecks} from "./endingChecks";
 import {spendingChecks} from "./spendingChecks";
 import {rotationChecks} from "./rotationChecks";
@@ -316,6 +317,7 @@ try {
   await studyCheck(page);
   await portraitChecks(page,save);
   await campChecks(page);
+  await onboardingChecks(page);
   assert.deepEqual(errors,[]);
   console.log("Scale, dialog and saved preferences passed");
 } finally {

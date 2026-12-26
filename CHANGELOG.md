@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.176–180 · From camp to first report
+
+- The guided tour follows you out of the Guild. Use the short prompt on Town, Crews and Debrief to find the next action or end the tour.
+- See when you can go straight to the Guild Hall instead of saving for another miner. Skip the opening to start with free hires and see how a porter affects the count.
+- Check who needs a weapon, review orders and confirm departure. The guide names the crew and expected return day while they are below.
+- Read the first report and see how many items need a decision. If there is no haul, go straight to planning the next trip.
+
 ## M12.171–175 · Spending forecasts and stop conditions
 
 - See the next seven nights in Accounts and preview changes in Delegation. Check wages, overdue shares, upkeep and morning orders before committing gold. The estimate leaves out future loot and raid costs.

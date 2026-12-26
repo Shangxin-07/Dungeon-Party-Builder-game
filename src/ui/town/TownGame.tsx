@@ -222,6 +222,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     "town",
   );
   const centreRef = useRef<HTMLDivElement>(null);
+  const [guideHost,setGuideHost]=useState<HTMLDivElement|null>(null);
   const [overview,setOverview]=useState(true);
   const origin=useRef<HTMLButtonElement|null>(null);
   const [desk,setDesk]=useState<"crews"|"roster"|"journal"|"details">("details");
@@ -640,6 +641,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         </>}
       </nav>}
       {menu}
+      {!town.camp&&!crisis&&<div ref={setGuideHost} className="guide-host"/>}
       <EndingPanel town={town} act={act} />
       {error ? (
         <p className="error" role="alert">
@@ -653,7 +655,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       <div className="town-grid" key={"details-"+slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
         <div className="guild-column">
-          {!watching && !crisis && <Tutorial inactive={home||planning||(!town.camp&&tab!=="guild")} key={slot} slot={slot} town={town} act={act} remember={advisor =>
+          {!watching && !crisis && <Tutorial host={guideHost} inactive={home||planning||(!town.camp&&tab!=="guild")} key={slot} slot={slot} town={town} act={act} remember={advisor =>
             setGame(g => g.town === town ? { ...g, town: preserveMail(ix,town,{ ...town, advisor }) } : g)
           } />}
         {planning&&<CrewDesk key={town.day+"-"+visit} town={town} act={act} send={i=>launchParty(t=>pickParty(ix,t,i),i)}/>}

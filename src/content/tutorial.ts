@@ -53,6 +53,7 @@ export type TutorialStep = {
   building?: string;
   target?: string;
   moveSalvager?: string;
+  offerHall?: boolean;
   until?: TutorialCheck;
   only?: TutorialCheck;
   unless?: TutorialCheck;
@@ -81,7 +82,7 @@ export const tutorialSteps: TutorialStep[] = [
     id: "townbar",
     target: ".townbar",
     title: "The town bar",
-    text: "The day, your gold, the pit's defence and the materials in store. Point at anything to learn more.",
+    text: "The day, your gold, the pit's defence and the materials in store. Open Stores for material counts.",
   },
   {
     id: "posts",
@@ -89,9 +90,9 @@ export const tutorialSteps: TutorialStep[] = [
     fold: "posts",
     target: "#post-salvage",
     title: "Put the miners to work",
-    text: "Try three on Salvage crew for timber and ore, then one on Work the seam for gold. Use Stand down to change a job.",
+    text: "Salvage brings timber for the Palisade. Work the seam brings gold. Stand down frees a miner for another job.",
     until: "posted",
-    todo: "Use the drop-downs to assign your miners.",
+    todo: "Assign three to Salvage crew, then one to Work the seam.",
   },
   {
     id: "next-day",
@@ -133,7 +134,7 @@ export const tutorialSteps: TutorialStep[] = [
     only: "freeHires",
     fold: "recruits",
     title: "Your first heroes",
-    text: "These recruits sign for nothing. Pick each one's class and spend their training points, then hire them.",
+    text: "Choose a class and confirm each free hire.",
     until: "hasHeroes",
     todo: "Hire three heroes.",
   },
@@ -172,7 +173,7 @@ export const tutorialSteps: TutorialStep[] = [
     fold: "party",
     target: "[aria-labelledby='party-heading'] .fold-actions",
     title: "Send them down",
-    text: "When you're happy, send them. From here it's out of your hands.",
+    text: "Send them down opens a final review. Check who stays to defend the town before you confirm.",
     until: "sent",
     todo: "Press Send them down.",
   },

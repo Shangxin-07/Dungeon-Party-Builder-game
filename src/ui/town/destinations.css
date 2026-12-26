@@ -91,3 +91,14 @@
 .rotation-panel label {display:flex;align-items:center;gap:.6rem}
 .rotation-panel input {width:1.25rem;height:1.25rem}
 .rotation-row,.rotation-panel details {border-top:1px solid #435566;margin-top:.5rem;padding-top:.4rem}
+
+.guide-host:empty { display:none; }
+.first-delve {
+  max-width:65rem; margin:.6rem auto; padding:.8rem 1rem;
+  background:#192a3a; border-inline-start:.25rem solid var(--accent);
+  border-radius:.4rem; overflow-wrap:anywhere;
+}
+.first-delve strong { color:var(--accent); }
+.first-delve p { margin:.25rem 0 .55rem; }
+.first-delve .row-buttons { display:flex; flex-wrap:wrap; gap:.65rem; }
+.first-delve button { min-height:44px; }

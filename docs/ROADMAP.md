@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.175 · Spending forecasts and stop conditions** · [Audit and three town concepts](M12.1.md) · **Next up · M12.176–180, onboarding**
+**M12.180 · From camp to first report** · [Audit and three town concepts](M12.1.md) · **Next up · M12.181–185, keyboard and focus**
 
 ## M12 · Bringing the world to life
 
@@ -41,7 +41,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 161–165 | Research queues · complete | Prioritise monster tiers, shard surveys and individual finds. Show missing evidence and preserve named desk assignments. |
 | 166–170 | Crew rotations · complete | Compare saved crews, leave, recovery, staffing and the wall. Allow extra room for relief or porters. |
 | 171–175 | Spending forecasts and stop conditions · complete | Forecast seven nights, cap rolling spending, protect wages and upkeep, and review automatic holds. |
-| 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
+| 176–180 | First expedition guide · complete | Follow both opening paths through crew preparation, departure and the first report. |
+| 181–200 | Accessibility and release | Test both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
 ### First implementation sequence
 
@@ -418,9 +419,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 The forecast assumes existing buildings, staffing and public return dates. It excludes future income, new haul shares, further wear and raid outcomes. Free research and crew recommendations stay independent of spending rules.
 
+### M12.176–180 · From camp to first report
+
+| Step | Delivered |
+| --- | --- |
+| 176 | Give camp jobs and building prompts direct destinations. Keep the Hall accessible when saving for an optional fifth miner. |
+| 177 | Resume at training when the Hall opens, or start with free hires after skipping the camp. Explain the difference between signing a porter and adding a combatant. |
+| 178 | Name adventurers who need a proper weapon. Link to kit, orders and departure review without buying or sending on the player's behalf. |
+| 179 | Carry the guide across destinations. Show today's date and the expected return while a crew is away. Leave the player's chosen page open. |
+| 180 | Connect the first report to pending haul choices and move on when there is nothing to settle. Preserve the tour position across reloads. |
+
+[Browser checks](../scripts/onboardingChecks.ts) use a fresh camp at 360px through the opening of the Hall, then a quick start at 360px and 1366px through hiring, kit, departure, report, reload and settlement. [Guide tests](../src/ui/tutorial.test.ts) cover alternate routes and a return without loot.
+
 ### Next work
 
-- **176–180** · Onboarding. Review the opening through the first hire, first expedition and return on a phone and desktop.
+- **181–185** · Keyboard and focus. Check tab order, visible focus, destination jumps, modal cancellation and returning to the initiating control.
 
 ### M12.40 · Screen checks
 
