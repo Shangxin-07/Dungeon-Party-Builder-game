@@ -37,7 +37,8 @@ import {
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
-import { reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
+export { pendingSales } from "./casualties";
+import { pendingSales, reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
@@ -149,7 +150,7 @@ export function DebriefPanel({
           const pending=t.receipts?.pending.length??0;
           return <button className="btn" key={tripKey(t)} aria-pressed={trip===t} onClick={()=>setPick(key(t))}>
             <strong>{t.name??"Expedition"} · {trip===t?"Viewing":"Read report"}</strong>
-            <small>{reportLine(t)}</small>
+            <small>{reportLine(t,town,choices)}</small>
             {!t.account&&t.receipts&&<small>{pending?pending+" to settle · "+pendingSales(town,t,choices)+" gold in proposed sales":"No haul waiting"}</small>}
           </button>;
         })}</div>
@@ -429,12 +430,6 @@ function waitingOn(town: TownState, trip: TripReport): string[] {
 }
 
 /** The haul waiting in town: each piece sold, salvaged or kept. */
-export function pendingSales(town: TownState, trip: TripReport, choices: Record<string, HaulChoice>) {
-  const ids = new Set(trip.receipts?.pending);
-  return town.haul.reduce((sum,h) => sum +
-    (ids.has(h.id) && (choices[h.id] ?? "sell") === "sell" ? haulSale(ix,town,h) : 0), 0);
-}
-
 function HaulChoices({ town, act, choices, setPicked }: {
   town: TownState; act: Act; choices: Record<string,HaulChoice>;
   setPicked: React.Dispatch<React.SetStateAction<Record<string,HaulChoice>>>;

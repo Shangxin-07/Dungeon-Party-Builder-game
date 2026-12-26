@@ -274,7 +274,9 @@ export function PartyPanel({
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
   const daysOff = Math.max(0,...party.map(h=>restDays(ix,h,town)));
-  const unscouted = !town.intel?.[floor] && floor > 1 && !scouting;
+  const visited = !!town.sightings[floor] || town.trips.some(t=>!t.account && t.result.deepestFloor===floor) ||
+    Object.values(town.records).some(r=>r.deepest===floor);
+  const unscouted = !visited && !town.intel?.[floor] && floor > 1 && !scouting;
   // The alignment line above already says what's wrong with the mix.
   const alignText = align ? describeParty(ix, party) : "";
   const promotions = party.filter(h=>h.levelUps.length);
@@ -408,7 +410,7 @@ export function PartyPanel({
         {ix.floor(floor).identity&&<p>{ix.floor(floor).identity!.advice}</p>}
         <strong>{prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
-        <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>
+        {!visited && <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>}
         <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
@@ -616,6 +618,28 @@ export function PartyPanel({
             ))}
           </select>
         </label>
+        {coreHere ? (
+          <label
+            title={
+              coreWhy ??
+              `Walk the floor, follow ${heart.guide} down to the heart, fight what guards it, and shut it off for good.`
+            }
+          >
+            The heart · {heart.stone}{" "}
+            <select
+              value={town.orders.core ? "shut" : ""}
+              onChange={(e) => {
+                const on = e.target.value === "shut";
+                act((t) => setCore(ix, t, on));
+              }}
+            >
+              <option value="">leave it beating</option>
+              <option value="shut" disabled={!!coreWhy && !town.orders.core}>
+                shut it off for good{coreWhy ? ": not yet" : ""}
+              </option>
+            </select>
+          </label>
+        ) : null}
       </div>
       <details className="extra-orders" key={town.trips.length ? "regular" : "first"} open={town.trips.length > 0 || !!target || !!town.orders.lair}>
         <summary>More orders · loot, hunting and stairs</summary>
@@ -702,28 +726,6 @@ export function PartyPanel({
                   ){why ? `: ${why.toLowerCase().replace(/\.$/, "")}` : ""}
                 </option>
               ))}
-            </select>
-          </label>
-        ) : null}
-        {coreHere ? (
-          <label
-            title={
-              coreWhy ??
-              `Walk the floor, follow ${heart.guide} down to the heart, fight what guards it, and shut it off for good.`
-            }
-          >
-            The heart{" "}
-            <select
-              value={town.orders.core ? "shut" : ""}
-              onChange={(e) => {
-                const on = e.target.value === "shut";
-                act((t) => setCore(ix, t, on));
-              }}
-            >
-              <option value="">leave it beating</option>
-              <option value="shut" disabled={!!coreWhy && !town.orders.core}>
-                shut it off for good{coreWhy ? ": not yet" : ""}
-              </option>
             </select>
           </label>
         ) : null}

@@ -100,7 +100,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
         {library.buildings
           .filter((b) => groupOf(b) === group)
           .map((b) => {
-            const {level,next,damaged,job,fix,work,short,fame,rebuild}=buildingPlan(ix,town,b.id);
+            const {duration,level,next,damaged,job,fix,work,short,fame,rebuild}=buildingPlan(ix,town,b.id);
             const now = level ? b.levels[level - 1] : undefined;
             return (
               <li key={b.id} id={`building-${b.id}`} className={`card${damaged ? " damaged" : ""}`}>
@@ -181,7 +181,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                     >
                       {level ? "Upgrade" : "Build"} for {costWords(next.cost, next.materials)}
                       {level>0&&weeklyIncrease(b.id)>0?" · +"+weeklyIncrease(b.id)+" gold/week":""}
-                      {next.days ? `, ${next.days} ${next.days === 1 ? "day" : "days"}` : ""}
+                      {duration ? `, ~${duration} ${duration === 1 ? "day" : "days"}` : ""}
                     </button>
                   </>
                 ) : (

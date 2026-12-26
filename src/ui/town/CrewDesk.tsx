@@ -1,3 +1,4 @@
+import { TrainingPreview } from "./Training";
 import {RotationPanel} from "./RotationPanel";
 import { useState } from "react";
 import { bestClass, trainRecruit, type Hero } from "../../sim/hero";
@@ -155,6 +156,7 @@ function Signing({town:t,name,recruit:h,role,sign}:{town:TownState;name:string;r
     {h.untrained&&<label>Train as <select value={job} onChange={e=>setJob(e.target.value)}>
       {openClasses(ix,h.stats).map(id=><option key={id} value={id}>{ix.cls(id).name}{id===bestClass(ix,h.stats)?" ★":""}</option>)}
     </select> · ★ natural fit</label>}
+    {h.untrained && <TrainingPreview stats={h.stats} classId={job}/> }
     <p>{joining(ix,t,hero)?.text}</p>
     <OutlookPreview town={t} party={group} leader={t.leader}/>
     <RecruitPersonality town={t} hero={hero}/>

@@ -1,5 +1,8 @@
+import { tripBalance } from "./advice";
+import { haulSale, haulPlan, type HaulChoice, type TownState, type TripReport } from "../../sim/town";
+
 import { ix } from "../game";
-import type { TripReport } from "../../sim/town";
+
 /** Reaching survivors is not enough if the search party also falls. */
 export function madeItBack(t: TripReport) {
   return !t.account && (t.result.outcome === "returned" || t.result.outcome === "retreated");
@@ -33,10 +36,23 @@ export function heartReport(t:TripReport) {
     ? "guardian slain but the chamber was not secured" : "guardian held");
 }
 
-export function reportLine(t:TripReport){
+export function pendingSales(town: TownState, trip: TripReport, choices: Record<string, HaulChoice>) {
+  const ids = new Set(trip.receipts?.pending);
+  return town.haul.reduce((sum,h) => sum +
+    (ids.has(h.id) && (choices[h.id] ?? "sell") === "sell" ? haulSale(ix,town,h) : 0), 0);
+}
+
+export type SaleChoices = Record<string,HaulChoice>;
+export function reportLine(t:TripReport,town?:TownState,picked?:SaleChoices){
   if(t.account)return "Partial account · "+t.account.by+" left on floor "+t.account.floor;
   const rescued=madeItBack(t)&&t.result.rescued?.map(h=>h.name).join(", ");
   const outcome={returned:"Orders carried out",retreated:"Turned back",wiped:"Party fell",holed:"Holed up below"}[t.result.outcome];
-  return [heartReport(t),casualties(t),rescued&&"Rescued · "+rescued].filter(Boolean).join(" · ")||
-    "Floor "+t.result.deepestFloor+" · "+outcome+" · "+(t.coins??t.goldEarned)+" gold";
+  const major=[heartReport(t),casualties(t),rescued&&"Rescued · "+rescued].filter(Boolean).join(" · ");
+  if(major)return major;
+  const balance=tripBalance(t)!;
+  const estimate=balance.pending>0;
+  const net=balance.net===undefined || (estimate&&!town) ? undefined :
+    balance.net+(estimate?pendingSales(town!,t,{...haulPlan(ix,town!),...picked}):0);
+  const money=net===undefined?"Net proceeds unknown":(estimate?"Est. ":"")+(net>0?"+":"")+net+" gold after shares";
+  return "Floor "+t.result.deepestFloor+" · "+outcome+" · "+money;
 }

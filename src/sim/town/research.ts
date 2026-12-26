@@ -126,7 +126,7 @@ export function researchTopics(ix: Index, town: TownState): Topic[] {
     if (source.kind !== "library" || !shardStudyOpen(ix, town, id)) continue;
     shards.push({
       id: `shard:${id}`,
-      name: `Where a ${ix.item(set.item).name} lies · floor ${source.floor}`,
+      name: shardLabel(ix,source.floor,set.item),
       kind: "shard",
       points: town.shards[id]?.points ?? 0,
       need: source.points,
@@ -205,7 +205,7 @@ export function studyOptions(ix:Index,t:TownState,topics=researchTopics(ix,t)){
         (evidence.count>=3?" · investigate below":"");
       return (monsterTier(ix,t,m)?"Study ":"Encounter ")+name;
     });
-    const name="Where a "+ix.item(set.item).name+" lies · floor "+source.floor;
+    const name=shardLabel(ix,source.floor,set.item);
     options.push({topic:{id:"shard:"+id,name,kind:"shard",points:t.shards[id]?.points??0,
       need:source.points,done:false,unlocks:source.hint},label:name,prerequisites,blocked:missing.join(" · ")});
   }
@@ -453,4 +453,8 @@ export function investigateReports(ix:Index,t:TownState,id:string){
   next.fieldwork.reports.push(id);
   news(next,"The Library identified "+ix.monster(id).name+" in the floor "+q.floor+" reports. Assign a researcher to study it.","good");
   return next;
+}
+
+function shardLabel(ix:Index,floor:number,item:string){
+  return ix.floor(floor).name+" · floor "+floor+" · Search for "+ix.item(item).name;
 }

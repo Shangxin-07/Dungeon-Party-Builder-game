@@ -57,7 +57,7 @@ export function StoryLedger({town,close}:{town:TownState;close:()=>void}) {
         rows.push(visit);
         people.set(key,rows);
       }
-      return <details key={id}><summary>{name} · {history.length} requests</summary>
+      return <details key={id}><summary>{name} · {history.length} request{history.length===1?"":"s"}</summary>
         {[...people].map(([key,rows])=>{
           const p=town.people?.[key];
           return <section key={key}>

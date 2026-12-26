@@ -18,11 +18,11 @@ export function GuildDesk({ town, act, reportsOnly }: { reportsOnly?:boolean; to
       <p>{r.account}</p>
       <button className="btn" onClick={()=>act(t=>acknowledge(t,r.id))}>Acknowledge</button>
     </details>)}
-    {!reportsOnly&&<div className="guild-plan small">
+    {!reportsOnly&&<div className="guild-plan small guild-admin">
       <button className="link" onClick={()=>showFold("posts","posts-heading")}>Posts · {posts.length?posts.map(p=>
         p.name+" "+(postWorkers(ix,town,p.id,away).length+postFolk(ix,town,p.id,away))+"/"+((town.posts[p.id]?.length??0)+postFolk(ix,town,p.id,away))).join(" · "):"unassigned"}</button>
-      {!!levels.length&&<> · <button className="link" onClick={()=>showFold("roster","review-upgrades")}>Review all level-ups ({levels.length})</button>{" "}{levels.map(h=><button className="link" key={h.id}
-        onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name} (L{h.level})</button>)}</>}
+      {!!levels.length&&<><button className="link" onClick={()=>showFold("roster","review-upgrades")}>Review all level-ups ({levels.length})</button>{" "}<details><summary>By hero</summary>{levels.map(h=><button className="link" key={h.id}
+        onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name} (L{h.level})</button>)}</details></>}
       <details id="payroll" open={raises.length>0||undefined}>
         <summary>Payroll · {bill} gold/day · {owedTotal(town)} owed · {raises.length} raise request{raises.length===1?"":"s"}</summary>
         {raises.map(h=><div key={h.id}>{h.name} wants {raiseWords(h.raiseAsk!)}.{" "}

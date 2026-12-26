@@ -363,7 +363,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
             <span className="muted">{hero ? ix.cls(hero.classId).name + " · L" + hero.level + " · " + hero.morale + " morale" :
               town.camp ? "Camp clerk" : "Guild Advisor"}</span>
             {!panel&&task&&<strong className="mail-deadline">{deadline(town.day,task)}</strong>}
-            <button className="link small" onClick={()=>openInbox(tasks.length?"Decisions":unread.length?"Stories":paused.length?"Paused":"Advice")}>
+            {" "}<button className="link small" onClick={()=>openInbox(tasks.length?"Decisions":unread.length?"Stories":paused.length?"Paused":"Advice")}>
               Inbox · {inboxSummary(mail)}
             </button>
           </div>

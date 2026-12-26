@@ -240,11 +240,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if(book.journal.some(l=>l.id===id&&l.day<t.day))continue;
     add({id,priority:e.major&&t.day===e.day?"urgent":"story",hero:h,title:e.title,text:e.words,major:e.major});
   }
-  const deliveries=t.offers.filter(o=>o.taken&&o.until>t.day&&o.until<=t.day+2);
+  const deliveries=t.offers.filter(o=>o.taken&&o.until>=t.day&&o.until<=t.day+2);
   if(deliveries.length)add({id:"offers-soon-"+t.day,due:Math.min(...deliveries.map(o=>o.until)),priority:"request",title:"Delivery coming due",
     text:"Contract delivery due on day "+Math.min(...deliveries.map(o=>o.until))+". Check the goods before dispatch.",
     action:jump("Review contracts","offers","offer-decisions")});
-  const closing = t.offers.filter(o => o.until === t.day);
+  const closing = t.offers.filter(o => !o.taken && o.until === t.day);
   if (closing.length) add({ id:"offers-"+t.day,due:t.day, priority:"urgent", title:"Last chance to decide",
     text:"Due today · " + closing.map(o => o.taken ? "contract delivery" : ix.offer(o.def).kind).join(", ") + ".",
     action:jump("Review offers","offers","offer-decisions") });

@@ -89,12 +89,12 @@ export function TownMap({ town, inline=false, hideDrawing=false }: { town: TownS
   const drawing = (<>
       <svg
         className="townmap"
-        viewBox={`0 0 ${map.width} ${map.height}`}
+        viewBox={`0 -24 ${map.width} ${map.height+24}`}
         role="group"
         aria-label="Map of the town round the pit"
         onMouseLeave={() => say(undefined)}
       >
-        <rect width={map.width} height={map.height} fill="var(--map-ground)" />
+        <rect y={-24} width={map.width} height={map.height+24} fill="var(--map-ground)" />
         <Ground map={map} buildings={scene.buildings} />
         {/* The road out through the gate, and the trampled spoil round the pit. */}
         <path

@@ -43,10 +43,12 @@ export function useTraining(stats: StatBlock) {
     setSpend(autoSpend(ix, stats, id));
   };
   const reset = () => setSpend(autoSpend(ix, stats, classId));
-  const advanced=useAdvancedTraining();
+  const defaultManual=useAdvancedTraining();
+  const [adjusting,setAdjusting]=useState(false);
+  const advanced=defaultManual || adjusting;
   const effective=advanced?spend:autoSpend(ix,stats,classId);
   const wrong = checkSpend(ix, stats, classId, effective);
-  return { advanced, fit, classId, pick, spend:effective, setSpend, reset, wrong };
+  return { advanced, setAdjusting, fit, classId, pick, spend:effective, setSpend, reset, wrong };
 }
 
 export type Training = ReturnType<typeof useTraining>;
@@ -88,94 +90,54 @@ export function ClassPicker({ stats, training: tr }: { stats: StatBlock; trainin
   );
 }
 
-/**
- * The seven stats with − / + to place training points, the class's gates
- * marked, and how many points are left.
- */
-export function PointsGrid({
-  stats,
-  training: tr,
-  shown,
-}: {
-  stats: StatBlock;
-  training: Training;
-  /** What each stat reads after training, with gear (defaults to own + points). */
-  shown?: StatBlock;
+/** The quick hire path uses the same automatic allocation as trainRecruit. */
+export function TrainingPreview({stats,classId,training:tr}:{
+  stats:StatBlock;
+  classId:string;
+  training?:Training;
 }) {
-  if (!tr.advanced) return null;
+  const spend = tr?.spend ?? autoSpend(ix,stats,classId);
+  const manual = tr?.advanced;
   const { points, maxPerStat } = ix.lib.town.training;
-  const left = points - spent(tr.spend);
-  const gates = ix.cls(tr.classId).gates ?? {};
-  const waived = gatesWaived(ix, stats, tr.classId);
+  const left = points - spent(spend);
+  const cls = ix.cls(classId);
+  const gates = cls.gates ?? {};
+  const waived = gatesWaived(ix, stats, classId);
   const bump = (s: Stat, d: number) => {
-    const n = (tr.spend[s] ?? 0) + d;
-    const next = { ...tr.spend };
+    const n = (spend[s] ?? 0) + d;
+    const next = { ...spend };
     if (n) next[s] = n;
     else delete next[s];
-    tr.setSpend(next);
+    tr?.setSpend(next);
   };
   return (
     <div className="training">
-      <p className="small quiet training-head">
-        <span>
-          Training points: <strong>{left}</strong> of {points} left
-          <span className="muted"> · up to +{maxPerStat} a stat</span>
+      <div className="small training-head">
+        <span aria-live="polite">
+          <strong>{cls.name} training</strong> · {STATS.filter(s=>spend[s]).map(s=>s+" +"+spend[s]).join(", ") || "No points assigned"}
         </span>
-        <button type="button" className="link small" onClick={tr.reset}>
-          Reset
-        </button>
-      </p>
-      <dl className="stat-grid training-grid">
-        {STATS.map((s) => {
-          const add = tr.spend[s] ?? 0;
-          const now = stats[s] + add;
-          const gate = gates[s];
-          const met = gate === undefined || now >= gate || waived;
-          return (
-            <div
-              key={s}
-              className={gate === undefined ? "" : met ? "gate met" : "gate short"}
-              title={[
-                `${stats[s]} their own`,
-                add ? `+${add} from training` : "",
-                gate !== undefined
-                  ? `the ${ix.cls(tr.classId).name} needs ${gate}${waived ? " (waived)" : ""}`
-                  : "",
-              ]
-                .filter(Boolean)
-                .join(", ")}
-            >
-              <dt>
-                {s}
-                {gate !== undefined ? <span className="gate-mark"> ≥{gate}</span> : null}
-              </dt>
-              <dd>
-                {shown ? shown[s] : now}
-                {add ? <sup className="up">+{add}</sup> : null}
-              </dd>
-              <dd className="steppers">
-                <button
-                  type="button"
-                  aria-label={`Take a point off ${s}`}
-                  disabled={!add}
-                  onClick={() => bump(s, -1)}
-                >
-                  −
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Put a point on ${s}`}
-                  disabled={!left || add >= maxPerStat || now >= 20}
-                  onClick={() => bump(s, 1)}
-                >
-                  +
-                </button>
-              </dd>
-            </div>
-          );
+        {tr && (manual
+          ? <button type="button" className="link" onClick={tr.reset}>Reset</button>
+          : <button type="button" className="link" onClick={()=>tr.setAdjusting(true)}>Adjust points</button>)}
+      </div>
+      {manual && <p className="small quiet">Training points · <strong>{left}</strong> of {points} left · up to +{maxPerStat} per stat</p>}
+      <dl className={"stat-grid training-grid"+(manual?" manual":"")} aria-label="Stats before and after training">
+        {STATS.map(s=>{
+          const add=spend[s] ?? 0;
+          const now=stats[s]+add;
+          const gate=gates[s];
+          const met=gate===undefined || now>=gate || waived;
+          return <div key={s} className={met?"":"gate short"}>
+            <dt>{s}{gate!==undefined && !waived && <span className="gate-mark"> ≥{gate}</span>}</dt>
+            <dd>{add ? <><span className="muted">{stats[s]} → </span><strong className="up">{now}</strong></> : now}</dd>
+            {manual && <dd className="steppers">
+              <button type="button" aria-label={`Take a point off ${s}`} disabled={!add} onClick={()=>bump(s,-1)}>−</button>
+              <button type="button" aria-label={`Put a point on ${s}`} disabled={!left || add>=maxPerStat || now>=20} onClick={()=>bump(s,1)}>+</button>
+            </dd>}
+          </div>;
         })}
       </dl>
-      {tr.wrong ? <p className="small warn quiet">{tr.wrong}</p> : null}
+      {tr?.wrong && <p className="small warn quiet" role="alert">{tr.wrong}</p>}
     </div>
   );
 }

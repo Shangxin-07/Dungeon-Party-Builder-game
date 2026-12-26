@@ -447,6 +447,25 @@ export function stalledWorkshops(ix:Index,t:TownState){
 }
 
 
+/** A staffed bench can still miss its deadline if the faster hands leave. */
+export function benchDelays(ix:Index,t:TownState){
+  const away=awaySet(t);
+  const after=new Set([...away,...t.party,...t.porters]);
+  return openWorkshops(ix,t).flatMap(id=>{
+    const job=shopOf(t,id).queue[0];
+    if(!job || waitingOnParts(ix,job))return [];
+    const lost=hands(ix,t,id,away).flatMap(h=>h.hero&&after.has(h.hero.id)?[h.hero.name]:[]);
+    if(!lost.length)return [];
+    const before=queueDays(ix,t,id,away)[0]!;
+    const next=queueDays(ix,t,id,after)[0]!;
+    if(!Number.isFinite(next)||next<=before)return [];
+    const recipe=ix.recipe(job.recipe);
+    return [ix.building(id).name+" · "+recipeWords(ix,recipe)+" ("+Math.floor(100*job.done/recipe.work)+
+      "%) · Work slows without "+lost.join(", ")+". Estimated finish at reduced pace · day "+
+      (t.day+Math.ceil(before))+" → "+(t.day+Math.ceil(next))+"."];
+  });
+}
+
 /** Preview the actual selected crew, including porters and any civilian cover. */
 export function benchWarnings(ix:Index,t:TownState) {
   const away=awaySet(t);
@@ -463,7 +482,7 @@ export function benchWarnings(ix:Index,t:TownState) {
     const replacement=spare.shift();
     return [{id,worker,replacement,job:job.id,warning:ix.building(id).name+" · "+
       recipeWords(ix,recipe)+" pauses when "+workers.map(x=>x.name).join(", ")+
-      (workers.length===1?" leaves.":" leave.")+" Nobody will be working the bench."}];
+      (workers.length===1?" leaves.":" leave.")+" Nobody will be working the bench. Progress · "+Math.floor(100*job.done/recipe.work)+"%."}];
   });
 }
 

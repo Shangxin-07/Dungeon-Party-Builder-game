@@ -95,6 +95,7 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
     await button("Next fight").tap();
     const encounter=page.locator(".encounter");
     await encounter.waitFor();
+    assert.equal(await encounter.getByRole("button",{name:/Pause|Resume/}).count(),0);
     for(let i=0;i<10&&!await encounter.locator(".move-path").count();i++)await button("Next event").tap();
     const path=encounter.locator(".move-path");
     assert.match(await path.innerText(),/→/);
@@ -126,6 +127,8 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
     assert.match(await room.innerText(),/Room /);
     await button("Resume").tap();
     await button("Pause").waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator(".debrief:focus").waitFor();
     await load(early);
     await page.locator(".orders-desk button").filter({hasText:"Read report"}).first().tap();
     const reason=await page.locator(".tally .turn-note").innerText();

@@ -49,7 +49,9 @@ it("favours a crew that leaves the Blacksmith running and accounts for civilian 
   expect(rotationAdvice(ix,t).next?.slot).toBe(1);
   expect(rotationAdvice(ix,t).rows[0]?.duties.join()).toContain("Blacksmith");
   t.folk.jobs["workshop:blacksmith"]=1;
-  expect(rotationAdvice(ix,t).rows[0]?.duties).toEqual([]);
+  const delays=rotationAdvice(ix,t).rows[0]!.duties;
+  expect(delays).toEqual([expect.stringMatching(/Blacksmith.*slows without.*day 2 → 3/)]);
+  expect(departureRisks(ix,pickParty(ix,t,0))).toContain(delays[0]);
 });
 
 it("holds a crew for an imminent siege with the same warning as departure",()=>{

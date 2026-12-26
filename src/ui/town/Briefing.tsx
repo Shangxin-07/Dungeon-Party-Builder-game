@@ -8,10 +8,10 @@ import type { TownState } from "../../sim/town";
 import { pending } from "../../sim/town/companions";
 import { showFold } from "../Fold";
 import { tripKey } from "./shared";
-import { reportLine } from "./casualties";
+import { reportLine, type SaleChoices } from "./casualties";
 import type { Need } from "./needs";
 
-export function Briefing({town,needs,risk}:{town:TownState;needs:Need[];risk?:string}) {
+export function Briefing({picked,town,needs,risk}:{picked?:SaleChoices;town:TownState;needs:Need[];risk?:string}) {
   const trips=town.trips.filter(t=>t.back===town.day);
   const promises=town.companions.requests.filter(q=>pending(q) && (q.state==="apart"||q.state==="accepted"));
   const deadlines=useMemo(()=>mailbox(ix,town).tasks
@@ -33,7 +33,7 @@ export function Briefing({town,needs,risk}:{town:TownState;needs:Need[];risk?:st
     </button>}
     {section("Crew and supplies",group(["raises","levelups","restock","haul"]))}
     {trips.map(t=><button key={t.seed+":"+(t.account?.by??"")} className="link" onClick={()=>showFold("back","trip-"+tripKey(t))}>
-      {t.name??"Party"} · {reportLine(t)}</button>)}
+      {t.name??"Party"} · {reportLine(t,town,picked)}</button>)}
     {promises.map(q=><button className="link" key={q.id} onClick={()=>showFold("party","crew-requests")}>
       {town.roster.find(h=>h.id===q.who)?.name??"Companion"} + {q.name} · {q.state==="apart"?"repair by day "+q.deadline:"next trip"}{q.target?" · floor "+q.target+"+":""}</button>)}
     {section("Town",group(["offers","damaged","idle"]))}

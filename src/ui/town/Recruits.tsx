@@ -31,7 +31,7 @@ import { backstoryText } from "../../sim/backstory";
 import { tieBetween } from "../../sim/ties";
 import { mood } from "../../sim/morale";
 import { type Act } from "./shared";
-import { ClassPicker, PointsGrid, useTraining } from "./Training";
+import { ClassPicker, TrainingPreview, useTraining } from "./Training";
 
 export function Recruits({ town, act }: { town: TownState; act: Act }) {
   const full = town.roster.length >= rosterSize(ix, town);
@@ -174,7 +174,7 @@ export function RecruitCard({
         />
       ) : null}
       <p className="muted small quiet">{cls.blurb}</p>
-      {training ? <PointsGrid stats={h.stats} training={tr} /> : <PlainStats hero={hero} />}
+      {training ? <TrainingPreview stats={h.stats} classId={tr.classId} training={tr} /> : <PlainStats hero={hero} />}
       <MoreNumbers hero={hero} />
       <RecruitPersonality hero={hero} town={town} />
       {fit && <div className={fit.issue ? "small warn" : "small muted"}>{fit.text}</div>}
@@ -193,7 +193,7 @@ export function RecruitCard({
                 Sign <strong>{h.name}</strong> as a <strong>{cls.name.toLowerCase()}</strong> for{" "}
                 {gold(price)}?
                 {town.camp && " Personal alignment · " + ix.alignment(h.alignment).name}
-                {training && tr.advanced ? (
+                {training ? (
                   <>
                     {" "}
                     Training:{" "}

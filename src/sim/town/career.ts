@@ -1,5 +1,7 @@
 import { describeParty, partyAlignment } from "../alignment";
-import { benchWarnings } from "./workshops";
+import { benchWarnings, benchDelays } from "./workshops";
+import { canStudy, deskTopic, researchDesks } from "./research";
+
 import {assess,warning} from "./safety";
 import {pendingLeave} from "./leave";
 import {bandPower} from "../pressure";
@@ -14,9 +16,22 @@ import { edit, news } from "./internal";
 import {cagePlan,shaftRisk} from "./cage";
 import {startFloor} from "../expedition/clock";
 import {forwardCamp} from "./digging";
-import { usualDays, usualHours, liftFloors, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
+import { openPosts, postWorkers, postFolk, usualDays, usualHours, liftFloors, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
 import { makeHero } from "./start";
 import { newRecord, TownError, type TownState } from "./state";
+
+export function dutyChanges(ix:Index,t:TownState){
+  const away=awaySet(t);
+  const after=new Set([...away,...t.party,...t.porters]);
+  const posts=openPosts(ix,t).filter(p=>postWorkers(ix,t,p.id,away).length &&
+    !postWorkers(ix,t,p.id,after).length && !postFolk(ix,t,p.id,after));
+  const readers=t.research.desks.slice(0,researchDesks(ix,t)).filter(d=>{
+    const h=t.roster.find(x=>x.id===d.hero);
+    return h&&canStudy(h,away)&&after.has(h.id)&&deskTopic(ix,t,d);
+  });
+  return [...benchWarnings(ix,t).map(w=>w.warning),...benchDelays(ix,t),...posts.map(p=>p.name+" left unstaffed."),
+    ...readers.map(d=>t.roster.find(h=>h.id===d.hero)!.name+" leaves a Library desk.")];
+}
 
 /** A decision for the player, never an automatic end. A party that may
  * return, even after being written off, is still a reason to wait. */
@@ -131,7 +146,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
     if(applicant)reasons.push(applicant.name+" needs leave by day "+leave.due+
       (leave.kind==="family"?". Sending them away risks missing their last goodbye.":". This trip could cost them their chance."));
   }
-  reasons.push(...benchWarnings(ix,t).map(x=>x.warning));
+  reasons.push(...dutyChanges(ix,t));
   const risk=endurance(ix,t);
   if(risk)reasons.push(risk);
   const levels = heroes.filter(h => h.levelUps.length);

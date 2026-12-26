@@ -76,7 +76,7 @@ export function Watch({town:t,act}:Props){
       <p>Kill at least three on floor {m.floor} to weaken the band, or block its route.
         {m.siege&&!damageRisk?" A breach of 6 or more can damage a building even if you win.":""}</p>
       {home.map(h=>h.name).join(", ")||"No defenders"} · heroes who leave cannot help.
-      {d.floors.map((f,i)=><div key={i}>{ix.floor(i+1).name} · {neglect(d,i)} days without a patrol
+      {d.floors.map((f,i)=><div key={i}>{ix.floor(i+1).name} · {neglect(d,i)} day{neglect(d,i)===1?"":"s"} without a patrol
         {f.vanguard?" · raiders from "+ix.floor(f.vanguard).name:""}</div>)}
     </details>
   </section>;

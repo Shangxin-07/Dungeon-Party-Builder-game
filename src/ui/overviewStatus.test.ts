@@ -4,6 +4,9 @@ import { addParty,autoStart,launchAndWait,newTown,queueJob, type TownState } fro
 import { staffPausedBench, reliefWorker } from "../sim/town/workshops";
 import { ix } from "./game";
 import { crewReadiness,formationRisk,gateWatch,rescueTiming,staffing } from "./town/overviewStatus";
+import { buildersWork } from "../sim/town/buildings";
+import { buildingPlan, daysToFinish } from "./town/map/activity";
+import { haulSale, folkOpenings } from "../sim/town";
 import { reportLine } from "./town/casualties";
 
 const guild=()=>autoStart(ix,newTown(ix,heroNames,4));
@@ -66,4 +69,45 @@ it("only reports a rescue if the search party also made it home",()=>{
     trip.result.outcome=outcome;
     expect(reportLine(trip).includes("Rescued")).toBe(outcome==="retreated"||outcome==="returned");
   }
+});
+
+it("uses each report’s own chosen sales and deducts shares once",()=>{
+  const t=launchAndWait(ix,guild(),heroNames);
+  const trip=t.lastTrip!;
+  trip.coins=0;
+  trip.result.gifts=[];
+  trip.shares={one:5};
+  trip.receipts={pending:["mine"],sales:3};
+  const item={id:"mine",from:"A",day:1,item:"chainmail",value:60,estimate:60};
+  t.haul=[item,{...item,id:"other"}];
+  expect(reportLine(trip,t,{mine:"sell"})).toContain("Est. +"+(haulSale(ix,t,item)-2)+" gold");
+  expect(reportLine(trip,t,{mine:"keep"})).toContain("Est. -2 gold");
+  trip.receipts={pending:[],sales:9};
+  expect(reportLine(trip,t)).toMatch(/ · \+4 gold after shares$/);
+  expect(reportLine({...trip,held:1,receipts:undefined},t)).toContain("unknown");
+});
+
+it("projects the Mine Cage finish with helpers shared by older jobs",()=>{
+  const t=guild();
+  t.construction=[{building:"library",level:1,daysLeft:3,started:t.day,helped:0.6}];
+  const plan=buildingPlan(ix,t,"mine-cage");
+  const cage={building:"mine-cage",level:1,daysLeft:plan.next!.days,started:t.day};
+  t.construction.push(cage);
+  expect(daysToFinish(ix,t,cage)).toBe(plan.duration);
+  let elapsed=0;
+  while(t.construction.includes(cage)&&elapsed<=cage.started+plan.next!.days){
+    buildersWork(ix,t,new Set());
+    elapsed++;
+  }
+  expect(elapsed).toBe(plan.duration);
+  expect(t.buildings["mine-cage"]).toBe(1);
+});
+
+it("counts bench vacancies only when there is work for settlers",()=>{
+  const t=guild();
+  const posts=folkOpenings(ix,t);
+  t.buildings.blacksmith=1;
+  expect(folkOpenings(ix,t)).toBe(posts);
+  t.workshops.blacksmith={workers:[],queue:[{id:"j1",recipe:"iron-bands",done:0}]};
+  expect(folkOpenings(ix,t)).toBeGreaterThan(posts);
 });

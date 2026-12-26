@@ -36,6 +36,9 @@ export async function onboardingChecks(page:Page){
   for(let n=0;n<6 && !await page.locator(".opening-day").count();n++)await night();
   await page.locator(".first-delve").getByText("View roster").tap();
   await page.locator(".train-box").first().waitFor();
+  const miner=page.locator(".train-box").first();
+  assert.equal(await miner.locator(".training-grid dt").count(),7);
+  assert.match(await miner.locator(".training-head").innerText(),/\+\d/);
   console.log("Guided camp through class selection passed");
 
   for(const width of [360,1366]){
@@ -51,6 +54,23 @@ export async function onboardingChecks(page:Page){
     await guide.waitFor();
     assert.ok(await guide.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await go("Meet recruits");
+    const recruit=page.locator(".recruit:has(.recruit-classes button:enabled ~ button:enabled)").first();
+    const grid=recruit.locator(".training-grid");
+    const initial=recruit.locator('.recruit-classes [aria-pressed="true"]');
+    const preferred=await initial.getAttribute("title");
+    const before=await grid.innerText();
+    assert.equal(await grid.locator("dt").count(),7);
+    assert.match(before,/→/);
+    assert.equal(await grid.locator("button").count(),0);
+    await recruit.locator('.recruit-classes [aria-pressed="false"]:enabled').first().click();
+    assert.notEqual(await grid.innerText(),before);
+    await recruit.getByTitle(preferred!,{exact:true}).click();
+    assert.equal(await grid.innerText(),before);
+    await recruit.getByText("Adjust points").click();
+    await grid.getByRole("button",{name:/Take a point/}).and(page.locator(":enabled")).first().click();
+    assert.match(await recruit.locator(".training").innerText(),/1 of /);
+    await recruit.getByText("Reset",{exact:true}).click();
+    assert.ok(await grid.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await page.locator(".recruit-choice button").first().click();
     await page.getByText(/Yes, sign/).first().click();
     await guide.getByText(/1 of 3/).waitFor();
