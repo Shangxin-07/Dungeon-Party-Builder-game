@@ -38,11 +38,21 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
         (rune!=="none" && !enchantment && !(weapon?weaponRunes:armourRunes).includes(rune)))
       throw new Error("Unknown item id "+id);
     const passives:PassiveEffect[] = [...raw.passives??[]];
-    const stat = (stat:"attack"|"armor"|"accuracy"|"initiative"|"evasion",amount:number) => {
+    const stat = (stat:"attack"|"spellPower"|"armor"|"accuracy"|"initiative"|"evasion",amount:number) => {
       if (amount) passives.push({type:"modifyStat",stat,amount});
     };
     const main = weapon ? "attack":"armor";
-    stat(main,quality-1-Math.floor(wear/6));
+    const grade = quality-1; // Common is the unmodified catalogue item.
+    stat(main,grade-Math.floor(wear/6));
+    if (weapon) {
+      if (raw.passives?.some(p=>p.type==="modifyStat" && p.stat==="spellPower" && p.amount>0))
+        stat("spellPower",grade);
+      // Exceptional craftsmanship adds a single handling bonus, retained at Masterwork.
+      if (quality>=3) {
+        if (raw.tags.includes("bow") || raw.tags.includes("crossbow")) stat("accuracy",1);
+        if (raw.tags.includes("dagger")) stat("initiative",1);
+      }
+    }
     if (material==="iron") stat(weapon?"accuracy":"evasion",1);
     if (material==="steel") stat(main,1);
     if (material==="silver") {

@@ -576,10 +576,12 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 | Complete | What the player can check |
 |---|---|
 | 231 | Prepare expedition → Equipment compares weapons beside Kit out without requiring a floor warning. Compare a spare with a stronger affordable Market option. If none is affordable, see the cheapest qualifying option and its shortfall. |
-| 232 | Inspect the change in hero totals and the abilities gained or lost. A fighter swapping a Sword for a Greatsword gains 6 attack and Cleave but loses Disarm, accuracy, initiative and evasion. A mage swapping a Fine Staff for an Iron-shod Staff gains 3 spell power with unchanged attack. |
+| 232 | Inspect the change in hero totals and the abilities gained or lost. A fighter swapping a Sword for a Greatsword gains 6 attack and Cleave but loses Disarm, accuracy, initiative and evasion. A mage swapping a Fine Staff for an Iron-shod Staff gains 2 spell power with unchanged attack. |
 | 233 | An exhausted perk pool shows Perks complete. When the class gains are the only change, Finish level records them and advances the queue. |
 | 234 | Track the perk and free point separately. Apply point handles a stat-only level. Class previews, milestone choices, preferred training and manual decisions remain available. |
 | 235 | Exercise levels 10–12, stocked and empty stores, a damaged Blacksmith, shared gold, an exhausted perk pool and both stat-only and perk-only levels. |
+
+[Weapon quality tests](../src/sim/weaponQuality.test.ts) check every grade from Poor to Masterwork. Each step adds 1 attack and, on weapons with innate spell power, 1 spell power. Exceptional bows and crossbows gain 1 accuracy. Exceptional daggers gain 1 initiative. Masterwork retains these handling bonuses. Wear still affects attack or armour only.
 
 [Weapon and progression tests](../src/ui/equipment235.test.ts) check real transactions and level history. [Browser checks](../scripts/equipmentChecks.ts) cover 320, 390, 1366 and 3840 pixels. Suggestions use familiar weapon types and compare against repaired equipment. Casters and healers prioritise spell power. Other heroes prioritise attack. The detailed Gear sheet still allows alternative builds. Prices, automatic Kit out rules and perk pools are unchanged.
 

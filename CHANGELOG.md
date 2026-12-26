@@ -4,6 +4,7 @@ Highlights by milestone, newest first. Commit links point to selected changes on
 
 ## M12.231–235 · Equipment and progression
 
+- Each quality step now adds 1 spell power as well as 1 attack to the Staff, Iron-shod Staff, Wand and Mace. Existing gear updates automatically. Exceptional and Masterwork bows and crossbows get 1 extra accuracy, and daggers get 1 extra initiative.
 - Find weapon upgrades beside Kit out in Prepare expedition → Equipment, even when the floor guide gives no warning. Compare a spare with an affordable Market option or see how much more gold you need.
 - Expand a weapon to see changes to attack, spell power, abilities and other bonuses. Check formation changes, displaced weapons, remaining gold and wages before buying. The hero’s Gear sheet also offers shortcuts to full comparisons.
 - If no new perk is available, use Apply point for a free stat point or Finish level to record the class gains. Growth, the roster and tutorial explain what’s left to do.

@@ -55,15 +55,15 @@ it("uses a cheaper affordable alternative and shows the actual shortfall when no
 
 it("prioritises actual spell power for a Fine Staff and preserves it in stores",()=>{
   const {t,h}=guild(12,"mage");
-  t.stash=["staff","staff","iron-sword","leather-armor","wand","wand"];
+  t.stash=["staff","staff","iron-sword","leather-armor","wand~2~plain~none~0","wand~2~plain~none~0"];
   const choices=weaponChoices(ix,t,h);
-  expect(choices.map(c=>c.id)).toEqual(["wand","iron-staff"]);
+  expect(choices.map(c=>c.id)).toEqual(["wand~2~plain~none~0","iron-staff"]);
   const staff=choices[1]!;
-  expect(staff.changes.find(c=>c.key==="spellPower")?.delta).toBe(3);
+  expect(staff.changes.find(c=>c.key==="spellPower")?.delta).toBe(2);
   expect(staff.changes.find(c=>c.key==="attack")).toBeUndefined();
   const next=staff.apply(t);
   expect(next.stash).toContain("staff~2~plain~none~0");
-  expect(heroSheet(ix,next.roster[0]!).derived.spellPower).toBe(heroSheet(ix,h).derived.spellPower+3);
+  expect(heroSheet(ix,next.roster[0]!).derived.spellPower).toBe(heroSheet(ix,h).derived.spellPower+2);
 });
 
 it("rechecks scarce stores and does not recommend replacing a worn weapon with its repaired twin",()=>{

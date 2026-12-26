@@ -44,7 +44,7 @@ export async function equipmentChecks(page:Page,load:(s:string)=>Promise<void>,f
       await button("Gear").tap();
       if(h===mage){
         await sheet.getByRole("button",{name:/Compare Iron-shod Staff/}).tap();
-        assert.match(await sheet.locator(".compare-work table").innerText(),/Spell power.*\+3/);
+        assert.match(await sheet.locator(".compare-work table").innerText(),/Spell power.*\+2/);
       }
       await page.keyboard.press("Escape");
     }
