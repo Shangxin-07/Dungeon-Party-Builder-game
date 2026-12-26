@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 import {endingChecks} from "./endingChecks";
+import {rotationChecks} from "./rotationChecks";
 import {studyQueueChecks} from "./studyQueueChecks";
 import {delegationChecks} from "./delegationChecks";
 import {raidChecks} from "./raidChecks";
@@ -123,6 +124,7 @@ try {
   };
   await delegationChecks(page,loadTown);
   await studyQueueChecks(page,loadTown);
+  await rotationChecks(page,loadTown);
   await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);
   await letterChecks(page,loadTown);

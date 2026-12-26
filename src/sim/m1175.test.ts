@@ -78,14 +78,14 @@ it("uses the winch for rescue searches and accounts for every hour",()=>{
   expect(Object.values(urgent.activity!).reduce((a,b)=>a+b,0)).toBeCloseTo(urgent.hours!,1);
 });
 
-it("splits every full hall into disjoint half-rosters",()=>{
+it("fits two disjoint crews and reserves at every hall level",()=>{
   const t=guild();
   for(let level=1;level<=6;level++){
     t.buildings["guild-hall"]=level;
     const size=partySlots(ix,t);
-    expect(rosterSize(ix,t)).toBe(2*size);
+    expect(rosterSize(ix,t)).toBe(2*size+Math.floor(size/2));
     const heroes=t.roster;
-    t.roster=Array.from({length:2*size},(_,i)=>({...heroes[i%4]!,id:"hero"+i}));
+    t.roster=Array.from({length:rosterSize(ix,t)},(_,i)=>({...heroes[i%4]!,id:"hero"+i}));
     const teams=rotation(ix,t)!;
     expect(teams.map(team=>team.length)).toEqual([size,size]);
     expect(new Set(teams.flat().map(h=>h.id)).size).toBe(2*size);

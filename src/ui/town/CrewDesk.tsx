@@ -1,3 +1,4 @@
+import {RotationPanel} from "./RotationPanel";
 import { useState } from "react";
 import { bestClass, trainRecruit, type Hero } from "../../sim/hero";
 import { openClasses } from "../../sim/training";
@@ -64,12 +65,13 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
   return <section className={"crew-desk"+(place?" recruiting":"")} aria-label="Crew planning">
     <div className="crew-files">
       <h2>Plan the rotation</h2>
-      <p>Guild {t.roster.length}/{count} · Two crews of {limit} · {pool.length} unassigned at home
+      <p>Guild {t.roster.length}/{count} · Two crews of {limit} + {count-2*limit} reserves · {pool.length} unassigned at home
         {spots>0&&prices.length>0&&<> · Signing from {prices[0]} gold each before kit</>}</p>
       {!!planned.length&&<p>Recruitment gaps · {Array.from(new Set(planned)).map(id=>planned.filter(x=>x===id).length+" × "+ix.cls(id).name).join(" · ")}
-        {spots>0&&prices.length>0&&!t.freeHires&&<> · About {spots*prices[0]!} gold for {spots} at today’s lowest fee, plus kit</>}</p>}
+        {spots>0&&prices.length>0&&!t.freeHires&&<> · About {Math.min(spots,planned.length)*prices[0]!} gold for {Math.min(spots,planned.length)} at today’s lowest fee, plus kit</>}</p>}
       {t.roster.some(h=>!h.porter&&!members.includes(h))&&
         <button className="btn" onClick={()=>showFold("roster","roster-heading")}>Train the miners in Roster</button>}
+      <RotationPanel town={t} act={act}/>
       <div role="status">{notice}</div>
       <div className="crew-pair">
       {Array.from({length:t.parties.length+(t.parties.length<2?1:0)},(_,slot)=>{

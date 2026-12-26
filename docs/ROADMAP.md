@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.165 · Research queues** · [Audit and three town concepts](M12.1.md) · **Next up · M12.166–170, crew rotations**
+**M12.170 · Crew rotations** · [Audit and three town concepts](M12.1.md) · **Next up · M12.171–175, spending forecasts and stop conditions**
 
 ## M12 · Bringing the world to life
 
@@ -39,7 +39,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 151–155 | Optional delegation · complete | Choose daily repairs and supply targets, preview the shared budget and override orders. |
 | 156–160 | Workshop standing orders · complete | Keep a reserve of crafted goods, check shortages and give urgent manual work priority. |
 | 161–165 | Research queues · complete | Prioritise monster tiers, shard surveys and individual finds. Show missing evidence and preserve named desk assignments. |
-| 166–175 | Further delegation | Rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
+| 166–170 | Crew rotations · complete | Compare saved crews, leave, recovery, staffing and the wall. Allow extra room for relief or porters. |
+| 171–175 | Spending forecasts and stop conditions | Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
 ### First implementation sequence
@@ -391,9 +392,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Simulation checks](../src/sim/studyQueue.test.ts) cover two desks sharing a day, blocked surveys, shelf finds and progress from other sources. [Browser checks](../scripts/studyQueueChecks.ts) exercise priority changes, reload and manual overrides at phone through 4K widths.
 
+### M12.166–170 · Crew rotations
+
+| Step | Delivered |
+| --- | --- |
+| 166 | Compare all saved crews or select up to two without shared heroes. Open the same advice from Crews and Saved orders. |
+| 167 | Check leave, expected returns, injuries, HP, fatigue, kit and command. Show full-rest estimates and keep searches manual. |
+| 168 | Prefer fewer disruptions to posts, workshop jobs and Library desks. Then favour the longest wait since a recorded trip, then lower fatigue. |
+| 169 | Compare the wall after departure with the forecast and announced attacks. Hold recommendations when the wall would be short. The player still decides. |
+| 170 | Guild Hall levels now hold 10, 12, 15, 20, 25 and 30 residents. Two planned crews leave 2, 2, 3, 4, 5 and 6 places respectively for relief or porters. |
+
+[Rotation tests](../src/ui/rotationAdvice.test.ts) cover a four-hero expedition with two porters, staff cover, leave and siege warnings. [Browser checks](../scripts/rotationChecks.ts) verify selection, reload and navigation at phone, laptop and 4K widths.
+
 ### Next work
 
-- **166–170** · Crew rotations. Recommend the next rested crew and explain leave, staffing and defence constraints before departure.
+- **171–175** · Spending forecasts and stop conditions. Show likely costs, explain when delegation will stop and keep overrides within reach.
 
 ### M12.40 · Screen checks
 

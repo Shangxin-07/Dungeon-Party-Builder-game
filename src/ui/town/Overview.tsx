@@ -136,6 +136,7 @@ export function Overview({town,needs,read,onCrews}:{town:TownState;onCrews?:()=>
         {shops.map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
           {s.name} · {s.paused&&<strong className="warn">Paused · </strong>}{s.job&&s.job+" · "}{s.status} →</button>)}</div>
       </details>
+      {onCrews&&town.parties.length>1&&<button onClick={onCrews}>Review rotation →</button>}
       <ServicesLink town={town}/>
       <button onClick={()=>showFold("delegation","delegation-heading")}>Delegation · {delegationStatus(town)}</button>
       {[["Town map","townmap"],["Buildings","buildings"],["Posts","posts"],["Workshops","workshops"],

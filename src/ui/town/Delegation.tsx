@@ -88,6 +88,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
       </section>
     </div>
     <button className="btn" onClick={()=>showFold("research","research-heading")}>Research queue · manage separately →</button>
+    {t.parties.length>1&&<button className="btn" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review crew rotation →</button>}
     <h3>Workshop standing orders</h3>
     <p>Choose one recipe per workshop. Each staffed workshop with an empty queue starts one whole batch below target, in the order shown. Queued output counts towards both workshop and shopping targets. Pausing stops new orders. Paid work continues.</p>
     <div className="order-grid">

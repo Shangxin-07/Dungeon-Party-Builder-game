@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.166–170 · Crew rotations
+
+- Open Review rotation in Town or visit Guild → Crews. Compare all saved crews or choose a pair. See who needs rest, who is on leave and when crews are expected home.
+- Check which jobs would pause and how much defence would remain. The recommendation accounts for announced attacks and civilian workshop cover. You still choose when to send a crew.
+- A level 1 Guild Hall now holds ten residents. Keep two crews of four and hire two substitutes, two porters or one of each. Higher levels add more reserve places. Party planning sizes and command rules stay the same.
+- See shared porters before sending a crew. Use Temporary changes for one-trip cover without overwriting a saved lineup.
+
 ## M12.161–165 · Research queues
 
 - Open Research from Town or Delegation and choose what the Library works on next. Queue one monster tier, a shard survey or a particular find from the shelf.

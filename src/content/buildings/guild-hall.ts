@@ -1,16 +1,12 @@
 import { defineBuilding } from "../types";
 
-/**
- * The Guild Hall sets the most heroes that can go down together and how many
- * the guild can keep (DESIGN.md §8). Since M7.05 a party's leader decides how
- * many follow orders well (§17.5); the hall is the hard cap. More levels are
- * just more rows.
- */
+/** Two planned crews plus half a crew (rounded down) for relief and town duty.
+ * Command governs larger expeditions. Porters still take a roster place. */
 export default defineBuilding({
   id: "guild-hall",
   name: "Guild Hall",
   group: "guild",
-  blurb: "Where parties are put together. A bigger hall means bigger parties.",
+  blurb: "Room for two crews and reserves for leave, injuries and town duty.",
   startLevel: 1,
   raidProof: true,
   levels: [
@@ -21,40 +17,40 @@ export default defineBuilding({
       cost: 0,
       materials: { timber: 6 },
       days: 3,
-      summary: "8 on the roster, parties planned for 4",
+      summary: "10 on the roster · two crews of 4 plus 2 reserves",
       effects: [
         { type: "partySlots", amount: 4 },
-        { type: "rosterSize", amount: 8 },
+        { type: "rosterSize", amount: 10 },
       ],
     },
     {
       cost: 300,
       materials: { timber: 6 },
       days: 3,
-      summary: "10 on the roster, parties planned for 5",
+      summary: "12 on the roster · two crews of 5 plus 2 reserves",
       effects: [
         { type: "partySlots", amount: 5 },
-        { type: "rosterSize", amount: 10 },
+        { type: "rosterSize", amount: 12 },
       ],
     },
     {
       cost: 600,
       materials: { "iron-ore": 6, "spider-silk": 3 },
       days: 5,
-      summary: "12 on the roster, parties planned for 6",
+      summary: "15 on the roster · two crews of 6 plus 3 reserves",
       effects: [
         { type: "partySlots", amount: 6 },
-        { type: "rosterSize", amount: 12 },
+        { type: "rosterSize", amount: 15 },
       ],
     },
     {
       cost: 1000,
       materials: { "iron-ore": 10, "spider-silk": 6 },
       days: 7,
-      summary: "16 on the roster, parties planned for 8",
+      summary: "20 on the roster · two crews of 8 plus 4 reserves",
       effects: [
         { type: "partySlots", amount: 8 },
-        { type: "rosterSize", amount: 16 },
+        { type: "rosterSize", amount: 20 },
       ],
     },
     {
@@ -62,10 +58,10 @@ export default defineBuilding({
       cost: 2000,
       materials: { "iron-ore": 12, "deep-silver": 4, glowcap: 6 },
       days: 9,
-      summary: "20 on the roster, parties planned for 10",
+      summary: "25 on the roster · two crews of 10 plus 5 reserves",
       effects: [
         { type: "partySlots", amount: 10 },
-        { type: "rosterSize", amount: 20 },
+        { type: "rosterSize", amount: 25 },
       ],
     },
     {
@@ -74,10 +70,10 @@ export default defineBuilding({
       materials: { "iron-ore": 12, "deep-silver": 6, planks: 12 },
       days: 10,
       renown: 45,
-      summary: "24 on the roster, parties planned for 12",
+      summary: "30 on the roster · two crews of 12 plus 6 reserves",
       effects: [
         { type: "partySlots", amount: 12 },
-        { type: "rosterSize", amount: 24 },
+        { type: "rosterSize", amount: 30 },
       ],
     },
   ],

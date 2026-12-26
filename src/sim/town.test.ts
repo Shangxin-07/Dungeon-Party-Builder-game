@@ -67,7 +67,7 @@ describe("a new town", () => {
     ).toBeGreaterThanOrEqual(3);
     expect(t.freeHires).toBe(0);
     expect(partySlots(ix, t)).toBe(4);
-    expect(rosterSize(ix, t)).toBe(8);
+    expect(rosterSize(ix, t)).toBe(10);
     expect(t.party).toHaveLength(4);
     // Kitted out from the store room: every hero has a weapon.
     for (const h of t.roster) expect(h.equipment.weapon).toBeDefined();
@@ -137,7 +137,7 @@ describe("town actions", () => {
     expect(t.roster.at(-1)!.classId).toBe("scout");
     expect(t.gold).toBe(10_000 - rules.hireCost);
     expect(t.recruits.map((h) => h.id)).not.toContain(recruit.id);
-    while (t.roster.length < 8) {
+    while (t.roster.length < rosterSize(ix,t)) {
       if (!t.recruits.length) t = rest(ix, t, heroNames);
       t = hire(ix, t, t.recruits[0]!.id);
     }
@@ -210,16 +210,16 @@ describe("town actions", () => {
     t = build(t, "guild-hall");
     expect(t.gold).toBe(1000 - rules.hireCost - 300);
     expect(partySlots(ix, t)).toBe(5);
-    expect(rosterSize(ix, t)).toBe(10);
+    expect(rosterSize(ix, t)).toBe(12);
     t = toggleParty(ix, t, fifth.id);
     expect(t.party).toHaveLength(5);
     t = build(build({ ...t, gold: 1600 }, "guild-hall"), "guild-hall");
     expect(partySlots(ix, t)).toBe(8);
-    expect(rosterSize(ix, t)).toBe(16);
+    expect(rosterSize(ix, t)).toBe(20);
     // M7.05: a fifth level, for parties of ten.
     t = build({ ...t, gold: 2000 }, "guild-hall");
     expect(partySlots(ix, t)).toBe(10);
-    expect(rosterSize(ix, t)).toBe(20);
+    expect(rosterSize(ix, t)).toBe(25);
     // M8.19: the sixth waits for the guild's name to spread.
     const rich = { ...t, gold: 9999, materials: { "iron-ore": 12, "deep-silver": 6, planks: 12 } };
     expect(() => upgrade(ix, rich, "guild-hall")).toThrow(/Renown/);
@@ -328,7 +328,7 @@ describe("launching a party", () => {
 });
 
 describe("parties on file", () => {
-  /** A town with all eight roster slots filled, as two parties of four. */
+  /** Two parties of four with space for two reserves. */
   const eightHeroes = () => {
     let t = { ...fresh(), gold: 1000 };
     while (t.roster.length < 8) {
