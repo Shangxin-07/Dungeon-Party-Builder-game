@@ -1,0 +1,9 @@
+.study-queue {max-width:52rem;min-width:0;padding:.85rem;line-height:1.45;overflow-wrap:anywhere;background:#162536;color:#f4eddf;border:1px solid #54697b;border-radius:.65rem;margin:.6rem 0}
+.study-queue h3 {margin:0;color:#ffda95;font:bold 1.15rem Georgia,serif}
+.study-queue p {margin:.5rem 0}
+.study-queue select,.study-select {box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;color:#fff1de;background:#0e1925;font:inherit;border:1px solid #9c8862;border-radius:.4rem;padding:.4rem}
+.study-queue ol {padding:0;margin:.6rem 0;list-style:none;display:grid;gap:.5rem}
+.study-queue li {border:1px solid #536a80;border-radius:.4rem;padding:.7rem;min-width:0}
+.study-queue li strong {color:#ffda95}
+.study-queue li div {display:flex;flex-wrap:wrap;gap:.4rem}
+.study-queue button {min-height:44px;white-space:normal}

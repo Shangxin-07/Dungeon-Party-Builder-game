@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.161–165 · Research queues
+
+- Open Research from Town or Delegation and choose what the Library works on next. Queue one monster tier, a shard survey or a particular find from the shelf.
+- See which reports or studies a survey needs, who can work today and how long the current priority should take. A blocked survey keeps its place while researchers work on the next available topic.
+- Move urgent work first, pause the queue or assign someone a specific topic. Progress stays with the topic. Automatic study resumes when the queue empties.
+- Existing desks keep their assignments. Paid research still needs your approval.
+
 ## M12.156–160 · Workshop standing orders
 
 - Choose a recipe and target for each workshop in Town → Delegation. For example, keep four sets of iron bands in store for gate repairs.

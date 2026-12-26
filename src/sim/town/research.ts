@@ -40,7 +40,7 @@ import { standing, built, findHero, total } from "./read";
 import { book, edit, listWords, news, roll } from "./internal";
 import { leaveBench } from "./workshops";
 import { shardPlaces, stoneName } from "../shards";
-import { shardStudyOpen, studyShard } from "./shards";
+import { shardTaken, shardStudyOpen, studyShard } from "./shards";
 
 /** Research desks the Library has (0 until it's built). */
 export const researchDesks = (ix: Index, town: TownState) => total(ix, town, "researchDesks");
@@ -186,10 +186,77 @@ export function assignDesk(
 export const deskOf = (town: TownState, heroId: string): Desk | undefined =>
   town.research.desks.find((d) => d.hero === heroId);
 
-/** The topic a desk works on today: its own if still open, else the nearest done. */
-export function deskTopic(ix: Index, town: TownState, desk: Desk): Topic | undefined {
-  const open = researchTopics(ix, town).filter((x) => !x.done);
-  return open.find((x) => x.id === desk.topic) ?? open[0];
+/** A queue entry ends at the next milestone, even when fieldwork gets there first. */
+export function studyOptions(ix:Index,t:TownState,topics=researchTopics(ix,t)){
+  const options=topics.filter(x=>!x.done).map(topic=>({
+    topic,blocked:undefined as string|undefined,prerequisites:[] as string[],
+    label:topic.kind==="monster"?topic.name+" · "+TIER_NAMES[topic.tier!+1]:
+      topic.kind==="shelf"?topic.name+" · "+topic.id.slice(6):topic.name,
+  }));
+  const cases=fieldCases(ix,t);
+  for(const [id,{set,source}] of shardPlaces(ix)){
+    if(source.kind!=="library"||!shardSetOpen(t.dungeon.floors.length,set)||
+      shardTaken(t,id)||t.shards[id]?.lead!==undefined||topics.some(x=>x.id==="shard:"+id))continue;
+    const prerequisites=source.monsters.filter(m=>monsterTier(ix,t,m)<2);
+    const missing=prerequisites.map(m=>{
+      const evidence=cases.find(c=>c.id===m);
+      const name=ix.monster(m).name;
+      if(evidence)return name+" · floor "+evidence.floor+" reports "+Math.min(3,evidence.count)+"/3"+
+        (evidence.count>=3?" · investigate below":"");
+      return (monsterTier(ix,t,m)?"Study ":"Encounter ")+name;
+    });
+    const name="Where a "+ix.item(set.item).name+" lies · floor "+source.floor;
+    options.push({topic:{id:"shard:"+id,name,kind:"shard",points:t.shards[id]?.points??0,
+      need:source.points,done:false,unlocks:source.hint},label:name,prerequisites,blocked:missing.join(" · ")});
+  }
+  return options;
+}
+
+export function studyQueue(ix:Index,t:TownState,options=studyOptions(ix,t)){
+  return (t.research.priorities??[]).flatMap(entry=>{
+    const option=options.find(x=>x.topic.id===entry.id);
+    return option&&option.topic.points<entry.goal?[{...option,entry}]:[];
+  });
+}
+
+type PriorityAction="add"|"first"|"up"|"down"|"remove";
+export function changePriority(ix:Index,town:TownState,id:string,action:PriorityAction){
+  if(town.closed||town.camp)throw new TownError("Requires an active guild.");
+  const options=studyOptions(ix,town);
+  const entries=studyQueue(ix,town,options).map(x=>x.entry);
+  const index=entries.findIndex(e=>e.id===id);
+  if(action==="add"){
+    const selected=options.find(o=>o.topic.id===id);
+    if(!selected||index!==-1)throw new TownError("Choose an unfinished topic outside the queue.");
+    entries.push({id,goal:selected.topic.need});
+  }else{
+    if(index<0)throw new TownError("That priority is no longer queued.");
+    const entry=entries.splice(index,1)[0]!;
+    if(action!=="remove"){
+      const next=action==="first"?0:action==="up"?index-1:index+1;
+      entries.splice(Math.max(0,next),0,entry);
+    }
+  }
+  const t=edit(town);
+  t.research.priorities=entries;
+  if(!entries.length)delete t.research.paused;
+  return t;
+}
+
+export function pauseQueue(town:TownState,paused:boolean){
+  const t=edit(town);
+  t.research.paused=paused;
+  return t;
+}
+
+/** Re-evaluate after each researcher so a second desk can take a newly unlocked survey. */
+export function deskTopic(ix: Index, town: TownState, desk: Desk,topics=researchTopics(ix,town),
+  queue=town.research.priorities?.length?studyQueue(ix,town,studyOptions(ix,town,topics)):[]): Topic | undefined {
+  const open=topics.filter(x=>!x.done);
+  const assigned=open.find(x=>x.id===desk.topic);
+  if(assigned)return assigned;
+  if(queue.length)return town.research.paused?undefined:queue.find(x=>!x.blocked)?.topic;
+  return open[0];
 }
 
 /** Add points to a monster's research; news when it reaches a new tier. */
@@ -263,6 +330,7 @@ function identify(ix: Index, t: TownState, piece: ShelfItem, by: string): void {
 /** A day at the Library (end of each day): every researcher at home studies. */
 export function studyDay(ix: Index, t: TownState, away: ReadonlySet<string>): void {
   const r = t.research;
+  if(r.priorities?.length)tidyQueue(ix,t);
   if (!r.desks.length) return;
   t.research = r;
   const rules = ix.lib.research;
@@ -292,6 +360,16 @@ export function studyDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
         news(t, `${h.name} reached level ${h.level} at the Library.`, "good");
       }
     }
+  }
+  if(r.priorities?.length)tidyQueue(ix,t);
+}
+
+function tidyQueue(ix:Index,t:TownState){
+  const active=studyQueue(ix,t);
+  if(active.length)t.research.priorities=active.map(x=>x.entry);
+  else{
+    delete t.research.priorities;
+    delete t.research.paused;
   }
 }
 

@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 51;
+export const TOWN_VERSION = 52;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -529,6 +529,8 @@ export type HaulChoice = "sell" | "salvage" | "keep" | "research";
  * "shelf:<id>" for a find waiting on the shelf.
  */
 export interface ResearchState {
+  priorities?: {id:string;goal:number}[];
+  paused?:boolean;
   /** Research points put into each monster so far, by monster id. */
   monsters: Record<string, number>;
   /** Finds from the haul waiting on the Library shelf to be studied, oldest first. */

@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 import {endingChecks} from "./endingChecks";
+import {studyQueueChecks} from "./studyQueueChecks";
 import {delegationChecks} from "./delegationChecks";
 import {raidChecks} from "./raidChecks";
 import {caseChecks} from "./caseChecks";
@@ -121,6 +122,7 @@ try {
     await nav.waitFor();
   };
   await delegationChecks(page,loadTown);
+  await studyQueueChecks(page,loadTown);
   await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);
   await letterChecks(page,loadTown);

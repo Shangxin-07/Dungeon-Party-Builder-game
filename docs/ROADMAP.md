@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.160 · Workshop standing orders** · [Audit and three town concepts](M12.1.md) · **Next up · M12.161–165, research queues**
+**M12.165 · Research queues** · [Audit and three town concepts](M12.1.md) · **Next up · M12.166–170, crew rotations**
 
 ## M12 · Bringing the world to life
 
@@ -38,7 +38,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 146–150 | Endings · complete | Remember the crews, compare the last decision and revisit the guild’s history. |
 | 151–155 | Optional delegation · complete | Choose daily repairs and supply targets, preview the shared budget and override orders. |
 | 156–160 | Workshop standing orders · complete | Keep a reserve of crafted goods, check shortages and give urgent manual work priority. |
-| 161–175 | Further delegation | Research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
+| 161–165 | Research queues · complete | Prioritise monster tiers, shard surveys and individual finds. Show missing evidence and preserve named desk assignments. |
+| 166–175 | Further delegation | Rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
 ### First implementation sequence
@@ -378,9 +379,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Production tests](../src/sim/production.test.ts) cover shared inputs, refunds, linked components and stock replenishment. [Browser checks](../scripts/delegationChecks.ts) exercise the saved target and urgent work from phone to 4K.
 
+### M12.161–165 · Research queues
+
+| Step | Delivered |
+| --- | --- |
+| 161 | Open Research from Town or Delegation. Queue an individual shelf find, a monster’s next tier or a shard survey. |
+| 162 | Show missing field reports and offer a shortcut to queue known prerequisite monsters. Blocked surveys retain their place. |
+| 163 | Show available researchers, their combined pace and the active priority’s estimated duration. Recheck after each desk works. |
+| 164 | Move urgent work first, reorder, remove or pause without losing points. Named assignments continue independently. |
+| 165 | Restore priorities after reload, retire completed milestones and resume automatic study when the list empties. Paid commissions remain manual. |
+
+[Simulation checks](../src/sim/studyQueue.test.ts) cover two desks sharing a day, blocked surveys, shelf finds and progress from other sources. [Browser checks](../scripts/studyQueueChecks.ts) exercise priority changes, reload and manual overrides at phone through 4K widths.
+
 ### Next work
 
-- **161–165** · Research queues. Choose study priorities, show which projects need evidence or staff and allow an urgent change of subject.
+- **166–170** · Crew rotations. Recommend the next rested crew and explain leave, staffing and defence constraints before departure.
 
 ### M12.40 · Screen checks
 
