@@ -1,6 +1,9 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {onboardingChecks} from "./onboardingChecks";
 import {endingChecks} from "./endingChecks";
+import {spendingChecks} from "./spendingChecks";
+import {rotationChecks} from "./rotationChecks";
 import {studyQueueChecks} from "./studyQueueChecks";
 import {delegationChecks} from "./delegationChecks";
 import {raidChecks} from "./raidChecks";
@@ -123,6 +126,8 @@ try {
   };
   await delegationChecks(page,loadTown);
   await studyQueueChecks(page,loadTown);
+  await rotationChecks(page,loadTown);
+  await spendingChecks(page,loadTown);
   await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);
   await letterChecks(page,loadTown);
@@ -312,6 +317,7 @@ try {
   await studyCheck(page);
   await portraitChecks(page,save);
   await campChecks(page);
+  await onboardingChecks(page);
   assert.deepEqual(errors,[]);
   console.log("Scale, dialog and saved preferences passed");
 } finally {

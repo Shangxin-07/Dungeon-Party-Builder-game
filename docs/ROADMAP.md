@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.165 · Research queues** · [Audit and three town concepts](M12.1.md) · **Next up · M12.166–170, crew rotations**
+**M12.180 · From camp to first report** · [Audit and three town concepts](M12.1.md) · **Next up · M12.181–185, keyboard and focus**
 
 ## M12 · Bringing the world to life
 
@@ -39,8 +39,10 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 151–155 | Optional delegation · complete | Choose daily repairs and supply targets, preview the shared budget and override orders. |
 | 156–160 | Workshop standing orders · complete | Keep a reserve of crafted goods, check shortages and give urgent manual work priority. |
 | 161–165 | Research queues · complete | Prioritise monster tiers, shard surveys and individual finds. Show missing evidence and preserve named desk assignments. |
-| 166–175 | Further delegation | Rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
-| 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
+| 166–170 | Crew rotations · complete | Compare saved crews, leave, recovery, staffing and the wall. Allow extra room for relief or porters. |
+| 171–175 | Spending forecasts and stop conditions · complete | Forecast seven nights, cap rolling spending, protect wages and upkeep, and review automatic holds. |
+| 176–180 | First expedition guide · complete | Follow both opening paths through crew preparation, departure and the first report. |
+| 181–200 | Accessibility and release | Test both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
 ### First implementation sequence
 
@@ -391,9 +393,47 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Simulation checks](../src/sim/studyQueue.test.ts) cover two desks sharing a day, blocked surveys, shelf finds and progress from other sources. [Browser checks](../scripts/studyQueueChecks.ts) exercise priority changes, reload and manual overrides at phone through 4K widths.
 
+### M12.166–170 · Crew rotations
+
+| Step | Delivered |
+| --- | --- |
+| 166 | Compare all saved crews or select up to two without shared heroes. Open the same advice from Crews and Saved orders. |
+| 167 | Check leave, expected returns, injuries, HP, fatigue, kit and command. Show full-rest estimates and keep searches manual. |
+| 168 | Prefer fewer disruptions to posts, workshop jobs and Library desks. Then favour the longest wait since a recorded trip, then lower fatigue. |
+| 169 | Compare the wall after departure with the forecast and announced attacks. Hold recommendations when the wall would be short. The player still decides. |
+| 170 | Guild Hall levels now hold 10, 12, 15, 20, 25 and 30 residents. Two planned crews leave 2, 2, 3, 4, 5 and 6 places respectively for relief or porters. |
+
+[Rotation tests](../src/ui/rotationAdvice.test.ts) cover a four-hero expedition with two porters, staff cover, leave and siege warnings. [Browser checks](../scripts/rotationChecks.ts) verify selection, reload and navigation at phone, laptop and 4K widths.
+
+### M12.171–175 · Spending forecasts and stop conditions
+
+| Step | Delivered |
+| --- | --- |
+| 171 | View seven nights in Accounts or preview draft changes in Delegation. Show pay shortfalls, waived upkeep and the following morning’s orders. |
+| 172 | Apply a rolling seven-day limit alongside the daily limit. Show remaining allowance and when the oldest charge expires. Refunds do not reset either cap. |
+| 173 | Optionally protect seven days of full-roster retainers, outstanding shares and a week of upkeep. Keep any higher minimum balance. |
+| 174 | Hold new orders while shares are unpaid or a siege is pending. Resume automatically when clear. Existing workshop jobs continue. |
+| 175 | Review a one-time approval without lifting the hold or bypassing financial limits. Preserve existing orders on older saves. |
+
+[Forecast tests](../src/sim/spending.test.ts) compare quiet turns, scheduled returns, wages, upkeep, production and spending controls. [Browser checks](../scripts/spendingChecks.ts) verify the Accounts route, overrides and reload from phone to 4K.
+
+The forecast assumes existing buildings, staffing and public return dates. It excludes future income, new haul shares, further wear and raid outcomes. Free research and crew recommendations stay independent of spending rules.
+
+### M12.176–180 · From camp to first report
+
+| Step | Delivered |
+| --- | --- |
+| 176 | Give camp jobs and building prompts direct destinations. Keep the Hall accessible when saving for an optional fifth miner. |
+| 177 | Resume at training when the Hall opens, or start with free hires after skipping the camp. Explain the difference between signing a porter and adding a combatant. |
+| 178 | Name adventurers who need a proper weapon. Link to kit, orders and departure review without buying or sending on the player's behalf. |
+| 179 | Carry the guide across destinations. Show today's date and the expected return while a crew is away. Leave the player's chosen page open. |
+| 180 | Connect the first report to pending haul choices and move on when there is nothing to settle. Preserve the tour position across reloads. |
+
+[Browser checks](../scripts/onboardingChecks.ts) use a fresh camp at 360px through the opening of the Hall, then a quick start at 360px and 1366px through hiring, kit, departure, report, reload and settlement. [Guide tests](../src/ui/tutorial.test.ts) cover alternate routes and a return without loot.
+
 ### Next work
 
-- **166–170** · Crew rotations. Recommend the next rested crew and explain leave, staffing and defence constraints before departure.
+- **181–185** · Keyboard and focus. Check tab order, visible focus, destination jumps, modal cancellation and returning to the initiating control.
 
 ### M12.40 · Screen checks
 

@@ -242,6 +242,8 @@ Six is the planned cap for now. More levels are just more rows of data.
 >
 > **Changed in M7.10:** the Guild Hall no longer caps the party. Mike promoted two porters going with a party of four and they were locked out, though the leader had command to spare. Any number of heroes can go; past the leader's command the party is unruly (disobeying, deserting) as in §17.5, and fights grow +18% per fighter over 3. The hall's 4 / 5 / 6 / 8 / 10 is now only the size it plans for: new hires and trained heroes join the next party until it's that big, and a porter trained while going with the party stays in it as a hero. The roster size is the real limit.
 
+> **M12.170 · Crew rotations.** Guild Hall levels plan for 4, 5, 6, 8, 10 and 12 heroes per crew. Each roster fits two such crews plus half a crew rounded down. Reserve places are ordinary roster places. Up to two hired porters can accompany a crew. Trained substitutes keep their combat roles. Rotation advice uses saved orders and leaves departure to the player.
+
 ### Buildings
 
 - Buildings cost a **one-off** price, with no upkeep.

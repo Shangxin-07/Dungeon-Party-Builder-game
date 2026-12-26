@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { heroNames, library } from "../content";
 import { tutorialSteps } from "../content/tutorial";
 import { indexLibrary } from "../sim/library";
-import { autoStart, newTown, type TownState } from "../sim/town";
+import { autoStart, hirePorter, newTown, type TownState } from "../sim/town";
 import { FOLD_TAB } from "./town/needs";
 import { currentStep } from "./tutorial/checks";
 import { progressFor } from "./tutorial/progress";
@@ -36,7 +36,7 @@ describe("the first-delve tutorial", () => {
 
   it("skips the camp steps for a game that skipped the opening", () => {
     const t = newTown(ix, heroNames, 1);
-    expect(at(t, 1)).toBe("townbar");
+    expect(at(t, 1)).toBe("first-hires");
     expect(at(t, indexOf("townbar") + 1)).toBe("first-hires");
     const hired = autoStart(ix, t);
     expect(at(hired, indexOf("townbar") + 1)).toBe(at(hired, indexOf("party")));
@@ -97,4 +97,46 @@ it("retires first-trip prompts after repeat returns and graduates after promotio
   expect(at(t,indexOf("debrief"))).toBe("watch-xp");
   t.roster[0]!.level=2;
   expect(at(t,indexOf("debrief"))).toBeUndefined();
+});
+
+it("keeps a porter out of the first crew count and reports remaining signings",()=>{
+  const t=newTown(ix,heroNames,4,{skipOpening:true});
+  const hired=hirePorter(ix,t,t.recruits[0]!.id);
+  expect(at(hired)).toBe("first-hires");
+  const hint=guide(ix,hired,tutorialSteps[indexOf("first-hires")]!);
+  expect(hint.title).toContain("0 of 3");
+  expect(hint.todo).toContain("3 free signings");
+  expect(at({...hired,freeHires:0})).toBe("recruits");
+});
+
+it("offers the Hall while saving for an optional hire and keeps waiting on the day control",()=>{
+  const t=newTown(ix,heroNames,4,{camp:true});
+  t.buildings.palisade=1;
+  t.posts.salvage=t.roster.slice(0,3).map(h=>h.id);
+  t.posts.seam=[t.roster[3]!.id];
+  t.gold=0;
+  t.recruits=newTown(ix,heroNames,5).recruits;
+  const hint=guide(ix,t,tutorialSteps[indexOf("build")]!);
+  expect(hint.offerHall).toBe(true);
+  expect(hint.fold).toBeUndefined();
+  expect(hint.target).toBe(".next-day");
+});
+
+it("skips settlement after an empty return even when the opening tour never advanced",()=>{
+  const t=autoStart(ix,newTown(ix,heroNames,4));
+  t.trips=[{name:"Dawn watch"}] as TownState["trips"];
+  expect(at(t)).toBe("debrief");
+  const hint=guide(ix,t,tutorialSteps[indexOf("debrief")]!);
+  expect(hint.title).toContain("Dawn watch");
+  expect(hint.text).toContain("No haul");
+  expect(at(t,indexOf("haul"))).toBe("again");
+});
+
+it("does not claim the crew or coins returned on a witness account",()=>{
+  const t=autoStart(ix,newTown(ix,heroNames,4));
+  t.trips=[{account:{by:"Pell",floor:1,room:2}}] as TownState["trips"];
+  const hint=guide(ix,t,tutorialSteps[indexOf("debrief")]!);
+  expect(hint.title).toContain("Pell");
+  expect(hint.text).toContain("missing crew");
+  expect(hint.text).not.toContain("treasury");
 });

@@ -2,6 +2,27 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.176–180 · From camp to first report
+
+- The guided tour follows you out of the Guild. Use the short prompt on Town, Crews and Debrief to find the next action or end the tour.
+- See when you can go straight to the Guild Hall instead of saving for another miner. Skip the opening to start with free hires and see how a porter affects the count.
+- Check who needs a weapon, review orders and confirm departure. The guide names the crew and expected return day while they are below.
+- Read the first report and see how many items need a decision. If there is no haul, go straight to planning the next trip.
+
+## M12.171–175 · Spending forecasts and stop conditions
+
+- See the next seven nights in Accounts and preview changes in Delegation. Check wages, overdue shares, upkeep and morning orders before committing gold. The estimate leaves out future loot and raid costs.
+- Set a rolling seven-day spending limit or put aside a week of wages for the full roster plus arrears and upkeep. See when the oldest charge drops out.
+- Hold new orders during a siege or while shares are unpaid. Paid jobs continue. Approve one run within your limits or wait for orders to resume automatically.
+- All new controls start off. Existing saves keep their daily orders and spending history.
+
+## M12.166–170 · Crew rotations
+
+- Open Review rotation in Town or visit Guild → Crews. Compare all saved crews or choose a pair. See who needs rest, who is on leave and when crews are expected home.
+- Check which jobs would pause and how much defence would remain. The recommendation accounts for announced attacks and civilian workshop cover. You still choose when to send a crew.
+- A level 1 Guild Hall now holds ten residents. Keep two crews of four and hire two substitutes, two porters or one of each. Higher levels add more reserve places. Party planning sizes and command rules stay the same.
+- See shared porters before sending a crew. Use Temporary changes for one-trip cover without overwriting a saved lineup.
+
 ## M12.161–165 · Research queues
 
 - Open Research from Town or Delegation and choose what the Library works on next. Queue one monster tier, a shard survey or a particular find from the shelf.

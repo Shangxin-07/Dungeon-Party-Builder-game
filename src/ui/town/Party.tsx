@@ -1,3 +1,4 @@
+import {RotationPanel} from "./RotationPanel";
 import {fieldPlan} from "../tutorial/caseReview";
 import {FloorScene} from "../art/FloorScene";
 import {useContext} from "react";
@@ -882,10 +883,6 @@ export function PartiesOnFile({
   const teams = useMemo(()=>suggest ? rotation(ix,town) : undefined,[suggest,town]);
   const { count, clerics, scouts } = coverage(ix,town);
   const slots = town.parties.map((_, i) => i);
-  const selected=town.rotationPair??[];
-  const key=(ids:string[])=>[...ids].sort().join("|");
-  const pair=selected.filter(id=>town.parties.some(p=>key(p.heroes)===id));
-  const rested: {name:string; fatigue:number}[] = [];
   // One-click sends, usable with the list folded away.
   const quick = slots.flatMap((slot) => {
     const p = savedParty(town, slot)!;
@@ -897,14 +894,6 @@ export function PartiesOnFile({
       why = cantLaunch(ix, pickParty(ix, town, slot));
     } catch (e) {
       why = (e as Error).message;
-    }
-    if (!why) {
-      const {heroes,porters}=partyOnFile(town,slot);
-      const crew=[...heroes,...porters];
-      if ((!pair.length||pair.includes(key(p.heroes))) &&
-        heroes.every(h=>!!h.equipment.weapon && (h.row!=="front"||!!h.equipment.armor)) &&
-        crew.length===p.heroes.length+p.porters.length && crew.every(h=>readyForRotation(ix,town,h)))
-        rested.push({name:p.name,fatigue:Math.max(...crew.map(h=>h.fatigue))});
     }
     const leave=town.personal?.away.filter(r=>[...p.heroes,...p.porters].includes(r.id))??[];
     const cover=leave.length>0&&partyOnFile(town,slot).heroes.some(h=>readyForRotation(ix,town,h));
@@ -926,7 +915,6 @@ export function PartiesOnFile({
       </button>,
     ];
   });
-  const nextCrew=rested.sort((a,b)=>a.fatigue-b.fatigue)[0];
   // The party being picked is already on file: adding it again would just copy it.
   const onFileAlready = town.parties.some(
     (p) => sameIds(p.heroes, town.party) && sameOrders(p.orders, town.orders),
@@ -944,15 +932,7 @@ export function PartiesOnFile({
       <div className="guild-plan small">
         <strong>Two parties of up to {crewCapacity(ix,town)}</strong> · {Math.min(crewCapacity(ix,town),Math.floor(count/2))} trained per crew
         <div>Clerics {clerics} · Scouts {scouts} · {count} trained</div>
-        {slots.length>1&&<div>Rotation · choose up to two crews for recommendations
-          {town.parties.map((p,i)=>{
-            const id=key(p.heroes),active=pair.includes(id);
-            const overlap=town.parties.some(other=>pair.includes(key(other.heroes))&&other.heroes.some(h=>p.heroes.includes(h)));
-            return <label key={i}> <input type="checkbox" checked={active}
-              disabled={!active&&(pair.length>=2||!id||overlap)}
-              onChange={()=>act(t=>({...t,rotationPair:active?pair.filter(k=>k!==id):[...pair,id]}))}/>{p.name}</label>
-          })}</div>}
-        {nextCrew && slots.length>1 && <div>Ready to rotate · {nextCrew.name} · highest fatigue {nextCrew.fatigue}</div>}
+        <RotationPanel town={town} act={act}/>
         <div>Send the rested crew first. The other can defend while recovering {ix.lib.wear.restPerDay} fatigue per night. {clerics<2 ? "Pack extra healing for a crew without a cleric." : "Try one cleric per crew."}</div>
         {count<8 ? <button className="link" onClick={()=>showFold("recruits","recruits-heading")}>
           {count}/8 trained · Check recruits</button> :

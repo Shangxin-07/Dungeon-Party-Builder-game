@@ -81,9 +81,10 @@ export function campHint(ix: Index, t: TownState): Hint {
     if (!count("seam")) return job("seam", "Work the seam for the next hire or build the Hall under Buildings → Guild.");
     const worker = (t.posts.seam?.length ?? 0) < ix.post("seam").slots
       ? postWorkers(ix,t,"salvage")[0] : undefined;
-    const hint = wait("Save for a fifth miner", t.gold + " of " + price + " gold. " +
-      (worker ? "For faster income, open Posts round the pit and move one salvager to Work the seam. "
-        : "Keep the seam working overnight. ") + "Or start the Hall under Buildings → Guild.");
+    const hint = wait("Optional fifth miner",
+      "Guild Hall · "+timber+"/"+need+" timber. Fifth miner · "+t.gold+"/"+price+" gold. "+
+      (worker ? "Move a salvager to the seam to earn gold faster, or check the Hall now."
+        : "Keep the seam working overnight, or check the Hall now."));
     return worker ? { ...hint, moveSalvager: worker.name } : hint;
   }
   if (timber < need && ore >= 2) return {
@@ -111,7 +112,27 @@ export function campHint(ix: Index, t: TownState): Hint {
 /** Resolve the current instruction from live town state without moving the
  * saved cursor. All the alternative camp routes share the same build step. */
 export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep {
-  if (step.id === "build") return { ...step, ...campHint(ix, t) };
+  if (step.id === "build") {
+    const hint=campHint(ix,t);
+    return {...step,fold:undefined,...hint,
+      offerHall:!!t.buildings.palisade && !t.buildings["guild-hall"] && !underConstruction(t,"guild-hall") && hint.building!=="guild-hall"};
+  }
+  if (step.id === "first-hires") {
+    const count = t.roster.filter(h=>!h.porter).length;
+    return {...step, title:"Your first heroes · "+count+" of 3",
+      target:"#recruits-heading",
+      text:"Choose a class, then Hire and confirm. Try a fighter up front and a cleric to heal. Porters carry loot and use a free place.",
+      todo:t.freeHires+" free signing"+(t.freeHires===1?"":"s")+" left. Pick for me fills the remaining places."};
+  }
+  if (step.id==="debrief") {
+    const trip=t.trips.at(-1);
+    if(trip?.account) return {...step,title:"Witness report · "+trip.account.by,
+      text:trip.account.by+" left on floor "+trip.account.floor+". Read what they saw. Check the Pit for missing crew before planning another trip."};
+    const loot=t.haul.length;
+    return {...step,title:(trip?.name || "Expedition")+" · first report",
+      text:"Check who made it home, injuries and XP. Coins are already in the treasury. "+
+        (loot?loot+(loot===1?" item awaits":" items await")+" your decision. Choose Next to review the haul.":"No haul to settle. Choose Next to plan another trip.")};
+  }
   if(step.id==="camp-held"){
     const miner=t.roster.find(h=>!h.porter&&inCampClass(ix,h)&&!awaySet(t).has(h.id));
     if(miner)return {...step,target:"#hero-card-"+miner.id+" .train-box",
@@ -133,7 +154,8 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
         text: action.text, todo: action.label || "Open Menu and choose Load to switch slots." };
     const out = t.outings[0];
     if (!out) return { ...step, title: "Check the pit", fold: "lost", target: "#lost-heading", text: "Check for missing heroes and recovery options.", todo: "Look under The Pit." };
-    return { ...step, text: out.name + " is expected on day " + out.expected + ". You can work in town while they’re away." };
+    return { ...step, title:out.name+" · expected day "+out.expected, todo:"Check Next day at the top of the screen.",
+      text:"Today is day "+t.day+". Check tonight’s defence, then use Next day until the crew returns. You can work in town between nights." };
   }
   if (step.id === "promotion") {
     const h = pendingPromotion(t);
@@ -164,9 +186,10 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
   if(step.id==="orders"&&t.party.length&&!t.parties.length&&!cantLaunch(ix,t))
     return {...step,text:"Try a delve on floor 1 with the default retreat rule. Save as Party A keeps this lineup and its orders. You can also save when sending."};
   if (step.id === "gear" && fit.some(h => t.party.includes(h.id))) {
-    const equipped = fit.filter(h => t.party.includes(h.id)).every(h =>
-      h.equipment.weapon && !ix.item(h.equipment.weapon).tags.includes("makeshift"));
-    return equipped ? { ...step, text: "Everyone has a proper weapon. Check any remaining upgrades or press Next to review orders." } : step;
+    const unarmed=fit.filter(h=>t.party.includes(h.id) && (!h.equipment.weapon || ix.item(h.equipment.weapon).tags.includes("makeshift")));
+    const extra=t.freeHires ? "You still have "+t.freeHires+" free signing"+(t.freeHires===1?"":"s")+" in Recruits. " : "";
+    return !unarmed.length ? { ...step, text: extra+"Everyone has a proper weapon. Check armour and healing supplies, then choose Next for orders." }
+      : {...step,text:extra+"Check weapons for "+unarmed.map(h=>h.name).join(", ")+". Kit out party uses stores first. Check the price and gold left for wages before buying. Choose Next for orders."};
   }
   if (fit.length < 2 && miner && !t.trips.length && !t.outings.length)
     return { ...step, fold: "roster", target: "#hero-card-"+miner.id+" .train-box", title: "Train another adventurer", text: "Choose a class for " + miner.name + " or use Pick for me.", todo: "Train a fit miner." };

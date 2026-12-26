@@ -1,4 +1,5 @@
 import {incoming,productionPlan,validProduction,type Production} from "./production";
+import {upkeep} from "./services";
 import {startJob} from "./workshops";
 import type {Index} from "../library";
 import {TownError,type TownState} from "./state";
@@ -12,6 +13,10 @@ export type Orders={
   targets:Record<string,number>;
   reserve:number;
   limit?:number;
+  weekLimit?:number;
+  protectWeek?:boolean;
+  holdSiege?:boolean;
+  holdDebt?:boolean;
   paused?:boolean;
   skipDay?:number;
 };
@@ -27,6 +32,7 @@ const whole=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export function validOrders(ix:Index,o:Orders){
   return [0,1,6,12].includes(o.wear)&&whole(o.reserve)&&
     (o.limit===undefined||whole(o.limit))&&
+    (o.weekLimit===undefined||whole(o.weekLimit))&&
     validProduction(ix,o.production??{})&&!!o.targets&&Object.entries(o.targets).every(([id,n])=>
       whole(n)&&n<=99&&supplies(ix).some(i=>i.id===id));
 }
@@ -41,16 +47,41 @@ export function setOrders(ix:Index,t:TownState,o?:Orders):TownState {
   return next;
 }
 
-// The preview and the morning shift use exactly the same availability and prices.
-export function orderPlan(ix:Index,t:TownState,o:Orders){
+export function orderHold(t:TownState,o:Orders){
+  const reasons=[];
+  if(o.holdDebt&&owedTotal(t))reasons.push("Unpaid shares");
+  if(o.holdSiege&&t.dungeon.pressure?.pending?.siege)reasons.push("Siege pending");
+  return reasons.length?reasons.join(" · "):undefined;
+}
+
+export function orderBudget(ix:Index,t:TownState,o:Orders){
   const payroll=retainerBill(ix,t)*Math.max(1,t.reserveDays??0)+owedTotal(t);
-  const reserve=Math.max(payroll,o.reserve);
-  const spent=t.delegationLog?.find(l=>l.day===t.day);
-  const used=spent?spent.crafting+spent.bought+(spent.workshopGold??0):0;
+  const weekReserve=7*(retainerBill(ix,{...t,outings:[]})+upkeep(t))+owedTotal(t);
+  const reserve=Math.max(payroll,o.reserve,o.protectWeek?weekReserve:0);
+  // Seven active days of gross receipts cover every charge inside the window.
+  let used=0,weekUsed=0;
+  let nextExpiry:number|undefined;
+  for(const row of t.delegationLog??[]){
+    if(row.day<t.day-6||row.day>t.day)continue;
+    const amount=row.crafting+row.bought+(row.workshopGold??0);
+    weekUsed+=amount;
+    if(amount)nextExpiry=Math.min(nextExpiry??Infinity,row.day+7);
+    if(row.day===t.day)used+=amount;
+  }
   const cash=Math.max(0,t.gold-reserve);
-  const allowance=o.limit===undefined?Infinity:Math.max(0,o.limit-used);
-  const stopped=t.closed||t.camp||o.paused||o.skipDay===t.day||!validOrders(ix,o);
-  const budget=stopped?0:Math.min(cash,allowance);
+  const daily=Math.max(0,(o.limit??Infinity)-used);
+  const weekly=Math.max(0,(o.weekLimit??Infinity)-weekUsed);
+  const available=Math.min(cash,daily,weekly);
+  const constraint=available===weekly?"Seven-day limit":available===daily?"Daily limit":"Gold reserve";
+  return {payroll,weekReserve,reserve,used,weekUsed,nextExpiry,available,constraint};
+}
+
+// A one-off approval bypasses only the event holds. All financial limits still apply.
+export function orderPlan(ix:Index,t:TownState,o:Orders,once=false){
+  const funds=orderBudget(ix,t,o);
+  const hold=once?undefined:orderHold(t,o);
+  const stopped=t.closed||t.camp||o.paused||o.skipDay===t.day||!validOrders(ix,o)||!!hold;
+  const budget=stopped?0:funds.available;
   let left=budget;
   const jobs=o.wear?repairPlan(ix,t,"all").pieces.filter(p=>p.wear>=o.wear):[];
   const smith=standing(t,"blacksmith");
@@ -59,7 +90,7 @@ export function orderPlan(ix:Index,t:TownState,o:Orders){
     left-=p.price;
     return true;
   });
-  const production=productionPlan(ix,t,o.production??{},left,stopped?"Orders stopped":undefined);
+  const production=productionPlan(ix,t,o.production??{},left,stopped?hold??"Orders stopped":undefined);
   const batches=production.filter(p=>!p.reason);
   const workshopGold=batches.reduce((sum,p)=>sum+p.price,0);
   left-=workshopGold;
@@ -77,18 +108,18 @@ export function orderPlan(ix:Index,t:TownState,o:Orders){
   });
   const crafting=repairs.reduce((sum,p)=>sum+p.price,0);
   const cost=budget-left;
-  const limited=(smith&&jobs.length>repairs.length)||lines.some(l=>l.available&&l.count<l.need);
-  return {production,batches,workshopGold,payroll,reserve,used,budget,jobs,repairs,smith,lines,crafting,cost,
-    reason:limited&&!stopped?(cash<allowance?"Gold reserve":"Daily limit"):undefined};
+  const limited=production.some(p=>p.reason==="Outside the remaining budget")||(smith&&jobs.length>repairs.length)||lines.some(l=>l.available&&l.count<l.need);
+  return {production,batches,workshopGold,...funds,hold,budget,jobs,repairs,smith,lines,crafting,cost,
+    reason:limited&&!stopped?funds.constraint:undefined};
 }
 
 // Run after wages and arrivals. One ledger row per day keeps same-day manual
 // runs and settings changes inside the same allowance.
-export function maintain(ix:Index,t:TownState){
+export function maintain(ix:Index,t:TownState,once=false){
   const o=ordersFor(t);
   if(!o||t.camp||t.closed||o.paused||o.skipDay===t.day||!validOrders(ix,o))return;
-  const plan=orderPlan(ix,t,o);
-  if(!plan.cost&&!plan.batches.length)return;
+  const plan=orderPlan(ix,t,o,once);
+  if(!plan.cost&&!plan.batches.length)return plan;
   const log=t.delegationLog??=[];
   let row=log.find(l=>l.day===t.day);
   if(!row){
@@ -111,10 +142,11 @@ export function maintain(ix:Index,t:TownState){
     row.items[item.id]=(row.items[item.id]??0)+count;
     for(let i=0;i<count;i++)t.stash.push(item.id);
   }
+  return plan;
 }
 
-export function runNow(ix:Index,t:TownState){
+export function runNow(ix:Index,t:TownState,once=false){
   const next=edit(t);
-  maintain(ix,next);
+  maintain(ix,next,once);
   return next;
 }

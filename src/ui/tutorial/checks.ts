@@ -21,7 +21,7 @@ export const tutorialChecks: Record<TutorialCheck, (ix: Index, t: TownState) => 
   minersLeft: (ix, t) => !t.camp && t.roster.some((h) => !h.porter && inCampClass(ix, h)),
   trained: (ix, t) => {
     const heroes = t.roster.filter(h => !h.porter);
-    return heroes.filter(h => !inCampClass(ix, h)).length >= Math.min(2, heroes.length);
+    return heroes.length > 0 && heroes.filter(h => !inCampClass(ix, h)).length >= Math.min(2, heroes.length);
   },
   freeHires: (_, t) => t.freeHires > 0,
   hasHeroes: (_, t) => t.roster.filter((h) => !h.porter).length >= 3,
@@ -64,6 +64,9 @@ export function currentStep(
   steps: readonly TutorialStep[] = tutorialSteps,
 ): number {
   let i = Math.max(0, from);
+  // Carry the guide across an early Hall opening or a skipped camp.
+  if (steps === tutorialSteps && !t.camp)
+    i = Math.max(i, steps.findIndex(s=>s.id==="camp-held"));
   // Returning successfully twice demonstrates the expedition loop.
   if(steps===tutorialSteps && i>0 && t.trips.length>=2){
     if(!pendingPromotion(t) && t.roster.some(h=>h.level>1))return steps.length;

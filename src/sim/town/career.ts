@@ -78,6 +78,31 @@ export function endurance(ix:Index,t:TownState) {
     "Scouting doesn’t clear the route. Save healing for "+climb+" or turn back earlier.";
 }
 
+/** Use the same cage risk and projected wall strength on the rotation and send screens. */
+export function departureWatch(ix:Index,t:TownState,walk=false){
+  const floor=t.orders.targetFloor;
+  const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
+  const ride=cagePlan(t,floor,walk);
+  let raid:{day:number;wall:number;threat:number;text:string}|undefined;
+  const m=t.dungeon.pressure?.pending;
+  if(m){
+    const when=m.due-t.dungeon.days;
+    const after={...t,dungeon:{...t.dungeon,days:m.due}};
+    const wall=defence(ix,after,new Set([...awaySet(t), ...t.party,...t.porters]));
+    const power=bandPower(t.dungeon,m);
+    const threat=power?power+Math.max(shaftRisk(t),ride.lift&&ride.mode==="operational"?1:0):0;
+    raid={day:t.day+when,wall,threat,text:(m.siege?"Siege":"Raid")+" on day "+(t.day+when)+" · "+ix.floor(m.floor).name+
+      " currently "+threat+" against "+wall+" defence if this crew is away."};
+  }
+  const tonight = forecast(ix,t)[0];
+  if(tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)){
+    if(tonight.strength)tonight.strength++;
+    if(tonight.estimate)tonight.estimate++;
+  }
+  const risk=t.camp?undefined:warning(ix,t,walls,tonight,!tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)?1:0);
+  return {walls,ride,tonight,raid,risk};
+}
+
 export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   const heroes = t.roster.filter(h => t.party.includes(h.id));
   if (!heroes.length) return [];
@@ -127,8 +152,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   if (nextCommand(ix,t).over > 0) reasons.push("The party exceeds its leader’s command.");
   const worn = heroes.filter(h => h.hp <= maxHp(ix,h) / 2 || fatigueTier(ix,h));
   if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
-  const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
-  const ride=cagePlan(t,floor,walk);
+  const {walls,ride,tonight,raid,risk:w}=departureWatch(ix,t,walk);
   if(floor>=3 || t.orders.clearPercent || t.orders.bearer || t.orders.rescue || t.orders.stone){
     const camp=forwardCamp(ix,t);
     const days=usualDays(ix,t.orders,ride.lift,camp,ride.emergency);
@@ -141,25 +165,10 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   }
   if(walk&&floor===1&&ride.depth)reasons.push("Walking · no fare or winch wear.");
   else if(ride.depth)reasons.push(ride.blocked?ride.blocked+". The crew will walk.":"Mine Cage · "+ride.mode+" · "+ride.cost+" gold return. "+(t.gold-ride.cost)+" gold left.");
-  const m=t.dungeon.pressure?.pending;
-  if(m){
-    const when=m.due-t.dungeon.days;
-    const after={...t,dungeon:{...t.dungeon,days:m.due}};
-    const wall=defence(ix,after,new Set([...awaySet(t), ...t.party,...t.porters]));
-    const power=bandPower(t.dungeon,m);
-    const threat=power?power+Math.max(shaftRisk(t),ride.lift&&ride.mode==="operational"?1:0):0;
-    reasons.push((m.siege?"Siege":"Raid")+" on day "+(t.day+when)+" · "+ix.floor(m.floor).name+
-      " currently "+threat+" against "+wall+" defence if this crew is away.");
-  }
-  const tonight = forecast(ix,t)[0];
-  if(tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)){
-    if(tonight.strength)tonight.strength++;
-    if(tonight.estimate)tonight.estimate++;
-  }
+  if(raid)reasons.push(raid.text);
   if (tonight && tonight.strength > walls)
     reasons.push("Tonight’s forecast is " + forecastWords(tonight) + " against " + walls + " defence after departure.");
-  if(!t.camp){
-    const w=warning(ix,t,walls,tonight,!tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)?1:0);
+  if(w){
     if(w.blind&&w.gap>0)reasons.push("The miners hear trouble at the pit. Check Civilian safety before leaving.");
     if(!w.blind&&w.gap>=6){
       const atRisk=assess(t,w.gap).reached.filter(g=>!g.route).flatMap(g=>g.people.map(p=>p.name));

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { Badge } from "../town/Alignment";
 import { Investigations } from "./Investigations";
 import {pendingInvestigations} from "../../sim/town/investigations";
@@ -111,7 +112,7 @@ type Mode = "Guided" | "Advisory" | "Silent";
 const MODE = "dpb-ui-advisor";
 const CHAT = "dpb-ui-chatter";
 
-export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:boolean; slot:number; town: TownState; act: Act; remember: (book: Ledger) => void }) {
+export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTMLElement|null; inactive?:boolean; slot:number; town: TownState; act: Act; remember: (book: Ledger) => void }) {
   const [stored, setStored] = useState(()=>loadProgress(slot));
   const [mode, setMode] = useState<Mode>(() => {
     const pref = readStored(MODE+"-"+slot) ?? readStored(MODE);
@@ -180,7 +181,10 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
   const line = { ...mailLine(town,current),id:current.id==="tour" ? "tour-"+tour?.id : current.id };
   const pending=pendingInvestigations(town);
   const tucked = hidden || (mode==="Silent" && !open && !urgent);
-  const step = !inactive && current.id==="tour" && !tucked && !panel ? tour : undefined;
+  // Outside the Guild the speaker is hidden. Keep the current objective
+  // reachable without automatically switching destinations under the player.
+  const compact = inactive && host && !tucked && tour;
+  const step = compact || (current.id==="tour" && !tucked && !panel ? tour : undefined);
   const browse = (id?: string) => {
     select(id);
     expand(true);
@@ -221,7 +225,7 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
     return ()=>window.removeEventListener("dpb-letter",read);
   });
   const reveal = () => {
-    if (step?.fold) revealFold(step.fold, step.building && "building-" + step.building);
+    if (step?.fold && step.target!==".next-day") revealFold(step.fold, step.building && "building-" + step.building);
   };
 
   const save = (p: TutorialProgress) => {
@@ -254,7 +258,7 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
   useEffect(() => {
     const resuming=wasInactive.current;
     wasInactive.current=inactive;
-    if (!step || resuming || tucked) return;
+    if (!step || inactive || resuming || tucked) return;
     reveal();
     let tries = 0;
     let frame = requestAnimationFrame(function look() {
@@ -272,7 +276,7 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
   const [seen, setSeen] = useState<Seen>({});
   const seenRef = useRef<Seen>(undefined);
   useEffect(() => {
-    if (!step) return;
+    if (!step || inactive) return;
     let frame = 0;
     const tick = () => {
       const el = findTarget(step);
@@ -285,11 +289,12 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [step?.id, step?.fold, step?.target]);
+  }, [step?.id, step?.fold, step?.target, inactive]);
 
-  const { box, away } = step ? seen : {};
+  const { box, away } = step && !inactive ? seen : {};
   const bringBack = () => {
     if (!step) return;
+    if (inactive) {setPanel(undefined); browse("tour");}
     reveal();
     requestAnimationFrame(() => requestAnimationFrame(() =>
       findTarget(step)?.scrollIntoView({ behavior: "smooth", block: "center" })));
@@ -306,6 +311,23 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
   };
   const toggle = (p:typeof panel) => {setPanel(panel===p?undefined:p); hide(false); expand(true);};
   const advisor = queue.find(m=>!m.hero && m.priority==="guide") ?? queue.find(m=>!m.hero);
+  const controls = step && <div className="row-buttons">
+    {worker && <button className="btn small" onClick={()=>setMoving(!moving)}>{moving?"Back to saving":"Show me how"}</button>}
+    {(step.fold || step.target) && <button className={"btn small"+(waiting?" btn-main":"")} onClick={bringBack}>
+      {guideAction(step)}
+    </button>}
+    {step.offerHall && <button className="btn small"
+      onClick={()=>showFold("buildings","building-guild-hall")}>Check Guild Hall</button>}
+    <button className={waiting?"link small":"btn small btn-main"} onClick={next}>
+      {waiting ? step.id==="build" ? "Guide me after camp" : "Skip step" :
+       last ? "Finish" : step.id==="again" && !tutorialChecks.promotionReady(ix,town) ? "Guide me at level-up" : "Next"}
+    </button>
+    <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
+  </div>;
+  if (compact && host) return createPortal(<section className="first-delve" aria-label="First expedition guide">
+    <div aria-live="polite"><strong>{compact.title}</strong><p>{compact.text}</p></div>
+    {controls}
+  </section>,host);
   const speaker = hero?.id ?? "advisor";
   return (
     <>
@@ -369,15 +391,7 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
               {exit && <Farewell card={exit}/>}
               {step ? <>
                 {waiting && step.todo && <p className="tut-todo">{step.todo}</p>}
-                <div className="row-buttons">
-                  {worker && <button className="btn small" onClick={()=>setMoving(!moving)}>{moving?"Back to saving":"Show me how"}</button>}
-                  {(away || (!box && step.fold)) && <button className="link small" onClick={bringBack}>Show me</button>}
-                  <button className="btn small btn-main" onClick={next}>
-                    {waiting ? step.id==="build" ? "Guide me after camp" : "Skip step" :
-                     last ? "Finish" : step.id==="again" && !tutorialChecks.promotionReady(ix,town) ? "Guide me at level-up" : "Next"}
-                  </button>
-                  <button className="link small" onClick={()=>changeMode("Advisory")}>End tour</button>
-                </div>
+                {controls}
               </> : current.trailId?<Investigations town={town} act={act} trailId={current.trailId}/> :
               current.investigation?<>
                 <Investigations town={town} act={act} floor={current.investigation.floor}/>
@@ -426,4 +440,17 @@ export function Tutorial({ town, act, remember,slot,inactive }: { inactive?:bool
       </section>
     </>
   );
+}
+
+
+function guideAction(step:TutorialStep) {
+  if(step.target===".next-day")return "Find Next day";
+  switch(step.fold){
+    case "recruits":return "Meet recruits";
+    case "posts":return "View posts";
+    case "roster":return "View roster";
+    case "party":return step.target==="#party-kit"?"Review kit":step.target===".party-orders"?"View orders":"Review departure";
+    case "back":return step.target==="#settle-haul"?"Review haul":"Read report";
+    default:return "Show me";
+  }
 }

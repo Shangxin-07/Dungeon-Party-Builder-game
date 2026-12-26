@@ -1,7 +1,8 @@
+import {SpendingForecast} from "./SpendingForecast";
 import {stockRecipes,type Production} from "../../sim/town/production";
 import {benches,costWords,recipeWords,workshopIds} from "../../sim/town/workshops";
 import {useState} from "react";
-import {orderPlan,ordersFor,runNow,setOrders,supplies,validOrders,type Orders} from "../../sim/town/delegation";
+import {orderBudget,orderHold,orderPlan,ordersFor,runNow,setOrders,supplies,validOrders,type Orders} from "../../sim/town/delegation";
 import type {TownState} from "../../sim/town";
 import {Fold,showFold} from "../Fold";
 import {ItemIcon} from "../art/Icon";
@@ -14,8 +15,12 @@ export function delegationStatus(t:TownState){
   const o=ordersFor(t);
   if(!o)return "Off";
   if(o.paused)return "Paused";
-  if(o.skipDay===t.day+1)return "Skipping tomorrow";
   if(o.skipDay===t.day)return "Skipped today";
+  const hold=orderHold(t,o);
+  if(hold)return "On hold · "+hold;
+  if(o.skipDay===t.day+1)return "Skipping tomorrow";
+  const funds=orderBudget(ix,t,o);
+  if(!funds.available)return funds.constraint+" · no gold available";
   return o.limit===undefined?"Daily":"Up to "+o.limit+" gold/day";
 }
 
@@ -32,15 +37,22 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
   const [wear,setWear]=useState(saved?.wear??0);
   const [reserve,setReserve]=useState(String(saved?.reserve??100));
   const [limit,setLimit]=useState(saved?String(saved.limit??""):"50");
+  const [weekly,setWeekly]=useState(String(saved?.weekLimit??""));
+  const [protectWeek,setProtect]=useState(!!saved?.protectWeek);
+  const [holdDebt,setDebt]=useState(!!saved?.holdDebt);
+  const [holdSiege,setSiege]=useState(!!saved?.holdSiege);
   const [counts,setCounts]=useState<Record<string,string>>({});
   const targets=Object.fromEntries(supplies(ix).map(i=>[i.id,number(counts[i.id]??String(saved?.targets[i.id]??0))]));
-  const draft:Orders={...saved,production,wear,reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)};
+  const draft:Orders={...saved,production,wear,protectWeek,holdDebt,holdSiege,
+    weekLimit:weekly===""?undefined:number(weekly),reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)};
   const valid=validOrders(ix,draft);
   const configured=Object.keys(production).length>0||!!wear||Object.values(targets).some(n=>n>0);
   const changed=!saved||saved.wear!==wear||saved.reserve!==draft.reserve||saved.limit!==draft.limit||
+    saved.weekLimit!==draft.weekLimit||!!saved.protectWeek!==protectWeek||!!saved.holdDebt!==holdDebt||!!saved.holdSiege!==holdSiege||
     workshopIds(ix).some(id=>production[id]?.recipe!==saved.production?.[id]?.recipe||production[id]?.target!==saved.production?.[id]?.target)||
     Object.keys(targets).some(id=>targets[id]!== (saved.targets[id]??0));
-  const plan=orderPlan(ix,t,draft);
+  const hold=orderHold(t,draft);
+  const plan=orderPlan(ix,t,draft,!!hold);
   const update=(o?:Orders)=>act(town=>setOrders(ix,town,o));
   const paused=saved?.paused;
   const skipped=saved?.skipDay===t.day;
@@ -52,6 +64,8 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
         {saved.skipDay===t.day+1?"Undo skip":"Skip tomorrow"}</button>}
       <button className="btn" onClick={()=>update()}>Turn off</button>
     </div>}
+    {hold&&!paused&&!skipped&&<p className="warn">On hold · {hold}. The forecast respects the hold. The order preview below shows a one-time approval.</p>}
+    {valid&&<SpendingForecast town={t} orders={draft} draft={changed&&configured}/>}
     <div className="order-grid">
       <section>
         <h3>Blacksmith</h3>
@@ -68,10 +82,22 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
           <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={limit} onChange={e=>setLimit(e.target.value)}/>
         </label>
         <small>Leave blank for no cap. Zero blocks gold costs. Free jobs still use materials.</small>
+        <label>Seven-day limit in gold
+          <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={weekly} onChange={e=>setWeekly(e.target.value)}/>
+        </label>
+        <small>{plan.weekUsed} gold charged today and over the previous six days. Refunds do not restore this allowance.</small>
+        {valid&&draft.weekLimit!==undefined&&<small>{Math.max(0,draft.weekLimit-plan.weekUsed)} gold left under this limit.
+          {plan.nextExpiry&&" Oldest charge drops out on day "+plan.nextExpiry+"."}</small>}
         <label>Minimum gold to keep
           <input type="number" min="0" step="1" inputMode="numeric" value={reserve} onChange={e=>setReserve(e.target.value)}/>
         </label>
         <p>Always protect {plan.payroll} gold for payroll and arrears, including your kit reserve.</p>
+        <label className="order-rule"><input type="checkbox" checked={protectWeek} onChange={e=>setProtect(e.target.checked)}/>
+          Protect a full week of roster wages, arrears and upkeep ({plan.weekReserve} gold)</label>
+        <h3>Automatic holds</h3>
+        <small>Stop all new orders, including material-only batches. Resume automatically when clear. Paid jobs continue.</small>
+        <label className="order-rule"><input type="checkbox" checked={holdDebt} onChange={e=>setDebt(e.target.checked)}/>While shares are unpaid</label>
+        <label className="order-rule"><input type="checkbox" checked={holdSiege} onChange={e=>setSiege(e.target.checked)}/>While a siege is pending</label>
       </section>
       <section>
         <h3>Store room targets</h3>
@@ -88,6 +114,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
       </section>
     </div>
     <button className="btn" onClick={()=>showFold("research","research-heading")}>Research queue · manage separately →</button>
+    {t.parties.length>1&&<button className="btn" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review crew rotation →</button>}
     <h3>Workshop standing orders</h3>
     <p>Choose one recipe per workshop. Each staffed workshop with an empty queue starts one whole batch below target, in the order shown. Queued output counts towards both workshop and shopping targets. Pausing stops new orders. Paid work continues.</p>
     <div className="order-grid">
@@ -131,6 +158,7 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
       {!valid?<p className="warn">Use whole numbers. Workshop targets must be 1–99, shop targets 0–99 and gold at least zero.</p>:
         !configured?<p>Choose repairs, a workshop recipe or a supply target to begin.</p>:
         paused||skipped?<p>{paused?"Orders paused.":"Today’s shift was skipped."}</p>:<>
+          {hold&&<p className="warn">On hold · {hold}. Approving once keeps the hold and all gold limits in place.</p>}
           <strong>At current prices · {plan.cost} gold → {t.gold-plan.cost} left</strong>
           <p>Repairs {plan.crafting} gold · Workshops {plan.workshopGold} gold · Supplies {plan.cost-plan.crafting-plan.workshopGold} gold · Reserve {plan.reserve} gold</p>
           {plan.batches.map(p=><div key={p.id}>{ix.building(p.id).name} · {recipeWords(ix,p.r)} · {costWords(ix,p.r)}</div>)}
@@ -142,12 +170,13 @@ function Desk({town:t,act,saved}:Props&{saved?:Orders}){
     <div className="order-buttons">
       <button className="btn btn-main" disabled={!changed||!valid||!configured} onClick={()=>update(draft)}>{saved?"Save changes":"Enable daily orders"}</button>
       {saved&&changed&&<button className="btn" onClick={()=>{
+        setWeekly(String(saved.weekLimit??""));setProtect(!!saved.protectWeek);setDebt(!!saved.holdDebt);setSiege(!!saved.holdSiege);
         setProduction(saved.production??{});setWear(saved.wear);setCounts({});setReserve(String(saved.reserve));setLimit(String(saved.limit??""));
       }}>Discard changes</button>}
-      {saved&&!changed&&<button className="btn" disabled={!plan.cost&&!plan.batches.length} onClick={()=>act(town=>runNow(ix,town))}>Run now · {plan.cost} gold</button>}
+      {saved&&!changed&&<button className="btn" disabled={!plan.cost&&!plan.batches.length} onClick={()=>act(town=>runNow(ix,town,!!hold))}>{hold?"Approve once":"Run now"} · {plan.cost} gold</button>}
     </div>
     {!!t.delegationLog?.length&&<details><summary>Order history · last {t.delegationLog.length} active {t.delegationLog.length===1?"day":"days"}</summary>
-      <small>Gross charges count towards the daily limit even if you cancel a job for a refund.</small>
+      <small>Gross charges count towards both limits even if you cancel a job for a refund.</small>
       {t.delegationLog.map(l=><p key={l.day}>Day {l.day} · <strong>{l.crafting+l.bought+(l.workshopGold??0)} gold</strong>
         {!!l.repairs&&" · "+l.repairs+" repaired ("+l.crafting+" gold)"}
         {l.recipes?.map(id=>" · Queued "+recipeWords(ix,ix.recipe(id))+" ("+(ix.recipe(id).gold??0)+" gold)")}
