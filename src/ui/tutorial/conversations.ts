@@ -15,7 +15,10 @@ import type {ExitCard} from "../../sim/town/loyalty";
 import { voice as returnVoice } from "../../sim/town/voice";
 import { casualties } from "../town/casualties";
 import {objection} from "../../sim/town/leadership";
-import {chapterText} from "../../sim/town/stories";
+import type {Tribute} from "../../sim/town/legacy";
+import {chosen} from "../../sim/town/routes";
+import {canReflect,threshold} from "../../sim/town/convictions";
+import {chapterText,type Thread} from "../../sim/town/stories";
 import {temperament} from "../../sim/temperament";
 import {words,tales,needWords} from "../../sim/town/stories";
 import {voice} from "../../sim/town/voice";
@@ -35,6 +38,7 @@ import { campHint } from "./guide";
 export type Ledger = NonNullable<TownState["advisor"]>;
 export type Line = Ledger["journal"][number];
 export type Speech = {
+  tribute?:Tribute; thread?:Thread; payroll?:boolean; reflection?:boolean;
   trailId?:string; investigation?:Investigation; leave?:Need; letter?:ExitCard; major?:boolean;
   id: string; title: string; text: string; hero?: Hero;
   request?: Request;
@@ -47,10 +51,15 @@ export const ledgerFor = (t: TownState): Ledger => t.advisor ??
   { seed: t.seed, dismissed: {}, journal: [] };
 
 export function note(book: Ledger, line: Line, dismiss = false): Ledger {
-  const previous = book.journal.at(-1);
-  const same = ((line.id.startsWith("crew-")||line.id.startsWith("bond-")||line.id.startsWith("tribute-")||line.id.startsWith("letter-")||line.id.startsWith("tale-")) && book.journal.some(l=>l.id===line.id && l.text===line.text)) || previous && previous.id === line.id && previous.title === line.title && previous.text === line.text;
+  // A level-up reminder is one changing list, even when several heroes train.
+  const perks=line.id.startsWith("perks-");
+  const journal=perks?book.journal.filter(l=>l.day!==line.day||!l.id.startsWith("perks-")):book.journal;
+  const previous = journal.at(-1);
+  const once=/^(crew|bond|tribute|letter|tale|reflect)-/.test(line.id);
+  const same=journal.some(l=>l.id===line.id && l.text===line.text &&
+    (once || l.day===line.day || (!perks && l===previous && l.title===line.title)));
   return { ...book,
-    journal: same ? book.journal : [...book.journal,line].slice(-80),
+    journal: same ? journal : [...journal,line].slice(-80),
     dismissed: dismiss ? {...book.dismissed, [line.id]: line.day} : book.dismissed };
 }
 
@@ -83,10 +92,11 @@ export function decisions(ix:Index,t:TownState,queue:Speech[]){
     const raise=m.id.startsWith("morale-") && m.hero?.raiseAsk;
     const event=m.evening && t.evenings?.pending;
     const paused=event ? pauseReason(t,event) :
+      m.reflection && m.hero && !canReflect(t,m.hero) ? "Decide when "+m.hero.name+" is fit and home." :
       m.leave && m.hero && (m.hero.injuries.length || m.hero.condition!=="ok") ? m.hero.name+" needs to recover." : undefined;
     const due=paused?undefined:m.due??m.leave?.due??m.request?.deadline??(event?eveningDue(event):
       raise?t.day+ix.lib.town.raises.patienceDays-(raise.waited??0)-1:undefined);
-    if(!(due!==undefined||(m.priority==="urgent"&&m.action)||m.id.startsWith("tale-")||m.request||m.leave||m.evening||m.investigation||m.trailId||m.letter||raise||m.id.startsWith("perks-")||m.id.startsWith("reflect-")))return [];
+    if(!(due!==undefined||(m.priority==="urgent"&&m.action)||m.id.startsWith("tale-")||m.request||m.leave||m.evening||m.investigation||m.trailId||m.tribute||m.letter||raise||m.id.startsWith("perks-")||m.id.startsWith("reflect-")))return [];
     return [{key:decisionKey(m),m,due,paused,rank:due??(m.priority==="urgent"?t.day:Infinity)}];
   }).sort((a,b)=>a.rank-b.rank||Number(b.m.priority==="urgent")-Number(a.m.priority==="urgent"));
   const seen=new Set<string>();
@@ -118,7 +128,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const messages: Speech[] = [];
   function add(s: Speech) {
     const day = book.dismissed[s.id];
-    if (day !== undefined && (s.priority === "story" || t.day - day <
+    if (!s.thread && !s.reflection && !s.payroll && !s.tribute && !s.trailId && day !== undefined && (s.priority === "story" || t.day - day <
       (s.priority === "urgent" ? 1 : s.investigation || s.priority === "guide" ? 3 : 7))) return;
     // Retire read, informational memories on the next morning. Decisions stay live.
     if((s.id.startsWith("bond-")||s.id.startsWith("memory-")||s.id.startsWith("raised-"))&&s.priority==="story"&&
@@ -205,8 +215,8 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"memory-trust-"+h.id+"-"+event.day,priority:"story",hero:h,title:event.title,
       text:event.words,action:jump("Review trust","roster")});
   }
-  for(const h of home)if(t.records[h.id]?.reflection?.reasons.length===3)
-    add({id:"reflect-"+h.id+"-"+t.records[h.id]!.reflection!.reasons.at(-1)!.day,priority:"request",hero:h,
+  for(const h of home)if(t.records[h.id]?.reflection?.reasons.length===threshold)
+    add({reflection:true,id:"reflect-"+h.id+"-"+t.records[h.id]!.reflection!.reasons.at(-1)!.day,priority:"request",hero:h,
       title:"Reconsider alignment",text:"I’ve had time to think. Could we talk about what happened?",
       action:jump("Review reasons","roster","reflection-"+h.id)});
   if(home.some(h=>available(t,h))) for(const {id,q,canPass} of openTrails(t)){
@@ -347,7 +357,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   for(const v of t.stories?.tributes??[]){
     const hero=home.find(h=>h.id===v.who);
     if(hero&&!t.roster.some(x=>x.id===v.fallen)&&(!v.path||v.ending))add({id:"tribute-"+v.id+(v.ending?"-done":""),priority:"story",
-      hero,title:"Remembering "+v.name,text:v.ending??v.words,action:goals});
+      hero,tribute:v.ending?undefined:v,title:"Remembering "+v.name,text:v.ending??v.words,action:goals});
   }
   const memories=t.stories?.memories??[];
   for(const day of new Set(memories.map(m=>m.day))){
@@ -360,10 +370,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   }
   for(const q of t.stories?.threads??[]){
     const hero=home.find(x=>x.id===(q.heir??q.who));
-    if(hero&&q.chapter==="found")add({id:"tale-"+q.who+"-final-found",hero,priority:"story",title:tales[q.key].title+" · The last choice",text:chapterText(q),action:goals});
-    if(hero&&q.reply?.text&&(!q.chapter||q.chapter==="lead"))add({id:"letter-"+q.who,hero,priority:"story",title:"After "+tales[q.key].title,text:q.reply.text+(q.chapter?" "+chapterText(q):""),action:goals});
-    if(hero&&(q.stage==="offer"||q.stage==="found"))add({id:"tale-"+q.who+q.stage,
-      priority:"story",hero,title:tales[q.key].title,text:words(hero,q),action:goals});
+    if(hero&&q.chapter==="lead")add({thread:q,id:"tale-"+q.who+"-map",hero,priority:"story",title:tales[q.key].title+" · Follow the map",text:[q.reply?.text,chapterText(q)].filter(Boolean).join(" "),action:goals});
+    if(hero&&q.chapter==="found")add({thread:q,id:"tale-"+q.who+"-final-found",hero,priority:"story",title:tales[q.key].title+" · The last choice",text:chapterText(q),action:goals});
+    if(hero&&q.reply?.text&&!q.chapter)add({id:"letter-"+q.who,hero,priority:"story",title:"After "+tales[q.key].title,text:q.reply.text,action:goals});
+    if(hero&&(q.stage==="offer"||q.stage==="found"))add({thread:q,id:"tale-"+q.who+q.stage,
+      priority:"story",hero,title:tales[q.key].title,text:[q.stage==="found"&&chosen(t,q)?.discovery,words(hero,q)].filter(Boolean).join(" "),action:goals});
   }
   const goal=t.stories?.need;
   const asker=home.find(x=>x.id===goal?.who);
@@ -445,7 +456,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   for (const h of workers) {
     if (!h.raiseAsk&&t.companions.requests.some(q=>q.who===h.id && !q.answered)) continue;
     const card = jump("See "+h.name,"hero-"+h.id,"hero-card-"+h.id);
-    if (h.raiseAsk || isLow(ix,h)) add({id:"morale-"+h.id+(h.raiseAsk?"-"+h.raiseAsk.day:""),priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
+    if (h.raiseAsk || isLow(ix,h)) add({payroll:!!h.raiseAsk,id:"morale-"+h.id+(h.raiseAsk?"-"+h.raiseAsk.day:""),priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
       text:h.raiseAsk?payWords(h,t):"I’m finding it hard to keep going. Could we talk before I go back down?",action:card});
     if (!t.outings.length && crew.includes(h) && weak.some(w=>w.hero===h.id)) add({id:"gear-"+h.id+"-"+t.orders.targetFloor,priority:"request",hero:h,title:"Gear for the next trip",
       text:"Could you check my kit for floor "+t.orders.targetFloor+"? I’d like to come back in one piece.",action:party});

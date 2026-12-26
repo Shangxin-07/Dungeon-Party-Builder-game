@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.190 · Clearer expeditions and easier navigation** · [Audit and three town concepts](M12.1.md) · **Next up · M12.191–195, decisions in the inbox**
+**M12.200 · Reserves and development** · [Audit and three town concepts](M12.1.md) · **Next up · M12.201–205, retirement and service**
 
 ## M12 · Bringing the world to life
 
@@ -44,8 +44,8 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 176–180 | First expedition guide · complete | Follow both opening paths through crew preparation, departure and the first report. |
 | 181–185 | Campaign reporting · complete | Fix blank Guild scrolling, trip proceeds, staffing warnings and stale guidance. |
 | 186–190 | Navigation and replay · complete | Compact administration, keyboard focus, touch controls, responsive layouts and a dedicated replay. |
-| 191–195 | Decisions in the inbox | Answer personal requests in place with context and consequences. |
-| 196–200 | Reserves and development | Fill vacancies, review simultaneous returns and simplify training. |
+| 191–195 | Decisions in the inbox · complete | Answer personal requests in place with context and consequences. |
+| 196–200 | Reserves and development · complete | Fill vacancies, review simultaneous returns and simplify training. |
 | 201–205 | Retirement | Give long service a visible future, a farewell and a place in guild history. |
 | 206–210 | Story variety and discoveries | Reduce repeated lines and celebrate significant victories. |
 | 211–215 | Art and visual consistency | Replace placeholder art and review important moments. |
@@ -456,20 +456,30 @@ The M12.180 day-240 playtest exposed problems on mature Guild pages and in decis
 | 189 | Keep Archive and Search usable at 320 pixels. Allow room for the Guild Hall roof and Mine Cage. |
 | 190 | Clear town controls during replay, share pause across the encounter and timeline, and balance the Pit graphics on large screens. |
 
-### Next work · M12.191–225
+### M12.191–195 · Decisions in the inbox
+
+| Done | What changed |
+|---|---|
+| 191 | Choose a personal lead, settle the outcome, follow a map or continue an inherited story in the letter. The archive keeps the reply. |
+| 192 | Review the reasons for an alignment change or the terms of a raise. Stay or change, grant or refuse, without leaving the inbox. |
+| 193 | See the likely cost of missing a deadline. Next day warns about personal decisions due today and offers a chance to stay. |
+| 194 | Group repeated notices in the Journal and keep one updated list of level upgrades per day. |
+| 195 | Preview a clue, compare story rewards and check investigation options before committing. |
+
+### M12.196–200 · Reserves and development
+
+| Done | What changed |
+|---|---|
+| 196 | See reserve and porter portraits, assignments, leave, expected returns and recovery estimates in Crews. |
+| 197 | Fill a named vacancy from the roster or recruitment list. Preserve the saved orders, other crews and expedition draft. |
+| 198 | Compare ready substitutes and porters against the saved rotation. Review alignment, command and interrupted work before drafting one trip. |
+| 199 | Identify same-day reports by crew and members. Reopen retained reports from the index above the debrief. |
+| 200 | Review level-ups together. Save a plan per hero and confirm the batch or choose individual upgrades manually. |
+
+### Next work · M12.201–225
 
 | Planned | What players should be able to do |
 |---|---|
-| 191 | Answer personal story choices inside the inbox with readable, separated options. |
-| 192 | Discuss alignment and negotiate pay in the letter, with costs and alternatives visible. |
-| 193 | See deadlines and likely trust consequences before advancing the day. |
-| 194 | Read a quieter Journal with repeated routine notices grouped by day. |
-| 195 | Understand each investigation, lead and approach before committing. |
-| 196 | See reserve portraits, current duties, availability and likely return together. |
-| 197 | Replace a deceased, dismissed or retired member directly in a saved crew. |
-| 198 | Compare temporary substitutes and porters with the rotation recommendation. |
-| 199 | Identify every returning crew and reopen each report after a simultaneous return. |
-| 200 | Review level-ups together and opt into training policies with manual overrides. |
 | 201 | Hear about retirement eligibility and ambitions in advance. |
 | 202 | Discuss retirement with a career summary and clear permanent consequences. |
 | 203 | Mark a departure with a farewell, companions and gifts. |

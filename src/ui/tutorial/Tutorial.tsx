@@ -9,7 +9,7 @@ import {openInbox} from "./Inbox";
 import {category,inboxSummary,mailbox,mailLine,speakerName} from "./mail";
 import type { Act } from "../town/shared";
 import { deadline } from "./conversations";
-import { eveningDue, deferEvening, chooseEvening, pauseReason } from "../../sim/town/evenings";
+import { EveningChoices } from "./EveningChoices";
 import { GuildBook, Farewell } from "./GuildBook";
 import { Reply } from "../town/Companions";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -123,7 +123,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
   const [chatter,setChatter] = useState(readStored(CHAT) !== "off");
   const speakerBox=useRef<HTMLElement>(null);
   const evening=town.evenings?.pending;
-  const unavailable=evening && pauseReason(town,evening);
+
   const outstanding=town.companions.requests.filter(q=>!q.answered).length;
   const [panel,setPanel] = useState<"investigations"|"journal"|"requests"|"options">();
   const [selected,select] = useState<string>();
@@ -400,16 +400,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
               </> : current.leave&&hero?<LeaveChoice town={town} h={hero} act={act} q={current.leave}/> :
               current.letter?<LetterChoice town={town} act={act} card={current.letter}/> :
               current.evening && evening ? <>
-                <div className="muted small">No penalty for passing</div>
-                {evening.choices.map((label,i)=>
-                  <button className="btn small" style={{display:"block",whiteSpace:"normal",textAlign:"left",marginTop:5}}
-                    key={i} disabled={!!unavailable || (i===0 && town.gold<(evening.cost??0))}
-                    onClick={()=>{act(t=>chooseEvening(ix,t,evening.day,i));select(undefined);pin(undefined);}}>
-                    {label}{i===2 && evening.kind==="tavern" && hero?.alignment==="neutral" && town.outings.length>0 &&
-                      " · Falling barrels risk +10 fatigue for a returning hero"}</button>)}
-                {!unavailable&&town.day<eveningDue(evening)&&<button className="link small" onClick={()=>{
-                  act(t=>deferEvening(t,evening.day));select(undefined);pin(undefined);
-                }}>Later · tomorrow</button>}
+                <EveningChoices town={town} act={act} answered={()=>{select(undefined);pin(undefined);}}/>
               </> : current.request ? <Reply gold={town.gold} q={current.request} act={act} portrait/> : <div className="row-buttons">
                 {current.action && <button className="btn btn-main small" onClick={()=>{
                   const a=current.action!;

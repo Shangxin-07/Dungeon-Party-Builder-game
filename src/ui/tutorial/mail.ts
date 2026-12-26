@@ -1,3 +1,9 @@
+import { waitingFor } from "../../sim/town/companions";
+import { goalText } from "../../sim/town/legacy";
+import { chosen } from "../../sim/town/routes";
+import { nextFloor, tales } from "../../sim/town/stories";
+import { raiseWords } from "../../sim/town";
+import { consequence, opinion } from "../../sim/town/loyalty";
 import {caseReview,caseRow} from "./caseReview";
 import type { Index } from "../../sim/library";
 import type { TownState } from "../../sim/town";
@@ -58,7 +64,7 @@ export function speakerName(t:TownState,m:Speech) {
 }
 
 export function personalLetter(m:Speech) {
-  return !!m.hero && (!!m.leave || !!m.letter || !!m.request ||
+  return !!m.hero && (!!m.tribute || !!m.thread || !!m.reflection || !!m.payroll || !!m.evening || !!m.leave || !!m.letter || !!m.request ||
     (!m.evening && !m.investigation && !m.trailId && !m.id.startsWith("tale-") &&
       !m.id.startsWith("crew-exit-") && (m.priority==="story" || m.id.startsWith("memory-"))));
 }
@@ -71,6 +77,38 @@ export function mailLine(t:TownState,m:Speech):Line {
 // Record only decisions that have actually taken effect, never an expired deadline.
 function replyTo(m:Speech,before:TownState,after:TownState) {
   if(before.day!==after.day)return;
+  if(m.tribute){
+    const v=after.stories?.tributes?.find(v=>v.id===m.tribute!.id);
+    if(v?.path)return goalText(after,v);
+  }
+  if(m.trailId){
+    const trail=after.records[m.trailId]?.unfinishedTrail;
+    if(trail?.heirName&&trail.heir!==before.records[m.trailId]?.unfinishedTrail?.heir)
+      return "Passed to "+trail.heirName;
+  }
+  if(m.thread){
+    const old=m.thread;
+    const q=after.stories?.threads.find(x=>x.who===old.who);
+    if(!q)return;
+    if(old.stage==="offer"&&q.stage==="search")return (chosen(after,q)?.action??"Lead accepted")+" · Complete a normal delve to floor "+tales[q.key].floor+" or deeper.";
+    if(old.stage==="found"&&q.stage==="done")return q.ending;
+    if(old.chapter==="lead"&&q.chapter==="search")return "Following the map to floor "+nextFloor(q)+".";
+    if(old.chapter==="found"&&q.chapter==="closed")return q.finale;
+  }
+  if(m.evening){
+    if(after.evenings?.pending?.remindOn===after.day+1)return "Deferred until tomorrow";
+    const result=after.evenings?.log[0];
+    if(!after.evenings?.pending&&result?.day===after.day&&result.title===m.title)return result.text;
+  }
+  if(m.reflection&&m.hero){
+    const v=after.records[m.hero.id]?.verdict;
+    if(v?.day===after.day&&!after.records[m.hero.id]?.reflection)return (v.accepted?"Changed to "+v.considered:"Stayed "+v.from)+" · "+v.words;
+  }
+  if(m.payroll&&m.hero?.raiseAsk){
+    const old=m.hero, h=after.roster.find(x=>x.id===old.id);
+    if(h&&!h.raiseAsk&&h.payLevel===h.level)
+      return (h.pay>old.pay||(h.cut??0)>(old.cut??0)?"Granted ":"Refused ")+raiseWords(m.hero.raiseAsk);
+  }
   if(m.leave){
     const away=after.personal?.away.find(v=>v.id===m.leave!.id);
     if(away)return "Leave granted · back day "+away.back;
@@ -130,4 +168,19 @@ export function inboxSummary({tasks,unread,paused}:ReturnType<typeof mailbox>) {
   return [tasks.length+" decision"+(tasks.length===1?"":"s"),
     unread.length+" new "+(unread.length===1?"story":"stories"),
     ...(paused.length?[paused.length+" paused"]:[])].join(" · ");
+}
+
+/** Use the same prior lows as the simulation for repeated betrayals. */
+export function deadlineRisk(t:TownState,m:Speech){
+  if(!m.hero)return;
+  if(m.payroll)return "Silence counts as refusing the raise and hurts morale.";
+  const who=opinion(t,m.hero.id);
+  if(m.leave){
+    const score=m.leave.recovery?Math.max(-30,who.score-1):consequence(who,"leave",m.leave.kind==="family"?8:3);
+    return "Missed leave · trust "+who.score+" → "+score;
+  }
+  if(m.request?.deadline&&m.request.state==="apart"&&!m.request.outing&&!waitingFor(t,m.request)){
+    if(m.request.mayLeave)return m.request.joint?"Both companions may resign.":"They may resign.";
+    return "Broken promise · trust "+who.score+" → "+Math.max(-30,who.score-1);
+  }
 }

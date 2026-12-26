@@ -2,6 +2,22 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.196–200 · Reserves and development
+
+- Open Reserves in Crews to see who is free, who is working and when absent heroes are expected back.
+- Replace a fallen, dismissed or retired crew member directly. Assign someone already in the guild or sign a recruit for the vacancy.
+- Compare one-trip cover and porters with the recommended rotation. Check command, alignment and interrupted work before changing the draft.
+- Identify crews returning together by their portraits and names. Reopen earlier reports above the debrief.
+- Review level-ups in Roster. Choose manual training, continue the current class or use preferred choices for each hero. Confirm one level at a time across the group. Milestone perks stay yours to choose.
+
+## M12.191–195 · Decisions in the inbox
+
+- Answer personal stories, pay requests and alignment decisions in the letter. Read your reply again in the archive.
+- Compare costs, rewards and trust changes before choosing. Preview a clue if you want a hint about an approach.
+- Follow a map, pass on an unfinished trail or decide how to remember a fallen companion from the inbox.
+- Check what an investigation could uncover before approving it.
+- Get a warning before ending the day with a personal deadline at risk. Repeated level-up reminders now share one Journal entry per day.
+
 ## M12.181–190 · Clearer expeditions and easier navigation
 
 - See stat gains as you choose a first class. Adjust training points directly on a recruit, miner or porter.

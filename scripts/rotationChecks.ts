@@ -32,3 +32,43 @@ export async function rotationChecks(page:Page,load:(raw:string)=>Promise<void>)
     console.log("Saved rotation and rest advice passed at",width);
   }
 }
+
+export async function developmentChecks(page:Page,load:(raw:string)=>Promise<void>){
+  const t=autoStart(ix,newTown(ix,heroNames,4));
+  const h=t.roster[0]!;
+  for(const member of t.roster.slice(0,2)){
+    member.level++;
+    member.levelUps=[{level:member.level,offers:[],freeStat:false}];
+  }
+  t.party=t.roster.slice(0,2).map(m=>m.id);
+  const saved=addParty(ix,t);
+  const panel=page.locator(".crew-files .rotation-panel");
+  const open=async()=>{
+    await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
+    await page.locator(".desk-tools").getByText("Roster",{exact:true}).tap();
+    await page.locator("#review-upgrades > summary").tap();
+  };
+  const plans=page.locator("#review-upgrades");
+  for(const [width,height] of [[320,640],[390,844],[1366,768],[3840,2160]] as const){
+    await page.setViewportSize({width,height});
+    await load(exportSave(saved,new Date(0)));
+    await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
+    await panel.getByText(/Reserves ·/).tap();
+    await panel.locator(".reserve-grid article summary").first().tap();
+    await panel.getByText("Draft for one trip").first().tap();
+    await page.locator("#party-heading.flash").waitFor();
+    await page.locator(".desk-tools").getByText("Roster",{exact:true}).tap();
+    await plans.locator(":scope > summary").tap();
+    const choice=plans.getByLabel("Training plan for "+h.name);
+    await choice.selectOption("class");
+    await page.reload();
+    await open();
+    assert.equal(await choice.inputValue(),"class");
+    assert.ok(await plans.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"training overflow "+width);
+    await plans.getByText("Apply plans · 1").tap();
+    await page.getByRole("alertdialog").getByText("Train heroes").tap();
+    await plans.getByText("Apply plans · 0").waitFor();
+    assert.equal(await plans.getByText(/Quick training ·/).count(),1);
+    console.log("One-trip cover, persistent training and manual override passed",width);
+  }
+}

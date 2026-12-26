@@ -121,7 +121,8 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
         <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
       {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
-        <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →</button>)}
+        <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →
+        {reports.length>1&&<small className="report-names">{t.party.map(h=>h.name).join(", ")}</small>}</button>)}
       {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
         <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
       {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}

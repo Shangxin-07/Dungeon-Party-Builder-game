@@ -35,7 +35,7 @@ import {
   type TripReport,
 } from "../../sim/town";
 import { ItemIcon, MonsterIcon } from "../art/Icon";
-import { Portrait } from "../art/Portrait";
+import { Portrait, SheetAccess } from "../art/Portrait";
 import { ix } from "../game";
 export { pendingSales } from "./casualties";
 import { pendingSales, reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
@@ -116,24 +116,6 @@ export function DebriefPanel({
     <>
       {trip ? <Debrief town={town} choices={choices} trip={trip} onWatch={onWatch} /> : null}
       {waiting.length ? <HaulChoices town={town} act={act} choices={choices} setPicked={setPicked} /> : null}
-      {others.length ? (
-        <>
-          <h3>Other trips</h3>
-          <ul className="small">
-            {others.map((t) => (
-              <li key={tripKey(t)}>
-                {summary(t)}{" "}
-                <button type="button" className="link" onClick={() => { setPick(key(t)); requestAnimationFrame(()=>document.querySelector(".debrief")?.scrollIntoView({block:"start"})); }}>
-                  Debrief
-                </button>{" "}
-                <button type="button" className="link" onClick={() => onWatch(t)}>
-                  Watch it
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
     </>
   );
   const watch = trip ? (
@@ -144,12 +126,25 @@ export function DebriefPanel({
   // The debrief has the centre pane's tab to itself (M8.42), so it is never folded away.
   return (
     <section id={trip ? "trip-"+tripKey(trip) : undefined} className="panel debrief" aria-labelledby="debrief-heading">
+      {!!others.length&&<details className="report-index">
+        <summary>Other trips · {others.length} reports</summary>
+        {others.map(t=><div key={tripKey(t)}>
+          <button className="btn" onClick={e=>{
+            e.currentTarget.closest("details")!.open=false;
+            setPick(key(t));
+            requestAnimationFrame(()=>document.getElementById("debrief-heading")?.focus());
+          }}>Day {t.back??t.day} · {t.name??"Expedition"} · {t.account?"Partial account":"Debrief"}<small>{t.party.map(h=>h.name).join(", ")}</small></button>
+          <button className="link" onClick={()=>onWatch(t)}>Watch it</button>
+        </div>)}
+      </details>}
       {grouped&&<section className="report-picker" aria-label="Reports from the same day">
         <h3>Day {latest[0]!.back} · {latest.length} expedition reports</h3>
         <div className="return-list">{latest.map(t=>{
           const pending=t.receipts?.pending.length??0;
           return <button className="btn" key={tripKey(t)} aria-pressed={trip===t} onClick={()=>setPick(key(t))}>
             <strong>{t.name??"Expedition"} · {trip===t?"Viewing":"Read report"}</strong>
+            <SheetAccess.Provider value={null}><span className="report-faces">{t.party.map(h=><Portrait key={h.id} hero={h} size={32}/>)}</span></SheetAccess.Provider>
+            <small>{t.party.map(h=>h.name).join(", ")}</small>
             <small>{reportLine(t,town,choices)}</small>
             {!t.account&&t.receipts&&<small>{pending?pending+" to settle · "+pendingSales(town,t,choices)+" gold in proposed sales":"No haul waiting"}</small>}
           </button>;
@@ -157,7 +152,7 @@ export function DebriefPanel({
         {waiting.length>0&&<p>One shared haul below. Switching reports keeps your choices. Done settles all crews together.</p>}
       </section>}
       <div className="fold-head">
-        <h2 id="debrief-heading">
+        <h2 id="debrief-heading" tabIndex={-1}>
           {trip?.account ? "Witness report" : "Debrief"}
           {trip?.name ? `: ${trip.name}` : ""}
         </h2>

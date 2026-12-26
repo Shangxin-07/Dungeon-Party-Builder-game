@@ -13,12 +13,12 @@ import { OutlookPreview } from "./Outlook";
 import { Badge, Mix } from "./Alignment";
 import { filedReadiness } from "./advice";
 import { crewCapacity, crewLine, joining, trained } from "./rotation";
-import { fillVacancy, recruitmentBlock, vacancies } from "./crewPlan";
+import { fillVacancy, openings, recruitmentBlock, vacancies } from "./crewPlan";
 import { RecruitPersonality } from "./Recruits";
 import type { Act } from "./shared";
 
 type Props={town:TownState;act:Act};
-type Place={slot:number;role:string};
+type Place={slot:number;role:string;replace?:string};
 function focus(id:string){
   requestAnimationFrame(()=>{const e=document.getElementById(id);e?.focus({preventScroll:true});e?.scrollIntoView({block:"start"});});
 }
@@ -54,7 +54,7 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
   function assign(h:Hero,role?:string){
     if(!place)return;
     act(town=>{
-      const next=fillVacancy(town,place.slot,h,role);
+      const next=fillVacancy(town,place.slot,h,role,place.replace);
       back(h.name+" joined "+name+". "+(role?"Review equipment before sending.":""));
       return next;
     });
@@ -80,6 +80,7 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
         const info=p?filedReadiness(ix,t,slot):undefined;
         const heroes=info?.heroes??[];
         const cmd=partyCommand(ix,heroes,p?.leader);
+        const gaps=openings(t,slot);
         const locked=filedAway(t,slot);
         const available=heroes.filter(h=>readyForRotation(ix,t,h)).length;
         return <article className="crew-sheet" id={"crew-"+slot} tabIndex={-1} key={slot}>
@@ -90,8 +91,8 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
               <div>{ix.cls(h.classId).name} · L{h.level} · {h.row} · morale {h.morale}</div></div>
           </div>)}
           {vacancies(t,slot).map((role,i)=><button className="place btn" key={i} disabled={locked}
-            onClick={()=>{setPlace({slot,role});setSelected(undefined);focus("candidate-list")}}>
-            + Recruit or assign · {ix.cls(role).name} suggested</button>)}
+            onClick={()=>{setPlace({slot,role,replace:gaps[i]?.id});setSelected(undefined);focus("candidate-list")}}>
+            {gaps[i]?"Replace "+gaps[i]!.name+" ("+gaps[i]!.reason+")":"+ Recruit or assign"} · {ix.cls(role).name} suggested</button>)}
           {p&&<>
             <p>Floor {p.orders.targetFloor} · {heroes.filter(h=>h.row==="front").length} front · {crewLine(ix,t,heroes,"filed")}</p>
             <p>{cmd.leader?.name} · Command {cmd.used}/{cmd.command} · Scouts {heroes.filter(h=>h.classes.scout).length}</p>
@@ -112,6 +113,7 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
     {place&&<section className="candidates" id="candidate-list" tabIndex={-1}>
       <button className="link" onClick={()=>back()}>← Back to crews</button>
       <h2>{name} · {ix.cls(place.role).name} wanted</h2>
+      {place.replace&&<p>Permanent replacement for {openings(t,place.slot).find(g=>g.id===place.replace)?.name}. Saved orders stay the same. The current draft is separate.</p>}
       <p>{context.party.map(id=>t.roster.find(h=>h.id===id)?.name).filter(Boolean).join(" · ")||"First member"} · {t.gold} gold</p>
       <div className="candidate-grid">
       <div>

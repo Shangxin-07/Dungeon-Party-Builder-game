@@ -55,6 +55,13 @@ export function setOrders(_ix: Index, town: TownState, orders: StandingOrders): 
 export const savedParty = (town: TownState, slot: number): SavedParty | undefined =>
   town.parties[slot];
 
+export const crewKey=(ids:string[])=>[...ids].sort().join("|");
+
+export function updateRotation(t:TownState,old:string[],current:string[]){
+  const key=crewKey(old);
+  return t.rotationPair?.map(k=>k===key?crewKey(current):k);
+}
+
 export function filedAway(t:TownState,slot:number){
   const p=t.parties[slot], away=awaySet(t);
   return !!p && [...p.heroes,...p.porters].some(id=>away.has(id));

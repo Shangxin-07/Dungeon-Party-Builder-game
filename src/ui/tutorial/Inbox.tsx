@@ -1,4 +1,4 @@
-import {CaseFile} from "./Investigations";
+import {CaseFile,Investigations} from "./Investigations";
 import {caseRow} from "./caseReview";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { TownState } from "../../sim/town";
@@ -8,7 +8,7 @@ import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
 import { Badge } from "../town/Alignment";
 import { deadline, ledgerFor } from "./conversations";
-import { history, mailbox, personalLetter, speakerName } from "./mail";
+import { deadlineRisk, history, mailbox, personalLetter, speakerName } from "./mail";
 import { ArchivedLetter, PersonalLetter } from "./PersonalLetter";
 import type { Act } from "../town/shared";
 import "./inbox.css";
@@ -71,9 +71,13 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
       {file?<div className="mail-list" ref={detail} tabIndex={-1} aria-label="Investigation">
         <CaseFile town={town} act={act} q={file} close={close}/>
       </div>:opened ? current ?
-        <PersonalLetter town={town} act={act} message={current.m} status={current.label} close={close}/> :
+        current.m.trailId?<article className="mail-list letter-actions">
+          <h2>{current.m.title}</h2>
+          <p>{current.m.text} The new owner can continue on a later expedition.</p>
+          <Investigations town={town} act={act} trailId={current.m.trailId}/>
+        </article>:<PersonalLetter town={town} act={act} message={current.m} status={current.label} close={close}/> :
         <div className="mail-list">
-          <p className="letter-receipt" role="status">{history(ledgerFor(town)).find(l=>l.id===opened)?.reply??"Letter filed in the archive."}</p>
+          <p className="letter-receipt" tabIndex={-1} ref={el=>{el?.focus();}} role="status">{history(ledgerFor(town)).find(l=>l.id===opened)?.reply??"Letter filed in the archive."}</p>
           <button className="btn btn-main" onClick={back}>Back to {shelf}</button>
         </div> : <>
       <nav aria-label="Inbox sections">
@@ -89,7 +93,7 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
           {past.map((l,i)=><ArchivedLetter key={l.id+l.day+i} line={l}/>)}
         </>:letters.map(({m,label})=>
           <button className="mail-row" key={m.id} data-id={m.id} onClick={()=>{
-            if(!m.investigation&&!personalLetter(m)){read(m.id);return;}
+            if(!m.investigation&&!m.trailId&&!personalLetter(m)){read(m.id);return;}
             position.current=list.current?.scrollTop??0;
             select(m.investigation?.floor);
             open(m.id);
@@ -98,7 +102,8 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
             <span><strong>{m.investigation?.name??speakerName(town,m)}</strong> {m.hero&&<Badge hero={m.hero}/>}
               <span className="mail-title">{m.title}</span>
               {personalLetter(m)&&<span className="letter-preview small">{m.text}</span>}
-              <span className="small">{label}</span>
+              <span className={label==="Due today"?"small warn":"small"}>{label}</span>
+              {shelf==="Decisions"&&deadlineRisk(town,m)&&<span className="mail-title small">{deadlineRisk(town,m)}</span>}
             </span>
           </button>)}
         {!(shelf==="Archive"?past:letters).length&&<p>{search.trim()?"No matches in this section.":

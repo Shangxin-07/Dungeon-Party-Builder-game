@@ -21,6 +21,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  dismissedHero?:{name:string;classId:string};
   returnsFromDeath?:{day:number;died:number;party?:string;name?:string}[];
   payLine?:number;
   lessons?: number;
@@ -295,6 +296,7 @@ export interface TownState {
   reservation?:{week:number;deposit:number;until:number};
   services?:import("./services").Services;
   rotationPair?:string[];
+  trainingPlans?:Record<string,"class"|"preferred">;
   cage?:import("./cage").Cage;
   lossReports?: import("./lossReport").LossReport[];
   reserveDays?: number;

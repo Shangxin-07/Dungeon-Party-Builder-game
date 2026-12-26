@@ -1,3 +1,4 @@
+import {planChoice,applyPlans} from "./trainingPlans";
 import { Badge } from "../town/Alignment";
 import {Homes} from "./Homes";
 import { Reflection } from "./Outlook";
@@ -89,6 +90,10 @@ export function Roster({
   const access=useContext(SheetAccess);
   const [sort, setSort] = useRosterSort();
   const upgrades=home.filter(h=>h.levelUps.length);
+  const planned=upgrades.flatMap(h=>{
+    const choice=planChoice(town,h,town.trainingPlans?.[h.id]);
+    return choice?[h.name+" · "+choice.text]:[];
+  });
   const groups = sortRoster(ix, town, home, sort);
   // A hero listed twice (in two parties) keeps the page id on their first card only.
   const seen = new Set<string>();
@@ -115,11 +120,42 @@ export function Roster({
       <a className="link portrait-link" href="?playtest=portraits" target="_blank" rel="noopener">Portrait studies ↗</a>
       {upgrades.length>0&&<details id="review-upgrades">
         <summary>Review all level-ups · {upgrades.length} {upgrades.length===1?"hero":"heroes"}</summary>
-        <p className="small">Everyone at home with upgrades waiting. Completed heroes drop off this list.</p>
-        {upgrades.map(h=><section key={h.id}>
-          <strong>{h.name} · {ix.cls(h.classId).name} · {h.levelUps.length} waiting</strong>
-          <LevelUpPicker key={h.levelUps[0]!.level} hero={h} town={town} act={act}/>
-        </section>)}
+        <p>Choose a plan for each hero at home or train manually below. Plans are saved. They run only when you apply them, one level per hero.</p>
+        <p className="small">Preferred choices take the wanted perk and first available main stat. Milestone perks, missing preferences and other classes wait for you.</p>
+        <button className="btn" disabled={!planned.length} onClick={async()=>{
+          if(await askConfirm({message:"Apply these training plans? Class gains and choices are permanent.",notes:planned,ok:"Train heroes"}))act(applyPlans);
+        }}>Apply plans · {planned.length}</button>
+        <div className="development-grid">{upgrades.map(h=>{
+          const plan=town.trainingPlans?.[h.id];
+          return <section key={h.id}>
+            <Portrait hero={h} size={44}/> <strong>{h.name} · {ix.cls(h.classId).name} · {h.levelUps.length} waiting</strong>
+            <label>Training plan for {h.name}
+              <select value={plan??""} onChange={e=>{
+                const value=e.currentTarget.value;
+                act(t=>{
+                  const trainingPlans={...t.trainingPlans};
+                  if(value==="class"||value==="preferred")trainingPlans[h.id]=value;
+                  else delete trainingPlans[h.id];
+                  return {...t,trainingPlans};
+                });
+              }}>
+                <option value="">Manual</option>
+                <option value="class">Continue class only</option>
+                <option value="preferred">Class + preferred choices</option>
+              </select>
+            </label>
+            <p>{planChoice(town,h,plan)?.text??"Manual choice needed"}</p>
+            <details open={!planChoice(town,h,plan)||undefined}>
+              <summary>Choose manually</summary>
+              {plan&&<button className="btn" onClick={()=>act(t=>{
+                const trainingPlans={...t.trainingPlans};
+                delete trainingPlans[h.id];
+                return {...t,trainingPlans};
+              })}>Switch to manual and exclude from batch</button>}
+              <LevelUpPicker key={h.levelUps[0]!.level} hero={h} town={town} act={act}/>
+            </details>
+          </section>;
+        })}</div>
       </details>}
       {town.personal?.away.map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
       {away>0&&<div className="row-buttons">{town.roster.filter(h=>absent.has(h.id)).map(h=>

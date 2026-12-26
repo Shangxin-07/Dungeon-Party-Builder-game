@@ -5,7 +5,7 @@ import {diversify} from "./origins";
 import {disposition} from "./routes";
 import {pickName} from "./start";
 import {introduce} from "../ties";
-import {filedAway} from "./parties";
+import {filedAway,updateRotation} from "./parties";
 import {trust} from "./companions";
 import {tales,nextFloor} from "./stories";
 import {positionScout} from "./gear";
@@ -328,14 +328,16 @@ export function passOn(town:TownState,owner:string,to:string){
   memory(t,x,"A promise to "+q.name,"I’ll carry on "+q.name+"’s search. "+tales[q.key].title+" · floor "+(q.stage==="done"?nextFloor(q):tales[q.key].floor)+".");
   return t;
 }
-export function succession(town:TownState,slot:number,id?:string){
+export function succession(town:TownState,slot:number,id?:string,formerId?:string){
   const t=edit(town),p=t.parties[slot];
   if(!p||filedAway(t,slot))throw new TownError("Wait for the party to return.");
   if(!id){(life(t).archives??=[]).push(p);t.parties.splice(slot,1);return t;}
-  const gap=p.former?.find(f=>!f.replacement);
+  const gap=p.former?.find(f=>!f.replacement&&(!formerId||formerId===f.id));
   const x=successors(t,"").find(h=>h.id===id&&!p.heroes.includes(id));
   if(!gap||!x)throw new TownError("Choose an available replacement.");
-  gap.replacement=x.name;p.heroes.push(id);
+  gap.replacement=x.name;
+  t.rotationPair=updateRotation(t,p.heroes,[...p.heroes,id]);
+  p.heroes.push(id);
   memory(t,x,"Joining "+p.name,"I’m taking "+gap.name+"’s place in "+p.name+".");
   return t;
 }
@@ -352,7 +354,9 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
   t.stash.push(...h.pack);h.equipment={};h.pack=[];
   for(const p of t.parties){
     if(p.heroes.includes(id))(p.former??=[]).push({id,name:h.name,classId:h.classId,day:t.day});
-    p.heroes=without(p.heroes);
+    const kept=without(p.heroes);
+    t.rotationPair=updateRotation(t,p.heroes,kept);
+    p.heroes=kept;
     if(p.leader===id)delete p.leader;
   }
   leaveGuild(t,id);

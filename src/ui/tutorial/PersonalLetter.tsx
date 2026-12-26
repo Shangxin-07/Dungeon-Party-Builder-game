@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
-import type { TownState } from "../../sim/town";
+import { Reflection } from "../town/Outlook";
+import { StoryChoices, TributeChoices } from "../town/StoryChoices";
+import { EveningChoices } from "./EveningChoices";
+import { retainer, shareUnits } from "../../sim/town/read";
+import { answerRaise, type TownState } from "../../sim/town";
 import { trips } from "../../sim/town/leave";
 import { showFold } from "../Fold";
 import { Portrait } from "../art/Portrait";
@@ -9,7 +13,7 @@ import { Reply } from "../town/Companions";
 import { LeaveChoice, LetterChoice } from "../town/TimeOff";
 import type { Act } from "../town/shared";
 import { ledgerFor, note, type Line, type Speech } from "./conversations";
-import { history, mailLine, seen } from "./mail";
+import { deadlineRisk, history, mailLine, seen } from "./mail";
 
 export function ArchivedLetter({line}:{line:Line}){
   return <details>
@@ -27,6 +31,9 @@ export function PersonalLetter({town,act,message,status,close}:{
   const m=message;
   const hero=m.hero!;
   const book=ledgerFor(town);
+  const risk=deadlineRisk(town,m);
+  const share=hero.raiseAsk?.kind==="share";
+  const rate=share?shareUnits(ix,hero):retainer(ix,hero);
   const earlier=history(book).filter(l=>l.senderId===hero.id && (l.id!==m.id||l.text!==m.text));
   const crews=m.leave?town.parties.filter(p=>p.heroes.includes(hero.id)):[];
   const visit=(fold:string,target:string)=>{close();showFold(fold,target);};
@@ -44,7 +51,7 @@ export function PersonalLetter({town,act,message,status,close}:{
     <h2 id="letter-title" tabIndex={-1}>{m.title}</h2>
     <div className={"letter-status small"+(m.priority==="urgent"?" warn":"")}>
       <span>{m.leave&&trips[m.leave.kind].name+" · "}{status}</span>
-      {(m.leave||m.request||m.letter)&&!status.startsWith("Paused")&&
+      {(m.leave||m.request||m.letter||m.tribute||m.thread||m.payroll||m.reflection||m.evening)&&!status.startsWith("Paused")&&
         <button className="link reply-jump" onClick={()=>{
           actions.current?.focus({preventScroll:true});
           actions.current?.scrollIntoView({block:"nearest"});
@@ -53,7 +60,21 @@ export function PersonalLetter({town,act,message,status,close}:{
     <p className="ledger-page">{m.text}</p>
     {crews.length>0&&<p className="small">Needs cover · {crews.map(p=>p.name).join(", ")}. Saved crews stay on file.</p>}
     <div ref={actions} tabIndex={-1} className="letter-actions">
-      {m.leave?<LeaveChoice town={town} h={hero} act={act} q={m.leave}/>:
+      {risk&&!status.startsWith("Paused")&&<p className="warn">{risk}</p>}
+      {m.tribute?<TributeChoices town={town} act={act} v={m.tribute}/>:
+       m.thread?<StoryChoices town={town} hero={hero} thread={m.thread} act={act}/>:
+       m.evening?<EveningChoices town={town} act={act}/>:
+       m.reflection?<Reflection town={town} h={hero} act={act} sheet expanded/>:
+       m.payroll&&hero.raiseAsk?<div className="story-choices">
+         <p>{share?"Haul shares":"Daily retainer at home"} · {rate} → {rate+hero.raiseAsk.amount}{!share&&" gold"}</p>
+         <button className="btn" onClick={()=>act(t=>answerRaise(ix,t,hero.id,true))}>
+           <strong>Grant raise</strong>Morale improves. The new rate applies going forward.
+         </button>
+         <button className="btn" onClick={()=>act(t=>answerRaise(ix,t,hero.id,false))}>
+           <strong>Refuse raise</strong>Keep the current rate. Morale falls.
+         </button>
+       </div>:
+       m.leave?<LeaveChoice town={town} h={hero} act={act} q={m.leave}/>:
        m.letter?<LetterChoice town={town} act={act} card={m.letter}/>:
        m.request?<Reply q={m.request} act={act} gold={town.gold} portrait onPlan={()=>visit("party","crew-requests")}/>:
        m.action?<button className="btn" onClick={()=>visit(m.action!.fold,m.action!.target)}>{m.action.label}</button>:null}
