@@ -15,6 +15,13 @@ export default defineEvent({
     },
     neutral: {
       compromise: true,
+      variants: [
+        "“The purse is yours. The knife stays here.” {hero} waits for the goblin to limp away.",
+        "{hero} slides the purse back with one boot and snaps the blade under the other.",
+        "“Keep your coins and start walking.” {hero} drops the goblin’s knife down a shaft.",
+        "The goblin offers its purse. {hero} takes the blade instead and waves it past.",
+        "{hero} wedges the blade between two stones. The goblin bolts, purse still in hand."
+      ],
       text: "“You keep your purse. Leave the blade.” {hero} lets the goblin go and kicks the weapon down a crack.",
       effects: [],
     },

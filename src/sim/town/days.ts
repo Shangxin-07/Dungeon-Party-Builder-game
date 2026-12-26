@@ -485,6 +485,10 @@ function holdingOut(ix: Index, t: TownState, site: LostSite): void {
  */
 export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = new Set()): void {
   const r = ix.lib.town.raises;
+  // Only the newly invited speaker is staggered. Existing asks keep their own clocks.
+  const speaker=t.sceneCounts?.raiseDay===t.day?undefined:t.roster
+    .filter(h=>!away.has(h.id)&&!h.raiseAsk&&h.level>=h.payLevel+r.everyLevels)
+    .sort((a,b)=>(b.level-b.payLevel)-(a.level-a.payLevel))[0];
   for (const h of t.roster) {
     if (away.has(h.id)) continue;
     if (h.raiseAsk) {
@@ -498,7 +502,8 @@ export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = n
       }
       continue;
     }
-    if (h.level < h.payLevel + r.everyLevels) continue;
+    if(h!==speaker)continue;
+    (t.sceneCounts??={}).raiseDay=t.day;
     const record=t.records[h.id];
     if(record) record.payLine=draw(t,"pay/"+h.alignment,6);
     // Gold heroes want a bigger cut of the haul (M7.12); the rest a bigger retainer.

@@ -185,7 +185,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const materials: Record<string, number> = {};
   for (const h of result.haul) if (isMaterial(h)) materials[h.item] = (materials[h.item] ?? 0) + 1;
   addMaterials(t, materials);
-  noteShards(ix, t, result, true);
+  noteShards(ix, t, result, true, o.name);
   // Coins into the purse; the rest waits in the debrief (M7.03). Morale and
   // the news go by what it's all worth at the Market, as before.
   const brought = bringHome(

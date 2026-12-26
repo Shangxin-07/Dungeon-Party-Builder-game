@@ -12,7 +12,7 @@ import { openInbox } from "../tutorial/Inbox";
 import { Badge, Mix } from "./Alignment";
 import { awayLine } from "./Away";
 import { crewReadiness, formationRisk, rescueTiming, staffing } from "./overviewStatus";
-import { casualties, reportLine, type SaleChoices } from "./casualties";
+import { shardHonours, casualties, reportLine, type SaleChoices } from "./casualties";
 import { filedReadiness } from "./advice";
 import type { Need } from "./needs";
 import {delegationStatus} from "./Delegation";
@@ -123,6 +123,7 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
         <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
       {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
+        {shardHonours(t).map(s=><span className="shard-honour" key={s.id}><strong>◆ {s.title}</strong><small>{s.detail}</small></span>)}
         <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →
         {reports.length>1&&<small className="report-names">{t.party.map(h=>h.name).join(", ")}</small>}</button>)}
       {veteran&&<button onClick={()=>showFold("roster","retirement")}>

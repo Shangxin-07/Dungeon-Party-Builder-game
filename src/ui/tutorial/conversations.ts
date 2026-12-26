@@ -19,7 +19,6 @@ import type {Tribute} from "../../sim/town/legacy";
 import {chosen} from "../../sim/town/routes";
 import {canReflect,threshold} from "../../sim/town/convictions";
 import {chapterText,type Thread} from "../../sim/town/stories";
-import {temperament} from "../../sim/temperament";
 import {words,tales,needWords} from "../../sim/town/stories";
 import {voice} from "../../sim/town/voice";
 import { deadlineText, pending, waitingFor, type Request } from "../../sim/town/companions";
@@ -378,8 +377,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   }
   const goal=t.stories?.need;
   const asker=home.find(x=>x.id===goal?.who);
-  if(asker&&goal)add({id:"want-"+asker.id,priority:"chatter",hero:asker,title:"A personal goal",
-    text:temperament(asker).line+" "+voice(asker,"Could you help me? I’d like ","I could use ","I expect ")+needWords(goal)+".",action:goals});
+  const equipped=asker?.equipment.weapon;
+  const fitted=equipped&&goal?.target&&(ix.item(equipped).baseWeapon??equipped)===(ix.item(goal.target).baseWeapon??goal.target);
+  if(asker&&goal&&!fitted)add({id:"want-"+asker.id,priority:"chatter",hero:asker,title:"A personal goal",
+    text:goal.pitch&&goal.weapon===asker.equipment.weapon?goal.pitch:
+      voice(asker,"Could you help me? I’d like ","I’d like ","I want ")+needWords(goal)+".",action:goals});
   const outcome=t.evenings?.log[0];
   if(outcome && t.day-outcome.day<=1 && !event) add({
     id:"outcome-"+outcome.day+"-"+outcome.title,priority:"story",title:outcome.title,text:outcome.text,

@@ -220,8 +220,13 @@ const keepsakes:((x:Hero)=>string)[]=[
   x=>"I had a wooden hen made for "+x.name+". Squeeze the tail and it pecks.",
   x=>"Six pear drops for "+x.name+". One for every pocket.",
   x=>x.name+" laughed at the tiny broom. It’s for sweeping crumbs out of a pack.",
-  x=>"I got "+x.name+" a pair of bone needles. The eyes are big enough to see by firelight."
-    ];
+  x=>"I got "+x.name+" a pair of bone needles. The eyes are big enough to see by firelight.",
+  x=>"I found a thimble for "+x.name+". The old one had daylight through it.",
+  x=>x.name+" likes the hard pears. I found the last two on the stall.",
+  x=>"I got "+x.name+" a little folding ruler. We measured everything at supper.",
+  x=>"A pocket mirror for "+x.name+". It’s got a hare on the back.",
+  x=>"I gave "+x.name+" a blue wool cap. It came down over both eyes.",
+ ];
 
 
 export const trips=(t:TownState,h:Hero)=>t.records[h.id]?.trips??0;

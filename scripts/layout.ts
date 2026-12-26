@@ -1,3 +1,4 @@
+import {discoveryChecks} from "./discoveryChecks";
 import {serviceChecks} from "./serviceChecks";
 import {decisionChecks} from "./decisionChecks";
 /// <reference lib="dom" />
@@ -164,6 +165,7 @@ try {
   await rotationChecks(page,loadTown);
   await developmentChecks(page,loadTown);
   await serviceChecks(page,loadTown);
+  await discoveryChecks(page,loadTown);
   await spendingChecks(page,loadTown);
   await raidChecks(page,loadTown);
   await caseChecks(page,loadTown);

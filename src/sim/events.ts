@@ -1,3 +1,4 @@
+import {hashText} from "./rng";
 /**
  * Room events played out by the party's alignment (DESIGN.md §7). An event
  * room (behaviour "event", src/sim/rooms.ts) picks one of the floor's events
@@ -49,7 +50,10 @@ export function runEvent(ctx: RoomContext, event: EventDef): void {
     return;
   }
   const lead = ctx.leader();
-  const memory=outcome.text.replaceAll("{hero}", lead?.name ?? "Someone");
+  // Give recurring encounters a voice without consuming a combat roll.
+  const lines=[outcome.text,...outcome.variants??[]];
+  const variant=lines.length===1?0:hashText([event.id,lead?.id,lead?.name,lead?.level,ctx.depth,ctx.rng.state()].join("/"))%lines.length;
+  const memory=lines[variant]!.replaceAll("{hero}", lead?.name ?? "Someone");
   ctx.log("event",memory);
   if (align === "neutral" && outcome.compromise) ctx.compromise?.(memory);
   for (const effect of outcome.effects) {

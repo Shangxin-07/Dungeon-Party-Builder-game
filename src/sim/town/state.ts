@@ -56,6 +56,7 @@ export interface Trapped {
 
 /** What the guild has done about one of the Hearthstone's shards (DESIGN.md §20). */
 export interface ShardFind {
+  recoveredBy?: string;
   tracks?: number;
   /** Day a party found it (it may still be below, if that party was lost). */
   found?: number;

@@ -347,6 +347,30 @@ export const pageant = legacy.pastime.indexOf("pageant-tree");
 
 // A second telling stays attached to the request, even across a reload.
 export const alternatives:Partial<Record<StoryId,Episode>>={
+  "last-voice":[
+    "My {kin} is dying. They keep asking for the story about the goose.",
+    "I barely got to the gate falling off before my {kin} started laughing.",
+    "",
+    "I wrote the goose story down. I left a space where my {kin} always interrupted."
+  ],
+  "last-chapter":[
+    "My {kin} is dying. I promised we’d finish the book together.",
+    "My {kin} had pencilled a different ending inside the cover. We liked it better.",
+    "",
+    "I’ve copied that ending into my own book, right down to the spelling."
+  ],
+  "last-song":[
+    "My {kin} is dying. I want to play the tune they taught me.",
+    "My {kin} tapped the beat on my wrist. Slower, just like when I was learning.",
+    "",
+    "I played it again last night. I finally got the pace right."
+  ],
+  bread:[
+    "My {kin} is dying. I need to ask how to keep the bread starter alive.",
+    "My {kin} had me feed it there by the bed. It rose before I left.",
+    "",
+    "The first loaf came out crooked. I kept the heel, just as my {kin} used to."
+  ],
   dyes:[
     "The dyers want a green that won’t fade in the sun. I’ve been saving onion skins.",
     "They washed my sample three times. Still green. They put my name in the register.",

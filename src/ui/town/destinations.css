@@ -195,3 +195,11 @@
 .service-dialog .mail-list label {display:block;margin-bottom:.65rem}
 .service-dialog select {display:block;width:100%;min-height:44px;font:inherit}
 :is(.service-board,.town-veteran,.service-dialog) blockquote {margin:.8rem 0;padding:.45rem .8rem;border-left:3px solid #e9b85f;color:#ffdfae}
+
+.shard-honour {
+  display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;
+  background:#292439;border-left:4px solid #eebb67;border-radius:.4rem;
+  padding:.7rem;margin:.4rem 0;color:#fae8d0;text-align:left
+}
+.shard-honour strong,.shard-honour small {display:block}
+.shard-honour strong {color:#ffd888;font: bold 1.1rem Georgia,serif}

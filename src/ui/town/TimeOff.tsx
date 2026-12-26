@@ -2,7 +2,7 @@ import {former} from "../../sim/town/safety";
 import {HomeLine} from "./Homes";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
-import {pendingLeave,answerLetter,blocked,defer,grant,needWords,trips,type Need,type Purpose} from "../../sim/town/leave";
+import {leaveDays,pendingLeave,answerLetter,blocked,defer,grant,needWords,trips,type Need,type Purpose} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
 import {rosterSize} from "../../sim/town/read";
 import {ix} from "../game";
@@ -18,7 +18,7 @@ export function LeaveChoice({town,h,q,act}:Props&{h:Hero;q:Need}){
     {person&&<div className="small">{person.name} · {person.role}{kin&&kin.state!=="alive"?" · "+kin.state:""}<HomeLine town={town} life={person.life} former={absent} day={absent?kin?.day??person?.absence?.day:undefined}/></div>}
     {q.recovery&&<small>Time after the raid · +1 trust on return or −1 if missed.</small>}
     <div className="row-buttons">
-      <button className="btn btn-main small" disabled={!!why} onClick={()=>act(t=>grant(t,h.id,q.kind))}>Grant leave · back day {town.day+trips[q.kind].days}</button>
+      <button className="btn btn-main small" disabled={!!why} onClick={()=>act(t=>grant(t,h.id,q.kind))}>Grant leave · back day {town.day+leaveDays(town,q)}</button>
       {q.due>town.day&&q.next<=town.day&&<button className="link small" onClick={()=>act(t=>defer(t,h.id))}>Ask again tomorrow</button>}
     </div>
     <small>{why??"Off duty and out of the active party. Normal pay continues."}</small>

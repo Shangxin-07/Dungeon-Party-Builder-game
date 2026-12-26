@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.206–210 · Story variety and discoveries
+
+- Heroes asking for a weapon name an upgrade you can find in the stash or shop.
+- Friends exchange new keepsakes. Companion requests and encounters in the pit have more ways to express what heroes want.
+- One new hero at most asks for a raise each day. Townsfolk favour less recent contracts and need help with a footbridge and the night ferry.
+- Visiting a friend or relative in town takes one day. Personal letters recall the story behind the choice.
+- Morning orders and debriefs give recovered shards their own place above the haul, with the bearer’s name or discovery and the seal it helps complete. Town history remembers which crew brought it home.
+
 ## M12.201–205 · Retirement and service
 
 - Morning orders tells you when a veteran is close to their retirement target and what they hope to do next. They can keep adventuring for as long as you like.

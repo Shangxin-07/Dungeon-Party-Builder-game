@@ -38,7 +38,7 @@ import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait, SheetAccess } from "../art/Portrait";
 import { ix } from "../game";
 export { pendingSales } from "./casualties";
-import { pendingSales, reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
+import { shardHonours, pendingSales, reportLine, madeItBack, casualties, firstDebrief, heartReport } from "./casualties";
 import { tripKey, type Act } from "./shared";
 import { tripBalance } from "./advice";
 import { TripTown } from "./Trip";
@@ -191,10 +191,15 @@ function Debrief({
   const net = balance?.net === undefined ? undefined : balance.net + expected;
   return (
     <div className="tally">
+      {shardHonours(trip).map(s=><section key={s.id} className="shard-honour">
+        <strong>◆ {s.title}</strong>
+        <div>{s.detail}</div>
+        <small>{trip.name??"The crew"} · {trip.party.map(h=>h.name).join(", ")}</small>
+      </section>)}
       <ExpeditionReview town={town} trip={trip}/>
       {heartReport(trip) && <p className="guild-plan">{heartReport(trip)}</p>}
       {!trip.account&&r.orders.bearer && <p className="guild-plan">
-        {r.shards?.includes(r.orders.bearer) ? "Challenge won · Check the haul for the shard." :
+        {r.shards?.includes(r.orders.bearer) ? (madeItBack(trip)?"Challenge won · Shard brought home.":"The shard was found but the crew did not return.") :
           "Challenge unfinished · The lair stays mapped for another attempt."}
       </p>}
       {!trip.account&&(r.stoneSet ? <section className="guild-plan good">

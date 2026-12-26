@@ -15,6 +15,11 @@ export default defineEvent({
     },
     neutral: {
       compromise: true,
+      variants:[
+        "{hero} eases off the harness and hangs it on a peg. The pony trots out of reach.",
+        "The pony stands just long enough for {hero} to slip the harness over its ears.",
+        "“Easy there.” {hero} unbuckles the harness, then steps back to let the pony choose its way."
+      ],
       text: "{hero} cuts the harness off it so it won't snag, and leaves it be.",
       effects: [{ type: "loot", table: "pony-tack", from: "off its harness" }],
     },

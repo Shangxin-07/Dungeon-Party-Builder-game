@@ -175,6 +175,8 @@ import shrineSite from "./digsites/shrine";
 import denSite from "./digsites/den";
 import coastCaravanOffer from "./offers/coast-caravan";
 import deepTradersOffer from "./offers/deep-traders";
+import bridgeContract from "./offers/bridge-contract";
+import lanternContract from "./offers/lantern-contract";
 import oreContractOffer from "./offers/ore-contract";
 import silkContractOffer from "./offers/silk-contract";
 import boneDustContractOffer from "./offers/bone-dust-contract";
@@ -725,6 +727,8 @@ export const offers: readonly OfferDef[] = [
   coastCaravanOffer,
   deepTradersOffer,
   oreContractOffer,
+  bridgeContract,
+  lanternContract,
   silkContractOffer,
   boneDustContractOffer,
   planksContractOffer,
