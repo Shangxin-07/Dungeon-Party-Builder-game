@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.145 · Funerals** · [Audit and three town concepts](M12.1.md) · **Next up · M12.146–150, endings**
+**M12.150 · Endings** · [Audit and three town concepts](M12.1.md) · **Next up · M12.151–155, optional delegation**
 
 ## M12 · Bringing the world to life
 
@@ -35,7 +35,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 131–135 | Investigations · complete | Follow the original clue through fieldwork, evidence, handover and the final decision. |
 | 136–140 | Raid reports · complete | Trace the warning through the fight to the people and buildings that need help. |
 | 141–145 | Funerals · complete | Choose a reading and an inscription before burial. Revisit the farewell in the Memorial. |
-| 146–150 | Endings | Preserve individual voices and the option to revisit the guild’s history. |
+| 146–150 | Endings · complete | Remember the crews, compare the last decision and revisit the guild’s history. |
 | 151–175 | Optional delegation | Build on repairs and restocking with stock targets, standing orders, research queues, rotations, spending forecasts and stop conditions. Show cost and allow overrides. |
 | 176–200 | Onboarding, accessibility and release | Test first hire through both final choices, keyboard, zoom, reduced motion, touch, performance and older saves. Record deployed build and unresolved risks. |
 
@@ -340,9 +340,21 @@ A copy of a day-100 guild with all 18 sites built, two damaged buildings and two
 
 [Browser checks](../scripts/memorialChecks.ts) cover cancellation, burial, saved words and the Temple alternative. [Regression tests](../src/ui/town/remembrance.test.ts) separate namesakes and earlier deaths and check multiple bodies. Existing graves keep their original records. Costs, morale and resurrection rules are unchanged.
 
+### M12.146–150 · Endings
+
+| M12 | Complete | Player outcome |
+|---|---|---|
+| 146 | The descent | Read a separate page for each stilled heart. Keep the crew, portraits, alignment, known losses, renown and seal count after the trip leaves the debrief. |
+| 147 | The last decision | Compare mending and binding, workshop, materials, gold remaining and alignment effects. Cancel before committing. |
+| 148 | Voices at home | Hear one adventurer from each alignment present at home alongside the smith’s final page and the first shift’s plank. |
+| 149 | Keep playing | Dismiss an ending in the save. Return through Journal → Endings without repeating the choice or paying again. |
+| 150 | Closing the book | Reread earned pages in a closed slot. Keep a summary of milestones, voices, town history and farewells in this browser’s guild history. |
+
+[Browser checks](../scripts/endingChecks.ts) exercise both choices, cancellation, continued play, reload and retirement. [Regression tests](../src/ui/town/ending.test.ts) cover unwitnessed losses, absent speakers, earlier saves and changed rosters. Earlier saves can reopen earned pages. Crew details depend on surviving full reports. The choices retain their existing costs and effects.
+
 ### Next work
 
-- **146–150** · Endings. Preserve personal memories and the option to revisit the guild’s history.
+- **151–155** · Optional delegation. Start with stock targets for repairs and restocking, spending limits and a manual override.
 
 ### M12.40 · Screen checks
 

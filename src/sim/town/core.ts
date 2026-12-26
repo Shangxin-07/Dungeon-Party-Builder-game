@@ -19,9 +19,9 @@ import { coreOrder, type StandingOrders } from "../expedition";
 import type { Index } from "../library";
 import { type Outing, type TownState, TownError } from "./state";
 import { book, edit, news, useMaterials } from "./internal";
-import { materialsShort, standing } from "./read";
+import { awaySet, materialsShort, standing } from "./read";
 import { gainRenown } from "./renown";
-import { storyDay } from "./story";
+import { sealHistory, storyDay } from "./story";
 
 /** The heart the guild is working towards now: the first still beating, else the last. */
 export const currentHeart = (ix: Index, town: TownState): CoreRules =>
@@ -90,7 +90,7 @@ export function cantCore(ix: Index, town: TownState, orders: StandingOrders): st
  * The town hears what happened at a heart (changes `t`): a party has been
  * there, and maybe the heart is shut off for good.
  */
-export function coreNews(ix: Index, t: TownState, o: Outing): void {
+export function coreNews(ix: Index, t: TownState, o: Outing, witnessed=true): void {
   const c = o.result.core;
   if (!c) return;
   const heart = ix.lib.hearts.find((h) => h.id === c.heart);
@@ -104,6 +104,11 @@ export function coreNews(ix: Index, t: TownState, o: Outing): void {
   if (shut && !core.shut) {
     news(t, `${o.name} shut off the heart of the ${heart.stone}. Its floor has gone quiet.`, "good");
     gainRenown(ix, t, "core");
+    (t.endings??={})[heart.id]={
+      renown:t.renown, sealed:sealHistory(t).length,
+      roll:(o.result.party??[]).map(({id,name,surname,classId,alignment,condition})=>
+        ({id,name,surname,classId,alignment,fell:witnessed&&condition==="dead"})),
+    };
     // The next act (§21): under the still heart, the way down is found.
     const before = t.dungeon.floors.length;
     t.dungeon = structuredClone(t.dungeon);
@@ -157,6 +162,27 @@ export function cantChooseWay(
   return short ? `Short of ${short}.` : undefined;
 }
 
+// One voice from each alignment present at home. Preserve the speaker and
+// their alignment even if they later leave the guild or change their mind.
+function lastWatch(t:TownState,way:HeartWay){
+  const away=awaySet(t);
+  const words=way.safe ? {
+    good:"I took the children as far as the first landing. We sat there in the dark and listened to the water.",
+    neutral:"I slept through the watch bell. Turns out nobody rang it.",
+    evil:"All that bloody silver and now the pit’s empty. Still, I’m keeping the first quiet night for myself.",
+  }:{
+    good:"I can hear it working through the soles of my boots. Who takes our watch when we’re gone?",
+    neutral:"I put the kettle on the flagstones. Boiled in six minutes. I checked twice.",
+    evil:"The smith asked what we’re charging for the heat. Damn good question.",
+  };
+  return Object.entries(words).flatMap(([side,line])=>{
+    const h=t.roster.find(x=>x.alignment===side&&!x.porter&&!away.has(x.id));
+    if(!h)return [];
+    const {id,name,surname,classId,alignment}=h;
+    return [{id,name,surname,classId,alignment,words:line}];
+  });
+}
+
 /** Mend or bind the last stone (M8.41). */
 export function chooseWay(ix: Index, town: TownState, heart: CoreRules, wayId: string): TownState {
   const why = cantChooseWay(ix, town, heart, wayId);
@@ -170,6 +196,9 @@ export function chooseWay(ix: Index, town: TownState, heart: CoreRules, wayId: s
   // Mended, every floor is safe: what's down there now lies still for good.
   if (way.safe) for (const f of d.floors) f.population = 0;
   t.dungeon = d;
+  (t.endings??={})[heart.id+"/"+way.id]={
+    renown:t.renown,sealed:sealHistory(t).length,roll:lastWatch(t,way),
+  };
   news(t, way.news, "story");
   // Its last chapter opens at once, for the ending card.
   storyDay(ix, t);

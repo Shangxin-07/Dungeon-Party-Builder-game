@@ -65,7 +65,6 @@
   .living-town .town-scene .scene-toggle {float:none;width:100%;margin:0 0 .5rem}
   .town-links button { flex:auto; }
 }
-.town-panes:has(> .ending) { display:block; overflow-y:auto; }
 .fold-actions .btn:has(.crew-mix) { white-space:normal; max-width:100%; text-align:left; }
 .crew-check { display:block; margin-top:.25em; font-size:.92em; }
 .duty-list { flex:1 0 100%; min-width:0; }

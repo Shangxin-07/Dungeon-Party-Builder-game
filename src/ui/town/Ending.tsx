@@ -1,144 +1,108 @@
-/**
- * The endings (M8.22, DESIGN.md §20-21): once the heart of the Hearthstone is
- * shut off, and again once the guild has mended or bound the last stone
- * (M8.41), the town shows what the guild did, once, until the player says to
- * keep playing. Whether each was closed is kept in this browser
- * (localStorage), not the save.
- */
-import { useState } from "react";
-import { endingPage, shiftBoard } from "../../sim/town/story";
-import { heartWay, renownRank, type TownState } from "../../sim/town";
-import { ix } from "../game";
-import { heartState } from "../../sim/dungeon";
-import { readStoredJson, writeStoredJson } from "../stored";
+import {useState} from "react";
+import type {CoreRules,HeartWay} from "../../content/types";
+import {endingPage,shiftBoard} from "../../sim/town/story";
+import {heartWay,renownRank,type TownState} from "../../sim/town";
+import {ix} from "../game";
+import {Modal} from "../Controls";
+import {showFold} from "../Fold";
+import {Badge} from "./Alignment";
+import {Portrait} from "../art/Portrait";
+import type {Act} from "./shared";
+import "./ending.css";
 
-const KEY = "dpb-ending-closed";
+type Chapter={id:string;heart:CoreRules;way?:HeartWay;title:string;day:number;by:string};
 
-const closedFor = () => readStoredJson<string[]>(KEY, []);
-
-export function EndingPanel({ town }: { town: TownState }) {
-  return (
-    <>
-      <ActOneEnding town={town} />
-      <WayEnding town={town} />
-    </>
-  );
+export function earnedEndings(t:TownState){
+  const chapters:Chapter[]=[];
+  for(const heart of ix.lib.hearts){
+    const state=t.dungeon.hearts[heart.id];
+    if(!state?.shut)continue;
+    const {day,by}=state.shut;
+    const title=heart.id==="hearthstone"?"The heart is still":heart.ways?"The Tender falls":"The Coalstone sleeps";
+    chapters.push({id:heart.id,heart,title,day,by});
+    const way=heartWay(t,heart);
+    if(way&&state.way)chapters.push({id:heart.id+"/"+way.id,heart,way,title:way.ending.title,day:state.way.day,by});
+  }
+  return chapters;
 }
 
-/** Remember that this ending was closed (private windows: it shows again next time). */
-const closeEnding = (id: string) => writeStoredJson(KEY, [...closedFor(), id]);
-
-/** The guild's record, for both endings. */
-function Record({ town }: { town: TownState }) {
-  const fallen = town.memorial.length;
-  return (
-    <ul className="small">
-      <li>{Object.keys(town.dungeon.stones).length} floors sealed.</li>
-      <li>
-        The guild is {renownRank(ix, town.renown).rank.name.toLowerCase()} (renown {town.renown}).
-      </li>
-      <li>
-        {fallen
-          ? `${fallen} ${fallen === 1 ? "hero" : "heroes"} on the memorial.`
-          : "Nobody on the memorial."}
-      </li>
-    </ul>
-  );
+// Only new reports prompt the player. Older saves can reread earned pages
+// without resurrecting browser-specific dismissals or guessing past speakers.
+export function EndingPanel({town,act}:{town:TownState;act:Act}){
+  const chapter=earnedEndings(town).find(c=>town.endings?.[c.id]&&!town.endings[c.id]!.read);
+  if(!chapter)return null;
+  const id=chapter.id;
+  return <FinalPage key={id} town={town} chapter={chapter} fresh close={()=>act(t=>({
+    ...t,endings:{...t.endings,[id]:{...t.endings![id]!,read:true}},
+  }))}/>;
 }
 
-/** The end of it all (M8.41): the last stone mended or bound. */
-function WayEnding({ town }: { town: TownState }) {
-  const heart = ix.lib.hearts.find((h) => h.ways && heartWay(town, h));
-  const way = heart ? heartWay(town, heart) : undefined;
-  const day = heart ? heartState(town.dungeon, heart.id).way?.day : undefined;
-  const id = way ? `${town.seed}:${heart!.id}:${way.id}:${day}` : "";
-  const [closed, setClosed] = useState(() => closedFor().includes(id));
-  if (!way || closed) return null;
-  const last = endingPage(ix,town,heart!.id,way.id);
-  return (
-    <section className="ending" aria-label="The ending">
-      <h2>{way.ending.title}</h2>
-      <p>{way.ending.text}</p>
-      <Record town={town} />
-      {town.firstShift && <p>{shiftBoard(town).at(-1)}</p>}
-      {last ? (
-        <div className="foreman-page">
-          {last.page.split(/\n\s*\n/).map((para, j) => (
-            <p key={j}>{para}</p>
-          ))}
-        </div>
-      ) : null}
-      <p className="small muted">
-        <strong>{way.blessing.name}</strong>: {way.blessing.text} The town is yours, for as long as
-        you like.
-      </p>
-      <button
-        type="button"
-        className="btn btn-main"
-        onClick={() => {
-          closeEnding(id);
-          setClosed(true);
-        }}
-      >
-        Keep playing
-      </button>
-    </section>
-  );
+export function EndingArchive({town}:{town:TownState}){
+  const [pick,setPick]=useState("");
+  const chapters=earnedEndings(town).reverse();
+  if(!chapters.length)return null;
+  const chapter=chapters.find(c=>c.id===pick);
+  return <section className="ending-archive" id="ending-archive">
+    <h3>Endings · The guild’s watch</h3>
+    {chapters.map(c=><button className="btn" key={c.id} onClick={()=>setPick(c.id)}>
+      Day {c.day} · {c.title} →
+    </button>)}
+    {chapter&&<FinalPage town={town} chapter={chapter} close={()=>setPick("")}/>}
+  </section>;
 }
 
-/** Act One's ending: the Hearthstone's heart (M8.22). */
-function ActOneEnding({ town }: { town: TownState }) {
-  // Act One's ending: the Hearthstone's heart (M8.22).
-  const shut = heartState(town.dungeon, ix.lib.hearts[0]!.id).shut;
-  // One game's ending: the town's own seed and the day it was shut.
-  const id = shut ? `${town.seed}:${shut.day}` : "";
-  const [closed, setClosed] = useState(() => closedFor().includes(id));
-  if (!shut || closed) return null;
-  const last = endingPage(ix,town,ix.lib.hearts[0]!.id);
-  const final=town.trips.find(x=>!x.account && x.result.core?.shut && x.result.core.heart===ix.lib.hearts[0]!.id);
-  const lost=final?.result.party.filter(h=>h.condition==="dead").map(h=>h.name) ?? [];
-  const living=final?.result.party.filter(h=>h.condition!=="dead").map(h=>h.name) ?? [];
-  const fallen = town.memorial.length;
-  const close = () => {
-    closeEnding(id);
-    setClosed(true);
-  };
-  return (
-    <section className="ending" aria-label="The ending">
-      <h2>The heart is still</h2>
-      <p>
-        On day {shut.day}, {shut.by} shut off the heart of the Hearthstone. The Hearthstone breeds
-        no more, and its dead will lie where they fall. Under it, the stairs go on down.
-      </p>
-      <ul className="small">
-        <li>
-          {Object.keys(town.dungeon.stones).filter(n=>Number(n)<ix.lib.hearts[0]!.floor).length} floors sealed, every shard of the Hearthstone
-          found.
-        </li>
-        <li>
-          The guild is {renownRank(ix, town.renown).rank.name.toLowerCase()} (renown {town.renown}).
-        </li>
-        <li>
-          {fallen
-            ? `${fallen} ${fallen === 1 ? "hero" : "heroes"} on the memorial.`
-            : "Nobody on the memorial."}
-        </li>
-      </ul>
-      {final && <p>{lost.length ? (living.length===1 ? living[0]+" came back alone. " : "We read the names at the gate. ")+
-        "We lost "+lost.join(", ")+" on the last descent." : "Every hero who went to the heart came home."}</p>}
-      {last ? (
-        <div className="foreman-page">
-          {last.page.split(/\n\s*\n/).map((para, j) => (
-            <p key={j}>{para}</p>
-          ))}
-        </div>
-      ) : null}
-      <p className="small muted">
-        The upper floors have stopped breeding. Read “The stair below” in the Foreman’s pages to see where the miners broke through.
-      </p>
-      <button type="button" className="btn btn-main" onClick={close}>
-        Keep playing
-      </button>
-    </section>
-  );
+function FinalPage({town:t,chapter,close,fresh=false}:{
+  town:TownState;chapter:Chapter;close:()=>void;fresh?:boolean;
+}){
+  const {heart,way,id,title,day,by}=chapter;
+  const page=endingPage(ix,t,heart.id,way?.id);
+  const entry=t.endings?.[id];
+  const board=shiftBoard(t);
+  const pending=heart.ways&&!heartWay(t,heart);
+  // An older save might still have the original report. Never use a
+  // partial account or substitute today's party for a missing one.
+  const legacy=t.trips.find(r=>!r.account&&r.result.core?.heart===heart.id&&r.result.core.shut);
+  const crew=t.endings?.[heart.id]?.roll??legacy?.result.party.map(h=>({
+    ...h,fell:h.condition==="dead",
+  }));
+  const boardEnd=way&&page&&board.length>1?board.pop():undefined;
+  return <Modal kind="inbox" name={title} close={close}>
+    <article className="final-page" data-stone={way?.id??heart.id}>
+      <header>Day {day} · {heart.stone} · Floor {heart.floor}</header>
+      <div className="final-scroll">
+        <div className="final-emblem" aria-hidden="true"><i/></div>
+        <h2>{title}</h2>
+        <p>{way?.ending.text??page?.news??heart.text.shut}</p>
+        {way&&<div className="final-blessing"><strong>{way.blessing.name}</strong><p>{way.blessing.text}</p></div>}
+        {way&&entry?.roll.map(h=><div className="final-voice" key={h.id}>
+          <Portrait hero={h} size={48}/>
+          <div><strong>{h.name} {h.surname}</strong> <Badge hero={h} mini/>
+            <p>“{h.words}”</p></div>
+        </div>)}
+        <h3>{by} · The descent</h3>
+        {!!crew?.length&&<div className="final-roll">{crew.map(h=><div key={h.id}>
+          <Portrait hero={h} size={48}/><strong>{h.name}</strong>
+          <Badge hero={h} mini/>{h.fell&&<span className="bad">Fell on this trip</span>}
+        </div>)}</div>}
+        {entry&&<p>{entry.sealed} {entry.sealed===1?"seal":"seals"} · {renownRank(ix,entry.renown).rank.name} · {entry.renown} renown</p>}
+        {page&&<section className="last-letter">
+          <h3>{page.title}</h3>
+          {page.page.split(/\n\s*\n/).map((line,i)=><p key={i}>{line}</p>)}
+        </section>}
+        {boardEnd&&<p>{boardEnd}</p>}
+        {!!board.length&&<details><summary>The first shift · Watch board today</summary>
+          {board.map((line,i)=><p key={i}>{line}</p>)}
+        </details>}
+        {!t.closed&&<p>{way?"The guild stays open. You can retire separately in the Guild record.":"You can reread this page in Journal → Endings."}</p>}
+      </div>
+      <footer>
+        <button className="btn btn-main" onClick={close}>{fresh?"Keep playing":"Close"}</button>
+        {!t.closed&&<button className="btn" onClick={()=>{
+          close();
+          if(pending)showFold("hearthstone","final-way");
+          else showFold("memorial","memorial-heading");
+        }}>{pending?"Compare endings":"Visit Memorial"}</button>}
+      </footer>
+    </article>
+  </Modal>;
 }

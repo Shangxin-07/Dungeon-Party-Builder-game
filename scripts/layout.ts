@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
+import {endingChecks} from "./endingChecks";
 import {raidChecks} from "./raidChecks";
 import {caseChecks} from "./caseChecks";
 import {letterChecks} from "./letterChecks";
@@ -125,6 +126,7 @@ try {
   await characterChecks(page,loadTown);
   await settlementChecks(page,loadTown,fits);
   await memorialChecks(page,loadTown,fits);
+  await endingChecks(page,loadTown);
   await cageChecks(page,loadTown,fits);
   await crewChecks(page,loadTown,fits);
   const siege=addParty(ix,t,"Longwatch · West gate relief patrol");

@@ -1363,21 +1363,6 @@ sup.down {
   margin-bottom: 0;
 }
 
-/* The ending (M8.22): the heart is still. */
-.ending {
-  border: 1px solid #6b5a3a;
-  border-radius: 6px;
-  background: #18150f;
-  padding: 12px 16px;
-  margin: 12px 0;
-}
-
-.ending h2 {
-  margin: 0 0 8px;
-  font-family: Georgia, "Times New Roman", serif;
-  color: #e4d6b8;
-}
-
 .reveal {
   color: #d9c08a;
   font-style: italic;

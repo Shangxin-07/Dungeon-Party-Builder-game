@@ -301,6 +301,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   41: (_ix, old) => ({...old,version:42}),
   42: (_ix, old) => ({...old,version:43}),
   43: (_ix, old) => ({...old,version:44}),
+  48: (_ix, old) => ({...old,version:49}), // Earlier endings remain available without inventing witnesses.
   47: (_ix, old) => ({...old,version:48}), // Existing graves keep their original records.
   46: (_ix, old) => ({...old,version:47}), // watch snapshots begin with the next raid
   45: (_ix, old) => ({...old,version:46}), // optional memory, reports and decision clocks
