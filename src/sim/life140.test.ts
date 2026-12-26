@@ -13,7 +13,7 @@ import {tales,decideStory,storyReturn,personalDay,chapterChoice,nextFloor,type T
 import {mournFriend} from "./town/care";
 import {mourning} from "./town/mood";
 import {newBody,resurrect} from "./town/bodies";
-import {passOn} from "./town/settlement";
+import {passOn,retire} from "./town/settlement";
 import {passedOver,opinion} from "./town/loyalty";
 import {eveningDay,chooseEvening} from "./town/evenings";
 import {investigateReturn,respond} from "./town/investigations";
@@ -101,7 +101,7 @@ it("pauses a discovery through death and restores it at the Temple without erasi
   t.buildings.temple=1;
   t.gold=5000;
   t.materials["bone-dust"]=50;
-  const u=resurrect(ix,t,body.id);
+  const u=copy(resurrect(ix,t,body.id));
   expect(u.stories!.threads[0]!.stage).toBe("found");
   expect(mourning(u,u.roster.find(x=>x.id===friend.id)!)).toBeUndefined();
   expect(u.records[friend.id]!.diary?.some(e=>e.words.includes("leave room"))).toBe(true);
@@ -142,4 +142,37 @@ it("the ledger can supply bandages and cannot be claimed twice",()=>{
   const u=chooseEvening(ix,t,t.day,0);
   expect(u.stash.length).toBe(t.stash.length+2);
   expect(chooseEvening(ix,u,t.day,0)).toBe(u);
+});
+
+it("recalls a day 66 decision on days 141 and 260 through two reloads",()=>{
+  let t=guild();
+  const h=t.roster[0]!;
+  h.alignment="good";
+  t.day=66;
+  investigateReturn(t,h,new Set([1]));
+  t=respond(t,1,h.id,"accept");
+  investigateReturn(t,t.roster[0]!,new Set([1]));
+  t=respond(t,1,h.id,"sell");
+  for(const [day,floor] of [[141,2],[260,3]] as const){
+    t=copy(t);
+    t.day=day;
+    investigateReturn(t,t.roster[0]!,new Set([floor]));
+    expect(t.investigations![0]!.closed).toBe(66);
+    expect(t.investigations!.at(-1)!.history[0]).toContain("went to the collector. We disagreed");
+  }
+});
+
+it("retires with an unfinished trail and lets the successor carry on months later",()=>{
+  const base=guild(),h=offer(base,"badge"),heir=base.roster[1]!;
+  base.records[h.id]!.trips=30;
+  base.day=66;
+  const t=decideStory(ix,base,h.id,"accept",3);
+  const u=copy(retire(t,h.id,"Advisor",heir.id));
+  u.day=260;
+  const q=u.stories!.threads[0]!;
+  expect(q.heir).toBe(heir.id);
+  expect(chosen(u,q)).toEqual(choices("badge",h)[3]);
+  storyReturn(u,[u.roster.find(x=>x.id===heir.id)!],3);
+  expect(q.stage).toBe("found");
+  expect(u.settlement!.retired[0]!.hero.id).toBe(h.id);
 });

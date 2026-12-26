@@ -128,7 +128,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const messages: Speech[] = [];
   function add(s: Speech) {
     const day = book.dismissed[s.id];
-    if (!s.thread && !s.reflection && !s.payroll && !s.tribute && !s.trailId && day !== undefined && (s.priority === "story" || t.day - day <
+    if (!s.leave && !s.investigation && !s.thread && !s.reflection && !s.payroll && !s.tribute && !s.trailId && day !== undefined && (s.priority === "story" || t.day - day <
       (s.priority === "urgent" ? 1 : s.investigation || s.priority === "guide" ? 3 : 7))) return;
     // Retire read, informational memories on the next morning. Decisions stay live.
     if((s.id.startsWith("bond-")||s.id.startsWith("memory-")||s.id.startsWith("raised-"))&&s.priority==="story"&&

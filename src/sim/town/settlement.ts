@@ -28,7 +28,7 @@ export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
 export type Role=typeof roles[number];
 export type Retiree={
   hero:Hero;role:Role;day:number;farewell?:string;
-  gift?:string;guest?:{id:string;name:string;returns:number};
+  reply?:string;gift?:string;guest?:{id:string;name:string;returns:number};
   reunion?:{day:number;visitor:string;name:string;text:string;count:number};
 };
 export type Settlement={
@@ -226,6 +226,12 @@ const keepsakes:((x:Hero)=>string)[]=[
   x=>"I got "+x.name+" a little folding ruler. We measured everything at supper.",
   x=>"A pocket mirror for "+x.name+". It’s got a hare on the back.",
   x=>"I gave "+x.name+" a blue wool cap. It came down over both eyes.",
+  x=>x.name+" and I kept passing one flint back and forth. Bought a second and tied it to their belt.",
+  x=>"Two oilcloth covers cut from the same scrap. One for my pack, one for "+x.name+"’s.",
+  x=>"I had the smith make a pair of hooks so "+x.name+" and I can sling a kettle between our packs.",
+  x=>x.name+" lent me a needle last winter. I returned it in a leather roll with six more.",
+  x=>"I bought a coil of bright cord. "+x.name+" knotted half round my lamp and half round theirs.",
+  x=>"I bought "+x.name+" a spare buckle. Between us we’ve broken three.",
  ];
 
 
@@ -351,14 +357,38 @@ export function succession(town:TownState,slot:number,id?:string,formerId?:strin
   memory(t,x,"Joining "+p.name,"I’m taking "+gap.name+"’s place in "+p.name+".");
   return t;
 }
+// Each phase gets a short window. Eligibility stays independent of reminders.
+export function deferService(town:TownState,id:string,days:7|30|"stop"){
+  const t=edit(town),rec=t.records[id],h=t.roster.find(x=>x.id===id);
+  if(!rec||!h)return town;
+  if(days==="stop"){
+    rec.retirementSeen="ready";
+    delete rec.retirementPrompt;
+  }else{
+    delete rec.retirementSeen;
+    rec.retirementPrompt={phase:trips(t,h)>=retireAt(t,h)?"ready":"soon",day:t.day+days};
+  }
+  return t;
+}
+
 export function serviceNotice(t:TownState){
   if(t.camp||t.closed)return;
-  const goals=dreams(t);
+  const goals=dreams(t),away=awaySet(t);
   return t.roster.flatMap(h=>{
+    if(away.has(h.id)||h.condition!=="ok")return [];
     const left=retireAt(t,h)-trips(t,h);
     const phase=left>0?"soon" as const:"ready" as const;
-    const seen=t.records[h.id]?.retirementSeen;
-    if(h.porter||h.untrained||left>2||seen==="ready"||seen===phase)return [];
+    const rec=t.records[h.id];
+    if(!rec||h.porter||h.untrained||left>2)return [];
+    const {retirementSeen:seen,retirementPrompt:prompt}=rec;
+    if(seen==="ready"||seen===phase)return [];
+    // Skip the advance reminder in the first month, unless explicitly requested.
+    if(phase==="soon"&&!prompt&&t.day-rec.joined<30)return [];
+    if(prompt){
+      if(t.day<prompt.day)return [];
+      if(prompt.phase==="ready"&&phase==="soon")return [];
+      if(prompt.phase===phase&&t.day>=prompt.day+3)return [];
+    }
     return [{h,left,phase,role:goals[h.id]!}];
   }).sort((a,b)=>a.left-b.left)[0];
 }
@@ -412,7 +442,7 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
     bond?.rescues?"I’m here because you came back for me.":
     bond?.returns?"After "+bond.returns+(bond.returns===1?" trip":" trips")+" together, who’s going to watch my back?":
     "Save me a seat at supper.";
-  const farewell=line+(friend?" "+friend.name+"… "+goodbye:"");
+  const farewell=line;
   const without=(ids:string[])=>ids.filter(i=>i!==id);
   for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);h.equipment={};h.pack=[];
@@ -434,8 +464,8 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
     Blacksmith:"a brass stamp for signing finished work"
   }[role];
   const guest=friend&&bond?{id:friend.id,name:friend.name,returns:bond.returns}:undefined;
-  life(t).retired.push({hero:h,role,day:t.day,farewell,gift,guest});
-  if(friend&&guest)memory(t,friend,"A toast to "+h.name,"I gave "+h.name+" "+gift+". We saved a place at the table.");
+  life(t).retired.push({hero:h,role,day:t.day,farewell,reply:guest?goodbye:undefined,gift,guest});
+  if(friend&&guest)memory(t,friend,"A toast to "+h.name,"I gave "+h.name+" "+gift+". "+goodbye);
   if(t.trainingPlans)delete t.trainingPlans[id];
   memory(t,h,"A new calling","I’ve hung up my kit. "+(role===callings[id]?"Always wanted this job. ":"")+"I’m your "+role+" now.");
   memory(t,h,"Farewell · "+role,farewell);
@@ -450,6 +480,12 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   const home=t.roster.filter(h=>!away.has(h.id));
   const crew=home.filter(h=>!h.porter);
   const callings=life(t).dreams=dreams(t);
+  // Start the clock only for the hero actually featured in Morning orders.
+  const notice=serviceNotice(t);
+  if(notice){
+    const rec=t.records[notice.h.id]!;
+    if(rec.retirementPrompt?.phase!==notice.phase)rec.retirementPrompt={phase:notice.phase,day:t.day};
+  }
   if(previous)for(const h of crew){
     if(preoccupied(t,h))continue;
     const before=trips(previous,h),now=trips(t,h);

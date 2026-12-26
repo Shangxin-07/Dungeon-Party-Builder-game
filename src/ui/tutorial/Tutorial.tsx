@@ -1,3 +1,4 @@
+import {promptToday} from "./mail";
 import { createPortal } from "react-dom";
 import { Badge } from "../town/Alignment";
 import { Investigations } from "./Investigations";
@@ -156,7 +157,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
     text: "Under Salvage crew, click stand down beside " + worker + " or another fit miner. This frees them without dismissing them.",
     todo: "Then choose them under Work the seam.",
   } : hint;
-  const messages = useMemo(()=>morningMessages(ix,town).filter(m=>chatter||m.priority!=="chatter"),[town,chatter]);
+  const messages = useMemo(()=>morningMessages(ix,town).filter(m=>(chatter||m.priority!=="chatter")&&promptToday(town,m)),[town,chatter]);
   const mail=mailbox(ix,town);
   const {tasks,paused,unread}=mail;
   const queue: Speech[] = tour ? [

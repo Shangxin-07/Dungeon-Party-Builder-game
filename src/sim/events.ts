@@ -15,7 +15,7 @@ import type { Index } from "./library";
 import type { RoomContext } from "./rooms";
 import { pickWeighted, type Rng } from "./rng";
 
-export type EventEffectHandler = (ctx: RoomContext, effect: EventEffect, memory?:string) => void;
+export type EventEffectHandler = (ctx: RoomContext, effect: EventEffect, memory?:string, lead?:ReturnType<RoomContext["leader"]>) => void;
 
 const registry = new Map<string, EventEffectHandler>();
 
@@ -55,12 +55,12 @@ export function runEvent(ctx: RoomContext, event: EventDef): void {
   const variant=lines.length===1?0:hashText([event.id,lead?.id,lead?.name,lead?.level,ctx.depth,ctx.rng.state()].join("/"))%lines.length;
   const memory=lines[variant]!.replaceAll("{hero}", lead?.name ?? "Someone");
   ctx.log("event",memory);
-  if (align === "neutral" && outcome.compromise) ctx.compromise?.(memory);
+  if (align === "neutral" && outcome.compromise) ctx.compromise?.(memory,lead);
   for (const effect of outcome.effects) {
     if (effect.chance !== undefined && !ctx.rng.chance(effect.chance)) continue;
     const handler = registry.get(effect.type);
     if (!handler) throw new Error(`Unknown event effect "${effect.type}" in "${event.id}"`);
-    handler(ctx, effect, memory);
+    handler(ctx, effect, memory,lead);
   }
 }
 
@@ -92,8 +92,8 @@ registerEventEffect("hurt", (ctx, e) => {
     ctx.hurt(h, Math.round(ctx.rng.int(e.damage[0], e.damage[1]) * scale), e.damageType);
 });
 
-registerEventEffect("deed", (ctx, e, memory) => {
-  if (e.type === "deed") ctx.deed(e.fact,memory);
+registerEventEffect("deed", (ctx, e, memory, lead) => {
+  if (e.type === "deed") ctx.deed(e.fact,memory,lead);
 });
 
 registerEventEffect("gift", (ctx, e) => {

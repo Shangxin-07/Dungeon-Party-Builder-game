@@ -2,7 +2,7 @@ import {Moment} from "../art/Moment";
 import {useState} from "react";
 import type {Hero} from "../../sim/hero";
 import {standing,type TownState} from "../../sim/town";
-import {dreams,obligations,passOn,retire,retireAt,retireBlock,roles,savings,serviceNotice,
+import {deferService,dreams,obligations,passOn,retire,retireAt,retireBlock,roles,savings,serviceNotice,
   successors,trips,unfinished,visitors,visitRetiree,weeklyBenefit,workplace,type Retiree,type Role} from "../../sim/town/settlement";
 import {tales,nextFloor} from "../../sim/town/stories";
 import {Portrait,SheetAccess} from "../art/Portrait";
@@ -35,7 +35,8 @@ function Toast({town:t,r}:{town:TownState;r:Retiree}){
   return <>
     <Career town={t} h={r.hero}/>
     <p>Day {r.day} · {r.role} at the {ix.building(workplace(r.role)).name}</p>
-    {r.farewell&&<blockquote>“{r.farewell}”</blockquote>}
+    {r.farewell&&<blockquote>{r.hero.name} · “{r.farewell}”</blockquote>}
+    {r.reply&&r.guest&&<blockquote>{r.guest.name} · “{r.reply}”</blockquote>}
     {r.gift&&<p>{r.guest?.name??"The guild"} presented {r.hero.name} with {r.gift}.</p>}
     <p>{benefit(t,r.hero,r.role)} while the building is open.</p>
   </>;
@@ -76,10 +77,11 @@ export function Service({town:t,act}:Props){
     <details id="retirement" className="service-board">
       <summary>Retirement &amp; service · {crew.filter(h=>left(h)<=0).length} reached their target · {veterans.length} serving in town</summary>
       <p>Retirement is optional. Trip targets can change with injuries, morale and personal goals. A preferred job doubles its weekly benefit.</p>
-      {notice&&<button className="btn" onClick={()=>act(u=>{
-        const rec=u.records[notice.h.id];
-        return rec?{...u,records:{...u.records,[notice.h.id]:{...rec,retirementSeen:notice.phase}}}:u;
-      })}>Keep {notice.h.name} adventuring · clear this reminder</button>}
+      {notice&&<div>
+        <p>Remind me about {notice.h.name} · Morning orders show each reminder for up to three days.</p>
+        {([7,30] as const).map(days=><button key={days} className="btn" onClick={()=>act(u=>deferService(u,notice.h.id,days))}>In {days} days</button>)}
+        <button className="btn" onClick={()=>act(u=>deferService(u,notice.h.id,"stop"))}>Keep {notice.h.name} adventuring · stop reminders</button>
+      </div>}
       {veterans.map(r=><details key={r.hero.id}>
         <summary>{r.hero.name} · {r.role} since day {r.day}</summary>
         <Toast town={t} r={r}/>
@@ -95,6 +97,9 @@ export function Service({town:t,act}:Props){
         return <article key={h.id}>
           <Career town={t} h={h}/>
           <p>Wants to be {goals[h.id]} · {left(h)>0?left(h)+(left(h)===1?" trip":" trips")+" to go":"Trip target reached"}</p>
+          {left(h)<=2&&notice?.h.id!==h.id&&<button className="btn" onClick={()=>act(u=>deferService(u,h.id,7))}>
+            {(t.records[h.id]?.retirementPrompt?.day??0)>t.day?"Reminder on day "+t.records[h.id]!.retirementPrompt!.day+" · reset to 7 days":"Remind me in 7 days"}
+          </button>}
           {tasks.map((v,i)=><button className="btn" key={i} onClick={()=>v.fold==="event"?window.dispatchEvent(new Event("dpb-review-evening")):showFold(v.fold,v.target??v.fold+"-heading")}>{v.text} →</button>)}
           {left(h)<=0&&!tasks.length&&roles.map(role=>{
             const block=retireBlock(t,h,role);

@@ -21,6 +21,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  retirementPrompt?:{phase:"soon"|"ready"; day:number};
   retirementSeen?:"soon"|"ready";
   dismissedHero?:{name:string;classId:string;day?:number};
   returnsFromDeath?:{day:number;died:number;party?:string;name?:string}[];
@@ -116,6 +117,7 @@ export interface Departure {
 
 /** Someone the guild has lost. */
 export interface Memorial {
+  portraitVariant?:number;
   /** The words chosen at burial, independent of later diary or tribute changes. */
   funeral?: { inscription?: string; reading?: {source:string; day:number; words:string} };
   /** Recorded at the loss. Older rolls may only have a given name. */

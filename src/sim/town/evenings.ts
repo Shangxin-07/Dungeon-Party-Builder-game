@@ -28,7 +28,14 @@ export const volumes=[
   [["Call in the debt · 3 timber now","wood"],["Arrange delivery · 4 timber in two days","help"],["Auction the deed · 10 gold","gold"]]
 ] as const;
 type Kind="social"|"tavern"|"library"|"invite"|"gift";
-type Event={favour?:"rest"|"bench";wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
+// Store the menu number with the offer so reloads honour the original terms.
+const suppers=[
+  {dish:"Buy supper",cost:12,morale:4,quiet:"Quiet drink",rest:0,party:"Let them celebrate",result:"sang the roof off the Tavern"},
+  {dish:"Share a pot of stew",cost:8,morale:3,quiet:"Take tea by the fire",rest:4,party:"Start a singing contest",result:"mopped the pot clean with bread"},
+  {dish:"Order the Sunday roast",cost:18,morale:6,quiet:"Walk home together",rest:3,party:"Open the dance floor",result:"split the last roast potato"},
+  {dish:"Split a hot pie",cost:5,morale:2,quiet:"Sit on the back step",rest:5,party:"Call for a round of dice",result:"flipped a coin for the last bit of crust"}
+];
+type Event={menu?:number;favour?:"rest"|"bench";wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
@@ -205,8 +212,14 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       "I’ve owed them a drink since the rescue.","We never did get a proper supper after that rescue.",
       "Last time we talked about that rescue we both cried. Let’s see if we can laugh this time."
     ]);
-    e.cost=12;
-    e.choices=["Buy supper · 12 gold · both +4 morale"+(b.drinks?"":", closer friends"),"Quiet drink · both +1 morale","Let them celebrate · 25% brawl, 5% fire"];
+    e.menu=rotate(t,"tavern-menu",suppers.length);
+    const menu=suppers[e.menu]!;
+    e.cost=menu.cost;
+    e.choices=[
+      menu.dish+" · "+e.cost+" gold · both +"+menu.morale+" morale"+(b.drinks?"":", closer friends"),
+      menu.quiet+(menu.rest?" · both −"+menu.rest+" fatigue":" · both +1 morale"),
+      menu.party+" · 25% brawl, 5% fire, otherwise both +3 morale"
+    ];
   }else if(kind==="library"){
     const subjects=[...knownMonsters(t)].filter(id=>monsterTier(ix,t,id)<3);
     if(subjects.length)e.monster=rng.pick(subjects);
@@ -394,14 +407,18 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
       result=pair+" started a brawl. Both lose 3 morale and gain 15 fatigue.";
       bad=true;
     }else{
-      const gain=choice===0?4:choice===1?1:3;
+      const menu=suppers[e.menu??0]!;
+      const rest=choice===1?menu.rest:0;
+      const gain=choice===0?menu.morale:choice===1?(rest?0:1):3;
       for(const x of both){
-        morale(x,gain);
+        if(rest)x.fatigue=Math.max(0,x.fatigue-rest);
+        else morale(x,gain);
         const b=t.companions.bonds[x.id]?.find(y=>y.id===(x===h?friend:h).id);
         if(b&&choice!==1)b.drinks=1;
       }
       result=choice===2 ? afterHours(t,h,pair,e.roll)+" Both +3 morale." :
-        pair+(choice===1?" talked until closing.":" sang the roof off the Tavern.")+" Both +"+gain+" morale."+(choice===0?" Supper cost 12 gold.":"");
+        rest?pair+" · "+menu.quiet+". Both −"+rest+" fatigue.":
+        pair+(choice===1?" talked until closing.":" "+menu.result+".")+" Both +"+gain+" morale."+(choice===0?" Supper cost "+e.cost+" gold.":"");
     }
   }else if(e.kind==="library"){
     // Older pending events keep exactly the effects they advertised.

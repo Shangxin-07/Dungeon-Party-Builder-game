@@ -29,8 +29,8 @@ function record(t: TownState) {
     heroes: t.roster.length, wall:t.wallRecord,
     deepest: Math.max(0, ...Object.values(t.records).map(r => r.deepest),
       ...t.memorial.map(m => m.record.deepest)),
-    service:t.settlement?.retired.map(({hero,role,day,farewell,gift,guest})=>({
-      name:hero.name,role,day,farewell,gift,guest:guest?.name,trips:t.records[hero.id]?.trips??0,
+    service:t.settlement?.retired.map(({hero,role,day,farewell,reply,gift,guest})=>({
+      name:hero.name,role,day,farewell,reply,gift,guest:guest?.name,trips:t.records[hero.id]?.trips??0,
       kills:t.records[hero.id]?.kills??0,deepest:t.records[hero.id]?.deepest??0
     })),
     dismissed:Object.values(t.records).flatMap(r=>r.dismissedHero?[r.dismissedHero]:[]),
@@ -85,7 +85,8 @@ function Summary({ entry: e }: { entry: Entry }) {
     {!!e.service?.length&&<><h3>Retired into town service</h3>
       {e.service.map(r=><details key={r.role}><summary>{r.name} · {r.role} since day {r.day}</summary>
         <p>{r.trips} trips · {r.kills} kills · deepest floor {r.deepest}</p>
-        {r.farewell&&<blockquote>“{r.farewell}”</blockquote>}
+        {r.farewell&&<blockquote>{r.name} · “{r.farewell}”</blockquote>}
+        {r.reply&&<blockquote>{r.guest} · “{r.reply}”</blockquote>}
         {r.gift&&<p>{r.guest??"The guild"} gave {r.name} {r.gift}.</p>}
       </details>)}</>}
     {!!e.dismissed?.length&&<details><summary>Dismissed from service · {e.dismissed.length}</summary>

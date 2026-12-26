@@ -1,3 +1,4 @@
+import {promptToday} from "../tutorial/mail";
 import {Moment} from "../art/Moment";
 import {serviceNotice} from "../../sim/town/settlement";
 import { awaySet } from "../../sim/town";
@@ -62,7 +63,7 @@ export function Crews({town,onCrews}:{town:TownState;onCrews?:()=>void}) {
 export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;town:TownState;onCrews?:()=>void;needs:Need[];read:(id?:string)=>void}) {
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const {tasks,paused,unread}=mailbox(ix,town);
-  const letter=tasks[0];
+  const letter=tasks.find(d=>promptToday(town,d.m));
   const away=awaySet(town);
   const absent=town.roster.filter(h=>away.has(h.id)).length;
   function jump(selector:string) {
@@ -121,7 +122,7 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
         <button onClick={()=>openInbox("Stories")}>Stories ({unread.length} new)</button>
       </div>
       {shops.filter(s=>s.paused).map(s=><button key={s.id} onClick={()=>showFold("workshops","bench-"+s.id)}>
-        <strong className="warn">{s.name} · Paused</strong> · {s.job} · {s.status} →</button>)}
+        <strong className="warn">{s.name} · Paused</strong> · {s.job&&s.job+" · "}{s.status} →</button>)}
       {reports.length>1&&<strong>{reports.length} expedition reports today · shared haul</strong>}
       {reports.map(t=><button key={tripKey(t)} onClick={()=>showFold("back","trip-"+tripKey(t))}>
         <strong className={casualties(t)?"warn":""}>{t.name || "Expedition"}</strong> · {reportLine(t,town,picked)} · Read report →

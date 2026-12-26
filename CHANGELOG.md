@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.236–240 · Retirement and personal stories
+
+- Retirement stays optional. Morning orders give each reminder three days. Ask again in a week or a month, or stop reminders for that hero. The service board stays available.
+- New pay requests arrive at least three days apart. Decisions groups outstanding pay reviews and keeps individual answers and deadlines. Investigation reminders quiet down after reading. Leave returns to the advisor on the last day.
+- Four Tavern menus give friends different ways to celebrate or rest. Friends also remember sharing kit, and their alignment colours how they talk about each other.
+- Alignment letters distinguish leading a decision from following someone else. Farewells give each speaker their own words. New recruits avoid close portrait matches where possible, and paused workshops omit empty job labels.
+- Added checks for decisions remembered months later, grief after resurrection and passing an unfinished trail to another hero.
+
 ## M12.231–235 · Equipment and progression
 
 - Each quality step now adds 1 spell power as well as 1 attack to the Staff, Iron-shod Staff, Wand and Mace. Existing gear updates automatically. Exceptional and Masterwork bows and crossbows get 1 extra accuracy, and daggers get 1 extra initiative.

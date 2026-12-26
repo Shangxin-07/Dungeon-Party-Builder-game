@@ -211,7 +211,7 @@ export function nightfall(
       t.bodies.push(newBody(t, after, t.day, 0));
       t.memorial.push({
         surname: after.surname, alignment: after.alignment,
-        heroId: after.id,
+        heroId: after.id, portraitVariant:after.portraitVariant,
         name: after.name,
         classId: after.classId,
         day: t.day,
@@ -486,7 +486,7 @@ function holdingOut(ix: Index, t: TownState, site: LostSite): void {
 export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = new Set()): void {
   const r = ix.lib.town.raises;
   // Only the newly invited speaker is staggered. Existing asks keep their own clocks.
-  const speaker=t.sceneCounts?.raiseDay===t.day?undefined:t.roster
+  const speaker=t.day-(t.sceneCounts?.raiseDay??-3)<3?undefined:t.roster
     .filter(h=>!away.has(h.id)&&!h.raiseAsk&&h.level>=h.payLevel+r.everyLevels)
     .sort((a,b)=>(b.level-b.payLevel)-(a.level-a.payLevel))[0];
   for (const h of t.roster) {

@@ -37,6 +37,7 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
   const position=useRef(0);
   const [shelf,setShelf]=useState(initial);
   const [search,find]=useState("");
+  const [payOnly,filterPay]=useState(false);
   const [onlyNew,toggle]=useState(false);
   const {tasks,paused,stories,unread,advice}=mailbox(ix,town);
   const chatter=readStored("dpb-ui-chatter")!=="off";
@@ -61,6 +62,9 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
   };
   const matches=(...fields:string[])=>fields.join(" ").toLowerCase().includes(search.trim().toLowerCase());
   const letters=rows.filter(({m})=>matches(m.investigation?.name??speakerName(town,m),m.title,m.text));
+  const payroll=shelf==="Decisions"?letters.filter(l=>l.m.payroll):[];
+  const grouped=payroll.length>1;
+  const visible=grouped&&payOnly?payroll:letters;
   const past=shelf==="Archive"?history(ledgerFor(town)).filter(l=>matches(l.name,l.title,l.text,l.reply??"")):[];
   const tabs:Record<Shelf,string>={
     Decisions:"Decisions ("+tasks.length+")", Stories:"Stories ("+unread.length+" new)",
@@ -83,16 +87,22 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
         </div> : <>
       <nav aria-label="Inbox sections">
         {(Object.keys(tabs) as Shelf[]).map(s=><button key={s} aria-pressed={shelf===s}
-          onClick={()=>{setShelf(s);find("");toggle(false);}}>{tabs[s]}</button>)}
+          onClick={()=>{setShelf(s);find("");toggle(false);filterPay(false);}}>{tabs[s]}</button>)}
       </nav>
       <div className="mail-list" ref={list} key={shelf}>
         <label>Search <input type="search" value={search} placeholder="Name or words" onChange={e=>find(e.target.value)}/></label>
         {shelf==="Stories"&&<label><input type="checkbox" checked={onlyNew} onChange={e=>toggle(e.target.checked)}/> New only</label>}
         {shelf==="Cases"&&<p className="small">Investigations · Open cases first. Search by floor, investigator or field note.</p>}
+        {grouped&&<div className="small">
+          <button className="btn" aria-pressed={payOnly} onClick={()=>filterPay(!payOnly)}>
+            {payOnly?"Show all decisions":"Pay reviews · "+payroll.length+" waiting"}
+          </button>{" "}
+          {payroll.map(l=>l.m.hero?.name).join(", ")} · {payroll[0]!.label}
+        </div>}
         {shelf==="Archive"?<>
           <p className="muted small">Recent correspondence and conversations · read only</p>
           {past.map((l,i)=><ArchivedLetter key={l.id+l.day+i} line={l}/>)}
-        </>:letters.map(({m,label})=>
+        </>:visible.map(({m,label})=>
           <button className="mail-row" key={m.id} data-id={m.id} onClick={()=>{
             if(!m.investigation&&!m.trailId&&!personalLetter(m)){read(m.id);return;}
             position.current=list.current?.scrollTop??0;

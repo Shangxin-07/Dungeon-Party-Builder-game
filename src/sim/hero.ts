@@ -33,6 +33,7 @@ export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor" | "acce
 export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor", "accessory"];
 
 export interface Hero {
+  portraitVariant?:number;
   roots?: import("./town/generations").Roots;
   inherited?: import("./town/generations").Brooch;
   practice?: Record<string,number>;

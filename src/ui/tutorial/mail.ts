@@ -9,6 +9,16 @@ import type { Index } from "../../sim/library";
 import type { TownState } from "../../sim/town";
 import { clerkName, decisionKey, decisions, ledgerFor, morningMessages, type Ledger, type Line, type Speech } from "./conversations";
 
+// Quiet routine prompts in the advisor and on the desk, never in Decisions.
+export function promptToday(t:TownState,m:Speech){
+  const book=ledgerFor(t);
+  if(m.leave)return m.leave.due<=t.day||book.dismissed[m.id]!==t.day;
+  if(!m.investigation)return true;
+  if(book.dismissed[m.id]===t.day)return false;
+  const last=Math.max(book.dismissed[m.id]??-1,book.journal.filter(l=>l.id===m.id).at(-1)?.day??-1);
+  return last<0||(t.day-last)%7===0;
+}
+
 export function category(m:Speech){
   if (m.priority === "urgent") return "Urgent";
   if (m.priority === "chatter") return "Chatter";

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.235 · Equipment and progression** · [Audit and three town concepts](M12.1.md) · **Next up · M12.236–240, retirement and personal stories**
+**M12.240 · Retirement and personal stories** · [Audit and three town concepts](M12.1.md) · **Next up · M12.241–245, campaign continuity**
 
 ## M12 · Bringing the world to life
 
@@ -53,7 +53,7 @@ A player opening a mature guild should recognise tonight’s biggest risk, who i
 | 221–225 | Expedition preparation and Pit navigation · complete | Reach essential orders without scrolling through the entire draft. |
 | 226–230 | Leadership and desertion · complete | See command risk before dispatch and account for every hero afterwards. |
 | 231–235 | Equipment and progression · complete | Find upgrades and finish a level with no perks left. |
-| 236–240 | Retirement and personal stories | Preserve memories while reducing repeated messages. |
+| 236–240 | Retirement and personal stories · complete | Preserve memories while reducing repeated messages. |
 | 241–245 | Campaign continuity | Handle simultaneous losses, victories and unsaved work. |
 | 246–250 | Campaign review and release | Test both endings and document the deployed build and remaining risks. |
 
@@ -585,15 +585,22 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 
 [Weapon and progression tests](../src/ui/equipment235.test.ts) check real transactions and level history. [Browser checks](../scripts/equipmentChecks.ts) cover 320, 390, 1366 and 3840 pixels. Suggestions use familiar weapon types and compare against repaired equipment. Casters and healers prioritise spell power. Other heroes prioritise attack. The detailed Gear sheet still allows alternative builds. Prices, automatic Kit out rules and perk pools are unchanged.
 
-### M12.236–250 · Remaining campaign work
+### M12.236–240 · Retirement and personal stories
+
+| Complete | What the player can check |
+|---|---|
+| 236 | At home, heroes get up to three mornings near their target and again at eligibility. Skip the advance prompt during the first 30 days of service. Snooze for 7 or 30 days or stop reminders for that hero. Retirement, visits and succession remain available independently. |
+| 237 | Leave deadlines stay visible in Decisions. Read investigations yield the advisor to other matters between weekly reminders. New pay reviews start at least three days apart. The inbox names everyone waiting and retains individual deadlines and costs. |
+| 238 | Four supper menus rotate across the guild with different prices, morale and rest. Shared kit appears in keepsakes and friendships have alignment-specific voices. |
+| 239 | Check who led a decision underground and who followed. Read both sides of the retirement toast. New recruits compare visible features with existing faces. Saved faces keep their original layers. Empty workshop jobs no longer leave a doubled dot. |
+| 240 | Revisit a day 66 choice on days 141 and 260. Reload after resurrection and after handing on an unfinished trail. Check that the history survives as the current situation changes. |
+
+[Service checks](../scripts/serviceChecks.ts) cover the reminder, farewell and workplace from 320 to 3840 pixels. [Story checks](../src/sim/life140.test.ts) cover long memories, succession and resurrection.
+
+### M12.241–250 · Remaining campaign work
 
 | Planned | Acceptance check |
 |---|---|
-| 236 | Make retirement targets optional, snoozable and sensitive to service. Avoid a daily prompt for 100 days. Preserve the farewell, workplace visit and inheritance. |
-| 237 | Review clustered pay requests, persistent investigations and missed leave deadlines. Group routine work while keeping personal stakes visible. |
-| 238 | Vary supper choices, shared gear descriptions and friendship anecdotes across the guild. Keep alignment voices distinct. |
-| 239 | Attribute alignment evidence and farewell quotations to the right people. Remove duplicated workshop separators. Review near-identical recruits while keeping saved portraits intact. |
-| 240 | Test long callbacks, including the day 66 choice remembered on days 141 and 260, grief after resurrection and a retired hero's unfinished trail. |
 | 241 | Sequence death, desertion, victory and raid notices. Closing a notice should have an explicit outcome. Regress Edwin's death over the ending and the resurfacing death notice. |
 | 242 | Give funeral readings descriptive titles, remove duplicates and retain distinct memories on the same day. |
 | 243 | Name rescuers and survivors in the morning result. Preserve the suggested search party and overdue warning. |
