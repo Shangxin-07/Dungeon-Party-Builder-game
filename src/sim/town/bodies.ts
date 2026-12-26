@@ -17,7 +17,7 @@ import {
 import { loseLevels } from "../levels";
 import type { Index } from "../library";
 import { applyMorale } from "../morale";
-import { type LostSite, type TownState, TownError, newRecord } from "./state";
+import { type LostSite, type Memorial, type TownState, TownError, newRecord } from "./state";
 import { effects, rosterSize, maxHp, materialsShort, materialWords } from "./read";
 import { news, book, edit, useMaterials } from "./internal";
 import { guildFeels } from "./days";
@@ -165,7 +165,7 @@ export function burialCost(ix: Index, town: TownState): number | undefined {
 }
 
 /** Lay a body to rest in the Graveyard (DESIGN.md §10). The whole guild takes heart. */
-export function bury(ix: Index, town: TownState, bodyId: string): TownState {
+export function bury(ix: Index, town: TownState, bodyId: string, farewell?: Memorial["funeral"]): TownState {
   const cost = burialCost(ix, town);
   if (cost === undefined) throw new TownError("You need a working Graveyard to bury anyone.");
   if (town.gold < cost) throw new TownError(`A burial costs ${cost} gold.`);
@@ -175,10 +175,21 @@ export function bury(ix: Index, town: TownState, bodyId: string): TownState {
   resolveLoss(t,b.hero.id,"Buried");
   book(t, "burials", -cost);
   t.bodies = t.bodies.filter((x) => x !== b);
-  for (const m of t.memorial) if (m.heroId === b.hero.id) {
-    m.buried = t.day;
-    m.alignment ??= b.hero.alignment;
-    m.surname ??= b.hero.surname;
+  const h=b.hero;
+  let m=t.memorial.find(entry=>entry.heroId===h.id);
+  // Some early saves have a body but no identified roll entry.
+  if(!m){
+    m={heroId:h.id,name:h.name,classId:h.classId,day:b.died,floor:b.floor,
+      fate:"dead",record:t.records[h.id]??newRecord(b.died)};
+    t.memorial.push(m);
+  }
+  m.fate="dead";
+  m.buried=t.day;
+  m.alignment??=h.alignment;
+  m.surname??=h.surname;
+  if(farewell){
+    m.funeral={inscription:farewell.inscription?.trim().slice(0,140)||undefined,
+      reading:farewell.reading && {...farewell.reading}};
   }
   news(t, `${b.hero.name} was laid to rest in the Graveyard.`, "good");
   guildFeels(ix, t, { buriedComrade: 1 }, new Set());

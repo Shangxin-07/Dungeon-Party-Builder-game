@@ -4,6 +4,7 @@ import { awaySet } from "../../sim/town";
 import { ix } from "../game";
 import { Departed } from "../Lost";
 import { Portrait } from "../art/Portrait";
+import { GraveWords } from "./Funeral";
 import { Badge } from "./Alignment";
 import { knownName, memorialCounts, remembrance, townHistory } from "./remembrance";
 import "./memorial.css";
@@ -12,7 +13,8 @@ export function NameCard({town:t,m,away,visit,current}:{town:TownState;m:Entry;a
   const {record,alignment,surname,party,event,status,tributes,close,first,report,body}=remembrance(t,m);
   const legacy=record.bequest;
   const trail=record.unfinishedTrail;
-  const diary=record.diary?.slice(0,3)??[];
+  const reading=m.funeral?.reading;
+  const diary=record.diary?.filter(d=>d.words!==reading?.words||d.day!==reading.day).slice(0,3)??[];
   const missing=m.fate==="lost";
   const heirs=m.heroId&&!missing?t.roster.filter(h=>h.id!==current && (
     h.id===legacy?.heir || h.id===trail?.heir || h.roots?.sponsor===m.heroId
@@ -37,9 +39,13 @@ export function NameCard({town:t,m,away,visit,current}:{town:TownState;m:Entry;a
       {missing && <p>The guild has no confirmed account of what happened.</p>}
       <p>{first && "First shift · "}Joined day {record.joined} · {record.trips} {record.trips===1?"trip":"trips"} · {record.kills} kills
         {record.deepest>0 && " · Reached floor "+record.deepest}</p>
-      {tributes.map(v=><blockquote key={v.id}>
+      {m.funeral&&m.buried!=null&&!missing&&<section aria-label="Funeral">
+        <strong>Farewell · Day {m.buried}</strong>
+        <GraveWords farewell={m.funeral}/>
+      </section>}
+      {tributes.filter(v=>v.words!==m.funeral?.reading?.words||v.ending||v.remembrance).map(v=><blockquote key={v.id}>
         <strong>{v.who && knownName(t,v.who) || "The guild"} · Day {v.day}</strong>
-        <p>{v.words}</p>
+        {v.words!==m.funeral?.reading?.words&&<p>{v.words}</p>}
         {v.ending && <p>{v.done!=null && "Day "+v.done+" · "}{v.ending}</p>}
         {v.remembrance && <p><strong>{v.remembrance.name} · Day {v.anniversary}</strong><br/>{v.remembrance.text}</p>}
       </blockquote>)}

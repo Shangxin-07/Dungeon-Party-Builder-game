@@ -9,7 +9,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 47;
+export const TOWN_VERSION = 48;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -113,6 +113,8 @@ export interface Departure {
 
 /** Someone the guild has lost. */
 export interface Memorial {
+  /** The words chosen at burial, independent of later diary or tribute changes. */
+  funeral?: { inscription?: string; reading?: {source:string; day:number; words:string} };
   /** Recorded at the loss. Older rolls may only have a given name. */
   surname?: string;
   alignment?: string;

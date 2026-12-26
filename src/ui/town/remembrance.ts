@@ -75,3 +75,18 @@ export function townHistory(t:TownState){
   }
   return events.sort((a,b)=>b.day-a.day);
 }
+
+// A diary is a record of the hero's life. Tributes belong to this death only.
+export function funeralReadings(t:TownState,m:Memorial){
+  if(!m.heroId||m.fate!=="dead"||m.buried!=null)return [];
+  const {tributes,record}=remembrance(t,m);
+  const diary=(record.diary??[]).filter(d=>d.day<=m.day)
+    .sort((a,b)=>Number(b.milestone)-Number(a.milestone)||b.day-a.day);
+  const readings=[
+    ...tributes.filter(v=>v.day<=t.day).map(v=>({
+      source:(v.who&&knownName(t,v.who))||"The guild",day:v.day,words:v.words,
+    })),
+    ...diary.map(d=>({source:m.name+"’s diary",day:d.day,words:d.words})),
+  ];
+  return readings.filter((r,i)=>r.words.trim()&&readings.findIndex(x=>x.words===r.words)===i);
+}

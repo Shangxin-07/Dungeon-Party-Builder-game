@@ -25,7 +25,7 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
   const grave=page.locator(".live-map .map-spot[aria-label^='Graveyard']");
   const card=page.locator(".name-card").first();
   const history=page.locator(".town-history");
-  for(const [width,height] of [[360,800],[3840,2160]] as const){
+  for(const [width,height] of [[320,640],[360,800],[1366,768],[3840,2160]] as const){
     await page.setViewportSize({width,height});
     await load(exportSave(town,new Date(0)));
     await grave.tap();
@@ -43,19 +43,48 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
     if(!await card.evaluate(e=>(e as HTMLDetailsElement).open))await card.locator("summary").first().tap();
     await card.getByText(/remains/).tap();
     const site=page.locator("#body-"+body.id);
-    await site.getByRole("button",{name:width===360?/Bury/:/^Resurrect$/}).tap();
+    const burial=width!==3840;
+    const arrange=site.getByRole("button",{name:/Bury/});
+    await arrange.tap();
+    const dialog=page.getByRole("dialog",{name:/Arrange a funeral/});
+    await dialog.getByText(/Burial is permanent/).waitFor();
+    await dialog.getByText(/seat by the fire/).waitFor();
+    await dialog.getByRole("button",{name:"Cancel"}).tap();
+    await site.getByRole("button",{name:"Resurrect",exact:true}).waitFor();
+    if(burial){
+      await arrange.tap();
+      await dialog.locator("select").selectOption("-1");
+      assert.equal(await dialog.locator("blockquote").count(),0);
+      await dialog.locator("select").selectOption("1");
+      await dialog.getByText(/shared the last apple/).waitFor();
+      await dialog.locator("textarea").fill("There was always enough for two.");
+      const confirm=dialog.getByRole("button",{name:/Lay .* to rest/});
+      assert.ok(await confirm.evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
+      await confirm.tap();
+      const service=page.getByRole("dialog",{name:/In memory/});
+      await service.getByText("There was always enough for two.").waitFor();
+      await service.getByText(/shared the last apple/).waitFor();
+      assert.deepEqual(await service.locator("section,div,button").evaluateAll(els=>
+        els.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.className)),[]);
+      await service.getByText(/Visit Memorial/).tap();
+      await page.locator(".name-card[open] .grave-words").waitFor();
+      await page.reload();
+      await home.waitFor();
+    }else await site.getByRole("button",{name:"Resurrect",exact:true}).tap();
     await site.waitFor({state:"detached"});
     if(width===3840) await page.getByRole("dialog",{name:"Morning audience"}).getByText("Close",{exact:true}).tap();
     await home.tap();
     await grave.waitFor();
-    assert.equal((await grave.getAttribute("aria-label"))!.includes("1 buried"),width===360);
+    assert.equal((await grave.getAttribute("aria-label"))!.includes("1 buried"),burial);
     await page.locator(".town-links").getByText("Memorial",{exact:true}).tap();
     await history.locator("summary").tap();
-    assert.match(await history.innerText(),width===360?/laid to rest/:/returned from the Temple/);
-    if(width===360){
+    assert.match(await history.innerText(),burial?/laid to rest/:/returned from the Temple/);
+    if(burial){
       await history.getByText(/laid to rest/).tap();
       await page.locator(".name-card[open]").waitFor();
       assert.match(await card.innerText(),/Buried/);
+      assert.match(await card.locator(".grave-words").innerText(),/always enough for two/);
+      console.log("Funeral, cancellation and saved inscription passed",width);
     }else assert.equal(await card.count(),0);
   }
   console.log("Graveyard, tributes, companions, burial and resurrection passed");

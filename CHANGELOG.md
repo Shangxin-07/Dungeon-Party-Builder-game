@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.141–145 · Funerals
+
+- Review the cost and consequences before burial. Cancel to keep the Temple option open for eligible heroes.
+- Choose a companion’s tribute, an entry from the hero’s own diary or a moment of silence. Write up to 140 characters for the stone.
+- See the farewell by lantern light, then revisit it in the Memorial alongside later tributes and anniversaries. Earlier graves keep their original records.
+
 ## M12.136–140 · Raid reports
 
 - Compare the first warning with the attack that reached town. See how much the buildings, posts, grate, Brace and Muster contributed that night.
