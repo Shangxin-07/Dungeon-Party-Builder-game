@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.250a · Final playtest fixes
+
+- Finish choosing the first crew without the guide switching screens halfway through. Review kit opens the equipment controls and the guide shows when an absent crew is due back.
+- See what gear and supplies will actually cost together before sending a party. Switching off supplies now leaves them out of automatic equipment purchases.
+- Separate personal deadlines from Next day and use the singular for one other trip report.
+
 ## M12.246–250 · Campaign review and release checks
 
 - If browser storage fills up or blocks a save, the game warns you. Download the current guild straight from the warning or retry autosave after freeing space.

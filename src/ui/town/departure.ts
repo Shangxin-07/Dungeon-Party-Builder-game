@@ -11,7 +11,7 @@ import {
   freePartyName,
   saveParty,
 } from "../../sim/town/parties";
-import { kitParty } from "../../sim/town/gear";
+import { equipParty } from "../../sim/town/gear";
 import { nextCommand, launch, packSupplies, type TownState } from "../../sim/town";
 import { departureRisks } from "../../sim/town/career";
 import { askConfirm } from "../Confirm";
@@ -45,7 +45,7 @@ export async function confirmDeparture(
   // Market can fill (playtest 2026-12-20: a resurrected cleric went back
   // down with no armour) gets Kit out as a ticked box, like the supplies.
   let kit = true;
-  const kitted = kitParty(ix, base());
+  const kitted = equipParty(ix, base());
   const kitLines = base().party.flatMap((id) => {
     const before = base().roster.find((h) => h.id === id)!;
     const after = kitted.roster.find((h) => h.id === id)!;
@@ -57,13 +57,25 @@ export async function confirmDeparture(
   const kitCost = base().gold - kitted.gold;
   const gap = file && !town.orders.rescue ? fileGap(ix, town, slot) : undefined;
   let pack = true;
-  const packed = packSupplies(ix, base());
-  const added = packed.roster.flatMap((h) => {
-    const before = base().roster.find((x) => x.id === h.id)!;
-    return h.pack.slice(before.pack.length);
-  });
-  const cost = base().gold - packed.gold;
-  const risks = departureRisks(ix, added.length ? packed : base());
+  // Gear gets first use of the purse. Quote the remaining supplies again
+  // when the player unticks gear, including free stock in either case.
+  const supplies = (start:TownState) => {
+    const packed=packSupplies(ix,start);
+    const counts=new Map<string,number>();
+    for(const h of packed.roster){
+      const before=start.roster.find(x=>x.id===h.id)!;
+      for(const id of h.pack.slice(before.pack.length))counts.set(id,(counts.get(id)??0)+1);
+    }
+    const cost=start.gold-packed.gold;
+    const items=[...counts].map(([id,n])=>ix.item(id).name+(n>1?" ×"+n:"")).join(", ");
+    return {packed,items,label:items
+      ? "Pack supplies: "+items+" ("+(cost?cost+" gold":"from the store room")+")"
+      : "No supplies available after equipment. Untick kit to prioritise supplies."};
+  };
+  const alone=supplies(base());
+  const together=kitLines.length?supplies(kitted):alone;
+  const quote=()=>kit?together:alone;
+  const risks = departureRisks(ix, together.packed);
   let save = false;
   const crewKey = [...picked.party].sort().join(",");
   const unsaved = !prep && picked.party.length > 0 && !filedCrew(picked) && !picked.orders.mission;
@@ -115,16 +127,12 @@ export async function confirmDeparture(
         kit = v;
       },
     });
-  if (added.length) {
-    const counts = new Map<string, number>();
-    for (const id of added) counts.set(id, (counts.get(id) ?? 0) + 1);
-    const what = [...counts].map(([id, n]) => ix.item(id).name + (n > 1 ? " ×" + n : "")).join(", ");
+  if (alone.items || together.items) {
     checks.push({
-      label: `Pack the usual supplies first: ${what} (${cost ? cost + " gold" : "from the store room"})`,
-      checked: true,
-      onChange: (v: boolean) => {
-        pack = v;
-      },
+      get label(){ return quote().label; },
+      disabled:()=>!quote().items,
+      checked:true,
+      onChange:(v:boolean)=>{pack=v;},
     });
   }
   const offerSave = unsaved && !offeredSave.has(crewKey);
@@ -148,8 +156,8 @@ export async function confirmDeparture(
   const prepare = () => {
     let crew = edited && keep ? saveParty(ix, town, slot) : base();
     for(const plan of cover)crew=coverBench(ix,crew,plan);
-    if (kit && kitLines.length) crew = kitParty(ix, crew);
-    return pack && added.length ? packSupplies(ix, crew) : crew;
+    if (kit && kitLines.length) crew = equipParty(ix, crew);
+    return pack && quote().items ? packSupplies(ix, crew) : crew;
   };
   if (base().orders.rescue || gap || risks.length || checks.length || stoneOrder(base().orders) || base().orders.bearer || base().orders.core) {
     const preview = () => {
@@ -168,6 +176,8 @@ export async function confirmDeparture(
       if(stone)notes.unshift("Set the "+ix.item(stone).name+" on the stairs. Expect a surge from below. A new gateway starts Shut and can breach under pressure.");
       if(source && source.kind==="bearer")notes.unshift("Challenge "+ix.monster(source.monster).name+" after walking the floor. The crew needs "+source.stand+" conscious levels to fight.");
       const danger = !!notes.length;
+      if(kitLines.length||alone.items||together.items)
+        notes.push("Gear and supplies · "+(base().gold-ready.gold)+" gold · "+ready.gold+" left before departure");
       if (cmd.leader && (!cmd.over || ready.party.length === 1))
         notes.push(cmd.leader.name + " · Command " + cmd.used + "/" + cmd.command);
       const mode = ready.orders.rescue
