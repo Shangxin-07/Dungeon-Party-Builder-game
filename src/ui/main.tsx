@@ -1,6 +1,6 @@
 import { prepareCampaigns, SLOTS, slotKey, campaignRaw } from "./campaignDB";
 import { downloadRaw } from "./saves";
-import { importSave,exportSave } from "../sim/save";
+import { importSave } from "../sim/save";
 import { ix } from "./game";
 import { readStored, isolatePracticeStorage } from "./stored";
 import { StrictMode, lazy, Suspense } from "react";
@@ -29,8 +29,11 @@ async function start(){
     app.render(<p role="status">Opening saved guilds…</p>);
     try{
       await prepareCampaigns(raw=>{
-        const town=importSave(ix,JSON.stringify({game:"dungeon-party-builder",town:JSON.parse(raw)}));
-        return exportSave(town,new Date(0));
+        // Wrap the original M3 town without baking migrations into its backup.
+        const town=JSON.parse(raw);
+        const wrapped=JSON.stringify({game:"dungeon-party-builder",version:town.version,savedAt:new Date(0),town});
+        importSave(ix,wrapped);
+        return wrapped;
       },study==="portraits");
     }catch{
       app.render(<main className="panel">

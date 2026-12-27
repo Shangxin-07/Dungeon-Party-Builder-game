@@ -4,6 +4,43 @@ import {readStored, writeStored, type StorageFailure} from "./stored";
 // that snapshot inside the same transaction, including across browser tabs.
 const name="dpb-campaigns";
 const store="slots";
+const history="recovery";
+const limit=3;
+export type Replacement="Before import"|"Before restore"|"Before restart"|"Before overwrite";
+export type Point={raw:string;reason:Replacement|"Before migration"|"End of day";at:number};
+type Stamp={day:number;version:number};
+const stamps=new Map<number,Stamp>();
+export const skipped=new Set<number>();
+export const missingPrimary=new Set<number>();
+
+// Parse an existing slot once. Later saves supply these fields directly.
+function remember(n:number,raw:string,stamp?:Stamp){
+  slots.set(n,raw);
+  if(stamp){stamps.set(n,stamp);return;}
+  try{
+    const {day,version}=JSON.parse(raw).town;
+    stamps.set(n,{day,version});
+  }catch{ /* The recovery screen handles unreadable slots. */ }
+}
+
+const range=(n:number)=>IDBKeyRange.bound([n,0],[n,limit-1]);
+
+// Only fetch the large records when the player opens this slot's history.
+export async function recoveryPoints(n:number){
+  await pending;
+  return new Promise<Point[]>((resolve,reject)=>{
+    const tx=db!.transaction(history);
+    const table=tx.objectStore(history);
+    const count=table.get(n);
+    const entries=table.getAll(range(n));
+    tx.onabort=()=>reject(tx.error);
+    tx.oncomplete=()=>{
+      const points=entries.result as Point[];
+      const next=(count.result??0)%limit;
+      resolve([...points.slice(next),...points.slice(0,next)].reverse());
+    };
+  });
+}
 const marker="dpb-indexed";
 let db:IDBDatabase|undefined;
 const slots=new Map<number,string>();
@@ -15,7 +52,7 @@ export const leftovers:{slot:number;raw:string}[]=[];
 
 function open(){
   return new Promise<IDBDatabase>((resolve,reject)=>{
-    const request=indexedDB.open(name,1);
+    const request=indexedDB.open(name,2);
     let cancelled=false;
     const timeout=setTimeout(stop,8000);
     function stop(){
@@ -26,7 +63,10 @@ function open(){
     request.onblocked=request.onerror=stop;
     request.onupgradeneeded=()=>{
       if(cancelled)request.transaction?.abort();
-      else request.result.createObjectStore(store);
+      else {
+        if(!request.result.objectStoreNames.contains(store))request.result.createObjectStore(store);
+        request.result.createObjectStore(history);
+      }
     };
     request.onsuccess=()=>{
       clearTimeout(timeout);
@@ -40,20 +80,22 @@ function open(){
 
 function read(connection:IDBDatabase,n:number){
   return new Promise<string|null|undefined>((resolve,reject)=>{
-    const tx=connection.transaction(store);
+    const tx=connection.transaction([store,history]);
+    const count=tx.objectStore(history).get(n);
     const request=tx.objectStore(store).get(n);
     tx.onabort=()=>reject(tx.error);
     tx.oncomplete=()=>{
       const raw:unknown=request.result;
+      if(raw==null && count.result)missingPrimary.add(n);
       if(raw===undefined || raw===null || typeof raw==="string")resolve(raw);
       else reject(new Error("Unexpected campaign format"));
     };
   });
 }
 
-function replace(connection:IDBDatabase,n:number,expected:string|null,raw:string|null){
+function replace(connection:IDBDatabase,n:number,expected:string|null,raw:string|null,point?:Point){
   return new Promise<void>((resolve,reject)=>{
-    const tx=connection.transaction(store,"readwrite");
+    const tx=connection.transaction([store,history],"readwrite");
     const table=tx.objectStore(store);
     const current=table.get(n);
     let conflict=false;
@@ -62,6 +104,19 @@ function replace(connection:IDBDatabase,n:number,expected:string|null,raw:string
         conflict=true;
         tx.abort();
         return;
+      }
+      const backups=tx.objectStore(history);
+      if(raw===null){
+        backups.delete(n);
+        backups.delete(range(n));
+      }else if(point){
+        // Cursor, one ring entry and the live slot commit or roll back together.
+        const cursor=backups.get(n);
+        cursor.onsuccess=()=>{
+          const count=cursor.result??0;
+          backups.put(point,[n,count%limit]);
+          backups.put(count+1,n);
+        };
       }
       // A deletion marker prevents leftover local copies from reappearing.
       table.put(raw,n);
@@ -72,12 +127,28 @@ function replace(connection:IDBDatabase,n:number,expected:string|null,raw:string
 }
 
 let pending=Promise.resolve();
-export function commitSlot(n:number,raw:string|null):Promise<StorageFailure|undefined>{
+export function commitSlot(n:number,raw:string|null,stamp?:Stamp,reason?:Replacement):Promise<StorageFailure|undefined>{
   const write=pending.then(async():Promise<StorageFailure|undefined>=>{
     try{
-      await replace(db!,n,campaignRaw(n),raw);
-      if(raw===null)slots.delete(n);
-      else slots.set(n,raw);
+      const prior=campaignRaw(n);
+      const last=stamps.get(n);
+      const why=reason??(stamp && last && last.version!==stamp.version?"Before migration":
+        stamp && last && stamp.day!==last.day?"End of day":undefined);
+      const point:Point|undefined=raw!==null && prior!==null && why
+        ? {raw:prior,at:Date.now(),reason:why}:undefined;
+      try{
+        await replace(db!,n,prior,raw,point);
+        if(point || raw===null)skipped.delete(n);
+      }catch(error){
+        // Only a routine daily point is optional. Never retry a conflict,
+        // interrupted write or deliberate replacement without its backup.
+        if(point?.reason!=="End of day" || !(error instanceof Error) || error.name!=="QuotaExceededError")throw error;
+        await replace(db!,n,prior,raw);
+        skipped.add(n);
+      }
+      missingPrimary.delete(n);
+      if(raw===null){slots.delete(n);stamps.delete(n);}
+      else remember(n,raw,stamp);
     }catch(e){
       if(e instanceof Error && e.message==="conflict")return "conflict";
       if(e instanceof Error && e.name==="QuotaExceededError")return "quota";
@@ -115,8 +186,8 @@ export async function prepareCampaigns(legacy:(raw:string)=>string,readOnly=fals
         }
       }
       if(!readOnly && candidate!==null && source!==null){
-        if(saved===undefined){
-          await replace(connection,n,null,candidate);
+        if(saved===undefined && !missingPrimary.has(n)){
+          await replace(connection,n,null,candidate,{raw:candidate,reason:"Before migration",at:Date.now()});
           saved=await read(connection,n);
           if(saved!==candidate)throw new Error("Could not verify campaign");
         }
@@ -129,7 +200,7 @@ export async function prepareCampaigns(legacy:(raw:string)=>string,readOnly=fals
         if(remaining!==null)leftovers.push({slot:n,raw:remaining});
       }
       const raw=readOnly?saved??candidate:saved;
-      if(raw!=null)slots.set(n,raw);
+      if(raw!=null)remember(n,raw);
     }
     if(!readOnly)writeStored(marker,"1");
     db=connection;

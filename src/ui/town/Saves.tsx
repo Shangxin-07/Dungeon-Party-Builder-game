@@ -3,7 +3,8 @@
  * that a panel under Books). Save: copy this guild into another slot or to a
  * file. Load: play another slot, load a file, or clear a slot.
  */
-import { indexed, leftovers } from "../campaignDB";
+import { SaveRecovery } from "./SaveRecovery";
+import { indexed, leftovers, missingPrimary, type Replacement } from "../campaignDB";
 import { useEffect, useMemo, useState } from "react";
 import { askConfirm } from "../Confirm";
 import type { TownState } from "../../sim/town";
@@ -39,7 +40,7 @@ export function Saves({
   slot: number;
   town: TownState;
   onReplace: (slot:number)=>void;
-  onSwitch: (slot: number, town: TownState) => void;
+  onSwitch: (slot: number, town: TownState, reason?:Replacement) => Promise<void>;
   onError: (message: string) => void;
 }) {
   // Bumped after writing or clearing a slot, so the list reads them again.
@@ -65,8 +66,19 @@ export function Saves({
     return false;
   };
 
+  const recovery=(n:number)=><SaveRecovery key={n+"-"+tick} slot={n} restore={async t=>{
+    if(!unchanged(n))return;
+    if(n===slot)return onSwitch(n,t,"Before restore");
+    const issue=await saveSlot(n,t,"Before restore");
+    if(issue){onError(storageMessage(issue)+" Slot "+n+" was unchanged.");return;}
+    onReplace(n);
+    onError("");
+    say("Restored slot "+n+" to day "+t.day+".");
+    reread();
+  }}/>;
+
   const deleteSlot = async (n: number, message: string) => {
-    if (!(await askConfirm({ message, ok: "Delete", danger: true }))) return;
+    if (!(await askConfirm({ message:message+(indexed()?" Its recovery points will also be deleted.":""), ok: "Delete", danger: true }))) return;
     if(!unchanged(n))return;
     if(!await clearSlot(n)){
       onError("Could not delete slot "+n+". Check browser permissions and try again.");
@@ -94,7 +106,7 @@ export function Saves({
           {leftovers.map(({slot:n,raw})=><p key={n}>A separate local copy of slot {n} was kept.
             <button className="btn" onClick={()=>downloadRaw(n,raw)}>Download local copy</button></p>)}
         </>:used===undefined?<p>Storage unavailable. Keep a file backup.</p>:<>
-          <div>Local fallback · storage estimate · {percent(used)}% used · {Math.max(0,100-percent(used))}% left</div>
+          <div>Local fallback · no automatic recovery points · storage estimate · {percent(used)}% used · {Math.max(0,100-percent(used))}% left</div>
           <meter aria-label="Estimated local storage used" min={0} max={LOCAL_BUDGET} value={Math.min(used,LOCAL_BUDGET)}/>
           {used>=LOCAL_BUDGET*.8&&<strong className="warn">Low on space · export before continuing.</strong>}
           <details><summary>How space is estimated</summary>
@@ -107,9 +119,10 @@ export function Saves({
         {notice&&<div role="status">{notice}</div>}
       </section>
       <ul className="slots">
-        {slots.map(({ n, s, info, size:storedSize, projected, raw, bytes }) => {
+        {slots.map(({ n, s, info, size:storedSize, projected, raw }) => {
+          // The old slot becomes a recovery point. Budget for the whole copy.
           const fraction=capacity?.quota && capacity.usage!==undefined
-            ? Math.max(0,capacity.usage+liveBytes-bytes)/capacity.quota
+            ? (capacity.usage+liveBytes)/capacity.quota
             : projected===undefined?undefined:projected/LOCAL_BUDGET;
           const tight=fraction!==undefined && fraction>=.8;
           const forecast=fraction===undefined?"Storage capacity unknown":
@@ -121,9 +134,9 @@ export function Saves({
                 <strong>Slot {n}{storedSize?" · "+storedSize:""}</strong>{" "}
                 <span className="muted small">Can't be loaded: {s.reason}</span>
                 <span className="slot-actions">
-                  <button type="button" className="btn" onClick={() => downloadRaw(n, s.raw)}>
+                  {!missingPrimary.has(n)&&<button type="button" className="btn" onClick={() => downloadRaw(n, s.raw)}>
                     Download it
-                  </button>
+                  </button>}
                   <button
                     type="button"
                     className="link danger"
@@ -134,6 +147,7 @@ export function Saves({
                     Delete
                   </button>
                 </span>
+                {recovery(n)}
               </li>
             );
           return (
@@ -165,7 +179,7 @@ export function Saves({
                         ok:t?"Save over it":"Try copy",danger:!!t,
                       }))return;
                       if(!unchanged(n))return;
-                      const issue=await saveSlot(n,town);
+                      const issue=await saveSlot(n,town,"Before overwrite");
                       if(issue)onError(storageMessage(issue)+" Slot "+n+" was unchanged. Save to a file instead.");
                       else {
                         onError("");
@@ -199,12 +213,12 @@ export function Saves({
                         );
                       if (
                         await askConfirm({
-                          message: `Start over in slot ${n}? Your current guild will be gone.`,
+                          message: `Start over in slot ${n}? This replaces the current guild.`,
                           ok: "Start over",
                           danger: true,
                         })
                       ) {
-                        if(unchanged(n))onSwitch(n, freshTown());
+                        if(unchanged(n))onSwitch(n, freshTown(),"Before restart");
                       }
                     }}
                   >
@@ -212,6 +226,7 @@ export function Saves({
                   </button>
                 ) : null}
               </span>
+              {t&&recovery(n)}
             </li>
           );
         })}
@@ -235,7 +250,7 @@ export function Saves({
                       ok: "Load it",
                     })
                   )
-                    if(unchanged(slot))onSwitch(slot, loaded);
+                    if(unchanged(slot))onSwitch(slot, loaded,"Before import");
                 } catch (err) {
                   onError((err as Error).message);
                 }

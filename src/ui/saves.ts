@@ -8,7 +8,7 @@ import type { TownState } from "../sim/town";
 import { ix } from "./game";
 import { localUsage, readStored, storeValue, type StorageFailure, writeStored } from "./stored";
 
-import {campaignRaw,commitSlot,indexed,slotKey,SLOTS} from "./campaignDB";
+import {campaignRaw,commitSlot,indexed,slotKey,SLOTS,missingPrimary,type Replacement} from "./campaignDB";
 export {SLOTS};
 const ACTIVE_KEY = "dpb-active-slot";
 /** Where M3 kept its single autosave. */
@@ -39,6 +39,7 @@ export function rawSlot(slot:number){
 }
 
 export function inspectSlot(slot: number, raw=rawSlot(slot)): SlotState {
+  if(raw===null && missingPrimary.has(slot))return {state:"unreadable",raw:"",reason:"The live save is missing. Check the recovery points below."};
   if (raw===null) return { state: "empty" };
   try {
     const town = importSave(ix, raw);
@@ -83,9 +84,9 @@ export function storageMessage(issue:StorageFailure){
   return "This browser could not update the save.";
 }
 
-export function saveSlot(slot:number,town:TownState){
+export function saveSlot(slot:number,town:TownState,reason?:Replacement){
   const raw=exportSave(town,new Date());
-  return indexed()?commitSlot(slot,raw):storeValue(slotKey(slot),raw);
+  return indexed()?commitSlot(slot,raw,{day:town.day,version:town.version},reason):storeValue(slotKey(slot),raw);
 }
 
 export function clearSlot(slot: number) {
@@ -125,7 +126,11 @@ export function downloadSave(town: TownState): void {
   download(exportSave(town, new Date()), `dungeon-party-day-${town.day}.json`);
 }
 
-/** Offer a slot's save, exactly as stored, as a file download (for one the game can't read). */
+/** Preserve the original save payload when exporting recovery points. */
+export function downloadPoint(slot:number,raw:string,at:number){
+  download(raw,`dungeon-party-slot-${slot}-recovery-${at}.json`);
+}
+
 export function downloadRaw(slot: number, raw: string): void {
   download(raw, `dungeon-party-slot-${slot}.json`);
 }

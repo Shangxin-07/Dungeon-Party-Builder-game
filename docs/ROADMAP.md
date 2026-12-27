@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.10 · IndexedDB campaign storage** · [Save audit](M13.5.md) · **Next up · M13.11–15 · Rolling recovery snapshots**
+**M13.15 · Rolling recovery snapshots** · [Save audit](M13.5.md) · **Next up · M13.16–20 · History storage and replay archives**
 
 ## M13 · A Guild That Endures
 
@@ -26,13 +26,24 @@ A guild should outlive its founders. Give veterans distinct careers, let the dep
 | 9 | Use site storage estimates where available. Keep file compatibility and local fallback for browsers without an established database. If an established database cannot reopen, offer retry. |
 | 10 | Exercise interruption, retry, competing writes, larger copies, damaged slots, legacy upgrades and reloads in Chromium. |
 
+### M13.11–15 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 11 | Give each of the three campaign slots a separate history of up to three recovery points in IndexedDB. |
+| 12 | Preserve the last saved state before advancing the day, migrating, importing, restarting, restoring or overwriting. Keep same-day actions on the live save. |
+| 13 | Show a dated preview in Save and Load. Confirm restoration and preserve the displaced save so the player can undo it. Offer recovery from the damaged-save screen. |
+| 14 | Download individual points as JSON and reimport them through Load. Keep unusable versions downloadable. Deleting a slot clears its history after confirmation. |
+| 15 | Test upgrading the previous database, rotation, cancelled restores, interrupted transactions, limited space, reimport and recovery on phone through 4K. |
+
+Browser recovery points share storage with their slot. Keep external backups. If a daily point exceeds the quota, prioritise the live save and notify the player. If a deliberate replacement cannot preserve its predecessor, cancel the replacement. The local fallback remains file-only for backups.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 11–15 | Manage multiple campaigns, back up before migrations and keep three rolling recovery snapshots per campaign where space permits. Restore, export and reimport safely. |
 | 16–20 | Remove duplicate expedition data, archive replay history and measure load and save time. Preserve letters, diaries and links to the past. |
 | 21–25 | Stress 1,000 days, multiple slots, damaged saves, rollback and history integrity. |
 | 26–30 | Review initial class stats and kit. Test preserving missing HP and mana through training for healthy and injured miners. |

@@ -4034,3 +4034,9 @@ sup.down {
 .save-capacity .btn, .save-capacity summary { min-height:44px; }
 .slots .slot-actions { flex-wrap:wrap; gap:.5rem; max-width:100%; }
 .slots .slot { overflow-wrap:anywhere; }
+
+.recovery { flex:1 0 100%; min-width:0; overflow-wrap:anywhere; }
+.recovery summary { color:var(--accent); cursor:pointer; min-height:44px; padding-block:.65rem; }
+.recovery-row { display:grid; padding-block:.75rem; gap:.35rem; border-bottom:1px solid var(--border); }
+.recovery-row div { display:flex; flex-wrap:wrap; gap:.5rem; }
+.recovery-row .btn { min-height:44px; }

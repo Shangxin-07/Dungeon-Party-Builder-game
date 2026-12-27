@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.11–15 · Rolling recovery points
+
+- Open Save or Load and expand Recovery points under a guild to review up to three earlier saves. Check the day, gold, hero count and reason before restoring or downloading one.
+- Advancing the day preserves the previous save. Imports, restarts, restores, overwrites and migrations also protect the version they replace. You can undo a restore from the same list.
+- If a guild cannot open, try an earlier point directly from the recovery screen. Download a point to keep it outside the browser and load it later as a normal save file.
+- Recovery points require IndexedDB and share browser space. Low storage can skip a daily point. Deleting a slot also deletes its recovery points.
+
 ## M13.6–10 · More room for long campaigns
 
 - The game moves existing slots into IndexedDB automatically, checking each copy before clearing its old location. Save files still use the same JSON format.
