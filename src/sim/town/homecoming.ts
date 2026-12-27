@@ -44,7 +44,7 @@ import { cancelRescue } from "./parties";
 import { bringHome } from "./haul";
 import { payShares } from "./pay";
 import { recordSightings } from "./fog";
-import { restHero, lowestHp, wasDowned, maybeInjure } from "./wounds";
+import { restHero, tripInjury } from "./wounds";
 import { dayInTown, quitters, guildFeels } from "./days";
 import { newBody } from "./bodies";
 import { sealHome } from "./seals";
@@ -691,13 +691,8 @@ function wear(ix: Index, t: TownState, party: readonly Hero[], result: Expeditio
     if (!h) continue;
     h.fatigue = Math.min(100, h.fatigue + tiredBy);
     fatigue[h.id] = h.fatigue;
-    const downed = wasDowned(result.log, h.id);
-    const wounded = lowestHp(result.log, h.id) < ix.lib.wear.woundedBelow;
-    if (downed || wounded) {
-      const w = ix.lib.wear;
-      const inj = maybeInjure(ix, t, h, downed ? w.injuryChance : w.woundedInjuryChance);
-      if (inj) injuries[h.id] = [inj];
-    }
+    const inj = tripInjury(ix,t,h,result.log);
+    if (inj) injuries[h.id] = [inj];
   }
   return { injuries, fatigue, fights, tiredBy };
 }

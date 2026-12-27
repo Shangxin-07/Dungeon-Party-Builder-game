@@ -47,7 +47,7 @@ export function addMaterials(t: TownState, found: Readonly<Record<string, number
 }
 
 /** Take the next random roll from the town's seed. */
-export function roll<T>(town: TownState, use: (rng: Rng) => T): T {
+export function roll<T>(town: Pick<TownState,"seed">, use: (rng: Rng) => T): T {
   const rng = createRng(town.seed);
   const out = use(rng);
   town.seed = rng.int(0, 2 ** 31 - 1);

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.75 · [Command and recovery](M13.75.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.76–80 · Ten-floor expedition balance**
+**M13.80 · [Ten-floor expedition review](M13.80.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.81–85 · Terrain and hazard counters**
 
 ## M13 · A Guild That Endures
 
@@ -162,7 +162,17 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 74 | Attribute desertion to the commander on watch. Explain faster recovery from Doubted through safe leadership, including relief duty. Report progress in town. |
 | 75 | [Repeat the matched deputy drills](M13.75.md), check command history and recovery, and verify departure warnings from 320px to 4K. |
 
-**Carry forward.** In the ten-floor trials, count desertions and failed solo escapes separately from combat deaths. Keep the forced handover drills as a stress test.
+### M13.76–80 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 76 | Run seeded ordinary delves on all ten floors using the first-visit guide. |
+| 77 | Count intact returns, retreats, injuries, deaths, stranded crews and wipes. Separate desertion and failed solo escapes. |
+| 78 | Compare two extra levels with unchanged kit, then measure the cost of the approach on foot, by cage and from camp. |
+| 79 | Recreate large post-Hearthstone crews on floors 6–7 and vary level, kit, route and alignment. |
+| 80 | [Publish the 4,200 departures](M13.80.md) and identify where preparation, command and travel affect the result. |
+
+**Carry forward.** Test counters to immunity on the approach and injury exposure on floors 8–9. Test enemy coordination on floors 6–7 against both five and eight heroes. Preserve the advantage of veterans and keep forced handovers as a separate stress test.
 
 ### Planned work
 
@@ -170,7 +180,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Command and expeditions |
 |---|---|
-| 76–80 | Measure success, retreat, injuries, deaths and wipes across ten floors. Examine floors 6–7 after the Hearthstone. Preserve earned dominance on familiar floors. |
 | 81–85 | Give terrain and hazards distinct counters in crew selection and kit. |
 | 86–90 | Improve enemy cooperation and responses to formation and tactics. |
 | 91–95 | Measure first-attempt victories against shard bearers, minibosses and hearts. Make threats legible before tuning them. |

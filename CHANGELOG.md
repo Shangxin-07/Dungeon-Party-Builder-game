@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.76–80 · Ten-floor expedition review
+
+- Compare first visits and more experienced crews across all ten floors with `npm run balance:floors`. Track retreats before the destination, combat deaths, failed solo escapes, injuries, stranded crews and wipes separately.
+- Test the Mine Cage, forward camps, equipment and larger crews below the Hearthstone. [The review](docs/M13.80.md) records the results and priorities for terrain and enemy tactics.
+- The trials use the same injury rules as homecoming. Monster strength and hero progression are unchanged.
+
 ## M13.71–75 · Desertion and rebuilding trust
 
 - Each follower faces at most one desertion check on a trip and one command refusal check per floor. A handover or return climb cannot repeat those checks. Low morale can still cause a separate refusal.
