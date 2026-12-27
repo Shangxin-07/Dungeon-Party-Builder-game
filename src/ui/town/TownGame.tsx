@@ -1,3 +1,5 @@
+import {captive} from "../../sim/town/breach";
+import {warning} from "../../sim/town/safety";
 import {Morning} from "./Morning";
 import { CrewDesk } from "./CrewDesk";
 import { filedCrew, pickParty } from "../../sim/town/parties";
@@ -51,7 +53,7 @@ import {
 } from "../saves";
 import { Results, TripPlayer } from "../Watch";
 import { RestockPanel } from "../Restock";
-import { FallenPanel, LostPanel, TalkPanel } from "../Lost";
+import { FallenDecisions, FallenPanel, LostPanel, TalkPanel } from "../Lost";
 import { Accounts } from "../Accounts";
 import { tripKey, type Act } from "./shared";
 import { TripTown } from "./Trip";
@@ -306,6 +308,11 @@ export function TownPlay({ initial }: { initial: Game }) {
   }
   const help = crisis ? undefined : recovery(ix, town);
   const risk = pressure(ix, town);
+  const compact=!home&&!town.camp&&!crisis;
+  const paused=compact&&!town.closed?stalledWorkshops(ix,town):[];
+  const safetyWarning=compact?warning(ix,town):undefined;
+  const urgentSafety=safetyWarning && (!!town.dungeon.pressure?.pending || !!town.safety?.orders.length ||
+    !!captive(town) || !!town.pit.at(-1)?.safety?.loss || safetyWarning.gap>0);
   // Opening a panel from elsewhere (the map, the needs-you list) goes to its tab.
   useEffect(
     () =>
@@ -620,21 +627,30 @@ export function TownPlay({ initial }: { initial: Game }) {
           }}
         />
         {!town.camp&&!crisis&&<Morning onWatch={onWatchRaid} key={slot} town={town} act={act}/>}
-        <div role="status" aria-atomic="true" className="morning-report">
-          {morning && <details key={town.day}><summary>Day {town.day} · Overnight accounts and work</summary>{morning}</details>}
-        </div>
         <Watch town={town} act={act}/>
-        <Safety town={town} act={act}/>
-        {!home&&<ServicesLink town={town}/>}
-        {!home&&!town.camp&&!town.closed&&stalledWorkshops(ix,town).map(id=>
-          <button key={id} className="link" onClick={()=>showFold("workshops","bench-"+id)}>
-            <strong className="warn">{ix.building(id).name} · {ix.recipe(town.workshops[id]!.queue[0]!.recipe).name} paused · Assign hero or porter</strong>
-          </button>)}
+        {(!compact||urgentSafety)&&<Safety town={town} act={act} forecast={safetyWarning}/>}
+        {compact&&needs.filter(n=>n.key==="lost").map(n=>
+          <button key={n.key} className="btn warn" onClick={()=>showFold(n.fold,n.target)}>{n.text} · Review rescue</button>)}
+        {!!town.bodies.length&&<FallenDecisions town={town}/>}
+        {!town.camp && <GuildDesk town={town} act={act} reportsOnly/>}
         {town.reservation&&<button className="link" onClick={()=>showFold("buildings","town-services")}>
           Reserved gear · collect by day {town.reservation.until} or lose {town.reservation.deposit} gold
         </button>}
-        {!town.camp && <GuildDesk town={town} act={act} reportsOnly={home}/>}
-        {!home && !town.camp && <Briefing picked={review.picked} town={town} needs={needs} risk={risk}/>}
+        <DailyDetails compact={compact} paused={paused.length}>
+          <div role="status" aria-atomic="true" className="morning-report">
+            {morning && <details key={town.day}><summary>Day {town.day} · Overnight accounts and work</summary>{morning}</details>}
+          </div>
+          {compact&&!urgentSafety&&<Safety town={town} act={act} forecast={safetyWarning}/>}
+          <div className="header-actions">
+            {!home&&<ServicesLink town={town}/>}
+            {paused.map(id=>
+              <button key={id} className="link" onClick={()=>showFold("workshops","bench-"+id)}>
+                <strong className="warn">{ix.building(id).name} · {ix.recipe(town.workshops[id]!.queue[0]!.recipe).name} paused · Assign worker</strong>
+              </button>)}
+          </div>
+          {!home&&!town.camp && <GuildDesk town={town} act={act} adminOnly/>}
+          {!home && !town.camp && <Briefing embedded picked={review.picked} town={town} needs={needs} risk={risk}/>}
+        </DailyDetails>
         {crisis && <button className="btn small" onClick={() => setDeferred(false)}>
           {crisis.available ? "Review volunteers or close guild" : "Review insolvency"}
         </button>}
@@ -773,6 +789,14 @@ export function TownPlay({ initial }: { initial: Game }) {
  * icon, count and name with a disclosure for the material’s use. Every material
  * is shown, so players learn what exists; shards only once one is found.
  */
+function DailyDetails({compact,paused,children}:{compact:boolean;paused:number;children:React.ReactNode}){
+  if(!compact)return <>{children}</>;
+  return <details className="daily-details">
+    <summary>Briefing &amp; payroll{paused>0&&<strong className="warn"> · {paused} workshop{paused===1?"":"s"} paused</strong>}</summary>
+    {children}
+  </details>;
+}
+
 function StoreChips({ town }: { town: TownState }) {
   const shown = materials.filter((m) => (!m.id.startsWith("shard-") && m.value > 0) || town.materials[m.id]);
   return (

@@ -24,6 +24,13 @@ export function GraveWords({farewell}:{farewell:Farewell}){
   </div>;
 }
 
+// A recovered body now lies in town. The memorial retains the loss location.
+export function lossPlace(m?:Memorial,body?:Body){
+  if(m?.cause==="raid")return "Defending the town";
+  const floor=m?.floor || body?.floor;
+  return floor ? "Floor "+floor+" · "+ix.floor(floor).name : "In town";
+}
+
 export function Funeral({town,heroId,body,act,close}:{
   town:TownState;heroId:string;body?:Body;act:Act;close:()=>void;
 }){
@@ -40,8 +47,7 @@ export function Funeral({town,heroId,body,act,close}:{
   const classId=hero?.classId??m!.classId;
   const cost=burialCost(ix,town);
   const record=info?.record??town.records[heroId];
-  const floor=body?.floor??m!.floor;
-  const place=m?.cause==="raid"?"Defending the town":floor>0?ix.floor(floor).name:"In town";
+  const place=lossPlace(m,body);
   const title=body?"Arrange a funeral":"In memory";
   return <Modal key={title} kind="inbox" name={title+" · "+name} close={close}>
     <section className="funeral">

@@ -50,6 +50,11 @@ export function folkRoom(ix: Index, town: TownState, job: string): number {
   return 0;
 }
 
+export function canStaffWithSettler(ix:Index,t:TownState,id:string){
+  const job="workshop:"+id;
+  return folkIdle(t)>0 && folkAt(t,job)<folkRoom(ix,t,job);
+}
+
 /** Every job settlers could take today, for the panel. */
 export function folkJobs(ix: Index, town: TownState): string[] {
   const posts = openPosts(ix, town)

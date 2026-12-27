@@ -13,9 +13,9 @@ import {
   warning,
 } from "../../sim/town/safety";
 
-export function Safety({ town: t, act }: { town: TownState; act: Act }) {
+export function Safety({ town: t, act, forecast }: { town: TownState; act: Act; forecast?:ReturnType<typeof warning> }) {
   if (t.closed || t.camp) return null;
-  const w = warning(ix, t);
+  const w = forecast ?? warning(ix, t);
   const groups = households(t);
   const risk = assess(t, w.gap, groups);
   const free = freePlaces(t, groups);

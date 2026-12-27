@@ -190,3 +190,46 @@ dialog .confirm-box {
   :is(button,summary,input,select):focus-visible { outline:3px solid Highlight; }
   :is([aria-pressed="true"],[aria-current="page"]) { border-bottom:3px solid ButtonText; }
 }
+
+/* The town keeps its full briefing. Other destinations share a compact desk. */
+.header-actions, .daily-details .guild-admin, .daily-details .briefing > div {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:.5rem 1rem;
+}
+.header-actions > button, .daily-details button.link {
+  max-width:100%;
+  white-space:normal;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+.header-actions > button {
+  padding:.45rem .65rem;
+  border:1px solid #53677b;
+  border-radius:.4rem;
+}
+.daily-details > summary, .crew-preview summary, .fallen-decision > summary {
+  padding:.5rem .3rem;
+  color:#ffdc99;
+  cursor:pointer;
+}
+.crew-preview, .fallen-decision {
+  margin-block:.45rem;
+  padding:.15rem .65rem;
+  background:#162535;
+  border:1px solid #53677b;
+  border-radius:.5rem;
+  overflow-wrap:anywhere;
+}
+.fallen-decision { border-left:4px solid #ef9c8b; }
+.fallen-decision > summary { color:#ffbfb0; }
+.fallen-decision button { margin:.4rem .45rem .4rem 0; }
+@media (pointer:coarse), (max-width:900px) {
+  .page-town input[type=number], .page-town .daily-details summary,
+  .page-town .crew-preview summary, .page-town .fallen-decision summary,
+  .page-town .header-actions button { min-height:44px; box-sizing:border-box; }
+  .page-town input[type=number] { max-width:100%; font-size:1rem; }
+  .page-town input[type=checkbox] { width:32px; height:32px; accent-color:#efbf71; }
+  .page-town input[type=checkbox]:not(label *) { min-width:44px; min-height:44px; }
+}

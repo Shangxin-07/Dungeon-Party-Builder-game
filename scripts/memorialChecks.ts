@@ -17,7 +17,7 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
   const record=town.records[h.id]??=newRecord(1);
   record.diary=[{day:1,words:"We shared the last apple.",milestone:true}];
   town.memorial.push({heroId:h.id,name:h.name,classId:h.classId,day:1,floor:1,fate:"dead",record});
-  const body=newBody(town,{...h,hp:0,condition:"dead"},1,1);
+  const body=newBody(town,{...h,hp:0,condition:"dead"},1,0);
   town.bodies.push(body);
   town.companions.bonds[friend.id]=[{id:h.id,name:h.name,returns:3,rescues:0,last:1,floor:1,relationship:"friends"}];
   town.stories={threads:[],tributes:[{id:"tribute",day:1,fallen:h.id,name:h.name,who:friend.id,floor:1,words:"I kept a seat by the fire."}]};
@@ -28,6 +28,15 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
   for(const [width,height] of [[320,640],[360,800],[1366,768],[3840,2160]] as const){
     await page.setViewportSize({width,height});
     await load(exportSave(town,new Date(0)));
+    const decision=page.locator(".fallen-decision");
+    await decision.locator("summary").tap();
+    assert.match(await decision.innerText(),/Floor 1 · The Diggings/);
+    assert.match(await decision.innerText(),/Resurrection .*gold/);
+    await decision.getByText("Decide later").tap();
+    await decision.locator("summary").tap();
+    await decision.getByText(/Review .*options/).tap();
+    await page.locator("#body-"+body.id+".flash").waitFor();
+    await home.tap();
     await grave.tap();
     await card.locator("summary").first().tap();
     assert.match(await card.innerText(),/seat by the fire/);
@@ -47,6 +56,7 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
     const arrange=site.getByRole("button",{name:/Bury/});
     await arrange.tap();
     const dialog=page.getByRole("dialog",{name:/Arrange a funeral/});
+    await dialog.getByText(/Floor 1 · The Diggings/).waitFor();
     await dialog.getByText(/Burial is permanent/).waitFor();
     await dialog.locator("blockquote").filter({hasText:/seat by the fire/}).waitFor();
     assert.match(await dialog.locator("option").first().innerText(),/seat by the fire/);
@@ -73,6 +83,7 @@ export async function memorialChecks(page:Page,load:(raw:string)=>Promise<void>,
       await home.waitFor();
     }else await site.getByRole("button",{name:"Resurrect",exact:true}).tap();
     await site.waitFor({state:"detached"});
+    await decision.waitFor({state:"detached"});
     if(width===3840) await page.getByRole("dialog",{name:"Morning audience"}).getByText("Close",{exact:true}).tap();
     await home.tap();
     await grave.waitFor();

@@ -124,7 +124,7 @@ export function Icon({
       style={{
         width: size,
         height: size,
-        backgroundImage: `url(${art.url})`,
+        backgroundImage: `url("${art.url}")`,
         backgroundSize: `${grid.cols * size}px ${grid.rows * size}px`,
         backgroundPosition: `-${col * size}px -${row * size}px`,
       }}

@@ -1,3 +1,4 @@
+import {Loadout} from "./Loadout";
 import {coverTerms} from "./rotation";
 import { TrainingPreview } from "./Training";
 import {RotationPanel} from "./RotationPanel";
@@ -22,6 +23,15 @@ type Props={town:TownState;act:Act};
 type Place={slot:number;role:string;replace?:string};
 function focus(id:string){
   requestAnimationFrame(()=>{const e=document.getElementById(id);e?.focus({preventScroll:true});e?.scrollIntoView({block:"start"});});
+}
+
+function GearReview({town,hero,away}:{town:TownState;hero:Hero;away:boolean}){
+  const [open,setOpen]=useState(false);
+  return <details onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>{hero.name} · {hero.equipment.weapon?ix.item(hero.equipment.weapon).name:"Unarmed"}</summary>
+    {away&&<p>Compare replacements when {hero.name} returns.</p>}
+    {open&&<Loadout town={town} h={hero} preview={!away}/>}
+  </details>;
 }
 
 export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
@@ -105,6 +115,10 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
               <button className="btn" disabled={locked||!heroes.length} onClick={()=>edit(slot)}>Edit crew &amp; kit</button>
               <button className="btn" disabled={!available} onClick={()=>edit(slot,true)}>Temporary changes · {available}/{heroes.length}</button>
             </div>
+            {!!heroes.length&&<details className="crew-preview">
+              <summary>Compare gear · read only</summary>
+              {heroes.map(h=><GearReview key={h.id} town={{...t,orders:p.orders}} hero={h} away={away.has(h.id)}/>)}
+            </details>}
             {locked&&<small>Permanent changes unlock when everyone returns.</small>}
           </>}
         </article>;

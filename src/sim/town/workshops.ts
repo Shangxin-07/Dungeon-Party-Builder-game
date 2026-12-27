@@ -81,6 +81,7 @@ export function cantQueue(
     return `The ${shop.name} needs level ${r.level} for that.`;
   if (shopOf(town, shopId).queue.length >= ix.lib.workshops.queue)
     return `The ${shop.name}'s queue is full.`;
+  if(stoneOrderFor(ix,town,r)) return "Parts already reserved for this floor.";
   const short = materialsShort(ix, town, r.materials);
   if (short) return `Short of ${short}.`;
   if (town.gold < (r.gold ?? 0)) return "Not enough gold.";
@@ -351,7 +352,10 @@ export function tidyBenches(t: TownState): void {
 /** Direct components only. Credit unfinished batches without spending them
  * before they reach the store. The final job is always a separate choice. */
 export function componentPlan(ix:Index,t:TownState,recipe:string){
-  return planMaterials(ix,t,ix.recipe(recipe));
+  const r=ix.recipe(recipe);
+  const plan=planMaterials(ix,t,r);
+  if(stoneOrderFor(ix,t,r))plan.blocked="Parts already reserved for this floor.";
+  return plan;
 }
 
 export function planMaterials(ix:Index,t:TownState,target:{materials:Readonly<Record<string,number>>;gold?:number}){
@@ -471,7 +475,7 @@ export function benchWarnings(ix:Index,t:TownState) {
   const away=awaySet(t);
   const leaving=new Set([...t.party,...t.porters]);
   const remaining=new Set([...away,...leaving]);
-  const spare=t.roster.filter(h=>!onTownDuty(t,h)&&canWork(h,remaining));
+  const spare=availableCover(t,remaining);
   return openWorkshops(ix,t).flatMap(id=>{
     const w=shopOf(t,id), job=w.queue[0];
     if(!job || hands(ix,t,id,remaining).length)return [];
@@ -479,7 +483,7 @@ export function benchWarnings(ix:Index,t:TownState) {
     const worker=workers[0]?.id;
     if(!worker)return [];
     const recipe=ix.recipe(job.recipe);
-    const replacement=spare.shift();
+    const replacement=spare.sort(bySuitability(ix,t,recipe)).shift();
     return [{id,worker,replacement,job:job.id,warning:ix.building(id).name+" · "+
       recipeWords(ix,recipe)+" pauses when "+workers.map(x=>x.name).join(", ")+
       (workers.length===1?" leaves.":" leave.")+" Nobody will be working the bench. Progress · "+Math.floor(100*job.done/recipe.work)+"%."}];
@@ -495,13 +499,28 @@ export function coverBench(ix:Index,t:TownState,plan:ReturnType<typeof benchWarn
 
 // Choose only idle hands for the shortcut. Moving a worker off another duty
 // remains a deliberate choice in the full staffing controls.
+function availableCover(t:TownState,away:ReadonlySet<string>){
+  return t.roster.filter(h=>!onTownDuty(t,h)&&canWork(h,away));
+}
+
+function bySuitability(ix:Index,t:TownState,recipe:RecipeDef){
+  const filed=new Set(t.parties.flatMap(p=>[...p.heroes,...p.porters]));
+  const rank=(h:Hero)=>filed.has(h.id)?3:t.party.includes(h.id)?2:h.porter?0:1;
+  return (a:Hero,b:Hero)=>rank(a)-rank(b)||workRate(ix,b,recipe)-workRate(ix,a,recipe);
+}
+
 export function reliefWorker(ix:Index,t:TownState,id:string){
   const job=shopOf(t,id).queue[0];
   const away=awaySet(t);
   if(!job || !benches(ix,t,id) || hands(ix,t,id,away).length)return;
-  const recipe=ix.recipe(job.recipe);
-  const spare=t.roster.filter(h=>!onTownDuty(t,h) && canWork(h,away))
-    .sort((a,b)=>workRate(ix,b,recipe)-workRate(ix,a,recipe))[0];
+  // Suggest each worker once, even if the same hero is best at two benches.
+  const pool=availableCover(t,away);
+  for(const other of stalledWorkshops(ix,t)){
+    if(other===id)break;
+    const front=shopOf(t,other).queue[0]!;
+    pool.sort(bySuitability(ix,t,ix.recipe(front.recipe))).shift();
+  }
+  const spare=pool.sort(bySuitability(ix,t,ix.recipe(job.recipe)))[0];
   if(!spare)return;
   const workers=shopOf(t,id).workers;
   const release=workers.length>=benches(ix,t,id)?workers[0]:undefined;
@@ -514,4 +533,40 @@ export function staffPausedBench(ix:Index,t:TownState,id:string,job:string,hero:
   if(!plan || plan.job!==job || plan.spare.id!==hero)return t;
   const state=plan.release?assignBench(ix,t,plan.release,undefined):t;
   return assignBench(ix,state,hero,id);
+}
+
+// Both forging methods draw from the same unique set of floor shards.
+export function queuedStone(ix:Index,t:TownState,floor:number){
+  const set=ix.lib.shards.find(s=>s.floor===floor);
+  if(!set)return;
+  for(const shop of Object.values(t.workshops)){
+    const job=shop.queue.find(j=>{
+      const r=ix.recipe(j.recipe);
+      return r.materials[set.item] && ix.item(r.makes).tags.includes("seal-stone");
+    });
+    if(job)return job;
+  }
+}
+
+export function stoneOrderFor(ix:Index,t:TownState,r:RecipeDef){
+  if(!ix.item(r.makes).tags.includes("seal-stone"))return;
+  const set=ix.lib.shards.find(s=>r.materials[s.item]);
+  return set && queuedStone(ix,t,set.floor);
+}
+
+// Run the real queue on isolated production data. This preserves same-night
+// handoffs, preceding jobs, shared benches and fractional work at today's rates.
+export function orderForecast(ix:Index,t:TownState,job:Job){
+  const shop=ix.recipe(job.recipe).workshop;
+  const preview={...t,workshops:structuredClone(t.workshops),materials:{...t.materials},stash:[...t.stash]};
+  const away=awaySet(t);
+  for(let nights=1;nights<=365;nights++){
+    workshopDay(ix,preview,away);
+    if(!preview.workshops[shop]!.queue.some(j=>j.id===job.id))
+      return "Expected day "+(t.day+nights)+" with current staffing";
+    if(!Object.keys(preview.workshops).some(id=>workingHands(ix,preview,id,away).length))break;
+  }
+  const blocked=Object.entries(preview.workshops).filter(([id,w])=>
+    (id===shop || w.queue.some(j=>j.forJob===job.id)) && w.queue.length && !hands(ix,preview,id,away).length);
+  return blocked.length?"Needs a worker or repair · "+blocked.map(([id])=>ix.building(id).name).join(", "):"Waiting for earlier orders";
 }

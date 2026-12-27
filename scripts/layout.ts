@@ -1,3 +1,4 @@
+import {finalPolishChecks} from "./finalPolishChecks";
 import {matureChecks,saveFailureCheck} from "./matureChecks";
 import {equipmentChecks} from "./equipmentChecks";
 import {preparationChecks} from "./preparationChecks";
@@ -185,6 +186,7 @@ try {
   await expeditionChecks(page,loadTown);
   await characterChecks(page,loadTown);
   await equipmentChecks(page,loadTown,fits);
+  await finalPolishChecks(page,loadTown,fits);
   await settlementChecks(page,loadTown,fits);
   await memorialChecks(page,loadTown,fits);
   await endingChecks(page,loadTown);

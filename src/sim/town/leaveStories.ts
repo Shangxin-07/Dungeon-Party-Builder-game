@@ -46,7 +46,7 @@ export const stories: Record<StoryId, Episode> = {
     "I caught myself humming the tune my {kin} used to sing. I thought I’d forgotten it.",
   ],
   "last-chapter": [
-    "Word from home. My {kin} is dying. I promised I’d read to them.",
+    "Word from home. My {kin} is dying. I promised I’d read to {relativeObject}.",
     "My {kin} made me skip straight to the ending. We’d both forgotten how funny it was.",
     "",
     "I found the page my {kin} marked for me. There’s a joke pencilled in the margin.",
@@ -58,25 +58,25 @@ export const stories: Record<StoryId, Episode> = {
     "I wrote down what I told my {kin}. I want to remember the words exactly.",
   ],
   "last-song": [
-    "My {kin} is dying. They want to hear the old songs.",
+    "My {kin} is dying. {wants} to hear the old songs.",
     "I forgot the last verse. My {kin} sang it for me.",
     "",
     "Someone sent the sheet music. I know the last verse now.",
   ],
   stars: [
-    "My {kin} is dying. I promised to bring them outside once more.",
+    "My {kin} is dying. I promised to bring {relativeObject} outside once more.",
     "I carried my {kin} out to see the stars. We stayed till it got cold.",
     "",
     "I still look up for the star my {kin} pointed out that night.",
   ],
   stones: [
-    "My {kin} is dying. They’ve asked for a game of stones.",
-    "I let my {kin} win. They knew and made us play again.",
+    "My {kin} is dying. {whoAsked} asked for a game of stones.",
+    "I let my {kin} win. {subject} knew and made us play again.",
     "",
     "I found a little white stone in my coat pocket.",
   ],
   bread: [
-    "My {kin} is dying. They want me to learn the bread recipe.",
+    "My {kin} is dying. {wants} me to learn the bread recipe.",
     "My {kin} measured everything by the handful. My hands are bigger.",
     "",
     "The first batch fed the whole watch.",
@@ -348,7 +348,7 @@ export const pageant = legacy.pastime.indexOf("pageant-tree");
 // A second telling stays attached to the request, even across a reload.
 export const alternatives:Partial<Record<StoryId,Episode>>={
   "last-voice":[
-    "My {kin} is dying. They keep asking for the story about the goose.",
+    "My {kin} is dying. {keeps} asking for the story about the goose.",
     "I barely got to the gate falling off before my {kin} started laughing.",
     "",
     "I wrote the goose story down. I left a space where my {kin} always interrupted."
@@ -360,7 +360,7 @@ export const alternatives:Partial<Record<StoryId,Episode>>={
     "I’ve copied that ending into my own book, right down to the spelling."
   ],
   "last-song":[
-    "My {kin} is dying. I want to play the tune they taught me.",
+    "My {kin} is dying. I want to play the tune {relativeSubject} taught me.",
     "My {kin} tapped the beat on my wrist. Slower, just like when I was learning.",
     "",
     "I played it again last night. I finally got the pace right."

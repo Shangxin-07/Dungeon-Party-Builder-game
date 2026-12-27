@@ -1,3 +1,5 @@
+import {canStaffWithSettler,folkAt,setFolkJob} from "../../sim/town/folk";
+import {stoneOrderFor,orderForecast} from "../../sim/town/workshops";
 import {SiteArt} from "./BuildingPicture";
 import { benchActivity } from "./map/activity";
 import {EQUIP_SLOTS} from "../../sim/hero";
@@ -100,7 +102,10 @@ function Shop({
   const front = shop.queue[0] ? ix.recipe(shop.queue[0].recipe) : undefined;
   const eta = queueDays(ix, town, id, below);
   const activity=benchActivity(ix,town,id,below)!;
-  const cover=activity.needsWorker?reliefWorker(ix,town,id):undefined;
+  const duty="workshop:"+id;
+  const canSettle=activity.needsWorker && canStaffWithSettler(ix,town,id);
+  const cover=activity.needsWorker&&!canSettle?reliefWorker(ix,town,id):undefined;
+  const filed=(hid:string)=>town.parties.filter(p=>p.heroes.includes(hid)||p.porters.includes(hid)).map(p=>p.name).join(", ");
   const free = town.roster
     .filter((h) => !benchOf(town, h.id) && canWork(h, below))
     .sort((a, b) => (front ? workRate(ix, b, front) - workRate(ix, a, front) : 0));
@@ -137,6 +142,8 @@ function Shop({
       {town.delegation?.production?.[id]&&<p className="small">Standing order · Keep {town.delegation.production[id]!.target} × {ix.item(ix.recipe(town.delegation.production[id]!.recipe).makes).name} in store{town.delegation.paused?" · Paused":""}</p>}
       {front && <p className="small">
         {recipeWords(ix,front)}{activity.day && " · Expected day "+activity.day}
+        {canSettle && <button className="btn" onClick={()=>act(t=>setFolkJob(ix,t,duty,folkAt(t,duty)+1))}>Assign idle settler</button>}
+        {cover && filed(cover.spare.id) && <span className="warn"> · {filed(cover.spare.id)} needs {cover.spare.name}. Work may pause when they leave.</span>}
         {cover && <button className="btn small" onClick={()=>act(t=>staffPausedBench(ix,t,id,cover.job,cover.spare.id))}>
           {cover.release?"Replace "+town.roster.find(h=>h.id===cover.release)?.name+" with ":"Assign "}{cover.spare.name} until reassigned
         </button>}
@@ -191,7 +198,7 @@ function Shop({
               <option key={h.id} value={h.id}>
                 {h.name}
                 {front ? `: ${Number((workRate(ix,h,front)*toolRate(town,id)).toFixed(2))} a day` : ""}
-                {h.porter ? " (porter)" : ""}
+                {h.porter ? " (porter)" : ""}{filed(h.id) && " · "+filed(h.id)}
               </option>
             ))}
           </select>
@@ -205,7 +212,7 @@ function Shop({
             total += eta[i] ?? 0;
             const blocked=firstBlocked>=0 && i>firstBlocked;
             return (
-              <li key={job.id}>
+              <li key={job.id} id={"order-"+job.id} tabIndex={-1}>
                 {job.standingOrder&&<strong>Standing order · </strong>}
                 {job.standingOrder&&i===0&&shop.queue.length>1&&<button className="btn" onClick={()=>act(t=>manualFirst(t,id))}>Do manual jobs first</button>}
                 <ItemIcon id={r.makes} size={18} /> {recipeWords(ix, r)}:{" "}
@@ -264,6 +271,22 @@ function RecipeList({
   return (
     <ul className="small recipes">
       {recipes.map(({ recipe: r, ready }) => {
+        const order=stones && stoneOrderFor(ix,town,r);
+        if(order){
+          const actual=ix.recipe(order.recipe);
+          return <li className="recipe" key={r.id}>
+            <ItemIcon id={actual.makes} size={28}/>
+            <strong>{ix.item(actual.makes).name} · Parts reserved</strong>
+            <div className="recipe-cost">
+              {Object.entries(actual.materials).map(([item,need])=>
+                <div key={item}>{ix.item(item).name} · {order.held?.[item]??need}/{need} held</div>)}
+              <strong>{orderForecast(ix,town,order)}</strong>
+              <button className="btn" onClick={()=>showFold("workshops","order-"+order.id)}>
+                Review order · {ix.building(actual.workshop).name}
+              </button>
+            </div>
+          </li>;
+        }
         const why = ready ? cantQueue(ix, town, id, r.id) : undefined;
         const name = recipeWords(ix, r);
         const plan=ready?componentPlan(ix,town,r.id):undefined;

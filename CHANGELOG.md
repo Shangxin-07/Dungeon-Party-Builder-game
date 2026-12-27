@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M12.250b–250p · Workshop orders, clearer alerts and the fallen
+
+- Check which Seal Stone is being made, how many parts are held and when it should finish. The Hearthstone and workshop both link to the paid order. A second forging method can no longer prompt you to buy the same parts again.
+- Workshop cover favours idle settlers, porters and spare hands. Suggestions respect saved crews and warn when a crew member may leave the bench.
+- A blocked bearer challenge names the expedition on the trail and its expected return. First-shard advice retires as the campaign advances.
+- Open Briefing & payroll for routine alerts outside Town. Raid preparations, urgent civilian safety and unresolved casualties stay visible. Touch controls have more space.
+- Review a fallen hero’s portrait, level, alignment, day, location and recovery costs. Decide later keeps the decision available until resurrection or burial.
+- Compare gear from saved crews even during rest, without changing the lineup or buying anything. Restored equipment icons and corrected family pronouns in leave letters.
+
 ## M12.250a · Final playtest fixes
 
 - Finish choosing the first crew without the guide switching screens halfway through. Review kit opens the equipment controls and the guide shows when an absent crew is due back.

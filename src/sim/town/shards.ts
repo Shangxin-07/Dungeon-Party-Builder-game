@@ -63,8 +63,10 @@ export function cantChallenge(ix:Index,t:TownState,o=t.orders) {
   const trail=bearerTrails(ix,t,o.targetFloor).find(row=>row.id===o.bearer);
   if(!trail || trail.id!==o.bearer || trail.tracks<3 || o.mission || o.rescue || o.lair || o.stone || o.seal || o.core || o.clearPercent)
     return "Choose a mapped bearer on a normal delve without other special orders.";
-  if(t.outings.some(a=>a.result.orders.bearer===o.bearer) || shardTaken(t,o.bearer))
-    return "Wait for the crew on this trail to report back.";
+  const crew=t.outings.find(a=>a.result.orders.bearer===o.bearer || a.result.shards?.includes(o.bearer!));
+  if(crew) return (crew.name || "A crew")+" is on this trail · "+
+    (crew.expected<t.day?"overdue since day ":"expected home day ")+crew.expected+".";
+  if(shardTaken(t,o.bearer))return "This shard has already been found.";
   const levels=t.roster.reduce((n,h)=>n+(t.party.includes(h.id)?h.level:0),0);
   if(levels<trail.source.stand)return "Bring at least "+trail.source.stand+" combined levels to challenge "+trail.name+".";
 }
