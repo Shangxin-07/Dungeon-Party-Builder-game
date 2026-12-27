@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.75 · [Command and recovery](M13.75.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.76–80 · Ten-floor expedition balance**
+**M13.100 · [Expedition objectives and return estimates](M13.100.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.101–105 · Guild finances and the wage shortfall**
 
 ## M13 · A Guild That Endures
 
@@ -162,19 +162,61 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 74 | Attribute desertion to the commander on watch. Explain faster recovery from Doubted through safe leadership, including relief duty. Report progress in town. |
 | 75 | [Repeat the matched deputy drills](M13.75.md), check command history and recovery, and verify departure warnings from 320px to 4K. |
 
-**Carry forward.** In the ten-floor trials, count desertions and failed solo escapes separately from combat deaths. Keep the forced handover drills as a stress test.
+### M13.76–80 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 76 | Run seeded ordinary delves on all ten floors using the first-visit guide. |
+| 77 | Count intact returns, retreats, injuries, deaths, stranded crews and wipes. Separate desertion and failed solo escapes. |
+| 78 | Compare two extra levels with unchanged kit, then measure the cost of the approach on foot, by cage and from camp. |
+| 79 | Recreate large post-Hearthstone crews on floors 6–7 and vary level, kit, route and alignment. |
+| 80 | [Publish the 4,200 departures](M13.80.md) and identify where preparation, command and travel affect the result. |
+
+### M13.81–85 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 81 | Show the terrain, best scout and trap detection chances during preparation. Include floors on the approach. |
+| 82 | Reward the right training, tools and front line in the Warrens, Bone Halls and Flooded Shafts. |
+| 83 | Flag unbroken wards before departure. Respect research, the cage, forward camps and sneaking into lairs. |
+| 84 | Counter plates, smoke, reflections, ash and kiln heat with crew and equipment combinations. Recheck each fight and name the heroes in the replay. |
+| 85 | [Compare 3,200 seeded expeditions](M13.85.md) with standard and prepared equipment. Correct the guide’s ash and hammer damage. |
+
+### M13.86–90 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 86 | Check for live supporting enemies during combat on floors 6–7. Never stack duplicate support. |
+| 87 | Let Echoes brace Wardens and paired Echoes threaten the back row. |
+| 88 | Coordinate Lamplighters with Stokers and let ash moths swarm. Keep single-target attacks in legal reach. |
+| 89 | Give formations and familiar signals direct counters. Show them during preparation and report changes in battle. |
+| 90 | [Compare five- and eight-hero expeditions](M13.90.md), prepared kit, shared signals and veteran crews. |
+
+### M13.91–95 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 91 | Identify named fights separately from ordinary delves. Record the opening escort, later summons and battle outcome. |
+| 92 | Preview conscious levels and the effect of losing a hero before a Challenge. Report refusals at the den. |
+| 93 | Identify known rare variants and show lair wards and studied counters. Compare first meetings with and without research. |
+| 94 | Explain chamber clearance, fire cover and potential warded escorts. Distinguish a dead guardian from a won fight. |
+| 95 | [Review 52 first-attempt scenarios](M13.95.md) across ten floors, including deaths on successful trips. |
+
+### M13.96–100 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 96 | Survey a route using the existing scout mission. Report how much of the target floor was mapped. |
+| 97 | Escort a cartographer while fighting through the destination floor. Bring back the map if the job is completed. |
+| 98 | Search for caches, collect specimens from target-floor kills or recover unidentified artefacts. Respect retreat orders and pack space. |
+| 99 | Show extra work and search chances, retain the expected day and compare it with the return. Allow for unplanned camps on long fighting routes. |
+| 100 | [Compare 144 route and mission combinations](M13.100.md) across five depths. Recheck the timing window with separate seeds. |
+
+**Carry forward.** Include assignment loot and additional time away in the economy review. Check the short late returns that can still trigger searches, especially on deep routes. Before changing difficulty, compare guardian area attacks under controlled AI trials. The current brute AI skips those specials. Watch six-hero Coalstone deaths and Emberstone wipes, and keep forced handovers as a separate stress test.
 
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
-
-| M13 | Command and expeditions |
-|---|---|
-| 76–80 | Measure success, retreat, injuries, deaths and wipes across ten floors. Examine floors 6–7 after the Hearthstone. Preserve earned dominance on familiar floors. |
-| 81–85 | Give terrain and hazards distinct counters in crew selection and kit. |
-| 86–90 | Improve enemy cooperation and responses to formation and tactics. |
-| 91–95 | Measure first-attempt victories against shard bearers, minibosses and hearts. Make threats legible before tuning them. |
-| 96–100 | Try surveys, escorts, caches, specimen collection and artefact recovery. Compare endurance and actual return days with estimates by route and cage level. |
 
 | M13 | Wealth, equipment and lives |
 |---|---|

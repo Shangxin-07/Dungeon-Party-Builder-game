@@ -85,6 +85,9 @@ const TRAP_PER_FLOOR = 1.3;
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
+export const trapSpotChance = (scouting: number, hidden: number) =>
+  clamp((scouting - hidden + TRAP_SPOT_BASE) / 100, 0.05, 0.95);
+
 function describeGroup(ix: Index, monsters: readonly string[]): string {
   const counts = new Map<string, number>();
   for (const id of monsters) counts.set(id, (counts.get(id) ?? 0) + 1);
@@ -126,7 +129,7 @@ registerRoom("trap", (ctx) => {
   const trap = ctx.room.trap;
   if (!trap) throw new Error(`Room "${ctx.room.id}" has the trap behaviour but no trap`);
   const scout = ctx.best("scouting");
-  const chance = clamp(((scout?.value ?? 0) - trap.hidden + TRAP_SPOT_BASE) / 100, 0.05, 0.95);
+  const chance = trapSpotChance(scout?.value ?? 0, trap.hidden);
   if (scout && ctx.rng.chance(chance)) {
     ctx.log("scout", `${scout.hero.name} spots ${trap.spotted}. The party steps around it.`);
     return;

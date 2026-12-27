@@ -4,7 +4,7 @@ import {storageChecks} from "./storageChecks";
 import {finalPolishChecks} from "./finalPolishChecks";
 import {matureChecks,saveFailureCheck} from "./matureChecks";
 import {equipmentChecks} from "./equipmentChecks";
-import {preparationChecks} from "./preparationChecks";
+import {preparationChecks,challengeChecks,objectiveChecks} from "./preparationChecks";
 import {accessibilityChecks} from "./accessibilityChecks";
 import {discoveryChecks} from "./discoveryChecks";
 import {serviceChecks} from "./serviceChecks";
@@ -200,6 +200,8 @@ try {
   await cageChecks(page,loadTown,fits);
   await crewChecks(page,loadTown,fits);
   await preparationChecks(page,loadTown,fits);
+  await challengeChecks(page,loadTown,fits);
+  await objectiveChecks(page,loadTown,fits);
   const siege=addParty(ix,t,"Longwatch · West gate relief patrol");
   siege.materials.timber=12;
   siege.dungeon.floors[1]!.population=35;

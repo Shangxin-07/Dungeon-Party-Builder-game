@@ -55,7 +55,7 @@ export const wasDowned = (log: readonly ExpeditionEvent[], heroId: string) =>
  */
 export function maybeInjure(
   ix: Index,
-  t: TownState,
+  t: Pick<TownState,"seed">,
   h: Hero,
   base = ix.lib.wear.injuryChance,
 ): string | undefined {
@@ -73,4 +73,12 @@ export function maybeInjure(
   const max = heroSheet(ix, h).derived.maxHp;
   h.hp = Math.min(h.hp, max);
   return id;
+}
+
+/** Use the same wound thresholds for homecoming and seeded floor trials. */
+export function tripInjury(ix:Index, t:Pick<TownState,"seed">, h:Hero, log:readonly ExpeditionEvent[]) {
+  const w=ix.lib.wear;
+  if (wasDowned(log,h.id)) return maybeInjure(ix,t,h,w.injuryChance);
+  if (lowestHp(log,h.id)<w.woundedBelow) return maybeInjure(ix,t,h,w.woundedInjuryChance);
+  return undefined;
 }

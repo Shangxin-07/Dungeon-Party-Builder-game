@@ -3,6 +3,8 @@
  * (its AI picks an action), and bleeding out.
  */
 import type { AbilityDef } from "../../content/types";
+import { preparedGround } from "../terrain";
+import { cooperation } from "./cooperation";
 import { muster } from "../frontier";
 import { getAi, type Action, type BattleView } from "../ai";
 import { type Hero } from "../hero";
@@ -40,7 +42,7 @@ export function runCombat(
     .deploy(opts)
     .nameRivals(opts.rivalNames)
     .useResearch(opts.research)
-    .onGround(opts.ground)
+    .onGround(preparedGround(ix, opts.ground, party))
     .withBonds(opts.bonds)
     .run(opts.maxRounds ?? MAX_ROUNDS);
 }
@@ -54,6 +56,8 @@ export class Battle extends BattleEffects {
   private withdrawBelow=0;
   deploy(opts:CombatOptions){
     this.withdrawBelow=opts.withdrawBelow??0;
+    if(opts.expeditionFloor===6 || opts.expeditionFloor===7)
+      this.cooperation=cooperation(this.fighters,opts.tactics);
     if(opts.expeditionFloor)muster(this.ix,this.fighters.filter(f=>f.side==="monsters"),opts.expeditionFloor,opts.seed);
     return this;
   }
@@ -96,6 +100,7 @@ export class Battle extends BattleEffects {
     if (undead.length>=2 && undead.some(f=>f.row==="front"))
       this.emit({kind:"ground",text:"The dead lock shields. Front-line undead gain 1 armour while another undead stands."});
     if (this.ground) this.emit({ kind: "ground", text: this.ground.text });
+    for (const text of this.cooperation?.cues() ?? []) this.emit({kind:"ground",text});
     this.checkExposed();
     this.lurk();
 
@@ -107,6 +112,7 @@ export class Battle extends BattleEffects {
     while (winner === "none" && this.round < maxRounds) {
       this.round++;
       this.emit({ kind: "round", text: `Round ${this.round}` });
+      if (this.round===2) this.reportCooperation();
       for(const f of this.fighters){
         if(f.state!=="up"||!f.tags.includes("champion")||f.hp*2>f.derived.maxHp||f.tags.includes("enraged"))continue;
         f.tags.push("enraged");
@@ -157,6 +163,7 @@ export class Battle extends BattleEffects {
             : "Neither side can finish the other. The fight breaks off.";
     this.emit({
       kind: "end",
+      winner,
       text,
       tone: winner === "party" ? "good" : winner === "monsters" ? "bad" : undefined,
     });
@@ -344,7 +351,9 @@ export class Battle extends BattleEffects {
           const hurtable = reach.filter((f) => !this.wardOf(f));
           if (hurtable.length) reach = hurtable;
         }
-        return ability.target === "enemy" ? this.hunted(self, reach) : reach;
+        if (ability.target !== "enemy") return reach;
+        const legal = this.hunted(self, reach);
+        return this.cooperation?.targets(self,legal,this.round) ?? legal;
       }
     }
   }

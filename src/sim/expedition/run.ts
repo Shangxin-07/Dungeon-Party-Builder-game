@@ -1,3 +1,4 @@
+import { fieldJob, objectives } from "./objectives";
 /**
  * Running a trip: down, room by room, look after the party between rooms,
  * check orders, come home. Tuning numbers are in tuning.ts.
@@ -7,7 +8,7 @@ import { heartOn, type FloorPressure } from "../dungeon";
 import type { CoreRules } from "../../content/types";
 import { heroSheet, type Hero } from "../hero";
 import type { Index } from "../library";
-import { type HaulItem } from "../loot";
+import { rollLootTable, type HaulItem } from "../loot";
 import { createRng, pickWeighted, type Rng } from "../rng";
 import { getRoom } from "../rooms";
 import {
@@ -186,6 +187,7 @@ export class Expedition extends TripRescue {
           : this.lair()
             ? `${this.lair()!.name.replace(/^The /, "the ")} on floor ${this.lair()!.floor}${this.sneaking() ? ", as quietly as they can" : ", to kill what lives there"}`
             : `floor ${targetFloor}`;
+    const job=fieldJob(this.orders);
     this.emit(
       "depart",
       `${names} set off for ${mission}. Orders: ${describeRetreat(retreat)}; ` +
@@ -193,6 +195,7 @@ export class Expedition extends TripRescue {
         `${this.sealing() ? `; seal the stairs below floor ${targetFloor} with ${aOrAn(this.sealing()!.name)}` : ""}` +
         `${this.stone() ? `; set the ${this.ix.item(this.stone()!).name} on the stairs below floor ${targetFloor}` : ""}` +
         `${this.goingForCore() ? `; go down to the heart of the ${this.goingForCore()!.stone} and shut it off` : ""}` +
+        (job?" · "+objectives[job].name:"")+
         `${this.huntGoal() ? `; thin out floor ${targetFloor} by ${this.orders.clearPercent}%` : ""}.`,
     );
 
@@ -230,6 +233,7 @@ export class Expedition extends TripRescue {
     }
     if (start.camp && camp) this.campRest(camp);
 
+    let firstKill=0;
     for (let depth = this.first; depth <= targetFloor; depth++) {
       const floor = this.ix.floor(depth);
       const rooms = planFloor(this.ix, depth, this.rng);
@@ -237,6 +241,7 @@ export class Expedition extends TripRescue {
       this.travel(riding?time.cagePerFloor:time.stairs);
       if(riding)this.emit("depart","The cage stops at the landing on floor "+depth+".");
       this.depth = depth;
+      if (depth === targetFloor) firstKill=this.kills.length;
       if (depth === targetFloor) this.huntStart = this.floors?.[depth - 1]?.population ?? 0;
       this.deepest = depth;
       this.roomNo = 0;
@@ -290,7 +295,7 @@ export class Expedition extends TripRescue {
           }
         }
 
-        const lastRoom = depth === targetFloor && i === rooms.length - 1 && !this.huntGoal();
+        const lastRoom = depth === targetFloor && i === rooms.length - 1 && !job && !this.huntGoal();
         const reason = lastRoom && !this.fledFrom ? undefined : this.retreatReason();
         if (reason && this.fledFrom) {
           return this.withdraw();
@@ -349,11 +354,42 @@ export class Expedition extends TripRescue {
         this.betweenRooms();
       }
     }
+    if(job) {
+      this.campIfTired();
+      this.pass(objectives[job].hours);
+      this.fieldNote=this.completeJob(job,this.kills.slice(firstKill));
+      this.emit("scout",this.fieldNote);
+    }
     const hunted = this.hunt();
     if (hunted) return hunted;
     this.roomNo = 0;
     this.emit("retreat", `Floor ${targetFloor} is done. The party heads for home.`,{turn:{cause:"return"}});
     return this.goHome("returned");
+  }
+
+  private fieldNote?:string;
+  private packedFind=false;
+
+  private completeJob(job:keyof typeof objectives,kills:string[]) {
+    if(job==="escort") return "The cartographer inks the last turn on the map and packs it for the climb.";
+    let finds:string[];
+    if(job==="specimen") {
+      const sample=this.ix.lib.items.find(item=>item.tags.includes("specimen") &&
+        item.research?.monsters?.some(m=>kills.includes(m)));
+      if(!sample) return "No suitable specimen on this floor.";
+      finds=[sample.id];
+    } else {
+      const best=this.best(job==="cache"?"scouting":"lore");
+      if(!best || !this.secretRng.chance(best.value/100)) return job==="cache"?
+        "The strongbox stays hidden.":"The marks on the reliquary defeat the crew.";
+      finds=job==="cache"?rollLootTable(this.ix,"hidden-cache",this.secretRng):["trinket"];
+    }
+    this.searching=job==="cache";
+    if(this.searching) this.secrets.found++;
+    this.collectLoot(finds,"on assignment",true,true);
+    this.searching=false;
+    this.packedFind=this.haul.some(h=>h.fieldFind);
+    return this.packedFind ? "The crew packs the find for home." : "No space for the find.";
   }
 
   private recordTurn(reason:Reason, action:string) {
@@ -793,6 +829,7 @@ export class Expedition extends TripRescue {
   }
 
   protected finish(outcome: ExpeditionResult["outcome"]): ExpeditionResult {
+    if(this.packedFind && !this.haul.some(h=>h.fieldFind)) this.fieldNote="The find was left behind on the climb.";
     const wiped = outcome === "wiped";
     const holed = outcome === "holed";
     let porterHaul: HaulItem[] = [];
@@ -846,7 +883,8 @@ export class Expedition extends TripRescue {
       gifts: wiped || holed ? [] : this.gifts,
       parleys: this.parleys,
       moments: wiped || holed ? [] : this.momentsHad,
-      ...(this.scouting() ? { intel: wiped ? [] : this.intelNow(), slipped: this.slipped } : {}),
+      ...(this.fieldNote ? {fieldNote:this.fieldNote} : {}),
+      ...(this.scouting() || (fieldJob(this.orders)==="escort" && this.fieldNote && !holed) ? { intel: wiped ? [] : this.intelNow(), slipped: this.slipped } : {}),
       ...(this.sneaking() ? { sneaked: this.sneaked } : {}),
       ...(this.lairVisit ? { lair: this.lairVisit } : {}),
       ...(this.sealed ? { sealed: this.sealed } : {}),

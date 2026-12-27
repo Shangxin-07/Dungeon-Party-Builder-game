@@ -69,6 +69,7 @@ export interface HeroStatus {
 }
 
 export interface ExpeditionEvent {
+  declinedChallenge?: { shard: string; levels: number; required: number };
   handover?: { from: string; to: string; used: number; limit: number; unrest: number };
   /** Captured at the decision, before further encounters on the way home. */
   turn?: {cause:"order"|"leader"|"combat"|"immune"|"return"; order?:string; detail?:string};
@@ -93,6 +94,7 @@ export interface ExpeditionEvent {
 }
 
 export interface ExpeditionResult {
+  fieldNote?: string;
   /**
    * "returned": did what it was told. "retreated": turned back early.
    * "wiped": nobody left standing. "holed": couldn't get home, so it

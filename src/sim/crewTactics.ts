@@ -37,14 +37,17 @@ export function crewTactics(crew:Crew, orders:StandingOrders, links:Familiarity)
   function apply(group:Crew, stat:"armor"|"evasion"|"accuracy"|"initiative") {
     for (const h of group) (effects[h.id]??=[]).push({type:"modifyStat",stat,amount:1});
   }
+  const active: Pick<StandingOrders,"formation"|"signal"> = {};
   if(orders.formation==="line") {
     if(front.length>=2) {
+      active.formation=orders.formation;
       apply(front,"armor");
       notes.push(formations.line+" · +1 front armour");
     } else blocked.push(formations.line+" needs two standing in front.");
   }
   if(orders.formation==="loose") {
     if(front.length && back.length) {
+      active.formation=orders.formation;
       apply(back,"evasion");
       notes.push(formations.loose+" · +1 back evasion");
     } else blocked.push(formations.loose+" needs someone standing in each row.");
@@ -52,10 +55,11 @@ export function crewTactics(crew:Crew, orders:StandingOrders, links:Familiarity)
   if(orders.signal && signals[orders.signal]) {
     const name=signals[orders.signal];
     if(ready) {
+      active.signal=orders.signal;
       const stat=orders.signal==="quick"?"initiative":"accuracy";
       apply(up,stat);
       notes.push(name+" · +1 "+stat+" for everyone");
     } else blocked.push(name+" needs "+required+" regulars standing ("+regulars.length+" ready).");
   }
-  return {required,regulars,ready,effects,notes,blocked};
+  return {required,regulars,ready,effects,notes,blocked,active};
 }

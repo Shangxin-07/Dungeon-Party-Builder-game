@@ -1,3 +1,4 @@
+import { fieldJob, objectives } from "../expedition/objectives";
 import { cantChallenge } from "./shards";
 import {fitDefenders} from "../raid";
 import {guildNight} from "../pressure";
@@ -588,8 +589,26 @@ export function usualHours(
     hours += tunnels * (time.hunt + time.fight.hours);
   }
   if(!orders.rescue&&!orders.mission){
+    const job=fieldJob(orders);
+    if(job)hours+=objectives[job].hours;
     if(orders.bearer)hours+=time.hunt+time.fight.hours;
-    if(orders.stone||orders.core)hours+=time.fight.hours;
+    if(orders.stone) hours+=ix.lib.sealing.hours+time.fight.hours;
+    if(orders.core) {
+      const heart=ix.lib.hearts.find(h=>h.floor===target);
+      if(heart) hours+=heart.walkHours+heart.shutHours+time.fight.hours;
+    }
+    if(orders.lair) hours+=time.room+time.fight.hours;
+  }
+  // Fixed rest rooms are already counted. Longer combat routes also trigger
+  // unscheduled camps. Use walked floors only, never the rolled battle log.
+  const walked=target-first+1;
+  if(!orders.rescue && !isSneaking(orders) && walked>=2){
+    if(isScouting(orders)){
+      if(roomsOnRoute==="few") hours-=walked*time.fight.hours;
+    } else if(roomsOnRoute!=="few"){
+      const camps=walked>=4 ? walked*0.4 : 0;
+      hours+=time.campHours*(camps+(roomsOnRoute==="many"?1:0));
+    }
   }
   // Sealing the stairs (M7.16).
   const seal = sealOf(orders);
@@ -628,6 +647,7 @@ export function grumbles(ix: Index, town: TownState): { hero: string; text: stri
 
 /** Why the party can't leave yet, or undefined if it can. */
 export function cantLaunch(ix: Index, town: TownState): string | undefined {
+  if(town.orders.objective && !fieldJob(town.orders)) return "Choose a field assignment on an ordinary delve without other special orders.";
   const needs = campNeeds(ix, town);
   if (needs.length)
     return `Nobody goes down until the camp is held: build ${listAnd(needs)} first.`;

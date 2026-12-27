@@ -16,7 +16,7 @@ export default defineFloor({
   ground: {
     name: "Banked heat",
     description:
-      "The halls are hot as a forge: fire hurts the heroes a fifth more, and the things that live here hate the cold (it hurts them a fifth more).",
+      "The halls are hot as a forge: smoke costs heroes 3 accuracy, fire hurts them a fifth more, and the things that live here hate the cold (it hurts them a fifth more).",
     text: "The heat comes up through their boots. Every breath tastes of coal.",
     heroes: [{ type: "resist", damageType: "fire", percent: -20 }],
     monsters: [{ type: "resist", damageType: "cold", percent: -20 }],

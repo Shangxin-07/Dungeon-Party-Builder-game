@@ -34,6 +34,7 @@ export function setStone(ix: Index, town: TownState, stone: string | undefined):
   if (!place) throw new TownError("That isn't a Seal Stone.");
   t.orders = { ...t.orders, stone, targetFloor: place.set.floor };
   // The stone shuts the stairs for good: no barricade needed as well.
+  delete t.orders.objective;
   delete t.orders.bearer;
   delete t.orders.seal;
   delete t.orders.core;

@@ -1,11 +1,14 @@
+import { fieldJob, objectives } from "../../sim/expedition/objectives";
 import { formations, signals } from "../../sim/crewTactics";
 import { isScouting, isSneaking, type RetreatRule, type StandingOrders } from "../../sim/expedition";
 import { ix } from "../game";
 
 export function orderSummary(orders: StandingOrders): string {
+  const job=fieldJob(orders);
   const mission = isScouting(orders) ? "Scout to " : isSneaking(orders) ? "Sneak to " : "";
   return [
     mission + "floor " + orders.targetFloor,
+    job && objectives[job].name,
     orders.lair && ix.lair(orders.lair).name,
     orders.clearPercent && `thin ${orders.clearPercent}%`,
     retreatShort(orders.retreat),

@@ -16,7 +16,7 @@ export default defineFloor({
   ground: {
     name: "Thrown light",
     description:
-      "Light comes off every face of the crystal at once: the heroes' blows go astray (-2 accuracy), but holy light runs through the crystal-grown things (holy hurts them 15% more).",
+      "Light comes off every face of the crystal at once: heroes lose 2 accuracy and 2 spell power, but holy light runs through the crystal-grown things (holy hurts them 15% more).",
     text: "Their lamps light a thousand faces of crystal, and a thousand more beyond those. Nothing is quite where it looks.",
     heroes: [{ type: "modifyStat", stat: "accuracy", amount: -2 }],
     monsters: [{ type: "resist", damageType: "holy", percent: -15 }],

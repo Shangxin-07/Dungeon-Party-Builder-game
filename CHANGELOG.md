@@ -2,6 +2,38 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.96–100 · Expedition objectives and return estimates
+
+- Survey the route with scouts or escort a cartographer through a fighting delve. Search for a cache, collect a specimen from a fallen enemy or recover a Strange Trinket for the Library.
+- Check extra hours and likely search chances in Orders. The morning report and debrief say whether the assignment succeeded. Compare the original expected day with the actual return.
+- Long fighting routes now allow for unscheduled rests. Seals and heart assaults include their setup time. [Compare routes and Mine Cage levels](docs/M13.100.md).
+
+## M13.91–95 · Shard bearers, minibosses and hearts
+
+- Check conscious levels before a Challenge and see whose loss could stop the fight. Review wards, known weaknesses and the risks of a guardian’s escort before sending.
+- Scouting reports identify known miniboss variants. Completed trip reports separate kills from victories and list escorts, reinforcements and losses.
+- Compare first attempts across ten floors with the [encounter review](docs/M13.95.md). Combat balance is unchanged.
+
+## M13.86–90 · Enemy cooperation and formations
+
+- On the Keepers’ Stair, Echoes brace Wardens or sing together to threaten the back row. In the Coal Halls, Lamplighters fire the Stokers’ shovels and moths swarm.
+- Hold the line stops the Warden and Stoker bonuses. Loose ranks disrupts paired Echoes and moths. Watch the fight log when a supporter falls or a formation breaks.
+- For familiar crews, Call targets favours supporting enemies in reach. Move on signal disrupts these enemy tactics through round one.
+- [Matched expeditions](docs/M13.90.md) compare formations, equipment and experienced crews on floors 6 and 7.
+
+## M13.81–85 · Terrain and hazard counters
+
+- Check Crew, Equipment or Readiness for the skills and gear that help on your route. Expand Terrain & traps to see who is watching for danger and their chance to spot each trap.
+- Pair specialists with tools. A Scout can guide the party through smoke by a Miner’s Lamp, while a Mage can see through reflections with a Prism Lens. A companion can carry the item. The fight log names who helped.
+- Before sending a crew, check for wards on the route that need Library research. Taking the cage or a forward camp path past the Old Delve avoids its warning.
+- Corrected ash and hammer damage in the guide. [The terrain trials](docs/M13.85.md) compare 3,200 departures.
+
+## M13.76–80 · Ten-floor expedition review
+
+- Compare first visits and more experienced crews across all ten floors with `npm run balance:floors`. Track retreats before the destination, combat deaths, failed solo escapes, injuries, stranded crews and wipes separately.
+- Test the Mine Cage, forward camps, equipment and larger crews below the Hearthstone. [The review](docs/M13.80.md) records the results and priorities for terrain and enemy tactics.
+- The trials use the same injury rules as homecoming. Monster strength and hero progression are unchanged.
+
 ## M13.71–75 · Desertion and rebuilding trust
 
 - Each follower faces at most one desertion check on a trip and one command refusal check per floor. A handover or return climb cannot repeat those checks. Low morale can still cause a separate refusal.

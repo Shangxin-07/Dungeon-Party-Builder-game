@@ -4,6 +4,7 @@
  * build on this: effects.ts (what abilities do), battle.ts (turns and the
  * fight from start to finish).
  */
+import type { cooperation } from "./cooperation";
 import type { Derived, FloorGround, PassiveEffect } from "../../content/types";
 import { knownAbilityIds } from "../abilities";
 import { risenAi, risenSheet } from "../fallen";
@@ -32,6 +33,7 @@ export const an = (name: string) => (/^[aeiou]/i.test(name) ? `an ${name}` : `a 
 /** Fighters, stats and the log. Extended by BattleEffects, then Battle. */
 export class BattleBase {
   protected fighters: Fighter[] = [];
+  protected cooperation?: ReturnType<typeof cooperation>;
   protected log: CombatEvent[] = [];
   protected countdowns: NonNullable<CombatEvent["countdowns"]> = [];
   protected round = 0;
@@ -282,6 +284,7 @@ export class BattleBase {
   /** A secondary stat including temporary status effects. */
   protected stat(f: Fighter, key: Derived): number {
     let v = f.derived[key];
+    if (this.cooperation && f.side==="monsters") v += this.cooperation.bonus(f,key,this.round);
     // Formation bonuses disappear as soon as the supporting monster drops.
     if(f.side==="monsters"&&(key==="accuracy"||key==="armor")){
       const supported=(tag:string)=>this.fighters.some(a=>a!==f&&a.side===f.side&&a.state==="up"&&a.tags.includes(tag));

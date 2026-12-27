@@ -226,6 +226,8 @@ export type Correspondence = {
 };
 
 export interface TripReport {
+  /** Original search deadline, retained even if the cage changes. */
+  expected?: number;
   /** Known loss site, for following up a porter report. */
   lossSite?: string;
   discoveries?:Discovery[];

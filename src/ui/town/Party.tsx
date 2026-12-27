@@ -1,3 +1,6 @@
+import { fieldJob, jobs, objectives, type Objective } from "../../sim/expedition/objectives";
+import { majorThreat } from "../../sim/town/majorThreat";
+import { TerrainReview } from "./TerrainReview";
 import {WeaponReview} from "./WeaponReview";
 import {coverTerms} from "./rotation";
 import {RotationPanel} from "./RotationPanel";
@@ -267,6 +270,12 @@ export function PartyPanel({
   const lairName = lairDef?.name.replace(/^The /, "the ");
   // Sealing the stairs below the target floor (M7.16): an ordinary delve only.
   const floor = town.orders.targetFloor;
+  const threat = majorThreat(ix,town);
+  const job=fieldJob(town.orders);
+  const special=town.orders.core || town.orders.bearer || town.orders.seal || town.orders.stone || town.orders.clearPercent;
+  const skill=job==="cache"?"scouting":job==="artefact"?"lore":undefined;
+  const expert=skill && party.map(h=>({name:h.name,value:heroSheet(ix,h).skills[skill]??0}))
+    .sort((a,b)=>b.value-a.value)[0];
   const ride=cagePlan(town);
   const cage=cageStatus(town);
   const returnRisk=endurance(ix,town);
@@ -355,6 +364,7 @@ export function PartyPanel({
           <button className="btn" onClick={()=>reviewUpdate(town,slot,act)}>Update {selected.name}</button>}
         {!!party.length && !exact && <button className="link" onClick={()=>act(t=>addParty(ix,t))}>Save as {freePartyName(town)}</button>}
       </div>
+      {["Crew","Equipment","Readiness"].includes(step) && <TerrainReview town={town} party={party} />}
       <div hidden={step!=="Crew"}>
       <details className="draft-tools">
         <summary>Formation &amp; substitutions</summary>
@@ -487,11 +497,15 @@ export function PartyPanel({
             Mission{" "}
             <select
               className="mission-pick"
-              value={sneaking ? "sneak" : scouting ? "scout" : "delve"}
+              value={sneaking ? "sneak" : scouting ? "scout" : job ?? "delve"}
               onChange={(e) =>
                 act((t) => {
-                  const { mission: _, lair: __, ...rest } = t.orders;
+                  const { mission: _, lair: __, objective: ___, ...rest } = t.orders;
                   const m = e.target.value;
+                  if(jobs.includes(m as Objective)) return setOrders(ix,t,{
+                    ...rest, objective:m as Objective, bearer:undefined, clearPercent:undefined,
+                    seal:undefined, stone:undefined, core:undefined,
+                  });
                   if (m === "scout") return setOrders(ix, t, { ...rest, mission: "scout" });
                   if (m === "sneak") {
                     const l = openLairs[0]!;
@@ -507,7 +521,8 @@ export function PartyPanel({
               }
             >
               <option value="delve">delve</option>
-              <option value="scout">scout</option>
+              <option value="scout">scout · survey route</option>
+              {jobs.map(id=><option key={id} value={id} disabled={!!special}>{objectives[id].name}</option>)}
               <option value="sneak" disabled={!openLairs.length}>
                 sneak{openLairs.length ? "" : " (no lair yet)"}
               </option>
@@ -681,13 +696,18 @@ export function PartyPanel({
         ) : null}
         </div>
       </section>
-      {coreHere && town.orders.core ? (
-        <p className="mission small">
-          Going for the heart: after floor {floor} is walked, {heart.guide} leads the party down to
-          the heart of the {heart.stone}. What guards it rises with the floor's own crew round it,
-          and there's no slipping away: send the best the guild has, rested. Win, and they shut it
-          off for good; its floor breeds no more.
-        </p>
+      {!!special && !target && <p className="small muted">Clear the hunt, challenge, stairs or heart order to choose a field assignment.</p>}
+      {job && <section className="guild-plan small">
+        <strong>{objectives[job].name} · +{objectives[job].hours} hours</strong>
+        <div>{objectives[job].detail}</div>
+        {expert && <div>{expert.name} · {skill} · {Math.min(100,expert.value)}% if still standing</div>}
+        <div>Retreat orders come first. {job!=="escort" && "Finds take pack space and have priority over ordinary loot."}</div>
+      </section>}
+      {threat ? (
+        <section className="guild-plan small">
+          <strong>{threat.title}</strong>
+          {threat.notes.map(note=><div key={note}>{note}</div>)}
+        </section>
       ) : coreHere && coreWhy ? (
         <p className="small muted">{coreWhy}</p>
       ) : null}
@@ -739,7 +759,7 @@ export function PartyPanel({
           . Heard means a fight. Heavy armour and some weapons are noisy; small parties sneak best.
         </p>
       ) : null}
-      {!sneaking && lairBeast && !target ? (
+      {!threat && !sneaking && lairBeast && !target ? (
         <p className="mission small warn">
           This party will go into {lairName} to kill the {lairBeast.name}
           {town.lairs[town.orders.lair!]?.slain ? " (it's already dead)" : ""}.
