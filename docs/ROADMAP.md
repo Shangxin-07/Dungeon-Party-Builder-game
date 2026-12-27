@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.80 · [Ten-floor expedition review](M13.80.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.81–85 · Terrain and hazard counters**
+**M13.85 · [Terrain and hazard counters](M13.85.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.86–90 · Enemy cooperation and formations**
 
 ## M13 · A Guild That Endures
 
@@ -172,7 +172,17 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 79 | Recreate large post-Hearthstone crews on floors 6–7 and vary level, kit, route and alignment. |
 | 80 | [Publish the 4,200 departures](M13.80.md) and identify where preparation, command and travel affect the result. |
 
-**Carry forward.** Test counters to immunity on the approach and injury exposure on floors 8–9. Test enemy coordination on floors 6–7 against both five and eight heroes. Preserve the advantage of veterans and keep forced handovers as a separate stress test.
+### M13.81–85 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 81 | Show the terrain, best scout and trap detection chances during preparation. Include floors on the approach. |
+| 82 | Reward the right training, tools and front line in the Warrens, Bone Halls and Flooded Shafts. |
+| 83 | Flag unbroken wards before departure. Respect research, the cage, forward camps and sneaking into lairs. |
+| 84 | Counter plates, smoke, reflections, ash and kiln heat with crew and equipment combinations. Recheck each fight and name the heroes in the replay. |
+| 85 | [Compare 3,200 seeded expeditions](M13.85.md) with standard and prepared equipment. Correct the guide’s ash and hammer damage. |
+
+**Carry forward.** Test enemy coordination on floors 6–7 against both five and eight heroes. Compare prepared and unprepared crews. Preserve the advantage of veterans and keep forced handovers as a separate stress test.
 
 ### Planned work
 
@@ -180,7 +190,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Command and expeditions |
 |---|---|
-| 81–85 | Give terrain and hazards distinct counters in crew selection and kit. |
 | 86–90 | Improve enemy cooperation and responses to formation and tactics. |
 | 91–95 | Measure first-attempt victories against shard bearers, minibosses and hearts. Make threats legible before tuning them. |
 | 96–100 | Try surveys, escorts, caches, specimen collection and artefact recovery. Compare endurance and actual return days with estimates by route and cage level. |

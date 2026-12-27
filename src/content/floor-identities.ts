@@ -45,12 +45,12 @@ const identities: Record<string,NonNullable<FloorDef["identity"]>> = {
   "ember-deeps": {
     packs:["ash-wraiths","worm-and-wraiths","crawler-and-wraith"],part:"heart-coal",
     scene:"A hairline crack glows underfoot. Hot ash settles along the seams of every glove.",
-    advice:"Ash deals 3 fire damage each round from round two. Bring Winter armour and physical attackers.",
+    advice:"Ash deals 2 base fire damage each round from round two. Bring Winter armour and physical attackers.",
   },
   kiln: {
     packs:["clinker-wall","drake-and-dancers","golem-and-dancer"],part:"kiln-star",
     scene:"The great hammer falls by itself. Each blow leaves a white star in the mould.",
-    advice:"Armoured guards fight under the forge hammer. The hammer deals 8 fire damage every third round.",
+    advice:"Armoured guards fight under the forge hammer. The hammer deals 5 base fire damage every third round.",
   },
 };
 

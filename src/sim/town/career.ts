@@ -1,3 +1,4 @@
+import { terrainRoute } from "./terrain";
 import { crewTactics, familiarLinks } from "../crewTactics";
 import { commandWarnings, groupRisk, successor, successionLine } from "../leadership";
 import { prepareDeparture } from "./launch";
@@ -184,6 +185,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   if (mix.divided || mix.friction) reasons.push(describeParty(ix,heroes));
   const noFront = !heroes.some(h => h.row === "front");
   const noHealing = !heroes.some(h => h.pack.some(id => ix.item(id).tags.includes("heal")));
+  reasons.push(...terrainRoute(ix,t,walk).wards);
   reasons.push(...equipmentAdvice(ix, floor, heroes));
   if (noFront) reasons.push("The back row is exposed.");
   if (noHealing) reasons.push("Nobody carries healing supplies.");

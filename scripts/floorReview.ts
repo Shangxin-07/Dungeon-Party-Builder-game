@@ -7,6 +7,8 @@ import {partyCommand} from "../src/sim/leadership";
 import {DEFAULT_ORDERS,runExpedition} from "../src/sim/expedition";
 import {addNewFloors,newDungeon} from "../src/sim/dungeon";
 import forwardCamp from "../src/content/digsites/forward-camp";
+import {gearId,stateFor} from "../src/sim/equipment";
+import {terrainPlan} from "../src/sim/terrain";
 import {frontierCrew} from "./frontierCrew";
 import {floorCounts,recordFloor} from "./floorTrials";
 
@@ -15,7 +17,7 @@ const runs=Number(process.argv[2]??100);
 assert(Number.isSafeInteger(runs)&&runs>0,"Supply a positive seed count");
 const offset=Number(process.argv[5]??0);
 assert(Number.isSafeInteger(offset)&&offset>=0,"Supply a non-negative seed offset");
-const profiles=["entry","familiar","stairs","camp","walk","common","eight","veteran","mixed"];
+const profiles=["entry","familiar","stairs","camp","walk","common","eight","veteran","mixed","prepared"];
 const modes=process.argv[3]?.split(",")??profiles;
 const floors=process.argv[4]?.split(",").map(Number)??Array.from({length:10},(_,i)=>i+1);
 // The three core encounter counters belong to heart runs, outside this review.
@@ -49,12 +51,27 @@ for(const floor of floors) {
         if(mode!=="mixed") h.alignment="neutral";
         h.morale=50;
       }
+      // Compare realistic equipment substitutions, including the displaced item.
+      const prepared=mode==="prepared";
+      if(prepared) {
+        const [fighter,,scout,mage]=party;
+        const plan=terrainPlan(ix,floor,party);
+        if(floor===1 || floor===2 || floor===7) scout!.equipment.offhand="miners-lamp";
+        if(floor===3) mage!.equipment.offhand="holy-symbol";
+        if(floor===4) scout!.equipment.armor=gearId({...stateFor(ix.item(scout!.equipment.armor!)),base:"oilskins"});
+        if(floor===6) fighter!.equipment.weapon=gearId({...stateFor(ix.item(fighter!.equipment.weapon!)),base:"war-pick"});
+        if(floor===8) mage!.equipment.offhand="prism-lens";
+        if(floor===9) mage!.equipment.armor=gearId({...stateFor(ix.item(mage!.equipment.armor!)),rune:"winter"});
+        if(floor===10) fighter!.equipment.offhand="kiln-fired-shield";
+        if(plan) assert(terrainPlan(ix,floor,party)?.ready);
+      }
       const captain=party[0]!;
       captain.lead={points:80,trips:0,traits:[],streak:0};
       const c=partyCommand(ix,party,captain.id);
       if(c.over) row.unruly++;
       const result=runExpedition(ix,party,{...DEFAULT_ORDERS,targetFloor:floor},seed,dungeon.floors,{
         camp:mode==="camp"?{...forwardCamp.levels[0]!.camp!,floor:floor-1}:undefined,
+        ...(prepared && floor===5 ? {research:{"foremans-shade":2}} : {}),
         lift,leader:{id:captain.id,desert:c.desert,disobey:c.disobey},
       });
       recordFloor(ix,row,result,size,seed);

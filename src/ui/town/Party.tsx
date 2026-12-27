@@ -1,3 +1,4 @@
+import { TerrainReview } from "./TerrainReview";
 import {WeaponReview} from "./WeaponReview";
 import {coverTerms} from "./rotation";
 import {RotationPanel} from "./RotationPanel";
@@ -355,6 +356,7 @@ export function PartyPanel({
           <button className="btn" onClick={()=>reviewUpdate(town,slot,act)}>Update {selected.name}</button>}
         {!!party.length && !exact && <button className="link" onClick={()=>act(t=>addParty(ix,t))}>Save as {freePartyName(town)}</button>}
       </div>
+      {["Crew","Equipment","Readiness"].includes(step) && <TerrainReview town={town} party={party} />}
       <div hidden={step!=="Crew"}>
       <details className="draft-tools">
         <summary>Formation &amp; substitutions</summary>

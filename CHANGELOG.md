@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.81–85 · Terrain and hazard counters
+
+- Check Crew, Equipment or Readiness for the skills and gear that help on your route. Expand Terrain & traps to see who is watching for danger and their chance to spot each trap.
+- Pair specialists with tools. A Scout can guide the party through smoke by a Miner’s Lamp, while a Mage can see through reflections with a Prism Lens. A companion can carry the item. The fight log names who helped.
+- Before sending a crew, check for wards on the route that need Library research. Taking the cage or a forward camp path past the Old Delve avoids its warning.
+- Corrected ash and hammer damage in the guide. [The terrain trials](docs/M13.85.md) compare 3,200 departures.
+
 ## M13.76–80 · Ten-floor expedition review
 
 - Compare first visits and more experienced crews across all ten floors with `npm run balance:floors`. Track retreats before the destination, combat deaths, failed solo escapes, injuries, stranded crews and wipes separately.

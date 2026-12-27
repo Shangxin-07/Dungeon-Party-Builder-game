@@ -111,6 +111,12 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
       await fits("draft "+step+" "+width);
       assert.match(await draft.locator(".draft-summary").innerText(),/floor 3/);
       if(step==="Equipment"){
+        const terrain=draft.locator("summary").filter({hasText:"Terrain & traps"});
+        assert.match(await draft.innerText(),/Bless the crossing/);
+        await terrain.click();
+        assert.match(await draft.innerText(),/Chance to spot each trap/);
+        await fits("expanded terrain "+width);
+        await terrain.click();
         const gear=draft.getByRole("button",{name:/· Gear ↗/}).first();
         await gear.click();
         await page.locator(".character .compare-work").waitFor();

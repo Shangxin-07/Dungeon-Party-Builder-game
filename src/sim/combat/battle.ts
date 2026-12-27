@@ -3,6 +3,7 @@
  * (its AI picks an action), and bleeding out.
  */
 import type { AbilityDef } from "../../content/types";
+import { preparedGround } from "../terrain";
 import { muster } from "../frontier";
 import { getAi, type Action, type BattleView } from "../ai";
 import { type Hero } from "../hero";
@@ -40,7 +41,7 @@ export function runCombat(
     .deploy(opts)
     .nameRivals(opts.rivalNames)
     .useResearch(opts.research)
-    .onGround(opts.ground)
+    .onGround(preparedGround(ix, opts.ground, party))
     .withBonds(opts.bonds)
     .run(opts.maxRounds ?? MAX_ROUNDS);
 }

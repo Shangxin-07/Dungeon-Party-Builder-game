@@ -12,7 +12,7 @@ export default defineFloor({
   ground: {
     name: "Grave cold",
     description:
-      "The cold of the ossuaries gets into living hands: heroes are slower (-2 initiative).",
+      "The cold of the ossuaries gets into living hands: heroes lose 2 initiative and 5 resist.",
     text: "The grave cold of the Halls gets into the party's hands.",
     heroes: [{ type: "modifyStat", stat: "initiative", amount: -2 }],
   },
