@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.55 · [Command review](M13.55.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.56–60 · Veteran leadership**
+**M13.60 · [Veteran leadership](M13.60.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.61–65 · Deputies and succession**
 
 ## M13 · A Guild That Endures
 
@@ -122,7 +122,17 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 54 | Replayed the day 200 party under each of its eight leaders. Separated deaths, desertions, failed solo escapes and intact victories. Verified the day 205 export stayed identical. |
 | 55 | [Published the command review](M13.55.md) and reproduction commands. Preserved current rules for comparison. |
 
-**For M13.56–60.** Test earned limits of 9 for ten aligned heroes and 12 for a mixed veteran crew. Compare with a discount for familiar followers. Recheck the same rosters and the number of intact victories before making either route permanent.
+### M13.56–60 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 56 | Add a command point at 10 trips led and another at 25. Credit previous trips immediately and announce new milestones on return. |
+| 57 | Offer permanent Marching Orders and Company Drill courses in Growth. Check presence, experience, Training Yard level and funds before charging for each course. |
+| 58 | Grant one shared command point for Rallying Voice, Watch Captain or Shield Captain after 10 trips led. Keep Inspiring, Haunted, Trusted and Doubted distinct. |
+| 59 | Break down command in Growth, preview command changes with perks and flag affordable courses in the expedition draft. |
+| 60 | [Compare veteran leaders and a familiarity discount](M13.60.md) on matched crews. Check prior saves, course persistence, confirmation and phone to 4K layouts. |
+
+**For M13.61–65.** When a deputy takes over, use that hero’s own practice, courses, alignment and traits. Check whether the survivors still fit, including a Doubted deputy. Revisit familiarity during the cohesion work before combining any discount with earned limits.
 
 ### Planned work
 
@@ -130,7 +140,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Command and expeditions |
 |---|---|
-| 56–60 | Give veterans routes to lead ten through practice, training and leadership perks. |
 | 61–65 | Test deputies, succession and emergency command if the leader falls. |
 | 66–70 | Reward established crews with cohesion, formations and shared orders. Keep temporary substitutes useful. |
 | 71–75 | Revisit disobedience, desertion, Doubted leaders and paths to win back trust. |

@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.56–60 · Veteran leadership
+
+- Leaders earn +1 command after leading 10 trips and another +1 after 25. Earlier trips count, including those in existing saves.
+- Open Growth → Leadership to take Marching Orders or Company Drill. Each course gives a permanent point of command. Check the price and new limit before paying.
+- Rallying Voice, Watch Captain and Shield Captain share one extra point after 10 trips led. Inspiring still stacks. Alignment costs and Doubted still apply.
+- See how much command comes from skill, practice, courses, perks and traits. The expedition draft flags affordable courses when the leader is short.
+
 ## M13.51–55 · Leading larger crews
 
 - Compared crews of four, six, eight and ten on the Hearthstone and Coalstone routes. Tested how alignment and command affect the chances of bringing everyone back.

@@ -154,6 +154,8 @@ export interface Hero {
 
 /** A leader's record (M7.05): trips led, Leadership earned by it, and traits. */
 export interface LeaderRecord {
+  /** Permanent Training Yard courses completed in order. Older saves start at zero. */
+  courses?: number;
   trips: number;
   /** Leadership points earned by leading (added to the skill). */
   points: number;

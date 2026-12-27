@@ -11,6 +11,12 @@ export default defineLeadershipRules({
     { from: 82, command: 7 },
     { from: 92, command: 8 },
   ],
+  practice: [10, 25],
+  courses: [
+    { name: "Marching Orders", trips: 10, yard: 1, price: 250 },
+    { name: "Company Drill", trips: 25, yard: 2, price: 600 },
+  ],
+  commandPerks: ["rallying-voice", "watch-captain-1", "shield-captain"],
   alignCost: [1, 1.5, 2],
   perTrip: 2,
   slowAbove: 70,

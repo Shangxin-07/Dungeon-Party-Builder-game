@@ -62,6 +62,8 @@ if (process.argv.includes("--rosters")) {
     }
     console.log([level,size,trials,naturalFits,anyFits,(capacity/trials).toFixed(2),(used/trials).toFixed(2),...fits].join(","));
   }
+} else if (process.argv.includes("--veterans")) {
+  compareVeterans();
 } else {
   compare();
 }
@@ -103,4 +105,46 @@ function compare() {
     assert.equal(row.returned + row.retreated + row.holed + row.wiped, trials);
     console.log([key, ...Object.values(row)].join(","));
   }
+}
+
+// Hold the leader's underlying Leadership at the top tier. Only the command
+// calculation sees the synthetic training record, leaving the fighters identical.
+function compareVeterans() {
+  const stages = [
+    {name:"capped", trips:0, courses:0},
+    {name:"practised", trips:10, courses:0},
+    {name:"drilled", trips:25, courses:2},
+    {name:"discount", trips:10, courses:0},
+    {name:"exceptional", trips:25, courses:2},
+  ];
+  const discount = indexLibrary({...library, leadership:{...library.leadership,
+    alignCost:library.leadership.alignCost.map(n=>Math.max(1,n-0.5))}});
+  const rows = new Map<string, ReturnType<typeof counts>>();
+  for (let seed=1; seed<=trials; seed++) {
+    const roster = train(seed);
+    for (const size of [8,10]) {
+      const party = roster.slice(0,size).map((h,i)=>({...h,alignment:i%2?"evil":"neutral"}));
+      let safe: ExpeditionResult | undefined;
+      for (const stage of stages) {
+        const lead=structuredClone(party[0]!);
+        lead.lead={trips:stage.trips, points:100, streak:0, courses:stage.courses, traits:[]};
+        lead.perks=lead.perks.filter(id=>!library.leadership.commandPerks.includes(id));
+        if(stage.name==="exceptional"){
+          lead.perks.push("watch-captain-1");
+          lead.lead.traits.push({id:"inspiring",day:1,party:"Test"});
+        }
+        const c=partyCommand(stage.name==="discount"?discount:ix,[lead,...party.slice(1)],lead.id);
+        const key=[floor,size,stage.name,c.used,c.command].join(",");
+        const row=rows.get(key)??counts();
+        rows.set(key,row);
+        const result: ExpeditionResult = (!c.over && safe) || runExpedition(ix,party,
+          {...DEFAULT_ORDERS,targetFloor:floor,core:true},seed,dungeon.floors,
+          {leader:{id:lead.id,disobey:c.disobey,desert:c.desert}});
+        if (!c.over) safe=result;
+        record(row,result,size);
+      }
+    }
+  }
+  console.log(["floor","size","stage","used","limit",...Object.keys(counts())].join(","));
+  for(const [key,row] of rows) console.log([key,...Object.values(row)].join(","));
 }

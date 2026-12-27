@@ -46,6 +46,7 @@ import {
 } from "../../sim/expedition";
 import { knownLairs, lairSlain, partyStealth, sneakChance } from "../../sim/stealth";
 import { heroSheet, heroTitle } from "../../sim/hero";
+import { commandCourse } from "../../sim/town/commandTraining";
 import { commandIssue, traitsOf } from "../../sim/leadership";
 import {
   cantLaunch, buyPrice, shopStock, retainerBill, owedTotal,
@@ -1222,10 +1223,11 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
   const cmd = nextCommand(ix, town);
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
   if (!cmd.leader) return null;
+  const training = cmd.used > cmd.command ? commandCourse(ix,town,cmd.leader.id) : undefined;
   const traits = traitsOf(ix, cmd.leader).filter(t => !t.unruly);
   return (
     <div className={`command small${cmd.over > 0 ? " warn" : ""}`}>
-      <label title="The leader's Leadership (CHA + WIL, and better with every trip they lead) sets how many heroes they can lead well. Cunning monsters go for the leader first.">
+      <label title="Leadership, trips led, courses, perks and traits set command. Cunning monsters go for the leader first.">
         Led by{" "}
         <select
           value={cmd.leader.id}
@@ -1261,6 +1263,11 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
       ) : (
         <span className="muted"> · within command.</span>
       )}
+      {training?.course && !training.blocked && <div>
+        {cmd.leader.name} → Growth → {training.course.name} · {training.course.price} gold.
+        {" "}After training {cmd.used}/{cmd.command+1} command.
+        {cmd.over>1 && " Crew still unruly."}
+      </div>}
     </div>
   );
 }

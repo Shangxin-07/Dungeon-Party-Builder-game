@@ -85,10 +85,10 @@ describe("command", () => {
     expect(under("evil").used).toBe(near);
   });
 
-  it("a capped leader needs Inspiring for ten aligned heroes and Doubted still applies", () => {
+  it("before practice a capped leader needs Inspiring for ten aligned heroes and Doubted still applies", () => {
     const party = Array.from({ length: 10 }, (_, i) => hero(String(i), { morale: 50 }));
     const lead = party[0]!;
-    lead.lead = { trips: 50, points: 60, streak: 5, traits: [] };
+    lead.lead = { trips: 9, points: 60, streak: 5, traits: [] };
     const assess = () => partyCommand(ix, party, lead.id);
     expect(assess()).toMatchObject({ used: 9, command: 8, over: 1 });
     lead.lead.traits.push({ id: "inspiring", day: 1, party: "A" });

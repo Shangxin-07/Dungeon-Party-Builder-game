@@ -23,7 +23,7 @@ export const veteranPerks=[
   ...path("","Kiln Duty","Take 4% less fire damage.",ward("fire",4)),
   ...path("","Sure Footing","+1 evasion and +2 stealth.",stat("evasion",1),skill("stealth",2)),
   ...path("","Lamplight","+1 accuracy and +2 appraisal.",stat("accuracy",1),skill("appraisal",2)),
-  ...path("","Watch Captain","+4 leadership and +2 max HP.",skill("leadership",4),stat("maxHp",2)),
+  ...path("","Watch Captain","+4 leadership and +2 max HP. After 10 trips led, +1 command from rank I, shared with other command perks.",skill("leadership",4),stat("maxHp",2)),
   ...path("fighter","Pit Guard","+1 armour.",stat("armor",1)),
   ...path("fighter","Hammer Drill","+1 attack and +1 accuracy.",stat("attack",1),stat("accuracy",1)),
   ...path("fighter","Brace for Impact","Take 5% less crushing damage.",ward("crushing",5)),
@@ -60,7 +60,7 @@ function alternative(job:string,id:string,name:string,description:string,...pass
 
 export const veteranMilestones=[
   alternative("guardian","gate-keeper","Gate Keeper","+4 armour.",stat("armor",4)),
-  alternative("guardian","shield-captain","Shield Captain","+12 leadership and +15 max HP.",skill("leadership",12),stat("maxHp",15)),
+  alternative("guardian","shield-captain","Shield Captain","+12 leadership and +15 max HP. After 10 trips led, +1 command shared with other command perks.",skill("leadership",12),stat("maxHp",15)),
   alternative("hospitaller","steady-hands","Steady Hands","+3 spell power and +10 medicine.",stat("spellPower",3),skill("medicine",10)),
   alternative("hospitaller","night-nurse","Night Nurse","+20 mana and +4 initiative.",stat("mana",20),stat("initiative",4)),
   alternative("elementalist","furnace-heart","Furnace Heart","+4 spell power.",stat("spellPower",4)),

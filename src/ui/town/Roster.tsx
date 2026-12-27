@@ -62,6 +62,7 @@ import {
 import { ix } from "../game";
 import { Attributes } from "../Attributes";
 import { SlimBars } from "./SlimBars";
+import {commandCourse, trainCommand} from "../../sim/town/commandTraining";
 import { commandOf, leadershipOf } from "../../sim/leadership";
 import { healingNights, outingOf } from "../../sim/town/read";
 import { AbilityList, ClassList, LevelUpPicker, MoraleLog, PerkList } from "../Heroes";
@@ -537,27 +538,42 @@ function HeroGear({town,hero:h,act}:{town:TownState;hero:Hero;act:Act}){
 }
 
 /** Their time leading (M7.05): Leadership and command, traits, and grudges they hold. */
-function LeaderRecordList({ hero: h, town }: { hero: Hero; town: TownState }) {
+function LeaderRecordList({ hero: h, town, act }: { hero: Hero; town: TownState; act: Act }) {
   if (h.porter) return null;
+  const {rating:r,course,blocked}=commandCourse(ix,town,h.id);
+  const rules=ix.lib.leadership;
   const traits = h.lead?.traits ?? [];
   const grudges = (h.grudges ?? [])
     .map((id) => town.roster.find((x) => x.id === id)?.name)
     .filter((n): n is string => !!n);
   return (
     <div className="leader-record small">
-      <p>
-        Leading:{" "}
-        <span title={`Leadership ${leadershipOf(ix, h)}`}>
-          can lead <strong>{commandOf(ix, h)}</strong> well
-        </span>
-        <span className="muted">
-          {" "}
-          ·{" "}
-          {h.lead?.trips
-            ? `led ${h.lead.trips} ${h.lead.trips === 1 ? "trip" : "trips"}`
-            : "never led a party"}
-        </span>
-      </p>
+      <p><strong>Command {r.total}</strong> · Led {r.trips} {r.trips===1?"trip":"trips"}</p>
+      <div className="command-breakdown">
+        <span>Leadership {r.leadership} <b>{r.base}</b></span>
+        <span>Practice <b>+{r.practice}</b></span>
+        <span>Courses <b>+{r.courses}</b></span>
+        <span>Perks <b>+{r.perk}</b></span>
+        {!!r.traits&&<span>Traits <b>{r.traits>0?"+":""}{r.traits}</b></span>}
+      </div>
+      {r.nextPractice&&<p>Next +1 command at {r.nextPractice} trips led · {r.nextPractice-r.trips} to go</p>}
+      <details>
+        <summary>Command costs and perks</summary>
+        <p>The leader and porters are free. Each follower costs {rules.alignCost.join(" / ")} command for the same, neighbouring or opposite alignment. Trusted reduces the last cost to 1.5.</p>
+        <p>After {rules.practice[0]} trips led, any of these gives +1 command in total, even with several ranks.</p>
+        <ul>{rules.commandPerks.map(id=><li key={id}>{ix.perk(id).name}{h.perks.includes(id)?" · learned":""}</li>)}</ul>
+      </details>
+      {rules.courses.slice(0,r.courses).map(c=><p className="good" key={c.name}>{c.name} · completed</p>)}
+      {course&&<div className="command-course">
+        <strong>{course.name} · Command {r.total} → {r.total+1}</strong>
+        <div>Training Yard {course.yard} · {course.trips} trips led · permanent</div>
+        <button className="btn" disabled={!!blocked} onClick={async()=>{
+          if(await askConfirm({message:`Train ${h.name} in ${course.name} for ${course.price} gold?`,
+            notes:[`Command ${r.total} → ${r.total+1} permanently`,`${town.gold-course.price} gold left before wages`],
+            ok:"Complete course"}))act(t=>trainCommand(ix,t,h.id,course.name));
+        }}>Train · {course.price} gold</button>
+        {blocked&&<div className="muted">{blocked}</div>}
+      </div>}
       {traits.length ? (
         <ul>
           {traits.map((t) => {
@@ -716,7 +732,7 @@ export function CharacterSheet({town,hero:root,act,close,read,error,initialTab="
           {locked&&(h.porter||inCampClass(ix,h))&&<p>Training is available at home.</p>}
           {h.porter?!locked&&<PorterTraining hero={h} act={act}/>:inCampClass(ix,h)?!locked&&<MinerTraining town={town} hero={h} act={act}/>:<div className="sheet-groups">
             <ClassList hero={h} town={town}/><section><h3>Combat abilities</h3><AbilityList hero={h}/><PerkList hero={h}/></section>
-            <section><h3>Leadership</h3><LeaderRecordList hero={h} town={town}/></section>
+            <section><h3>Leadership</h3><LeaderRecordList hero={h} town={town} act={act}/></section>
           </div>}
         </>}
         {tab==="Personality"&&<PersonalityPanel town={town} h={h} act={locked?undefined:act}/>}

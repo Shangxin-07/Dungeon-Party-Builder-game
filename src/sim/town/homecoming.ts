@@ -17,7 +17,7 @@ import { rememberCrew } from "./companions";
  */
 import { noteShards } from "./shards";
 import { type ExpeditionResult } from "../expedition";
-import { afterLeading, partyCommand } from "../leadership";
+import { afterLeading, commandOf, partyCommand } from "../leadership";
 import { fieldHistory, learnFromKills } from "./research";
 import { tripOutlook, crewOutlook } from "./convictions";
 import { partyAlignment } from "../alignment";
@@ -438,6 +438,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
         rng,
       ),
     );
+    if (ix.lib.leadership.practice.includes(leader.lead!.trips)) {
+      news(t, `${leader.name} has led ${leader.lead!.trips} trips. Practice adds 1 command, now ${commandOf(ix,leader)}. Review courses under Growth.`, "good");
+    }
     traits = gained.map((d) => d.name);
     for (const d of gained)
       news(

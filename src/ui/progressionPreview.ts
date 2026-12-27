@@ -1,3 +1,4 @@
+import {commandOf} from "../sim/leadership";
 import { DERIVED, STATS, type Stat, type AbilityDef } from "../content/types";
 import { abilitiesAtLevel, scaledAmount } from "../sim/abilities";
 import { heroSheet, type Hero } from "../sim/hero";
@@ -23,6 +24,7 @@ export function growthChanges(hero:Hero, next:Hero) {
   const before=heroSheet(ix,hero), after=heroSheet(ix,next);
   const change=(label:string,a:number,b:number)=>a===b ? [] : [label+" "+a+" → "+b];
   return [
+    ...change("Command",commandOf(ix,hero),commandOf(ix,next)),
     ...STATS.flatMap(k=>change(k+" base",hero.stats[k],next.stats[k])),
     ...STATS.flatMap(k=>hero.stats[k]===next.stats[k] ? change(k,before.stats[k],after.stats[k]) : []),
     ...DERIVED.flatMap(k=>change(DERIVED_LABELS[k],before.derived[k],after.derived[k])),

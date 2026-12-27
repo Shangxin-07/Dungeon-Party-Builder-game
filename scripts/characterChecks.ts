@@ -129,6 +129,8 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await page.keyboard.press("Escape");
     const veteran=structuredClone(t);
     const guard=veteran.roster[0]!;
+    guard.lead={trips:25,points:60,traits:[],streak:0};
+    veteran.buildings["training-yard"]=2;
     guard.classId="fighter";
     guard.classes={fighter:19};
     guard.level=20;
@@ -140,6 +142,15 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await face.tap();
     await tab("Growth").tap();
     await sheet.getByText(/Helped bring Bram home/).waitFor();
+    const course=sheet.locator(".command-course");
+    await course.getByRole("button",{name:"Train · 250 gold"}).tap();
+    await page.getByRole("alertdialog").getByText("Cancel",{exact:true}).tap();
+    await course.getByRole("button",{name:"Train · 250 gold"}).tap();
+    await page.getByRole("alertdialog").getByText("Complete course",{exact:true}).tap();
+    await sheet.getByText("Marching Orders · completed",{exact:true}).waitFor();
+    assert.match(await course.innerText(),/Company Drill.*11 → 12/);
+    assert.match(await course.innerText(),/Short of 350 gold/);
+    await check();
     const routes=sheet.locator(".career-grid");
     for(const name of ["Guardian","Paladin","Spellblade"])await routes.getByRole("heading",{name,exact:true}).waitFor();
     await routes.getByText("Training and abilities · Guardian",{exact:true}).tap();

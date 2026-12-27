@@ -25,13 +25,24 @@ export function traitsOf(ix: Index, h: Hero): TraitDef[] {
   return out;
 }
 
-/** How many heroes this hero can lead well, from their Leadership and traits. */
+/** Trip history also credits leaders from saves made before M13.60. */
+export function commandBreakdown(ix: Index, h: Hero) {
+  const rules = ix.lib.leadership;
+  const leadership = leadershipOf(ix, h);
+  let base = 0;
+  for (const row of rules.command) if (leadership >= row.from) base = row.command;
+  const trips = h.lead?.trips ?? 0;
+  const practice = rules.practice.filter(n => trips >= n).length;
+  const nextPractice = rules.practice.find(n => trips < n);
+  const courses = Math.max(0, Math.min(rules.courses.length, Math.trunc(h.lead?.courses ?? 0)));
+  const perk = trips >= rules.practice[0]! && rules.commandPerks.some(id => h.perks.includes(id)) ? 1 : 0;
+  const traits = traitsOf(ix,h).reduce((sum,t) => sum + (t.command ?? 0), 0);
+  const total = Math.max(1, base + practice + courses + perk + traits);
+  return { leadership, base, trips, practice, nextPractice, courses, perk, traits, total };
+}
+
 export function commandOf(ix: Index, h: Hero): number {
-  const value = leadershipOf(ix, h);
-  let command = 0;
-  for (const row of ix.lib.leadership.command) if (value >= row.from) command = row.command;
-  for (const t of traitsOf(ix, h)) command += t.command ?? 0;
-  return Math.max(1, command);
+  return commandBreakdown(ix,h).total;
 }
 
 /** Command a hero costs under this leader: by alignment step (the leader costs nothing). */
@@ -86,10 +97,11 @@ export interface Command {
 export function partyCommand(ix: Index, party: readonly Hero[], chosen?: string): Command {
   const rules = ix.lib.leadership;
   const leader = pickLeader(ix, party, chosen);
+  const rating = leader && commandBreakdown(ix,leader);
   const out: Command = {
     leader,
-    leadership: leader ? leadershipOf(ix, leader) : 0,
-    command: leader ? commandOf(ix, leader) : 0,
+    leadership: rating?.leadership ?? 0,
+    command: rating?.total ?? 0,
     used: 0,
     over: 0,
     costs: {},
