@@ -123,3 +123,14 @@
 .hero-diary input[type=search] {box-sizing:border-box;width:100%;padding:.65rem;background:#101d29;color:inherit;border:1px solid #73889c;border-radius:.4rem;font:inherit}
 .hero-diary label {display:flex;gap:.5rem;align-items:center;min-height:44px}
 .hero-diary strong {color:#ffdd9c}
+
+.career-paths {grid-column:1/-1}
+.career-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  align-items:start;
+  gap:.75rem;
+  margin-top:.7rem;
+}
+.career-grid article {padding:.7rem;border:1px solid #4b6176;border-radius:.5rem;background:#101c29}
+.career-grid summary {min-height:44px;padding:.65rem 0;color:#ffdfa4;cursor:pointer}

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.40 · Veteran perks and distinctions** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.41–45 · Career branches**
+**M13.45 · Career branches** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.46–50 · Class and gear simulations and a fresh campaign**
 
 ## M13 · A Guild That Endures
 
@@ -90,13 +90,22 @@ Browser recovery points share storage with their slot. Keep external backups. If
 
 **Coalstone check.** With six heroes taking the first offer and spending free points on END, opening both general and class paths at level 8 gave level 12 parties 25 wins from 35 encounters. Moving the first class rank to 11 gave 23 wins from 37 at level 12 and 36 from 37 at level 14. These runs used the same 50 seeds per level and excluded parties that never reached the heart. Recheck the high level 14 success rate against other builds during M13.46–50.
 
+### M13.41–45 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 41 | Guardian · Fighter 10, END 16 and Training Yard. Protect the formation and weaken dangerous attackers. |
+| 42 | Hospitaller · Cleric 10, WIL 16 and Temple. Treat critical wounds and restore a wounded crew. |
+| 43 | Elementalist · Mage 10, INT 16 and Library. Exploit studied fire and cold weaknesses. Preserve the original Mage perk as Elemental Affinity. |
+| 44 | Dungeon Delver · Scout 10, PER 16 and Watchtower. Expose weak points, daze groups and develop scouting, appraisal and carrying capacity. |
+| 45 | Compare [specialist and hybrid routes](M13.45.md) under Growth. Check class access, inherited abilities, specialist perks, combat, level loss and save compatibility. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 41–45 | Explore career branches for fighters, clerics, mages and scouts. Compare Guardian, Hospitaller, Elementalist and Dungeon Delver against hybrid paths such as Paladin and Spellblade. |
 | 46–50 | Simulate class and gear combinations, then play a fresh campaign through the Hearthstone. |
 
 | M13 | Command and expeditions |

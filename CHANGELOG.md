@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.41–45 · Career branches
+
+- After ten levels in one trade, a Fighter can become a Guardian, a Cleric a Hospitaller, a Mage an Elementalist and a Scout a Dungeon Delver. Each path has a stat and building requirement, two ranked perk paths and a choice at class level five.
+- Open Growth → Class paths to compare specialists and hybrids. Check requirements, abilities and milestone perks before spending a level. Your hero keeps their equipment, formation and previous abilities.
+- The Mage level 10 perk is now called Elemental Affinity. Existing heroes keep its bonuses. Corrected the combat wording for Prayer of Mending and Lay on Hands.
+
 ## M13.36–40 · Veterans and earned distinctions
 
 - General veteran perks open at hero level 8 and class paths at 11. Each path has five ranks. Each rank adds its bonus to the previous ones. The Growth tab shows the next rank’s minimum level.

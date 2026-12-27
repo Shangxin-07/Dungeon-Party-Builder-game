@@ -132,7 +132,7 @@ function technique(
   if (sweep) return { kind: "ability", ability: sweep.id, target: view.targets(sweep)[0]!.uid };
   const single = moves.filter((a) => a.target === "enemy");
   if (!single.length) return undefined;
-  const signature = single.find(a=>["shadow-strike","holy-strike","flame-blade"].includes(a.id));
+  const signature = single.find(a=>["shadow-strike","holy-strike","flame-blade","check-the-blade","fault-line"].includes(a.id));
   const finisher = single.find(a=>a.id==="flurry" && view.targets(a).some(f=>hpFraction(f)<0.4));
   const move = signature ?? finisher ?? view.rng.pick(single);
   const fresh = (f: Fighter) => !statusesOf(move).some((s) => f.statuses.some((x) => x.id === s));
@@ -223,6 +223,12 @@ function liftMedic(view: BattleView): Action | undefined {
   return item ? {kind:"item",item,target:medic.uid} : undefined;
 }
 
+function guardLine(view:BattleView):Action|undefined {
+  const formation=byTag(view,"formation")[0];
+  if(!formation || view.allies.some(a=>a.statuses.some(s=>s.id==="braced-line")))return;
+  return {kind:"ability",ability:formation.id,target:view.self.uid};
+}
+
 /** Front-liners: go for the biggest threat in reach. */
 registerAi("fighter", (view) => {
   const threat = (t: Fighter[]) => attackChoice(view.self, t, (f) =>
@@ -232,6 +238,7 @@ registerAi("fighter", (view) => {
     healSelfWithItem(view, 0.35) ??
     rescueSpell(view) ??
     liftMedic(view) ??
+    guardLine(view) ??
     technique(view, threat) ??
     damageSpell(view, threat) ??
     attack(view, threat)
@@ -261,7 +268,9 @@ function healSomeone(view: BattleView, below: number): Action | undefined {
   const critical = down ?? lowest(hurt.filter(a=>hpFraction(a)<0.35),hpFraction);
   if (hands && critical) return {kind:"ability",ability:hands.id,target:critical.uid};
   const group = heals.find((a) => a.target === "all-allies");
-  const single = heals.find(a=>a.target==="ally");
+  const stitches = heals.find(a=>a.tags.includes("emergency"));
+  if(stitches && critical)return {kind:"ability",ability:stitches.id,target:critical.uid};
+  const single = heals.find(a=>a.target==="ally" && !a.tags.includes("emergency"));
   if (critical && single && (!group || allies.filter(a=>a.state==="downed").length<2))
     return {kind:"ability",ability:single.id,target:critical.uid};
   if (group && hurt.length >= 2)
@@ -274,7 +283,7 @@ function healSomeone(view: BattleView, below: number): Action | undefined {
 
 /** Mana to keep back for one single-target heal. */
 const healReserve = (view: BattleView) =>
-  view.abilities().find((a) => a.tags.includes("heal") && a.target === "ally")?.cost ?? 0;
+  view.abilities().find((a) => a.tags.includes("heal") && !a.tags.includes("emergency") && a.target === "ally")?.cost ?? 0;
 
 /** Casters: heal first, then area spells on groups, then single-target spells. */
 registerAi("caster", (view) => {

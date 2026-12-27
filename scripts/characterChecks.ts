@@ -140,6 +140,12 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await face.tap();
     await tab("Growth").tap();
     await sheet.getByText(/Helped bring Bram home/).waitFor();
+    const routes=sheet.locator(".career-grid");
+    for(const name of ["Guardian","Paladin","Spellblade"])await routes.getByRole("heading",{name,exact:true}).waitFor();
+    await routes.getByText("Training and abilities · Guardian",{exact:true}).tap();
+    assert.match(await routes.innerText(),/Close Ranks/);
+    assert.match(await routes.innerText(),/Gate Keeper/);
+    await check();
     await sheet.locator("summary").filter({hasText:/^Perks ·/}).tap();
     assert.match(await sheet.innerText(),/2 ranks.*Next rank from hero level 18/s);
     await sheet.locator(".offers button").filter({hasText:"Fighter 19"}).tap();

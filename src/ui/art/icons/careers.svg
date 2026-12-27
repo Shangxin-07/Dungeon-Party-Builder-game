@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="24" viewBox="0 0 96 24" shape-rendering="crispEdges" stroke="#1b1311" stroke-width="2" stroke-linejoin="round">
+  <!-- Guardian -->
+  <path fill="#e8b45b" d="M2 5L12 1L22 5V13L19 18L12 23L5 18L2 13Z"/>
+  <path fill="#305280" d="M5 7L12 4L19 7V13L17 16L12 20L7 16L5 13Z"/>
+  <path fill="#7394b3" stroke="none" d="M6 8L12 5V19L8 15L6 13Z"/>
+  <path fill="#ffda78" stroke-width="1" d="M12 6L16 11L12 16L8 11Z"/>
+  <!-- Hospitaller -->
+  <g transform="translate(24)">
+    <path fill="#bf803c" d="M7 2H17L22 7V17L17 22H7L2 17V7Z"/>
+    <path fill="#ffebc7" d="M8 4H16L20 8V16L16 20H8L4 16V8Z"/>
+    <path fill="#af3236" stroke="none" d="M10 6H14V10H18V14H14V18H10V14H6V10H10Z"/>
+  </g>
+  <!-- Elementalist -->
+  <g transform="translate(48)">
+    <path fill="#e85424" d="M8 1L15 9V18L10 22H5L1 17V12L5 7V11L8 7Z"/>
+    <path fill="#ffd35d" stroke="none" d="M8 11L12 17L9 21H6L4 17Z"/>
+    <path fill="#448bd1" d="M17 3L23 12L17 22L11 12Z"/>
+    <path fill="#bdfaff" stroke="none" d="M17 5V20L12 12Z"/>
+  </g>
+  <!-- Dungeon Delver -->
+  <g transform="translate(72)">
+    <path fill="none" stroke="#ffe39b" d="M9 7V3L12 1L15 3V7"/>
+    <path fill="#be7733" d="M4 9L9 5H15L20 9L18 11V18L20 20V22H4V20L6 18V11Z"/>
+    <path fill="#ffb637" d="M8 10H16V18H8Z"/>
+    <path fill="#fff4a0" stroke="none" d="M12 11L14 15V17H10V15Z"/>
+    <path stroke="#ffdd83" stroke-width="1" d="M8 8H16M7 20H17"/>
+  </g>
+</svg>

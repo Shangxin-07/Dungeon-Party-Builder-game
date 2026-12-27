@@ -36,7 +36,7 @@ it.each(["fighter","mage","cleric","scout"])("%s keeps distinct choices through 
   }
 });
 
-it.each(["assassin","frost-mage","paladin","spellblade"])("%s gets its own techniques alongside inherited ones",id=>{
+it.each(["assassin","frost-mage","paladin","spellblade","guardian","hospitaller","elementalist","dungeon-delver"])("%s gets its own techniques alongside inherited ones",id=>{
   const h=make("fighter"),rng=createRng(6);
   h.classes={...ix.cls(id).requires!.classLevels,[id]:1};
   h.classId=Object.keys(h.classes)[0]!;

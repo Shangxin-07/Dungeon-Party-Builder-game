@@ -1,3 +1,4 @@
+import { Icon } from "./art/Icon";
 import {distinctions} from "../sim/distinctions";
 import {levelSteps} from "./levelSteps";
 import {trainOne} from "./town/trainingPlans";
@@ -195,6 +196,8 @@ function ClassTradeoff({hero,option}:{hero:Hero;option:ClassOption}) {
   return <>
     <p>{option.cls.blurb}</p>
     <CombatPlan hero={next}/>
+    {option.cls.kind==="advanced" && combatClass(ix,next).id!==option.cls.id &&
+      <p>The most experienced specialisation sets tactics. The first learned wins a tie.</p>}
     {option.cls.id!==hero.classId && <p>Main class · {ix.cls(next.classId).name}. Keeps current gear and {next.row} row.</p>}
     {delay&&<p><strong>{delay.name}</strong> · {delay.perks.join(" or ")}.
       {delay.later===undefined
@@ -275,16 +278,30 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
           {supportStat[cls.id]&&<p>Train {cls.mainStats.join(" / ")} first, then {supportStat[cls.id]} once both reach 30.</p>}
         </section>;
       })}
-      {!!paths.length&&<section>
+      {!!paths.length&&<section className="career-paths">
         <h3>Class paths</h3>
-        <small>Requirements use base stats before equipment and other modifiers.</small>
-        {paths.map(o=><details key={o.cls.id}>
-          <summary>{o.cls.name} · {o.ok?<span className="good">Ready</span>:"Needs "+o.missing.join(", ")}</summary>
-          <p>{o.cls.blurb}</p>
-          <p>First level · {levelGains(o,hero)}</p>
-          {Object.entries(o.cls.abilities).map(([id,l])=><p key={id}>Level {l} · {ix.ability(id).name}
-            {!newClassAbilities(hero,o.cls.id,l).some(a=>a.id===id) && " (already learned)"} — {ix.ability(id).description}</p>)}
-        </details>)}
+        <small>Compare routes before spending a level. Requirements use base stats. Gear and formation stay with the hero.</small>
+        <div className="career-grid">
+          {paths.map(o=>{
+            const {cls}=o;
+            const route=Object.entries(cls.requires?.classLevels??{}).map(([id,n])=>ix.cls(id).name+" "+n).join(" + ");
+            const available=hero.levelUps.some(up=>!up.classId)||!xp.max;
+            return <article key={cls.id}>
+              <h4><Icon icon={cls.icon} name={cls.name} size={24}/> {cls.name}</h4>
+              <small>{cls.kind==="combo"?"Hybrid":"Specialist"} · {route}</small>
+              <p>{cls.blurb}</p>
+              <p className={o.ok&&available?"good":"muted"}>{!available?"Hero level cap reached":o.ok?"Requirements met":"Needs "+o.missing.join(", ")}</p>
+              <details>
+                <summary>Training and abilities · {cls.name}</summary>
+                <p>Class growth · {cls.mainStats.join(" / ")} · {classSkills[cls.id]}</p>
+                <p>First level with current stats · {levelGains(o,hero)}</p>
+                {Object.entries(cls.abilities).map(([id,l])=><p key={id}>Level {l} · {ix.ability(id).name}
+                  {!newClassAbilities(hero,cls.id,l).some(a=>a.id===id) && " (already learned)"} — {ix.ability(id).description}</p>)}
+                {cls.milestones?.[5]?.map(id=><p key={id}><strong>Level 5 · {ix.perk(id).name}</strong> — {ix.perk(id).description}</p>)}
+              </details>
+            </article>;
+          })}
+        </div>
       </section>}
       {town&&<section>
         <h3>Experience & training</h3>
