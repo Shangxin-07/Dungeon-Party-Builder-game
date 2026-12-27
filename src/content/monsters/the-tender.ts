@@ -16,7 +16,7 @@ export default defineMonster({
   ai: "brute",
   research: {
     tricks:
-      "The Emberstone's own fire in a tending shape: it burns the whole party in waves and the stone feeds it when it's badly hurt. Fire is nothing to it; cold and holy light hurt it.",
+      "The Emberstone feeds it after a heavy blow. Its white-hot hands crack armour. Fire cannot hurt it. Try cold or holy light.",
   },
   loot: "kiln-store",
   abilities: { "heat-blast": 1, "flame-wave": 1, crush: 1 },

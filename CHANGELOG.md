@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.91–95 · Shard bearers, minibosses and hearts
+
+- Check conscious levels before a Challenge and see whose loss could stop the fight. Review wards, known weaknesses and the risks of a guardian’s escort before sending.
+- Scouting reports identify known miniboss variants. Completed trip reports separate kills from victories and list escorts, reinforcements and losses.
+- Compare first attempts across ten floors with the [encounter review](docs/M13.95.md). Combat balance is unchanged.
+
 ## M13.86–90 · Enemy cooperation and formations
 
 - On the Keepers’ Stair, Echoes brace Wardens or sing together to threaten the back row. In the Coal Halls, Lamplighters fire the Stokers’ shovels and moths swarm.

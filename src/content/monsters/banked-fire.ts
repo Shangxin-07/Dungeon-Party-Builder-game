@@ -17,7 +17,7 @@ export default defineMonster({
   abilities: { crush: 1, "war-cry": 1, "heat-blast": 1 },
   research: {
     tricks:
-      "Fire feeds it, cold hurts it, and the heart heals it whenever it's badly hurt: hit it hard, fast and cold. It sweeps the whole front row.",
+      "Its cry rallies the escort and its fists crack armour. Heavy blows can wake the Coalstone to heal it. Bring cold and leave fire behind.",
   },
   passives: [
     { type: "modifyStat", stat: "armor", amount: 5 },

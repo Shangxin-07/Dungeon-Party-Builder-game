@@ -18,7 +18,7 @@ export default defineMonster({
   abilities: { crush: 1, "war-cry": 1, "tail-sweep": 1 },
   research: {
     tricks:
-      "The heart heals it whenever it's badly hurt: hit it hard and fast. It sweeps the whole front row.",
+      "Its cry rallies the escort and its fists crack armour. The heart heals it after a heavy blow. Finish it quickly.",
   },
   passives: [
     { type: "modifyStat", stat: "armor", amount: 5 },

@@ -1,3 +1,4 @@
+import { majorFights } from "../../sim/majorFights";
 import type { TownState, TripReport } from "../../sim/town";
 import { awaySet, maxHp } from "../../sim/town/read";
 import { restDays } from "../../sim/town/recovery";
@@ -27,6 +28,7 @@ export function ExpeditionReview({town, trip}: {town:TownState; trip:TripReport}
     departed.has(b.hero.id) || r.bodies?.some(x => x.hero.id === b.hero.id));
   return <section className="trip-review small" aria-label="Expedition review">
     <strong>Day {trip.day} orders · {departureSummary(r.orders)}</strong>
+    {!trip.account && <MajorEncounters result={r}/>}
     {trip.account && <>
       <div className="warn">Partial account · {trip.account.by} left on floor {trip.account.floor}
         {trip.account.room > 0 && ", room "+trip.account.room}. The replay ends there. {trip.account.blame}</div>
@@ -54,4 +56,23 @@ export function ExpeditionReview({town, trip}: {town:TownState; trip:TripReport}
       <ServicesLink town={town}/>
     </details>}
   </section>;
+}
+
+function MajorEncounters({result}: {result: TripReport["result"]}) {
+  const fights=majorFights(ix,result.log);
+  const name=(id:string)=>ix.lib.monsters.find(m=>m.id===id)?.name ?? id;
+  const group=(ids:string[])=>[...new Set(ids)].map(id=>{
+    const n=ids.filter(x=>x===id).length;
+    return name(id)+(n>1?" ×"+n:"");
+  }).join(", ");
+  return <>
+    {result.log.filter(e=>e.declinedChallenge).map((e,i)=><div key={i} className="warn">{e.text}</div>)}
+    {fights.map((f,i)=><details key={i} open={f.kind!=="variant"}>
+      <summary>Floor {f.floor} · {name(f.monster)} · {f.won ? "Victory" :
+        f.slain ? "Slain, but the group held" : "Withstood the crew"}</summary>
+      <div>{f.rounds} {f.rounds===1?"round":"rounds"} · {f.deaths} fallen in this fight</div>
+      <div>Escort · {group(f.escort)||"None"}</div>
+      {!!f.summons.length && <div>Summoned · {group(f.summons)}</div>}
+    </details>)}
+  </>;
 }

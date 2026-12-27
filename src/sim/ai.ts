@@ -159,6 +159,12 @@ function preyOn(view: BattleView, targets: Fighter[]): Fighter | undefined {
 // Built-in AIs
 // ---------------------------------------------------------------------------
 
+// Also used in the departure briefing so an unused group attack is never promised.
+export function bruteSpecial(a: AbilityDef) {
+  return a.id !== "attack" && a.target === "enemy" &&
+    (a.tags.includes("damage") || a.tags.includes("debuff"));
+}
+
 /** Monsters: sometimes use a special ability, otherwise hit someone in reach. */
 registerAi("brute", (view) => {
   const { self, rng } = view;
@@ -168,15 +174,7 @@ registerAi("brute", (view) => {
     return { kind: "ability", ability: rally.id, target: self.uid };
   const summon = byTag(view, "summon")[0];
   if (summon && rng.chance(0.5)) return { kind: "ability", ability: summon.id, target: self.uid };
-  const specials = view
-    .abilities()
-    .filter(
-      (a) =>
-        a.id !== "attack" &&
-        a.target === "enemy" &&
-        (a.tags.includes("damage") || a.tags.includes("debuff")) &&
-        view.canAfford(a),
-    );
+  const specials = view.abilities().filter(a => bruteSpecial(a) && view.canAfford(a));
   const trained=self.tags.includes("elite")||self.tags.includes("champion");
   if (specials.length && view.rng.chance(trained?0.8:0.5)) {
     const ability = view.rng.pick(specials);

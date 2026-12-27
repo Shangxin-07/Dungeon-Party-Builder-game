@@ -2,7 +2,7 @@ import { crewComparison } from "./CrewComparison";
 import { rescueTiming } from "./overviewStatus";
 import { benchWarnings, coverBench } from "../../sim/town/workshops";
 import { stoneOrder } from "../../sim/expedition";
-import { shardPlace } from "../../sim/shards";
+import { majorThreat } from "../../sim/town/majorThreat";
 import {
   addParty,
   fileDrift,
@@ -159,7 +159,7 @@ export async function confirmDeparture(
     if (kit && kitLines.length) crew = equipParty(ix, crew);
     return pack && quote().items ? packSupplies(ix, crew) : crew;
   };
-  if (base().orders.rescue || gap || risks.length || checks.length || stoneOrder(base().orders) || base().orders.bearer || base().orders.core) {
+  if (base().orders.rescue || gap || risks.length || checks.length || stoneOrder(base().orders) || base().orders.bearer || base().orders.core || majorThreat(ix,base())) {
     const preview = () => {
       const ready = prepare();
       const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready, walk && canWalk())];
@@ -169,12 +169,9 @@ export async function confirmDeparture(
         notes.unshift(timing?.text??"The crew’s condition is unknown. A search may find no survivors.");
       }
       const stone=stoneOrder(ready.orders);
-      const heart=ready.orders.core && ix.lib.hearts.find(h=>h.floor===ready.orders.targetFloor);
-      if(heart) notes.unshift("Shut off the "+heart.stone+" · "+ready.party.length+" heroes. After walking the floor, face "+ix.monster(heart.guardian).name+" and its escort. HP retreat orders cannot interrupt this fight. Check healing and supplies before leaving.");
-      const {bearer}=ready.orders;
-      const source=bearer && shardPlace(ix,bearer).source;
+      const threat=majorThreat(ix,ready);
       if(stone)notes.unshift("Set the "+ix.item(stone).name+" on the stairs. Expect a surge from below. A new gateway starts Shut and can breach under pressure.");
-      if(source && source.kind==="bearer")notes.unshift("Challenge "+ix.monster(source.monster).name+" after walking the floor. The crew needs "+source.stand+" conscious levels to fight.");
+      if(threat) notes.unshift(threat.title+" · "+threat.notes.join(" "));
       const danger = !!notes.length;
       if(kitLines.length||alone.items||together.items)
         notes.push("Gear and supplies · "+(base().gold-ready.gold)+" gold · "+ready.gold+" left before departure");

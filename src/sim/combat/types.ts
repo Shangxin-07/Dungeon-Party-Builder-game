@@ -88,6 +88,8 @@ export type CombatEventKind =
 
 /** One line of the battle report. `hp` is the affected creature's HP afterwards. */
 export interface CombatEvent {
+  /** End events in new reports record the result independently of display tone. */
+  winner?: Side | "none";
   kind: CombatEventKind;
   /** Only final kills carry credit for defeating the undead. */
   undeadSlain?: string;

@@ -40,6 +40,12 @@ export function levelPower(level: number): number {
   return Math.round(FLOOR_ONE_POWER * POWER_PER_FLOOR ** (Math.max(1, level) - 1));
 }
 
+export function encounterGroups(ix: Index, floor: number, level: number) {
+  const from = Math.min(floor, Math.round(level));
+  const to = Math.max(floor, Math.round(level));
+  return ix.lib.encounters.filter((e) => e.floors[0] <= to && e.floors[1] >= from);
+}
+
 /** Roll a list of monster ids for a fight on this floor. */
 export function rollEncounter(
   ix: Index,
@@ -48,9 +54,7 @@ export function rollEncounter(
   opts: EncounterOptions = {},
 ): string[] {
   const level = opts.level ?? floor;
-  const from = Math.min(floor, Math.round(level));
-  const to = Math.max(floor, Math.round(level));
-  const options = ix.lib.encounters.filter((e) => e.floors[0] <= to && e.floors[1] >= from);
+  const options = encounterGroups(ix, floor, level);
   if (!options.length) throw new Error(`No encounters defined for floor ${floor}`);
   const scale = Math.max(1, opts.scale ?? 1);
   const target =

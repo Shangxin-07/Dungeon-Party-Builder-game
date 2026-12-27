@@ -163,6 +163,7 @@ export class Battle extends BattleEffects {
             : "Neither side can finish the other. The fight breaks off.";
     this.emit({
       kind: "end",
+      winner,
       text,
       tone: winner === "party" ? "good" : winner === "monsters" ? "bad" : undefined,
     });

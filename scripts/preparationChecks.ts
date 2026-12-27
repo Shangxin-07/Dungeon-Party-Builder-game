@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
-import {autoStart,newTown,addParty} from "../src/sim/town";
+import {autoStart,newTown,addParty,launchAndWait} from "../src/sim/town";
 import {newRecord} from "../src/sim/town/state";
 import {makeHero} from "../src/sim/town/start";
 import {exportSave} from "../src/sim/save";
@@ -139,5 +139,35 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
     await tools.getByText("Research",{exact:true}).click();
     await page.locator("#research-heading:focus").waitFor();
     console.log("Draft, update, floor and seal navigation passed",width,count,pixels+"px crew panel");
+  }
+}
+
+export async function challengeChecks(page:Page,load:(raw:string)=>Promise<void>,fits:(label:string)=>Promise<void>){
+  const t=autoStart(ix,newTown(ix,heroNames,4));
+  t.party=t.roster.slice(0,4).map(h=>h.id);
+  for(const h of t.roster) h.level=4;
+  t.shards["diggings-bearer"]={tracks:3};
+  t.orders={...t.orders,bearer:"diggings-bearer",targetFloor:1};
+  const back=exportSave(launchAndWait(ix,t,heroNames),new Date(0));
+  const draft=page.locator("#party-body");
+  for(const [width,height] of [[320,640],[1366,768],[3840,2160]] as const){
+    await page.setViewportSize({width,height});
+    await load(exportSave(t,new Date(0)));
+    await page.locator(".destinations").getByText("Guild",{exact:true}).click();
+    await page.locator(".desk-tools").getByText("Prepare expedition").click();
+    await draft.locator(".draft-nav").getByText("Orders",{exact:true}).click();
+    assert.match(await draft.innerText(),/16\/14 conscious levels/);
+    await fits("Challenge preview "+width);
+    await page.getByRole("button",{name:"Send them down",exact:true}).first().click();
+    const dialog=page.locator(".confirm-box");
+    assert.match(await dialog.innerText(),/Challenge Skrag.*16\/14 conscious levels/s);
+    await fits("Challenge confirmation "+width);
+    await page.keyboard.press("Escape");
+    await load(back);
+    await page.locator(".orders-desk button").filter({hasText:"Read report"}).first().click();
+    const fight=page.locator(".debrief .trip-review").filter({hasText:"Skrag"}).first();
+    assert.match(await fight.innerText(),/Escort · None/);
+    await fits("Challenge debrief "+width);
+    console.log("Challenge checks passed",width);
   }
 }

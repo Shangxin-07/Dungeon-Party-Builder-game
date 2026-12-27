@@ -1,3 +1,4 @@
+import { majorThreat } from "../../sim/town/majorThreat";
 import { TerrainReview } from "./TerrainReview";
 import {WeaponReview} from "./WeaponReview";
 import {coverTerms} from "./rotation";
@@ -268,6 +269,7 @@ export function PartyPanel({
   const lairName = lairDef?.name.replace(/^The /, "the ");
   // Sealing the stairs below the target floor (M7.16): an ordinary delve only.
   const floor = town.orders.targetFloor;
+  const threat = majorThreat(ix,town);
   const ride=cagePlan(town);
   const cage=cageStatus(town);
   const returnRisk=endurance(ix,town);
@@ -683,13 +685,11 @@ export function PartyPanel({
         ) : null}
         </div>
       </section>
-      {coreHere && town.orders.core ? (
-        <p className="mission small">
-          Going for the heart: after floor {floor} is walked, {heart.guide} leads the party down to
-          the heart of the {heart.stone}. What guards it rises with the floor's own crew round it,
-          and there's no slipping away: send the best the guild has, rested. Win, and they shut it
-          off for good; its floor breeds no more.
-        </p>
+      {threat ? (
+        <section className="guild-plan small">
+          <strong>{threat.title}</strong>
+          {threat.notes.map(note=><div key={note}>{note}</div>)}
+        </section>
       ) : coreHere && coreWhy ? (
         <p className="small muted">{coreWhy}</p>
       ) : null}
@@ -741,7 +741,7 @@ export function PartyPanel({
           . Heard means a fight. Heavy armour and some weapons are noisy; small parties sneak best.
         </p>
       ) : null}
-      {!sneaking && lairBeast && !target ? (
+      {!threat && !sneaking && lairBeast && !target ? (
         <p className="mission small warn">
           This party will go into {lairName} to kill the {lairBeast.name}
           {town.lairs[town.orders.lair!]?.slain ? " (it's already dead)" : ""}.

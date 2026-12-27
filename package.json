@@ -16,6 +16,7 @@
     "balance:coalstone": "tsx scripts/coalstoneBalance.ts",
     "balance:command": "node --import tsx scripts/commandBalance.ts",
     "balance:floors": "node --import tsx scripts/floorReview.ts",
+    "balance:bosses": "node --import tsx scripts/bossReview.ts",
     "expedition": "tsx scripts/expedition.ts",
     "days": "tsx scripts/days.ts",
     "test:campaign": "npm run build && node --import tsx scripts/longCampaign.ts",

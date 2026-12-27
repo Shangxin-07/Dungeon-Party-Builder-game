@@ -329,7 +329,8 @@ export class TripFights extends TripCare {
         for (const id of monsters) this.seen.add(id);
         this.emit(
           "shard",
-          `${who} takes one look and calls the party back. Not with these heroes, not today.`,
+          `${who} takes one look and calls the party back. Only ${levels} of ${bearer.source.stand} conscious levels remain.`,
+          {declinedChallenge:{shard:bearer.source.id,levels,required:bearer.source.stand}},
         );
         return "none";
       }

@@ -74,6 +74,7 @@ export function ScoutingReport({ town, party }: { town: TownState; party: readon
             {m.known ? (
               <span className="muted">
                 {m.tier >= 2 ? ` · ${TIER_NAMES[m.tier]!.toLowerCase()}` : ""}
+                {ix.monster(m.monster).variant && " · miniboss"}
                 {m.ambusher ? " · ambusher" : ""}
                 {m.weakTo.length ? ` · weak to ${m.weakTo.join(", ")}` : ""}
                 {m.shrugsOff.length ? ` · shrugs off ${m.shrugsOff.join(", ")}` : ""}
