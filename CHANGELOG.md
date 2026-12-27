@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.46–50 · Career and equipment balance review
+
+- Tested four specialist careers, both hybrid routes and four weapon conditions or grades against matching encounters. Checked the Coalstone approach and the cost of winning with casualties.
+- Followed a fresh camp through the Hearthstone and into the Coal Halls. Added repeatable campaign checks for career choices and alternate outcomes from the same departure.
+- Recorded the findings for future tuning. This review leaves hero abilities, equipment bonuses and existing saves unchanged.
+
 ## M13.41–45 · Career branches
 
 - After ten levels in one trade, a Fighter can become a Guardian, a Cleric a Hospitaller, a Mage an Elementalist and a Scout a Dungeon Delver. Each path has a stat and building requirement, two ranked perk paths and a choice at class level five.

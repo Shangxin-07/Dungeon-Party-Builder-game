@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.45 · Career branches** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.46–50 · Class and gear simulations and a fresh campaign**
+**M13.50 · [Career and equipment review](M13.50.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.51–55 · Command limits and alignment costs**
 
 ## M13 · A Guild That Endures
 
@@ -100,13 +100,21 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 44 | Dungeon Delver · Scout 10, PER 16 and Watchtower. Expose weak points, daze groups and develop scouting, appraisal and carrying capacity. |
 | 45 | Compare [specialist and hybrid routes](M13.45.md) under Growth. Check class access, inherited abilities, specialist perks, combat, level loss and save compatibility. |
 
+### M13.46–50 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 46 | Train matched level 15 crews through actual perk offers. Compare the base crew, six single substitutions and a full specialist crew. |
+| 47 | Test battered, common, Fine and Masterwork weapons on floors 7 and 9. Track deaths as well as victories. |
+| 48 | Recheck level 12 and 14 Coalstone expeditions with specialist careers, stacked distinctions and Masterwork weapons. Separate arrivals, victories and deathless wins. |
+| 49 | Run fresh camps through the Hearthstone and on to day 400. Record when each career opens and sample alternate outcomes without changing the campaign. |
+| 50 | [Publish the review and reproduction commands](M13.50.md). Isolate the cost of Close Ranks and Dust Cloud in separate diagnostic runs. |
+
+**Carry forward.** In the matched command tests include Fiona’s eight-hero case and track desertions separately from deaths. Before tuning monster strength, test whether Guardians and Delvers can retain their support effects without giving up a full attack. Check whether the expedition policy can pursue the missing floor 5 shard when some heroes refuse deeper orders.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
-
-| M13 | Campaign durability and careers |
-|---|---|
-| 46–50 | Simulate class and gear combinations, then play a fresh campaign through the Hearthstone. |
 
 | M13 | Command and expeditions |
 |---|---|

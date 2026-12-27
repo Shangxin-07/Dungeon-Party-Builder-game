@@ -12,6 +12,8 @@
     "test:watch": "vitest",
     "fight": "tsx scripts/fight.ts",
     "balance": "tsx scripts/balance.ts",
+    "balance:careers": "tsx scripts/careerBalance.ts",
+    "balance:coalstone": "tsx scripts/coalstoneBalance.ts",
     "expedition": "tsx scripts/expedition.ts",
     "days": "tsx scripts/days.ts",
     "test:campaign": "npm run build && node --import tsx scripts/longCampaign.ts",
