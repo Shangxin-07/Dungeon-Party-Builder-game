@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.25 · Campaign recovery** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.26–30 · Initial class training and kit**
+**M13.30 · First class training** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.31–35 · XP, multiclassing and class identity**
 
 ## M13 · A Guild That Endures
 
@@ -58,13 +58,22 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 24 | Roll day 1,001 back to day 701, undo the restore and verify both other slots after reload. |
 | 25 | Compare campaign records and archived crews, measure save and replay costs and [record findings](M13.25.md). |
 
+### M13.26–30 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 26 | Review all four base classes with camp equipment. Keep the class gates, four training points and usual kits. |
+| 27 | Give healthy miners their full new HP and mana. Preserve points missing, injuries and fatigue for wounded miners. |
+| 28 | Use the same calculation for the preview, manual allocation and Pick for me. Show HP, mana, attack, spell power, accuracy and initiative. |
+| 29 | Show the actual row and retained gear separately from the class shopping list. Explain why a Scout with a pick starts in front. |
+| 30 | Test all four classes, low HP, empty mana, store-only equipment, save round trips, automatic training and guided onboarding. Check the comparison at phone through 4K widths. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 26–30 | Review initial class stats and kit. Test preserving missing HP and mana through training for healthy and injured miners. |
 | 31–35 | Review XP curves, multiclass trade-offs and what makes each class play differently. |
 | 36–40 | Extend meaningful perk choices through level 20 and beyond. Include general, class and advanced options plus earned distinctions for survival, rescues and defeating the dead. |
 | 41–45 | Explore career branches for fighters, clerics, mages and scouts. Compare Guardian, Hospitaller, Elementalist and Dungeon Delver against hybrid paths such as Paladin and Spellblade. |

@@ -4040,3 +4040,19 @@ sup.down {
 .recovery-row { display:grid; padding-block:.75rem; gap:.35rem; border-bottom:1px solid var(--border); }
 .recovery-row div { display:flex; flex-wrap:wrap; gap:.5rem; }
 .recovery-row .btn { min-height:44px; }
+
+.miner-outcome {
+  margin: .65rem 0;
+  padding: .7rem;
+  border-inline-start: 3px solid currentColor;
+  background: rgb(0 0 0 / 15%);
+}
+.miner-outcome dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .5rem;
+  margin: .5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+.miner-outcome dd { margin: 0; font-weight: 600; }
+.miner-outcome p { margin: .35rem 0 0; }

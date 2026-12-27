@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.26–30 · A miner’s first trade
+
+- Healthy miners now start their new class at full HP and mana. A miner missing 8 HP before training still needs 8 HP afterwards. Injuries and fatigue carry over too.
+- See how training changes HP, mana, attack, spell power, accuracy and initiative before confirming. Adjusting points updates the preview.
+- Check the row and equipment the miner will keep. The usual class kit is listed separately. Training spends no gold and leaves the stores alone.
+
 ## M13.21–25 · Long campaigns and recovery
 
 - Find surviving backups even if the live save and its backup counter both disappear. Offer recovery before starting a new camp.
