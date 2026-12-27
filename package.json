@@ -14,6 +14,7 @@
     "balance": "tsx scripts/balance.ts",
     "expedition": "tsx scripts/expedition.ts",
     "days": "tsx scripts/days.ts",
+    "test:campaign": "npm run build && node --import tsx scripts/longCampaign.ts",
     "test:layout": "node --import tsx scripts/layout.ts"
   },
   "dependencies": {

@@ -1,3 +1,4 @@
+import {checkpoint} from "./campaignCheckpoint";
 import {writeFileSync} from "node:fs";
 import {setCore,cantReachCore} from "../src/sim/town/core";
 import { fieldCases, investigateReports } from "../src/sim/town/research";
@@ -136,6 +137,8 @@ function arg(name: string): string | undefined {
 }
 const flag = (name: string) => process.argv.includes(`--${name}`);
 
+const stressDir=arg("stress-dir");
+if(flag("stress-dir")&&(!stressDir||Number(arg("runs")??1)!==1))throw new Error("Supply one checkpoint directory for a single run.");
 const size=Number(arg("crew-size")??Infinity);
 if(arg("crew-size")!==undefined&&(!Number.isInteger(size)||size<2))throw new Error("Use a crew size of at least two.");
 if(flag("save-review")&&(!arg("save-review")||Number(arg("runs")??1)!==1))throw new Error("Supply one output path for a single run.");
@@ -893,6 +896,8 @@ function play(seed: number, print: boolean) {
     for (const [id, n] of Object.entries(t.materials))
       if (n > (store[id] ?? 0))
         tally.salvaged[id] = (tally.salvaged[id] ?? 0) + n - (store[id] ?? 0);
+    if(stressDir && t.day!==start && (start%100===0 || start===days || start===480))
+      t=checkpoint(ix,t,stressDir);
     if (wasCamp && !t.camp) {
       tally.campHeld.push(t.day);
       tally.campRaids += t.pit.filter((n) => n.outcome !== "held").length;

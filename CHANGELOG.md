@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.21–25 · Long campaigns and recovery
+
+- Find surviving backups even if the live save and its backup counter both disappear. Offer recovery before starting a new camp.
+- Keep recovery points in order when one goes missing. Rebuild a lost counter on the next backup in the same transaction as the save.
+- Compare two 1,000-day campaigns and check rollback, undo and damaged saves across three slots in Chromium. See the [campaign review](docs/M13.25.md).
+
 ## M13.16–20 · Smaller saves and older replays
 
 - Open Reports → Replay archive to revisit up to six older expeditions alongside the four recent reports. See the departure day and crew before watching. Partial accounts still stop where the witness left.

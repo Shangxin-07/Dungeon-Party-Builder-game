@@ -108,6 +108,25 @@ export async function recoveryChecks(page:Page,raw:string){
   await page.locator(".destinations").waitFor();
   await menu();
   assert.match(await current.innerText(),new RegExp("Day "+(day+20)));
+  // A surviving snapshot alone must keep the slot out of new-game startup.
+  await show();
+  const survivor=await latest.locator("strong").innerText();
+  await page.evaluate(()=>new Promise<void>((resolve,reject)=>{
+    const req=indexedDB.open("dpb-campaigns");
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const tx=req.result.transaction(["slots","recovery"],"readwrite");
+      tx.objectStore("slots").delete(1);
+      tx.objectStore("recovery").delete(1);
+      tx.oncomplete=()=>resolve();
+      tx.onabort=()=>reject(tx.error);
+      req.result.close();
+    };
+  }));
+  await page.reload();
+  await page.locator("#save-problem-heading").waitFor();
+  await show();
+  assert.equal(await latest.locator("strong").innerText(),survivor);
   await page.goto(url+"?playtest=town");
   await page.evaluate(()=>new Promise<void>((resolve,reject)=>{
     localStorage.clear();

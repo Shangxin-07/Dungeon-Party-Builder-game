@@ -25,6 +25,23 @@ function remember(n:number,raw:string,stamp?:Stamp){
 
 const range=(n:number)=>IDBKeyRange.bound([n,0],[n,limit-1]);
 
+function validCursor(value:unknown):value is number{
+  return typeof value==="number" && Number.isSafeInteger(value) && value>0;
+}
+
+// Keep the physical positions until after rotation. A missing entry must not
+// shift a newer backup into an older one's place. When the cursor is lost,
+// timestamps are the best evidence available.
+function orderedPoints(values:unknown[],count:unknown){
+  const next=validCursor(count)?count%limit:0;
+  const points=[...values.slice(next),...values.slice(0,next)].filter((v):v is Point=>{
+    const p=v as Partial<Point>|null;
+    return typeof p?.raw==="string" && typeof p.reason==="string" && Number.isFinite(p.at);
+  });
+  if(!validCursor(count))points.sort((a,b)=>a.at-b.at);
+  return points;
+}
+
 // Only fetch the large records when the player opens this slot's history.
 export async function recoveryPoints(n:number){
   await pending;
@@ -32,15 +49,33 @@ export async function recoveryPoints(n:number){
     const tx=db!.transaction(history);
     const table=tx.objectStore(history);
     const count=table.get(n);
-    const entries=table.getAll(range(n));
+    const entries=Array.from({length:limit},(_,i)=>table.get([n,i]));
     tx.onabort=()=>reject(tx.error);
-    tx.oncomplete=()=>{
-      const points=entries.result as Point[];
-      const next=(count.result??0)%limit;
-      resolve([...points.slice(next),...points.slice(0,next)].reverse());
-    };
+    tx.oncomplete=()=>resolve(orderedPoints(entries.map(e=>e.result),count.result).reverse());
   });
 }
+
+function appendPoint(table:IDBObjectStore,n:number,point:Point){
+  const cursor=table.get(n);
+  cursor.onsuccess=()=>{
+    const count:unknown=cursor.result;
+    if(validCursor(count)){
+      table.put(point,[n,count%limit]);
+      table.put(count+1,n);
+      return;
+    }
+    // First write or damaged cursor. Rebuild in this same transaction, so a
+    // failed repair never discards the only surviving history.
+    const entries=table.getAll(range(n));
+    entries.onsuccess=()=>{
+      const prior=orderedPoints(entries.result,count).slice(1-limit);
+      if(entries.result.length)table.delete(range(n));
+      [...prior,point].forEach((p,i)=>table.put(p,[n,i]));
+      table.put(prior.length+1,n);
+    };
+  };
+}
+
 const marker="dpb-indexed";
 let db:IDBDatabase|undefined;
 const slots=new Map<number,string>();
@@ -81,7 +116,7 @@ function open(){
 function read(connection:IDBDatabase,n:number){
   return new Promise<string|null|undefined>((resolve,reject)=>{
     const tx=connection.transaction([store,history]);
-    const count=tx.objectStore(history).get(n);
+    const count=tx.objectStore(history).count(range(n));
     const request=tx.objectStore(store).get(n);
     tx.onabort=()=>reject(tx.error);
     tx.oncomplete=()=>{
@@ -111,12 +146,7 @@ function replace(connection:IDBDatabase,n:number,expected:string|null,raw:string
         backups.delete(range(n));
       }else if(point){
         // Cursor, one ring entry and the live slot commit or roll back together.
-        const cursor=backups.get(n);
-        cursor.onsuccess=()=>{
-          const count=cursor.result??0;
-          backups.put(point,[n,count%limit]);
-          backups.put(count+1,n);
-        };
+        appendPoint(backups,n,point);
       }
       // A deletion marker prevents leftover local copies from reappearing.
       table.put(raw,n);

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.20 · Replay archives** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · **Next up · M13.21–25 · 1,000-day campaign and recovery checks**
+**M13.25 · Campaign recovery** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.26–30 · Initial class training and kit**
 
 ## M13 · A Guild That Endures
 
@@ -48,13 +48,22 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 19 | Keep the original replay keys, crew names and witness boundaries. Check old saves, diary entries, letters, replies and returning from the replay screen. |
 | 20 | [Measure save size and timings](M13.20.md) with matched day-101, 251 and 481 campaigns. Check archive navigation from phone to 4K. |
 
+### M13.21–25 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 21 | Simulate 1,000 days. Compare eleven extra save and reload checkpoints with the same seed and strategy on its usual save schedule. |
+| 22 | Copy and load mature guilds across three independent slots in Chromium. Check recovery layouts at six widths. |
+| 23 | Find surviving backups even when the live record and backup counter are missing. Isolate an unreadable backup and repair the counter on the next write. |
+| 24 | Roll day 1,001 back to day 701, undo the restore and verify both other slots after reload. |
+| 25 | Compare campaign records and archived crews, measure save and replay costs and [record findings](M13.25.md). |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 21–25 | Stress 1,000 days, multiple slots, damaged saves, rollback and history integrity. |
 | 26–30 | Review initial class stats and kit. Test preserving missing HP and mana through training for healthy and injured miners. |
 | 31–35 | Review XP curves, multiclass trade-offs and what makes each class play differently. |
 | 36–40 | Extend meaningful perk choices through level 20 and beyond. Include general, class and advanced options plus earned distinctions for survival, rescues and defeating the dead. |
@@ -76,7 +85,7 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 101–105 | Hold income steady. Compare gold distributions, shares, repairs, gifts, wages, buildings, resurrection and discretionary spending by crew size. |
+| 101–105 | Hold income steady. Compare gold distributions, shares, repairs, gifts, wages, buildings, resurrection and discretionary spending by crew size. Investigate the [seed 7 wage shortfall](M13.25.md) when haul income dries up. |
 | 106–110 | Add meaningful weapon, armour, accessory and material trade-offs. Preserve primary stat gains. |
 | 111–115 | Explore specialist manufacture, advanced enchantments and counter-builds for deep floors. |
 | 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |
@@ -119,7 +128,7 @@ Match seeds, duration and spending policies while varying one factor at a time. 
 
 | At | Review |
 |---|---|
-| 25 | Simulate 1,000 days and recover the guild from backup. |
+| 25 | Complete · [1,000 days and damaged-slot recovery](M13.25.md). |
 | 50 | Start fresh with the tutorial. Allow 200–300 days for the Hearthstone. |
 | 100 | Play 350–500 days through the Coalstone and attempt the Emberstone. |
 | 150 | Review 500 days of stories, repetition, retirement and succession. |
