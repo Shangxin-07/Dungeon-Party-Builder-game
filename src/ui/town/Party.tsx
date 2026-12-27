@@ -26,6 +26,7 @@ import {words,tales,needWords} from "../../sim/town/stories";
 import {voice} from "../../sim/town/voice";
 import {refuses,negotiate,opinion,advancePrice} from "../../sim/town/loyalty";
 import { CrewRequests } from "./Companions";
+import { CrewTactics } from "./CrewTactics";
 /**
  * Party, formation and orders, and the saved parties A and B.
  */
@@ -443,6 +444,7 @@ export function PartyPanel({
         ))}
       </div>
       {party.length ? <LeaderLine town={town} act={act} /> : null}
+      {(party.length>1 || town.orders.signal || town.orders.formation) && <CrewTactics town={town} act={act} party={party}/>}
       {tiesAmong(ix, party).length ? (
         <p className="small muted party-ties">
           Ties:{" "}

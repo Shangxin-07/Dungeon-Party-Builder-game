@@ -10,6 +10,7 @@ import { filedAway, pickAvailable, readyForRotation } from "../../sim/town/parti
 import { ix } from "../game";
 import { Portrait } from "../art/Portrait";
 import { showFold } from "../Fold";
+import { formations, signals } from "../../sim/crewTactics";
 import { partyCommand } from "../../sim/leadership";
 import { OutlookPreview } from "./Outlook";
 import { Badge, Mix } from "./Alignment";
@@ -107,6 +108,10 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
           {p&&<>
             <p>Floor {p.orders.targetFloor} · {heroes.filter(h=>h.row==="front").length} front · {crewLine(ix,t,heroes,"filed",p.leader)}</p>
             <p>{cmd.leader?.name} · Command {cmd.used}/{cmd.command}{p.deputy && p.deputy!==cmd.leader?.id && ' · Deputy '+(heroes.find(h=>h.id===p.deputy)?.name ?? 'unavailable')} · Scouts {heroes.filter(h=>h.classes.scout).length}</p>
+            {(p.orders.formation || p.orders.signal) && <p>{[
+              p.orders.formation && formations[p.orders.formation],
+              p.orders.signal && signals[p.orders.signal],
+            ].filter(Boolean).join(" · ")}</p>}
             {heroes.length>0&&<OutlookPreview town={t} party={heroes} leader={p.leader}/>}
             {heroes.length<p.heroes.length&&<button className="link" onClick={()=>showFold("parties-on-file","filed-"+slot)}>Review missing members &amp; replacements</button>}
             <p>{info?.why||info?.issues[0]}</p>

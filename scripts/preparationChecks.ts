@@ -60,6 +60,14 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
     await page.locator("#party-heading:focus").waitFor();
     assert.equal(await page.locator(".hero-cards:visible").count(),0);
     const pixels=await draft.evaluate(el=>el.clientHeight);
+    const tactics=draft.locator(".tactics");
+    await tactics.locator("summary").click();
+    await tactics.locator("select").first().selectOption("line");
+    await tactics.locator("select").last().selectOption("mark");
+    assert.match(await tactics.innerText(),/Call targets needs/);
+    assert.match(await draft.locator(".draft-summary").innerText(),/Hold the line, Call targets/);
+    await fits("tactics "+width);
+    await tactics.locator("summary").click();
     if(count===10){
       // Ten fighters exceed any starter leader's command. Review must return
       // to the same draft without dispatching or saving a new crew.
@@ -74,6 +82,7 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
       await dialog.waitFor();
       const message=await dialog.innerText();
       assert.ok(message.includes(preview),message);
+      assert.match(message,/Call targets needs/);
       assert.match(message,/Desertion per check/);
       assert.match(message,/at least 130%/);
       for(const h of town.roster.slice(0,count))assert.ok(message.includes(h.name));

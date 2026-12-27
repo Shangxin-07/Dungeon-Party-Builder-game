@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.66–70 · Crew cohesion, formations and shared orders
+
+- Open Formation & shared orders in the crew draft. See which heroes know each other and how many more trips together will unlock signals. Past returns count.
+- Hold the line gives the front row +1 armour with at least two standing in front. Loose ranks gives the back row +1 evasion with both rows standing.
+- A majority of regulars can call targets for +1 accuracy or move on signal for +1 initiative. Substitutes benefit too. Command costs stay the same.
+- Save both choices with the crew. The draft and send warnings explain any missing requirements. Replays show when bonuses take effect or drop out.
+
 ## M13.61–65 · Deputies and emergency command
 
 - Choose a deputy when preparing an expedition or leave succession on Automatic. Saved crews remember the choice.

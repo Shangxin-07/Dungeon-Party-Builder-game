@@ -1,3 +1,4 @@
+import { formations, signals } from "../../sim/crewTactics";
 import { isScouting, isSneaking, type RetreatRule, type StandingOrders } from "../../sim/expedition";
 import { ix } from "../game";
 
@@ -8,6 +9,8 @@ export function orderSummary(orders: StandingOrders): string {
     orders.lair && ix.lair(orders.lair).name,
     orders.clearPercent && `thin ${orders.clearPercent}%`,
     retreatShort(orders.retreat),
+    orders.formation && formations[orders.formation],
+    orders.signal && signals[orders.signal],
     orders.loot === "valuable" && "valuables only",
   ].filter(Boolean).join(", ");
 }

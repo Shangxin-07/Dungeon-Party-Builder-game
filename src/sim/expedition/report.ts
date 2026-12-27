@@ -278,6 +278,7 @@ export interface ExpeditionExtras {
   /** Leave the guild's first expeditions on the original loot ranges. */
   openingLoot?: boolean;
   cover?: Record<string,string>;
+  familiarity?: import("../crewTactics").Familiarity;
   site?: SiteVisit;
   /** Scavenged gear by floor depth. */
   gear?: Readonly<Record<number, readonly CarriedGear[]>>;

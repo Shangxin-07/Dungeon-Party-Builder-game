@@ -265,6 +265,7 @@ export function sameOrders(onFile: StandingOrders, next: StandingOrders): boolea
     a.targetFloor === b.targetFloor &&
     JSON.stringify(a.retreat) === JSON.stringify(b.retreat) &&
     a.loot === b.loot &&
+    a.formation === b.formation && a.signal === b.signal &&
     (a.clearPercent ?? 0) === (b.clearPercent ?? 0) &&
     a.stone === b.stone && a.bearer === b.bearer &&
     a.mission === b.mission &&

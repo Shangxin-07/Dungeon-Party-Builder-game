@@ -7,6 +7,8 @@ import { DEFAULT_ORDERS, runExpedition, type ExpeditionResult } from "../src/sim
 import { createStarterParty, heroSheet } from "../src/sim/hero";
 import { partyCommand } from "../src/sim/leadership";
 import { Expedition } from "../src/sim/expedition/run";
+import { runCombat } from "../src/sim/combat";
+import { crewTactics } from "../src/sim/crewTactics";
 import { chooseClass, gainXp, spendLevelUp, xpForLevel } from "../src/sim/levels";
 import { indexLibrary } from "../src/sim/library";
 import { createRng } from "../src/sim/rng";
@@ -63,6 +65,10 @@ if (process.argv.includes("--rosters")) {
     }
     console.log([level,size,trials,naturalFits,anyFits,(capacity/trials).toFixed(2),(used/trials).toFixed(2),...fits].join(","));
   }
+} else if (process.argv.includes("--archers")) {
+  compareArchers();
+} else if (process.argv.includes("--cohesion")) {
+  compareCohesion();
 } else if (process.argv.includes("--succession")) {
   compareSuccession();
 } else if (process.argv.includes("--veterans")) {
@@ -188,4 +194,55 @@ function compareSuccession() {
     }
   }
   console.table(Object.fromEntries(rows));
+}
+
+// Keep combatants, captain, alignments and seed fixed. Only the orders and
+// number of established crew members change. No familiarity discount.
+function compareCohesion() {
+  const rows=new Map<string, ReturnType<typeof counts>>();
+  for(let seed=1; seed<=trials; seed++) {
+    const party=train(seed).slice(0,8);
+    party.forEach((h,i)=>{h.alignment=i%2?"evil":"neutral";});
+    const captain=party[0]!;
+    captain.lead={trips:25,points:100,courses:2,streak:0,traits:[]};
+    const c=partyCommand(ix,party,captain.id);
+    assert(!c.over);
+    const leader={id:captain.id,desert:c.desert,disobey:c.disobey};
+    for(const [formation,signal,regulars] of [
+      [undefined,undefined,0],["line",undefined,0],["loose",undefined,0],
+      ["line","mark",4],["line","mark",7],["line","mark",8],
+      ["loose","quick",7],["loose","quick",8],
+    ] as const) {
+      const familiar=party.slice(0,regulars).map(h=>h.id);
+      const familiarity=Object.fromEntries(party.map(h=>[h.id,
+        familiar.includes(h.id)?familiar.filter(id=>id!==h.id):[]]));
+      const result=runExpedition(ix,party,{...DEFAULT_ORDERS,targetFloor:floor,core:true,formation,signal},
+        seed,dungeon.floors,{leader,familiarity});
+      const key=[floor,formation??"standard",signal??"none",regulars].join(",");
+      const row=rows.get(key)??counts();
+      record(row,result,party.length);
+      rows.set(key,row);
+    }
+  }
+  console.log(["floor","formation","signal","regulars",...Object.keys(counts())].join(","));
+  for(const [key,row] of rows) console.log([key,...Object.values(row)].join(","));
+}
+
+// Isolate the first attack against a back-row leader. Later hits consume
+// different random rolls once a shot misses, so exclude those.
+function compareArchers() {
+  const party=createStarterParty(ix,heroNames,createRng(1),lineup.slice(0,4));
+  const leader=party.find(h=>h.row==="back")!.id;
+  for(const formation of [undefined,"loose"] as const) {
+    let shots=0, misses=0;
+    const {effects}=crewTactics(party,{...DEFAULT_ORDERS,formation},{});
+    for(let seed=1; seed<=trials; seed++) {
+      const r=runCombat(ix,party,["goblin-archer","goblin-archer"],{seed,leader,bonds:effects});
+      const target=r.fighters.find(f=>f.heroId===leader)!.uid;
+      const shot=r.log.find(e=>e.target===target && (e.kind==="hit" || e.kind==="miss"));
+      if(shot) shots++;
+      if(shot?.kind==="miss") misses++;
+    }
+    console.log(formation??"standard",{shots,misses});
+  }
 }

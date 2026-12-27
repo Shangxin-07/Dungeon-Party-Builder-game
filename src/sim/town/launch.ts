@@ -26,6 +26,7 @@ import { applyKills } from "../dungeon";
 import { fatigueTier } from "../hero";
 import type { Index } from "../library";
 import { betray, passedOver, opinionOfMaster, onTownDuty } from "./loyalty";
+import { familiarLinks } from "../crewTactics";
 import { crewPlan } from "./companions";
 import { applyMorale, nudgeMorale } from "../morale";
 import { type Outing, type ScavengedGear, type TownState, TownError } from "./state";
@@ -102,6 +103,7 @@ export function launch(
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
     openingLoot: t.career ? t.career.launched < 5 : false,
     cover: crew.cover,
+    ...(orders.signal ? { familiarity:familiarLinks(t,t.party) } : {}),
     site: visit,
     gear,
     porters,
@@ -178,6 +180,8 @@ export function launch(
   // party, fresh recruits perhaps, off to clear it too. Parties on file keep theirs.
   delete t.orders.bearer;
   delete t.orders.clearPercent;
+  delete t.orders.formation;
+  delete t.orders.signal;
   // And so is sealing the stairs (M7.16): it uses up what's in the store.
   delete t.orders.seal;
   delete t.orders.stone;

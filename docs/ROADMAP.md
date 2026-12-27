@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.65 · [Emergency command](M13.65.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.66–70 · Cohesion, formations and shared orders**
+**M13.70 · [Crew cohesion](M13.70.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.71–75 · Disobedience, desertion and rebuilding trust**
 
 ## M13 · A Guild That Endures
 
@@ -142,7 +142,17 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 64 | Apply the replacement’s alignment, training and traits to subsequent orders and encounters. Record each handover in the report and replay. |
 | 65 | [Compare matched handovers](M13.65.md) on floors 5 and 7. Check recovery, repeated falls, saves and the preparation flow from phone to 4K. |
 
-**Carry forward.** Test familiarity against earned limits during cohesion work. Recheck the frequency of desertion under Doubted at M13.71–75, including repeated checks on deep trips.
+### M13.66–70 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 66 | Use existing pair histories to count regulars. Show how many shared returns the draft still needs for signals. |
+| 67 | Let new and veteran crews choose Hold the line or Loose ranks. Check the standing rows at each fight. |
+| 68 | Let a majority of regulars call targets or move on signal for everyone, including substitutes. Leave alignment and command costs intact. |
+| 69 | Remember both choices with saved orders. Preview substitutions, warn about inactive orders and report changes in the replay. |
+| 70 | [Compare matched eight-person crews](M13.70.md) on floors 5 and 7 with full and partial lineups. Check save round trips and preparation layouts from phone to 4K. |
+
+**Carry forward.** Recheck the frequency of desertion under Doubted at M13.71–75, including repeated checks on deep trips.
 
 ### Planned work
 
@@ -150,7 +160,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Command and expeditions |
 |---|---|
-| 66–70 | Reward established crews with cohesion, formations and shared orders. Keep temporary substitutes useful. |
 | 71–75 | Revisit disobedience, desertion, Doubted leaders and paths to win back trust. |
 | 76–80 | Measure success, retreat, injuries, deaths and wipes across ten floors. Examine floors 6–7 after the Hearthstone. Preserve earned dominance on familiar floors. |
 | 81–85 | Give terrain and hazards distinct counters in crew selection and kit. |

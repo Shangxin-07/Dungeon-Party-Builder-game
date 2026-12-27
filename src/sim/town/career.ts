@@ -1,3 +1,4 @@
+import { crewTactics, familiarLinks } from "../crewTactics";
 import { commandWarnings, successor, successionLine } from "../leadership";
 import { prepareDeparture } from "./launch";
 import { describeParty, partyAlignment } from "../alignment";
@@ -187,6 +188,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   if (noFront) reasons.push("The back row is exposed.");
   if (noHealing) reasons.push("Nobody carries healing supplies.");
   const command = nextCommand(ix,t);
+  if (t.orders.formation || t.orders.signal) reasons.push(...crewTactics(heroes,t.orders,familiarLinks(t,t.party)).blocked);
   const fallback = command.leader && successor(ix,heroes,command.leader.id,t.deputy);
   if (fallback && (fallback.over || t.deputy)) {
     reasons.push("If " + command.leader!.name + " falls · " + successionLine(fallback) +

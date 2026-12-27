@@ -74,7 +74,7 @@ export function CrewRequests({town,act,crew,all=false}:{town:TownState;act:Act;c
     <summary>{plan.count} completed {plan.count===1?"delve":"delves"} together{plan.boost.length>0?" · +1 morale":""}
       {pairs.length>0?" · Trusted cover (+1 evasion)":""}</summary>
     <p>Every three completed delves, a healthy crew gains 1 morale on its next delve, up to 70.
-      A substitute starts a new count. Resting the whole crew keeps it.</p>
+      A substitute restarts this morale count. Shared returns for signals still count when the regulars reunite.</p>
     {!!plan.boost.length && <p>Morale boost for {plan.boost.map(name).join(", ")}.</p>}
     {!!pairs.length && <p>{pairs.map(([id,other])=>name(other)+" covers "+name(id)).join(". ")}.
       Both must be standing when the fight begins. Does not stack with other tie effects.</p>}

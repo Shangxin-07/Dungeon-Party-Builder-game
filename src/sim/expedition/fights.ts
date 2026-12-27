@@ -2,6 +2,7 @@
  * Rooms and fights: what a room handler can do, which monsters turn up, the
  * fight itself, and the risen who walk the floors.
  */
+import { crewTactics } from "../crewTactics";
 import { foeSheet, runCombat, type Side } from "../combat";
 import { floorPower, levelPower, rollEncounter } from "../encounter";
 import { risenHero, risenName, type Risen } from "../fallen";
@@ -24,6 +25,7 @@ const MOMENT_HURT_PER_FLOOR = 1.3;
 
 /** Rooms and fights. Extended by TripRescue. */
 export class TripFights extends TripCare {
+  private lastTactics?:string;
   protected context(roomId: string): RoomContext {
     return {
       ix: this.ix,
@@ -354,6 +356,16 @@ export class TripFights extends TripCare {
       bonds[h.id] = [{type:"modifyStat", stat:"evasion", amount:1}];
       cover.push(partner.name+" covers "+h.name);
     }
+    let tacticsLine: string | undefined;
+    if(this.orders.formation || this.orders.signal) {
+      const tactics=crewTactics(standing,this.orders,this.extras.familiarity??{});
+      for(const [id,effects] of Object.entries(tactics.effects)) {
+        bonds[id]=[...(bonds[id]??[]),...effects];
+      }
+      const line=[...tactics.notes,...tactics.blocked].join(" · ");
+      if(line && line!==this.lastTactics) tacticsLine=line;
+      this.lastTactics=line;
+    }
     const rivalNames:Record<number,string>={};
     const rematches=new Map<string,number>();
     for(const h of standing){
@@ -386,6 +398,7 @@ export class TripFights extends TripCare {
     this.emit("fight", `${heroes} face ${list(foes.map((f) => f.name))}.`, {
       monsters: foes.map(foeSheet),
     });
+    if (tacticsLine) this.emit("fight",tacticsLine);
     if (cover.length) this.emit("fight", cover.join(". ")+". Trusted cover gives +1 evasion for this fight.");
     for (const r of risen) this.meetRisen(r);
     const carrier = carried && foes[carried.index];
