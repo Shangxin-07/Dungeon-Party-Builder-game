@@ -1,3 +1,4 @@
+import {distinctions} from "./distinctions";
 import { ARCHIVE_LIMIT,packTrip,unpackTrip,type PackedTrip } from "./replayArchive";
 import {populateHomes} from "./town/civilians";
 import {migratePeople} from "./town/migratePeople";
@@ -536,6 +537,11 @@ export function missingContent(ix: Index, town: TownState): string[] {
     for (const id of Object.values(h.equipment)) item(id);
     h.pack.forEach(item);
     for (const id of h.perks) check("perk", ix.perk, id);
+    if (h.distinctions!==undefined && (!Array.isArray(h.distinctions) ||
+      h.distinctions.some(d=>!d || !Object.hasOwn(distinctions,d.id) ||
+        typeof d.deed!=="string" || !Number.isSafeInteger(d.day)) ||
+      new Set(h.distinctions.map(d=>d.id)).size!==h.distinctions.length))
+      out.add("invalid distinction for "+h.name);
     for (const l of h.levelUps ?? []) for (const id of l.offers) check("perk", ix.perk, id);
     check("motivation", ix.motivation, h.motivation);
     check("alignment", ix.alignment, h.alignment);

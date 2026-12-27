@@ -26,9 +26,9 @@ export default defineClass({
   milestones: {
     5: ["eagle-eye", "shadow-step"],
     10: ["deadeye", "pathfinder"],
-    20: ["ghost"],
-    30: ["hunters-instinct"],
-    40: ["quickdraw"],
-    50: ["master-of-the-hunt"],
+    20: ["ghost", "vital-shot"],
+    30: ["hunters-instinct", "slip-the-net"],
+    40: ["quickdraw", "thorn-coat"],
+    50: ["master-of-the-hunt", "untouchable"],
   },
 });

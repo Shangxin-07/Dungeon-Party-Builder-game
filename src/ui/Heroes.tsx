@@ -1,3 +1,4 @@
+import {distinctions} from "../sim/distinctions";
 import {levelSteps} from "./levelSteps";
 import {trainOne} from "./town/trainingPlans";
 import { temperament } from "../sim/temperament";
@@ -101,10 +102,19 @@ export const plural = (tag: string) =>
 
 export function PerkList({ hero }: { hero: Hero }) {
   if (!hero.perks.length) return null;
+  const superseded=new Set(hero.perks.map(id=>ix.perk(id).requiresPerk));
+  const active=hero.perks.filter(id=>!superseded.has(id));
   return (
     <details>
-      <summary>Perks · {hero.perks.map(id=>ix.perk(id).name).join(", ")}</summary>
-      {hero.perks.map(id=><p key={id}><strong>{ix.perk(id).name}</strong> · {ix.perk(id).description}</p>)}
+      <summary>Perks · {hero.perks.length>6?hero.perks.length+" learned":hero.perks.map(id=>ix.perk(id).name).join(", ")}</summary>
+      {active.map(id=>{
+        const perk=ix.perk(id);
+        const next=ix.lib.perks.find(p=>p.requiresPerk===id);
+        let ranks=1;
+        for(let prev=perk.requiresPerk;prev;prev=ix.perk(prev).requiresPerk)ranks++;
+        return <p key={id}><strong>{perk.name}</strong> · {ranks>1 && ranks+" ranks, each granting "}{perk.description}
+          {next&&<small> Next rank from hero level {next.minLevel}.</small>}</p>;
+      })}
     </details>
   );
 }
@@ -238,6 +248,13 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
         <CombatPlan hero={hero}/>
         {!!hero.levelUps.length&&<p>{hero.levelUps.length} waiting · {levelSteps(hero.levelUps[0]!).pending}</p>}
       </section>
+      {!!hero.distinctions?.length&&<section>
+        <h3>Earned distinctions</h3>
+        {hero.distinctions.map(({id,day,deed})=><div key={id}>
+          <strong>{distinctions[id].name} · {distinctions[id].bonus}</strong>
+          <p>Day {day} · {deed}</p>
+        </div>)}
+      </section>}
       {have.map(option=>{
         const {cls,level}=option;
         const bonus=describePassives(classDepth(ix,cls.id,level));
@@ -351,6 +368,10 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
   if (!up.classId) return <ClassPicker hero={hero} town={town} act={act} />;
   const chosen = perk && up.offers.includes(perk) ? perk : undefined;
   const changes = growthChanges(hero,perkPreview(hero,chosen,stat));
+  if(chosen){
+    const conditional=ix.perk(chosen).passives.filter(p=>p.type==="resist"||p.type==="bonusVsTag");
+    if(conditional.length)changes.push(describePassives(conditional));
+  }
   const steps = levelSteps(up);
   const missing = [steps.perk&&!chosen&&"choose a perk",steps.stat&&!stat&&"assign the free point"].filter(Boolean);
   const more = hero.levelUps.length - 1;
@@ -387,6 +408,7 @@ export function LevelUpPicker({ hero, town, act }: { hero: Hero; town: TownState
               <strong>{p.name}</strong>
               {up.wants === id ? <span className="wish"> {hero.name} wants this</span> : null}
               <span className="small muted">{p.description}</span>
+              {p.requiresPerk&&<small>Stacks with {ix.perk(p.requiresPerk).name}</small>}
             </button>
           );
         })}

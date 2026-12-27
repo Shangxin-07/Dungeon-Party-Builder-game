@@ -1,3 +1,4 @@
+import {recogniseReturn} from "./distinctions";
 import {ARCHIVE_LIMIT, archiveTrip} from "../replayArchive";
 import { rememberLineup } from "./lineup";
 import { huntRelief } from "./gateways";
@@ -491,6 +492,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   tidySearch(ix, t);
 
   const saved = recoverCivilian(t, o, cameHome.map(h => h.id));
+  recogniseReturn(t,cameHome,result,saved?.name);
   for (const h of cameHome) tripOutlook(t,h,result.deeds,result,saved?.name);
   const what = {
     returned: "is back",

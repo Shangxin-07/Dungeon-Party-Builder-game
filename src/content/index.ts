@@ -70,6 +70,7 @@ import holyStrikeAbility from "./abilities/holy-strike";
 import layOnHandsAbility from "./abilities/lay-on-hands";
 import blizzardAbility from "./abilities/blizzard";
 import shadowStrikeAbility from "./abilities/shadow-strike";
+import {veteranPerks,veteranMilestones} from "./perks/veterans";
 import fighterMilestones from "./perks/milestones/fighter";
 import mageMilestones from "./perks/milestones/mage";
 import scoutMilestones from "./perks/milestones/scout";
@@ -1018,6 +1019,7 @@ export const perks: readonly PerkDef[] = [
   devoutPerk,
   turnUndeadPerk,
   rallyingVoicePerk,
+  ...veteranPerks, ...veteranMilestones,
   // Milestone perks (DESIGN.md §9), one file per class.
   ...fighterMilestones,
   ...mageMilestones,

@@ -249,6 +249,11 @@ export function validateLibrary(lib: Library): string[] {
   }
 
   for (const p of lib.perks) {
+    if (p.requiresPerk) {
+      const prior=lib.perks.find(x=>x.id===p.requiresPerk);
+      if (!prior || (prior.minLevel??2)>=(p.minLevel??2))
+        err(`perk "${p.id}": requires an earlier rank`);
+    }
     for (const c of p.classes) if (!classIds.has(c)) err(`perk "${p.id}": unknown class "${c}"`);
     passives(`perk "${p.id}"`, p.passives);
     for (const a of p.abilities ?? [])

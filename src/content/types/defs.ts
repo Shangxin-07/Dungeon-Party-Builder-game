@@ -353,6 +353,8 @@ export interface SkillDef {
 }
 
 export interface PerkDef {
+  /** Earlier rank required before this perk can appear. */
+  requiresPerk?: string;
   id: string;
   name: string;
   description: string;

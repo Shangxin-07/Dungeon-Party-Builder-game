@@ -202,6 +202,7 @@ export class BattleEffects extends BattleBase {
         if (target.risenId) this.risenSlain.push(target.risenId);
         this.emit({
           kind: "killed",
+          ...(target.tags.includes("undead") ? {undeadSlain:target.name} : {}),
           actor: source?.uid,
           target: target.uid,
           text: `${target.name} is slain.`,

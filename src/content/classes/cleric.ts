@@ -26,9 +26,9 @@ export default defineClass({
   milestones: {
     5: ["blessed-hands", "shield-of-faith"],
     10: ["holy-light", "sanctuary"],
-    20: ["saintly"],
-    30: ["bulwark-of-faith"],
-    40: ["radiant"],
-    50: ["living-saint"],
+    20: ["saintly", "keep-the-faith"],
+    30: ["bulwark-of-faith", "morning-prayer"],
+    40: ["radiant", "long-vigil"],
+    50: ["living-saint", "temple-warden"],
   },
 });

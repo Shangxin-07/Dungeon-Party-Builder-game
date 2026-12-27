@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.36–40 · Veterans and earned distinctions
+
+- General veteran perks open at hero level 8 and class paths at 11. Each path has five ranks. Each rank adds its bonus to the previous ones. The Growth tab shows the next rank’s minimum level.
+- Advanced and hybrid classes get their own techniques alongside inherited choices. Fighters, Scouts, Mages and Clerics now choose between two milestone perks at class levels 20, 30, 40 and 50.
+- Coming home after being downed, helping bring someone home or landing the killing blow on an undead enemy earns a permanent distinction. Growth shows the deed, day and bonus. The hero records the deed in their diary. Each distinction is earned once and costs no perk choice.
+
 ## M13.31–35 · Choosing a class level
 
 - Open Growth to see the next three XP targets. A worked example shows how far 100 base XP goes on the selected floor with town bonuses and coaching.

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.35 · Class progression** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.36–40 · High-level perks and earned distinctions**
+**M13.40 · Veteran perks and distinctions** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.41–45 · Career branches**
 
 ## M13 · A Guild That Endures
 
@@ -78,13 +78,24 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 34 | Explain the actual combat priorities after a choice, preserve row and equipment and distinguish known abilities from new ones. |
 | 35 | Compare previews against class decisions and return awards. Check the Growth panel and class picker in Chromium from 320 to 3,840 pixels. |
 
+### M13.36–40 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 36 | Expand general offers with seven five-rank paths. Ranks open at hero levels 8, 13, 18, 24 and 30 and require the preceding rank. Use the level being spent for queued choices. |
+| 37 | Open class paths at hero level 11, then use the same gates as general ranks. Add three paths per base class and an alternative at each level 20, 30, 40 and 50 milestone. |
+| 38 | Give each advanced and hybrid class two dedicated paths. Feature a specialist option when available and retain inherited eligibility. |
+| 39 | Record Back on My Feet (+1 resist), No One Left Below (+4 medicine) and Rest in Peace (+5% damage against undead) on qualifying expedition returns. Preserve the first deed and day independently of level loss. |
+| 40 | Show ranks and distinctions under Growth. Test perk choices to level 50, specialist offers, kill credit, rescues, survival, save integrity and level loss. Review stacked bonuses during the M13.46–50 balance runs. |
+
+**Coalstone check.** With six heroes taking the first offer and spending free points on END, opening both general and class paths at level 8 gave level 12 parties 25 wins from 35 encounters. Moving the first class rank to 11 gave 23 wins from 37 at level 12 and 36 from 37 at level 14. These runs used the same 50 seeds per level and excluded parties that never reached the heart. Recheck the high level 14 success rate against other builds during M13.46–50.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 36–40 | Extend meaningful perk choices through level 20 and beyond. Include general, class and advanced options plus earned distinctions for survival, rescues and defeating the dead. |
 | 41–45 | Explore career branches for fighters, clerics, mages and scouts. Compare Guardian, Hospitaller, Elementalist and Dungeon Delver against hybrid paths such as Paladin and Spellblade. |
 | 46–50 | Simulate class and gear combinations, then play a fresh campaign through the Hearthstone. |
 

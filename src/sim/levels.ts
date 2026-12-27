@@ -57,7 +57,8 @@ export function perkPool(
   return ix.lib.perks
     .filter((p) => !hero.perks.includes(p.id) && !special.has(p.id))
     .filter((p) => !p.classes.length || p.classes.includes(classId) || parents.some(id=>p.classes.includes(id)))
-    .filter((p) => (p.minLevel ?? 2) <= hero.level)
+    .filter((p) => !p.requiresPerk || hero.perks.includes(p.requiresPerk))
+    .filter((p) => (p.minLevel ?? 2) <= (hero.levelUps[0]?.level ?? hero.level))
     .map((p) => ({
       id: p.id,
       weight: p.classes.length ? l.classPerkWeight : 1,
@@ -128,7 +129,10 @@ function rollOffers(ix: Index, hero: Hero, up: LevelUp, rng: Rng): void {
       // From class level three reserve one slot for an eligible class perk.
       const featured = !up.offers.length && levelIn(hero,classId)>=3
         ? pool.filter(p=>ix.perk(p.id).classes.length) : [];
-      const choices = featured.length ? featured : pool;
+      // A specialist should see their own techniques before inherited ones.
+      const own = !up.offers.length && ix.cls(classId).requires?.classLevels
+        ? pool.filter(p=>ix.perk(p.id).classes.includes(classId)) : [];
+      const choices = own.length ? own : featured.length ? featured : pool;
       let roll = rng.next() * choices.reduce((s, p) => s + p.weight, 0);
       const i = Math.max(
         0,
