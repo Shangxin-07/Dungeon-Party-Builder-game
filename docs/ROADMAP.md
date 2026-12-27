@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.15 · Rolling recovery snapshots** · [Save audit](M13.5.md) · **Next up · M13.16–20 · History storage and replay archives**
+**M13.20 · Replay archives** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · **Next up · M13.21–25 · 1,000-day campaign and recovery checks**
 
 ## M13 · A Guild That Endures
 
@@ -38,13 +38,22 @@ A guild should outlive its founders. Give veterans distinct careers, let the dep
 
 Browser recovery points share storage with their slot. Keep external backups. If a daily point exceeds the quota, prioritise the live save and notify the player. If a deliberate replacement cannot preserve its predecessor, cancel the replacement. The local fallback remains file-only for backups.
 
+### M13.16–20 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 16 | Save the latest trip by reference when it matches a recent report. Preserve differing legacy accounts and receipts. |
+| 17 | Compress completed reports in version 54 exports. Reuse unchanged reports across autosaves and validate compressed data on read. |
+| 18 | Keep four actionable debriefs and a rolling archive of six older replays. Open archived reports on demand without changing active orders or settlement. |
+| 19 | Keep the original replay keys, crew names and witness boundaries. Check old saves, diary entries, letters, replies and returning from the replay screen. |
+| 20 | [Measure save size and timings](M13.20.md) with matched day-101, 251 and 481 campaigns. Check archive navigation from phone to 4K. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 16–20 | Remove duplicate expedition data, archive replay history and measure load and save time. Preserve letters, diaries and links to the past. |
 | 21–25 | Stress 1,000 days, multiple slots, damaged saves, rollback and history integrity. |
 | 26–30 | Review initial class stats and kit. Test preserving missing HP and mana through training for healthy and injured miners. |
 | 31–35 | Review XP curves, multiclass trade-offs and what makes each class play differently. |

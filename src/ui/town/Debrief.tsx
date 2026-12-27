@@ -14,7 +14,9 @@ import { runeHits, runeTotals } from "../../sim/equipment";
  * each with its own debrief and a replay.
  */
 import { onShowTarget } from "../Fold";
-import { useLayoutEffect, useState } from "react";
+import { unpackTrip, type ArchivedTrip } from "../../sim/replayArchive";
+import { missingContent } from "../../sim/save";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { stoneOrder, timeBelow } from "../../sim/expedition";
 import {
   HAUL_RULES,
@@ -109,6 +111,13 @@ export function DebriefPanel({
   const choices = { ...haulPlan(ix, town), ...picked };
   if (!trips.length && !waiting.length) return null;
   const key = (t: TripReport) => tripKey(trips[0]!) + "/" + tripKey(t);
+  const prefix=trips.length?tripKey(trips[0]!)+"/":"";
+  const selectReport=(k?:string)=>{
+    setPick(k?prefix+k:undefined);
+    requestAnimationFrame(()=>document.getElementById("debrief-heading")?.focus());
+  };
+  const entry=town.replayArchive?.find(a=>prefix+a.key===pick);
+  if(entry)return <ArchiveReport entry={entry} town={town} onWatch={onWatch} select={selectReport}/>;
   const trip = trips.find(t => key(t) === pick) ??
     firstDebrief(trips);
   const latest = trips.filter(t=>t.back===trip?.back);
@@ -137,6 +146,15 @@ export function DebriefPanel({
             requestAnimationFrame(()=>document.getElementById("debrief-heading")?.focus());
           }}>Day {t.back??t.day} · {t.name??"Expedition"} · {t.account?"Partial account":"Debrief"}<small>{t.party.map(h=>h.name).join(", ")}</small></button>
           <button className="link" onClick={()=>onWatch(t)}>Watch it</button>
+        </div>)}
+      </details>}
+      {!!town.replayArchive?.length&&<details className="report-index replay-archive">
+        <summary>Replay archive · {town.replayArchive.length} older {town.replayArchive.length===1?"report":"reports"}</summary>
+        {[...town.replayArchive].reverse().map(a=><div key={a.key}>
+          <button type="button" className="btn" onClick={()=>selectReport(a.key)}>
+            Day {a.day} · {a.name??"Expedition"}{a.witness?" · Witness · "+a.witness:""}
+            <small>{a.heroes.join(", ")}</small>
+          </button>
         </div>)}
       </details>}
       {grouped&&<section className="report-picker" aria-label="Reports from the same day">
@@ -168,6 +186,32 @@ export function DebriefPanel({
       {body}
     </section>
   );
+}
+
+// Archive entries cannot reopen orders or include the current haul.
+function ArchiveReport({entry,town,onWatch,select}:{
+  entry:ArchivedTrip;town:TownState;onWatch:(trip:TripReport)=>void;select:(key?:string)=>void;
+}){
+  const trip=useMemo(()=>{
+    try{
+      const report=unpackTrip(entry.report);
+      if(tripKey(report)!==entry.key || entry.day!==report.day ||
+        missingContent(ix,{...town,trips:[report],lastTrip:undefined}).length)return;
+      return report;
+    }catch{return;}
+  },[entry,town]);
+  const final=trip?.account && (town.trips.find(t=>!t.account&&t.seed===trip.seed&&t.day===trip.day)
+    ?? town.replayArchive?.find(a=>!a.witness&&a.day===trip.day&&a.key===trip.seed+":"));
+  return <section id={"trip-"+entry.key} className="panel debrief archived-report" aria-labelledby="debrief-heading">
+    <h2 id="debrief-heading" tabIndex={-1}>Replay archive · Day {entry.day}</h2>
+    <button type="button" className="btn" onClick={()=>select()}>Recent reports</button>
+    {trip?<><p>{summary(trip)}</p>
+      <p>{entry.heroes.join(", ")}</p>
+      <button type="button" className="btn btn-main" onClick={()=>onWatch(trip)}>Watch the trip</button>
+      {final&&<button type="button" className="btn" onClick={()=>select("key" in final?final.key:tripKey(final))}>Read full report</button>}
+      {!trip.account&&<TripTown trip={trip}/>}
+    </>:<p role="alert">This replay cannot be opened. Try an earlier recovery point. The other reports are still available.</p>}
+  </section>;
 }
 
 /** One trip's tally: each line opens to the detail. */

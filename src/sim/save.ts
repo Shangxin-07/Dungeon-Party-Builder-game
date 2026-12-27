@@ -1,3 +1,4 @@
+import { ARCHIVE_LIMIT,packTrip,unpackTrip,type PackedTrip } from "./replayArchive";
 import {populateHomes} from "./town/civilians";
 import {migratePeople} from "./town/migratePeople";
 import {recoverLinks} from "./town/people";
@@ -20,7 +21,7 @@ import { rollBackstory } from "./backstory";
 import { addNewFloors, addNewHearts, newDungeon } from "./dungeon";
 import { rollPersonality, type Hero } from "./hero";
 import type { Index } from "./library";
-import { TOWN_VERSION, tidyFreeHires, type TownState } from "./town";
+import { TOWN_VERSION, tidyFreeHires, type TownState, type TripReport } from "./town";
 import { storyDue } from "./town/story";
 
 /** What goes in an exported save file. */
@@ -29,7 +30,7 @@ export interface SaveFile {
   version: number;
   /** ISO time it was written. */
   savedAt: string;
-  town: TownState;
+  town: Omit<TownState,"trips"> & {trips:(PackedTrip|TripReport)[]; lastTripIndex?:number};
 }
 
 /** A short description of a save, for the save slots list. */
@@ -301,6 +302,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   41: (_ix, old) => ({...old,version:42}),
   42: (_ix, old) => ({...old,version:43}),
   43: (_ix, old) => ({...old,version:44}),
+  53: (_ix, old) => ({...old,version:54}), // The wire format now shares the latest report.
   52: (_ix, old) => ({...old,version:53}), // Additional spending controls are opt-in.
   51: (_ix, old) => ({...old,version:52}), // Desks keep their existing assignments.
   50: (_ix, old) => ({...old,version:51}), // Workshop targets start off.
@@ -422,6 +424,31 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
+  // Validate the visible index without opening every historical replay.
+  const archive=t.replayArchive;
+  if(archive!==undefined && (!Array.isArray(archive) || archive.length>ARCHIVE_LIMIT ||
+    archive.some(a=>!a || typeof a.key!=="string" || !Number.isInteger(a.day) ||
+      (a.name!==undefined && typeof a.name!=="string") ||
+      (a.witness!==undefined && typeof a.witness!=="string") ||
+      !Array.isArray(a.heroes) || a.heroes.some(name=>typeof name!=="string")))){
+    throw new Error("The replay archive index is damaged. Try an earlier recovery point.");
+  }
+  if(Array.isArray(t.trips)){
+    t.trips=t.trips.map(unpackTrip);
+    const ref=town.lastTripIndex;
+    if(ref!==undefined){
+      if(typeof ref!=="number" || !Number.isInteger(ref) || !t.trips[ref] || t.lastTrip)
+        throw new Error("The latest expedition reference is invalid.");
+      t.lastTrip=t.trips[ref];
+      delete town.lastTripIndex;
+    }else{
+      // Older files duplicated this report. Do not merge a distinct account
+      // or receipt merely because the crew, seed or day is the same.
+      const latest=t.trips.at(-1);
+      if(latest && t.lastTrip && latest!==t.lastTrip &&
+         JSON.stringify(latest)===JSON.stringify(t.lastTrip))t.lastTrip=latest;
+    }
+  }
   // Not a change of shape, so no new version: just un-stick saves where a
   // starting recruit was signed as a porter (see tidyFreeHires).
   tidyFreeHires(t);
@@ -435,11 +462,13 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
 }
 
 export function exportSave(town: TownState, now: Date): string {
+  const ref=town.lastTrip?town.trips.indexOf(town.lastTrip):-1;
   const file: SaveFile = {
     game: "dungeon-party-builder",
     version: town.version,
     savedAt: now.toISOString(),
-    town,
+    town:{...town,trips:town.trips.map(packTrip),
+      ...(ref>=0?{lastTrip:undefined,lastTripIndex:ref}:{})},
   };
   return JSON.stringify(file);
 }
@@ -558,7 +587,7 @@ export function missingContent(ix: Index, town: TownState): string[] {
   }
   // History the town screen shows: the last trip and recent raids.
   // Trips heard of (M7.02 keeps a few) and parties still out.
-  const trips = [...(town.trips ?? []), ...(town.lastTrip ? [town.lastTrip] : [])];
+  const trips = new Set([...(town.trips ?? []), ...(town.lastTrip ? [town.lastTrip] : [])]);
   for (const trip of [...trips, ...(town.outings ?? [])]) {
     trip.party.forEach(hero);
     trip.result.kills.forEach(monster);

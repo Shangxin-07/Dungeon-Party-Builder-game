@@ -1,3 +1,4 @@
+import {ARCHIVE_LIMIT, archiveTrip} from "../replayArchive";
 import { rememberLineup } from "./lineup";
 import { huntRelief } from "./gateways";
 import { experienceRate } from "../progression";
@@ -92,7 +93,12 @@ export function remember(t: TownState, m: Memorial): void {
 
 /** Keep a finished trip for the debrief and the replay. */
 export function keepTrip(t: TownState, report: TripReport): void {
-  t.trips = [...t.trips, report].slice(-TRIP_HISTORY);
+  const reports=[...t.trips,report];
+  if(reports.length>TRIP_HISTORY){
+    const retired=reports.slice(0,-TRIP_HISTORY).map(archiveTrip);
+    t.replayArchive=[...(t.replayArchive??[]),...retired].slice(-ARCHIVE_LIMIT);
+  }
+  t.trips=reports.slice(-TRIP_HISTORY);
   t.lastTrip = report;
 }
 

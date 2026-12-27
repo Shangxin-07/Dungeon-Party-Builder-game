@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.16–20 · Smaller saves and older replays
+
+- Open Reports → Replay archive to revisit up to six older expeditions alongside the four recent reports. See the departure day and crew before watching. Partial accounts still stop where the witness left.
+- The archive travels with save files and recovery points. Older campaigns build it as new reports arrive. Trips already discarded by earlier versions cannot be recovered.
+- Finished trips are compressed and the most recent report is stored once. Letters, diaries, replies and current haul decisions stay with the guild.
+- This version opens older saves. Keep an earlier file if you plan to return to an older game version.
+
 ## M13.11–15 · Rolling recovery points
 
 - Open Save or Load and expand Recovery points under a guild to review up to three earlier saves. Check the day, gold, hero count and reason before restoring or downloading one.

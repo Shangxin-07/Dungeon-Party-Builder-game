@@ -3,7 +3,7 @@
  */
 import type { ItemDef } from "../../content/types";
 import type { EquipSlot } from "../../sim/hero";
-import type { TownState, TripReport } from "../../sim/town";
+import type { TownState } from "../../sim/town";
 import { DERIVED_LABELS } from "../Watch";
 
 export const SLOT_NAMES: Record<EquipSlot, string> = {
@@ -55,4 +55,4 @@ export function tally(ids: readonly string[]): [string, number][] {
 export type Act = (f: (t: TownState) => TownState) => void;
 
 /** A trip report's key. A deserter's account shares its trip's seed: tell them apart. */
-export const tripKey = (t: TripReport) => `${t.seed}:${t.account?.by ?? ""}`;
+export {reportKey as tripKey} from "../../sim/replayArchive";
