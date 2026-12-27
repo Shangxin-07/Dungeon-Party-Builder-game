@@ -40,6 +40,7 @@ export type ClassKind = "base" | "advanced" | "combo" | "camp";
 /** The icon sheets (M8, DESIGN.md §19.4), with their grids: a cell counts across, then down. */
 export const ICON_SHEETS = {
   classes: { cols: 4, rows: 3 },
+  careers: { cols: 4, rows: 1 },
   "monsters-1": { cols: 4, rows: 3 },
   "monsters-2": { cols: 4, rows: 2 },
   weapons: { cols: 4, rows: 4 },
@@ -353,6 +354,8 @@ export interface SkillDef {
 }
 
 export interface PerkDef {
+  /** Earlier rank required before this perk can appear. */
+  requiresPerk?: string;
   id: string;
   name: string;
   description: string;

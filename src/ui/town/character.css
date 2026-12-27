@@ -123,3 +123,23 @@
 .hero-diary input[type=search] {box-sizing:border-box;width:100%;padding:.65rem;background:#101d29;color:inherit;border:1px solid #73889c;border-radius:.4rem;font:inherit}
 .hero-diary label {display:flex;gap:.5rem;align-items:center;min-height:44px}
 .hero-diary strong {color:#ffdd9c}
+
+.career-paths {grid-column:1/-1}
+.career-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));
+  align-items:start;
+  gap:.75rem;
+  margin-top:.7rem;
+}
+.career-grid article {padding:.7rem;border:1px solid #4b6176;border-radius:.5rem;background:#101c29}
+.career-grid summary {min-height:44px;padding:.65rem 0;color:#ffdfa4;cursor:pointer}
+.character .command-breakdown {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.45rem;
+}
+.character .command-breakdown span {
+  display:flex;justify-content:space-between;gap:.4rem;background:#101e2d;padding:.4rem .6rem;border-radius:.35rem;
+}
+.character .command-breakdown b,.character .command-course strong {color:#ffdfa4}
+.character .command-course {border-left:3px solid #dba957;padding:.55rem .85rem;background:#152535;margin:.6rem 0}
+.character .command-course button {margin:.4rem 0;min-height:44px;max-width:100%;white-space:normal}

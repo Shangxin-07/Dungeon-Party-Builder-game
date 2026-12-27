@@ -21,6 +21,7 @@ export function crewComparison(t: TownState, saved: SavedParty, next: SavedParty
         </div>)}
       </div>
       <small>Led by {leader?.name ?? "—"}
+        {" · Deputy " + (members.find(h=>h.id===file.deputy && h.id!==leader?.id)?.name ?? "automatic")}
         {file.porters.length > 0 && " · Porters "+file.porters.map(id=>hero(id)?.name).join(", ")}
       </small>
       <div className="small compare-orders">{orderSummary(file.orders)}</div>

@@ -123,6 +123,7 @@ export { kitOut, kitParty, packSupplies, equip, unequip, packItem, unpackItem, s
 export {
   toggleParty,
   setLeader,
+  setDeputy,
   setOrders,
   savedParty,
   partyLetter,

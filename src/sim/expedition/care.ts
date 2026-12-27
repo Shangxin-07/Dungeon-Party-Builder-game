@@ -31,6 +31,7 @@ export class TripCare extends TripBase {
     if (hero.hp === 0) {
       hero.condition = "downed";
       this.emit("trap", `${hero.name} goes down!`);
+      this.reviewCommand();
     }
   }
 
@@ -42,6 +43,7 @@ export class TripCare extends TripBase {
       hero.condition = "ok";
       this.carried.delete(hero.id);
       this.emit("medicine", `${hero.name} is back on their feet.`);
+      this.reviewCommand();
     }
     return hero.hp - before;
   }

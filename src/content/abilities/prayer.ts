@@ -5,7 +5,7 @@ export default defineAbility({
   id: "prayer",
   name: "Prayer of Mending",
   description: "Restores HP to one ally, including the caster. Can get a downed ally back on their feet.",
-  verb: "prays over",
+  verb: "prays over {target}",
   target: "ally",
   cost: 6,
   tags: ["spell", "holy", "heal"],

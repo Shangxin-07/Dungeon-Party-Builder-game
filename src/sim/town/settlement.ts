@@ -452,6 +452,7 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
     t.rotationPair=updateRotation(t,p.heroes,kept);
     p.heroes=kept;
     if(p.leader===id)delete p.leader;
+    if(p.deputy===id)delete p.deputy;
   }
   leaveGuild(t,id);
   tidyWork(t);

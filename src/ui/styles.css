@@ -1389,6 +1389,16 @@ sup.down {
   margin: 0.4rem 0;
 }
 
+.tactics-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .8rem;
+}
+.tactics-options label { display: grid; align-content: start; gap: .4rem; min-width: 0; }
+.tactics-options select { width: 100%; min-height: 44px; }
+.tactics summary { min-height: 44px; align-content: center; }
+.deputy { margin-block: .5rem; }
+.deputy select { max-width: 100%; min-height: 44px; }
 .command select {
   max-width: 100%;
 }

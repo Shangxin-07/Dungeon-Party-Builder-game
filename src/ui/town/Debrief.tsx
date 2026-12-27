@@ -307,6 +307,12 @@ function Debrief({
             : ""}
         </p>
       ) : null}
+      {!trip.account && r.log.some(e=>e.handover) && <section className="guild-plan">
+        <strong>Change of command</strong>
+        {r.log.map((e,i)=>e.handover && <p key={i}>Floor {e.floor} · {e.text}{" "}
+          <button type="button" className="btn" onClick={()=>onWatch(trip,i+1)}>Replay handover</button>
+        </p>)}
+      </section>}
       {r.intel?.length &&
       (r.outcome === "returned" || r.outcome === "retreated") &&
       !trip.account ? (

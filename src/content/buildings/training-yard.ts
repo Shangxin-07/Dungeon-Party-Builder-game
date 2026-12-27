@@ -5,7 +5,7 @@ export default defineBuilding({
   id: "training-yard",
   name: "Training Yard",
   group: "guild",
-  blurb: "Sparring dummies and a sand pit. Heroes resting in town still get better.",
+  blurb: "Sparring dummies and a sand pit. Heroes resting in town still get better. Veteran leaders can take command courses under Growth.",
   startLevel: 0,
   levels: [
     {

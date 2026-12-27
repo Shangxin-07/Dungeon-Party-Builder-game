@@ -19,7 +19,7 @@ export default [
   }),
   definePerk({
     id: "elementalist",
-    name: "Elementalist",
+    name: "Elemental Affinity",
     description: "Mage 10: +4 spell power; takes 25% less fire and cold damage.",
     classes: ["mage"],
     passives: [

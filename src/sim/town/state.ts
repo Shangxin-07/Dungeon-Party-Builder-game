@@ -191,6 +191,7 @@ export interface Outing {
   porters: string[];
   /** Who led it (M7.05). */
   leader?: string;
+  deputy?: string;
   /** Deserters who have made it home (M7.05): no longer away with it. */
   deserted?: string[];
   seed: number;
@@ -364,6 +365,7 @@ export interface TownState {
    * in the party: the hero with the best Leadership leads.
    */
   leader?: string;
+  deputy?: string;
   orders: StandingOrders;
   records: Record<string, HeroRecord>;
   memorial: Memorial[];
@@ -412,7 +414,7 @@ export interface TownState {
   parties: SavedParty[];
   /** Only a manual edit for this selection can override a quick send. */
   editedFor?: string[];
-  restoreCrew?: {heroes:string[]; selected:string[]; leader?:string};
+  restoreCrew?: {heroes:string[]; selected:string[]; leader?:string; deputy?:string};
   /** Bodies brought home, waiting for the Temple or the Graveyard (DESIGN.md §10). */
   bodies: Body[];
   /** Guild mates the dungeon kept, risen as the undead. */
@@ -574,6 +576,7 @@ export interface SavedParty {
   porters: string[];
   /** Its leader (M7.05), if the player picked one. */
   leader?: string;
+  deputy?: string;
   /** Orders for this party, without any rescue (that belongs to the moment). */
   orders: StandingOrders;
 }

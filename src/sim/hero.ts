@@ -1,3 +1,4 @@
+import {distinctions, type Distinction} from "./distinctions";
 /**
  * Heroes: the persistent state of a party member between fights, including
  * their personality (motivation, likes, favourite building, morale) and
@@ -66,6 +67,7 @@ export interface Hero {
   /** Primary stats before gear and perks. */
   stats: StatBlock;
   perks: string[];
+  distinctions?: Distinction[];
   equipment: Partial<Record<EquipSlot, string>>;
   /** Carried consumables and loot, by item id. */
   pack: string[];
@@ -152,6 +154,8 @@ export interface Hero {
 
 /** A leader's record (M7.05): trips led, Leadership earned by it, and traits. */
 export interface LeaderRecord {
+  /** Permanent Training Yard courses completed in order. Older saves start at zero. */
+  courses?: number;
   trips: number;
   /** Leadership points earned by leading (added to the skill). */
   points: number;
@@ -254,6 +258,10 @@ export function heroPassives(ix: Index, hero: Hero, trace?: ModifierSource[]): P
     const item = ix.item(id);
     // A weapon in the off hand only gives its second blow.
     if (slot !== "offhand" || item.slot !== "weapon") add(item.name, ...item.passives ?? []);
+  }
+  for (const d of hero.distinctions ?? []) {
+    const medal=distinctions[d.id];
+    add(medal.name,medal.effect);
   }
   for (const id of hero.perks) {
     const perk = ix.perk(id);

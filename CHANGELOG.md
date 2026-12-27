@@ -2,6 +2,64 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.71–75 · Desertion and rebuilding trust
+
+- Each follower faces at most one desertion check on a trip and one command refusal check per floor. A handover or return climb cannot repeat those checks. Low morale can still cause a separate refusal.
+- The send dialog shows individual chances and the chance someone deserts if everyone faces a check together. A departure frees command immediately.
+- The leader in charge when someone deserts earns Doubted. Bring a crew home safely within command to clear it faster. Growth and preparation explain how, and the news reports progress.
+- Deputies who take over can earn trust back without gaining a second full trip of leadership practice.
+
+## M13.66–70 · Crew cohesion, formations and shared orders
+
+- Open Formation & shared orders in the crew draft. See which heroes know each other and how many more trips together will unlock signals. Past returns count.
+- Hold the line gives the front row +1 armour with at least two standing in front. Loose ranks gives the back row +1 evasion with both rows standing.
+- A majority of regulars can call targets for +1 accuracy or move on signal for +1 initiative. Substitutes benefit too. Command costs stay the same.
+- Save both choices with the crew. The draft and send warnings explain any missing requirements. Replays show when bonuses take effect or drop out.
+
+## M13.61–65 · Deputies and emergency command
+
+- Choose a deputy when preparing an expedition or leave succession on Automatic. Saved crews remember the choice.
+- Preview command if the leader falls. The new leader’s alignment, experience, training and traits determine whether the survivors follow orders.
+- A steady handover halves the chance of retreating in panic. The replacement keeps command for the trip, even if the captain recovers.
+- The trip report names each replacement and links to the handover in the replay.
+
+## M13.56–60 · Veteran leadership
+
+- Leaders earn +1 command after leading 10 trips and another +1 after 25. Earlier trips count, including those in existing saves.
+- Open Growth → Leadership to take Marching Orders or Company Drill. Each course gives a permanent point of command. Check the price and new limit before paying.
+- Rallying Voice, Watch Captain and Shield Captain share one extra point after 10 trips led. Inspiring still stacks. Alignment costs and Doubted still apply.
+- See how much command comes from skill, practice, courses, perks and traits. The expedition draft flags affordable courses when the leader is short.
+
+## M13.51–55 · Leading larger crews
+
+- Compared crews of four, six, eight and ten on the Hearthstone and Coalstone routes. Tested how alignment and command affect the chances of bringing everyone back.
+- Replayed the same Hearthstone departure under each available leader. The reports separate deaths, desertions and heroes who fail to get home alone.
+- Added checks for half-point command costs, Trusted, Inspiring and Doubted. This review leaves live command limits and save data unchanged.
+
+## M13.46–50 · Career and equipment balance review
+
+- Tested four specialist careers, both hybrid routes and four weapon conditions or grades against matching encounters. Checked the Coalstone approach and the cost of winning with casualties.
+- Followed a fresh camp through the Hearthstone and into the Coal Halls. Added repeatable campaign checks for career choices and alternate outcomes from the same departure.
+- Recorded the findings for future tuning. This review leaves hero abilities, equipment bonuses and existing saves unchanged.
+
+## M13.41–45 · Career branches
+
+- After ten levels in one trade, a Fighter can become a Guardian, a Cleric a Hospitaller, a Mage an Elementalist and a Scout a Dungeon Delver. Each path has a stat and building requirement, two ranked perk paths and a choice at class level five.
+- Open Growth → Class paths to compare specialists and hybrids. Check requirements, abilities and milestone perks before spending a level. Your hero keeps their equipment, formation and previous abilities.
+- The Mage level 10 perk is now called Elemental Affinity. Existing heroes keep its bonuses. Corrected the combat wording for Prayer of Mending and Lay on Hands.
+
+## M13.36–40 · Veterans and earned distinctions
+
+- General veteran perks open at hero level 8 and class paths at 11. Each path has five ranks. Each rank adds its bonus to the previous ones. The Growth tab shows the next rank’s minimum level.
+- Advanced and hybrid classes get their own techniques alongside inherited choices. Fighters, Scouts, Mages and Clerics now choose between two milestone perks at class levels 20, 30, 40 and 50.
+- Coming home after being downed, helping bring someone home or landing the killing blow on an undead enemy earns a permanent distinction. Growth shows the deed, day and bonus. The hero records the deed in their diary. Each distinction is earned once and costs no perk choice.
+
+## M13.31–35 · Choosing a class level
+
+- Open Growth to see the next three XP targets. A worked example shows how far 100 base XP goes on the selected floor with town bonuses and coaching.
+- Preview a different class to see who sets combat tactics and how long the next milestone in your main class would have to wait. The preview credits levels you have already earned and warns if the milestone would fall beyond level 50.
+- A Mage who already knows Frost Lance now sees Blizzard as the new spell at Frost Mage 1. The class preview also follows the same tie rules as the actual promotion.
+
 ## M13.26–30 · A miner’s first trade
 
 - Healthy miners now start their new class at full HP and mana. A miner missing 8 HP before training still needs 8 HP afterwards. Injuries and fatigue carry over too.

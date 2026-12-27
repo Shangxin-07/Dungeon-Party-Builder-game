@@ -1,3 +1,5 @@
+import {counts, record, risk} from "./commandTrials";
+import {careers} from "../src/content/classes/careers";
 import {checkpoint} from "./campaignCheckpoint";
 import {writeFileSync} from "node:fs";
 import {setCore,cantReachCore} from "../src/sim/town/core";
@@ -35,6 +37,7 @@ import {cantQueue,canWork,chainQuote,queueChain,benchOf} from "../src/sim/town/w
  *   npm run days -- --policy 1 --clear 50           # thin floor 1 out by half each trip
  *   npm run days -- --policy 2 --porters 2          # keep two porters (trained when the party is short)
  *   npm run days -- --policy 2 --build --parties    # two fixed parties, sending whichever is fresher
+ *   npm run days -- --campaign --gate-opening --policy push --build --specialists # follow single-trade careers
  *   npm run days -- --policy 2 --build --multiclass # each hero picks up a second class (and any combo)
  *   npm run days -- --camp --policy 1 --build       # start at the mining camp (the opening)
  *   npm run days -- --policy climb --build --days 120 # go deeper as the party levels up (floors 4-5)
@@ -125,6 +128,7 @@ import {
   sealsNow,
   settleByRule,
   nextCommand,
+  setLeader,
   type HaulRule,
   type TownState,
   type TripReport,
@@ -454,10 +458,12 @@ function step(t: TownState): TownState {
         const hero = findHero(t, h.id)!;
         const open = openClasses(ix, hero, built(t));
         const pick =
+          (flag("specialists") && open.find(o=>careers.some(c=>c.id===o.cls.id))) ||
           (multiclass &&
             (open.find((o) => !o.level && (o.cls.kind ?? "base") !== "base") ??
               (Object.keys(hero.classes).length < 2 ? open.find((o) => !o.level) : undefined))) ||
           open.find((o) => o.cls.id === hero.classId)!;
+        if(flag("specialists") && !pick.level)console.log("Career", t.day, hero.name, pick.cls.name);
         t = chooseLevelClass(ix, t, h.id, pick.cls.id);
         up = findHero(t, h.id)!.levelUps[0]!;
       }
@@ -700,6 +706,51 @@ function step(t: TownState): TownState {
       seal:undefined,stone:undefined,core:undefined,lair:undefined});
     if (cantLaunch(ix,t)) return rest(ix,t,heroNames);
   }
+  // Replay only after the policy commits. No trial state or results inform orders.
+  if (t.orders.core && flag("leader-trials")) {
+    const trials=Number(arg("leader-trials"));
+    if(!Number.isSafeInteger(trials)||trials<1)throw new Error("Supply a positive leader trial count.");
+    const picked=nextCommand(ix,t).leader?.id;
+    for(const id of t.party){
+      const variant=setLeader(ix,t,id);
+      const c=nextCommand(ix,variant);
+      const leader=c.leader!;
+      const details={day:t.day,floor:t.orders.targetFloor,name:leader.name,picked:id===picked,
+        alignment:leader.alignment,traits:leader.lead?.traits.map(x=>x.id)??[],
+        limit:c.command,used:c.used,over:c.over,risk:risk(c)};
+      const blocked=cantLaunch(ix,variant);
+      if(blocked){
+        console.log("Leader trials",JSON.stringify({...details,blocked}));
+        continue;
+      }
+      const results=counts();
+      for(let seed=1;seed<=trials;seed++){
+        const copy=structuredClone(variant);
+        copy.seed=seed;
+        const r=launch(ix,copy,heroNames).outings.at(-1)!.result;
+        record(results,r,t.party.length);
+      }
+      console.log("Leader trials",JSON.stringify({...details,...results}));
+    }
+  }
+  if (t.orders.core && flag("heart-trials")) {
+    const trials=Number(arg("heart-trials"));
+    if(!Number.isSafeInteger(trials)||trials<1)throw new Error("Supply a positive heart trial count.");
+    let reached=0,shut=0,intact=0,withDeaths=0,withDeserters=0;
+    for(let seed=1;seed<=trials;seed++){
+      const copy=structuredClone(t);
+      copy.seed=seed;
+      const r=launch(ix,copy,heroNames).outings.at(-1)!.result;
+      if(r.core)reached++;
+      if(r.core?.shut){
+        shut++;
+        if(r.party.some(h=>h.condition==="dead"))withDeaths++;
+        if(r.deserters?.length)withDeserters++;
+        if(!r.deserters?.length && r.party.every(h=>h.condition==="ok") && r.party.length===t.party.length)intact++;
+      }
+    }
+    console.log("Heart trials",JSON.stringify({day:t.day,floor:t.orders.targetFloor,trials,reached,shut,intact,withDeaths,withDeserters}));
+  }
   if (nextCommand(ix, t).over > 0) tally.overCommand++;
   return launch(ix, t, heroNames);
 }
@@ -930,6 +981,11 @@ function play(seed: number, print: boolean) {
         tally.materials[id] = (tally.materials[id] ?? 0) + n;
       tally.injuries += Object.keys(trip.injuries ?? {}).length;
       tally.putDown += trip.result.risenSlain.length;
+    }
+    if(flag("specialists") && !first.hearthstone && t.dungeon.hearts.hearthstone?.shut){
+      first.hearthstone={day:t.day,gold:t.gold,roster:t.roster.map(h=>[h.name,h.level,h.classes]),
+        overCommand:tally.overCommand-initialOver,deserters:tally.deserted-initialDeserted};
+      if(stressDir)t=checkpoint(ix,t,stressDir);
     }
     // Every trip that set off (some are never heard of again).
     tally.trips += t.outings.filter((o) => o.left === t.day && !launched.has(o.id)).length;

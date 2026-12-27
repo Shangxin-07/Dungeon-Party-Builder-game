@@ -26,6 +26,7 @@ import {words,tales,needWords} from "../../sim/town/stories";
 import {voice} from "../../sim/town/voice";
 import {refuses,negotiate,opinion,advancePrice} from "../../sim/town/loyalty";
 import { CrewRequests } from "./Companions";
+import { CrewTactics } from "./CrewTactics";
 /**
  * Party, formation and orders, and the saved parties A and B.
  */
@@ -46,7 +47,8 @@ import {
 } from "../../sim/expedition";
 import { knownLairs, lairSlain, partyStealth, sneakChance } from "../../sim/stealth";
 import { heroSheet, heroTitle } from "../../sim/hero";
-import { commandIssue, traitsOf } from "../../sim/leadership";
+import { commandCourse } from "../../sim/town/commandTraining";
+import { commandIssue, doubtLeft, rebuildAdvice, successor, successionLine, traitsOf } from "../../sim/leadership";
 import {
   cantLaunch, buyPrice, shopStock, retainerBill, owedTotal,
   kitParty,
@@ -56,6 +58,7 @@ import {
   fmtCommand,
   nextCommand,
   setLeader,
+  setDeputy,
   setRow,
   launchWarnings,
   partyOnFile,
@@ -441,6 +444,7 @@ export function PartyPanel({
         ))}
       </div>
       {party.length ? <LeaderLine town={town} act={act} /> : null}
+      {(party.length>1 || town.orders.signal || town.orders.formation) && <CrewTactics town={town} act={act} party={party}/>}
       {tiesAmong(ix, party).length ? (
         <p className="small muted party-ties">
           Ties:{" "}
@@ -1222,10 +1226,13 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
   const cmd = nextCommand(ix, town);
   const party = town.party.map((id) => town.roster.find((h) => h.id === id)!).filter(Boolean);
   if (!cmd.leader) return null;
+  const training = cmd.used > cmd.command ? commandCourse(ix,town,cmd.leader.id) : undefined;
   const traits = traitsOf(ix, cmd.leader).filter(t => !t.unruly);
-  return (
+  const captain = cmd.leader;
+  const backup = successor(ix, party, captain.id, town.deputy);
+  return (<>
     <div className={`command small${cmd.over > 0 ? " warn" : ""}`}>
-      <label title="The leader's Leadership (CHA + WIL, and better with every trip they lead) sets how many heroes they can lead well. Cunning monsters go for the leader first.">
+      <label title="Leadership, trips led, courses, perks and traits set command. Cunning monsters go for the leader first.">
         Led by{" "}
         <select
           value={cmd.leader.id}
@@ -1261,6 +1268,32 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
       ) : (
         <span className="muted"> · within command.</span>
       )}
+      {!!doubtLeft(captain) && <div>{rebuildAdvice}</div>}
+      {training?.course && !training.blocked && <div>
+        {cmd.leader.name} → Growth → {training.course.name} · {training.course.price} gold.
+        {" "}After training {cmd.used}/{cmd.command+1} command.
+        {cmd.over>1 && " Crew still unruly."}
+      </div>}
     </div>
+    {backup && <div className="deputy small">
+      <label>Deputy{" "}
+        <select value={town.deputy === backup.leader?.id ? town.deputy : ""}
+          onChange={e => {
+            const id = e.target.value;
+            act(t => setDeputy(ix,t,id || undefined));
+          }}>
+          <option value="">Automatic</option>
+          {party.filter(h => h.id !== captain.id && !h.porter).map(h =>
+            <option key={h.id} value={h.id}>{h.name}</option>)}
+        </select>
+      </label>
+      <div className={backup.over ? "warn" : "muted"}>If {captain.name} falls · {successionLine(backup)}</div>
+      <details><summary>How succession works</summary>
+        The deputy takes charge after the fight or hazard and keeps command until home.
+        If nobody is named or the deputy is down, the crew chooses the best fit among those still standing.
+        Command depends on who survives. A steady handover halves the chance of turning back in panic.
+      </details>
+    </div>}
+  </>
   );
 }

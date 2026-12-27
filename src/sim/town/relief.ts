@@ -29,7 +29,7 @@ export function rescueCrew(ix: Index, town: TownState) {
 export function prepareSearch(ix: Index,town: TownState,id: string,mission: "recover"|"rescue") {
   const party = rescueCrew(ix,town).map(h => h.id);
   if (!party.length) throw new TownError("No fit rescuers at home.");
-  const t = planRescue(ix,{...town, party, leader:undefined, porters:[], editedFor:undefined,
+  const t = planRescue(ix,{...town, party, leader:undefined, deputy:undefined, porters:[], editedFor:undefined,
     orders:{...town.orders,targetFloor:1,lair:undefined,seal:undefined}},id,mission);
   return t;
 }
@@ -55,6 +55,7 @@ export function fillLoss(ix:Index,town:TownState,slot:number,from:string,to:stri
   const file = t.parties[slot]!;
   file.heroes = file.heroes.map(id => id===from ? to : id);
   if (file.leader === from) delete file.leader;
+  if (file.deputy === from) delete file.deputy;
   const gear = town.bodies.find(b=>b.hero.id===from)?.gear;
   if (inherit && gear) {
     for (const slot of ["weapon","armor","offhand"] as const) {

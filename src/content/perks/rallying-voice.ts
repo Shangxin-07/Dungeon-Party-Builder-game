@@ -4,7 +4,7 @@ import { definePerk } from "../types";
 export default definePerk({
   id: "rallying-voice",
   name: "Rallying Voice",
-  description: "+2 CHA and +10 Leadership: the party takes bad news better, and follows further.",
+  description: "+2 CHA and +10 Leadership. After 10 trips led, +1 command shared with other command perks.",
   classes: ["cleric"],
   passives: [
     { type: "modifyStat", stat: "CHA", amount: 2 },

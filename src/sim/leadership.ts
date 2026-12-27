@@ -25,13 +25,24 @@ export function traitsOf(ix: Index, h: Hero): TraitDef[] {
   return out;
 }
 
-/** How many heroes this hero can lead well, from their Leadership and traits. */
+/** Trip history also credits leaders from saves made before M13.60. */
+export function commandBreakdown(ix: Index, h: Hero) {
+  const rules = ix.lib.leadership;
+  const leadership = leadershipOf(ix, h);
+  let base = 0;
+  for (const row of rules.command) if (leadership >= row.from) base = row.command;
+  const trips = h.lead?.trips ?? 0;
+  const practice = rules.practice.filter(n => trips >= n).length;
+  const nextPractice = rules.practice.find(n => trips < n);
+  const courses = Math.max(0, Math.min(rules.courses.length, Math.trunc(h.lead?.courses ?? 0)));
+  const perk = trips >= rules.practice[0]! && rules.commandPerks.some(id => h.perks.includes(id)) ? 1 : 0;
+  const traits = traitsOf(ix,h).reduce((sum,t) => sum + (t.command ?? 0), 0);
+  const total = Math.max(1, base + practice + courses + perk + traits);
+  return { leadership, base, trips, practice, nextPractice, courses, perk, traits, total };
+}
+
 export function commandOf(ix: Index, h: Hero): number {
-  const value = leadershipOf(ix, h);
-  let command = 0;
-  for (const row of ix.lib.leadership.command) if (value >= row.from) command = row.command;
-  for (const t of traitsOf(ix, h)) command += t.command ?? 0;
-  return Math.max(1, command);
+  return commandBreakdown(ix,h).total;
 }
 
 /** Command a hero costs under this leader: by alignment step (the leader costs nothing). */
@@ -86,10 +97,11 @@ export interface Command {
 export function partyCommand(ix: Index, party: readonly Hero[], chosen?: string): Command {
   const rules = ix.lib.leadership;
   const leader = pickLeader(ix, party, chosen);
+  const rating = leader && commandBreakdown(ix,leader);
   const out: Command = {
     leader,
-    leadership: leader ? leadershipOf(ix, leader) : 0,
-    command: leader ? commandOf(ix, leader) : 0,
+    leadership: rating?.leadership ?? 0,
+    command: rating?.total ?? 0,
     used: 0,
     over: 0,
     costs: {},
@@ -138,6 +150,8 @@ export interface LeaderTrip {
   lostSomeone: boolean;
   bigWin: boolean;
   deserted: boolean;
+  steadyReturn?: boolean;
+  desertedUnderRelief?: boolean;
 }
 
 /**
@@ -159,14 +173,15 @@ export function afterLeading(
   lead.trips++;
   lead.points += rules.perTrip * (before >= rules.slowAbove ? rules.slowShare : 1);
   // Traits that fade count this trip off.
-  for (const t of lead.traits) if (t.left !== undefined) t.left--;
+  for (const t of lead.traits) if (t.left !== undefined)
+    t.left -= t.id==="doubted" && trip.steadyReturn ? 2 : 1;
   lead.traits = lead.traits.filter((t) => t.left === undefined || t.left > 0);
 
   const events: LeaderEvent[] = [];
   if (trip.lostSomeone) {
     lead.streak = 0;
     events.push("lostSomeone");
-  } else if (!trip.deserted) {
+  } else if (!trip.deserted && !trip.desertedUnderRelief) {
     lead.streak++;
     if (lead.streak >= rules.streak) {
       lead.streak = 0;
@@ -176,6 +191,28 @@ export function afterLeading(
   if (trip.bigWin) events.push("bigWin");
   if (trip.deserted) events.push("deserted");
 
+  return awardTraits(ix,lead,leader,events,day,party,rng);
+}
+
+export function doubtLeft(h:Hero) {
+  return h.lead?.traits.find(t=>t.id==="doubted")?.left ?? 0;
+}
+
+/** An acting leader can earn back trust or lose it without a second trip of practice. */
+export function reliefDesertion(ix:Index, hero:Hero, day:number, party:string, rng:Rng) {
+  const record = hero.lead ??= {trips:0,points:0,streak:0,traits:[]};
+  return awardTraits(ix,record,hero,["deserted"],day,party,rng);
+}
+
+export function steadyRelief(hero:Hero) {
+  const doubt=hero.lead?.traits.find(t=>t.id==="doubted");
+  if (!hero.lead || !doubt?.left) return;
+  doubt.left--;
+  if (!doubt.left) hero.lead.traits=hero.lead.traits.filter(t=>t!==doubt);
+}
+
+function awardTraits(ix:Index, lead:LeaderRecord, leader:Hero, events:LeaderEvent[], day:number, party:string, rng:Rng) {
+  const rules=ix.lib.leadership;
   const gained: TraitDef[] = [];
   for (const ev of events) {
     if (!rng.chance(rules.traitChance[ev])) continue;
@@ -208,11 +245,11 @@ function rollTrait(ix: Index, leader: Hero, ev: LeaderEvent, rng: Rng): TraitDef
 }
 
 /** Capacity is independent of temporary unrest. Never describe Doubted as a smaller cap. */
-export function commandIssue(c: Command): string {
+export function commandIssue(c: Command, projected = false): string {
   const left = c.leader?.lead?.traits.find(t => t.id === "doubted")?.left;
   const excess = Math.max(0, c.used - c.command);
   return [
-    excess ? excess + " over command" : "",
+    excess ? (projected ? "would need " + excess + " more command" : excess + " over command") : "",
     c.over > excess ? "Doubted" + (left == null ? "" : " for " + left + (left === 1 ? " more trip" : " more trips")) +
       " (+" + (c.over - excess) + " unrest)" : "",
   ].filter(Boolean).join(" · ");
@@ -220,6 +257,13 @@ export function commandIssue(c: Command): string {
 
 function percent(n: number) {
   return n > 0 && n < 0.001 ? "<0.1%" : Math.round(n * 1000) / 10 + "%";
+}
+
+export const rebuildAdvice = "To clear Doubted faster, lead at least one companion within command. Visit a room and complete the trip with everyone standing, no handover and no disobedience. This counts as two trips.";
+
+export function groupRisk(c:Command) {
+  const chance=1-Object.values(c.desert).reduce((stay,risk)=>stay*(1-risk),1);
+  return "Chance someone deserts if all followers face a check together · " + percent(chance) + ".";
 }
 
 /** Checks run in marching order and stop after one desertion. These are per-check odds. */
@@ -242,7 +286,26 @@ export function commandWarnings(ix: Index, party: Hero[], chosen?: string): stri
     c.leader.name + " · Command " + c.used + "/" + c.command + " · " + commandIssue(c) +
       ". This crew is unruly. Heroes may ignore orders or desert and never return.",
     "Desertion per check · " + [...groups].map(([chance,names]) => names.join(", ") + " " + chance).join(" · "),
+    groupRisk(c),
     "Before a variant, shard-bearer or fight at least " + percent(ix.lib.leadership.desert.badFight) +
-      " of usual strength, conscious followers are checked in order. At most one leaves per fight. " + advice,
+      " of usual strength, each at-risk follower is checked once per trip. At most one leaves per fight. " +
+      "Command refusal is checked once per follower per floor. " + advice,
+    ...(doubtLeft(c.leader) ? [rebuildAdvice] : []),
   ];
+}
+
+/** Choose from those still on their feet. A named deputy takes precedence.
+ * Otherwise minimise unrest, then favour spare command and Leadership.
+ * An exact tie keeps marching order. */
+export function successor(ix: Index, party: readonly Hero[], fallen: string, deputy?: string) {
+  const standing = party.filter(h => h.id !== fallen && !h.porter && h.condition === "ok" && h.hp > 0);
+  const appointed = standing.find(h => h.id === deputy);
+  if (appointed) return partyCommand(ix, standing, appointed.id);
+  return standing.map(h => partyCommand(ix, standing, h.id))
+    .sort((a,b) => a.over - b.over ||
+      (b.command - b.used) - (a.command - a.used) || b.leadership - a.leadership).at(0);
+}
+
+export function successionLine(c: Command) {
+  return `${c.leader!.name} · Command ${c.used}/${c.command} · ${commandIssue(c,true) || "within command"}`;
 }

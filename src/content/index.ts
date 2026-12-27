@@ -62,6 +62,8 @@ import clericClass from "./classes/cleric";
 import spellbladeClass from "./classes/spellblade";
 import paladinClass from "./classes/paladin";
 import frostMageClass from "./classes/frost-mage";
+import {careers} from "./classes/careers";
+import {careerAbilities,closeRanksStatus} from "./abilities/careers";
 import assassinClass from "./classes/assassin";
 import minerClass from "./classes/miner";
 import flameBladeAbility from "./abilities/flame-blade";
@@ -70,6 +72,7 @@ import holyStrikeAbility from "./abilities/holy-strike";
 import layOnHandsAbility from "./abilities/lay-on-hands";
 import blizzardAbility from "./abilities/blizzard";
 import shadowStrikeAbility from "./abilities/shadow-strike";
+import {veteranPerks,veteranMilestones} from "./perks/veterans";
 import fighterMilestones from "./perks/milestones/fighter";
 import mageMilestones from "./perks/milestones/mage";
 import scoutMilestones from "./perks/milestones/scout";
@@ -659,6 +662,7 @@ export const classes: readonly ClassDef[] = [
   paladinClass,
   frostMageClass,
   assassinClass,
+  ...careers,
   // The opening's camp class (DESIGN.md §8): held until the camp is, then swapped.
   minerClass,
 ];
@@ -881,6 +885,7 @@ export const abilities: readonly AbilityDef[] = [
   heatBlastAbility,
   callTheClutchAbility,
   flameBladeAbility,
+  ...careerAbilities,
   arcaneWardAbility,
   holyStrikeAbility,
   layOnHandsAbility,
@@ -896,6 +901,7 @@ export const abilities: readonly AbilityDef[] = [
 export const statuses: readonly StatusDef[] = [
   poisonedStatus,
   markedStatus,
+  closeRanksStatus,
   sunderedStatus,
   bleedingStatus,
   webbedStatus,
@@ -1018,6 +1024,7 @@ export const perks: readonly PerkDef[] = [
   devoutPerk,
   turnUndeadPerk,
   rallyingVoicePerk,
+  ...veteranPerks, ...veteranMilestones,
   // Milestone perks (DESIGN.md §9), one file per class.
   ...fighterMilestones,
   ...mageMilestones,

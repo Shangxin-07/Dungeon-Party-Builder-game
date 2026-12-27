@@ -23,9 +23,9 @@ export default defineClass({
   milestones: {
     5: ["weapon-master", "iron-hide"],
     10: ["veteran", "slayer"],
-    20: ["juggernaut"],
-    30: ["unbreakable"],
-    40: ["warlord"],
-    50: ["legend-of-the-pit"],
+    20: ["juggernaut", "hold-fast"],
+    30: ["unbreakable", "breach-leader"],
+    40: ["warlord", "last-rampart"],
+    50: ["legend-of-the-pit", "living-fortress"],
   },
 });

@@ -14,6 +14,7 @@ export function leaveGuild(t: TownState, id: string): void {
   t.party = t.party.filter((x) => x !== id);
   t.porters = t.porters.filter((x) => x !== id);
   if (t.leader === id) delete t.leader;
+  if (t.deputy === id) delete t.deputy;
 }
 
 /** Take anyone who has left the guild off the posts, desks and benches. */

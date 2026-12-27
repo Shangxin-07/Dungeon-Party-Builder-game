@@ -29,6 +29,7 @@ export function toggleParty(ix: Index, town: TownState, heroId: string): TownSta
   if (t.party.includes(heroId)) {
     t.party = t.party.filter((id) => id !== heroId);
     if (t.leader === heroId) delete t.leader;
+    if (t.deputy === heroId) delete t.deputy;
   } else {
     // No cap on heroes (M7.10): the leader's command decides how well they go together.
     t.party.push(heroId);
@@ -42,7 +43,21 @@ export function toggleParty(ix: Index, town: TownState, heroId: string): TownSta
  */
 export function setLeader(_ix: Index, town: TownState, heroId: string): TownState {
   if (!town.party.includes(heroId)) throw new TownError("Only someone in the party can lead it.");
-  return { ...town, leader: heroId, editedFor: [...town.party] };
+  const t = { ...town, leader: heroId, editedFor: [...town.party] };
+  if (t.deputy === heroId) delete t.deputy;
+  return t;
+}
+
+export function setDeputy(ix: Index, town: TownState, id?: string): TownState {
+  if (id && !town.party.includes(id)) throw new TownError("Choose a deputy from this crew.");
+  const crew = town.party.flatMap(member => findHero(town,member) ?? []);
+  if (id && !crew.some(h=>h.id===id && !h.porter)) throw new TownError("Only an adventurer can be deputy.");
+  if (id && pickLeader(ix,crew,town.leader)?.id === id) throw new TownError("Choose someone other than the leader.");
+  const t = { ...town, editedFor: [...town.party] };
+  if (id) t.deputy = id;
+  else delete t.deputy;
+  if (t.restoreCrew) t.restoreCrew = {...t.restoreCrew, deputy:id};
+  return t;
 }
 
 export function setOrders(_ix: Index, town: TownState, orders: StandingOrders): TownState {
@@ -92,7 +107,7 @@ export function freePartyName(town: TownState): string {
  * Keep the current party, porters and orders on file in a slot. Any number
  * can be kept (M9.03): the slot after the last adds a new one.
  */
-export function saveParty(_ix: Index, town: TownState, slot: number, name?: string): TownState {
+export function saveParty(ix: Index, town: TownState, slot: number, name?: string): TownState {
   if (slot < 0 || slot > town.parties.length) throw new TownError("No such party on file.");
   protectAway(town,slot);
   if (!town.party.length) throw new TownError("Pick some heroes first.");
@@ -101,11 +116,13 @@ export function saveParty(_ix: Index, town: TownState, slot: number, name?: stri
   // Sealing the stairs (M7.16) is a one-off: it isn't kept on file.
   const { seal: _seal, stone: _stone, bearer: _bearer, ...orders } = ordinaryOrders(t.orders);
   const old = t.parties[slot];
+  const captain = pickLeader(ix,t.party.flatMap(id=>findHero(t,id) ?? []),t.leader);
   t.parties[slot] = {
     name: name?.trim() || old?.name || freePartyName(t),
     heroes: [...t.party],
     porters: [...t.porters],
     ...(t.leader && t.party.includes(t.leader) ? { leader: t.leader } : {}),
+    ...(t.deputy && t.party.includes(t.deputy) && t.deputy !== captain?.id ? { deputy: t.deputy } : {}),
     orders,
   };
   return t;
@@ -181,6 +198,7 @@ export function pickAvailable(ix:Index,t:TownState,slot:number){
   draft.porters=draft.porters.filter(ready);
   if(!draft.party.length)throw new TownError("Nobody is ready. Wait or pick a different crew.");
   if(draft.leader&&!draft.party.includes(draft.leader))delete draft.leader;
+  if(draft.deputy&&!draft.party.includes(draft.deputy))delete draft.deputy;
   return draft;
 }
 
@@ -198,9 +216,11 @@ export function pickParty(ix: Index, town: TownState, slot: number): TownState {
   delete t.restoreCrew;
   t.party = heroes.filter((h) => !h.porter).map((h) => h.id);
   t.porters = porters.slice(0, ix.lib.town.porters.slots).map((h) => h.id);
-  if(t.party.length<p.heroes.length) rememberLineup(t,p.heroes,p.leader);
+  if(t.party.length<p.heroes.length) rememberLineup(t,p.heroes,p.leader,p.deputy);
   if (p.leader && t.party.includes(p.leader)) t.leader = p.leader;
   else delete t.leader;
+  if (p.deputy && t.party.includes(p.deputy)) t.deputy = p.deputy;
+  else delete t.deputy;
   const { rescue, mission } = t.orders;
   t.orders = rescue ? { ...ordinaryOrders(p.orders), rescue, mission } : { ...p.orders };
   const floor = searchFloor(t);
@@ -245,6 +265,7 @@ export function sameOrders(onFile: StandingOrders, next: StandingOrders): boolea
     a.targetFloor === b.targetFloor &&
     JSON.stringify(a.retreat) === JSON.stringify(b.retreat) &&
     a.loot === b.loot &&
+    a.formation === b.formation && a.signal === b.signal &&
     (a.clearPercent ?? 0) === (b.clearPercent ?? 0) &&
     a.stone === b.stone && a.bearer === b.bearer &&
     a.mission === b.mission &&
@@ -254,7 +275,7 @@ export function sameOrders(onFile: StandingOrders, next: StandingOrders): boolea
 
 /**
  * What differs between the party being picked and a party on file with the
- * same heroes (M9.21, #120): orders, porters, leader. Empty when they match.
+ * same heroes (M9.21, #120): orders, porters, leader and deputy. Empty when they match.
  */
 export function fileDrift(ix: Index, town: TownState, onFile: SavedParty): string[] {
   const out: string[] = [];
@@ -269,6 +290,8 @@ export function fileDrift(ix: Index, town: TownState, onFile: SavedParty): strin
   const picked = town.leader && town.party.includes(town.leader) ? town.leader : undefined;
   const saved = onFile.leader && town.party.includes(onFile.leader) ? onFile.leader : undefined;
   if (pickLeader(ix, crew, saved)?.id !== pickLeader(ix, crew, picked)?.id) out.push("leader");
+  const deputy = town.deputy === pickLeader(ix,crew,picked)?.id ? undefined : town.deputy;
+  if (onFile.deputy !== deputy) out.push("deputy");
   return out;
 }
 

@@ -4,6 +4,7 @@
  * fights.ts (rooms and fights), rescue.ts (lost parties and porters) and
  * run.ts (the trip from start to finish).
  */
+import { commandIssue, partyCommand, successor } from "../leadership";
 import type { FloorPressure } from "../dungeon";
 import { type Body } from "../fallen";
 import { heroSheet, type Hero } from "../hero";
@@ -85,8 +86,10 @@ export class TripBase {
   protected secrets = { found: 0, missed: 0 };
   /** True while rolling a hidden cache's loot, so its items are marked. */
   protected searching = false;
-  /** Hero id → floor they last refused to turn back on (once per floor each). */
-  protected refused = new Map<string, number>();
+  /** A change of leader or a return climb must not give the same risk another roll. */
+  protected refused = new Set<string>();
+  protected orderChecks = new Set<string>();
+  protected desertionChecks = new Set<string>();
   /** Alignment in the dungeon (DESIGN.md §7): deeds done, gifts earned, fights talked out of. */
   protected deeds: NonNullable<import("./report").ExpeditionResult["deeds"]> = { goodDeeds: 0, evilDeeds: 0 };
   protected gifts: { gold: number; news: string }[] = [];
@@ -101,7 +104,34 @@ export class TripBase {
   protected bigWins = 0;
   protected leaderFell = false;
   /** The leader just went down: the next order check, the party may lose heart. */
-  protected leaderShaken = false;
+  protected leaderShaken?: string;
+  protected stableHandover = false;
+
+  /** Resolve a fall after combat or a hazard. A revived captain joins the
+   * followers until home. Never change the caller's departure snapshot. */
+  protected reviewCommand(): void {
+    const old = this.extras.leader;
+    if (!old || this.wiped) return;
+    const captain = this.party.find(h => h.id === old.id);
+    if (!captain) return;
+    const fell = captain.condition !== "ok";
+    if (!fell && !this.leaderFell && !this.deserters.length) return;
+    const c = fell ? successor(this.ix, this.party, old.id, old.deputy)
+      : partyCommand(this.ix, this.conscious(), old.id);
+    if (!c?.leader) return;
+    this.extras = {...this.extras, leader: {
+      deputy: fell ? undefined : old.deputy,
+      id: c.leader.id, desert: c.desert, disobey: c.disobey, retreatEarly: c.retreatEarly,
+    }};
+    this.stableHandover = !c.over;
+    if (!fell) return;
+    this.leaderFell = true;
+    this.leaderShaken = captain.name;
+    const state = captain.condition === "dead" ? "has died" : "is down";
+    const role = c.leader.id === old.deputy ? "Deputy " : "";
+    this.emit("leader", `${captain.name} ${state}. ${role}${c.leader.name} takes command · ${c.used}/${c.command} · ${commandIssue(c) || "within command"}.`,
+      {handover:{from:old.id,to:c.leader.id,used:c.used,limit:c.command,unrest:c.over}});
+  }
   /** The party just ran from something it couldn't hurt (M7.07): it heads home. */
   protected withdrawal?:string;
   protected fledFrom?: string;

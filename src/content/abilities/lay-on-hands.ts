@@ -5,7 +5,7 @@ export default defineAbility({
   id: "lay-on-hands",
   name: "Lay on Hands",
   description: "Once a fight: a big heal on one ally, no mana needed.",
-  verb: "lays hands on",
+  verb: "lays hands on {target}",
   target: "ally",
   perFight: 1,
   tags: ["heal"],

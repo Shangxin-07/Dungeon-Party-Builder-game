@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.30 · First class training** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.31–35 · XP, multiclassing and class identity**
+**M13.75 · [Command and recovery](M13.75.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.76–80 · Ten-floor expedition balance**
 
 ## M13 · A Guild That Endures
 
@@ -68,24 +68,108 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 29 | Show the actual row and retained gear separately from the class shopping list. Explain why a Scout with a pick starts in front. |
 | 30 | Test all four classes, low HP, empty mana, store-only equipment, save round trips, automatic training and guided onboarding. Check the comparison at phone through 4K widths. |
 
+### M13.31–35 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 31 | [Review XP pacing](M13.35.md) through level 50. Show remaining and lifetime XP for the next three levels. |
+| 32 | Explain a sample expedition award for the selected floor using the return rules for depth, town bonuses and coaching. |
+| 33 | Preview the main class and the earliest primary milestone delayed by another class. Account for queued levels and the level cap. |
+| 34 | Explain the actual combat priorities after a choice, preserve row and equipment and distinguish known abilities from new ones. |
+| 35 | Compare previews against class decisions and return awards. Check the Growth panel and class picker in Chromium from 320 to 3,840 pixels. |
+
+### M13.36–40 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 36 | Expand general offers with seven five-rank paths. Ranks open at hero levels 8, 13, 18, 24 and 30 and require the preceding rank. Use the level being spent for queued choices. |
+| 37 | Open class paths at hero level 11, then use the same gates as general ranks. Add three paths per base class and an alternative at each level 20, 30, 40 and 50 milestone. |
+| 38 | Give each advanced and hybrid class two dedicated paths. Feature a specialist option when available and retain inherited eligibility. |
+| 39 | Record Back on My Feet (+1 resist), No One Left Below (+4 medicine) and Rest in Peace (+5% damage against undead) on qualifying expedition returns. Preserve the first deed and day independently of level loss. |
+| 40 | Show ranks and distinctions under Growth. Test perk choices to level 50, specialist offers, kill credit, rescues, survival, save integrity and level loss. Review stacked bonuses during the M13.46–50 balance runs. |
+
+**Coalstone check.** With six heroes taking the first offer and spending free points on END, opening both general and class paths at level 8 gave level 12 parties 25 wins from 35 encounters. Moving the first class rank to 11 gave 23 wins from 37 at level 12 and 36 from 37 at level 14. These runs used the same 50 seeds per level and excluded parties that never reached the heart. Recheck the high level 14 success rate against other builds during M13.46–50.
+
+### M13.41–45 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 41 | Guardian · Fighter 10, END 16 and Training Yard. Protect the formation and weaken dangerous attackers. |
+| 42 | Hospitaller · Cleric 10, WIL 16 and Temple. Treat critical wounds and restore a wounded crew. |
+| 43 | Elementalist · Mage 10, INT 16 and Library. Exploit studied fire and cold weaknesses. Preserve the original Mage perk as Elemental Affinity. |
+| 44 | Dungeon Delver · Scout 10, PER 16 and Watchtower. Expose weak points, daze groups and develop scouting, appraisal and carrying capacity. |
+| 45 | Compare [specialist and hybrid routes](M13.45.md) under Growth. Check class access, inherited abilities, specialist perks, combat, level loss and save compatibility. |
+
+### M13.46–50 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 46 | Train matched level 15 crews through actual perk offers. Compare the base crew, six single substitutions and a full specialist crew. |
+| 47 | Test battered, common, Fine and Masterwork weapons on floors 7 and 9. Track deaths as well as victories. |
+| 48 | Recheck level 12 and 14 Coalstone expeditions with specialist careers, stacked distinctions and Masterwork weapons. Separate arrivals, victories and deathless wins. |
+| 49 | Run fresh camps through the Hearthstone and on to day 400. Record when each career opens and sample alternate outcomes without changing the campaign. |
+| 50 | [Publish the review and reproduction commands](M13.50.md). Isolate the cost of Close Ranks and Dust Cloud in separate diagnostic runs. |
+
+**Carry forward.** In the matched command tests include Fiona’s eight-hero case and track desertions separately from deaths. Before tuning monster strength, test whether Guardians and Delvers can retain their support effects without giving up a full attack. Check whether the expedition policy can pursue the missing floor 5 shard when some heroes refuse deeper orders.
+
+### M13.51–55 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 51 | Measured natural leadership and alternative leaders in 100 generated rosters per level. Projected which crews fit at limits 8 through 14. |
+| 52 | Checked half-point costs, Trusted, Inspiring and Doubted. Measured the chance of any desertion at one qualifying fight. |
+| 53 | Matched four, six, eight and ten heroes across four alignment profiles on the Hearthstone and Coalstone routes. |
+| 54 | Replayed the day 200 party under each of its eight leaders. Separated deaths, desertions, failed solo escapes and intact victories. Verified the day 205 export stayed identical. |
+| 55 | [Published the command review](M13.55.md) and reproduction commands. Preserved current rules for comparison. |
+
+### M13.56–60 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 56 | Add a command point at 10 trips led and another at 25. Credit previous trips immediately and announce new milestones on return. |
+| 57 | Offer permanent Marching Orders and Company Drill courses in Growth. Check presence, experience, Training Yard level and funds before charging for each course. |
+| 58 | Grant one shared command point for Rallying Voice, Watch Captain or Shield Captain after 10 trips led. Keep Inspiring, Haunted, Trusted and Doubted distinct. |
+| 59 | Break down command in Growth, preview command changes with perks and flag affordable courses in the expedition draft. |
+| 60 | [Compare veteran leaders and a familiarity discount](M13.60.md) on matched crews. Check prior saves, course persistence, confirmation and phone to 4K layouts. |
+
+### M13.61–65 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 61 | Name a deputy or leave the choice automatic. Carry the appointment through saved crews, temporary changes and return. |
+| 62 | Preview the replacement’s command in preparation. Flag Doubted and shortfalls before dispatch. |
+| 63 | Transfer command after a fight or hazard. If the deputy cannot take over, rank standing adventurers by unrest, spare capacity and Leadership. |
+| 64 | Apply the replacement’s alignment, training and traits to subsequent orders and encounters. Record each handover in the report and replay. |
+| 65 | [Compare matched handovers](M13.65.md) on floors 5 and 7. Check recovery, repeated falls, saves and the preparation flow from phone to 4K. |
+
+### M13.66–70 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 66 | Use existing pair histories to count regulars. Show how many shared returns the draft still needs for signals. |
+| 67 | Let new and veteran crews choose Hold the line or Loose ranks. Check the standing rows at each fight. |
+| 68 | Let a majority of regulars call targets or move on signal for everyone, including substitutes. Leave alignment and command costs intact. |
+| 69 | Remember both choices with saved orders. Preview substitutions, warn about inactive orders and report changes in the replay. |
+| 70 | [Compare matched eight-person crews](M13.70.md) on floors 5 and 7 with full and partial lineups. Check save round trips and preparation layouts from phone to 4K. |
+
+### M13.71–75 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 71 | Check command-based disobedience once per follower per floor. Keep a separate reason for low-morale refusals. |
+| 72 | Limit desertion to one roll per eligible follower per trip. Preserve checks through handovers and recalculate command when someone leaves. |
+| 73 | Show the group risk alongside individual chances and give the projected risk for an unruly replacement. |
+| 74 | Attribute desertion to the commander on watch. Explain faster recovery from Doubted through safe leadership, including relief duty. Report progress in town. |
+| 75 | [Repeat the matched deputy drills](M13.75.md), check command history and recovery, and verify departure warnings from 320px to 4K. |
+
+**Carry forward.** In the ten-floor trials, count desertions and failed solo escapes separately from combat deaths. Keep the forced handover drills as a stress test.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
-| M13 | Campaign durability and careers |
-|---|---|
-| 31–35 | Review XP curves, multiclass trade-offs and what makes each class play differently. |
-| 36–40 | Extend meaningful perk choices through level 20 and beyond. Include general, class and advanced options plus earned distinctions for survival, rescues and defeating the dead. |
-| 41–45 | Explore career branches for fighters, clerics, mages and scouts. Compare Guardian, Hospitaller, Elementalist and Dungeon Delver against hybrid paths such as Paladin and Spellblade. |
-| 46–50 | Simulate class and gear combinations, then play a fresh campaign through the Hearthstone. |
-
 | M13 | Command and expeditions |
 |---|---|
-| 51–55 | Compare command limits, alignment costs and outcomes for matched crews of four, six, eight and ten. |
-| 56–60 | Give veterans routes to lead ten through practice, training and leadership perks. |
-| 61–65 | Test deputies, succession and emergency command if the leader falls. |
-| 66–70 | Reward established crews with cohesion, formations and shared orders. Keep temporary substitutes useful. |
-| 71–75 | Revisit disobedience, desertion, Doubted leaders and paths to win back trust. |
 | 76–80 | Measure success, retreat, injuries, deaths and wipes across ten floors. Examine floors 6–7 after the Hearthstone. Preserve earned dominance on familiar floors. |
 | 81–85 | Give terrain and hazards distinct counters in crew selection and kit. |
 | 86–90 | Improve enemy cooperation and responses to formation and tactics. |

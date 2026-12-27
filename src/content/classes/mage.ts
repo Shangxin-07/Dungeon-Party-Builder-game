@@ -23,9 +23,9 @@ export default defineClass({
   milestones: {
     5: ["arcane-reserves", "kindled"],
     10: ["elementalist", "wellspring"],
-    20: ["archmages-focus"],
-    30: ["mana-font"],
-    40: ["spell-lord"],
-    50: ["archmage"],
+    20: ["archmages-focus", "glass-ward"],
+    30: ["mana-font", "first-spark"],
+    40: ["spell-lord", "stone-skin"],
+    50: ["archmage", "time-weaver"],
   },
 });

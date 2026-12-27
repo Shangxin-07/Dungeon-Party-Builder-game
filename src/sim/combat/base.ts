@@ -338,9 +338,13 @@ export class BattleBase {
   }
 }
 
-export function combatStyle(ix: Index,h: Hero) {
+export function combatClass(ix: Index,h: Hero) {
   const specialised=Object.entries(h.classes)
     .filter(([id,n])=>n>0 && ["advanced","combo"].includes(ix.cls(id).kind??""))
     .sort((a,b)=>b[1]-a[1])[0];
-  return ix.cls(specialised?.[0]??h.classId).ai;
+  return ix.cls(specialised?.[0]??h.classId);
+}
+
+export function combatStyle(ix: Index,h: Hero) {
+  return combatClass(ix,h).ai;
 }

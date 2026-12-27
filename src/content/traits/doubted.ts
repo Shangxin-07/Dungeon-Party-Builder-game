@@ -4,7 +4,7 @@ export default defineTrait({
   id: "doubted",
   name: "Doubted",
   description:
-    "Someone ran out on them: for the next 3 trips the party is unruly, as if half a hero over command.",
+    "A follower deserted. The crew has +0.5 unrest even within command. Another desertion under this leader resets the count to three.",
   from: "deserted",
   weight: 1,
   tone: "bad",

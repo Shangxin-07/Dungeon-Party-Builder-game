@@ -174,6 +174,10 @@ export interface WearRules {
  * down costs command by their alignment step from the leader.
  */
 export interface LeadershipRules {
+  /** Each practice milestone and each completed course adds one command. */
+  practice: readonly number[];
+  courses: readonly { name: string; trips: number; yard: number; price: number }[];
+  commandPerks: readonly string[];
   /** Command by Leadership: the highest `from` at or below the leader's Leadership wins. */
   command: readonly { from: number; command: number }[];
   /** Command each hero costs, by alignment steps from the leader (0, 1, 2). The leader is free. */

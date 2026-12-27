@@ -26,6 +26,7 @@ import { applyKills } from "../dungeon";
 import { fatigueTier } from "../hero";
 import type { Index } from "../library";
 import { betray, passedOver, opinionOfMaster, onTownDuty } from "./loyalty";
+import { familiarLinks } from "../crewTactics";
 import { crewPlan } from "./companions";
 import { applyMorale, nudgeMorale } from "../morale";
 import { type Outing, type ScavengedGear, type TownState, TownError } from "./state";
@@ -97,10 +98,12 @@ export function launch(
   const camp = forwardCamp(ix, t);
   // Who leads, and how unruly the party is (M7.05, DESIGN.md §17.5).
   const cmd = partyCommand(ix, party, t.leader);
+  const deputy = t.deputy !== cmd.leader?.id && t.party.includes(t.deputy ?? "") ? t.deputy : undefined;
   const ride=dispatchCage(t,orders.targetFloor,walk);
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
     openingLoot: t.career ? t.career.launched < 5 : false,
     cover: crew.cover,
+    ...(orders.signal ? { familiarity:familiarLinks(t,t.party) } : {}),
     site: visit,
     gear,
     porters,
@@ -112,6 +115,7 @@ export function launch(
     shards: openShards(ix, t),
     leader: cmd.leader && {
       id: cmd.leader.id,
+      deputy,
       disobey: cmd.disobey,
       desert: cmd.desert,
       ...(cmd.retreatEarly ? { retreatEarly: cmd.retreatEarly } : {}),
@@ -147,6 +151,7 @@ export function launch(
     heroes: [...t.party],
     porters: [...t.porters],
     ...(cmd.leader ? { leader: cmd.leader.id } : {}),
+    ...(deputy ? { deputy } : {}),
     seed,
     party,
     porterParty: porters,
@@ -166,6 +171,7 @@ export function launch(
   t.party = [];
   t.porters = [];
   delete t.leader;
+  delete t.deputy;
   t.orders = cancelRescue(ix, t).orders;
   // Scout and sneak missions (M7.08) are one-offs: the next party delves, unless it's on file.
   if (t.orders.mission === "scout" || t.orders.mission === "sneak") delete t.orders.mission;
@@ -174,6 +180,8 @@ export function launch(
   // party, fresh recruits perhaps, off to clear it too. Parties on file keep theirs.
   delete t.orders.bearer;
   delete t.orders.clearPercent;
+  delete t.orders.formation;
+  delete t.orders.signal;
   // And so is sealing the stairs (M7.16): it uses up what's in the store.
   delete t.orders.seal;
   delete t.orders.stone;

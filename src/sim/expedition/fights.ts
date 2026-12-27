@@ -2,6 +2,7 @@
  * Rooms and fights: what a room handler can do, which monsters turn up, the
  * fight itself, and the risen who walk the floors.
  */
+import { crewTactics } from "../crewTactics";
 import { foeSheet, runCombat, type Side } from "../combat";
 import { floorPower, levelPower, rollEncounter } from "../encounter";
 import { risenHero, risenName, type Risen } from "../fallen";
@@ -24,6 +25,7 @@ const MOMENT_HURT_PER_FLOOR = 1.3;
 
 /** Rooms and fights. Extended by TripRescue. */
 export class TripFights extends TripCare {
+  private lastTactics?:string;
   protected context(roomId: string): RoomContext {
     return {
       ix: this.ix,
@@ -257,9 +259,12 @@ export class TripFights extends TripCare {
     const lead = this.extras.leader;
     if (!lead || !Object.keys(lead.desert).length) return;
     if (!this.looksBad(monsters, this.ix.lib.leadership.desert.badFight)) return;
-    for (const h of this.conscious()) {
+    const standing=this.conscious();
+    if (standing.length < 2) return;
+    for (const h of standing) {
       const chance = lead.desert[h.id] ?? 0;
-      if (h.id === lead.id || chance <= 0 || this.conscious().length <= 1) continue;
+      if (h.id === lead.id || chance <= 0 || this.desertionChecks.has(h.id)) continue;
+      this.desertionChecks.add(h.id);
       if (!this.rng.chance(chance)) continue;
       this.desert(h, monsters);
       return;
@@ -288,6 +293,7 @@ export class TripFights extends TripCare {
     const home = this.rng.chance(chance);
     const time = this.ix.lib.time;
     this.deserters.push({
+      commander: this.extras.leader?.id,
       id: h.id,
       name: h.name,
       hero: structuredClone(h),
@@ -300,6 +306,7 @@ export class TripFights extends TripCare {
       from,
     });
     this.party = this.party.filter((x) => x.id !== h.id);
+    this.reviewCommand();
   }
 
   protected fight(
@@ -344,7 +351,6 @@ export class TripFights extends TripCare {
     const risen = this.risenJoins(monsters);
     if (monsters.length) this.desertions(monsters);
     const lead = this.extras.leader?.id;
-    const leaderUp = !!lead && this.conscious().some((h) => h.id === lead);
     const standing = this.conscious();
     const bonds = bondsFor(this.ix, standing);
     const cover: string[] = [];
@@ -353,6 +359,16 @@ export class TripFights extends TripCare {
       if (!partner || bonds[h.id]?.length) continue;
       bonds[h.id] = [{type:"modifyStat", stat:"evasion", amount:1}];
       cover.push(partner.name+" covers "+h.name);
+    }
+    let tacticsLine: string | undefined;
+    if(this.orders.formation || this.orders.signal) {
+      const tactics=crewTactics(standing,this.orders,this.extras.familiarity??{});
+      for(const [id,effects] of Object.entries(tactics.effects)) {
+        bonds[id]=[...(bonds[id]??[]),...effects];
+      }
+      const line=[...tactics.notes,...tactics.blocked].join(" · ");
+      if(line && line!==this.lastTactics) tacticsLine=line;
+      this.lastTactics=line;
     }
     const rivalNames:Record<number,string>={};
     const rematches=new Map<string,number>();
@@ -386,6 +402,7 @@ export class TripFights extends TripCare {
     this.emit("fight", `${heroes} face ${list(foes.map((f) => f.name))}.`, {
       monsters: foes.map(foeSheet),
     });
+    if (tacticsLine) this.emit("fight",tacticsLine);
     if (cover.length) this.emit("fight", cover.join(". ")+". Trusted cover gives +1 evasion for this fight.");
     for (const r of risen) this.meetRisen(r);
     const carrier = carried && foes[carried.index];
@@ -403,6 +420,7 @@ export class TripFights extends TripCare {
     const clock = this.ix.lib.time.fight;
     this.pass(clock.hours + Math.max(0, result.rounds - clock.freeRounds) * clock.perRound,false,"combat");
     this.party = result.party;
+    if (result.winner !== "monsters") this.reviewCommand();
     for(const h of this.party){
       const slot=rematches.get(h.id);
       if(slot===undefined||!h.rival)continue;
@@ -465,16 +483,6 @@ export class TripFights extends TripCare {
         this.takeShard(bearer.source.id);
       }
       if (result.kills.length) this.moments({ kind: "fight", monsters: result.kills });
-    }
-    // The leader goes down (M7.05): the party may lose heart.
-    const leaderNow = lead && this.party.find((h) => h.id === lead);
-    if (leaderUp && leaderNow && leaderNow.condition !== "ok" && !this.wiped) {
-      this.leaderFell = true;
-      this.leaderShaken = true;
-      this.emit(
-        "leader",
-        `${leaderNow.name} ${leaderNow.condition === "dead" ? "is dead" : "is down"}, and the party looks to each other.`,
-      );
     }
     return result.winner;
   }

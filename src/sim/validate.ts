@@ -249,6 +249,11 @@ export function validateLibrary(lib: Library): string[] {
   }
 
   for (const p of lib.perks) {
+    if (p.requiresPerk) {
+      const prior=lib.perks.find(x=>x.id===p.requiresPerk);
+      if (!prior || (prior.minLevel??2)>=(p.minLevel??2))
+        err(`perk "${p.id}": requires an earlier rank`);
+    }
     for (const c of p.classes) if (!classIds.has(c)) err(`perk "${p.id}": unknown class "${c}"`);
     passives(`perk "${p.id}"`, p.passives);
     for (const a of p.abilities ?? [])
@@ -812,6 +817,15 @@ export function validateLibrary(lib: Library): string[] {
       if (!motivationIds.has(m)) err(`${w}: unknown motivation "${m}"`);
   }
   if (lib.leadership) {
+    const {practice, courses, commandPerks} = lib.leadership;
+    if (!practice.length || practice.some((n,i)=>!Number.isInteger(n) || n<1 || (i>0 && n<=practice[i-1]!)))
+      err("leadership: practice needs increasing positive trip counts");
+    for (const id of commandPerks)
+      if (!lib.perks.some(p=>p.id===id)) err("leadership: unknown command perk "+id);
+    const yard=lib.buildings.find(b=>b.id==="training-yard");
+    for (const c of courses)
+      if (![c.trips,c.price,c.yard].every(n=>Number.isSafeInteger(n)&&n>0) || !yard?.levels[c.yard-1])
+        err("leadership: invalid course "+c.name);
     const rows = lib.leadership.command;
     if (!rows.length || rows[0]!.from !== 0) err("leadership: command must start from 0");
     for (let i = 1; i < rows.length; i++)

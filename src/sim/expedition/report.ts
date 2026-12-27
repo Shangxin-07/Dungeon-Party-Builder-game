@@ -69,6 +69,7 @@ export interface HeroStatus {
 }
 
 export interface ExpeditionEvent {
+  handover?: { from: string; to: string; used: number; limit: number; unrest: number };
   /** Captured at the decision, before further encounters on the way home. */
   turn?: {cause:"order"|"leader"|"combat"|"immune"|"return"; order?:string; detail?:string};
   rivalHero?: string;
@@ -277,6 +278,7 @@ export interface ExpeditionExtras {
   /** Leave the guild's first expeditions on the original loot ranges. */
   openingLoot?: boolean;
   cover?: Record<string,string>;
+  familiarity?: import("../crewTactics").Familiarity;
   site?: SiteVisit;
   /** Scavenged gear by floor depth. */
   gear?: Readonly<Record<number, readonly CarriedGear[]>>;
@@ -304,10 +306,11 @@ export interface ExpeditionExtras {
 
 /** What the trip needs to know about its leader (M7.05). */
 export interface TripLeader {
+  deputy?: string;
   id: string;
-  /** Each hero's chance to ignore an order at each order check, by id. */
+  /** Each hero's chance to ignore an order once per floor, by id. */
   disobey: Readonly<Record<string, number>>;
-  /** Each hero's chance to slip away before a fight that looks bad, by id. */
+  /** Each hero's chance to slip away once per expedition before a dangerous fight, by id. */
   desert: Readonly<Record<string, number>>;
   /** Turn back this many HP percent sooner than the orders say. */
   retreatEarly?: number;
@@ -315,6 +318,8 @@ export interface TripLeader {
 
 /** Someone who slipped away from the party (M7.05). */
 export interface Deserter {
+  /** Acting commander at departure. Older reports use the original captain. */
+  commander?: string;
   id: string;
   name: string;
   /** The hero as they left the party. */

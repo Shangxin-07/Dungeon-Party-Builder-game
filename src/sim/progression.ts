@@ -4,6 +4,7 @@ import type { Hero } from "./hero";
 // When both regular gains are capped, keep one point in a supporting stat.
 export const supportStat: Record<string,Stat> = {
   fighter:"DEX", scout:"END", cleric:"INT", mage:"PER",
+  guardian:"STR", hospitaller:"CHA", elementalist:"WIL", "dungeon-delver":"DEX",
   paladin:"END", spellblade:"WIL", assassin:"STR", "frost-mage":"DEX"
 };
 
@@ -32,5 +33,6 @@ export const practiceBonus=(days:number)=>Math.min(6,Math.floor(days/5));
 
 export const classSkills:Record<string,string> = {
   fighter:"leadership", cleric:"medicine", mage:"lore", scout:"scouting",
+  guardian:"leadership", hospitaller:"medicine", elementalist:"lore", "dungeon-delver":"scouting",
   assassin:"stealth", paladin:"leadership", spellblade:"appraisal", "frost-mage":"lore"
 };
