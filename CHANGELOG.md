@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.51–55 · Leading larger crews
+
+- Compared crews of four, six, eight and ten on the Hearthstone and Coalstone routes. Tested how alignment and command affect the chances of bringing everyone back.
+- Replayed the same Hearthstone departure under each available leader. The reports separate deaths, desertions and heroes who fail to get home alone.
+- Added checks for half-point command costs, Trusted, Inspiring and Doubted. This review leaves live command limits and save data unchanged.
+
 ## M13.46–50 · Career and equipment balance review
 
 - Tested four specialist careers, both hybrid routes and four weapon conditions or grades against matching encounters. Checked the Coalstone approach and the cost of winning with casualties.

@@ -1,0 +1,106 @@
+// Each seed trains one roster. All sizes take prefixes of it. Command budgets
+// change through the rules table so neither combat stats nor perks change.
+import assert from "node:assert/strict";
+import { heroNames, library } from "../src/content";
+import { addNewFloors, newDungeon } from "../src/sim/dungeon";
+import { DEFAULT_ORDERS, runExpedition, type ExpeditionResult } from "../src/sim/expedition";
+import { createStarterParty, heroSheet } from "../src/sim/hero";
+import { partyCommand } from "../src/sim/leadership";
+import { chooseClass, gainXp, spendLevelUp, xpForLevel } from "../src/sim/levels";
+import { indexLibrary } from "../src/sim/library";
+import { createRng } from "../src/sim/rng";
+import { counts, record, risk } from "./commandTrials";
+
+const trials = Number(process.argv[2] ?? 50);
+const floor = Number(process.argv[3] ?? 5);
+assert(Number.isSafeInteger(trials) && trials > 0, "Supply a positive seed count");
+assert(floor === 5 || floor === 7, "Choose floor 5 or 7");
+const level = floor === 5 ? 9 : 12;
+const ix = indexLibrary(library);
+const dungeon = newDungeon(ix);
+if (floor === 7) {
+  dungeon.hearts.hearthstone = { reached: 1, shut: { day: 1, by: "Test" } };
+  addNewFloors(ix, dungeon);
+}
+const lineup = ["fighter","cleric","mage","scout","fighter","cleric","mage","scout","fighter","mage"];
+function train(seed: number) {
+  const rng = createRng(seed);
+  const heroes = createStarterParty(ix, heroNames, rng, lineup);
+  for (const h of heroes) {
+    gainXp(ix, h, xpForLevel(ix, level) - h.xp, rng);
+    while (h.levelUps.length) {
+      const up = h.levelUps[0]!;
+      if (!up.classId) chooseClass(ix, h, h.classId, rng);
+      spendLevelUp(ix, h, up.offers[0], up.freeStat ? "END" : undefined, rng);
+    }
+    const sheet = heroSheet(ix,h).derived;
+    h.hp = sheet.maxHp;
+    h.mana = sheet.mana;
+    h.morale = 50;
+  }
+  return heroes;
+}
+
+const sizes = [4, 6, 8, 10];
+// Keep generated alignments for this separate access check. Nobody has led a trip.
+if (process.argv.includes("--rosters")) {
+  const crews = Array.from({length:trials}, (_,i) => train(i+1));
+  const limits = [8, 9, 10, 11, 12, 13, 14];
+  console.log(["level","size","crews","naturalFits","anyFits","meanNaturalLimit","meanNaturalUse",
+    ...limits.map(n=>"naturalFitsAt"+n)].join(","));
+  for (const size of sizes) {
+    const fits = limits.map(() => 0);
+    let naturalFits=0, anyFits=0, capacity=0, used=0;
+    for (const roster of crews) {
+      const party=roster.slice(0,size);
+      const natural=partyCommand(ix,party);
+      capacity+=natural.command;
+      used+=natural.used;
+      limits.forEach((limit,i) => { if (natural.used <= limit) fits[i]++; });
+      if (!natural.over) naturalFits++;
+      if (party.some(h=>!partyCommand(ix,party,h.id).over)) anyFits++;
+    }
+    console.log([level,size,trials,naturalFits,anyFits,(capacity/trials).toFixed(2),(used/trials).toFixed(2),...fits].join(","));
+  }
+} else {
+  compare();
+}
+
+function compare() {
+  const budgets = [6, 8, 9, 18].map(command => indexLibrary({
+    ...library, leadership: { ...library.leadership, command: [{ from: 0, command }] },
+  }));
+  const profiles = ["neutral", "evil", "adjacent", "opposite"];
+  const rows = new Map<string, ReturnType<typeof counts>>();
+  for (let seed = 1; seed <= trials; seed++) {
+    const roster = train(seed);
+    for (const size of sizes) {
+      for (const profile of profiles) {
+        const party = roster.slice(0, size).map((h,i) => ({
+          ...h, alignment: profile === "evil" || (profile !== "neutral" && i % 2) ? "evil" :
+            profile === "opposite" ? "good" : "neutral",
+        }));
+        // Once the crew fits, a larger limit produces identical orders and risks.
+        let safe: ExpeditionResult | undefined;
+        for (const rules of budgets) {
+          const c = partyCommand(rules, party, party[0]!.id);
+          const key = [floor, size, profile, c.command, c.used, c.over, (risk(c)*100).toFixed(1)].join(",");
+          const row = rows.get(key) ?? counts();
+          rows.set(key, row);
+          const result: ExpeditionResult = safe ?? runExpedition(ix, party, { ...DEFAULT_ORDERS, targetFloor: floor, core: true },
+            seed, dungeon.floors, { leader: { id: c.leader!.id, disobey: c.disobey, desert: c.desert } });
+          if (!c.over) {
+            assert(!result.deserters?.length && !result.disobeyed);
+            safe = result;
+          }
+          record(row, result, size);
+        }
+      }
+    }
+  }
+  console.log(["floor","size","profile","limit","used","over","riskPct", ...Object.keys(counts())].join(","));
+  for (const [key,row] of rows) {
+    assert.equal(row.returned + row.retreated + row.holed + row.wiped, trials);
+    console.log([key, ...Object.values(row)].join(","));
+  }
+}

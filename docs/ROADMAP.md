@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.50 · [Career and equipment review](M13.50.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.51–55 · Command limits and alignment costs**
+**M13.55 · [Command review](M13.55.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.56–60 · Veteran leadership**
 
 ## M13 · A Guild That Endures
 
@@ -112,13 +112,24 @@ Browser recovery points share storage with their slot. Keep external backups. If
 
 **Carry forward.** In the matched command tests include Fiona’s eight-hero case and track desertions separately from deaths. Before tuning monster strength, test whether Guardians and Delvers can retain their support effects without giving up a full attack. Check whether the expedition policy can pursue the missing floor 5 shard when some heroes refuse deeper orders.
 
+### M13.51–55 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 51 | Measured natural leadership and alternative leaders in 100 generated rosters per level. Projected which crews fit at limits 8 through 14. |
+| 52 | Checked half-point costs, Trusted, Inspiring and Doubted. Measured the chance of any desertion at one qualifying fight. |
+| 53 | Matched four, six, eight and ten heroes across four alignment profiles on the Hearthstone and Coalstone routes. |
+| 54 | Replayed the day 200 party under each of its eight leaders. Separated deaths, desertions, failed solo escapes and intact victories. Verified the day 205 export stayed identical. |
+| 55 | [Published the command review](M13.55.md) and reproduction commands. Preserved current rules for comparison. |
+
+**For M13.56–60.** Test earned limits of 9 for ten aligned heroes and 12 for a mixed veteran crew. Compare with a discount for familiar followers. Recheck the same rosters and the number of intact victories before making either route permanent.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Command and expeditions |
 |---|---|
-| 51–55 | Compare command limits, alignment costs and outcomes for matched crews of four, six, eight and ten. |
 | 56–60 | Give veterans routes to lead ten through practice, training and leadership perks. |
 | 61–65 | Test deputies, succession and emergency command if the leader falls. |
 | 66–70 | Reward established crews with cohesion, formations and shared orders. Keep temporary substitutes useful. |

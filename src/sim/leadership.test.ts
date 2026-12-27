@@ -67,6 +67,39 @@ describe("command", () => {
     expect(commandCost(ix, trusted, hero("e", { alignment: "evil" }))).toBe(1.5);
   });
 
+  it.each([
+    [4, 3, 4, 5],
+    [6, 5, 6.5, 8],
+    [8, 7, 9, 11],
+    [10, 9, 11.5, 14],
+  ])("charges the followers in a crew of %i, including half steps", (size, same, near, far) => {
+    const party = Array.from({ length: size }, (_, i) =>
+      hero(String(i), { alignment: i % 2 ? "evil" : "good", morale: 50 }));
+    const lead = party[0]!;
+    const under = (alignment: string) => partyCommand(ix,
+      party.map((h, i) => i % 2 ? { ...h, alignment } : h), lead.id);
+    expect(under("good").used).toBe(same);
+    expect(under("neutral").used).toBe(near);
+    expect(under("evil").used).toBe(far);
+    lead.lead = { trips: 10, points: 50, streak: 5, traits: [{ id: "trusted", day: 1, party: "A" }] };
+    expect(under("evil").used).toBe(near);
+  });
+
+  it("a capped leader needs Inspiring for ten aligned heroes and Doubted still applies", () => {
+    const party = Array.from({ length: 10 }, (_, i) => hero(String(i), { morale: 50 }));
+    const lead = party[0]!;
+    lead.lead = { trips: 50, points: 60, streak: 5, traits: [] };
+    const assess = () => partyCommand(ix, party, lead.id);
+    expect(assess()).toMatchObject({ used: 9, command: 8, over: 1 });
+    lead.lead.traits.push({ id: "inspiring", day: 1, party: "A" });
+    expect(assess()).toMatchObject({ command: 9, over: 0, desert: {} });
+    lead.lead.traits.push({ id: "doubted", day: 2, party: "A" });
+    const c = assess();
+    expect(c.over).toBe(0.5);
+    expect(c.desert[lead.id]).toBeUndefined();
+    expect(c.desert["1"]).toBeCloseTo(0.025);
+  });
+
   it("leads with the player's pick, or else the best Leadership", () => {
     const party = [hero("a", { cha: 10 }), hero("b", { cha: 14 }), hero("c")];
     expect(pickLeader(ix, party)?.id).toBe("b");

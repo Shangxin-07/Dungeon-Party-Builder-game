@@ -1,3 +1,4 @@
+import {counts, record, risk} from "./commandTrials";
 import {careers} from "../src/content/classes/careers";
 import {checkpoint} from "./campaignCheckpoint";
 import {writeFileSync} from "node:fs";
@@ -127,6 +128,7 @@ import {
   sealsNow,
   settleByRule,
   nextCommand,
+  setLeader,
   type HaulRule,
   type TownState,
   type TripReport,
@@ -705,6 +707,32 @@ function step(t: TownState): TownState {
     if (cantLaunch(ix,t)) return rest(ix,t,heroNames);
   }
   // Replay only after the policy commits. No trial state or results inform orders.
+  if (t.orders.core && flag("leader-trials")) {
+    const trials=Number(arg("leader-trials"));
+    if(!Number.isSafeInteger(trials)||trials<1)throw new Error("Supply a positive leader trial count.");
+    const picked=nextCommand(ix,t).leader?.id;
+    for(const id of t.party){
+      const variant=setLeader(ix,t,id);
+      const c=nextCommand(ix,variant);
+      const leader=c.leader!;
+      const details={day:t.day,floor:t.orders.targetFloor,name:leader.name,picked:id===picked,
+        alignment:leader.alignment,traits:leader.lead?.traits.map(x=>x.id)??[],
+        limit:c.command,used:c.used,over:c.over,risk:risk(c)};
+      const blocked=cantLaunch(ix,variant);
+      if(blocked){
+        console.log("Leader trials",JSON.stringify({...details,blocked}));
+        continue;
+      }
+      const results=counts();
+      for(let seed=1;seed<=trials;seed++){
+        const copy=structuredClone(variant);
+        copy.seed=seed;
+        const r=launch(ix,copy,heroNames).outings.at(-1)!.result;
+        record(results,r,t.party.length);
+      }
+      console.log("Leader trials",JSON.stringify({...details,...results}));
+    }
+  }
   if (t.orders.core && flag("heart-trials")) {
     const trials=Number(arg("heart-trials"));
     if(!Number.isSafeInteger(trials)||trials<1)throw new Error("Supply a positive heart trial count.");
