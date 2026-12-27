@@ -308,9 +308,9 @@ export interface ExpeditionExtras {
 export interface TripLeader {
   deputy?: string;
   id: string;
-  /** Each hero's chance to ignore an order at each order check, by id. */
+  /** Each hero's chance to ignore an order once per floor, by id. */
   disobey: Readonly<Record<string, number>>;
-  /** Each hero's chance to slip away before a fight that looks bad, by id. */
+  /** Each hero's chance to slip away once per expedition before a dangerous fight, by id. */
   desert: Readonly<Record<string, number>>;
   /** Turn back this many HP percent sooner than the orders say. */
   retreatEarly?: number;
@@ -318,6 +318,8 @@ export interface TripLeader {
 
 /** Someone who slipped away from the party (M7.05). */
 export interface Deserter {
+  /** Acting commander at departure. Older reports use the original captain. */
+  commander?: string;
   id: string;
   name: string;
   /** The hero as they left the party. */

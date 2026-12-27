@@ -1,5 +1,5 @@
 import { crewTactics, familiarLinks } from "../crewTactics";
-import { commandWarnings, successor, successionLine } from "../leadership";
+import { commandWarnings, groupRisk, successor, successionLine } from "../leadership";
 import { prepareDeparture } from "./launch";
 import { describeParty, partyAlignment } from "../alignment";
 import { benchWarnings, benchDelays } from "./workshops";
@@ -192,7 +192,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   const fallback = command.leader && successor(ix,heroes,command.leader.id,t.deputy);
   if (fallback && (fallback.over || t.deputy)) {
     reasons.push("If " + command.leader!.name + " falls · " + successionLine(fallback) +
-      (fallback.over ? ". Followers may ignore orders or desert." : "."));
+      (fallback.over && heroes.length>2 ? ". Followers may ignore orders. " + groupRisk(fallback) : "."));
   }
   if (command.over && heroes.length > 1 && heroes.length === t.party.length) {
     const {t: ready} = prepareDeparture(ix,t);

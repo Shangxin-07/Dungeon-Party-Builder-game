@@ -259,9 +259,12 @@ export class TripFights extends TripCare {
     const lead = this.extras.leader;
     if (!lead || !Object.keys(lead.desert).length) return;
     if (!this.looksBad(monsters, this.ix.lib.leadership.desert.badFight)) return;
-    for (const h of this.conscious()) {
+    const standing=this.conscious();
+    if (standing.length < 2) return;
+    for (const h of standing) {
       const chance = lead.desert[h.id] ?? 0;
-      if (h.id === lead.id || chance <= 0 || this.conscious().length <= 1) continue;
+      if (h.id === lead.id || chance <= 0 || this.desertionChecks.has(h.id)) continue;
+      this.desertionChecks.add(h.id);
       if (!this.rng.chance(chance)) continue;
       this.desert(h, monsters);
       return;
@@ -290,6 +293,7 @@ export class TripFights extends TripCare {
     const home = this.rng.chance(chance);
     const time = this.ix.lib.time;
     this.deserters.push({
+      commander: this.extras.leader?.id,
       id: h.id,
       name: h.name,
       hero: structuredClone(h),

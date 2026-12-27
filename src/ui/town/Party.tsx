@@ -48,7 +48,7 @@ import {
 import { knownLairs, lairSlain, partyStealth, sneakChance } from "../../sim/stealth";
 import { heroSheet, heroTitle } from "../../sim/hero";
 import { commandCourse } from "../../sim/town/commandTraining";
-import { commandIssue, successor, successionLine, traitsOf } from "../../sim/leadership";
+import { commandIssue, doubtLeft, rebuildAdvice, successor, successionLine, traitsOf } from "../../sim/leadership";
 import {
   cantLaunch, buyPrice, shopStock, retainerBill, owedTotal,
   kitParty,
@@ -1268,6 +1268,7 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
       ) : (
         <span className="muted"> · within command.</span>
       )}
+      {!!doubtLeft(captain) && <div>{rebuildAdvice}</div>}
       {training?.course && !training.blocked && <div>
         {cmd.leader.name} → Growth → {training.course.name} · {training.course.price} gold.
         {" "}After training {cmd.used}/{cmd.command+1} command.

@@ -86,8 +86,10 @@ export class TripBase {
   protected secrets = { found: 0, missed: 0 };
   /** True while rolling a hidden cache's loot, so its items are marked. */
   protected searching = false;
-  /** Hero id → floor they last refused to turn back on (once per floor each). */
-  protected refused = new Map<string, number>();
+  /** A change of leader or a return climb must not give the same risk another roll. */
+  protected refused = new Set<string>();
+  protected orderChecks = new Set<string>();
+  protected desertionChecks = new Set<string>();
   /** Alignment in the dungeon (DESIGN.md §7): deeds done, gifts earned, fights talked out of. */
   protected deeds: NonNullable<import("./report").ExpeditionResult["deeds"]> = { goodDeeds: 0, evilDeeds: 0 };
   protected gifts: { gold: number; news: string }[] = [];
@@ -113,11 +115,12 @@ export class TripBase {
     const captain = this.party.find(h => h.id === old.id);
     if (!captain) return;
     const fell = captain.condition !== "ok";
-    if (!fell && !this.leaderFell) return;
+    if (!fell && !this.leaderFell && !this.deserters.length) return;
     const c = fell ? successor(this.ix, this.party, old.id, old.deputy)
       : partyCommand(this.ix, this.conscious(), old.id);
     if (!c?.leader) return;
     this.extras = {...this.extras, leader: {
+      deputy: fell ? undefined : old.deputy,
       id: c.leader.id, desert: c.desert, disobey: c.disobey, retreatEarly: c.retreatEarly,
     }};
     this.stableHandover = !c.over;

@@ -46,7 +46,7 @@ export function deserterHome(ix: Index, t: TownState, o: Outing, d: Deserter): v
   applyMorale(ix, back, { deserted: 1 }, t.day);
 
   // Their account: what they saw, up to the moment they ran.
-  const leader = o.party.find((x) => x.id === o.leader && x.id !== d.id);
+  const leader = o.party.find((x) => x.id === (d.commander ?? o.leader) && x.id !== d.id);
   const blame = roll(t, (rng) => {
     const evil = d.hero.alignment === "evil";
     if (leader && rng.chance(evil ? 0.7 : 0.4))

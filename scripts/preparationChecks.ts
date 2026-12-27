@@ -84,6 +84,8 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
       assert.ok(message.includes(preview),message);
       assert.match(message,/Call targets needs/);
       assert.match(message,/Desertion per check/);
+      assert.match(message,/once per trip/);
+      assert.match(message,/once per follower per floor/);
       assert.match(message,/at least 130%/);
       for(const h of town.roster.slice(0,count))assert.ok(message.includes(h.name));
       await fits("command warning "+width);

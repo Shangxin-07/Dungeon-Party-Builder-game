@@ -62,6 +62,7 @@ import {
 import { ix } from "../game";
 import { Attributes } from "../Attributes";
 import { SlimBars } from "./SlimBars";
+import {rebuildAdvice} from "../../sim/leadership";
 import {commandCourse, trainCommand} from "../../sim/town/commandTraining";
 import { commandOf, leadershipOf } from "../../sim/leadership";
 import { healingNights, outingOf } from "../../sim/town/read";
@@ -584,6 +585,7 @@ function LeaderRecordList({ hero: h, town, act }: { hero: Hero; town: TownState;
                 <strong>{def.name}</strong> ({t.party}, day {t.day}
                 {t.left ? `; fades in ${t.left} ${t.left === 1 ? "trip" : "trips"}` : ""}):{" "}
                 {def.description}
+                {t.id==="doubted" && <p>{rebuildAdvice} Taking over within command and bringing everyone back standing without disobedience also counts for one completed trip.</p>}
               </li>
             );
           })}

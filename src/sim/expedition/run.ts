@@ -947,9 +947,9 @@ export class Expedition extends TripRescue {
     for (const h of this.conscious()) {
       const chance = this.ix.motivation(h.motivation).lowMorale?.refuseRetreat;
       if (!chance || h.morale >= this.ix.lib.morale.low) continue;
-      if (this.refused.get(h.id) === this.depth) continue;
+      if (this.refused.has(this.depth+"/"+h.id)) continue;
       if (this.rng.chance(chance)) {
-        this.refused.set(h.id, this.depth);
+        this.refused.add(this.depth+"/"+h.id);
         return h;
       }
     }
@@ -969,9 +969,11 @@ export class Expedition extends TripRescue {
     if (!lead) return undefined;
     for (const h of this.conscious()) {
       const chance = lead.disobey[h.id] ?? 0;
-      if (chance <= 0 || h.id === lead.id || this.refused.get(h.id) === this.depth) continue;
+      const key = this.depth+"/"+h.id;
+      if (chance <= 0 || h.id === lead.id || this.refused.has(key) || this.orderChecks.has(key)) continue;
+      this.orderChecks.add(key);
       if (this.rng.chance(chance)) {
-        this.refused.set(h.id, this.depth);
+        this.refused.add(key);
         return h;
       }
     }

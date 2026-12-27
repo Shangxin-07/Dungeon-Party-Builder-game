@@ -150,6 +150,8 @@ export interface LeaderTrip {
   lostSomeone: boolean;
   bigWin: boolean;
   deserted: boolean;
+  steadyReturn?: boolean;
+  desertedUnderRelief?: boolean;
 }
 
 /**
@@ -171,14 +173,15 @@ export function afterLeading(
   lead.trips++;
   lead.points += rules.perTrip * (before >= rules.slowAbove ? rules.slowShare : 1);
   // Traits that fade count this trip off.
-  for (const t of lead.traits) if (t.left !== undefined) t.left--;
+  for (const t of lead.traits) if (t.left !== undefined)
+    t.left -= t.id==="doubted" && trip.steadyReturn ? 2 : 1;
   lead.traits = lead.traits.filter((t) => t.left === undefined || t.left > 0);
 
   const events: LeaderEvent[] = [];
   if (trip.lostSomeone) {
     lead.streak = 0;
     events.push("lostSomeone");
-  } else if (!trip.deserted) {
+  } else if (!trip.deserted && !trip.desertedUnderRelief) {
     lead.streak++;
     if (lead.streak >= rules.streak) {
       lead.streak = 0;
@@ -188,6 +191,28 @@ export function afterLeading(
   if (trip.bigWin) events.push("bigWin");
   if (trip.deserted) events.push("deserted");
 
+  return awardTraits(ix,lead,leader,events,day,party,rng);
+}
+
+export function doubtLeft(h:Hero) {
+  return h.lead?.traits.find(t=>t.id==="doubted")?.left ?? 0;
+}
+
+/** An acting leader can earn back trust or lose it without a second trip of practice. */
+export function reliefDesertion(ix:Index, hero:Hero, day:number, party:string, rng:Rng) {
+  const record = hero.lead ??= {trips:0,points:0,streak:0,traits:[]};
+  return awardTraits(ix,record,hero,["deserted"],day,party,rng);
+}
+
+export function steadyRelief(hero:Hero) {
+  const doubt=hero.lead?.traits.find(t=>t.id==="doubted");
+  if (!hero.lead || !doubt?.left) return;
+  doubt.left--;
+  if (!doubt.left) hero.lead.traits=hero.lead.traits.filter(t=>t!==doubt);
+}
+
+function awardTraits(ix:Index, lead:LeaderRecord, leader:Hero, events:LeaderEvent[], day:number, party:string, rng:Rng) {
+  const rules=ix.lib.leadership;
   const gained: TraitDef[] = [];
   for (const ev of events) {
     if (!rng.chance(rules.traitChance[ev])) continue;
@@ -234,6 +259,13 @@ function percent(n: number) {
   return n > 0 && n < 0.001 ? "<0.1%" : Math.round(n * 1000) / 10 + "%";
 }
 
+export const rebuildAdvice = "To clear Doubted faster, lead at least one companion within command. Visit a room and complete the trip with everyone standing, no handover and no disobedience. This counts as two trips.";
+
+export function groupRisk(c:Command) {
+  const chance=1-Object.values(c.desert).reduce((stay,risk)=>stay*(1-risk),1);
+  return "Chance someone deserts if all followers face a check together · " + percent(chance) + ".";
+}
+
 /** Checks run in marching order and stop after one desertion. These are per-check odds. */
 export function commandWarnings(ix: Index, party: Hero[], chosen?: string): string[] {
   const c = partyCommand(ix, party, chosen);
@@ -254,8 +286,11 @@ export function commandWarnings(ix: Index, party: Hero[], chosen?: string): stri
     c.leader.name + " · Command " + c.used + "/" + c.command + " · " + commandIssue(c) +
       ". This crew is unruly. Heroes may ignore orders or desert and never return.",
     "Desertion per check · " + [...groups].map(([chance,names]) => names.join(", ") + " " + chance).join(" · "),
+    groupRisk(c),
     "Before a variant, shard-bearer or fight at least " + percent(ix.lib.leadership.desert.badFight) +
-      " of usual strength, conscious followers are checked in order. At most one leaves per fight. " + advice,
+      " of usual strength, each at-risk follower is checked once per trip. At most one leaves per fight. " +
+      "Command refusal is checked once per follower per floor. " + advice,
+    ...(doubtLeft(c.leader) ? [rebuildAdvice] : []),
   ];
 }
 

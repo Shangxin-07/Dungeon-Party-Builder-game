@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.70 · [Crew cohesion](M13.70.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.71–75 · Disobedience, desertion and rebuilding trust**
+**M13.75 · [Command and recovery](M13.75.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.76–80 · Ten-floor expedition balance**
 
 ## M13 · A Guild That Endures
 
@@ -152,7 +152,17 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 69 | Remember both choices with saved orders. Preview substitutions, warn about inactive orders and report changes in the replay. |
 | 70 | [Compare matched eight-person crews](M13.70.md) on floors 5 and 7 with full and partial lineups. Check save round trips and preparation layouts from phone to 4K. |
 
-**Carry forward.** Recheck the frequency of desertion under Doubted at M13.71–75, including repeated checks on deep trips.
+### M13.71–75 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 71 | Check command-based disobedience once per follower per floor. Keep a separate reason for low-morale refusals. |
+| 72 | Limit desertion to one roll per eligible follower per trip. Preserve checks through handovers and recalculate command when someone leaves. |
+| 73 | Show the group risk alongside individual chances and give the projected risk for an unruly replacement. |
+| 74 | Attribute desertion to the commander on watch. Explain faster recovery from Doubted through safe leadership, including relief duty. Report progress in town. |
+| 75 | [Repeat the matched deputy drills](M13.75.md), check command history and recovery, and verify departure warnings from 320px to 4K. |
+
+**Carry forward.** In the ten-floor trials, count desertions and failed solo escapes separately from combat deaths. Keep the forced handover drills as a stress test.
 
 ### Planned work
 
@@ -160,7 +170,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Command and expeditions |
 |---|---|
-| 71–75 | Revisit disobedience, desertion, Doubted leaders and paths to win back trust. |
 | 76–80 | Measure success, retreat, injuries, deaths and wipes across ten floors. Examine floors 6–7 after the Hearthstone. Preserve earned dominance on familiar floors. |
 | 81–85 | Give terrain and hazards distinct counters in crew selection and kit. |
 | 86–90 | Improve enemy cooperation and responses to formation and tactics. |

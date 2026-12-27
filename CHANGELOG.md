@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.71–75 · Desertion and rebuilding trust
+
+- Each follower faces at most one desertion check on a trip and one command refusal check per floor. A handover or return climb cannot repeat those checks. Low morale can still cause a separate refusal.
+- The send dialog shows individual chances and the chance someone deserts if everyone faces a check together. A departure frees command immediately.
+- The leader in charge when someone deserts earns Doubted. Bring a crew home safely within command to clear it faster. Growth and preparation explain how, and the news reports progress.
+- Deputies who take over can earn trust back without gaining a second full trip of leadership practice.
+
 ## M13.66–70 · Crew cohesion, formations and shared orders
 
 - Open Formation & shared orders in the crew draft. See which heroes know each other and how many more trips together will unlock signals. Past returns count.

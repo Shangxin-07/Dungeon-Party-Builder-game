@@ -17,7 +17,7 @@ import { rememberCrew } from "./companions";
  */
 import { noteShards } from "./shards";
 import { type ExpeditionResult } from "../expedition";
-import { afterLeading, commandOf, partyCommand } from "../leadership";
+import { afterLeading, reliefDesertion, steadyRelief, doubtLeft, commandOf, partyCommand } from "../leadership";
 import { fieldHistory, learnFromKills } from "./research";
 import { tripOutlook, crewOutlook } from "./convictions";
 import { partyAlignment } from "../alignment";
@@ -422,8 +422,20 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   // The leader (M7.05): better for having led, and maybe changed by what happened.
   const leader = o.leader ? findHero(t, o.leader) : undefined;
   const deserted = result.deserters ?? [];
+  const responsible=new Set(deserted.map(d=>d.commander??o.leader));
+  const steady=result.outcome==="returned" && result.roomsVisited>0 && o.heroes.length>=2 &&
+    !deserted.length && !result.disobeyed &&
+    o.heroes.every(id=>result.party.some(h=>h.id===id && h.condition==="ok"));
+  const changes=result.log.flatMap(e=>e.handover??[]);
+  function reportTrust(h:Hero,before:number) {
+    const left=doubtLeft(h);
+    if(before>left) news(t,left
+      ? `${h.name} is earning back the crew’s trust · Doubted for ${left} more ${left===1?"trip":"trips"}.`
+      : `${h.name} has won back the crew’s trust. Doubted has cleared.`,"good");
+  }
   let traits: string[] = [];
   if (leader && result.party.some((h) => h.id === leader.id && h.condition !== "dead")) {
+    const before=doubtLeft(leader);
     const gained = roll(t, (rng) =>
       afterLeading(
         ix,
@@ -431,7 +443,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
         {
           lostSomeone: fallen + strays.length > 0,
           bigWin: (result.bigWins ?? 0) > 0,
-          deserted: deserted.length > 0,
+          deserted: responsible.has(leader.id),
+          desertedUnderRelief: deserted.length>0 && !responsible.has(leader.id),
+          steadyReturn: steady && !result.leaderFell && cmd.used<=cmd.command,
         },
         t.day,
         o.name,
@@ -442,12 +456,26 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
       news(t, `${leader.name} has led ${leader.lead!.trips} trips. Practice adds 1 command, now ${commandOf(ix,leader)}. Review courses under Growth.`, "good");
     }
     traits = gained.map((d) => d.name);
+    reportTrust(leader,before);
     for (const d of gained)
       news(
         t,
         `${leader.name} has come back ${d.name.toLowerCase()} from leading ${o.name}.`,
         d.tone,
       );
+  }
+  const last=changes.at(-1);
+  for(const id of new Set(changes.map(change=>change.to))) {
+    if(id===o.leader || !result.party.some(h=>h.id===id && h.condition!=="dead")) continue;
+    const acting=findHero(t,id);
+    if(!acting) continue;
+    const before=doubtLeft(acting);
+    const restored=steady && last?.to===id && last.used<=last.limit;
+    if (responsible.has(id)) {
+      const gained=roll(t,rng=>reliefDesertion(ix,acting,t.day,o.name,rng));
+      for(const trait of gained) news(t,`${acting.name} became ${trait.name} while commanding ${o.name} after the handover.`,trait.tone);
+    } else if (restored) steadyRelief(acting);
+    reportTrust(acting,before);
   }
   // Deserters: the party made it home without them, and resents it; the dead's friends too.
   if (deserted.length) {
