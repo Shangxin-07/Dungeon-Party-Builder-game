@@ -3,7 +3,8 @@
  * that a panel under Books). Save: copy this guild into another slot or to a
  * file. Load: play another slot, load a file, or clear a slot.
  */
-import { useMemo, useState } from "react";
+import { indexed, leftovers } from "../campaignDB";
+import { useEffect, useMemo, useState } from "react";
 import { askConfirm } from "../Confirm";
 import type { TownState } from "../../sim/town";
 import { importSave } from "../../sim/save";
@@ -43,9 +44,13 @@ export function Saves({
 }) {
   // Bumped after writing or clearing a slot, so the list reads them again.
   const [tick, setTick] = useState(0);
+  const [capacity,setCapacity]=useState<StorageEstimate>();
+  useEffect(()=>{
+    if(indexed())navigator.storage?.estimate?.().then(setCapacity).catch(()=>{});
+  },[tick]);
   const [notice,say]=useState("");
   const reread = () => setTick((n) => n + 1);
-  const {used,size,slots}=useMemo(()=>{
+  const {used,size,slots,liveBytes}=useMemo(()=>{
     const report=storageReport(town);
     return {...report,slots:report.slots.map(row=>{
       const s:SlotState|undefined=row.n===slot?undefined:inspectSlot(row.n,row.raw);
@@ -63,7 +68,7 @@ export function Saves({
   const deleteSlot = async (n: number, message: string) => {
     if (!(await askConfirm({ message, ok: "Delete", danger: true }))) return;
     if(!unchanged(n))return;
-    if(!clearSlot(n)){
+    if(!await clearSlot(n)){
       onError("Could not delete slot "+n+". Check browser permissions and try again.");
       return;
     }
@@ -82,8 +87,14 @@ export function Saves({
       </p>
       <section className="save-capacity" aria-label="Campaign storage">
         <strong>Current guild · {size} file</strong>
-        {used===undefined?<p>Storage unavailable. Keep a file backup.</p>:<>
-          <div>Local storage estimate · {percent(used)}% used · {Math.max(0,100-percent(used))}% left</div>
+        {indexed()?<>
+          <div>Campaigns saved in IndexedDB</div>
+          {capacity?.quota && capacity.usage!==undefined?<div>Site storage estimate · {Math.ceil(capacity.usage/1048576)} of {Math.ceil(capacity.quota/1048576)} MiB used</div>:<div>Site storage estimate unavailable</div>}
+          {capacity?.quota && (capacity.usage??0)>=capacity.quota*.8?<strong className="warn">Low on space · export before continuing.</strong>:null}
+          {leftovers.map(({slot:n,raw})=><p key={n}>A separate local copy of slot {n} was kept.
+            <button className="btn" onClick={()=>downloadRaw(n,raw)}>Download local copy</button></p>)}
+        </>:used===undefined?<p>Storage unavailable. Keep a file backup.</p>:<>
+          <div>Local fallback · storage estimate · {percent(used)}% used · {Math.max(0,100-percent(used))}% left</div>
           <meter aria-label="Estimated local storage used" min={0} max={LOCAL_BUDGET} value={Math.min(used,LOCAL_BUDGET)}/>
           {used>=LOCAL_BUDGET*.8&&<strong className="warn">Low on space · export before continuing.</strong>}
           <details><summary>How space is estimated</summary>
@@ -96,10 +107,13 @@ export function Saves({
         {notice&&<div role="status">{notice}</div>}
       </section>
       <ul className="slots">
-        {slots.map(({ n, s, info, size:storedSize, projected, raw }) => {
-          const tight=projected!==undefined&&projected>=LOCAL_BUDGET*.8;
-          const forecast=projected===undefined?"Storage capacity unknown":
-            projected>LOCAL_BUDGET?"Copy may not fit · "+percent(projected)+"% of estimated space":"After copy · about "+percent(projected)+"% used";
+        {slots.map(({ n, s, info, size:storedSize, projected, raw, bytes }) => {
+          const fraction=capacity?.quota && capacity.usage!==undefined
+            ? Math.max(0,capacity.usage+liveBytes-bytes)/capacity.quota
+            : projected===undefined?undefined:projected/LOCAL_BUDGET;
+          const tight=fraction!==undefined && fraction>=.8;
+          const forecast=fraction===undefined?"Storage capacity unknown":
+            (fraction>1?"Copy may not fit · ":"After copy · about ")+Math.ceil(fraction*100)+"% of estimated space";
           const t = n === slot ? town : info?.town;
           if (s?.state === "unreadable")
             return (
@@ -151,7 +165,7 @@ export function Saves({
                         ok:t?"Save over it":"Try copy",danger:!!t,
                       }))return;
                       if(!unchanged(n))return;
-                      const issue=saveSlot(n,town);
+                      const issue=await saveSlot(n,town);
                       if(issue)onError(storageMessage(issue)+" Slot "+n+" was unchanged. Save to a file instead.");
                       else {
                         onError("");

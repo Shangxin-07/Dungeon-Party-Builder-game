@@ -1,8 +1,6 @@
 /**
- * Things kept in this browser only, never in the save: settings, which panels
- * and tabs were open, the tutorial's place, the save slots themselves. Every
- * read and write goes through here, so a private window or blocked storage
- * just means nothing is remembered.
+ * Browser preferences, tutorial progress and the local campaign fallback.
+ * Normal campaigns use campaignDB. The optional town study uses scratch storage.
  */
 import { useState } from "react";
 
@@ -47,7 +45,7 @@ export function localUsage(): number | undefined {
   }
 }
 
-export type StorageFailure = "quota" | "blocked" | "unknown";
+export type StorageFailure = "quota" | "blocked" | "unknown" | "conflict";
 
 /** A single atomic replacement. In particular, never clear a slot to make room for a retry. */
 export function storeValue(key:string,value:string|null):StorageFailure | undefined {

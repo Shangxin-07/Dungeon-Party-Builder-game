@@ -1,4 +1,8 @@
-import { isolatePracticeStorage } from "./stored";
+import { prepareCampaigns, SLOTS, slotKey, campaignRaw } from "./campaignDB";
+import { downloadRaw } from "./saves";
+import { importSave,exportSave } from "../sim/save";
+import { ix } from "./game";
+import { readStored, isolatePracticeStorage } from "./stored";
 import { StrictMode, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
@@ -19,8 +23,36 @@ applyScale();
 const root = document.getElementById("root");
 if (!root) throw new Error("#root element missing from index.html");
 
-createRoot(root).render(
-  <StrictMode>
-    {study==="portraits"?<Suspense fallback={<p>Opening the portrait book…</p>}><PortraitStudy/></Suspense>:practice?<Suspense fallback={<p>Preparing the sample town…</p>}><TownStudy/></Suspense>:<App/>}
-  </StrictMode>,
-);
+const app=createRoot(root);
+async function start(){
+  if(!practice){
+    app.render(<p role="status">Opening saved guilds…</p>);
+    try{
+      await prepareCampaigns(raw=>{
+        const town=importSave(ix,JSON.stringify({game:"dungeon-party-builder",town:JSON.parse(raw)}));
+        return exportSave(town,new Date(0));
+      },study==="portraits");
+    }catch{
+      app.render(<main className="panel">
+        <h1>Could not open saved guilds</h1>
+        <p role="alert">No new game has been started. Close other game tabs, check browser storage permissions and free space, then retry.</p>
+        <button className="btn" onClick={()=>location.reload()}>Retry</button>
+        {SLOTS.map(n=>{
+          const raw=campaignRaw(n)??readStored(slotKey(n));
+          return raw!==null?<button key={n} className="btn" onClick={()=>downloadRaw(n,raw)}>Download slot {n}</button>:null;
+        })}
+      </main>);
+      return;
+    }
+  }
+  app.render(
+    <StrictMode>
+      {study==="portraits"
+        ? <Suspense fallback={<p>Opening the portrait book…</p>}><PortraitStudy/></Suspense>
+        : practice
+          ? <Suspense fallback={<p>Preparing the sample town…</p>}><TownStudy/></Suspense>
+          : <App/>}
+    </StrictMode>,
+  );
+}
+void start();

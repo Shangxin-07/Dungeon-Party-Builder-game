@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.6–10 · More room for long campaigns
+
+- The game moves existing slots into IndexedDB automatically, checking each copy before clearing its old location. Save files still use the same JSON format.
+- Save and Load show which storage is in use. Keep a downloaded backup, as clearing site data still removes browser saves.
+- If another tab updates the same guild, the game stops the conflicting save and warns you. Download the current guild to keep both versions.
+- An interrupted move can resume on reload. If the browser cannot reopen an established database, the game offers retry before starting any new camp.
+
 ## M13.1–5 · Campaign storage and recovery
 
 - Save and Load show the live guild’s file size, stored slot sizes and an estimate of shared browser storage. Save warns when a copy may leave little room for the next autosave.

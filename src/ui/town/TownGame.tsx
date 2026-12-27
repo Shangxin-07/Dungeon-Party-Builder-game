@@ -95,7 +95,7 @@ const isTab = (t: string): t is TabId => TABS.some((x) => x.id === t);
 
 export const freshTown = () => newTown(ix, heroNames, Date.now() % 2 ** 31, { camp: true });
 
-export type Game = { slot: number; town: TownState };
+export type Game = { slot: number; town: TownState; restored?:boolean };
 
 export type Start = Game | { slot: number; problem: Extract<SlotState, { state: "unreadable" }> };
 
@@ -105,7 +105,7 @@ export function startingGame(): Start {
   if(legacy&&slot===1)return {slot,town:legacy};
   const s = inspectSlot(slot);
   if (s.state === "unreadable") return { slot, problem: s };
-  return { slot, town: s.state === "ok" ? s.town : freshTown() };
+  return { slot, town: s.state === "ok" ? s.town : freshTown(), restored:s.state==="ok" };
 }
 
 /**
@@ -348,15 +348,26 @@ export function TownPlay({ initial }: { initial: Game }) {
 
   const [saveIssue,setSaveIssue]=useState<string>();
   const [resumeFailed,setResumeFailed]=useState(false);
+  const latestSave=useRef<Promise<string|undefined>|null>(null);
   const saveCurrent=()=>{
-    const issue=saveSlot(slot,town);
-    setSaveIssue(issue && storageMessage(issue));
-    setResumeFailed(!issue && !setActiveSlot(slot));
+    const task=Promise.resolve(saveSlot(slot,town)).then(issue=>{
+      const message=issue && storageMessage(issue);
+      if(latestSave.current===task){
+        setSaveIssue(message);
+        setResumeFailed(!issue && !setActiveSlot(slot));
+        latestSave.current=null;
+      }
+      return message;
+    });
+    latestSave.current=task;
   };
-  useEffect(saveCurrent,[slot,town]);
   useEffect(()=>{
-    if(!saveIssue)return;
-    const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
+    // Opening an existing campaign is a read, including in a second tab.
+    if(initial.restored && game===initial)return;
+    saveCurrent();
+  },[slot,town]);
+  useEffect(()=>{
+    const warn=(e:BeforeUnloadEvent)=>{if(!saveIssue&&!latestSave.current)return;e.preventDefault();e.returnValue=true;};
     window.addEventListener("beforeunload",warn);
     return ()=>window.removeEventListener("beforeunload",warn);
   },[saveIssue]);
@@ -558,13 +569,14 @@ export function TownPlay({ initial }: { initial: Game }) {
   );
 
   const switchGame = async (n: number, t: TownState) => {
-    if(saveIssue && !await askConfirm({
+    const failure=latestSave.current?await latestSave.current:saveIssue;
+    if(failure && !await askConfirm({
       message:"Autosave failed. Leaving this guild will discard unsaved progress. Cancel to download the current guild first.",
       ok:"Discard unsaved progress",danger:true,
     }))return false;
     // A file import or restart must actually fit before discarding the live guild.
     if(n===slot){
-      const issue=saveSlot(n,t);
+      const issue=await saveSlot(n,t);
       if(issue){
         setError(storageMessage(issue)+" The current guild was kept. Free space and try again.");
         return false;

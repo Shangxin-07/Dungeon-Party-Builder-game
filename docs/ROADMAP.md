@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.5 · Campaign storage and recovery** · [Save audit](M13.5.md) · **Next up · M13.6–10 · IndexedDB migration**
+**M13.10 · IndexedDB campaign storage** · [Save audit](M13.5.md) · **Next up · M13.11–15 · Rolling recovery snapshots**
 
 ## M13 · A Guild That Endures
 
@@ -16,13 +16,22 @@ A guild should outlive its founders. Give veterans distinct careers, let the dep
 | 4 | Explain failed writes, offer file backup and retry, and warn before leaving unsaved progress. |
 | 5 | Protect legacy saves, check destructive actions and exercise failure and recovery in Chromium. |
 
+### M13.6–10 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 6 | Open IndexedDB before starting play. Keep interface preferences and the active slot number in local storage. |
+| 7 | Migrate all three slots individually. Read back each committed copy before removing its local source. Preserve legacy single saves and damaged exports for recovery. |
+| 8 | Queue campaign writes, check the last committed value for conflicts and wait for transaction completion before reporting success. |
+| 9 | Use site storage estimates where available. Keep file compatibility and local fallback for browsers without an established database. If an established database cannot reopen, offer retry. |
+| 10 | Exercise interruption, retry, competing writes, larger copies, damaged slots, legacy upgrades and reloads in Chromium. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 6–10 | Move campaigns to IndexedDB. Verify each migration before retiring any local copy. Handle interrupted upgrades, blocked databases and old exports. |
 | 11–15 | Manage multiple campaigns, back up before migrations and keep three rolling recovery snapshots per campaign where space permits. Restore, export and reimport safely. |
 | 16–20 | Remove duplicate expedition data, archive replay history and measure load and save time. Preserve letters, diaries and links to the past. |
 | 21–25 | Stress 1,000 days, multiple slots, damaged saves, rollback and history integrity. |
