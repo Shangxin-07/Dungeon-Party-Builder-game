@@ -1,3 +1,4 @@
+import {storageChecks} from "./storageChecks";
 import {finalPolishChecks} from "./finalPolishChecks";
 import {matureChecks,saveFailureCheck} from "./matureChecks";
 import {equipmentChecks} from "./equipmentChecks";
@@ -138,6 +139,7 @@ try {
     await loadTown(save);
   }
   await saveFailureCheck(page,loadTown,save);
+  await storageChecks(page,loadTown,fits,save);
   // M12.181–190
   // The scrolling destination must contain its positioned descendants (M9.19).
   for(const [width,height] of [[1366,768],[1920,1080],[3840,2160]] as const){

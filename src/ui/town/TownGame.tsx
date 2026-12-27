@@ -49,7 +49,7 @@ import {
   type SlotState,
   setActiveSlot,
   SLOTS,
-  writeSlot,
+  saveSlot, storageMessage,
 } from "../saves";
 import { Results, TripPlayer } from "../Watch";
 import { RestockPanel } from "../Restock";
@@ -100,8 +100,9 @@ export type Game = { slot: number; town: TownState };
 export type Start = Game | { slot: number; problem: Extract<SlotState, { state: "unreadable" }> };
 
 export function startingGame(): Start {
-  adoptLegacySave();
+  const legacy=adoptLegacySave();
   const slot = activeSlot();
+  if(legacy&&slot===1)return {slot,town:legacy};
   const s = inspectSlot(slot);
   if (s.state === "unreadable") return { slot, problem: s };
   return { slot, town: s.state === "ok" ? s.town : freshTown() };
@@ -345,13 +346,20 @@ export function TownPlay({ initial }: { initial: Game }) {
     window.scrollTo({ top: 0 });
   };
 
-  const [saveFailed,setSaveFailed]=useState(false);
+  const [saveIssue,setSaveIssue]=useState<string>();
+  const [resumeFailed,setResumeFailed]=useState(false);
   const saveCurrent=()=>{
-    const saved=writeSlot(slot,town);
-    setSaveFailed(!saved);
-    if(saved)setActiveSlot(slot);
+    const issue=saveSlot(slot,town);
+    setSaveIssue(issue && storageMessage(issue));
+    setResumeFailed(!issue && !setActiveSlot(slot));
   };
   useEffect(saveCurrent,[slot,town]);
+  useEffect(()=>{
+    if(!saveIssue)return;
+    const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[saveIssue]);
 
   const act: Act = (f) => {
     try {
@@ -549,7 +557,19 @@ export function TownPlay({ initial }: { initial: Game }) {
     </>
   );
 
-  const switchGame = (n: number, t: TownState) => {
+  const switchGame = async (n: number, t: TownState) => {
+    if(saveIssue && !await askConfirm({
+      message:"Autosave failed. Leaving this guild will discard unsaved progress. Cancel to download the current guild first.",
+      ok:"Discard unsaved progress",danger:true,
+    }))return false;
+    // A file import or restart must actually fit before discarding the live guild.
+    if(n===slot){
+      const issue=saveSlot(n,t);
+      if(issue){
+        setError(storageMessage(issue)+" The current guild was kept. Free space and try again.");
+        return false;
+      }
+    }
     review.setPick(undefined);
     review.setPicked({});
     if(n===slot)setDraft(n); // Import or restart replaces the guild.
@@ -563,19 +583,23 @@ export function TownPlay({ initial }: { initial: Game }) {
     setError(undefined);
     setWatching(false);
     toTop();
+    return true;
   };
   const empty = town.closed ? SLOTS.find(n => n !== slot && inspectSlot(n).state === "empty") : undefined;
-  const saveWarning=saveFailed&&<div className="error" role="alert">
-    Autosave failed for slot {slot}. Browser storage may be full or blocked.
+  const saveWarning=saveIssue?<div className="error" role="alert">
+    Autosave failed for slot {slot}. {saveIssue}
     Download this guild before reloading or switching slots.{" "}
     <button className="btn" onClick={()=>downloadSave(town)}>Download current guild</button>{" "}
     <button className="btn" onClick={saveCurrent}>Retry autosave</button>
+  </div>:resumeFailed&&<div className="error" role="alert">
+    Saved in slot {slot}, but the browser could not remember which guild to reopen. Choose slot {slot} under Load.
+    <button className="btn" onClick={saveCurrent}>Retry</button>
   </div>;
   const menu = <MenuSaves render={(mode, close) => (
     <>
       {error && <p className="error" role="alert">{error}</p>}
       <Saves onReplace={n=>setDraft(n)} mode={mode} slot={slot} town={town}
-        onSwitch={(n,t) => { switchGame(n,t); close(); }}
+        unsaved={!!saveIssue} onSwitch={async(n,t) => { if(await switchGame(n,t))close(); }}
         onError={m => setError(m || undefined)} />
     </>
   )} />;

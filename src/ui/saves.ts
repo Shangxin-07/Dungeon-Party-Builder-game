@@ -6,7 +6,7 @@
 import { exportSave, importSave } from "../sim/save";
 import type { TownState } from "../sim/town";
 import { ix } from "./game";
-import { readStored, writeStored } from "./stored";
+import { localUsage, readStored, storeValue, type StorageFailure, writeStored } from "./stored";
 
 export const SLOTS = [1, 2, 3] as const;
 const slotKey = (slot: number) => `dpb-slot-${slot}`;
@@ -34,9 +34,12 @@ export type SlotState =
   | ({ state: "ok" } & SlotInfo)
   | { state: "unreadable"; raw: string; reason: string };
 
-export function inspectSlot(slot: number): SlotState {
-  const raw = get(slotKey(slot));
-  if (!raw) return { state: "empty" };
+export function rawSlot(slot:number){
+  return get(slotKey(slot));
+}
+
+export function inspectSlot(slot: number, raw=rawSlot(slot)): SlotState {
+  if (raw===null) return { state: "empty" };
   try {
     const town = importSave(ix, raw);
     const savedAt = new Date((JSON.parse(raw) as { savedAt?: string }).savedAt ?? 0);
@@ -46,12 +49,40 @@ export function inspectSlot(slot: number): SlotState {
   }
 }
 
-export function writeSlot(slot: number, town: TownState): boolean {
-  return set(slotKey(slot), exportSave(town, new Date()));
+// Planning reference in UTF-16 code units, including keys. The browser may
+// enforce a different limit. An origin-wide disk quota cannot predict this.
+export const LOCAL_BUDGET=5*1024*1024;
+
+export function fileSize(raw:string){
+  const bytes=new Blob([raw]).size;
+  return bytes<1024 ? bytes+" B" : bytes<1024*1024 ?
+    (bytes/1024).toFixed(1)+" KiB" : (bytes/(1024*1024)).toFixed(2)+" MiB";
 }
 
-export function clearSlot(slot: number): void {
-  set(slotKey(slot), null);
+export function storageReport(town:TownState){
+  const live=exportSave(town,new Date());
+  const used=localUsage();
+  const slots=SLOTS.map(n=>{
+    const raw=rawSlot(n);
+    const delta=live.length-(raw?.length??0)+(raw===null?slotKey(n).length:0);
+    const projected=used===undefined?undefined:used+delta;
+    return {n,raw,projected,size:raw===null?undefined:fileSize(raw)};
+  });
+  return {used,slots,size:fileSize(live)};
+}
+
+export function storageMessage(issue:StorageFailure){
+  if(issue==="quota")return "The browser refused the save because of its storage limit.";
+  if(issue==="blocked")return "This browser is blocking local storage.";
+  return "This browser could not write to local storage.";
+}
+
+export function saveSlot(slot:number,town:TownState){
+  return storeValue(slotKey(slot),exportSave(town,new Date()));
+}
+
+export function clearSlot(slot: number): boolean {
+  return set(slotKey(slot), null);
 }
 
 export function activeSlot(): number {
@@ -59,23 +90,25 @@ export function activeSlot(): number {
   return (SLOTS as readonly number[]).includes(n) ? n : 1;
 }
 
-export function setActiveSlot(slot: number): void {
-  set(ACTIVE_KEY, String(slot));
+export function setActiveSlot(slot: number): boolean {
+  return set(ACTIVE_KEY, String(slot));
 }
 
 /** Move an M3 autosave into slot 1 (if slot 1 is free), upgrading it on the way. */
-export function adoptLegacySave(): void {
+export function adoptLegacySave(): TownState | undefined {
   const raw = get(LEGACY_KEY);
   if (!raw) return;
-  if (!get(slotKey(1))) {
+  if (rawSlot(1)===null) {
     try {
       const wrapped = JSON.stringify({ game: "dungeon-party-builder", town: JSON.parse(raw) });
-      writeSlot(1, importSave(ix, wrapped));
+      const guild=importSave(ix,wrapped);
+      // If the upgrade cannot fit, let the player export the original campaign.
+      if(saveSlot(1,guild))return guild;
+      set(LEGACY_KEY, null);
     } catch {
       return; // Unreadable: leave it where it is.
     }
   }
-  set(LEGACY_KEY, null);
 }
 
 /** Offer the town as a file download. */

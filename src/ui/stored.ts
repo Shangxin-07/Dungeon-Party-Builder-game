@@ -32,18 +32,40 @@ export function readStored(key: string): string | null {
   }
 }
 
-/** Store `value` under `key` (null removes it). False if the browser wouldn't. */
-export function writeStored(key: string, value: string | null): boolean {
+/** Count the origin's local storage only on demand. Never write a probe to a player's storage. */
+export function localUsage(): number | undefined {
+  try {
+    if (scratch) return [...scratch].reduce((n,[k,v])=>n+k.length+v.length,0);
+    let units=0;
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(key!==null) units+=key.length+(localStorage.getItem(key)?.length??0);
+    }
+    return units;
+  } catch {
+    return undefined;
+  }
+}
+
+export type StorageFailure = "quota" | "blocked" | "unknown";
+
+/** A single atomic replacement. In particular, never clear a slot to make room for a retry. */
+export function storeValue(key:string,value:string|null):StorageFailure | undefined {
   try {
     if(scratch){
       if(value===null)scratch.delete(key);
       else scratch.set(key,value);
     } else if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
-    return true;
-  } catch {
-    return false;
+  } catch(e) {
+    const name=e instanceof Error ? e.name : "";
+    if(name==="QuotaExceededError" || name==="NS_ERROR_DOM_QUOTA_REACHED")return "quota";
+    return name==="SecurityError"?"blocked":"unknown";
   }
+}
+
+export function writeStored(key:string,value:string|null):boolean{
+  return storeValue(key,value)===undefined;
 }
 
 /** JSON kept under `key`, or `fallback` if there's none or it won't parse. */

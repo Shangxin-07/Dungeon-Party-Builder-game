@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.1–5 · Campaign storage and recovery
+
+- Save and Load show the live guild’s file size, stored slot sizes and an estimate of shared browser storage. Save warns when a copy may leave little room for the next autosave.
+- If autosave fails, download the current guild or retry. The game warns before leaving unsaved progress and reports when it cannot remember which slot to reopen.
+- Failed imports and restarts keep the current guild. Failed copies and deletions explain what happened. Older saves survive an interrupted upgrade.
+- Added a campaign size audit and recovery checks. Existing save files and slots still work as before.
+
 ## M12.250b–250p · Workshop orders, clearer alerts and the fallen
 
 - Check which Seal Stone is being made, how many parts are held and when it should finish. The Hearthstone and workshop both link to the paid order. A second forging method can no longer prompt you to buy the same parts again.
