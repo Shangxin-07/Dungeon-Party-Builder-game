@@ -220,11 +220,11 @@ function rollTrait(ix: Index, leader: Hero, ev: LeaderEvent, rng: Rng): TraitDef
 }
 
 /** Capacity is independent of temporary unrest. Never describe Doubted as a smaller cap. */
-export function commandIssue(c: Command): string {
+export function commandIssue(c: Command, projected = false): string {
   const left = c.leader?.lead?.traits.find(t => t.id === "doubted")?.left;
   const excess = Math.max(0, c.used - c.command);
   return [
-    excess ? excess + " over command" : "",
+    excess ? (projected ? "would need " + excess + " more command" : excess + " over command") : "",
     c.over > excess ? "Doubted" + (left == null ? "" : " for " + left + (left === 1 ? " more trip" : " more trips")) +
       " (+" + (c.over - excess) + " unrest)" : "",
   ].filter(Boolean).join(" · ");
@@ -257,4 +257,20 @@ export function commandWarnings(ix: Index, party: Hero[], chosen?: string): stri
     "Before a variant, shard-bearer or fight at least " + percent(ix.lib.leadership.desert.badFight) +
       " of usual strength, conscious followers are checked in order. At most one leaves per fight. " + advice,
   ];
+}
+
+/** Choose from those still on their feet. A named deputy takes precedence.
+ * Otherwise minimise unrest, then favour spare command and Leadership.
+ * An exact tie keeps marching order. */
+export function successor(ix: Index, party: readonly Hero[], fallen: string, deputy?: string) {
+  const standing = party.filter(h => h.id !== fallen && !h.porter && h.condition === "ok" && h.hp > 0);
+  const appointed = standing.find(h => h.id === deputy);
+  if (appointed) return partyCommand(ix, standing, appointed.id);
+  return standing.map(h => partyCommand(ix, standing, h.id))
+    .sort((a,b) => a.over - b.over ||
+      (b.command - b.used) - (a.command - a.used) || b.leadership - a.leadership).at(0);
+}
+
+export function successionLine(c: Command) {
+  return `${c.leader!.name} · Command ${c.used}/${c.command} · ${commandIssue(c,true) || "within command"}`;
 }

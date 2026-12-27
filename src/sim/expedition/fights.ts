@@ -300,6 +300,7 @@ export class TripFights extends TripCare {
       from,
     });
     this.party = this.party.filter((x) => x.id !== h.id);
+    this.reviewCommand();
   }
 
   protected fight(
@@ -344,7 +345,6 @@ export class TripFights extends TripCare {
     const risen = this.risenJoins(monsters);
     if (monsters.length) this.desertions(monsters);
     const lead = this.extras.leader?.id;
-    const leaderUp = !!lead && this.conscious().some((h) => h.id === lead);
     const standing = this.conscious();
     const bonds = bondsFor(this.ix, standing);
     const cover: string[] = [];
@@ -403,6 +403,7 @@ export class TripFights extends TripCare {
     const clock = this.ix.lib.time.fight;
     this.pass(clock.hours + Math.max(0, result.rounds - clock.freeRounds) * clock.perRound,false,"combat");
     this.party = result.party;
+    if (result.winner !== "monsters") this.reviewCommand();
     for(const h of this.party){
       const slot=rematches.get(h.id);
       if(slot===undefined||!h.rival)continue;
@@ -465,16 +466,6 @@ export class TripFights extends TripCare {
         this.takeShard(bearer.source.id);
       }
       if (result.kills.length) this.moments({ kind: "fight", monsters: result.kills });
-    }
-    // The leader goes down (M7.05): the party may lose heart.
-    const leaderNow = lead && this.party.find((h) => h.id === lead);
-    if (leaderUp && leaderNow && leaderNow.condition !== "ok" && !this.wiped) {
-      this.leaderFell = true;
-      this.leaderShaken = true;
-      this.emit(
-        "leader",
-        `${leaderNow.name} ${leaderNow.condition === "dead" ? "is dead" : "is down"}, and the party looks to each other.`,
-      );
     }
     return result.winner;
   }

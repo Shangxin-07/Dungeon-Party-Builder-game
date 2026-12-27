@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.61–65 · Deputies and emergency command
+
+- Choose a deputy when preparing an expedition or leave succession on Automatic. Saved crews remember the choice.
+- Preview command if the leader falls. The new leader’s alignment, experience, training and traits determine whether the survivors follow orders.
+- A steady handover halves the chance of retreating in panic. The replacement keeps command for the trip, even if the captain recovers.
+- The trip report names each replacement and links to the handover in the replay.
+
 ## M13.56–60 · Veteran leadership
 
 - Leaders earn +1 command after leading 10 trips and another +1 after 25. Earlier trips count, including those in existing saves.

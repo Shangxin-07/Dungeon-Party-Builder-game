@@ -65,10 +65,15 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
       // to the same draft without dispatching or saving a new crew.
       const leader=draft.locator(".command select");
       const chosen=await leader.inputValue();
+      const deputy=draft.locator(".deputy select");
+      const [second]=await deputy.selectOption({index:1});
+      const preview=await draft.locator(".deputy > div").innerText();
+      assert.ok(second && second!==chosen && preview.includes("falls · "));
       await page.getByRole("button",{name:"Send them down",exact:true}).first().click();
       const dialog=page.locator(".confirm-box");
       await dialog.waitFor();
       const message=await dialog.innerText();
+      assert.ok(message.includes(preview),message);
       assert.match(message,/Desertion per check/);
       assert.match(message,/at least 130%/);
       for(const h of town.roster.slice(0,count))assert.ok(message.includes(h.name));
@@ -76,6 +81,7 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
       await dialog.getByText("Review party",{exact:true}).click();
       await leader.waitFor();
       assert.equal(await leader.inputValue(),chosen);
+      assert.equal(await deputy.inputValue(),second);
     }
     await draft.locator(".draft-tools summary").click();
     await draft.locator(".crew-actions button").filter({hasText:/^Add /}).first().click();

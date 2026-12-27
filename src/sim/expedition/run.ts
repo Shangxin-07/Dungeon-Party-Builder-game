@@ -1008,12 +1008,13 @@ export class Expedition extends TripRescue {
     if (this.fledFrom) return {cause:"immune",text:`Nothing the party has can hurt ${theName(this.fledFrom)}`};
     // The leader just went down (M7.05): the party may lose heart, whatever the orders.
     if (this.leaderShaken) {
-      this.leaderShaken = false;
+      const fallenLeader = this.leaderShaken;
+      this.leaderShaken = undefined;
       const up = this.conscious();
       const morale = up.reduce((s, h) => s + h.morale, 0) / Math.max(1, up.length);
       const chance = Math.min(0.9, this.ix.lib.leadership.leaderFalls * (1 + (50 - morale) / 50));
-      if (up.length && this.rng.chance(chance))
-        return {cause:"leader",text:`With ${this.leaderName()} fallen, the party loses heart`};
+      if (up.length && this.rng.chance(this.stableHandover ? chance / 2 : chance))
+        return {cause:"leader",text:`After ${fallenLeader} fell, ${this.leaderName()} calls for retreat`};
     }
     if(this.withdrawal)return {cause:"combat",text:this.withdrawal};
     const rule = this.orders.retreat;

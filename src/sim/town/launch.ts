@@ -97,6 +97,7 @@ export function launch(
   const camp = forwardCamp(ix, t);
   // Who leads, and how unruly the party is (M7.05, DESIGN.md §17.5).
   const cmd = partyCommand(ix, party, t.leader);
+  const deputy = t.deputy !== cmd.leader?.id && t.party.includes(t.deputy ?? "") ? t.deputy : undefined;
   const ride=dispatchCage(t,orders.targetFloor,walk);
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
     openingLoot: t.career ? t.career.launched < 5 : false,
@@ -112,6 +113,7 @@ export function launch(
     shards: openShards(ix, t),
     leader: cmd.leader && {
       id: cmd.leader.id,
+      deputy,
       disobey: cmd.disobey,
       desert: cmd.desert,
       ...(cmd.retreatEarly ? { retreatEarly: cmd.retreatEarly } : {}),
@@ -147,6 +149,7 @@ export function launch(
     heroes: [...t.party],
     porters: [...t.porters],
     ...(cmd.leader ? { leader: cmd.leader.id } : {}),
+    ...(deputy ? { deputy } : {}),
     seed,
     party,
     porterParty: porters,
@@ -166,6 +169,7 @@ export function launch(
   t.party = [];
   t.porters = [];
   delete t.leader;
+  delete t.deputy;
   t.orders = cancelRescue(ix, t).orders;
   // Scout and sneak missions (M7.08) are one-offs: the next party delves, unless it's on file.
   if (t.orders.mission === "scout" || t.orders.mission === "sneak") delete t.orders.mission;

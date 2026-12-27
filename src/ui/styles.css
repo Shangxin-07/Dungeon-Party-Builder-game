@@ -1389,6 +1389,8 @@ sup.down {
   margin: 0.4rem 0;
 }
 
+.deputy { margin-block: .5rem; }
+.deputy select { max-width: 100%; min-height: 44px; }
 .command select {
   max-width: 100%;
 }

@@ -69,6 +69,7 @@ export interface HeroStatus {
 }
 
 export interface ExpeditionEvent {
+  handover?: { from: string; to: string; used: number; limit: number; unrest: number };
   /** Captured at the decision, before further encounters on the way home. */
   turn?: {cause:"order"|"leader"|"combat"|"immune"|"return"; order?:string; detail?:string};
   rivalHero?: string;
@@ -304,6 +305,7 @@ export interface ExpeditionExtras {
 
 /** What the trip needs to know about its leader (M7.05). */
 export interface TripLeader {
+  deputy?: string;
   id: string;
   /** Each hero's chance to ignore an order at each order check, by id. */
   disobey: Readonly<Record<string, number>>;

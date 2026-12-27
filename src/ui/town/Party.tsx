@@ -47,7 +47,7 @@ import {
 import { knownLairs, lairSlain, partyStealth, sneakChance } from "../../sim/stealth";
 import { heroSheet, heroTitle } from "../../sim/hero";
 import { commandCourse } from "../../sim/town/commandTraining";
-import { commandIssue, traitsOf } from "../../sim/leadership";
+import { commandIssue, successor, successionLine, traitsOf } from "../../sim/leadership";
 import {
   cantLaunch, buyPrice, shopStock, retainerBill, owedTotal,
   kitParty,
@@ -57,6 +57,7 @@ import {
   fmtCommand,
   nextCommand,
   setLeader,
+  setDeputy,
   setRow,
   launchWarnings,
   partyOnFile,
@@ -1225,7 +1226,9 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
   if (!cmd.leader) return null;
   const training = cmd.used > cmd.command ? commandCourse(ix,town,cmd.leader.id) : undefined;
   const traits = traitsOf(ix, cmd.leader).filter(t => !t.unruly);
-  return (
+  const captain = cmd.leader;
+  const backup = successor(ix, party, captain.id, town.deputy);
+  return (<>
     <div className={`command small${cmd.over > 0 ? " warn" : ""}`}>
       <label title="Leadership, trips led, courses, perks and traits set command. Cunning monsters go for the leader first.">
         Led by{" "}
@@ -1269,5 +1272,25 @@ function LeaderLine({ town, act }: { town: TownState; act: Act }) {
         {cmd.over>1 && " Crew still unruly."}
       </div>}
     </div>
+    {backup && <div className="deputy small">
+      <label>Deputy{" "}
+        <select value={town.deputy === backup.leader?.id ? town.deputy : ""}
+          onChange={e => {
+            const id = e.target.value;
+            act(t => setDeputy(ix,t,id || undefined));
+          }}>
+          <option value="">Automatic</option>
+          {party.filter(h => h.id !== captain.id && !h.porter).map(h =>
+            <option key={h.id} value={h.id}>{h.name}</option>)}
+        </select>
+      </label>
+      <div className={backup.over ? "warn" : "muted"}>If {captain.name} falls · {successionLine(backup)}</div>
+      <details><summary>How succession works</summary>
+        The deputy takes charge after the fight or hazard and keeps command until home.
+        If nobody is named or the deputy is down, the crew chooses the best fit among those still standing.
+        Command depends on who survives. A steady handover halves the chance of turning back in panic.
+      </details>
+    </div>}
+  </>
   );
 }

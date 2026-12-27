@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.60 · [Veteran leadership](M13.60.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.61–65 · Deputies and succession**
+**M13.65 · [Emergency command](M13.65.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.66–70 · Cohesion, formations and shared orders**
 
 ## M13 · A Guild That Endures
 
@@ -132,7 +132,17 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 59 | Break down command in Growth, preview command changes with perks and flag affordable courses in the expedition draft. |
 | 60 | [Compare veteran leaders and a familiarity discount](M13.60.md) on matched crews. Check prior saves, course persistence, confirmation and phone to 4K layouts. |
 
-**For M13.61–65.** When a deputy takes over, use that hero’s own practice, courses, alignment and traits. Check whether the survivors still fit, including a Doubted deputy. Revisit familiarity during the cohesion work before combining any discount with earned limits.
+### M13.61–65 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 61 | Name a deputy or leave the choice automatic. Carry the appointment through saved crews, temporary changes and return. |
+| 62 | Preview the replacement’s command in preparation. Flag Doubted and shortfalls before dispatch. |
+| 63 | Transfer command after a fight or hazard. If the deputy cannot take over, rank standing adventurers by unrest, spare capacity and Leadership. |
+| 64 | Apply the replacement’s alignment, training and traits to subsequent orders and encounters. Record each handover in the report and replay. |
+| 65 | [Compare matched handovers](M13.65.md) on floors 5 and 7. Check recovery, repeated falls, saves and the preparation flow from phone to 4K. |
+
+**Carry forward.** Test familiarity against earned limits during cohesion work. Recheck the frequency of desertion under Doubted at M13.71–75, including repeated checks on deep trips.
 
 ### Planned work
 
@@ -140,7 +150,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Command and expeditions |
 |---|---|
-| 61–65 | Test deputies, succession and emergency command if the leader falls. |
 | 66–70 | Reward established crews with cohesion, formations and shared orders. Keep temporary substitutes useful. |
 | 71–75 | Revisit disobedience, desertion, Doubted leaders and paths to win back trust. |
 | 76–80 | Measure success, retreat, injuries, deaths and wipes across ten floors. Examine floors 6–7 after the Hearthstone. Preserve earned dominance on familiar floors. |

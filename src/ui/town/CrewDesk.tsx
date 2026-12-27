@@ -55,7 +55,7 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
   const file=place&&t.parties[place.slot];
   const name=file?.name??freePartyName(t);
   const choice=t.recruits.find(h=>h.id===selected);
-  const context={...t,party:file?.heroes??[],orders:t.orders.rescue?t.orders:file?.orders??t.orders,leader:file?.leader,porters:file?.porters??[]};
+  const context={...t,party:file?.heroes??[],orders:t.orders.rescue?t.orders:file?.orders??t.orders,leader:file?.leader,deputy:file?.deputy,porters:file?.porters??[]};
   function back(message=""){
     setNotice(message);
     setPlace(undefined);
@@ -106,7 +106,7 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
             {gaps[i]?"Replace "+gaps[i]!.name+" ("+gaps[i]!.reason+")":"+ Recruit or assign"} · {ix.cls(role).name} suggested</button>)}
           {p&&<>
             <p>Floor {p.orders.targetFloor} · {heroes.filter(h=>h.row==="front").length} front · {crewLine(ix,t,heroes,"filed",p.leader)}</p>
-            <p>{cmd.leader?.name} · Command {cmd.used}/{cmd.command} · Scouts {heroes.filter(h=>h.classes.scout).length}</p>
+            <p>{cmd.leader?.name} · Command {cmd.used}/{cmd.command}{p.deputy && p.deputy!==cmd.leader?.id && ' · Deputy '+(heroes.find(h=>h.id===p.deputy)?.name ?? 'unavailable')} · Scouts {heroes.filter(h=>h.classes.scout).length}</p>
             {heroes.length>0&&<OutlookPreview town={t} party={heroes} leader={p.leader}/>}
             {heroes.length<p.heroes.length&&<button className="link" onClick={()=>showFold("parties-on-file","filed-"+slot)}>Review missing members &amp; replacements</button>}
             <p>{info?.why||info?.issues[0]}</p>

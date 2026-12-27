@@ -6,6 +6,7 @@ import { addNewFloors, newDungeon } from "../src/sim/dungeon";
 import { DEFAULT_ORDERS, runExpedition, type ExpeditionResult } from "../src/sim/expedition";
 import { createStarterParty, heroSheet } from "../src/sim/hero";
 import { partyCommand } from "../src/sim/leadership";
+import { Expedition } from "../src/sim/expedition/run";
 import { chooseClass, gainXp, spendLevelUp, xpForLevel } from "../src/sim/levels";
 import { indexLibrary } from "../src/sim/library";
 import { createRng } from "../src/sim/rng";
@@ -62,6 +63,8 @@ if (process.argv.includes("--rosters")) {
     }
     console.log([level,size,trials,naturalFits,anyFits,(capacity/trials).toFixed(2),(used/trials).toFixed(2),...fits].join(","));
   }
+} else if (process.argv.includes("--succession")) {
+  compareSuccession();
 } else if (process.argv.includes("--veterans")) {
   compareVeterans();
 } else {
@@ -147,4 +150,42 @@ function compareVeterans() {
   }
   console.log(["floor","size","stage","used","limit",...Object.keys(counts())].join(","));
   for(const [key,row] of rows) console.log([key,...Object.values(row)].join(","));
+}
+
+// Controlled stress test. Every crew loses the same captain to a hazard
+// before its first room. The final control clears Doubted on the same deputy.
+function compareSuccession() {
+  class Drill extends Expedition {
+    start() {
+      this.hurt(this.party[0]!, 9999, "crushing");
+      return this.run();
+    }
+  }
+  const rows = new Map<string,ReturnType<typeof counts> & {unruly:number; furtherFalls:number}>();
+  for (let seed=1; seed<=trials; seed++) {
+    const party=train(seed).slice(0,8);
+    for (const [i,h] of party.entries()) {
+      h.alignment=i%2 ? "evil" : "neutral";
+      if(i<3) h.lead={trips:25,points:100,courses:2,streak:0,
+        traits:i===2?[{id:"doubted",day:1,party:"A",left:3}]:[]};
+    }
+    const captain=party[0]!.id;
+    const cmd=partyCommand(ix,party,captain);
+    for (const policy of ["automatic","veteran","doubted","cleared"]) {
+      const deputy=policy==="automatic" ? undefined : party[policy==="veteran" ? 1 : 2]!.id;
+      const crew=structuredClone(party);
+      if (policy==="cleared") crew[2]!.lead!.traits=[];
+      const result=new Drill(ix,crew,{...DEFAULT_ORDERS,targetFloor:floor,core:true},
+        createRng(seed),dungeon.floors,{leader:{id:captain,deputy,disobey:cmd.disobey,desert:cmd.desert}},seed).start();
+      const changes=result.log.flatMap(e=>e.handover??[]);
+      assert(changes.length && changes[0]!.from===captain);
+      if (deputy) assert.equal(changes[0]!.to,deputy);
+      const row=rows.get(policy)??{unruly:0,furtherFalls:0,...counts()};
+      if(changes[0]!.unrest) row.unruly++;
+      if(changes.length>1) row.furtherFalls++;
+      record(row,result,party.length);
+      rows.set(policy,row);
+    }
+  }
+  console.table(Object.fromEntries(rows));
 }

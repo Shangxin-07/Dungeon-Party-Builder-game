@@ -487,10 +487,11 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     t.party = o.heroes.filter(ready);
     delete t.restoreCrew;
     if(filed && t.party.length<o.heroes.length){
-      rememberLineup(t,o.heroes,o.leader);
+      rememberLineup(t,o.heroes,o.leader,o.deputy);
     }
     t.porters = o.porters.filter(ready);
     if (o.leader && t.party.includes(o.leader)) t.leader = o.leader;
+    if (o.deputy && t.party.includes(o.deputy)) t.deputy = o.deputy;
   }
   tidySearch(ix, t);
 

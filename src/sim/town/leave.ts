@@ -108,6 +108,7 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
   t.party=t.party.filter(x=>x!==id);
   if(t.restoreCrew) t.restoreCrew.selected=t.restoreCrew.selected.filter(x=>x!==id);
   if(t.leader===id)delete t.leader;
+  if(t.deputy===id)delete t.deputy;
   return back;
 }
 export function grant(town:TownState,id:string,kind:Purpose){

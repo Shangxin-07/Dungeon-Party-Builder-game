@@ -1,4 +1,4 @@
-import { commandWarnings } from "../leadership";
+import { commandWarnings, successor, successionLine } from "../leadership";
 import { prepareDeparture } from "./launch";
 import { describeParty, partyAlignment } from "../alignment";
 import { benchWarnings, benchDelays } from "./workshops";
@@ -56,6 +56,7 @@ export function acceptVolunteers(ix: Index, town: TownState, names: readonly str
   t.party = [];
   t.porters = [];
   delete t.leader;
+  delete t.deputy;
   t.orders = { ...DEFAULT_ORDERS };
   for (const cls of classes) {
     const h = makeHero(ix, t, names, cls);
@@ -140,7 +141,7 @@ export function departureWatch(ix:Index,t:TownState,walk=false){
 }
 
 export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
-  const heroes = t.roster.filter(h => t.party.includes(h.id));
+  const heroes = t.party.flatMap(id => t.roster.find(h=>h.id===id) ?? []);
   if (!heroes.length) return [];
   const floor = t.orders.targetFloor;
   const reasons: string[] = [];
@@ -185,7 +186,13 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   reasons.push(...equipmentAdvice(ix, floor, heroes));
   if (noFront) reasons.push("The back row is exposed.");
   if (noHealing) reasons.push("Nobody carries healing supplies.");
-  if (nextCommand(ix,t).over && heroes.length > 1 && heroes.length === t.party.length) {
+  const command = nextCommand(ix,t);
+  const fallback = command.leader && successor(ix,heroes,command.leader.id,t.deputy);
+  if (fallback && (fallback.over || t.deputy)) {
+    reasons.push("If " + command.leader!.name + " falls · " + successionLine(fallback) +
+      (fallback.over ? ". Followers may ignore orders or desert." : "."));
+  }
+  if (command.over && heroes.length > 1 && heroes.length === t.party.length) {
     const {t: ready} = prepareDeparture(ix,t);
     reasons.unshift(...commandWarnings(ix, ready.party.map(id => ready.roster.find(h => h.id === id)!), ready.leader));
   }

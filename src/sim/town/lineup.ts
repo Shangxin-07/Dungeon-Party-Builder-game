@@ -6,9 +6,9 @@ import { awaySet, findHero } from "./read";
 const same = (a:string[], b:string[]) => a.length === b.length && a.every(id=>b.includes(id));
 
 /** Only refill a known saved crew. A hand-picked subset may be deliberate. */
-export function rememberLineup(t:TownState, ids=t.party, leader=t.leader) {
+export function rememberLineup(t:TownState, ids=t.party, leader=ids===t.party?t.leader:undefined, deputy=ids===t.party?t.deputy:undefined) {
   if (t.orders.rescue || !t.parties.some(p=>same(p.heroes,ids))) return;
-  t.restoreCrew = { heroes:[...ids], selected:[...t.party], leader };
+  t.restoreCrew = { heroes:[...ids], selected:[...t.party], leader, deputy };
 }
 
 export function refill(ix:Index,t:TownState) {
@@ -26,5 +26,6 @@ export function refill(ix:Index,t:TownState) {
   });
   plan.selected=[...t.party];
   if (!t.leader && plan.leader && t.party.includes(plan.leader)) t.leader=plan.leader;
+  if (!t.deputy && plan.deputy && t.party.includes(plan.deputy) && t.leader!==plan.deputy) t.deputy=plan.deputy;
   if (t.party.length===plan.heroes.length) delete t.restoreCrew;
 }
