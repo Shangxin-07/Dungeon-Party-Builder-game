@@ -1,3 +1,4 @@
+import { fieldJob, objectives } from "../expedition/objectives";
 import { terrainRoute } from "./terrain";
 import { crewTactics, familiarLinks } from "../crewTactics";
 import { commandWarnings, groupRisk, successor, successionLine } from "../leadership";
@@ -95,7 +96,7 @@ export function returnWindow(ix:Index,t:TownState,walk=false){
   const due=t.day+usualDays(ix,t.orders,ride.lift,camp,ride.emergency);
   const skipped=startFloor(t.orders.targetFloor,ride.lift,camp).cage;
   return {early,late,due,text:(early===late?"Around day "+early:"Days "+early+"–"+late)+
-    " for a full route. Room counts vary. "+
+    " for a full route. Rooms and rest stops vary. "+
     (t.orders.clearPercent&&!t.orders.rescue&&!t.orders.mission?"Kills along the way count towards the hunt, so side tunnels may be unnecessary. ":"")+
     (skipped?"Cage skips "+skipped+(skipped===1?" floor":" floors")+" each way. ":"")+
     "A retreat or fewer fights can bring the crew home earlier."};
@@ -203,7 +204,9 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   const worn = heroes.filter(h => h.hp <= maxHp(ix,h) / 2 || fatigueTier(ix,h));
   if (worn.length) reasons.push("Consider resting " + worn.map(h => h.name).join(", ") + ".");
   const {walls,ride,tonight,raid,risk:w}=departureWatch(ix,t,walk);
-  if(floor>=3 || t.orders.clearPercent || t.orders.bearer || t.orders.rescue || t.orders.stone){
+  const job=fieldJob(t.orders);
+  if(job) reasons.push(objectives[job].name+" · "+objectives[job].hours+" extra hours. "+objectives[job].detail);
+  if(job || t.orders.mission==="scout" || floor>=3 || t.orders.clearPercent || t.orders.bearer || t.orders.rescue || t.orders.stone){
     const camp=forwardCamp(ix,t);
     const window=returnWindow(ix,t,walk);
     const walkDays=usualDays(ix,t.orders,0,camp,false);

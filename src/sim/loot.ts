@@ -9,6 +9,7 @@ import { pickWeighted, type Rng } from "./rng";
 
 /** Something the party is carrying home. */
 export interface HaulItem {
+  fieldFind?: boolean;
   item: string;
   /** What it will really sell for. */
   value: number;

@@ -1,3 +1,4 @@
+import { fieldOutcome } from "../../sim/expedition/objectives";
 import { majorFights } from "../../sim/majorFights";
 import type { TownState, TripReport } from "../../sim/town";
 import { awaySet, maxHp } from "../../sim/town/read";
@@ -12,6 +13,7 @@ import { tripKey } from "./shared";
 
 export function ExpeditionReview({town, trip}: {town:TownState; trip:TripReport}) {
   const r = trip.result;
+  const objective=!trip.account && fieldOutcome(r);
   const final = trip.account && town.trips.find(t => !t.account && t.seed === trip.seed && t.day === trip.day);
   const away = trip.account && town.outings.find(o => o.seed === trip.seed && o.left === trip.day);
   const departed = new Set(trip.party.map(h => h.id));
@@ -28,6 +30,13 @@ export function ExpeditionReview({town, trip}: {town:TownState; trip:TripReport}
     departed.has(b.hero.id) || r.bodies?.some(x => x.hero.id === b.hero.id));
   return <section className="trip-review small" aria-label="Expedition review">
     <strong>Day {trip.day} orders · {departureSummary(r.orders)}</strong>
+    {objective && <div className={objective.success?"":"warn"}>
+      {objective.success?"Completed":"Unfinished"} · {objective.text}
+      {objective.success && [...r.haul,...(r.porterHaul??[])].filter(h=>h.fieldFind).map((h,i)=>
+        <span key={i}> · {ix.item(h.item).name}</span>)}
+    </div>}
+    {!trip.account && trip.expected!=null && trip.back!=null && (r.outcome==="returned"||r.outcome==="retreated") &&
+      <div>Expected day {trip.expected} · home day {trip.back}{r.hours!=null && " · "+Math.round(r.hours)+" hours below"}</div>}
     {!trip.account && <MajorEncounters result={r}/>}
     {trip.account && <>
       <div className="warn">Partial account · {trip.account.by} left on floor {trip.account.floor}

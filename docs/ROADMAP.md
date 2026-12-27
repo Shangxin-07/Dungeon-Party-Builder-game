@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.95 · [Shard bearers, minibosses and hearts](M13.95.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.96–100 · Expedition objectives and return estimates**
+**M13.100 · [Expedition objectives and return estimates](M13.100.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.101–105 · Guild finances and the wage shortfall**
 
 ## M13 · A Guild That Endures
 
@@ -202,15 +202,21 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 94 | Explain chamber clearance, fire cover and potential warded escorts. Distinguish a dead guardian from a won fight. |
 | 95 | [Review 52 first-attempt scenarios](M13.95.md) across ten floors, including deaths on successful trips. |
 
-**Carry forward.** Measure approach losses and timing separately in 96–100. Before changing difficulty, compare guardian area attacks under controlled AI trials. The current brute AI skips those specials. Watch six-hero Coalstone deaths and Emberstone wipes, and keep forced handovers as a separate stress test.
+### M13.96–100 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 96 | Survey a route using the existing scout mission. Report how much of the target floor was mapped. |
+| 97 | Escort a cartographer while fighting through the destination floor. Bring back the map if the job is completed. |
+| 98 | Search for caches, collect specimens from target-floor kills or recover unidentified artefacts. Respect retreat orders and pack space. |
+| 99 | Show extra work and search chances, retain the expected day and compare it with the return. Allow for unplanned camps on long fighting routes. |
+| 100 | [Compare 144 route and mission combinations](M13.100.md) across five depths. Recheck the timing window with separate seeds. |
+
+**Carry forward.** Include assignment loot and additional time away in the economy review. Check the short late returns that can still trigger searches, especially on deep routes. Before changing difficulty, compare guardian area attacks under controlled AI trials. The current brute AI skips those specials. Watch six-hero Coalstone deaths and Emberstone wipes, and keep forced handovers as a separate stress test.
 
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
-
-| M13 | Command and expeditions |
-|---|---|
-| 96–100 | Try surveys, escorts, caches, specimen collection and artefact recovery. Compare endurance and actual return days with estimates by route and cage level. |
 
 | M13 | Wealth, equipment and lives |
 |---|---|

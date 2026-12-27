@@ -94,6 +94,7 @@ export interface ExpeditionEvent {
 }
 
 export interface ExpeditionResult {
+  fieldNote?: string;
   /**
    * "returned": did what it was told. "retreated": turned back early.
    * "wiped": nobody left standing. "holed": couldn't get home, so it

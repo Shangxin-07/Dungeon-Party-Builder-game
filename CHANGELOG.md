@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.96–100 · Expedition objectives and return estimates
+
+- Survey the route with scouts or escort a cartographer through a fighting delve. Search for a cache, collect a specimen from a fallen enemy or recover a Strange Trinket for the Library.
+- Check extra hours and likely search chances in Orders. The morning report and debrief say whether the assignment succeeded. Compare the original expected day with the actual return.
+- Long fighting routes now allow for unscheduled rests. Seals and heart assaults include their setup time. [Compare routes and Mine Cage levels](docs/M13.100.md).
+
 ## M13.91–95 · Shard bearers, minibosses and hearts
 
 - Check conscious levels before a Challenge and see whose loss could stop the fight. Review wards, known weaknesses and the risks of a guardian’s escort before sending.

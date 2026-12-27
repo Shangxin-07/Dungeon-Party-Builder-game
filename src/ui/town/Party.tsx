@@ -1,3 +1,4 @@
+import { fieldJob, jobs, objectives, type Objective } from "../../sim/expedition/objectives";
 import { majorThreat } from "../../sim/town/majorThreat";
 import { TerrainReview } from "./TerrainReview";
 import {WeaponReview} from "./WeaponReview";
@@ -270,6 +271,11 @@ export function PartyPanel({
   // Sealing the stairs below the target floor (M7.16): an ordinary delve only.
   const floor = town.orders.targetFloor;
   const threat = majorThreat(ix,town);
+  const job=fieldJob(town.orders);
+  const special=town.orders.core || town.orders.bearer || town.orders.seal || town.orders.stone || town.orders.clearPercent;
+  const skill=job==="cache"?"scouting":job==="artefact"?"lore":undefined;
+  const expert=skill && party.map(h=>({name:h.name,value:heroSheet(ix,h).skills[skill]??0}))
+    .sort((a,b)=>b.value-a.value)[0];
   const ride=cagePlan(town);
   const cage=cageStatus(town);
   const returnRisk=endurance(ix,town);
@@ -491,11 +497,15 @@ export function PartyPanel({
             Mission{" "}
             <select
               className="mission-pick"
-              value={sneaking ? "sneak" : scouting ? "scout" : "delve"}
+              value={sneaking ? "sneak" : scouting ? "scout" : job ?? "delve"}
               onChange={(e) =>
                 act((t) => {
-                  const { mission: _, lair: __, ...rest } = t.orders;
+                  const { mission: _, lair: __, objective: ___, ...rest } = t.orders;
                   const m = e.target.value;
+                  if(jobs.includes(m as Objective)) return setOrders(ix,t,{
+                    ...rest, objective:m as Objective, bearer:undefined, clearPercent:undefined,
+                    seal:undefined, stone:undefined, core:undefined,
+                  });
                   if (m === "scout") return setOrders(ix, t, { ...rest, mission: "scout" });
                   if (m === "sneak") {
                     const l = openLairs[0]!;
@@ -511,7 +521,8 @@ export function PartyPanel({
               }
             >
               <option value="delve">delve</option>
-              <option value="scout">scout</option>
+              <option value="scout">scout · survey route</option>
+              {jobs.map(id=><option key={id} value={id} disabled={!!special}>{objectives[id].name}</option>)}
               <option value="sneak" disabled={!openLairs.length}>
                 sneak{openLairs.length ? "" : " (no lair yet)"}
               </option>
@@ -685,6 +696,13 @@ export function PartyPanel({
         ) : null}
         </div>
       </section>
+      {!!special && !target && <p className="small muted">Clear the hunt, challenge, stairs or heart order to choose a field assignment.</p>}
+      {job && <section className="guild-plan small">
+        <strong>{objectives[job].name} · +{objectives[job].hours} hours</strong>
+        <div>{objectives[job].detail}</div>
+        {expert && <div>{expert.name} · {skill} · {Math.min(100,expert.value)}% if still standing</div>}
+        <div>Retreat orders come first. {job!=="escort" && "Finds take pack space and have priority over ordinary loot."}</div>
+      </section>}
       {threat ? (
         <section className="guild-plan small">
           <strong>{threat.title}</strong>

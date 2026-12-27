@@ -132,6 +132,10 @@ export class TripCare extends TripBase {
 
   protected findLoot(tableId: string, from: string, sayIfEmpty: boolean): void {
     const found = rollLootTable(this.ix, tableId, this.rng);
+    this.collectLoot(found, from, sayIfEmpty);
+  }
+
+  protected collectLoot(found:string[], from:string, sayIfEmpty:boolean, fieldFind=false):void {
     if (!found.length) {
       if (sayIfEmpty) this.emit("loot", `Nothing worth taking in ${from}.`);
       return;
@@ -156,9 +160,10 @@ export class TripCare extends TripBase {
       const value = this.extras.openingLoot ? rolled : treasureValue(def, rolled, this.depth);
       const estimate = appraise(value, appraiser?.value ?? 0, this.rng);
       const item: HaulItem = { item: id, value, estimate };
+      if (fieldFind) item.fieldFind=true;
       if (this.searching) item.hidden = true;
       this.emit("loot", `Found ${an(def.name)} ${from} (worth about ${item.estimate}).`);
-      if (this.orders.loot === "valuable" && worthPerSlot(this.ix, item) < VALUABLE_PER_SLOT) {
+      if (!fieldFind && this.orders.loot === "valuable" && worthPerSlot(this.ix, item) < VALUABLE_PER_SLOT) {
         const grabber = this.greedy();
         if (grabber) {
           this.disobeyed++;
@@ -191,7 +196,9 @@ export class TripCare extends TripBase {
       let worst = -1;
       this.haul.forEach((h, i) => {
         if (shard(h)) return;
-        if (worst < 0 || worthPerSlot(this.ix, h) <= worthPerSlot(this.ix, this.haul[worst]!))
+        const other=this.haul[worst];
+        if (!other || (other.fieldFind && !h.fieldFind) ||
+            (other.fieldFind===h.fieldFind && worthPerSlot(this.ix,h)<=worthPerSlot(this.ix,other)))
           worst = i;
       });
       const [dropped] = this.haul.splice(worst, 1);

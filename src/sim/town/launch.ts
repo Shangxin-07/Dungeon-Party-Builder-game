@@ -1,3 +1,4 @@
+import { fieldJob, objectives } from "../expedition/objectives";
 import {recordOrders} from "./care";
 import {sendOff,wordSpreads} from "./leadership";
 import {rememberOrders} from "./legacy";
@@ -158,13 +159,14 @@ export function launch(
     result,
     killsLanded: 0,
   });
+  const job=fieldJob(orders);
   const goal = target
     ? `to look for ${target.outing?.name ?? site?.party ?? "the lost"} on floor ${orders.targetFloor}`
     : isScouting(orders)
       ? `to scout ${orders.targetFloor === 1 ? "floor 1" : `floors 1 to ${orders.targetFloor}`}`
       : lairOf(orders)
         ? `${isSneaking(orders) ? "to sneak into" : "to take on what lives in"} ${ix.lair(lairOf(orders)!).name.replace(/^The /, "the ")}`
-        : `for floor ${orders.targetFloor}`;
+        : `for floor ${orders.targetFloor}`+(job?" · "+objectives[job].name:"");
   news(t, `${called} set off ${goal}.${ride.lift?" Cage booked for "+ride.cost+" gold.":""} Expected back on day ${expected}.`);
   delete t.editedFor;
   delete t.restoreCrew;
@@ -178,6 +180,7 @@ export function launch(
   delete t.orders.lair;
   // So is a hunt (M7.10): one party clearing a floor mustn't send the next
   // party, fresh recruits perhaps, off to clear it too. Parties on file keep theirs.
+  delete t.orders.objective;
   delete t.orders.bearer;
   delete t.orders.clearPercent;
   delete t.orders.formation;

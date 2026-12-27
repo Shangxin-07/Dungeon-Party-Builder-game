@@ -18,6 +18,7 @@ export type RetreatRule =
 export type LootRule = "everything" | "valuable";
 
 export interface StandingOrders {
+  objective?: import("./objectives").Objective;
   formation?: keyof typeof import("../crewTactics").formations;
   signal?: keyof typeof import("../crewTactics").signals;
   /** Clear down to this floor, then come home. */

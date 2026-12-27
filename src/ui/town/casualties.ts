@@ -1,3 +1,4 @@
+import { fieldJob, fieldOutcome, objectives } from "../../sim/expedition/objectives";
 import {desertionLine,reportedCrew} from "../../sim/town/rollCall";
 import {shardPlaces,stoneName} from "../../sim/shards";
 import { tripBalance } from "./advice";
@@ -79,7 +80,10 @@ export type SaleChoices = Record<string,HaulChoice>;
 export function reportLine(t:TripReport,town?:TownState,picked?:SaleChoices){
   if(t.account)return "Partial account · "+t.account.by+" left on floor "+t.account.floor;
   const rescued=rescueLine(t);
-  const outcome={returned:"Orders carried out",retreated:"Turned back",wiped:"Party fell",holed:"Holed up below"}[t.result.outcome];
+  const job=fieldJob(t.result.orders);
+  const result=fieldOutcome(t.result);
+  const outcome=result && madeItBack(t) ? (job?objectives[job].name+" · ":"")+result.text :
+    {returned:"Orders carried out",retreated:"Turned back",wiped:"Party fell",holed:"Holed up below"}[t.result.outcome];
   const major=[casualties(t),heartReport(t),rescued].filter(Boolean).join(" · ");
   if(major)return major;
   const balance=tripBalance(t)!;

@@ -1,3 +1,4 @@
+import { fieldJob } from "../expedition/objectives";
 import { rememberLineup } from "./lineup";
 /**
  * Picking the party, standing orders, parties on file and rescue plans.
@@ -61,6 +62,7 @@ export function setDeputy(ix: Index, town: TownState, id?: string): TownState {
 }
 
 export function setOrders(_ix: Index, town: TownState, orders: StandingOrders): TownState {
+  if(orders.objective && !fieldJob(orders)) orders={...orders,objective:undefined};
   if(orders.bearer && (town.orders.targetFloor!==orders.targetFloor || orders.mission || orders.seal || orders.stone || orders.core || orders.lair || orders.rescue))
     orders={...orders,bearer:undefined};
   return { ...town, orders, editedFor: [...town.party] };
@@ -222,7 +224,7 @@ export function pickParty(ix: Index, town: TownState, slot: number): TownState {
   if (p.deputy && t.party.includes(p.deputy)) t.deputy = p.deputy;
   else delete t.deputy;
   const { rescue, mission } = t.orders;
-  t.orders = rescue ? { ...ordinaryOrders(p.orders), rescue, mission } : { ...p.orders };
+  t.orders = rescue ? { ...ordinaryOrders(p.orders), objective:undefined, rescue, mission } : { ...p.orders };
   const floor = searchFloor(t);
   if (floor) t.orders.targetFloor = Math.max(t.orders.targetFloor, floor);
   return t;
@@ -246,6 +248,7 @@ export function planRescue(
   if (outing && town.day <= outing.expected)
     throw new TownError(`${outing.name} isn't due back until day ${outing.expected}.`);
   const t = { ...town, orders: { ...town.orders, rescue: id, mission } };
+  delete t.orders.objective;
   delete t.orders.bearer;
   // A desperate last stand should not silently become the rescue crew’s orders.
   if(t.orders.retreat.kind==="never")t.orders.retreat={kind:"hero-hp-below",percent:30};
@@ -267,7 +270,7 @@ export function sameOrders(onFile: StandingOrders, next: StandingOrders): boolea
     a.loot === b.loot &&
     a.formation === b.formation && a.signal === b.signal &&
     (a.clearPercent ?? 0) === (b.clearPercent ?? 0) &&
-    a.stone === b.stone && a.bearer === b.bearer &&
+    a.objective === b.objective && a.stone === b.stone && a.bearer === b.bearer &&
     a.mission === b.mission &&
     a.lair === b.lair
   );

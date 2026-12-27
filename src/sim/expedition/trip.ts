@@ -1,3 +1,4 @@
+import { fieldJob } from "./objectives";
 /**
  * A trip's state: the party, the haul, where they are, and the log. The
  * other layers build on this: care.ts (between rooms: first aid and packs),
@@ -248,7 +249,7 @@ export class TripBase {
 
   /** A scout's notes on the floor they're on (M7.08). */
   protected notes(): FloorIntel | undefined {
-    if (!this.scouting() || this.depth < 1) return undefined;
+    if (this.depth < 1 || (!this.scouting() && !(fieldJob(this.orders)==="escort" && this.depth===this.orders.targetFloor))) return undefined;
     let n = this.intel.get(this.depth);
     if (!n) {
       n = {

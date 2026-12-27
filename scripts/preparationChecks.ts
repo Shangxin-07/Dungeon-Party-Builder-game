@@ -171,3 +171,35 @@ export async function challengeChecks(page:Page,load:(raw:string)=>Promise<void>
     console.log("Challenge checks passed",width);
   }
 }
+
+export async function objectiveChecks(page:Page,load:(raw:string)=>Promise<void>,fits:(label:string)=>Promise<void>){
+  const t=autoStart(ix,newTown(ix,heroNames,4));
+  t.party=t.roster.slice(0,4).map(h=>h.id);
+  const draft=page.locator("#party-body");
+  const back=exportSave(launchAndWait(ix,{...t,orders:{...t.orders,objective:"escort"}},heroNames),new Date(0));
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[3840,2160]] as const){
+    await page.setViewportSize({width,height});
+    await load(exportSave(t,new Date(0)));
+    await page.locator(".destinations").getByText("Guild",{exact:true}).click();
+    await page.locator(".desk-tools").getByText("Prepare expedition").click();
+    await draft.locator(".draft-nav").getByText("Orders",{exact:true}).click();
+    for(const [job,copy] of [["scout","Scout party"],["cache","strongbox"],["artefact","reliquary"],["specimen","Library sample"],["escort","cartographer maps"]] as const){
+      await draft.locator(".mission-pick").selectOption(job);
+      assert.ok((await draft.innerText()).includes(copy),job);
+      await fits("Mission "+job+" "+width);
+    }
+    await page.getByRole("button",{name:"Send them down",exact:true}).first().click();
+    const prompt=await page.locator(".confirm-box").innerText();
+    assert.match(prompt,/Escort a cartographer · 4 extra hours/);
+    assert.match(prompt,/Expected home day/);
+    await fits("Escort confirmation "+width);
+    await page.keyboard.press("Escape");
+    await load(back);
+    await page.locator(".orders-desk button").filter({hasText:"Read report"}).first().click();
+    const report=page.locator(".debrief .trip-review").first();
+    assert.match(await report.innerText(),/Cartographer home with the map/);
+    assert.match(await report.innerText(),/Expected day \d+ · home day/);
+    await fits("Escort report "+width);
+    console.log("Field objectives and return dates passed",width);
+  }
+}

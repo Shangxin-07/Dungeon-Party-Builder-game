@@ -113,7 +113,7 @@ export function tidySearch(ix: Index, t: TownState): void {
   }
   // The party it was for has been given up or found: follow it to its site.
   const site = t.sites.find((s) => s.outingWas === id);
-  if (site) t.orders = { ...t.orders, rescue: site.id };
+  if (site) t.orders = { ...t.orders, objective:undefined, rescue: site.id };
   else t.orders = cancelRescue(ix, t).orders;
 }
 
@@ -543,6 +543,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     day: startDay,
     name: o.name,
     back: t.day,
+    expected:o.expected,
     seed: o.seed,
     party,
     result,
