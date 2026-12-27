@@ -20,14 +20,14 @@ function Piece({id}:{id?:string}){
     {forgeable(item)&&<small>{12-g.wear}/12 condition{g.rune!=="none"?" · "+g.rune:""}</small>}</>;
 }
 
-export function Loadout({town,h,act}:{town:TownState;h:Hero;act?:Act}){
+export function Loadout({town,h,act,preview=false}:{town:TownState;h:Hero;act?:Act;preview?:boolean}){
   const compare=useRef<HTMLDivElement>(null);
   const reveal=()=>requestAnimationFrame(()=>compare.current?.scrollIntoView({block:"start"}));
   const [slot,setSlot]=useState<EquipSlot>("weapon");
   const [selection,choose]=useState("");
   const [notice,say]=useState("");
   const old=h.equipment[slot];
-  const options=act?gearOptions(ix,town,h,slot):[];
+  const options=act||preview?gearOptions(ix,town,h,slot):[];
   const deal=options.find(d=>d.label===selection);
   const after=deal?previewGear(town,h,slot,deal):undefined;
   const changes=after?gearChanges(ix,h,after,slot):[];
@@ -40,7 +40,7 @@ export function Loadout({town,h,act}:{town:TownState;h:Hero;act?:Act}){
   const oldRune=old?stateFor(ix.item(old)).rune:"none";
   const losesRune=oldRune!=="none"&&(!proposed||stateFor(ix.item(proposed)).rune!==oldRune);
   const {lost,gained}=after?abilityChanges(ix,h,after):{lost:[],gained:[]};
-  const weapons=act?weaponChoices(ix,town,h):[];
+  const weapons=act||preview?weaponChoices(ix,town,h):[];
   return <div className="loadout">
     <div className="loadout-slots">{EQUIP_SLOTS.map(key=>{
       const id=h.equipment[key];
@@ -57,14 +57,14 @@ export function Loadout({town,h,act}:{town:TownState;h:Hero;act?:Act}){
         <button className="btn" key={w.id} onClick={()=>{choose(options.find(o=>o.itemId===w.id)!.label);say("");reveal()}}>
           Compare {ix.item(w.id).name} · {w.gold?w.gold+" gold":"stores"}{w.trade?" · Trade-off":""}
         </button>)}</div>}
-      {act&& (options.length?<label>Compare {SLOT_NAMES[slot].toLowerCase()}
+      {(act||preview)&& (options.length?<label>Compare {SLOT_NAMES[slot].toLowerCase()}
         <select value={deal?.label??""} onChange={e=>{choose(e.target.value);say("");reveal()}}>
           <option value="">Choose equipment or work…</option>
           {options.map(d=><option key={d.label} value={d.label}>{d.label}{d.gold?" · "+d.gold+" gold":""}</option>)}
         </select></label>:<p>No replacements available.</p>)}
       {notice&&<p role="status">{notice}</p>}
       {!after&&<div className="gear-pair"><div><small>Equipped</small><Piece id={old}/></div></div>}
-      {after&&deal&&act&&<section aria-live="polite">
+      {after&&deal&&<section aria-live="polite">
         {h.row!==after.row&&<p className="warn">Moves to the {after.row} row.</p>}
         {slot==="weapon"&&h.equipment.offhand&&!blade&&<p className="warn">Both hands needed. {ix.item(h.equipment.offhand).name} returns to stores.</p>}
         {slot==="weapon"&&blade&&after.equipment.weapon&&ix.item(after.equipment.weapon).ranged&&<p>{ix.item(blade).name} stays equipped.</p>}
@@ -94,9 +94,9 @@ export function Loadout({town,h,act}:{town:TownState;h:Hero;act?:Act}){
         </details>
         {deal.cost&&Object.entries(deal.cost).map(([id,n])=><span key={id}>{n} {ix.item(id).name} ({town.materials[id]??0} held) </span>)}
         {deal.blocked?<p className="warn">{deal.blocked}</p>:deal.gold>0&&<p className={left<due?"warn":""}>{left} gold left · {due} for wages and arrears</p>}
-        <button className="commit-gear" disabled={!!deal.blocked} onClick={()=>{
+        {act&&<button className="commit-gear" disabled={!!deal.blocked} onClick={()=>{
           act(deal.apply);say("Completed · "+deal.label);choose("");reveal();
-        }}>{deal.label}{deal.gold?" · "+deal.gold+" gold":""}</button>
+        }}>{deal.label}{deal.gold?" · "+deal.gold+" gold":""}</button>}
       </section>}
     </div>
   </div>;

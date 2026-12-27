@@ -12,13 +12,13 @@ import { tripKey } from "./shared";
 import { shardHonours, reportLine, type SaleChoices } from "./casualties";
 import type { Need } from "./needs";
 
-export function Briefing({picked,town,needs,risk}:{picked?:SaleChoices;town:TownState;needs:Need[];risk?:string}) {
+export function Briefing({picked,town,needs,risk,embedded}:{embedded?:boolean;picked?:SaleChoices;town:TownState;needs:Need[];risk?:string}) {
   const trips=town.trips.filter(t=>t.back===town.day);
   const promises=town.companions.requests.filter(q=>pending(q) && (q.state==="apart"||q.state==="accepted"));
   const deadlines=useMemo(()=>mailbox(ix,town).tasks
     .filter(x=>x.due!==undefined && x.due<=town.day+1),[town]);
   const today=deadlines.filter(x=>(x.due??Infinity)<=town.day).length;
-  const stalled=stalledWorkshops(ix,town);
+  const stalled=embedded?[]:stalledWorkshops(ix,town);
   const important=needs.filter(n=>n.key.startsWith("outing:")||["lost","bodies","losses","offers","damaged","idle","raises","levelups","restock","haul"].includes(n.key));
   const group=(keys:string[])=>important.filter(n=>keys.includes(n.key)||(keys.includes("outing")&&n.key.startsWith("outing:")));
   const section=(title:string,items:Need[])=>items.length>0 && <div><strong>{title}</strong>

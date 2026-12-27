@@ -1,3 +1,4 @@
+import {queuedStone,orderForecast} from "../../sim/town/workshops";
 import { shardSummary } from "../../sim/town/shards";
 import { fieldCases } from "../../sim/town/research";
 import { useEffect, useMemo, useState } from "react";
@@ -111,7 +112,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
                 ? gateWord(town, set.floor)
                 : stored(town, set.floor).length
                   ? "Seal Stone forged"
-                  : `${have} of ${n} in the store room`}
+                  : queuedStone(ix,town,set.floor) ? "Parts reserved" : `${have} of ${n} in the store room`}
             </span>
           </h4>
           {floorReveals(ix, town, set.floor).map((text, i) => (
@@ -267,6 +268,13 @@ function StoneLine({
         the stairs below (the party's orders, "Stairs").
       </p>
     );
+  const order=queuedStone(ix,town,floor);
+  if(order){
+    const r=ix.recipe(order.recipe);
+    return <p>{ix.item(r.makes).name} · {orderForecast(ix,town,order)}{" "}
+      <button className="btn" onClick={()=>showFold("workshops","order-"+order.id)}>Review order · {ix.building(r.workshop).name}</button>
+    </p>;
+  }
   if (ready)
     return (
       <p className="small">

@@ -315,7 +315,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     add({id:"shard-pause-"+found+"-"+step.floor, priority:"guide", title:"A lead from the day-book",
       text:step.goal+" "+step.text, action:step.fold==="research"?jump("Open research","research"):stones});
   if (found) {
-    add({id:"first-shard",priority:"story",title:"A piece of the Hearthstone",
+    if(found===1 && !t.dungeon.hearts.hearthstone?.shut) add({id:"first-shard",priority:"story",title:"A piece of the Hearthstone",
       text:"That fragment fits the break in the old ward! Collect a floor’s shards to forge its Seal Stone. Research can identify elusive monsters from three successful returns to the same depth. Once the stone is set, compare gateway settings before opening the stairs. " + shardSummary(floors) + ".",action:stones});
     const trip = t.trips.at(-1);
     const depth = trip?.result.orders.targetFloor;

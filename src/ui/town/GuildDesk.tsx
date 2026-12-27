@@ -4,21 +4,25 @@ import { showFold } from "../Fold";
 import { ix } from "../game";
 import type { Act } from "./shared";
 
-export function GuildDesk({ town, act, reportsOnly }: { reportsOnly?:boolean; town: TownState; act: Act }) {
-  const away=awaySet(town);
-  const home=town.roster.filter(h=>!away.has(h.id));
-  const raises=home.filter(h=>h.raiseAsk);
-  const levels=home.filter(h=>h.levelUps.length);
+export function GuildDesk({ town, act, reportsOnly, adminOnly }: { adminOnly?:boolean; reportsOnly?:boolean; town: TownState; act: Act }) {
   const reports=town.lossReports??[];
-  const bill=retainerBill(ix,town);
-  const posts=openPosts(ix,town).filter(p=>town.posts[p.id]?.length||postFolk(ix,town,p.id,away));
-  return <>
+  const notices=adminOnly?null:<>
     {reports.filter(r=>!r.read).map(r=><details key={r.id} className="guild-plan">
       <summary>{r.party} · {r.people.map(h=>h.name+" ("+(h.resolved??h.state)+")").join(", ")}</summary>
       <p>{r.account}</p>
       <button className="btn" onClick={()=>act(t=>acknowledge(t,r.id))}>Acknowledge</button>
     </details>)}
-    {!reportsOnly&&<div className="guild-plan small guild-admin">
+  </>;
+  if(reportsOnly)return notices;
+  const away=awaySet(town);
+  const home=town.roster.filter(h=>!away.has(h.id));
+  const raises=home.filter(h=>h.raiseAsk);
+  const levels=home.filter(h=>h.levelUps.length);
+  const bill=retainerBill(ix,town);
+  const posts=openPosts(ix,town).filter(p=>town.posts[p.id]?.length||postFolk(ix,town,p.id,away));
+  return <>
+    {notices}
+    <div className="guild-plan small guild-admin">
       <button className="link" onClick={()=>showFold("posts","posts-heading")}>Posts · {posts.length?posts.map(p=>
         p.name+" "+(postWorkers(ix,town,p.id,away).length+postFolk(ix,town,p.id,away))+"/"+((town.posts[p.id]?.length??0)+postFolk(ix,town,p.id,away))).join(" · "):"unassigned"}</button>
       {!!levels.length&&<><button className="link" onClick={()=>showFold("roster","review-upgrades")}>Review all level-ups ({levels.length})</button>{" "}<details><summary>By hero</summary>{levels.map(h=><button className="link" key={h.id}
@@ -37,6 +41,6 @@ export function GuildDesk({ town, act, reportsOnly }: { reportsOnly?:boolean; to
       </details>
       {!!reports.length&&<details><summary>Casualty records</summary>{reports.map(r=><p key={r.id}>
         Day {r.day} · {r.party} · {r.people.map(h=>h.name+" ("+h.state+")").join(", ")} · {r.account}</p>)}</details>}
-    </div>}
+    </div>
   </>;
 }

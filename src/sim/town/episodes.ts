@@ -70,7 +70,15 @@ export function line(
       "I sent my ticket back to " + name + ". I couldn’t bear to leave the seat empty.",
       name + " sent me a copy of the programme. Under ‘prompt’ it says my name.",
     ][i]!;
+  const female=q.relative==="mother" || q.relative==="sister";
+  const male=q.relative==="father" || q.relative==="brother";
+  const subject=female?"She":male?"He":"They";
   const vars: Record<string, string> = {
+    subject, whoAsked:subject+(female||male?"’s":"’ve"),
+    wants:subject+(female||male?" wants":" want"),
+    keeps:subject+(female||male?" keeps":" keep"),
+    relativeSubject:subject.toLowerCase(),
+    relativeObject:female?"her":male?"him":"them",
     who: name ? " " + name : "",
     sender: name ?? "They",
     artist: name ?? "a friend",

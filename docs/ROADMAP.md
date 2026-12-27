@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.250a · Final playtest corrections** · [Audit and three town concepts](M12.1.md) · [Campaign results](M12.250.md) · **Next up · M13 · Long campaigns and progression**
+**M12.250p · Final campaign polish** · [Audit and three town concepts](M12.1.md) · [Campaign results](M12.250.md) · **Next up · M13 · Long campaigns and progression**
 
 ## M12 · Bringing the world to life
 
@@ -629,6 +629,35 @@ From Town, Guild → Prepare expedition → Send them down takes three taps befo
 - Prioritise large saves. Check space before copying, offer file export on failure and test migrating multiple campaigns to IndexedDB without losing letters, history or existing slots. Reproduce with two copies of the 3.38 MB day-485 save in one browser profile.
 - Review initial training. Torv went from 56/56 to 56/72 HP. Reinhold had 31/35 mana. Decide whether training should preserve the amount missing and test already injured miners before changing starting balance.
 - Check recent recruit backstories across offers, including declined recruits. Vary repeated gear request headings with the actual item or need.
+
+### M12.250b–250p · Second playtest and final checks
+
+The second tester shut the Hearthstone on day 232 with seven heroes, reached floor 7 and finished day 250 with 2,124 gold. The guide jumping out of manual crew selection was independently reproduced and addressed in 250a. Zelda’s unnoticed decision and the apparent disappearance of paid shards drove this final UI pass.
+
+| M12 | Result |
+|---|---|
+| 250b | Show the actual paid Seal Stone, parts held and completion day under current staffing, or the bench holding up the work. |
+| 250c | Recognise the same floor’s order in both forging paths. Suppress duplicate parts and link to the existing queue for review or cancellation. |
+| 250d | Prefer available settlers, porters and spare adventurers. Distinguish the draft and named saved crews, and avoid suggesting the same hero twice. |
+| 250e | Give the name and expected or overdue day of the crew blocking a mapped bearer challenge. |
+| 250f | Separate actionable briefing alerts and give each workshop its own link. |
+| 250g | Keep the full Town overview and shorten the persistent header on other destinations. |
+| 250h | Group routine work and payroll under a disclosure. Retain urgent defence, rescue and casualty prompts. |
+| 250i | Enlarge small checkboxes, number inputs and touch targets. |
+| 250j | Keep one named, deferrable decision per returned body. Review costs and consequences before using the existing Temple and funeral controls. |
+| 250k | Retire first-shard guidance after the first find advances or the Hearthstone shuts. |
+| 250l | Compare equipment from filed crews while resting. Protect the saved lineup and treasury. Heroes below or on leave can show their current kit. |
+| 250m | Restore SVG equipment sprites including Longsword, Greatsword, Flail and Brigandine. |
+| 250n | Use explicit kinship for family pronouns and retain neutral language for unspecified relationships. |
+| 250o | Keep workshop status consistent across the overview, header, recipes and Hearthstone. Remove redundant staffing prompts. |
+| 250p | Check production layout, recovery decisions, equipment, saved orders and compatibility. Verify the published version and merge SHA after deployment. |
+
+**M13 priorities from the second run**
+
+- **Campaign durability and navigation.** Address browser storage first. Consider filters and bulk work for the 18-screen roster at 320px and nine-screen Workshops at 390px.
+- **Career and people.** Tie retirement to ambitions and experience. A level 3 hero reached a target on day 38. Test level 12+ perk paths, stagger deferred pay reviews after leave and space out repeated suppers without losing follow-ups.
+- **Expedition timing and challenge.** Compare forecasts with actual return days by route and cage level. Floors 1–6 were up to three days early and one floor 7 trip was late. Test larger samples of experienced crews below the Hearthstone before increasing difficulty. Include leadership for ten and objectives beyond killing monsters.
+- **Gold.** Retain current income while comparing spending by campaign. The tester spent roughly 3,700 gold reforging and tempering and twice approached zero. Compare further equipment and manufacturing choices against this baseline.
 
 ### M12.40 · Screen checks
 

@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Funeral} from "./town/Funeral";
+import {Funeral,lossPlace} from "./town/Funeral";
 import {RollEntry} from "./town/Morning";
 import {rescueArrival} from "../sim/town/cage";
 /**
@@ -165,6 +165,27 @@ function PlannedNote({ town, act }: { town: TownState; act: Act }) {
 }
 
 /** Bodies brought home (DESIGN.md §10): bring them back at the Temple, or bury them. */
+export function FallenDecisions({town}:{town:TownState}){
+  const burial=burialCost(ix,town);
+  return <>{town.bodies.map(b=>{
+    const {terms,why}=resurrectQuote(ix,town,b.id);
+    return <details className="fallen-decision" key={b.id}>
+      <summary><strong>{b.hero.name} · Day {b.died} · {b.risen?"Awaiting burial":"Raise or bury"}</strong></summary>
+      <RollEntry town={town} hero={b.hero} day={b.died} status={lossPlace(town.memorial.find(m=>m.heroId===b.hero.id),b)}/>
+      {!b.risen&&terms&&<div>Resurrection · {terms.gold} gold
+        {Object.keys(terms.materials).length?" plus "+materialWords(ix,terms.materials):""} · {terms.levels} level{terms.levels===1?"":"s"} lost</div>}
+      {!b.risen&&why&&<div className="warn">{why}</div>}
+      <div>{burial===undefined?"Build or repair the Graveyard for burial":"Burial · "+burial+" gold"}</div>
+      <button className="btn" onClick={()=>showFold("fallen","body-"+b.id)}>Review {b.hero.name}’s options</button>
+      <button className="btn" onClick={e=>{
+        const card=e.currentTarget.closest("details")!;
+        card.open=false;
+        card.querySelector("summary")?.focus();
+      }}>Decide later</button>
+    </details>;
+  })}</>;
+}
+
 export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
   const bodies = town.bodies;
   const [selected,select]=useState<{body:string;hero:string}>();
@@ -184,7 +205,7 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
           const q = resurrectQuote(ix, town, b.id);
           return (
             <li key={b.id} className="site" id={"body-"+b.id}>
-              <RollEntry hero={b.hero} town={town} day={b.died} status={"Fell on day "+b.died}/>
+              <RollEntry hero={b.hero} town={town} day={b.died} status={"Fell on day "+b.died+" · "+lossPlace(town.memorial.find(m=>m.heroId===b.hero.id),b)}/>
               {b.risen ? (
                 <p className="small muted">Rose once already. They can only be buried.</p>
               ) : q.terms ? (

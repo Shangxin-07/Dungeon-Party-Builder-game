@@ -6,6 +6,7 @@ import { gatewaysNow } from "../../sim/town/gateways";
 import { maxHp } from "../../sim/town/read";
 import { readyForRotation } from "../../sim/town/parties";
 import { benchActivity } from "./map/activity";
+import {canStaffWithSettler} from "../../sim/town/folk";
 import { openWorkshops, reliefWorker } from "../../sim/town/workshops";
 
 export function formationRisk(heroes:readonly Hero[],rescue=false){
@@ -53,7 +54,7 @@ export function staffing(ix:Index,t:TownState){
   const shops=openWorkshops(ix,t).map(id=>{
     const a=benchActivity(ix,t,id,away)!;
     const paused=a.needsWorker||a.waiting;
-    const spare=a.needsWorker?reliefWorker(ix,t,id)?.spare.name:undefined;
+    const spare=a.needsWorker?(canStaffWithSettler(ix,t,id)?"Idle settler":reliefWorker(ix,t,id)?.spare.name):undefined;
     return {id,name:ix.building(id).name,paused,job:a.job,
       status:a.waiting?a.state:a.needsWorker?(spare?"Review cover · "+spare:"Review staffing"):
         a.day?a.percent+"% · est. day "+a.day:"No orders"};
