@@ -614,6 +614,13 @@ export function expeditionMentor(t: TownState,h: Hero) {
     built(t)(workplace(r.role)))?.hero;
 }
 
+/** At departure the target is an example. On return use the actual depth. */
+export function expeditionRate(t: TownState, h: Hero, floor: number) {
+  const mentor = expeditionMentor(t,h);
+  const base = experienceRate(h.level,floor);
+  return { mentor, base, rate: base + (mentor ? 10 : 0) };
+}
+
 /** Experience: kills shared by everyone still alive, plus a little per floor. */
 export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
   const killPower = result.kills.reduce((s, id) => s + ix.monster(id).power, 0);
@@ -627,8 +634,7 @@ export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
   const xp: Record<string, number> = {};
   const levels: Record<string, number> = {};
   for (const h of living) {
-    const mentor = expeditionMentor(t,h);
-    const rate = experienceRate(h.level,result.deepestFloor) + (mentor ? 10 : 0);
+    const {mentor, rate} = expeditionRate(t,h,result.deepestFloor);
     const earned = Math.round(xpEach*rate/100);
     xp[h.id] = earned;
     if(mentor && earned>0 && t.records[h.id]){

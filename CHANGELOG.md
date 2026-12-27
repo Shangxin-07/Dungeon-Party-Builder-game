@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.31–35 · Choosing a class level
+
+- Open Growth to see the next three XP targets. A worked example shows how far 100 base XP goes on the selected floor with town bonuses and coaching.
+- Preview a different class to see who sets combat tactics and how long the next milestone in your main class would have to wait. The preview credits levels you have already earned and warns if the milestone would fall beyond level 50.
+- A Mage who already knows Frost Lance now sees Blizzard as the new spell at Frost Mage 1. The class preview also follows the same tie rules as the actual promotion.
+
 ## M13.26–30 · A miner’s first trade
 
 - Healthy miners now start their new class at full HP and mana. A miner missing 8 HP before training still needs 8 HP afterwards. Injuries and fatigue carry over too.

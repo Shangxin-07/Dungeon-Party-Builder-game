@@ -44,6 +44,9 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
         await sheet.getByText("Combat abilities",{exact:true}).waitFor();
         await sheet.locator("summary").filter({hasText:"Next class level"}).first().tap();
         await sheet.getByRole("progressbar").waitFor();
+        await sheet.getByText("XP ahead",{exact:true}).tap();
+        await sheet.locator("summary").filter({hasText:"100 base XP"}).tap();
+        assert.match(await sheet.innerText(),/point of monster power/);
       }
       if(name==="Personality")await sheet.getByText("Preferences",{exact:true}).waitFor();
       if(name==="History"){
@@ -94,6 +97,7 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     const h=training.roster[0]!;
     h.classId="fighter";
     h.classes={fighter:4};
+    h.stats={...h.stats,INT:14};
     h.level=5;
     h.xp=xpForLevel(ix,5);
     h.levelUps=[{level:5,offers:[],freeStat:true}];
@@ -102,6 +106,11 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await tab("Growth").tap();
     await sheet.locator("summary").filter({hasText:"Power Strike"}).tap();
     assert.match(await sheet.innerText(),/per hit before armour/);
+    await sheet.locator(".offers button").filter({hasText:"Mage (new)"}).tap();
+    const tradeoff=sheet.locator(".class-choice .level-preview");
+    assert.match(await tradeoff.innerText(),/Fighter tactics/);
+    assert.match(await tradeoff.innerText(),/Earliest hero level 5 → 6/);
+    await check();
     await sheet.locator(".offers button").filter({hasText:"Fighter 4"}).tap();
     const commit=sheet.getByRole("button",{name:"Commit level to Fighter"});
     await commit.waitFor();

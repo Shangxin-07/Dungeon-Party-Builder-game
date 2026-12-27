@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.30 · First class training** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.31–35 · XP, multiclassing and class identity**
+**M13.35 · Class progression** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.36–40 · High-level perks and earned distinctions**
 
 ## M13 · A Guild That Endures
 
@@ -68,13 +68,22 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 29 | Show the actual row and retained gear separately from the class shopping list. Explain why a Scout with a pick starts in front. |
 | 30 | Test all four classes, low HP, empty mana, store-only equipment, save round trips, automatic training and guided onboarding. Check the comparison at phone through 4K widths. |
 
+### M13.31–35 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 31 | [Review XP pacing](M13.35.md) through level 50. Show remaining and lifetime XP for the next three levels. |
+| 32 | Explain a sample expedition award for the selected floor using the return rules for depth, town bonuses and coaching. |
+| 33 | Preview the main class and the earliest primary milestone delayed by another class. Account for queued levels and the level cap. |
+| 34 | Explain the actual combat priorities after a choice, preserve row and equipment and distinguish known abilities from new ones. |
+| 35 | Compare previews against class decisions and return awards. Check the Growth panel and class picker in Chromium from 320 to 3,840 pixels. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Campaign durability and careers |
 |---|---|
-| 31–35 | Review XP curves, multiclass trade-offs and what makes each class play differently. |
 | 36–40 | Extend meaningful perk choices through level 20 and beyond. Include general, class and advanced options plus earned distinctions for survival, rescues and defeating the dead. |
 | 41–45 | Explore career branches for fighters, clerics, mages and scouts. Compare Guardian, Hospitaller, Elementalist and Dungeon Delver against hybrid paths such as Paladin and Spellblade. |
 | 46–50 | Simulate class and gear combinations, then play a fresh campaign through the Hearthstone. |
