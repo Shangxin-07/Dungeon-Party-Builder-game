@@ -180,8 +180,19 @@ export function trainMiner(
 ): TownState {
   const t = edit(town);
   const h = hero(t, heroId);
-  if (!inCampClass(ix, h)) throw new TownError(`${h.name} already has a trade.`);
   if (t.camp) throw new TownError("Nobody trains until the camp is held.");
+  const { trained } = minerTraining(ix, h, classId, spend);
+  t.roster[t.roster.indexOf(h)] = trained;
+  news(t, `${h.name} trains as a ${ix.cls(classId).name} and keeps their kit.`, "good");
+  return t;
+}
+
+/** Same projection for the class picker, individual training and Pick for me.
+ * Keep absolute deficits, including any effects of worn gear and injuries. */
+export function minerTraining(ix: Index, miner: Hero, classId: string, spend?: Spend) {
+  if (!inCampClass(ix, miner)) throw new TownError(`${miner.name} already has a trade.`);
+  const before = heroSheet(ix, miner).derived;
+  const h = structuredClone(miner);
   const cls = baseClasses(ix).find((c) => c.id === classId);
   if (!cls) throw new TownError("Miners can only train in a base class.");
   const from = ix.cls(h.classId);
@@ -204,8 +215,12 @@ export function trainMiner(
   const p = rollPersonality(ix, h.id, h.name, h.stats, classId);
   h.likes = p.likes;
   h.dislikes = p.dislikes;
-  news(t, `${h.name} puts down the pick-axe to train as a ${cls.name}.`, "good");
-  return keepHpInBounds(ix, t, h);
+  const after = heroSheet(ix, h).derived;
+  const missingHp = Math.max(0, before.maxHp - miner.hp);
+  const missingMana = Math.max(0, before.mana - miner.mana);
+  h.hp = miner.hp > 0 ? Math.max(1, after.maxHp - missingHp) : 0;
+  h.mana = Math.max(0, after.mana - missingMana);
+  return { trained: h, before, after };
 }
 
 /**

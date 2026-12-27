@@ -1,3 +1,4 @@
+import type { ArchivedTrip } from "../replayArchive";
 /**
  * The shape of a town: everything a save holds (TownState and its parts).
  */
@@ -9,7 +10,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 53;
+export const TOWN_VERSION = 54;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -370,6 +371,8 @@ export interface TownState {
   lastTrip?: TripReport;
   /** The last few trips the town has heard about, oldest first (M7.02). */
   trips: TripReport[];
+  /** Older reports, newest last. Replay only, never used for settlement or orders. */
+  replayArchive?: ArchivedTrip[];
   /** Parties out in the dungeon now (M7.02). */
   outings: Outing[];
   /** Next number for a hero id. */

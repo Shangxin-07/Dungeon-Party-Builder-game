@@ -30,6 +30,7 @@ import { Portrait } from "../art/Portrait";
 import { Fold } from "../Fold";
 import { useContext, useRef, useState, type ReactNode } from "react";
 import type { Spend } from "../../sim/training";
+import { minerTraining } from "../../sim/town/roster";
 import { ClassPicker, TrainingPreview, useTraining } from "./Training";
 import {
   EQUIP_SLOTS,
@@ -243,6 +244,28 @@ export function MinerTraining({ town, hero: h, act }: { town: TownState; hero: H
   );
 }
 
+function MinerOutcome({hero, classId, spend}: {hero: Hero; classId: string; spend: Spend}) {
+  const {trained, before, after} = minerTraining(ix, hero, classId, spend);
+  const gear = EQUIP_SLOTS.flatMap(slot => {
+    const id = hero.equipment[slot];
+    return id ? [ix.item(id).name] : [];
+  });
+  return <div className="miner-outcome" aria-live="polite">
+    <strong>{ix.cls(classId).name} · {trained.row} row</strong>
+    <dl>
+      <div><dt>HP</dt><dd>{hero.hp}/{before.maxHp} → {trained.hp}/{after.maxHp}</dd></div>
+      <div><dt>Mana</dt><dd>{hero.mana}/{before.mana} → {trained.mana}/{after.mana}</dd></div>
+      <div><dt>Attack</dt><dd>{before.attack} → {after.attack}</dd></div>
+      <div><dt>Spell power</dt><dd>{before.spellPower} → {after.spellPower}</dd></div>
+      <div><dt>Accuracy</dt><dd>{before.accuracy} → {after.accuracy}</dd></div>
+      <div><dt>Initiative</dt><dd>{before.initiative} → {after.initiative}</dd></div>
+    </dl>
+    <p>Still equipped · {gear.join(", ") || "Nothing"}</p>
+    {classId==="scout" && trained.row==="front" && <p>A ranged weapon moves this Scout to the back row.</p>}
+    <p className="muted">Kit out separately · {ix.cls(classId).startingKit.map(id => ix.item(id).name).join(", ")}</p>
+  </div>;
+}
+
 /** Class buttons, training points and a Train button with one "are you sure" (M9.10). */
 function TrainBox({
   hero: h,
@@ -259,6 +282,7 @@ function TrainBox({
       <ClassPicker stats={h.stats} training={{...tr,pick:id=>{setAsking(false);tr.pick(id);}}} />
       <p className="small muted quiet">{ix.cls(tr.classId).blurb}</p>
       <TrainingPreview stats={h.stats} classId={tr.classId} training={tr} />
+      {inCampClass(ix, h) && !h.porter && !tr.wrong && <MinerOutcome hero={h} classId={tr.classId} spend={tr.spend} />}
       {asking ? (
         <div className="recruit-confirm">
           <p className="small">

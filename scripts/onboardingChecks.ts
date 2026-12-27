@@ -39,6 +39,21 @@ export async function onboardingChecks(page:Page){
   const miner=page.locator(".train-box").first();
   assert.equal(await miner.locator(".training-grid dt").count(),7);
   assert.match(await miner.locator(".training-head").innerText(),/\+\d/);
+  const outcome=miner.locator(".miner-outcome");
+  const options=miner.locator(".recruit-classes button:enabled");
+  const preferredClass=await miner.locator(".btn-on").first().innerText();
+  for(const choice of await options.all()){
+    await choice.click();
+    const name=(await choice.innerText()).replace("★","").trim();
+    assert.ok((await outcome.innerText()).includes(name+" · "));
+    assert.match(await outcome.innerText(),/Kit out separately/);
+    assert.equal(await outcome.locator("dd").count(),6);
+  }
+  await options.filter({hasText:preferredClass.trim()}).first().click();
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160],[360,800]] as const){
+    await page.setViewportSize({width,height});
+    assert.ok(await outcome.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Miner comparison overflow "+width);
+  }
   const roster=page.locator("#roster-body");
   for(let i=0;i<4;i++){
     const train=roster.locator(".train-box").first();

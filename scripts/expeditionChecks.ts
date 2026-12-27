@@ -1,3 +1,4 @@
+import {keepTrip} from "../src/sim/town/homecoming";
 import {partyFalls,hearOfLoss} from "../src/sim/town/lost";
 import {deserterHome} from "../src/sim/town/deserters";
 import assert from "node:assert/strict";
@@ -12,7 +13,11 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
   start.party=start.roster.slice(0,3).map(h=>h.id);
   const t=addParty(ix,start,"First shift");
   const away=exportSave(launch(ix,t,heroNames,"First shift"),new Date(0));
-  const back=exportSave(launchAndWait(ix,t,heroNames),new Date(0));
+  const returned=launchAndWait(ix,t,heroNames);
+  const back=exportSave(returned,new Date(0));
+  const first=returned.lastTrip!;
+  for(let i=1;i<=4;i++)keepTrip(returned,{...first,name:"Later crew "+i,seed:first.seed+i});
+  const archived=exportSave(returned,new Date(0));
   const cautious=autoStart(ix,newTown(ix,heroNames,4));
   cautious.orders.retreat={kind:"hero-hp-below",percent:90};
   const early=exportSave(launchAndWait(ix,cautious,heroNames),new Date(0));
@@ -80,6 +85,18 @@ export async function expeditionChecks(page:Page,load:(raw:string)=>Promise<void
     await page.locator(".away-party .route-clock").first().waitFor();
     assert.equal(await page.locator(".away-party .route-list").count(),0);
     await fits();
+    await load(archived);
+    await page.locator(".orders-desk button").filter({hasText:"Read report"}).first().tap();
+    await page.locator(".replay-archive summary").tap();
+    await page.locator(".replay-archive button").tap();
+    const history=page.locator(".archived-report");
+    await history.getByText("Watch the trip").tap();
+    await button("Pause").tap();
+    await button("Next room").tap();
+    await page.locator("#leave-replay").tap();
+    await history.getByText("Recent reports").tap();
+    await page.locator(".replay-archive summary").waitFor();
+    console.log("Archived replay and return to recent reports passed",width);
     await load(back);
     await page.locator(".orders-desk button").filter({hasText:"Read report"}).first().tap();
     await page.locator(".debrief summary").filter({hasText:"Rooms visited"}).first().tap();

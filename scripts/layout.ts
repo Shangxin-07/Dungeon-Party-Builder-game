@@ -1,3 +1,6 @@
+import {recoveryChecks} from "./recoveryChecks";
+import {indexedChecks} from "./indexedChecks";
+import {storageChecks} from "./storageChecks";
 import {finalPolishChecks} from "./finalPolishChecks";
 import {matureChecks,saveFailureCheck} from "./matureChecks";
 import {equipmentChecks} from "./equipmentChecks";
@@ -58,6 +61,9 @@ try {
     const path=resolve(root,"."+(url.pathname==="/" ? "/index.html":url.pathname));
     return url.host==="game.test" && path.startsWith(root+sep) ? route.fulfill({path}) : route.abort();
   });
+  await recoveryChecks(page,save);
+  await indexedChecks(page,save);
+  // Remaining fixtures inject local slots and exercise the no-IndexedDB fallback.
   await page.goto("http://game.test/");
   const nav=page.locator(".destinations");
   const video=async()=>{
@@ -138,6 +144,7 @@ try {
     await loadTown(save);
   }
   await saveFailureCheck(page,loadTown,save);
+  await storageChecks(page,loadTown,fits,save);
   // M12.181–190
   // The scrolling destination must contain its positioned descendants (M9.19).
   for(const [width,height] of [[1366,768],[1920,1080],[3840,2160]] as const){

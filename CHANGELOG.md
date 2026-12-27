@@ -2,6 +2,46 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.26–30 · A miner’s first trade
+
+- Healthy miners now start their new class at full HP and mana. A miner missing 8 HP before training still needs 8 HP afterwards. Injuries and fatigue carry over too.
+- See how training changes HP, mana, attack, spell power, accuracy and initiative before confirming. Adjusting points updates the preview.
+- Check the row and equipment the miner will keep. The usual class kit is listed separately. Training spends no gold and leaves the stores alone.
+
+## M13.21–25 · Long campaigns and recovery
+
+- Find surviving backups even if the live save and its backup counter both disappear. Offer recovery before starting a new camp.
+- Keep recovery points in order when one goes missing. Rebuild a lost counter on the next backup in the same transaction as the save.
+- Compare two 1,000-day campaigns and check rollback, undo and damaged saves across three slots in Chromium. See the [campaign review](docs/M13.25.md).
+
+## M13.16–20 · Smaller saves and older replays
+
+- Open Reports → Replay archive to revisit up to six older expeditions alongside the four recent reports. See the departure day and crew before watching. Partial accounts still stop where the witness left.
+- The archive travels with save files and recovery points. Older campaigns build it as new reports arrive. Trips already discarded by earlier versions cannot be recovered.
+- Finished trips are compressed and the most recent report is stored once. Letters, diaries, replies and current haul decisions stay with the guild.
+- This version opens older saves. Keep an earlier file if you plan to return to an older game version.
+
+## M13.11–15 · Rolling recovery points
+
+- Open Save or Load and expand Recovery points under a guild to review up to three earlier saves. Check the day, gold, hero count and reason before restoring or downloading one.
+- Advancing the day preserves the previous save. Imports, restarts, restores, overwrites and migrations also protect the version they replace. You can undo a restore from the same list.
+- If a guild cannot open, try an earlier point directly from the recovery screen. Download a point to keep it outside the browser and load it later as a normal save file.
+- Recovery points require IndexedDB and share browser space. Low storage can skip a daily point. Deleting a slot also deletes its recovery points.
+
+## M13.6–10 · More room for long campaigns
+
+- The game moves existing slots into IndexedDB automatically, checking each copy before clearing its old location. Save files still use the same JSON format.
+- Save and Load show which storage is in use. Keep a downloaded backup, as clearing site data still removes browser saves.
+- If another tab updates the same guild, the game stops the conflicting save and warns you. Download the current guild to keep both versions.
+- An interrupted move can resume on reload. If the browser cannot reopen an established database, the game offers retry before starting any new camp.
+
+## M13.1–5 · Campaign storage and recovery
+
+- Save and Load show the live guild’s file size, stored slot sizes and an estimate of shared browser storage. Save warns when a copy may leave little room for the next autosave.
+- If autosave fails, download the current guild or retry. The game warns before leaving unsaved progress and reports when it cannot remember which slot to reopen.
+- Failed imports and restarts keep the current guild. Failed copies and deletions explain what happened. Older saves survive an interrupted upgrade.
+- Added a campaign size audit and recovery checks. Existing save files and slots still work as before.
+
 ## M12.250b–250p · Workshop orders, clearer alerts and the fallen
 
 - Check which Seal Stone is being made, how many parts are held and when it should finish. The Hearthstone and workshop both link to the paid order. A second forging method can no longer prompt you to buy the same parts again.

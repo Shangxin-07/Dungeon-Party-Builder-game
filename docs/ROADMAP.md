@@ -1,6 +1,153 @@
 # Dungeon Party Builder · Living roadmap
 
-**M12.250p · Final campaign polish** · [Audit and three town concepts](M12.1.md) · [Campaign results](M12.250.md) · **Next up · M13 · Long campaigns and progression**
+**M13.30 · First class training** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.31–35 · XP, multiclassing and class identity**
+
+## M13 · A Guild That Endures
+
+A guild should outlive its founders. Give veterans distinct careers, let the depths change how the guild operates and carry the consequences of decisions across generations of adventurers. A thousand days of play should still leave a responsive game and a recoverable history.
+
+### M13.1–5 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 1 | Measure campaign growth and rank the largest fields with a read-only audit. |
+| 2 | Show the live export size and stored slot sizes separately in Save and Load. |
+| 3 | Estimate shared browser usage, credit the destination being replaced and warn before risky copies. |
+| 4 | Explain failed writes, offer file backup and retry, and warn before leaving unsaved progress. |
+| 5 | Protect legacy saves, check destructive actions and exercise failure and recovery in Chromium. |
+
+### M13.6–10 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 6 | Open IndexedDB before starting play. Keep interface preferences and the active slot number in local storage. |
+| 7 | Migrate all three slots individually. Read back each committed copy before removing its local source. Preserve legacy single saves and damaged exports for recovery. |
+| 8 | Queue campaign writes, check the last committed value for conflicts and wait for transaction completion before reporting success. |
+| 9 | Use site storage estimates where available. Keep file compatibility and local fallback for browsers without an established database. If an established database cannot reopen, offer retry. |
+| 10 | Exercise interruption, retry, competing writes, larger copies, damaged slots, legacy upgrades and reloads in Chromium. |
+
+### M13.11–15 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 11 | Give each of the three campaign slots a separate history of up to three recovery points in IndexedDB. |
+| 12 | Preserve the last saved state before advancing the day, migrating, importing, restarting, restoring or overwriting. Keep same-day actions on the live save. |
+| 13 | Show a dated preview in Save and Load. Confirm restoration and preserve the displaced save so the player can undo it. Offer recovery from the damaged-save screen. |
+| 14 | Download individual points as JSON and reimport them through Load. Keep unusable versions downloadable. Deleting a slot clears its history after confirmation. |
+| 15 | Test upgrading the previous database, rotation, cancelled restores, interrupted transactions, limited space, reimport and recovery on phone through 4K. |
+
+Browser recovery points share storage with their slot. Keep external backups. If a daily point exceeds the quota, prioritise the live save and notify the player. If a deliberate replacement cannot preserve its predecessor, cancel the replacement. The local fallback remains file-only for backups.
+
+### M13.16–20 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 16 | Save the latest trip by reference when it matches a recent report. Preserve differing legacy accounts and receipts. |
+| 17 | Compress completed reports in version 54 exports. Reuse unchanged reports across autosaves and validate compressed data on read. |
+| 18 | Keep four actionable debriefs and a rolling archive of six older replays. Open archived reports on demand without changing active orders or settlement. |
+| 19 | Keep the original replay keys, crew names and witness boundaries. Check old saves, diary entries, letters, replies and returning from the replay screen. |
+| 20 | [Measure save size and timings](M13.20.md) with matched day-101, 251 and 481 campaigns. Check archive navigation from phone to 4K. |
+
+### M13.21–25 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 21 | Simulate 1,000 days. Compare eleven extra save and reload checkpoints with the same seed and strategy on its usual save schedule. |
+| 22 | Copy and load mature guilds across three independent slots in Chromium. Check recovery layouts at six widths. |
+| 23 | Find surviving backups even when the live record and backup counter are missing. Isolate an unreadable backup and repair the counter on the next write. |
+| 24 | Roll day 1,001 back to day 701, undo the restore and verify both other slots after reload. |
+| 25 | Compare campaign records and archived crews, measure save and replay costs and [record findings](M13.25.md). |
+
+### M13.26–30 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 26 | Review all four base classes with camp equipment. Keep the class gates, four training points and usual kits. |
+| 27 | Give healthy miners their full new HP and mana. Preserve points missing, injuries and fatigue for wounded miners. |
+| 28 | Use the same calculation for the preview, manual allocation and Pick for me. Show HP, mana, attack, spell power, accuracy and initiative. |
+| 29 | Show the actual row and retained gear separately from the class shopping list. Explain why a Scout with a pick starts in front. |
+| 30 | Test all four classes, low HP, empty mana, store-only equipment, save round trips, automatic training and guided onboarding. Check the comparison at phone through 4K widths. |
+
+### Planned work
+
+Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
+
+| M13 | Campaign durability and careers |
+|---|---|
+| 31–35 | Review XP curves, multiclass trade-offs and what makes each class play differently. |
+| 36–40 | Extend meaningful perk choices through level 20 and beyond. Include general, class and advanced options plus earned distinctions for survival, rescues and defeating the dead. |
+| 41–45 | Explore career branches for fighters, clerics, mages and scouts. Compare Guardian, Hospitaller, Elementalist and Dungeon Delver against hybrid paths such as Paladin and Spellblade. |
+| 46–50 | Simulate class and gear combinations, then play a fresh campaign through the Hearthstone. |
+
+| M13 | Command and expeditions |
+|---|---|
+| 51–55 | Compare command limits, alignment costs and outcomes for matched crews of four, six, eight and ten. |
+| 56–60 | Give veterans routes to lead ten through practice, training and leadership perks. |
+| 61–65 | Test deputies, succession and emergency command if the leader falls. |
+| 66–70 | Reward established crews with cohesion, formations and shared orders. Keep temporary substitutes useful. |
+| 71–75 | Revisit disobedience, desertion, Doubted leaders and paths to win back trust. |
+| 76–80 | Measure success, retreat, injuries, deaths and wipes across ten floors. Examine floors 6–7 after the Hearthstone. Preserve earned dominance on familiar floors. |
+| 81–85 | Give terrain and hazards distinct counters in crew selection and kit. |
+| 86–90 | Improve enemy cooperation and responses to formation and tactics. |
+| 91–95 | Measure first-attempt victories against shard bearers, minibosses and hearts. Make threats legible before tuning them. |
+| 96–100 | Try surveys, escorts, caches, specimen collection and artefact recovery. Compare endurance and actual return days with estimates by route and cage level. |
+
+| M13 | Wealth, equipment and lives |
+|---|---|
+| 101–105 | Hold income steady. Compare gold distributions, shares, repairs, gifts, wages, buildings, resurrection and discretionary spending by crew size. Investigate the [seed 7 wage shortfall](M13.25.md) when haul income dries up. |
+| 106–110 | Add meaningful weapon, armour, accessory and material trade-offs. Preserve primary stat gains. |
+| 111–115 | Explore specialist manufacture, advanced enchantments and counter-builds for deep floors. |
+| 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |
+| 121–125 | Test specialist traders, commissions and rare materials against the cost of surviving a bad week. |
+| 126–130 | Track repetition across declined recruits and gear request headings. Stagger deferred raises, suppers and recurring contracts. |
+| 131–135 | Develop friendships, rivalries, estrangement and reconciliation over long careers. |
+| 136–140 | Revisit named family members, civilian lives, ambitions and trust. Make room for events important only to the hero. |
+| 141–145 | Tie retirement to experience and circumstances. Develop mentors, successors and contact with retired, dismissed or deserting members. |
+| 146–150 | Decide how days map to years. Test anniversaries, festivals and guild traditions against narrative continuity. Keep Evil heroes’ language intact. |
+
+| M13 | Settlement and optional underground outpost |
+|---|---|
+| 151–155 | Connect population, housing, employment and consumption. |
+| 156–160 | Explore branching upgrades for the Blacksmith, Library and Temple. |
+| 161–165 | Give civilian specialists professions, apprenticeships and services. |
+| 166–170 | Compare coordinated raids and sieges with capped defences and active floor suppression. |
+| 171–175 | Streamline large rosters and workshops with filters, bulk work and optional delegation, especially on phones. |
+| 176–180 | Prototype an optional foothold on secured floor 5 after the Hearthstone. Keep the surface guild essential. |
+| 181–185 | Plan construction, caches, transport and storage below ground. |
+| 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. |
+| 191–195 | Balance staffing, supply consumption and defence duties. |
+| 196–200 | Explore a second Mine Cage, messages and emergency links to town. |
+| 201–205 | Let volunteers and specialists settle below permanently. |
+| 206–210 | Follow isolation, morale and separation from family. |
+| 211–215 | Test raids, broken supply lines, rescues and evacuation. |
+| 216–220 | Add archaeological discoveries and personal stories tied to exploration. |
+| 221–225 | Compare trade, risk and campaign pace with and without an outpost. |
+
+| M13 | Endings and release |
+|---|---|
+| 226–230 | Review the Hearthstone on 5, Coalstone on 7 and Emberstone on 10 as distinct campaign goals. |
+| 231–235 | Develop advanced boss encounters, decisions and consequences after each ending. |
+| 236–240 | Run combined simulations across combat, command, settlements, wealth and personal lives. |
+| 241–245 | Check accessibility, performance, compatibility with older campaigns and narrative continuity. |
+| 246–250 | Play natural campaigns to floor 10, review release risks and update player guidance and records. |
+
+### Review checkpoints
+
+Match seeds, duration and spending policies while varying one factor at a time. Keep simulations separate from UI playtests. Recheck 320, 390, 768, 1366, 1920 and 3840px layouts.
+
+| At | Review |
+|---|---|
+| 25 | Complete · [1,000 days and damaged-slot recovery](M13.25.md). |
+| 50 | Start fresh with the tutorial. Allow 200–300 days for the Hearthstone. |
+| 100 | Play 350–500 days through the Coalstone and attempt the Emberstone. |
+| 150 | Review 500 days of stories, repetition, retirement and succession. |
+| 175 | Compare 300–400 days of spending, raids and town management. |
+| 225 | Run matched 500–750 day campaigns with and without an outpost. |
+| 250 | Reach the final ending through ordinary play and verify continued play and reload. |
+
+**Possible M14 work** · Rival guilds, regional politics, trade wars, a world map, playable generations, floors beyond ten, alternative starts and mod tools.
+
+**M12 closed · M12.250p** · [Audit and three town concepts](M12.1.md) · [Campaign results](M12.250.md)
 
 ## M12 · Bringing the world to life
 

@@ -14,9 +14,11 @@
     "balance": "tsx scripts/balance.ts",
     "expedition": "tsx scripts/expedition.ts",
     "days": "tsx scripts/days.ts",
+    "test:campaign": "npm run build && node --import tsx scripts/longCampaign.ts",
     "test:layout": "node --import tsx scripts/layout.ts"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
