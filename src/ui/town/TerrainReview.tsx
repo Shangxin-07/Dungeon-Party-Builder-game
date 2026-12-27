@@ -1,3 +1,4 @@
+import { formationHints } from "../../sim/combat/cooperation";
 import { heroSheet, type Hero } from "../../sim/hero";
 import { trapSpotChance } from "../../sim/rooms";
 import { terrainPlan } from "../../sim/terrain";
@@ -31,6 +32,7 @@ export function TerrainReview({town,party}:{town:TownState;party:Hero[]}) {
   return <div className="guild-plan small">
     <strong>Floor {target} · {ix.floor(target).name}</strong>
     {destination}
+    {formationHints[target] && <div>{formationHints[target]}</div>}
     {target===1 && <div>Scouting spots traps. A Miner’s Lamp adds 8 Scouting to its bearer.</div>}
     {target===5 && !wards.length && <div className="good">✓ Library research breaks the Foreman’s ward.</div>}
     {wards.map(line=><div key={line} className="warn">{line}</div>)}
@@ -40,7 +42,7 @@ export function TerrainReview({town,party}:{town:TownState;party:Hero[]}) {
       {scout && traps.length>0 && <p>Chance to spot each trap with {scout.name} on watch
         {traps.map(room=><span key={room.id}> · {room.name} {Math.round(100*trapSpotChance(scout.skill,room.trap!.hidden))}%</span>)}
       </p>}
-      {approach.map(({depth,content})=><div key={depth}><strong>On the way · Floor {depth}</strong>{content}</div>)}
+      {approach.map(({depth,content})=><div key={depth}><strong>On the way · Floor {depth}</strong>{content}{formationHints[depth]}</div>)}
       {(approach.length>0 || destination) && <p>Any crew member can wear the kit. Everyone needed must be standing at the start of the fight. Duplicate items give no extra crew bonus.</p>}
     </details>
   </div>;

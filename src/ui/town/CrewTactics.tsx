@@ -1,3 +1,4 @@
+import { terrainRoute } from "../../sim/town/terrain";
 import type { Hero } from "../../sim/hero";
 import { crewTactics, familiarLinks, familiarReturns, formations, signals } from "../../sim/crewTactics";
 import { setOrders, type TownState } from "../../sim/town";
@@ -6,6 +7,7 @@ import type { Act } from "./shared";
 
 export function CrewTactics({town,party,act}:{town:TownState;party:Hero[];act:Act}) {
   const {orders}=town;
+  const route=terrainRoute(ix,town);
   const plan=crewTactics(party,orders,familiarLinks(town,town.party));
   const remaining=!plan.ready && Array.from({length:familiarReturns},(_,i)=>i+1)
     .find(n=>crewTactics(party,orders,familiarLinks(town,town.party,n)).ready);
@@ -35,6 +37,7 @@ export function CrewTactics({town,party,act}:{town:TownState;party:Hero[];act:Ac
           Call targets gives +1 accuracy. Move on signal gives +1 initiative. Everyone benefits, including substitutes.
         </label>
       </div>
+      {route.first<=7 && route.target>=6 && <p>On floors 6–7, Call targets prioritises reachable support enemies. Move on signal disrupts enemy cooperation through round one. Formation counters last only while the required rows stand.</p>}
       <p>At the start of each fight, {plan.required} regulars must be standing to give the signal.
         Each needs {familiarReturns} returns with at least {plan.required-1} other {plan.required===2?"hero":"heroes"} still standing.</p>
       <p>Regulars · {plan.regulars.map(h=>h.name).join(", ") || "None yet"}</p>

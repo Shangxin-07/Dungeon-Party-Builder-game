@@ -361,8 +361,10 @@ export class TripFights extends TripCare {
       cover.push(partner.name+" covers "+h.name);
     }
     let tacticsLine: string | undefined;
+    let active: ReturnType<typeof crewTactics>["active"] | undefined;
     if(this.orders.formation || this.orders.signal) {
       const tactics=crewTactics(standing,this.orders,this.extras.familiarity??{});
+      active=tactics.active;
       for(const [id,effects] of Object.entries(tactics.effects)) {
         bonds[id]=[...(bonds[id]??[]),...effects];
       }
@@ -384,7 +386,7 @@ export class TripFights extends TripCare {
     }
     const result = runCombat(this.ix, this.party, monsters, {
       seed: this.rng.int(0, 2 ** 31 - 1),
-      expeditionFloor:this.depth,
+      expeditionFloor:this.depth, tactics:active,
       withdrawBelow:!opts.cornered && !bearer && this.orders.retreat.kind==="hero-hp-below"?this.orders.retreat.percent:0,
       surprise: opts.surprise,
       level: this.floors?.[this.depth - 1]?.level ?? this.depth,

@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.86–90 · Enemy cooperation and formations
+
+- On the Keepers’ Stair, Echoes brace Wardens or sing together to threaten the back row. In the Coal Halls, Lamplighters fire the Stokers’ shovels and moths swarm.
+- Hold the line stops the Warden and Stoker bonuses. Loose ranks disrupts paired Echoes and moths. Watch the fight log when a supporter falls or a formation breaks.
+- For familiar crews, Call targets favours supporting enemies in reach. Move on signal disrupts these enemy tactics through round one.
+- [Matched expeditions](docs/M13.90.md) compare formations, equipment and experienced crews on floors 6 and 7.
+
 ## M13.81–85 · Terrain and hazard counters
 
 - Check Crew, Equipment or Readiness for the skills and gear that help on your route. Expand Terrain & traps to see who is watching for danger and their chance to spot each trap.

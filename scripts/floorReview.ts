@@ -17,6 +17,10 @@ const runs=Number(process.argv[2]??100);
 assert(Number.isSafeInteger(runs)&&runs>0,"Supply a positive seed count");
 const offset=Number(process.argv[5]??0);
 assert(Number.isSafeInteger(offset)&&offset>=0,"Supply a non-negative seed offset");
+// Optional formation and signal for matched comparisons. Signals assume a familiar crew.
+const formation=process.argv[6] || undefined, signal=process.argv[7] || undefined;
+assert(formation===undefined || formation==="line" || formation==="loose");
+assert(signal===undefined || signal==="mark" || signal==="quick");
 const profiles=["entry","familiar","stairs","camp","walk","common","eight","veteran","mixed","prepared"];
 const modes=process.argv[3]?.split(",")??profiles;
 const floors=process.argv[4]?.split(",").map(Number)??Array.from({length:10},(_,i)=>i+1);
@@ -69,7 +73,8 @@ for(const floor of floors) {
       captain.lead={points:80,trips:0,traits:[],streak:0};
       const c=partyCommand(ix,party,captain.id);
       if(c.over) row.unruly++;
-      const result=runExpedition(ix,party,{...DEFAULT_ORDERS,targetFloor:floor},seed,dungeon.floors,{
+      const result=runExpedition(ix,party,{...DEFAULT_ORDERS,targetFloor:floor,formation,signal},seed,dungeon.floors,{
+        familiarity:signal ? Object.fromEntries(party.map(h=>[h.id,party.filter(a=>a!==h).map(a=>a.id)])) : undefined,
         camp:mode==="camp"?{...forwardCamp.levels[0]!.camp!,floor:floor-1}:undefined,
         ...(prepared && floor===5 ? {research:{"foremans-shade":2}} : {}),
         lift,leader:{id:captain.id,desert:c.desert,disobey:c.disobey},
@@ -78,6 +83,6 @@ for(const floor of floors) {
     }
     assert.equal(row.returned+row.retreated+row.wiped+row.holed,runs);
     assert(mode==="mixed" || !row.unruly);
-    console.log([mode,floor,size,level,lift,...fields.map(field=>row[field])].join(","));
+    console.log([[mode,formation,signal].filter(Boolean).join("+"),floor,size,level,lift,...fields.map(field=>row[field])].join(","));
   }
 }

@@ -208,8 +208,14 @@ export class BattleEffects extends BattleBase {
           text: `${target.name} is slain.`,
         });
       }
+      this.reportCooperation();
     }
     this.fireTriggers(target, amount);
+  }
+
+  protected reportCooperation(): void {
+    if (!this.cooperation) return;
+    for (const text of this.cooperation.changes(this.round)) this.emit({kind:"ground",text});
   }
 
   /**
@@ -277,6 +283,7 @@ export class BattleEffects extends BattleBase {
         hp: this.hp(target),
       });
       this.checkExposed();
+      this.reportCooperation();
       return;
     }
     this.emit({

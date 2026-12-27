@@ -143,6 +143,8 @@ export interface CombatResult {
 
 export interface CombatOptions {
   expeditionFloor?:number;
+  /** Only orders the departing crew can execute in this fight. */
+  tactics?: Pick<import("../expedition/orders").StandingOrders,"formation"|"signal">;
   withdrawBelow?:number;
   seed: number;
   /** Stop after this many rounds with no winner. */

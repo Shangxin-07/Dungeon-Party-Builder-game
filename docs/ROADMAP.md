@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.85 · [Terrain and hazard counters](M13.85.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.86–90 · Enemy cooperation and formations**
+**M13.90 · [Enemy cooperation and formations](M13.90.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.91–95 · Shard bearers, minibosses and hearts**
 
 ## M13 · A Guild That Endures
 
@@ -182,7 +182,17 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | 84 | Counter plates, smoke, reflections, ash and kiln heat with crew and equipment combinations. Recheck each fight and name the heroes in the replay. |
 | 85 | [Compare 3,200 seeded expeditions](M13.85.md) with standard and prepared equipment. Correct the guide’s ash and hammer damage. |
 
-**Carry forward.** Test enemy coordination on floors 6–7 against both five and eight heroes. Compare prepared and unprepared crews. Preserve the advantage of veterans and keep forced handovers as a separate stress test.
+### M13.86–90 · Complete
+
+| M13 | Delivered |
+|---|---|
+| 86 | Check for live supporting enemies during combat on floors 6–7. Never stack duplicate support. |
+| 87 | Let Echoes brace Wardens and paired Echoes threaten the back row. |
+| 88 | Coordinate Lamplighters with Stokers and let ash moths swarm. Keep single-target attacks in legal reach. |
+| 89 | Give formations and familiar signals direct counters. Show them during preparation and report changes in battle. |
+| 90 | [Compare five- and eight-hero expeditions](M13.90.md), prepared kit, shared signals and veteran crews. |
+
+**Carry forward.** Separate guardian victories from ordinary delves and record which supporting foes joined each fight. Keep forced handovers as a separate stress test.
 
 ### Planned work
 
@@ -190,7 +200,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Command and expeditions |
 |---|---|
-| 86–90 | Improve enemy cooperation and responses to formation and tactics. |
 | 91–95 | Measure first-attempt victories against shard bearers, minibosses and hearts. Make threats legible before tuning them. |
 | 96–100 | Try surveys, escorts, caches, specimen collection and artefact recovery. Compare endurance and actual return days with estimates by route and cage level. |
 
