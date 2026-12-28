@@ -107,7 +107,7 @@ export function residents(ix: Index, t: TownState) {
     const n = (f.serial ?? f.residents?.length ?? 0) + list.length - (f.residents?.length ?? 0);
     const rng = createRng(t.seed + n * 97 + t.day);
     const base = names[n%names.length]!;
-    const taken = new Set([...t.roster,...t.recruits,...t.memorial,...Object.values(t.foothold?.homes??{}).map(x=>x.resident.hero),...list.map(r=>r.hero)].map(h=>h.name));
+    const taken = new Set([...t.roster,...t.recruits,...t.memorial,...Object.values(t.people??{}),...Object.values(t.foothold?.homes??{}).map(x=>x.resident.hero),...list.map(r=>r.hero)].map(h=>h.name));
     let name=base;
     for(let k=2;taken.has(name);k++) name=base+" "+k;
     const hero = diversify(ix,{...t,folk:{...f,residents:list},sceneCounts:{...t.sceneCounts}},rollRecruit(ix,{id:"local-"+n,name},rng));

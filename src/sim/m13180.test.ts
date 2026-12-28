@@ -1,3 +1,6 @@
+import {breach,recoverCivilian} from "./town/breach";
+import {households} from "./town/safety";
+import {contactPlan,reachHome,stationLifeDay,surfaceTie} from "./town/stationLife";
 import {homeLimit,settleBelow} from "./town/stationHomes";
 import {residentDay} from "./town/residents";
 import {shift} from "./town/stationDuties";
@@ -608,4 +611,120 @@ it("counts only active visits and gates further settlement by renown",()=>{
   expect(w.folk.count).toBe(0);
   expect(stairWatch(ix,changeFoothold(ix,w,"pause"))).toBe(0);
   expect(shift(load(w),"barracks").worker?.hero.id).toBe(b!.hero.id);
+});
+
+// M13.206–210 · permanent residents, family contacts and separation
+function settled(pair=false){
+  let t=staffed();
+  t.foothold!.signal=true;
+  t.foothold!.stock={planks:10,glowcap:5};
+  t.renown=120;
+  const [first,second]=t.folk.residents!;
+  first!.hero.backstory="temple-orphan";
+  for(const [r,id] of [[first!,"watch"],[second!,"barracks"]] as const){
+    r.hero.morale=60;
+    r.serviceShifts={["station:"+id]:3};
+  }
+  t=settleBelow(ix,placeResident(ix,t,first!.hero.id,"station:watch"),"watch",first!.hero.id);
+  if(pair)t=settleBelow(ix,placeResident(ix,t,second!.hero.id,"station:barracks"),"barracks",second!.hero.id);
+  return t;
+}
+const watchHome=(t:ReturnType<typeof settled>)=>t.foothold!.homes!.watch!;
+function nights(t:ReturnType<typeof settled>,n:number){
+  for(let i=0;i<n;i++){t.day++;stationLifeDay(ix,t);}
+}
+
+it("upgrades old homes once with a named, compatible contact and a fresh grace period",()=>{
+  const t=settled(),home=watchHome(t);
+  delete home.life;
+  t.families=t.families!.filter(f=>!f.members.includes(home.resident.hero.id));
+  delete t.people![home.resident.hero.id+"/surface"];
+  t.day+=120;
+  const v=load(t),p=surfaceTie(v,watchHome(v)).person!;
+  expect(p.role).toBe("temple guardian");
+  expect(p.life?.home).toBeTruthy();
+  expect(surfaceTie(load(v),watchHome(v)).person).toEqual(p);
+  nights(v,13);
+  expect(watchHome(v).resident.hero.morale).toBe(60);
+  nights(v,1);
+  const after=watchHome(v).resident.hero.morale;
+  expect(after).toBeLessThan(60);
+  stationLifeDay(ix,v);
+  expect(watchHome(v).resident.hero.morale).toBe(after);
+});
+
+it("pauses replies through closures and continues the same household story after reload",()=>{
+  const t=settled(),v=reachHome(ix,t,"watch","letter");
+  expect(watchHome(t).life?.posted).toBeUndefined();
+  nights(v,1);
+  const shut=changeFoothold(ix,v,"pause");
+  nights(shut,2);
+  expect(watchHome(shut).resident.hero.morale).toBe(60);
+  nights(shut,1);
+  expect(watchHome(shut).resident.hero.morale).toBeLessThan(60);
+  expect(watchHome(shut).life?.replyIn).toBe(1);
+  expect(()=>reachHome(ix,shut,"watch","visit")).toThrow();
+  const w=changeFoothold(ix,load(shut),"resume");
+  nights(w,1);
+  expect(watchHome(w).life!.memories[0]!.text).toContain("brass bell");
+  expect(()=>reachHome(ix,w,"watch","visit")).toThrow();
+  nights(w,2);
+  const u=reachHome(ix,w,"watch","letter");
+  nights(u,2);
+  expect(watchHome(u).life!.memories[0]!.text).toContain("missing tongue");
+  expect(watchHome(u).life!.isolated).toBe(0);
+});
+
+it("softens isolation with company, bounds the log and keeps unstaffed services open",()=>{
+  const alone=settled(),both=settled(true);
+  nights(alone,28);nights(both,28);
+  expect(watchHome(alone).resident.hero.morale).toBeLessThan(watchHome(both).resident.hero.morale);
+  nights(both,300);
+  expect(watchHome(both).life!.memories).toHaveLength(6);
+  expect(stairWatch(ix,both)).toBe(0);
+  expect(dailyLimit(both,"barracks")).toBe(1);
+  expect(availability(both,"barracks")).toBe("Ready");
+  expect(both.foothold!.homes!.barracks).toBeDefined();
+});
+
+it("shows the actual cost of a day upstairs and restores the job on return",()=>{
+  const t=settled(true);
+  const strength=stairWatch(ix,t);
+  expect(strength).toBe(2);
+  const u=load(reachHome(ix,t,"watch","visit"));
+  expect(u.gold).toBe(t.gold-40);
+  expect(stairWatch(ix,u)).toBe(0);
+  expect(defenceParts(ix,u,new Set(),u.dungeon.days+1).watch).toBe(strength);
+  expect(watchHome(u).resident.hero.morale).toBe(78);
+  expect(()=>reachHome(ix,u,"watch","letter")).toThrow();
+  expect(()=>reachHome(ix,{...u,gold:39},"barracks","visit")).toThrow();
+  nights(u,1);
+  expect(stairWatch(ix,u)).toBe(strength);
+  const b=u.foothold!.homes!.barracks!;
+  b.resident.hero.morale=25;
+  expect(dailyLimit(u,"barracks")).toBe(1);
+  const w=reachHome(ix,u,"barracks","visit");
+  expect(dailyLimit(w,"barracks")).toBe(1);
+  nights(w,1);
+  expect(dailyLimit(w,"barracks")).toBe(2);
+});
+
+it("cancels mail on a real abduction and recognises the same person after rescue",()=>{
+  const t=reachHome(ix,settled(),"watch","letter"),h=watchHome(t);
+  const p=surfaceTie(t,h).person!;
+  t.homes![p.life!.home]!.local=true;
+  const group=households(t).find(g=>g.home===p.life!.home)!;
+  breach(t,{day:t.day,gap:12,reached:[group],exposed:1,protectedCount:0},"overrun");
+  nights(t,2);
+  expect(h.life!.replyIn).toBeUndefined();
+  expect(h.life!.letters).toBe(0);
+  expect(surfaceTie(t,h).status).toBe("missing");
+  recoverCivilian(t,{left:t.day,name:"B",result:{outcome:"returned",floorKills:{1:1},orders:{...t.orders,targetFloor:1}}});
+  nights(t,1);
+  expect(h.life!.memories[0]!.text).toContain(p.name+" is safe");
+  p.absence={state:"deceased",day:t.day};
+  nights(t,5);
+  expect(h.life!.memories.filter(m=>m.text.includes("died"))).toHaveLength(1);
+  expect(contactPlan(ix,t,h).letter).toContain("No reply");
+  expect(reachHome(ix,t,"watch","visit").foothold!.messages![0]!.text).toContain("guild kept a seat");
 });

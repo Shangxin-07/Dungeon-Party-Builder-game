@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.205 · A home in the Old Delve** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.206–210 · Isolation, morale and separation from family**
+**M13.210 · Keeping in touch** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.211–215 · Raids, supply lines, rescues and evacuation**
 
 ## M13 · A Guild That Endures
 
@@ -541,7 +541,19 @@ The two cages share the surface operating mode. A broken or open intermediate ga
 | 204 | Start with one home. Renown at 120, 200 and 300 opens a second, third and fourth home. A breach can delay new moves. Existing residents remain. |
 | 205 | Graduating pupils give a retiring mentor a keepsake tied to the veteran’s service. A hero with 25 trips can offer their field book once. Choose between sharing routes and keeping private notes at home. |
 
-One household per duty. The permanent choice ends recruitment and surface transfer for that resident. Closures suspend services. Isolation, separation, evacuation and the long-term cost of feeding a settlement remain subjects for the next reviews.
+One household per duty. The permanent choice ends recruitment and surface transfer for that resident. Closures suspend services. Evacuation and the long-term cost of feeding a settlement remain subjects for the next reviews.
+
+### M13.206–210 · Keeping in touch
+
+| Milestone | Delivered |
+| --- | --- |
+| 206 | Connect each permanent resident to a named person in town. Existing homes start with a fresh grace period. |
+| 207 | Track separation after two weeks and isolation every third closed night. Company below halves the base loss. |
+| 208 | Send letters through the signal line. Replies continue a household story, pause during closures and reflect losses and rescues. |
+| 209 | Offer a day upstairs for 40 gold. Show the duty cost before confirming and count returning staff in future watch forecasts. |
+| 210 | Show morale and recent memories in the foothold. Test old saves, prolonged isolation, household raids, recovery and responsive controls. |
+
+Below 35 morale the resident rests. Their home and assignment remain theirs. Letters and visits share a seven-day interval.
 
 ### Planned work
 
@@ -549,7 +561,6 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 206–210 | Follow isolation, morale and separation from family. |
 | 211–215 | Test raids, broken supply lines, rescues and evacuation. Tie pressure to access and neglected threats. Keep forecasts, patrols and defence improvements meaningful even after day 200. Avoid a calendar penalty for cautious guilds. |
 | 216–220 | Add archaeological discoveries and personal stories tied to exploration. |
 | 221–225 | Compare trade, risk and campaign pace with and without an outpost. Measure surplus after discretionary purchases and protect early payroll. |

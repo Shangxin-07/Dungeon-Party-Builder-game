@@ -123,6 +123,16 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.locator("figcaption").getByText("Homes",{exact:true}).waitFor();
     assert((await panel.locator("figcaption").innerText()).includes(local.hero.name));
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
+    await panel.getByRole("button",{name:/^Visit .*40 gold/}).tap();
+    assert.match(await page.locator(".confirm-box").innerText(),/No extra crew slot/);
+    await page.locator(".confirm-box").getByText("Cancel",{exact:true}).tap();
+    await panel.getByRole("button",{name:/^Write to .*free/}).tap();
+    await panel.getByText("Reply in 2 open nights").waitFor();
+    assert(await panel.getByRole("button",{name:/^Visit .*40 gold/}).isDisabled());
+    await click("Close foothold");
+    await panel.getByText(/Letter paused/).waitFor();
+    await click("Reopen foothold");
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
     console.log("Foothold passed",width);
   }
 }

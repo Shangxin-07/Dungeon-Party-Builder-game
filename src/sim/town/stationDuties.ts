@@ -42,9 +42,12 @@ export function dutyFor(job:string){
 export function dutyBuilt(t:TownState,id:Duty){
   return !!t.foothold && (id==="watch" || !!t.foothold.facilities?.[id]);
 }
-export function shift(t:TownState,id:Duty){
+export const dutyMorale=35;
+export function shift(t:TownState,id:Duty,day=t.day){
   const worker=t.foothold?.homes?.[id]?.resident??t.folk.residents?.find(r=>r.job==="station:"+id);
-  return {worker,expert:!!worker&&qualified(worker,duties[id].trade)};
+  const home=t.foothold?.homes?.[id];
+  const off=home?.life?.visitDay===day?"Visiting town":home&&home.resident.hero.morale<dutyMorale?"Resting":undefined;
+  return {worker,off,onDuty:!!worker&&!off,expert:!!worker&&qualified(worker,duties[id].trade)};
 }
 
 // Protect the last unit from automatic uses only. Manual freight and building still work.
@@ -52,10 +55,10 @@ export function availableSupply(t:TownState,item:string){
   return Math.max(0,(t.foothold?.stock?.[item]??0)-(t.foothold?.keepLast?1:0));
 }
 
-export function stairWatch(ix:Index,t:TownState){
+export function stairWatch(ix:Index,t:TownState,night=t.dungeon.days){
   if(!t.foothold || !availableSupply(t,"planks") || !stationRoute(ix,t).active)return 0;
-  const {worker,expert}=shift(t,"watch");
-  return worker ? expert?3:2 : 0;
+  const {onDuty,expert}=shift(t,"watch",t.day+night-t.dungeon.days);
+  return onDuty ? expert?3:2 : 0;
 }
 
 // Called once at nightfall, before the dungeon advances, using the same snapshot as the walls.

@@ -1,3 +1,4 @@
+import {StationFamily} from "./StationFamily";
 import {homeOffer,settleBelow,homeCost} from "../../sim/town/stationHomes";
 import {askConfirm} from "../Confirm";
 import {Portrait} from "../art/Portrait";
@@ -29,7 +30,7 @@ export function StationDuties({town,act}:{town:TownState;act:Act}){
       <summary>Assign settlers · Stair watch +{watch} defence</summary>
       {dutyIds.filter(id=>dutyBuilt(town,id)).map(id=>{
         const {name,trade}=duties[id];
-        const {worker,expert}=shift(town,id);
+        const {worker,expert,off}=shift(town,id);
         const home=f.homes?.[id];
         const offer=homeOffer(ix,town,id);
         const specialist=trades[trade]!.name;
@@ -40,9 +41,9 @@ export function StationDuties({town,act}:{town:TownState;act:Act}){
             "One extra crew per day. A qualified "+specialist+" saves the supply on that extra crew."}</p>
           {worker?<div>
             <Portrait hero={worker.hero} size={54}/>
-            <p>{worker.hero.name}{expert?" · "+specialist:""} · {!open?"Paused":id==="watch"?watch?"+"+watch+" defence":"Needs a spare plank":
+            <p>{worker.hero.name}{expert?" · "+specialist:""} · {!open?"Paused":off?off:id==="watch"?watch?"+"+watch+" defence":"Needs a spare plank":
               f.facilities?.[id]?.enabled?dailyLimit(town,id)+" crews/day":"Service off"}</p>
-            {home?<p>Lives here since day {home.day} · permanent</p>:<>
+            {home?<StationFamily town={town} act={act} id={id}/>:<>
             {offer.remaining<=0&&<p>“{offer.reason}”</p>}
             {offer.blocked?<p className="small">{offer.blocked}</p>:
               <button className="btn" onClick={async()=>{

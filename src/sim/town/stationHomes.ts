@@ -1,3 +1,4 @@
+import {startStationLife} from "./stationLife";
 import type {Index} from "../library";
 import {book,edit,news} from "./internal";
 import {removeResident} from "./residents";
@@ -45,6 +46,7 @@ export function settleBelow(ix:Index,town:TownState,id:Duty,who:string){
   delete worker.shared;
   delete worker.rivalry;
   (f.homes??={})[id]={resident:worker,day:t.day};
+  startStationLife(t,f.homes[id]!);
   const line=worker.hero.name+" made a home by the "+duties[id].name.toLowerCase()+" on floor 5. “"+reason+"”";
   message(t,line);
   news(t,line,"story");

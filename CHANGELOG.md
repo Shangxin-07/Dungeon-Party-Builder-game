@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.206–210 · Keeping in touch
+
+- Open Pit → Foothold to see who each permanent resident misses, where that person lives and how the last few weeks have affected morale.
+- Send a free letter over the signal line. A reply takes two open nights. The next letter picks up where the last one left off. A relative who goes missing cannot reply.
+- Pay 40 gold for a day upstairs. Check what the watch or workshop will lose before you agree. Residents return to their post tomorrow if morale allows.
+- Another household below eases the strain of separation. Below 35 morale a resident rests without losing their home or job. Existing saves get a fresh start on the separation clock.
+
 ## M13.201–205 · A home in the Old Delve
 
 - Open Pit → Foothold and select a building on the new cavern map. Inspect the cache, see who works in each facility and find out who lives below.

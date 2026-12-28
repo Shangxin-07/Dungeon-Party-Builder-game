@@ -73,7 +73,7 @@ export function keepSupplies(town:TownState,keep:boolean){
 }
 
 export function dailyLimit(t:TownState,id:Facility){
-  return serviceLimit(t)+Number(!!shift(t,id).worker);
+  return serviceLimit(t)+Number(shift(t,id).onDuty);
 }
 
 function usedToday(t:TownState,service:ServiceRecord){
@@ -81,7 +81,8 @@ function usedToday(t:TownState,service:ServiceRecord){
 }
 
 function specialistCover(t:TownState,id:Facility,service:ServiceRecord){
-  return usedToday(t,service)===serviceLimit(t) && shift(t,id).expert;
+  const staff=shift(t,id);
+  return usedToday(t,service)===serviceLimit(t) && staff.onDuty && staff.expert;
 }
 
 export function availability(t:TownState,id:Facility){

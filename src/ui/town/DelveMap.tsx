@@ -15,8 +15,8 @@ export function DelveMap({town,open}:{town:TownState;open:boolean}){
   const plots:{name:string;art:string;x:number;y:number;frame:number;detail:string}[]=[];
   const add=(name:string,art:string,x:number,y:number,detail:string,frame=0)=>plots.push({name,art,x,y,frame,detail});
   const staff=(id:Duty)=>{
-    const worker=shift(town,id).worker;
-    return worker?worker.hero.name+(f.homes?.[id]?" · resident":" · visiting"):"No worker assigned";
+    const {worker,off}=shift(town,id);
+    return worker?worker.hero.name+(f.homes?.[id]?" · "+(off??"resident"):" · visiting"):"No worker assigned";
   };
   add("Forward camp","guild-hall",50,43,(f.signal?"Signal line installed":"No signal line")+" · "+f.visits+" crew stops",f.signal?1:0);
   add(cache.store.name,"vault",23,44,cache.used+"/"+cache.store.capacity+" units below",f.storeLevel===2?1:0);
@@ -24,7 +24,7 @@ export function DelveMap({town,open}:{town:TownState;open:boolean}){
   for(const [id,art,x] of [["workshop","blacksmith",20],["barracks","tavern",40],["infirmary","apothecary",80]] as const)
     if(f.facilities?.[id])add(projects[id].name,art,x,76,staff(id)+" · "+(open?availability(town,id):"Paused"));
   const homes=homeCount(town);
-  if(homes)add("Homes","cottages",60,76,Object.values(f.homes!).map(h=>h.resident.hero.name).join(", "),Math.min(2,homes-1));
+  if(homes)add("Homes","cottages",60,76,Object.values(f.homes!).map(h=>h.resident.hero.name+" · "+h.resident.hero.morale+" morale").join(", "),Math.min(2,homes-1));
   const current=plots.find(p=>p.name===selected)??plots[0]!;
   const job=f.construction;
   return <figure className="delve-map">
