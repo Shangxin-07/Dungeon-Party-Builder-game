@@ -616,6 +616,22 @@ export function usualHours(
   return hours;
 }
 
+/** Use the slower of two comparable returns for repeat shallow hunts. */
+export function routeDays(ix:Index,t:TownState,orders:StandingOrders,lift=0,camp?:ForwardCamp,emergency=false){
+  const base=usualDays(ix,orders,lift,camp,emergency);
+  if(!orders.clearPercent||orders.targetFloor>3||orders.mission||orders.rescue||orders.core||
+    orders.lair||orders.stone||orders.bearer||orders.seal||orders.objective||emergency)return base;
+  const matches=t.trips.filter(r=>{
+    const o=r.result.orders;
+    return !r.account && r.back!==undefined && r.result.outcome==="returned" &&
+      !o.mission&&!o.rescue&&!o.core&&!o.lair&&!o.stone&&!o.bearer&&!o.seal&&!o.objective&&
+      o.clearPercent===orders.clearPercent&&o.targetFloor===orders.targetFloor&&
+      r.party.length===t.party.length&&r.party.every(h=>t.party.includes(h.id));
+  }).slice(-2);
+  if(matches.length<2)return base;
+  return Math.min(base,Math.max(1,base-2,...matches.map(r=>r.back!-r.day)));
+}
+
 /** Days a trip with these orders usually takes (see usualHours). */
 export const usualDays = (ix: Index, orders: StandingOrders, lift = 0, camp?: ForwardCamp, emergency=false) =>
   tripDays(ix.lib.time.startHour, usualHours(ix, orders, lift, camp, emergency));
@@ -666,7 +682,7 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
       return `${h.name} is still a miner. Pick a class for them on the roster first.`;
     const refusal=boundary(town,h);
     if(refusal)return refusal;
-    if(refuses(town,id)&&!objection(ix,town)?.hard)return h.name+" refuses. Choose floor 1 or 2, or negotiate in The party.";
+    if(refuses(town,id)&&!objection(ix,town)?.hard)return h.name+" refuses. Choose floor 1 or 2, or review trust in Prepare expedition → Readiness.";
     const inj = h.injuries.reduce<typeof h.injuries[number]|undefined>((a,b)=>!a||b.days>a.days?b:a,undefined);
     if (inj) {
       const nights=healingNights(ix,town,inj.days);

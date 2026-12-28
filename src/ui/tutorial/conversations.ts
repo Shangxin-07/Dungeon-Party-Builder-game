@@ -72,9 +72,9 @@ function payWords(h:Hero,t:TownState){
   const ask=h.raiseAsk!;
   const amount=ask.kind==="share"?(ask.amount===.5?"half a share":ask.amount+" shares")+" more per haul":ask.amount+" more gold per day";
   const lines=h.alignment==="evil"
-    ?["I’m worth ","I want ","You can bloody well afford ","My price is ","I’m done working cheap. Make it ","The pit can keep its bloody praise. I’ll take "]
-    :h.alignment==="good"?["Could we manage ","I’ve taken on more work. Could I ask for ","Could I have ","Can we find room in the books for ","When you settle the next accounts, could you allow me ","Could we put my training to work for "]
-    :["I’ve checked the going rate. How about ","Can we agree on ","Could we settle on ","Could you spare ","I’d like to revise my terms. How about ","I’ve done the figures. Can you manage "];
+    ?["I’m worth ","I want ","You can bloody well afford ","My price is ","I’m done working cheap. Make it ","The pit can keep its bloody praise. I’ll take ","I’ve done my bloody share. Add ","I know what the others earn. I want ","Save the speech and give me "]
+    :h.alignment==="good"?["Could we manage ","I’ve taken on more work. Could I ask for ","Could I have ","Can we find room in the books for ","When you settle the next accounts, could you allow me ","Could we put my training to work for ","I’m saving for home. Could I earn ","Would my extra shifts cover ","Could we stretch to "]
+    :["I’ve checked the going rate. How about ","Can we agree on ","Could we settle on ","Could you spare ","I’d like to revise my terms. How about ","I’ve done the figures. Can you manage ","With my experience, would you consider ","For the next contract, how about ","Shall we raise my rate by "];
   return lines[(t.records[h.id]?.payLine??ask.day)%lines.length]+amount+(h.alignment==="evil"?".":"?");
 }
 

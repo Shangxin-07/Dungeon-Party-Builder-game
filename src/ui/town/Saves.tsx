@@ -100,8 +100,8 @@ export function Saves({
       <section className="save-capacity" aria-label="Campaign storage">
         <strong>Current guild · {size} file</strong>
         {indexed()?<>
-          <div>Campaigns saved in IndexedDB</div>
-          {capacity?.quota && capacity.usage!==undefined?<div>Site storage estimate · {Math.ceil(capacity.usage/1048576)} of {Math.ceil(capacity.quota/1048576)} MiB used</div>:<div>Site storage estimate unavailable</div>}
+          <div>Campaigns saved in browser storage</div>
+          {capacity?.quota && capacity.usage!==undefined?<div>Site storage estimate · {Math.ceil(capacity.usage/1048576)} MiB of {capacity.quota>=1073741824?(capacity.quota/1073741824).toFixed(1)+" GB":Math.ceil(capacity.quota/1048576)+" MiB"} used</div>:<div>Site storage estimate unavailable</div>}
           {capacity?.quota && (capacity.usage??0)>=capacity.quota*.8?<strong className="warn">Low on space · export before continuing.</strong>:null}
           {leftovers.map(({slot:n,raw})=><p key={n}>A separate local copy of slot {n} was kept.
             <button className="btn" onClick={()=>downloadRaw(n,raw)}>Download local copy</button></p>)}

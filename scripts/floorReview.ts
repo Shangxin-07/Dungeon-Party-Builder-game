@@ -21,7 +21,7 @@ assert(Number.isSafeInteger(offset)&&offset>=0,"Supply a non-negative seed offse
 const formation=process.argv[6] || undefined, signal=process.argv[7] || undefined;
 assert(formation===undefined || formation==="line" || formation==="loose");
 assert(signal===undefined || signal==="mark" || signal==="quick");
-const profiles=["entry","familiar","stairs","camp","walk","common","eight","veteran","mixed","prepared"];
+const profiles=["entry","familiar","stairs","camp","walk","common","eight","sixVeterans","veteran","mixed","prepared"];
 const modes=process.argv[3]?.split(",")??profiles;
 const floors=process.argv[4]?.split(",").map(Number)??Array.from({length:10},(_,i)=>i+1);
 // The three core encounter counters belong to heart runs, outside this review.
@@ -38,12 +38,12 @@ for(const floor of floors) {
   assert(dungeon.floors[floor-1]);
   for(const mode of modes) {
     assert(profiles.includes(mode),"Unknown profile "+mode);
-    const deep=["walk","common","eight","veteran","mixed"].includes(mode);
-    if(deep && floor!==6 && floor!==7) continue;
+    const deep=["walk","common","eight","sixVeterans","veteran","mixed"].includes(mode);
+    if(deep && (floor<5 || floor>10)) continue;
     if(mode==="stairs" && (floor<2 || floor>5)) continue;
     if(mode==="camp" && floor<7) continue;
     const guide=frontier(floor);
-    const size=deep?8:guide.size;
+    const size=mode==="sixVeterans"?6:deep?8:guide.size;
     const level=mode==="familiar"?floor+2:deep&&mode!=="eight"?floor+4:guide.level;
     const lift=mode==="walk"||mode==="stairs"?0:Math.min(floor-1,5);
     const row=floorCounts();

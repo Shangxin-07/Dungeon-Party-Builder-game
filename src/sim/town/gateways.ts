@@ -164,9 +164,9 @@ function projection(ix:Index, dungeon:DungeonState) {
 export function gatewayAlert(percent:number, damaged:boolean, open:boolean, days:number) {
   if(damaged) return "Breached";
   if(open) return "Open";
-  if(percent>=95 || days<=2) return "Urgent";
-  if(percent>=80 || days<=5) return "At risk";
-  if(percent>=60 || (days<=10 && percent>=15)) return "Watch";
+  if(days<=2) return "Urgent";
+  if(days<=5) return "At risk";
+  if((days<=10 && percent>=15) || (percent>=80 && days<=20)) return "Watch";
   return "Holding";
 }
 

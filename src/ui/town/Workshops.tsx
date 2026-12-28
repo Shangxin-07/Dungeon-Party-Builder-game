@@ -67,6 +67,12 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
         job, and come back if you call it off. A strong arm speeds up the forge and the saw, a sharp
         mind the still; porters work at half pace.
       </p>
+      {open.length>1&&<nav className="draft-nav" aria-label="Jump to workshop">
+        {open.map((id,i)=><button key={id} onClick={()=>showFold("workshops","bench-"+id)}>
+          {ix.building(id).name} · {town.workshops[id]?.queue.length??0} queued
+          {activity[i]?.needsWorker?" · Needs worker":activity[i]?.waiting?" · Awaiting parts":""}
+        </button>)}
+      </nav>}
       <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>Manage standing orders →</button>
       {open.length ? (
         open.map((id) => <Shop key={id} id={id} town={town} act={act} below={below} />)

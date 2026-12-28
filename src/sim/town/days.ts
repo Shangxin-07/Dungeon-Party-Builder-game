@@ -3,7 +3,7 @@ import { growingUp } from "./generations";
 import { breach } from "./breach";
 import {resolveSafety,afterSafety} from "./safety";
 import {verdict} from "../raid";
-import {bandPower,guildNight} from "../pressure";
+import {projectedBand,guildNight} from "../pressure";
 import {operations,reservationMorning} from "./services";
 import { maintain } from "./delegation";
 import {homeLife} from "./lives";
@@ -99,7 +99,7 @@ export function nightfall(
   const walls=Object.values(parts).reduce((sum,n)=>sum+n,0);
   t.dungeon = dungeon;
   if(!pending&&warning){
-    const power=bandPower(dungeon,warning);
+    const power=projectedBand(ix,dungeon,warning);
     warning.firstEstimate={day:t.day+1,strength:power?power+shaftRisk(t):0};
   }
   sealsBroke(t, day.broke);
@@ -486,7 +486,7 @@ function holdingOut(ix: Index, t: TownState, site: LostSite): void {
 export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = new Set()): void {
   const r = ix.lib.town.raises;
   // Only the newly invited speaker is staggered. Existing asks keep their own clocks.
-  const speaker=t.day-(t.sceneCounts?.raiseDay??-3)<3?undefined:t.roster
+  const speaker=t.day-(t.sceneCounts?.raiseDay??-5)<(t.day>90?5:3)?undefined:t.roster
     .filter(h=>!away.has(h.id)&&!h.raiseAsk&&h.level>=h.payLevel+r.everyLevels)
     .sort((a,b)=>(b.level-b.payLevel)-(a.level-a.payLevel))[0];
   for (const h of t.roster) {
@@ -505,7 +505,7 @@ export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = n
     if(h!==speaker)continue;
     (t.sceneCounts??={}).raiseDay=t.day;
     const record=t.records[h.id];
-    if(record) record.payLine=draw(t,"pay/"+h.alignment,6);
+    if(record) record.payLine=draw(t,"pay/"+h.alignment,9);
     // Gold heroes want a bigger cut of the haul (M7.12); the rest a bigger retainer.
     if (h.motivation === "gold" && !h.porter) {
       h.raiseAsk = { amount: r.share, day: t.day, waited: 0, kind: "share" };

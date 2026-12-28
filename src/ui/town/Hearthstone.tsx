@@ -42,7 +42,8 @@ import type { Act } from "./shared";
 const KIND = { bearer: "Carried", cache: "Hidden", library: "Library" } as const;
 
 export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
-  const floors = shardProgress(ix, town);
+  const floors = shardProgress(ix, town).slice().sort((a,b)=>a.set.floor-b.set.floor);
+  const gates=gatewaysNow(ix,town);
   const [focus,choose]=useState(0);
   useEffect(()=>onShowTarget(id=>{
     if(id.startsWith("seal-"))choose(Number(id.slice(5)));
@@ -102,6 +103,11 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
           Floor {set.floor}{town.dungeon.stones[set.floor]?" · "+gateWord(town,set.floor):""}
         </button>)}
       </nav>
+      {!focus && gates.length>0 && <nav className="gate-summary" aria-label="Gate maintenance">
+        {gates.slice().sort((a,b)=>a.floor-b.floor).map(g=><button className="btn" key={g.floor} onClick={()=>choose(g.floor)}>
+          Gate {g.floor} · {g.percent}% · {g.alert}{!g.damaged && Number.isFinite(g.days) && g.days<=90?" · ~"+g.days+" nights":""} →
+        </button>)}
+      </nav>}
       {floors.filter(({set})=>!focus||set.floor===focus).map(({ set, held: have, need: n, shards }) => (
         <div key={set.id} id={"seal-"+set.floor} className="shard-floor">
           <h4>
@@ -115,6 +121,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
                   : queuedStone(ix,town,set.floor) ? "Parts reserved" : `${have} of ${n} in the store room`}
             </span>
           </h4>
+          {(!focus && town.dungeon.stones[set.floor]) ? null : <>
           {floorReveals(ix, town, set.floor).map((text, i) => (
             <p key={i} className="small reveal">
               From the Foreman's pages: {text}
@@ -126,6 +133,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
               <ShardLine key={s.id} s={s} town={town} />
             ))}
           </ul>
+          </>}
         </div>
       ))}
       {ix.lib.hearts

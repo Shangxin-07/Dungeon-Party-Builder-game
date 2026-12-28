@@ -117,3 +117,22 @@ it("preserves existing friendships and gives comfort only once",()=>{
   expect(reaction(t).supported).toBe(friend.name);
   expect(t.companions.bonds[h.id]![0]).toMatchObject({returns:7,relationship:"friends",support:{day:12}});
 });
+
+it("persists a captive's appeals and recovers trust only once at reunion",()=>{
+  const t=town("taken"), id=hero(t).id;
+  morning(t,10);
+  const start=opinion(t,id).score;
+  morning(t,14);
+  expect(reaction(t).appeal).toBe(1);
+  morning(t,23);
+  const u=reload(t);
+  morning(u,24);
+  expect(opinion(u,id).score).toBe(start-1);
+  morning(u,39);
+  expect(opinion(u,id).score).toBe(start-2);
+  recoverCivilian(u,{left:39,name:"Blue Crew",result:{outcome:"returned",floorKills:{1:2},orders:u.orders}},[id]);
+  morning(u,40);
+  morning(u,41);
+  expect(opinion(u,id).score).toBe(start);
+  expect(reaction(u).reunion).toBe(40);
+});

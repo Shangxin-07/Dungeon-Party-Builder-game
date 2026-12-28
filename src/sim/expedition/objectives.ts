@@ -9,7 +9,7 @@ export const objectives = {
   specimen: { name:"Collect a specimen", hours:2,
     detail:"Preserve a Library sample from a suitable monster killed on the target floor. A quiet floor can leave you empty-handed." },
   artefact: { name:"Recover an artefact", hours:5,
-    detail:"Read the marks on an old reliquary. Your best Lore sets the chance of recovering a Strange Trinket for the Library." },
+    detail:"Read the marks on an old reliquary. Your best Lore sets the chance of recovering a Strange Trinket for the Library and a local material if space permits." },
 } as const;
 export type Objective = keyof typeof objectives;
 export const jobs=Object.keys(objectives) as Objective[];

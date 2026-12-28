@@ -2,6 +2,7 @@ import {promptToday} from "../tutorial/mail";
 import {Moment} from "../art/Moment";
 import {serviceNotice} from "../../sim/town/settlement";
 import { awaySet } from "../../sim/town";
+import { captive } from "../../sim/town/breach";
 import { OpeningDay } from "./map/Opening";
 import { TownMap } from "./TownMap";
 import type { TownState } from "../../sim/town";
@@ -79,6 +80,8 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
     const timing=!site.visitor&&rescueTiming(town,site);
     return timing?[{...timing,site}]:[];
   }).sort((a,b)=>a.first-b.first);
+  const missing=captive(town);
+  const volunteers=town.roster.filter(h=>missing?.person.connections.includes(h.id)&&!away.has(h.id)&&!h.porter&&h.condition==="ok"&&!h.injuries.length);
   const veteran=serviceNotice(town);
   const reports=town.trips.filter(t=>t.back===town.day).sort((a,b)=>Number(!!casualties(b))-Number(!!casualties(a)));
   const orders=needs.filter(n=>(n.key!=="losses"||!reports.length)&&(n.key!=="lost"||!rescue.length))
@@ -104,6 +107,13 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
         <button onClick={()=>jump(".town-links > button")}>Shortcuts</button>
       </nav>
       <OpeningDay town={town}/>
+      {missing&&<button onClick={()=>showFold("party","party-heading")}>
+        <strong className="warn">Rescue {missing.person.name} · {town.day-missing.day} nights missing</strong>
+        <span>Floor 1 · defeat a monster and return safely. {volunteers.length>0&&"Volunteering · "+volunteers.map(h=>h.name).join(", ")} Prepare →</span>
+      </button>}
+      {town.damaged.map(id=><button key={id} onClick={()=>showFold("buildings","building-"+id)}>
+        <strong className="warn">{ix.building(id).name} offline</strong> · Review repairs →
+      </button>)}
       {rescue.map(r=><button key={r.site.id} onClick={()=>showFold("lost","site-"+r.site.id)}>
         <strong className="warn">Rescue · floor {r.site.floor}</strong> · {r.text} →</button>)}
       {letter&&<button className="letter" onClick={()=>read(letter.m.id)}>

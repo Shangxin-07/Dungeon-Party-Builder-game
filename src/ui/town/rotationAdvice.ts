@@ -7,7 +7,7 @@ import {forwardCamp} from "../../sim/town/digging";
 import {pendingLeave} from "../../sim/town/leave";
 import {onTownDuty} from "../../sim/town/loyalty";
 import {crewKey,pickAvailable,readyForRotation} from "../../sim/town/parties";
-import {forecastWords,maxHp,usualDays} from "../../sim/town/read";
+import {forecastWords,maxHp,routeDays} from "../../sim/town/read";
 import {crewCapacity,restDays,trained} from "./rotation";
 
 export {crewKey};
@@ -68,7 +68,7 @@ export function rotationAdvice(ix:Index,t:TownState){
       if(!why&&!t.orders.rescue){
         const floor=draft.orders.targetFloor;
         const {walls,ride,tonight,risk,raid}=departureWatch(ix,draft,floor===1);
-        const back=t.day+usualDays(ix,draft.orders,ride.lift,forwardCamp(ix,t),ride.emergency);
+        const back=t.day+routeDays(ix,draft,draft.orders,ride.lift,forwardCamp(ix,t),ride.emergency);
         details.push("Est. home day "+back+" · "+walls+" defence left · "+(tonight?"forecast "+forecastWords(tonight):raid?"siege day "+raid.day:"no forecast tonight"));
         if(risk&&risk.gap>0)blocks.push(risk.blind?"Miners hear trouble. Review the wall.":"Tonight’s forecast exceeds defence by "+risk.gap+".");
         if(raid&&raid.day<=back){

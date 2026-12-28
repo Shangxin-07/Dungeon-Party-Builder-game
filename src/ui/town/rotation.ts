@@ -1,4 +1,4 @@
-import {advancePrice,opinion,refuses} from "../../sim/town/loyalty";
+import {advancePrice,grievance,opinion,refuses} from "../../sim/town/loyalty";
 import {boundary} from "../../sim/town/care";
 import {commandIssue} from "../../sim/leadership";
 import { describeParty, partyAlignment } from "../../sim/alignment";
@@ -195,6 +195,8 @@ export function coverTerms(t: TownState, h: Hero) {
   const limit = boundary(draft,h);
   if (limit) return label + " · " + limit;
   if (!refuses(draft,h.id)) return label + (trust.advance ? " · advance paid" : "");
+  const loss=grievance(draft,h.id);
+  if(loss)return label+" · rescue "+loss.person.name+" on floor 1 first";
   const cost = advancePrice(draft,h.id);
   return label + " · refuses floor " + draft.orders.targetFloor + " without " + cost +
     " gold for this trip" + (cost > t.gold ? " · short " + (cost-t.gold) + " gold" : "");

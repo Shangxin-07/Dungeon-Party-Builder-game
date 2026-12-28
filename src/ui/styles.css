@@ -2991,7 +2991,7 @@ sup.down {
 
 .formation-heroes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   gap: 6px 12px;
 }
 
@@ -3035,9 +3035,9 @@ sup.down {
 }
 
 .tile-top .fh-head {
-  flex-wrap: nowrap;
-  overflow: hidden;
-  white-space: nowrap;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .tile-top .slim-bars {
@@ -3341,7 +3341,7 @@ sup.down {
 /* The first-delve tutorial (M9.14): an outline round the target, a callout beside it. */
 .tut-ring {
   position: fixed;
-  z-index: 40;
+  z-index: 2;
   pointer-events: none;
   border: 2px solid var(--accent);
   border-radius: 10px;
@@ -4067,3 +4067,11 @@ sup.down {
 }
 .miner-outcome dd { margin: 0; font-weight: 600; }
 .miner-outcome p { margin: .35rem 0 0; }
+
+.gate-summary {
+  display: grid;
+  gap: .4rem;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr));
+}
+.gate-summary button, .roster-jump select, .btn.field-investigate { min-height: 44px; max-width: 100%; }
+.roster-jump { display: block; margin-block: .6rem; }

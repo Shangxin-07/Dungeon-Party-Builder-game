@@ -43,6 +43,18 @@ export function bandPower(d:DungeonState,m:Muster){
   return Math.max(1,Math.round(Math.min(f.population*(1+stage*.35),supported)*suppressed));
 }
 
+/** Project only public conditions through the attack night. */
+export function projectedBand(ix:Index,d:DungeonState,m:Muster){
+  if(d.days<12)return bandPower(d,m);
+  let work=d;
+  while(work.days<=m.due && work.pressure?.pending?.due===m.due){
+    const next=guildNight(ix,work,true);
+    if(work.days===m.due)return next.attack ? next.day.strength : 0;
+    work=next.dungeon;
+  }
+  return 0;
+}
+
 // One transition for both the watchtower projection and the real night.
 // The ordinary overflow still travels through the seal and gateway model.
 export function guildNight(ix:Index,d:DungeonState,active:boolean){

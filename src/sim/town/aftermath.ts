@@ -12,6 +12,7 @@ import { voice } from "./voice";
 
 export type Reaction = {
   heard: number;
+  appeal?:number;
   reunion?: number;
   supported?: string;
   asked?: number;
@@ -96,6 +97,9 @@ export function aftermath(ix: Index, t: TownState, p: Personal, away: ReadonlySe
         (t.sceneCounts ??= {})["quiet/"+id] = t.day;
         if (rescue) {
           r.reunion = t.day;
+          rememberMaster(t,id,2,"Rescued "+n+" · "+rescue.by);
+          for(const member of rescue.crew??[])if(t.records[member])
+            note(t,member,"We brought "+n+" home to "+h.name+".");
           delete r.supported;
           const words = (!prior ? "I came back to two messages. They took "+n+". " : "") +
             rescue.by+" brought "+n+" home." + voice(h," I can breathe again.",
@@ -137,7 +141,25 @@ export function aftermath(ix: Index, t: TownState, p: Personal, away: ReadonlySe
           if (!rescue) nudgeMorale(ix,h,1,"Company from "+helper.name,t.day);
         }
       }
-      if (!dead && !rescue) continue;
+      if (!dead && !rescue) {
+        const nights=t.day-loss.day;
+        const stage=nights>=30?3:nights>=14?2:nights>=5?1:0;
+        if(stage>(r.appeal??0)){
+          r.appeal=stage;
+          spoken.add(id);
+          const words=stage===1?"Put me on the search for "+n+". I know their voice.":
+            stage===2?"I still set a place for "+n+". How much longer?":
+            voice(h,"Please bring "+n+" home. I’m forgetting the sound of their laugh.",
+              nights+" nights. I’m still counting. Where’s "+n+"?",
+              "How many bloody shifts before we go back for "+n+"?");
+          if(stage>1){
+            rememberMaster(t,id,-1,n+" still captive after "+nights+" nights");
+            nudgeMorale(ix,h,-stage,"Waiting for "+n,t.day);
+          }
+          speak(t,h,"Still missing",words,true);
+        }
+        continue;
+      }
       if (age >= 4 && age < 21 && (dead || !t.people?.[loss.person.id]?.absence) && !r.asked && !p.following && p.need?.id !== id &&
           readyAtHome(h,away) && !h.untrained && t.day-(p.lastFollow ?? -10)>=3) {
         const recovery = visit(h,loss);

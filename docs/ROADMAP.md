@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.100 · [Expedition objectives and return estimates](M13.100.md)** · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.101–105 · Guild finances and the wage shortfall**
+**M13.100z · [Campaign follow-up](M13.100z.md)** · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.101–105 · Guild finances and the wage shortfall**
 
 ## M13 · A Guild That Endures
 
@@ -214,13 +214,46 @@ Browser recovery points share storage with their slot. Keep external backups. If
 
 **Carry forward.** Include assignment loot and additional time away in the economy review. Check the short late returns that can still trigger searches, especially on deep routes. Before changing difficulty, compare guardian area attacks under controlled AI trials. The current brute AI skips those specials. Watch six-hero Coalstone deaths and Emberstone wipes, and keep forced handovers as a separate stress test.
 
+### M13.100a–100z · Campaign follow-up · Complete
+
+[Review the rotation, floor trials and economic implications](M13.100z.md). These changes follow the M13.100 campaign reports. The next numbered milestone remains 101.
+
+| M13.100 | Delivered |
+|---|---|
+| a | Count at most one eligible missed expedition per day. Skip field assignments, scouting and rescues. |
+| b | Allow ten days after joining or coming home. Recognise town duties and requests for rest or leave. |
+| c | Five safe returns beyond floor 1 can restore one trust, at most once per 20 days and up to +3. |
+| d | Vary advance prices by motivation. A hero with a missing loved one may insist on rescue first. |
+| e | Apply deep refusal rules to surveys. Point to Prepare expedition → Readiness and charge only the extra depth when extending an advance. |
+| f | Show trust recovery progress and the latest loss behind a refusal. |
+| g | Let families speak up after 5, 14 and 30 nights of captivity. Persist their response across saves. |
+| h | Name the missing civilian and volunteers in Morning orders and explain the floor 1 rescue. |
+| i | Record reunions in trust and in the rescuers’ diaries. |
+| j | Space out later raises, leave requests, Tavern suppers and evening invitations. |
+| k | Rotate nine pay lines per alignment while retaining the original terms. |
+| l | Wrap specialist titles on crew tiles. Leave combat identifiers out of new undead distinctions. |
+| m | Place assignment details and success chances beside the order selector. |
+| n | Summarise unavailable members and trust concerns across saved crews. |
+| o | List gates in floor order with strain and time remaining. Keep completed shard details on the individual floor. |
+| p | Jump to a hero at home or an open workshop. |
+| q | Flag benches awaiting workers or parts and link damaged buildings to repairs. |
+| r | Increase Research tap targets, lower the tutorial highlight and simplify storage labels. |
+| s | Forecast a gathering band through its attack night using public dungeon conditions. |
+| t | Refine repeat shallow hunt estimates using the slower of two comparable completed trips. |
+| u | Rank gate warnings by time to breach so stable gates attract less attention. |
+| v | Offer local materials alongside artefacts, subject to ordinary loot rules. |
+| w | Extend the eight-person and veteran expedition comparisons across floors 5–10. |
+| x | Increase ordinary encounter pressure on floors 6 and 7. Keep floor 8 under review. |
+| y | Separate advance spending from sustainable guild costs before adjusting rewards. |
+| z | Add rotation, negotiation, forecast, rescue and timing regressions and record the review. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 101–105 | Hold income steady. Compare gold distributions, shares, repairs, gifts, wages, buildings, resurrection and discretionary spending by crew size. Investigate the [seed 7 wage shortfall](M13.25.md) when haul income dries up. |
+| 101–105 | Hold income steady. Recheck advance spending after the rotation fix, iron supply and bench interruptions. Compare gold distributions, shares, repairs, gifts, wages, buildings, resurrection and discretionary spending by crew size. Investigate the [seed 7 wage shortfall](M13.25.md) when haul income dries up. |
 | 106–110 | Add meaningful weapon, armour, accessory and material trade-offs. Preserve primary stat gains. |
 | 111–115 | Explore specialist manufacture, advanced enchantments and counter-builds for deep floors. |
 | 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |

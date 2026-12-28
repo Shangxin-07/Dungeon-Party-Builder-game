@@ -68,7 +68,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
       <StudyQueue town={town} act={act} options={options} queue={queue} followers={followers}/>
       {fieldCases(ix,town).map(q=><p id={"field-"+q.id} className="small" key={q.id}>
         Missing shard evidence · floor {q.floor} · {Math.min(3,q.count)}/3 successful non-rescue trips with this as the deepest floor.{" "}
-        <button disabled={q.count<3} onClick={()=>act(t=>investigateReports(ix,t,q.id))}>
+        <button className="btn field-investigate" disabled={q.count<3} onClick={()=>act(t=>investigateReports(ix,t,q.id))}>
           Investigate {ix.monster(q.id).name}
         </button> Unlocks the desk topic. Study still required.
       </p>)}

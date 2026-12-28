@@ -4,6 +4,7 @@ import { rememberLineup } from "./lineup";
 import { huntRelief } from "./gateways";
 import { experienceRate } from "../progression";
 import { workplace } from "./settlement";
+import { recordService } from "./loyalty";
 import { recoverCivilian } from "./breach";
 import {fatigueCost} from "../fatigue";
 import {trophies,wearGear} from "./forge";
@@ -523,6 +524,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   }
   tidySearch(ix, t);
 
+  const safe=result.outcome==="returned" && !result.deserters?.length &&
+    o.heroes.every(id=>cameHome.some(h=>h.id===id));
+  for(const h of cameHome) recordService(t,h.id,safe,result.deepestFloor);
   const saved = recoverCivilian(t, o, cameHome.map(h => h.id));
   recogniseReturn(t,cameHome,result,saved?.name);
   for (const h of cameHome) tripOutlook(t,h,result.deeds,result,saved?.name);

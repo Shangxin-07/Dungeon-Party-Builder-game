@@ -134,9 +134,9 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   const loyal=veteran.filter(h=>opinion(t,h.id).score>=1);
   const friendly=veteran.filter(h=>opinion(t,h.id).score>=0 && (t.records[h.id]?.trips??0)>=2);
   const kinds:Kind[]=[];
-  if(tavern&&pairs.length)kinds.push("tavern");
+  if(tavern&&pairs.length&&t.day-(t.sceneCounts?.supperDay??-14)>=14)kinds.push("tavern");
   if(library)kinds.push("library");
-  if(!s.visitor&&t.roster.length<rosterSize(ix,t)&&t.day-(t.sceneCounts?.inviteDay??-10)>=10&&names.length&&friendly.length&&tavern)kinds.push("invite");
+  if(!s.visitor&&t.roster.length<rosterSize(ix,t)&&t.day-(t.sceneCounts?.inviteDay??-16)>=16&&names.length&&friendly.length&&tavern)kinds.push("invite");
   if(loyal.length&&t.day-(t.sceneCounts?.lastFavour??-20)>=15)kinds.push("gift");
   const social=pairs.filter(({b})=>b.returns>=3&&!b.abandoned&&(!b.relationship||b.relationship==="rivals"));
   if(s.recent.length&&social.length&&(tavern||library))kinds.push("social");
@@ -186,6 +186,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.choices=["Share a table · become friends","Leave them be · both +1 morale"];
     }
   }else if(kind==="tavern"){
+    (t.sceneCounts??={}).supperDay=t.day;
     const b=rng.pick(pairs.filter(x=>x.h===h)).b;
     e.other=b.id;
     e.title=h.morale<35?"One quiet corner":"A round for the survivors";

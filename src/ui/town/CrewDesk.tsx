@@ -1,3 +1,4 @@
+import {refuses} from "../../sim/town/loyalty";
 import {Loadout} from "./Loadout";
 import {coverTerms} from "./rotation";
 import { TrainingPreview } from "./Training";
@@ -42,6 +43,13 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
   const limit=crewCapacity(ix,t);
   const away=awaySet(t);
   const members=trained(ix,t);
+  const concerns=members.flatMap(h=>{
+    const files=t.parties.filter(p=>p.heroes.includes(h.id));
+    if(!files.length)return [];
+    const reason=away.has(h.id)?"away":h.injuries.length?"injured":
+      files.some(p=>refuses({...t,orders:p.orders,party:p.heroes},h.id))?"low trust · review Readiness":"";
+    return reason?[h.name+" · "+reason+" ("+files.map(p=>p.name).join(", ")+")"]:[];
+  });
   const pool=members.filter(h=>!away.has(h.id)&&!t.parties.some(p=>p.heroes.includes(h.id)));
   const count=rosterSize(ix,t);
   const prices=t.recruits.map(h=>hirePrice(ix,t,h)).sort((a,b)=>a-b);
@@ -78,6 +86,8 @@ export function CrewDesk({town:t,act,send}:Props & {send:(slot:number)=>void}){
   return <section className={"crew-desk"+(place?" recruiting":"")} aria-label="Crew planning">
     <div className="crew-files">
       <h2>Plan the rotation</h2>
+      {concerns.length>0&&<details><summary>Availability · {concerns.length} affected</summary>
+        {concerns.map(s=><p key={s}>{s}</p>)}</details>}
       <p>Guild {t.roster.length}/{count} · Two crews of {limit} + {count-2*limit} reserves · {pool.length} unassigned at home
         {spots>0&&prices.length>0&&<> · Signing from {prices[0]} gold each before kit</>}</p>
       {!!planned.length&&<p>Recruitment gaps · {Array.from(new Set(planned)).map(id=>planned.filter(x=>x===id).length+" × "+ix.cls(id).name).join(" · ")}
