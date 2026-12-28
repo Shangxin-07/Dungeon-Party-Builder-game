@@ -1,3 +1,4 @@
+import {fieldReturn} from "./archaeology";
 import {stationCare} from "./stationServices";
 import {escortHome} from "./stationRaid";
 import { welcomeCrew } from "./foothold";
@@ -566,7 +567,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
       `${goldEarned ? `, with loot worth about ${goldEarned} gold` : ""}.`,
     fallen ? "bad" : "good",
   );
+  const fieldFind=safe?fieldReturn(t,result,o.name,o.left,cameHome):undefined;
   keepTrip(t, {
+    ...(fieldFind?{fieldFind}:{}),
     ...(discoveries.length?{discoveries}:{}),
     day: startDay,
     name: o.name,

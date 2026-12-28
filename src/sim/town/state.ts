@@ -295,6 +295,7 @@ export interface TripReport {
   quit?: string[];
   /** Injuries picked up on the trip, by hero id (injury ids). */
   injuries?: Record<string, string[]>;
+  fieldFind?: {floor:number;followup:boolean};
   /** Non-combat fatigue saved per returning crew member. */
   footholdRelief?: number;
   stationCare?: string[];
@@ -303,6 +304,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  excavations?:Record<number,import('./archaeology').FieldFind>;
   itemHistories?: Record<string,import("./itemHistory").ItemHistory>;
   fieldwork?: { returns: Record<number,number>; reports: string[] };
   safety?:import("./safety").Plan;

@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.216–220 · Stories in the stone
+
+- After shutting the Hearthstone, target floors 5–10 and bring the whole crew home safely. Each floor holds a small trace of the people who lived there. Rescue trips and passing through on the way deeper do not count.
+- Read the finder’s account in the debrief, their History or Pit → Foothold → Archaeology. The field book is available without building a settlement.
+- Decide what to do with the find. Keep it, exhibit it, restore it, make copies or put it back. The next crew to set out and complete that exploration can tell you what happened afterwards.
+
 ## M13.211–215 · Holding the landing
 
 - Pit → Foothold now warns when raiders gather on floor 5 or approach through an open or broken gateway from floor 6. You have three days to patrol, brace the landing or evacuate.

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
-import {autoStart,newTown} from "../src/sim/town";
+import {autoStart,newTown,launchAndWait} from "../src/sim/town";
 import {addNewFloors} from "../src/sim/dungeon";
 import {exportSave} from "../src/sim/save";
 
@@ -21,6 +21,10 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   t.buildings["mine-cage"]=5;
   t.gold=1600;
   const sample=exportSave(t,new Date(0));
+  const dig=structuredClone(t);
+  dig.dungeon.floors.forEach(f=>f.population=0);
+  dig.orders.targetFloor=6;
+  const discovery=exportSave(launchAndWait(ix,dig,heroNames),new Date(0));
   const panel=page.locator("#foothold");
   const click=async(name:string)=>panel.getByRole("button",{name,exact:true}).tap();
   for(const [width,height] of [[320,640],[390,844],[1366,768],[3840,2160]] as const) {
@@ -147,6 +151,14 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await page.getByRole("button",{name:/Raid on night 223.*Review foothold/}).tap();
     await click("Brace landing · 2 planks below · +3 defence");
     await panel.getByText(/Braced ·/).waitFor();
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
+    await loadTown(discovery);
+    await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
+    await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await panel.getByText(/Archaeology · 1 find/).tap();
+    await panel.getByText("Choose the fate of this find").tap();
+    await click("Restore it to working order");
+    await panel.getByText(/Send any crew back to explore floor 6/).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
     console.log("Foothold passed",width);
   }

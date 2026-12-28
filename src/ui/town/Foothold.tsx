@@ -1,3 +1,4 @@
+import {FieldBook} from "./Archaeology";
 import {StationDefence} from "./StationDefence";
 import {DelveMap} from "./DelveMap";
 import {StationLinks} from "./StationLinks";
@@ -33,6 +34,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
   return <details id="foothold" className="guild-plan">
     <summary>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></summary>
     {station&&<StationDefence town={town} act={act}/>}
+    <FieldBook town={town} act={act}/>
     {station&&<DelveMap town={town} open={s.active}/>}
     <p>A lamp and a place to put your pack down on the way home. Crews and porters returning from floor 6 or deeper normally shed up to {relief} travel and exploration fatigue. Combat fatigue stays.</p>
     <p className="small">The station must be open when they return. Everyone still leaves from town and comes home for pay, healing and supplies. All depths remain accessible without it.</p>

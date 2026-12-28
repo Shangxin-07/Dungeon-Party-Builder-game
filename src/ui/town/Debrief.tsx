@@ -40,6 +40,7 @@ import {
 } from "../../sim/town";
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait, SheetAccess } from "../art/Portrait";
+import { FindCard } from "./Archaeology";
 import { ix } from "../game";
 export { pendingSales } from "./casualties";
 import {reportedCrew, returnCount} from "../../sim/town/rollCall";
@@ -126,7 +127,7 @@ export function DebriefPanel({
   const others = trips.filter(t=>t!==trip&&(!grouped||!latest.includes(t)));
   const body = (
     <>
-      {trip ? <Debrief town={town} choices={choices} trip={trip} onWatch={onWatch} /> : null}
+      {trip ? <Debrief act={act} town={town} choices={choices} trip={trip} onWatch={onWatch} /> : null}
       {waiting.length ? <HaulChoices town={town} act={act} choices={choices} setPicked={setPicked} /> : null}
     </>
   );
@@ -217,13 +218,14 @@ function ArchiveReport({entry,town,onWatch,select}:{
 
 /** One trip's tally: each line opens to the detail. */
 function Debrief({
-  town, choices,
+  town, choices, act,
   trip,
   onWatch,
 }: {
   town: TownState;
   trip: TripReport;
   choices: Record<string, HaulChoice>;
+  act: Act;
   onWatch: (trip: TripReport, initialEvent?:number) => void;
 }) {
   const r = trip.result;
@@ -245,6 +247,9 @@ function Debrief({
         <small>{trip.name??"The crew"} · {trip.party.map(h=>h.name).join(", ")}</small>
       </section>)}
       <ExpeditionReview town={town} trip={trip}/>
+      {trip.fieldFind&&town.excavations?.[trip.fieldFind.floor]&&
+        <div><strong>{trip.fieldFind.followup?"Trail completed":"Archaeological find"} · Current record</strong>
+          <FindCard town={town} act={act} find={town.excavations[trip.fieldFind.floor]!}/></div>}
       {heartReport(trip) && <p className="guild-plan">{heartReport(trip)}</p>}
       {!trip.account&&r.orders.bearer && <p className="guild-plan">
         {r.shards?.includes(r.orders.bearer) ? (madeItBack(trip)?"Challenge won · Shard brought home.":"The shard was found but the crew did not return.") :

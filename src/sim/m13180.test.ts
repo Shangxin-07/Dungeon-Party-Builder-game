@@ -1,3 +1,4 @@
+import {fieldReturn,decideFind,sites,treatments,type Treatment} from "./town/archaeology";
 import {stationNight,stationPlan,stationOrder} from "./town/stationRaid";
 import {applyKills} from "./dungeon";
 import {breach,recoverCivilian} from "./town/breach";
@@ -819,4 +820,69 @@ it("evacuates before the raid without losing a home or accumulating separation",
   expect(v.foothold!.homes!.watch!.resident.hero.morale).toBe(60);
   v.dungeon.floors[4]!.population=0;
   expect(shift(stationOrder(ix,v,"return"),"watch").onDuty).toBe(true);
+});
+
+it("credits a real room on the ordered floor, even without a charter",()=>{
+  const t=held();
+  t.orders.targetFloor=6;
+  const u=load(launchAndWait(ix,t,heroNames));
+  const f=u.excavations![6]!;
+  expect(Object.keys(u.excavations!)).toEqual(["6"]);
+  expect(u.lastTrip!.fieldFind).toEqual({floor:6,followup:false});
+  expect(u.lastTrip!.result.log.some(e=>e.kind==="room"&&e.floor===6&&e.room===f.room)).toBe(true);
+  expect(u.records[f.id]!.diary!.some(e=>e.words.includes(f.words))).toBe(true);
+  const v=load(decideFind(u,6,"mend"));
+  expect(f.decision).toBeUndefined();
+  expect(()=>decideFind(v,6,"leave")).toThrow();
+  const w=launchAndWait(ix,v,heroNames);
+  expect(w.lastTrip!.fieldFind).toEqual({floor:6,followup:true});
+  expect(w.excavations![6]!.later?.id).toBe(f.id);
+});
+
+it("requires exploration, a successful return and a new departure after the decision",()=>{
+  const t=held();
+  t.orders.targetFloor=6;
+  const r=launchAndWait(ix,t,heroNames).lastTrip!.result;
+  for(const trip of [{...r,log:[]},{...r,outcome:"retreated" as const},
+    {...r,orders:{...r.orders,rescue:"lost"}},{...r,log:r.log.filter(e=>e.floor!==6)}]){
+    expect(fieldReturn(t,trip,"A",1,t.roster)).toBeUndefined();
+  }
+  expect(t.excavations).toBeUndefined();
+  fieldReturn(t,r,"A",1,t.roster);
+  expect(fieldReturn(t,r,"B",1,t.roster)).toBeUndefined();
+  const f=t.excavations![6]!;
+  const away=launch(ix,t,heroNames);
+  expect(()=>decideFind(away,6,"show")).toThrow(/return/);
+  t.roster=t.roster.filter(h=>h.id!==f.id);
+  expect(()=>decideFind(t,6,"keep")).toThrow(/finder/);
+  const u=decideFind(t,6,"show");
+  expect(fieldReturn(u,r,"B",u.day-1,u.roster)).toBeUndefined();
+  expect(fieldReturn(u,r,"B",u.day,u.roster)?.followup).toBe(true);
+  expect(u.excavations![6]!.later?.id).not.toBe(f.id);
+  expect(fieldReturn(u,r,"C",u.day,u.roster)).toBeUndefined();
+});
+
+it("keeps all six accounts distinct across alignments and choices",()=>{
+  const t=held();
+  t.orders.targetFloor=6;
+  const r=launchAndWait(ix,t,heroNames).lastTrip!.result;
+  const lines=new Set<string>();
+  for(const [key,site] of Object.entries(sites)){
+    const floor=Number(key);
+    const trip={...r,orders:{...r.orders,targetFloor:floor},log:r.log.map(e=>({...e,floor}))};
+    for(const alignment of ["good","neutral","evil"] as const){
+      const hero={...t.roster[0]!,alignment};
+      const u=structuredClone(t);
+      fieldReturn(u,trip,"A",1,[hero]);
+      const f=u.excavations![floor]!;
+      for(const choice of Object.keys(treatments) as Treatment[]){
+        const v=decideFind(u,floor,choice);
+        fieldReturn(v,trip,"B",v.day,[hero]);
+        const line=v.records[hero.id]!.diary![0]!.words;
+        expect(line).toContain(site.returns[choice]);
+        lines.add(f.words+line);
+      }
+    }
+  }
+  expect(lines.size).toBe(90);
 });

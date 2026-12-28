@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.215 · Holding the landing** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.216–220 · Archaeology and personal discoveries**
+**M13.220 · Stories in the stone** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.221–225 · Outpost campaign comparison**
 
 ## M13 · A Guild That Endures
 
@@ -567,13 +567,24 @@ Below 35 morale the resident rests. Their home and assignment remain theirs. Let
 
 Review raid frequency and rescue timing over a long campaign. The landing uses its own defence and the actual state of the approaches, with no automatic strength increase on day 200.
 
+### M13.216–220 · Stories in the stone
+
+| Milestone | Delivered |
+| --- | --- |
+| 216 | Record one archaeological find per target floor from 5 through 10 after the Hearthstone shuts. Require a logged room and a safe return. |
+| 217 | Give each discovery to a returning hero. Prefer new finders and relevant backgrounds. Capture their words at the time. |
+| 218 | Choose whether to keep, exhibit, restore, copy or replace the find in its original resting place. No deadline or required outpost. |
+| 219 | Resolve each choice on a later successful expedition to that floor. Another crew can follow the evidence if the finder leaves. |
+| 220 | Link the field book to trip debriefs and personal History. Check saves, repeat visits, story combinations and narrow screens. |
+
+Archaeology is optional. Finds occupy no pack slots and carry no sale value. Compare both campaign routes with the same access to these stories.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 216–220 | Add archaeological discoveries and personal stories tied to exploration. |
 | 221–225 | Compare trade, risk and campaign pace with and without an outpost. Measure surplus after discretionary purchases and protect early payroll. |
 
 | M13 | Endings and release |
