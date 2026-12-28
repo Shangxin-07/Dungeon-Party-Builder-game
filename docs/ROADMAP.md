@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.125 · Specialist traders and commissions** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.126–130 · Repetition and request timing**
+**M13.130 · Dialogue and request timing** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.131–135 · Friendships, rivalries and reconciliation**
 
 ## M13 · A Guild That Endures
 
@@ -341,13 +341,24 @@ Records begin at naming, acquisition or the first recorded use of an existing ar
 
 **Next playtest.** Track how often a trader earns the weekly sale over a local workshop and whether deep silver comes too cheaply for gate upgrades.
 
+### M13.126–130 · Dialogue and request timing · Complete
+
+| M13 | Change |
+|---|---|
+| 126 | Remember the last five new arrivals’ origins, including unsigned applicants. Rotate three introductions per origin separately from personal details. Keep existing heroes’ accounts intact. |
+| 127 | Draw gear headings from the least recently used in the journal. Name the kit and use the party preview’s armour and damage estimates. |
+| 128 | After leave or a delve, resume at most one waiting pay letter each morning, oldest first. A new pay letter takes that morning’s place. Preserve time left and allow early decisions in Payroll. |
+| 129 | Rotate eight supper menus, prefer a different pair and leave 21 days between invitations. Avoid mornings with new pay letters or town jobs. Existing invitations retain their terms. |
+| 130 | Separate contract and petition postings by four days and repeats by 28. Keep accepted deadlines, visitors and caravan eligibility intact. |
+
+**Next playtest.** Watch for backlogs when several crews return together. Check whether the longer gap between contracts leaves early guilds short of gold, and whether the same friends still dominate the Tavern.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 126–130 | Track repetition across declined recruits and gear request headings. Stagger deferred raises, suppers and recurring contracts. |
 | 131–135 | Develop friendships, rivalries, estrangement and reconciliation over long careers. |
 | 136–140 | Revisit named family members, civilian lives, ambitions and trust. Make room for events important only to the hero. |
 | 141–145 | Tie retirement to experience and circumstances. Develop mentors, successors and contact with retired, dismissed or deserting members. |

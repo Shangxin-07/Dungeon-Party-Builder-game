@@ -33,12 +33,17 @@ const suppers=[
   {dish:"Buy supper",cost:12,morale:4,quiet:"Quiet drink",rest:0,party:"Let them celebrate",result:"sang the roof off the Tavern"},
   {dish:"Share a pot of stew",cost:8,morale:3,quiet:"Take tea by the fire",rest:4,party:"Start a singing contest",result:"mopped the pot clean with bread"},
   {dish:"Order the Sunday roast",cost:18,morale:6,quiet:"Walk home together",rest:3,party:"Open the dance floor",result:"split the last roast potato"},
-  {dish:"Split a hot pie",cost:5,morale:2,quiet:"Sit on the back step",rest:5,party:"Call for a round of dice",result:"flipped a coin for the last bit of crust"}
+  {dish:"Split a hot pie",cost:5,morale:2,quiet:"Sit on the back step",rest:5,party:"Call for a round of dice",result:"flipped a coin for the last bit of crust"},
+  {dish:"Order smoked trout",cost:14,morale:5,quiet:"Sit out by the river",rest:6,party:"Invite the boatmen in",result:"saved the crisp ends for the cook’s cat"},
+  {dish:"Buy a board of cheese",cost:7,morale:3,quiet:"Borrow the snug",rest:3,party:"Set up the skittle pins",result:"argued over which end of the cheese was stronger"},
+  {dish:"Treat them to honey cakes",cost:10,morale:4,quiet:"Share the window seat",rest:4,party:"Hire the fiddler",result:"left sticky fingerprints on every mug"},
+  {dish:"Bring out the pepper broth",cost:6,morale:2,quiet:"Watch the embers",rest:6,party:"Challenge the miners to darts",result:"had to ask for a second jug of water"}
 ];
 type Event={menu?:number;favour?:"rest"|"bench";wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
+  lastTable?:string[];
   readings?: Record<number,Reading>;
   contacts?:NonNullable<Evenings["visitor"]>[];
   lastRelation?:string;
@@ -134,7 +139,9 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   const loyal=veteran.filter(h=>opinion(t,h.id).score>=1);
   const friendly=veteran.filter(h=>opinion(t,h.id).score>=0 && (t.records[h.id]?.trips??0)>=2);
   const kinds:Kind[]=[];
-  if(tavern&&pairs.length&&t.day-(t.sceneCounts?.supperDay??-14)>=14)kinds.push("tavern");
+  const last=t.sceneCounts?.supperDay;
+  const busy=t.sceneCounts?.townJobDay===t.day||t.sceneCounts?.payReturn===t.day||t.sceneCounts?.raiseDay===t.day-1;
+  if(tavern&&pairs.length&&!busy&&(last===undefined||t.day-last>=21))kinds.push("tavern");
   if(library)kinds.push("library");
   if(!s.visitor&&t.roster.length<rosterSize(ix,t)&&t.day-(t.sceneCounts?.inviteDay??-16)>=16&&names.length&&friendly.length&&tavern)kinds.push("invite");
   if(loyal.length&&t.day-(t.sceneCounts?.lastFavour??-20)>=15)kinds.push("gift");
@@ -145,7 +152,9 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   const poolKinds=fresh.length?fresh:kinds.filter(k=>k!==s.recent.at(-1));
   const kind=s.recent.length&&poolKinds.length?rng.pick(poolKinds):kinds[0]!;
   if(kind===s.recent.at(-1)&&t.day-s.last<8)return;
-  const pool=kind==="social"?social.map(x=>x.h):kind==="tavern"?pairs.map(x=>x.h):kind==="invite"?friendly:kind==="gift"?loyal:veteran;
+  const otherTables=pairs.filter(({h,b})=>!s.lastTable?.includes(h.id)||!s.lastTable.includes(b.id));
+  const tables=otherTables.length?otherTables:pairs;
+  const pool=kind==="social"?social.map(x=>x.h):kind==="tavern"?tables.map(x=>x.h):kind==="invite"?friendly:kind==="gift"?loyal:veteran;
   const score=(h:Hero)=>(s.previous?.[kind]===h.id?-16:0)+(s.speakers.includes(h.id)?-10:0)+(kind==="library"&&h.motivation==="knowledge"?2:0)+
     (kind==="invite"?opinion(t,h.id).score:0)+(h.favourite===kind?1:0);
   const h=[...pool].sort((a,b)=>score(b)-score(a))[0]!;
@@ -187,7 +196,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     }
   }else if(kind==="tavern"){
     (t.sceneCounts??={}).supperDay=t.day;
-    const b=rng.pick(pairs.filter(x=>x.h===h)).b;
+    const b=rng.pick(tables.filter(x=>x.h===h)).b;
+    s.lastTable=[h.id,b.id];
     e.other=b.id;
     e.title=h.morale<35?"One quiet corner":"A round for the survivors";
     e.text=b.name+" saved us a table after floor "+b.floor+". "+(h.morale<35?"I don’t want to talk about what we saw. I just don’t want to be alone.":voice(h,"Could we raise a glass to everyone who made it home?","The fiddler wants to know how late we’re staying.","I won the bet. You’re buying."));

@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.126–130 · Letters, familiar faces and town work
+
+- New applicants have three ways to tell each of twelve backstories. The guild remembers recent introductions even when you hire nobody.
+- Gear letters name the weak kit and explain what it means on the selected floor. Headings rotate through the journal.
+- Outstanding pay letters resume oldest first, at most one per morning. Waiting in the queue costs no decision time. You can still answer early from Payroll or the roster.
+- The Tavern serves eight menus and gives other companions a turn. New supper invitations are at least three weeks apart.
+- Contracts and petitions leave at least four days between postings. The same job waits four weeks, even if there’s nothing else on offer.
+
 ## M13.121–125 · Specialist traders and a week without income
 
 - Visit Town services from day 22. Spend the weekly trader visit on stock, a reservation, a fitted commission or rare materials. Returning from the required depth opens the last two choices.

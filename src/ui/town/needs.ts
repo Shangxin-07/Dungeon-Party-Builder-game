@@ -200,7 +200,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
       go: "Roster",
       tone: "good",
     });
-  const raises = home.filter((h) => h.raiseAsk);
+  const raises = home.filter((h) => h.raiseAsk && !h.raiseAsk.deferred);
   if (raises.length)
     out.push({
       key: "raises",

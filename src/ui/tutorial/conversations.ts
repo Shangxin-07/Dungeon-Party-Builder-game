@@ -457,14 +457,37 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const mood = partyAlignment(ix,crew);
   if (mood.divided || mood.friction) add({id:"alignment",priority:"guide",title:"A divided company",
     text:"Three of four sharing an alignment give a party its direction. Good and Evil can clash. Check each recruit against the selected crew.",action:party});
-  const weak = gearCheck(ix,t.orders.targetFloor,crew);
+  const weak = gearCheck(ix,t.orders.targetFloor,crew,"personal");
+  const headings=["Before we leave","A word by the rack","One last check","Down in the pit","A favour before roll call","Packing for the descent"];
+  // Least recently shown first. Keep today's requests stable as each is read.
+  const recent=book.journal.filter(l=>l.id.startsWith("gear-"));
+  const titles=recent.map(l=>l.title.split(" · ")[0]);
+  const availableHeadings=[...headings].sort((a,b)=>titles.lastIndexOf(a)-titles.lastIndexOf(b));
+  const current=new Map(recent.filter(l=>l.day===t.day).map(l=>[l.id,l.title.split(" · ")[0]!]));
   for (const h of workers) {
     if (!h.raiseAsk&&t.companions.requests.some(q=>q.who===h.id && !q.answered)) continue;
     const card = jump("See "+h.name,"hero-"+h.id,"hero-card-"+h.id);
-    if (h.raiseAsk || isLow(ix,h)) add({payroll:!!h.raiseAsk,id:"morale-"+h.id+(h.raiseAsk?"-"+h.raiseAsk.day:""),priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
+    if (!h.raiseAsk?.deferred && (h.raiseAsk || isLow(ix,h))) add({payroll:!!h.raiseAsk,id:"morale-"+h.id+(h.raiseAsk?"-"+h.raiseAsk.day:""),priority:"request",hero:h,title:h.raiseAsk?"A word about pay":"Low spirits",
       text:h.raiseAsk?payWords(h,t):"I’m finding it hard to keep going. Could we talk before I go back down?",action:card});
-    if (!t.outings.length && crew.includes(h) && weak.some(w=>w.hero===h.id)) add({id:"gear-"+h.id+"-"+t.orders.targetFloor,priority:"request",hero:h,title:"Gear for the next trip",
-      text:"Could you check my kit for floor "+t.orders.targetFloor+"? I’d like to come back in one piece.",action:party});
+    const issues=weak.filter(w=>w.hero===h.id);
+    if (!t.outings.length && crew.includes(h) && issues.length) {
+      const floor=t.orders.targetFloor;
+      const key="gear-"+h.id+"-"+floor;
+      const heading=current.get(key)??availableHeadings.shift()!;
+      const index=availableHeadings.indexOf(heading);
+      if(index>=0)availableHeadings.splice(index,1);
+      availableHeadings.push(heading);
+      const kit=issues.map(w=>h.equipment[w.slot]?ix.item(h.equipment[w.slot]!).name:
+        w.slot==="armor"?"no armour":"bare hands").join(" and ");
+      const need=issues.length>1?"a full change of kit":issues[0]!.slot==="armor"?"better protection":"a better weapon";
+      const ask=voice(h,
+        ["Could we spare "+need+" for the next trip?","I’d feel better watching their backs with "+need+".","Could you help me find "+need+" before we leave?"],
+        ["I’d like to try "+need+".","Can we check stores for "+need+"?","Put me down for "+need+" next time we buy."],
+        ["Get me "+need+" before something bloody well kills me.","I want "+need+". Take it off someone else if you have to.","I’d like to live to spend my damn pay. Find me "+need+"."]
+      )[Math.max(0,headings.indexOf(heading))%3];
+      add({id:key,priority:"request",hero:h,title:heading+" · "+kit,
+        text:issues.map(w=>w.text).join(" ")+" "+ask,action:party});
+    }
     const id = "wish-"+h.id+"-"+h.favourite;
     const name = ix.building(h.favourite).name;
     const asked = book.journal.find(l=>l.id===id);
