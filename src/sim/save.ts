@@ -1,3 +1,4 @@
+import {startStationLife} from "./town/stationLife";
 import {validateApprenticeships} from "./town/professions";
 import { choicesFor } from "./town/specialisations";
 import {distinctions} from "./distinctions";
@@ -427,6 +428,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
+  for(const home of Object.values(t.foothold?.homes??{}))startStationLife(t,home);
   // Validate the visible index without opening every historical replay.
   const archive=t.replayArchive;
   if(archive!==undefined && (!Array.isArray(archive) || archive.length>ARCHIVE_LIMIT ||

@@ -199,3 +199,25 @@ export function revisit(
     encore: first.outcome === "granted" ? "attended" : "missed",
   };
 }
+
+// Settlers are not roster recruits. Register just their correspondent so that
+// local relatives share the same shelter, breach and rescue rules as everyone else.
+export function stationContact(t:TownState,h:import("../hero").Hero){
+  const families=t.families??=[];
+  let family=families.find(f=>f.members.includes(h.id));
+  const known=family&&Object.values(family.kin).find(k=>k.state==="alive"&&k.personId&&t.people?.[k.personId]);
+  if(known?.personId)return known.personId;
+  if(!family){
+    family={members:[h.id],names:{[h.id]:h.name},home:h.surname,kin:{}};
+    families.push(family);
+  }
+  const roles=["sister","mother","brother"];
+  const role=h.roots||Object.keys(family.kin).length?"old friend":
+    h.backstory==="temple-orphan"?"temple guardian":h.backstory==="goblin-raised"?"foster parent":
+    roles[hashText(t.seed+"/"+h.id)%roles.length]!;
+  const id=h.id+"/surface";
+  const person=t.people?.[id]??newPerson(t,id,role,reservedNames(t));
+  housePerson(t,person,"family/"+h.id);
+  family.kin[role]??={personId:id,state:"alive"};
+  return id;
+}

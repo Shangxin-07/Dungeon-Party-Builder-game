@@ -40,7 +40,7 @@ const suppers=[
   {dish:"Treat them to honey cakes",cost:10,morale:4,quiet:"Share the window seat",rest:4,party:"Hire the fiddler",result:"left sticky fingerprints on every mug"},
   {dish:"Bring out the pepper broth",cost:6,morale:2,quiet:"Watch the embers",rest:6,party:"Challenge the miners to darts",result:"had to ask for a second jug of water"}
 ];
-type Event={menu?:number;favour?:"rest"|"bench";wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
+type Event={menu?:number;favour?:"rest"|"bench"|"journal";wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
@@ -315,7 +315,17 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     ][draw(t,"favour-offer",10)]!;
     e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
     const offer=rotate(t,"favour-work",3);
-    if(offer===1){
+    const record=t.records[h.id];
+    if(!offer&&record&&record.trips>=25&&!t.sceneCounts?.["fieldbook/"+h.id]){
+      (t.sceneCounts??={})["fieldbook/"+h.id]=t.day;
+      e.favour="journal";
+      e.title="The margins of my field book";
+      e.text="I’ve kept notes over "+record.trips+" trips. "+(record.deepest?"Even down on floor "+record.deepest+". ":"")+
+        voice(h,"Someone starting out could use them. There are letters in there I’d rather keep, though.",
+          "I drew every turn I took. I drew the faces round the table too.",
+          "The bloody maps are good. The poems in the margins are nobody’s business.");
+      e.choices=["Copy the routes · fit heroes at home +3 morale","Keep the book private · +1 trust"];
+    }else if(offer===1){
       e.favour="rest";
       e.title="My turn on the rota";
       e.text=fragment(t,"rota-help",[
@@ -496,6 +506,11 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
       t.recruits.unshift(guest);
       result=guest.name+" is looking for work through day "+s.visitor.until+". Choose a class and sign them under Looking for work.";
     }else result=h.name+" sent word that the guild has no vacancy.";
+  }else if(e.favour==="journal"){
+    if(choice===0)for(const x of available(t))morale(x,3);
+    else rememberMaster(t,h.id,1,e.title);
+    note(t,h.id,choice===0?"They took copies of the routes. Every last word in the margins stayed mine.":"I took my field book home. Nobody asked to read it.");
+    result=h.name+(choice===0?" pinned clean copies of the routes by the stairs. Fit heroes at home +3 morale.":" kept the field book. +1 trust.");
   }else if(e.favour==="rest"){
     for(const x of available(t)){
       if(choice===0)x.fatigue=Math.max(0,x.fatigue-5);

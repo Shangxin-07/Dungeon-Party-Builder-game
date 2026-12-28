@@ -1,3 +1,4 @@
+import {FindCard} from "./Archaeology";
 import {ItemRecord} from "./ItemHistory";
 import {useMemo,useState} from "react";
 import {bonus,collections,pieces,trail,wearSet} from "../../sim/chronicle";
@@ -93,6 +94,8 @@ export function History({town,hero:h,act,locked,visit}:{town:TownState;hero:Hero
       })}
     </details>}
     </section>}
+    {Object.values(town.excavations??{}).filter(f=>f.id===h.id||f.later?.id===h.id).map(f=>
+      <FindCard key={f.floor} town={town} act={act} find={f}/>)}
     <Diary record={record}/>
   </div>;
 }

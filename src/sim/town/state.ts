@@ -1,3 +1,4 @@
+import type {Facility, ServiceRecord} from "./stationServices";
 import type { ArchivedTrip } from "../replayArchive";
 /**
  * The shape of a town: everything a save holds (TownState and its parts).
@@ -95,6 +96,8 @@ export interface LostSite {
   heard?: number;
   /** A party that holed up (M7.02): the trapped are holding out together. */
   holed?: boolean;
+  signalled?: boolean;
+  relieved?: boolean;
   /** A party sent to this site is on its way (M7.02): the site waits for it. */
   visitor?: string;
   trapped: Trapped[];
@@ -292,11 +295,16 @@ export interface TripReport {
   quit?: string[];
   /** Injuries picked up on the trip, by hero id (injury ids). */
   injuries?: Record<string, string[]>;
+  fieldFind?: {floor:number;followup:boolean};
+  /** Non-combat fatigue saved per returning crew member. */
+  footholdRelief?: number;
+  stationCare?: string[];
   /** Each hero's fatigue when they got home, by hero id. */
   fatigue?: Record<string, number>;
 }
 
 export interface TownState {
+  excavations?:Record<number,import('./archaeology').FieldFind>;
   itemHistories?: Record<string,import("./itemHistory").ItemHistory>;
   fieldwork?: { returns: Record<number,number>; reports: string[] };
   safety?:import("./safety").Plan;
@@ -471,6 +479,32 @@ export interface TownState {
   shards: Record<string, ShardFind>;
   /** How far the guild's name has gone (M8.19, DESIGN.md §20, content/renown.ts). */
   renown: number;
+  foothold?: {
+    raid?: import("./stationRaid").StationRaid;
+    incident?: {day:number;text:string};
+    nextRaid?:number;
+    cut?:boolean;
+    stranded?:string[];
+    evacuated?:boolean;
+    founded: number;
+    stock?: Record<string,number>;
+    storeLevel?: number;
+    construction?: { daysLeft: number; facility?: Facility | import("./stationLinks").Link };
+    signal?: boolean;
+    messages?: {day:number; text:string}[];
+    lowerCage?: {enabled:boolean; trips:number};
+    homes?: Partial<Record<import("./stationDuties").Duty,import("./stationLife").StationHome>>;
+    facilities?: Partial<Record<Facility,ServiceRecord>>;
+    shipment?: import("./freight").Shipment;
+    lamps?: boolean;
+    keepLast?: boolean;
+    lampsUsed?: number;
+    watches?: number;
+    lastWatch?: {day:number; name:string; bonus:number};
+    paused: boolean;
+    visits: number;
+    last?: { day: number; crew: string; depth: number; relief: number };
+  };
   /**
    * Dig sites on held floors (M8.20, DESIGN.md §20, content/digsites/): by
    * floor, then by site id. A site still being dug out has level 0.

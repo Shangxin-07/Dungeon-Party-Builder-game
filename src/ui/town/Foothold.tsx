@@ -1,0 +1,71 @@
+import {spendingNote} from "../../sim/town/services";
+import {FieldBook} from "./Archaeology";
+import {StationDefence} from "./StationDefence";
+import {DelveMap} from "./DelveMap";
+import {StationLinks} from "./StationLinks";
+import {availableSupply} from "../../sim/town/stationDuties";
+import {facilities,projects} from "../../sim/town/stationServices";
+import {Freight} from "./Freight";
+import { materialWords, type TownState } from "../../sim/town";
+import { changeFoothold, footholdRules, restLimit, footholdStatus } from "../../sim/town/foothold";
+import { askConfirm } from "../Confirm";
+import { showFold } from "../Fold";
+import { ix } from "../game";
+import type { Act } from "./shared";
+
+export function Foothold({town,act}:{town:TownState;act:Act}) {
+  const s = footholdStatus(ix,town);
+  if (!s.visible) return null;
+  const station = town.foothold;
+  const {gold,materials,relief} = footholdRules;
+  const price = gold+" gold, "+materialWords(ix,materials);
+  const status = !station ? "Optional" : station.cut ? "Supply line cut" : station.evacuated ? "Evacuated" : station.paused ? "Closed by guild" : s.active ? "Open" : "Suspended";
+  const action = !station ? "found" : station.paused ? "resume" : "pause";
+  const last = station?.last;
+  const blocked = action !== "pause" && s.blocked;
+  async function change() {
+    if (action==="found" && !await askConfirm({
+      message:"Open a foothold in the Old Delve?",
+      notes:[price+" · "+(town.gold-gold)+" gold left.",
+        spendingNote(ix,town,gold),
+        "The charter is permanent. You can close and reopen the station for free. The forward camp keeps working independently."],
+      ok:"Open foothold",
+    })) return;
+    act(t=>t===town ? changeFoothold(ix,t,action) : t);
+  }
+  return <details id="foothold" className="guild-plan">
+    <summary>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></summary>
+    {station&&<StationDefence town={town} act={act}/>}
+    <FieldBook town={town} act={act}/>
+    {station&&<DelveMap town={town} open={s.active}/>}
+    <p>A lamp and a place to put your pack down on the way home. Crews and porters returning from floor 6 or deeper normally shed up to {relief} travel and exploration fatigue. Combat fatigue stays.</p>
+    <p className="small">The station must be open when they return. Everyone still leaves from town and comes home for pay, healing and supplies. All depths remain accessible without it.</p>
+    <ul>
+      <li>Gateway 5 · {s.gate ? s.gate.damaged?"breached":s.gate.setting : "not sealed"}{" "}
+        <button className="link" onClick={()=>showFold("hearthstone","seal-5")}>Review seal</button></li>
+      <li>Old Delve · {s.population} monsters · safe at {s.limit} or fewer</li>
+      <li>Forward camp · {s.camp?.level ? "level "+s.camp.level : s.camp?.work ? "building" : "needed"}{" "}
+        {s.gate&&<button className="link" onClick={()=>showFold("dig-sites","dig-floor-5")}>Floor 5 dig sites</button>}</li>
+    </ul>
+    {station ? <>
+      <p>Opened day {station.founded} · {station.visits} stops</p>
+      {last&&<p>Day {last.day} · {last.crew} came up from floor {last.depth} · −{last.relief} fatigue each</p>}
+    </> : <p>One-time charter · {price}</p>}
+    {s.blocked&&<p className="warn">{s.blocked}</p>}
+    <button className="btn" disabled={!!blocked || !!town.closed} onClick={change}>
+      {action==="found"?"Open foothold":action==="pause"?"Close foothold":"Reopen foothold"}
+    </button>
+    {station&&<StationLinks town={town} act={act}/>}
+    {station&&<Freight town={town} act={act}/>}
+  </details>;
+}
+
+export function FootholdPreview({town}:{town:TownState}) {
+  if (!town.foothold || town.orders.targetFloor <= footholdRules.floor) return null;
+  const s = footholdStatus(ix,town);
+  const enabled=facilities.filter(id=>town.foothold?.facilities?.[id]?.enabled);
+  return <p className="small">Floor 5 foothold · {town.foothold.paused ? "closed by guild" :
+    s.active ? "Up to "+restLimit(town)+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
+    {s.active&&enabled.map(id=><span key={id}>{projects[id].name} · {availableSupply(town,projects[id].supply)?"on":"no spare supplies"}. </span>)}
+    <button className="link" onClick={()=>showFold("hearthstone","foothold")}>Review foothold</button></p>;
+}

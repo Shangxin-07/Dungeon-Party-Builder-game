@@ -76,7 +76,7 @@ export function Watch({town:t,act}:Props){
     {m.cutOff && <p>Reinforcements from {ix.floor(m.cutOff).name} cut off.</p>}
     <details onToggle={e=>setReview(e.currentTarget.open)}>
       <summary>{home.length} {home.length===1?"fit defender":"fit defenders"} · {braced&&watch?"Both preparations in place":braced||watch?"One preparation left":"You can use both preparations"} · Review defence</summary>
-      <p>Buildings and blessings {parts.buildings} · posts {parts.posts} · cage {parts.cage} · preparations +{bonus}</p>
+      <p>Buildings and blessings {parts.buildings} · posts {parts.posts} · cage {parts.cage}{!!parts.watch&&" · Stair watch +"+parts.watch} · preparations +{bonus}</p>
       <p>With both preparations and these posts, <strong>{ceiling} defence</strong>{total>ceiling?" · still "+(total-ceiling)+" short":""}.
         The watch adds 2 per fit hero at home, up to {musterLimit}. Sending a crew can reduce that bonus.</p>
       {power>0 ? <>

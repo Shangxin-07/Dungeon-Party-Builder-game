@@ -1,3 +1,4 @@
+import {Relief} from "./town/StationLinks";
 import {useState} from "react";
 import {Funeral,lossPlace} from "./town/Funeral";
 import {RollEntry} from "./town/Morning";
@@ -57,7 +58,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
                 )}
               </li>
             );
-          const arrive = rescueArrival(town,s.floor);
+          const arrive = rescueArrival(ix,town,s.floor);
           const gear = s.items.filter((i) => i.keep).length;
           const loot = s.items.length - gear;
           return (
@@ -66,6 +67,7 @@ export function LostPanel({ town, act }: { town: TownState; act: Act }) {
                 Floor {s.floor}, {s.room ? `room ${s.room}` : "on the way back up"}{" "}
                 <span className="muted small">(fell on day {s.day})</span>
               </h3>
+              <Relief town={town} act={act} site={s}/>
               {s.trapped.map((x) => {
                 const left = x.until - town.day + 1;
                 const late = x.until < arrive;

@@ -1,3 +1,4 @@
+import {dutyFor,duties,stationRoute} from "./stationDuties";
 import {qualified} from "./professions";
 import { residentDay, settleResidents, removeResident } from "./residents";
 /**
@@ -103,6 +104,8 @@ export const folkOpenings = (ix: Index, town: TownState): number =>
 export function jobName(ix: Index, job: string): string {
   const [kind, id] = job.split(":") as [string, string];
   if(job===garden)return "Kitchen garden";
+  const duty=dutyFor(job);
+  if(duty)return "Floor 5 · "+duties[duty].name;
   return kind === "post" ? ix.post(id).name : ix.building(id).name;
 }
 
@@ -130,7 +133,11 @@ export function placeResident(ix:Index,town:TownState,id:string,job?:string){
   const r=t.folk.residents?.find(x=>x.hero.id===id);
   if(!r || r.training || t.closed || t.camp)throw new TownError("This settler is unavailable.");
   if(job){
-    if(r.job || !folkJobs(ix,t).includes(job) ||
+    const duty=dutyFor(job);
+    const eligible=duty
+      ? stationRoute(ix,t).active && !t.folk.residents?.some(p=>p.training?.mentor===id)
+      : folkJobs(ix,t).includes(job);
+    if(r.job || !eligible ||
       folkAt(t,job)>=folkRoom(ix,t,job))throw new TownError("No suitable place available.");
     r.job=job;
     t.folk.jobs[job]=folkAt(t,job)+1;

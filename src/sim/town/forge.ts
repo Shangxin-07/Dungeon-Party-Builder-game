@@ -21,7 +21,7 @@ export function atForge(ix:Index,t:TownState) {
   return refs.filter(r=>smithable(ix.item(r.item)));
 }
 
-const repairPrice = (t:TownState,wear:number) => wear * (specialised(t,"armoury") ? 1 : 2);
+export const repairPrice = (t:TownState,wear:number) => wear * (specialised(t,"armoury") ? 1 : 2);
 type Cost = Record<string,number>;
 type Offer = { action:string; result:string; gold:number; cost:Cost; blocked?:string; replaces?:string };
 export function offers(ix:Index,t:TownState,ref:ForgeRef) {

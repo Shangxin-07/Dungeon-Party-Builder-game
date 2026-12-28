@@ -27,7 +27,7 @@ export function DigSitesPanel({ town, act }: { town: TownState; act: Act }) {
         stays quiet, so keep hunting it.
       </p>
       {floors.map((f) => (
-        <div key={f.floor} className="shard-floor">
+        <div key={f.floor} id={"dig-floor-"+f.floor} className="shard-floor">
           <h4>
             Floor {f.floor}: {ix.floor(f.floor).name}{" "}
             <span className={f.held && f.quiet ? "good small" : "warn small"}>

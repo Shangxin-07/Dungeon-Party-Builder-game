@@ -1,3 +1,4 @@
+import { FootholdPreview } from "./Foothold";
 import { fieldJob, jobs, objectives, type Objective } from "../../sim/expedition/objectives";
 import { majorThreat } from "../../sim/town/majorThreat";
 import { TerrainReview } from "./TerrainReview";
@@ -98,7 +99,7 @@ import { ScoutingReport } from "../Report";
 import { stoneOf } from "../../sim/shards";
 import { heartOn, heartState } from "../../sim/dungeon";
 import { kitReserve } from "../../sim/town/gear";
-import {cagePlan} from "../../sim/town/cage";
+import {journeyPlan} from "../../sim/town/cage";
 import {cageStatus} from "./cageStatus";
 import {frontier} from "../../sim/frontier";
 import {qualities as kitGrades} from "../../sim/equipment";
@@ -287,7 +288,7 @@ export function PartyPanel({
   const skill=job==="cache"?"scouting":job==="artefact"?"lore":undefined;
   const expert=skill && party.map(h=>({name:h.name,value:heroSheet(ix,h).skills[skill]??0}))
     .sort((a,b)=>b.value-a.value)[0];
-  const ride=cagePlan(town);
+  const ride=journeyPlan(ix,town);
   const cage=cageStatus(town);
   const returnRisk=endurance(ix,town);
   const timing=returnWindow(ix,town);
@@ -808,13 +809,15 @@ export function PartyPanel({
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
           <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
+        {ride.transfer&&<div>Transfer at floor 5 · second cage included</div>}
+        {ride.reason&&<div className="warn">No transfer · {ride.reason}</div>}
         {cage&&<div className={ride.blocked?"warn":""}>
           {ride.blocked?ride.blocked+" · walking":floor===1&&!town.orders.rescue?"Walk free by default · cage skips no floors · optional ride "+ride.cost+" gold":ride.mode+" cage · "+ride.cost+" gold return · "+
             Math.min(ride.lift,floor-1)+(Math.min(ride.lift,floor-1)===1?" floor":" floors")+" skipped each way"}
           {!cage.offline && cage.left===1 && <span className="warn"> · Last ride before service</span>}
           {" "}<button className="link" onClick={()=>showFold("buildings",cage.target)}>{cage.action}</button>
         </div>}
-        {forecast}
+        {forecast}<FootholdPreview town={town}/>
         {returnRisk&&<div className="warn">{returnRisk}</div>}
         {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}
         {promotions.length > 0 && <div>Level up · {promotions.map(h=>
@@ -898,7 +901,7 @@ export function PartyPanel({
         <h3>Departure · {ix.floor(floor).name}</h3>
         <p>{party.map(h=>h.name).join(", ")||"Pick a crew first."}</p>
         {prep&&<>
-          {forecast}
+          {forecast}<FootholdPreview town={town}/>
           <p>{prep.walls} defence at home · {prep.supplies} healing supplies</p>
           {prep.issues.map(issue=><p key={issue} className="warn">{issue}</p>)}
         </>}

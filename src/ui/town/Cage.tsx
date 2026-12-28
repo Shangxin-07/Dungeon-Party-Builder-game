@@ -8,7 +8,7 @@ import "./cage.css";
 const help:Record<Mode,string>={
   sealed:"New crews walk for free. Booked returns still run.",
   operational:"Normal fares. Adds 1 raid strength while in use.",
-  emergency:"Faster searches and emergency extraction at a landing. Fares rise 50%, rounded up. Adds 3 raid strength even when idle.",
+  emergency:"Faster searches and emergency extraction at a landing. Surface fares rise 50%, rounded up. Adds 3 raid strength even when idle.",
   fortified:"Normal fares, 2 extra defence and no shaft raids.",
 };
 
@@ -49,6 +49,11 @@ export function Cage({town,act}:{town:TownState;act:Act}){
         <button className="btn" disabled={locked||!!serviceBlock} onClick={()=>act(t=>setCage(t,"service"))}>
           Service winch · {s.service} gold{serviceBlock && " · "+serviceBlock}
         </button>
+        {town.foothold&&s.depth===5&&<button className="btn" onClick={()=>showFold("hearthstone","foothold")}>
+          Second Mine Cage · {town.foothold.lowerCage?
+            town.foothold.lowerCage.trips>=serviceInterval?"Service due":town.foothold.lowerCage.enabled?"Enabled":"Off"
+            :"Review construction"} →
+        </button>}
         {s.reason && <p className="warn">{s.reason}. New crews walk.</p>}
         {s.mode!=="sealed" && <>
           <h4>Return fares by landing</h4>

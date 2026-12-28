@@ -72,11 +72,23 @@ function stockFor(ix:Index,week:number,rotate=true){
   return {...stock,item,week};
 }
 
+export function payrollReserve(ix:Index,t:TownState){
+  return 7*retainerBill(ix,{...t,outings:[]})+owedTotal(t);
+}
+
 // A quiet week assumes every hero is home, no income and one round of repairs.
 export function quietWeek(ix:Index,t:TownState){
   const wages=7*retainerBill(ix,{...t,outings:[]});
   const arrears=owedTotal(t), maintenance=7*upkeep(t), repairs=repairPlan(ix,t).cost;
   return {wages,arrears,maintenance,repairs,total:wages+arrears+maintenance+repairs};
+}
+
+export function spendingNote(ix:Index,t:TownState,price:number){
+  const w=quietWeek(ix,t),left=t.gold-price;
+  const short=w.wages+w.arrears-left;
+  if(short>0)return "Payroll warning · "+short+" gold short of seven nights with everyone home, including arrears.";
+  if(left<w.total)return "Payroll covered · "+(w.total-left)+" gold short for a quiet week including upkeep and repairs.";
+  return "After seven nights of full payroll, arrears, upkeep and repairs · "+(left-w.total)+" gold spare.";
 }
 
 type SpecialKind=NonNullable<TownState["specialOrder"]>["kind"];

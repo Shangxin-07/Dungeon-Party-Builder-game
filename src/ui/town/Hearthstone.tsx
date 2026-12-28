@@ -1,3 +1,4 @@
+import { Foothold } from "./Foothold";
 import {queuedStone,orderForecast} from "../../sim/town/workshops";
 import { shardSummary } from "../../sim/town/shards";
 import { fieldCases } from "../../sim/town/research";
@@ -80,6 +81,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
           {step.fold==="hearthstone" ? step.floor?"See damaged gateway":"Compare endings" : "Open "+step.fold.replaceAll("-", " ")}
         </button>
       </div>
+      <Foothold town={town} act={act}/>
       <details className="small">
         <summary>{rank.name} · {next ? (next.at - town.renown) + " Renown to " + next.name : "Highest rank"}</summary>
         <p>{rank.summary} {next && "At " + next.at + " Renown · " + next.summary}</p>
@@ -387,6 +389,9 @@ export function Gateway({ town, floor, act }: { town: TownState; floor: number; 
         </p>
       ) : null}
       {g.damaged && cantMend && <p className="warn">{cantMend}</p>}
+      {floor===5&&town.foothold&&!town.foothold.paused&&<p className="small">
+        {g.setting==="open"?"The open gateway suspends the foothold. Choose Shut or Trickle to restore access.":"Opening this gateway suspends rest at the floor 5 foothold."}
+      </p>}
       <div className="seg" role="group" aria-label={`Gateway below floor ${floor}`}>
         {SETTINGS.map((k) => (
           <button

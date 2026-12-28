@@ -1,3 +1,7 @@
+import {fieldReturn} from "./archaeology";
+import {stationCare} from "./stationServices";
+import {escortHome} from "./stationRaid";
+import { welcomeCrew } from "./foothold";
 import {recordKitTrip,recordItem} from "./itemHistory";
 import {recogniseReturn} from "./distinctions";
 import {ARCHIVE_LIMIT, archiveTrip} from "../replayArchive";
@@ -302,7 +306,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     }
   }
 
-  const { injuries, fatigue, fights, tiredBy } = wear(ix, t, party, result);
+  const { injuries, fatigue, fights, tiredBy, relief } = wear(ix, t, party, result, o.name);
+  if(result.outcome==="returned"&&result.party.some(h=>h.condition!=="dead"))
+    escortHome(t,o.name,result.deepestFloor);
   if (fights) for (const h of t.roster) if (result.party.some(p=>p.id===h.id)) wearGear(ix,h);
 
   // Porters: they watched the fights and bank some XP for when they train.
@@ -326,6 +332,8 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   ]
     .map((h) => findHero(t, h.id))
     .filter((h): h is Hero => !!h);
+  const services=stationCare(ix,t,o.name,result.deepestFloor,takers);
+  if(services.length)for(const h of takers)fatigue[h.id]=h.fatigue;
   const shares = payShares(ix, t, takers, goldEarned);
 
   // Deserters who never made it home are lost (M7.05).
@@ -559,7 +567,9 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
       `${goldEarned ? `, with loot worth about ${goldEarned} gold` : ""}.`,
     fallen ? "bad" : "good",
   );
+  const fieldFind=safe?fieldReturn(t,result,o.name,o.left,cameHome):undefined;
   keepTrip(t, {
+    ...(fieldFind?{fieldFind}:{}),
     ...(discoveries.length?{discoveries}:{}),
     day: startDay,
     name: o.name,
@@ -590,6 +600,8 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     quit,
     injuries,
     fatigue,
+    ...(relief ? { footholdRelief: relief } : {}),
+    ...(services.length ? {stationCare:services} : {}),
     haggledBy: haggle.hero?.name,
     lootRate: marketRate(ix, ix.lib.town.haulRate + fenced / 100, haggle.bonus),
     hiddenGold,
@@ -704,8 +716,12 @@ export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
 }
 
 /** Wear and tear: the trip tires everyone out, and a hero knocked down may bring home an injury. */
-function wear(ix: Index, t: TownState, party: readonly Hero[], result: ExpeditionResult) {
-  const {fights,total:tiredBy}=fatigueCost(ix,result);
+function wear(ix: Index, t: TownState, party: readonly Hero[], result: ExpeditionResult, crew: string) {
+  const {fights,total,travel,exploration}=fatigueCost(ix,result);
+  const relief = result.party.some(h => h.condition !== "dead") &&
+    (result.outcome === "returned" || result.outcome === "retreated")
+    ? welcomeCrew(ix,t,crew,result.deepestFloor,travel+exploration) : 0;
+  const tiredBy = total - relief;
   const injuries: Record<string, string[]> = {};
   const fatigue: Record<string, number> = {};
   for (const left of party) {
@@ -716,5 +732,5 @@ function wear(ix: Index, t: TownState, party: readonly Hero[], result: Expeditio
     const inj = tripInjury(ix,t,h,result.log);
     if (inj) injuries[h.id] = [inj];
   }
-  return { injuries, fatigue, fights, tiredBy };
+  return { injuries, fatigue, fights, tiredBy, relief };
 }

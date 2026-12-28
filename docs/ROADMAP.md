@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.175z · [Campaign follow-up](M13.175z.md)** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.176–180 · Underground foothold**
+**M13.225 · The cost of going deeper** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.226–230 · The three hearts and the Long Peace**
 
 ## M13 · A Guild That Endures
 
@@ -471,22 +471,129 @@ This comparison starts on dungeon night 100 with five open floors, no blessings 
 | v–x | Offer weapon naming at the forge, identify veterans at twice their trip target and show the travel window before search timing. |
 | y–z | [Compare cash, raids, cargo and guardian fights](M13.175z.md). Check trader compatibility, journal retention, equipment prompts and six viewport sizes. |
 
+### M13.176–180 · An optional foothold in the Old Delve
+
+| M13 | Delivered |
+|---|---|
+| 176 | Reveal the Foothold in the Pit after the Hearthstone shuts. Show the state of gateway 5, the local monster count and the forward camp. |
+| 177 | Charter a completed floor 5 forward camp for 1,200 gold, 12 planks and three iron bands. Confirm the cost and remaining balance. No extra dig slot or required story step. |
+| 178 | Suspend service if the gate breaches, opens or the floor gets too busy. Resume when safe. Players can close and reopen the station without losing the charter. |
+| 179 | Crews and porters coming up from floor 6 or deeper can shed up to eight points of travel and exploration fatigue on arrival. Show the effect in preparation, debriefs and the station log. Combat and search timing are unchanged. |
+| 180 | Compare the same expedition with and without the station. Test both seal types, save continuity and the [Pit controls](../scripts/footholdChecks.ts). |
+
+The guild still launches trips, pays everyone and receives all returns on the surface. The charter price and relief cap are initial tuning values. Compare their value against a surface-only run before expanding the settlement.
+
+### M13.181–185 · Construction, caches and transport
+
+| M13 | Delivered |
+|---|---|
+| 181 | Give every charter, including older saves, eight spaces separate from town. Count one unit per plank, iron band, deep silver or glowcap. |
+| 182 | Start construction with gold from town and materials already below. The dry store costs 1,500 gold, five planks and two iron bands for 24 spaces in four working days. The vaulted store costs another 3,200 gold, 12 planks, five iron bands and two deep silver for 48 spaces in seven working days. |
+| 183 | Move mixed loads either way. Carry four units on foot in three days for free, or use the Mine Cage for 6 + twice its level in two days, one day at level 5. Apply existing fare, winch and dispatch-night shaft rules. |
+| 184 | Preview missing parts and reserve incoming capacity. Pause transport and building when the route closes. Optionally light the return path with one cached glowcap per crew for up to four more points of non-combat fatigue relief. |
+| 185 | Check transfers, saved loads, capacity limits, interruptions, both builds, lamp use and the [Pit controls](../scripts/footholdChecks.ts) on phone, laptop and 4K. |
+
+The two upgrades together cost 4,700 gold before freight, about 16% of the [seed 7 day 400 balance](M13.175z.md). This is a starting price for optional storage. Test the value of extra space as more underground services arrive. The charter and normal rest still work without deliveries.
+
+### M13.186–190 · Services on the way home
+
+| M13 | Delivered |
+|---|---|
+| 186 | Choose a project after the dry store. Each facility shares the existing builders, draws from the cache and pauses on closure. Enable each service separately after completion. |
+| 187 | Barracks · 1,800 gold and five days. Spend one plank to remove 10 fatigue from each crew member who saves a night of rest. |
+| 188 | Infirmary · 2,200 gold and six days. Spend one glowcap to shorten the longest qualifying injury by a night at the current healing rate. The final night stays with the surface guild. |
+| 189 | Workshop · 2,600 gold and seven days. Spend one set of iron bands to repair up to two of the returning crew’s most worn items before delegated repairs. Preserve enchantments and inscriptions. |
+| 190 | Compare surface care and repair quotes, record named results and count unmet demand. Test save continuity, route closures, shared daily limits and the [Pit controls](../scripts/footholdChecks.ts). |
+
+Only returning crews from floor 6 or deeper qualify. The dry store allows one crew per facility each day and the vaulted store allows two. Lamps have first call on glowcaps. The infirmary treats injuries before the barracks estimates nights saved. Surface facilities keep their own allowances. Review the counts of missed crews before setting staffing requirements.
+
+### M13.191–195 · Staffing the foothold
+
+| M13 | Delivered |
+|---|---|
+| 191 | Assign a named, available settler to the stair watch or a completed facility. A shift reserves one worker through closures. Release them from the foothold or their town card. |
+| 192 | Each staffed facility takes one additional returning crew per day. A carpenter at the barracks, healer at the infirmary or armourer at the workshop saves the supply on that extra crew. |
+| 193 | Protect the last unit of each supply from automatic uses. Track consumption by lamps, services and defence alongside specialist savings. |
+| 194 | The stair watch adds 2 defence, or 3 with a qualified watch captain. Spend one spare plank only on nights when attackers would get through without the watch. Show the contribution in forecasts and raid reviews. |
+| 195 | Check staffing, assignment conflicts, closure, save continuity, supply priority and a siege at nightfall. Exercise assignment and release in the [Pit checks](../scripts/footholdChecks.ts). |
+
+These shifts use surface beds and normal food. A closed route suspends the benefits and automatic spending. Unstaffed facilities retain their original daily allowance. Permanent settlement and attacks targeting the foothold remain separate milestones.
+
+### M13.196–200 · Linking the foothold to town
+
+| M13 | Delivered |
+|---|---|
+| 196 | Build the signal line after the dry store for 950 gold and three working days. Both new projects share the station builders, require delivered materials and pause while the foothold is closed. |
+| 197 | The signal book keeps eight dated messages including deliveries, transfers, homeward check-ins and distress calls. Only known survivors awaiting a search can call for help. |
+| 198 | After the signal line and surface Mine Cage level 5, build the second cage for 4,200 gold over eight working days. Opt in to transfer on floor 5 and bypass consecutive held floors 6 and 7, stopping before the destination. |
+| 199 | Add 40 gold per booked round trip and one lower winch use. Service every ten transfers for two spare sets of iron bands. Use the same route for departure, return estimates, terrain, rescue timing and replay. |
+| 200 | Send two spare glowcaps once per known site below floor 5 to extend survivors’ deadlines by two nights. Confirm rescue, closure, fare fallback and save behaviour in [simulation tests](../src/sim/m13180.test.ts) and [browser checks](../scripts/footholdChecks.ts). |
+
+The two cages share the surface operating mode. A broken or open intermediate gateway stops the lower ride at the previous secured floor. The upper ride remains available independently. Freight still ends on floor 5. Emergency supplies buy time and a search is still required. Check the effect on late travel and gold in M13.221–225.
+
+### M13.201–205 · A home in the Old Delve
+
+| M13 | Delivered |
+|---|---|
+| 201 | Inspect the floor 5 settlement in Pit → Foothold. A new cavern backdrop carries the guild’s building sprites. The interactive map reflects construction, staffing, homes and closures. |
+| 202 | Visiting settlers volunteer after three active shifts in a duty, or one if already qualified in the matching trade. A release preserves their experience. |
+| 203 | With barracks and a signal line, spend 650 gold, four spare planks and two spare glowcaps on a permanent bunk and mushroom bed. Keep the worker and their qualifications on site, release the surface bed and stop counting surface meals and taxes. |
+| 204 | Start with one home. Renown at 120, 200 and 300 opens a second, third and fourth home. A breach can delay new moves. Existing residents remain. |
+| 205 | Graduating pupils give a retiring mentor a keepsake tied to the veteran’s service. A hero with 25 trips can offer their field book once. Choose between sharing routes and keeping private notes at home. |
+
+One household per duty. The permanent choice ends recruitment and surface transfer for that resident. Closures suspend services. The long-term cost of feeding a settlement remains a subject for review.
+
+### M13.206–210 · Keeping in touch
+
+| Milestone | Delivered |
+| --- | --- |
+| 206 | Connect each permanent resident to a named person in town. Existing homes start with a fresh grace period. |
+| 207 | Track separation after two weeks and isolation every third closed night. Company below halves the base loss. |
+| 208 | Send letters through the signal line. Replies continue a household story, pause during closures and reflect losses and rescues. |
+| 209 | Offer a day upstairs for 40 gold. Show the duty cost before confirming and count returning staff in future watch forecasts. |
+| 210 | Show morale and recent memories in the foothold. Test old saves, prolonged isolation, household raids, recovery and responsive controls. |
+
+Below 35 morale the resident rests. Their home and assignment remain theirs. Letters and visits share a seven-day interval.
+
+### M13.211–215 · Holding the landing
+
+| Milestone | Delivered |
+| --- | --- |
+| 211 | Check pressure on floor 5 and the exposed approach from floor 6 separately from surface raids. Give three days of warning and at least fourteen days after resolution before another warning. |
+| 212 | Forecast local strength against the landing, store and stair watch. Patrol the source, secure gateway 5 against a lower attack or spend two spare planks to brace. |
+| 213 | Cut freight, construction, links and services on defeat. Preserve cargo, permanent homes and work in progress. |
+| 214 | Name stranded residents and bring them out on a successful expedition reaching floor 5 or deeper. Allow surface repairs when nobody needs an escort. |
+| 215 | Evacuate ahead of danger, suspend isolation while in town and return once safe. Test late patrols, reloads, rescue, supply recovery and small-screen controls. |
+
+Review raid frequency and rescue timing over a long campaign. The landing uses its own defence and the actual state of the approaches, with no automatic strength increase on day 200.
+
+### M13.216–220 · Stories in the stone
+
+| Milestone | Delivered |
+| --- | --- |
+| 216 | Record one archaeological find per target floor from 5 through 10 after the Hearthstone shuts. Require a logged room and a safe return. |
+| 217 | Give each discovery to a returning hero. Prefer new finders and relevant backgrounds. Capture their words at the time. |
+| 218 | Choose whether to keep, exhibit, restore, copy or replace the find in its original resting place. No deadline or required outpost. |
+| 219 | Resolve each choice on a later successful expedition to that floor. Another crew can follow the evidence if the finder leaves. |
+| 220 | Link the field book to trip debriefs and personal History. Check saves, repeat visits, story combinations and narrow screens. |
+
+Archaeology is optional. Finds occupy no pack slots and carry no sale value. Compare both campaign routes with the same access to these stories.
+
+### M13.221–225 · The cost of going deeper
+
+| Milestone | Delivered |
+| --- | --- |
+| 221 | Compare the same six starting guilds with a forward camp alone, a chartered foothold and a second cage. |
+| 222 | Track freight, trader purchases, travel fares, advances and proceeds after shares. Reconcile each run with its ledger. |
+| 223 | Measure landing attacks, cuts, downtime, injuries and retreats during 90 nights per route. |
+| 224 | Compare completed orders, deep travel time, shards and cash above a quiet week’s expenses. |
+| 225 | Test seven nights of payroll cover in six fresh openings. Show the shortfall before signing recruits, building and investing underground. |
+
+[Results and reproduction commands](M13.225.md). The second cage bought more completed orders but left less cash in all six pairs. Keep the surface route viable. Review advances and injuries per trip with rotating crews in M13.236–240 before changing prices or combat.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
-
-| M13 | Settlement and optional underground outpost |
-|---|---|
-| 176–180 | Prototype an optional foothold on secured floor 5 after the Hearthstone. Keep the surface guild essential. |
-| 181–185 | Plan construction, caches, transport and storage below ground. Price optional long-term projects against the day 400 surplus. |
-| 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. Compare surface building upgrades and demand for specialist services. |
-| 191–195 | Balance staffing, supply consumption and defence duties. |
-| 196–200 | Explore a second Mine Cage, messages and emergency links to town. |
-| 201–205 | Let volunteers and specialists settle below permanently. Review renown beyond the last rank, succession and gifts that matter to individual veterans. |
-| 206–210 | Follow isolation, morale and separation from family. |
-| 211–215 | Test raids, broken supply lines, rescues and evacuation. Tie pressure to access and neglected threats. Keep forecasts, patrols and defence improvements meaningful even after day 200. Avoid a calendar penalty for cautious guilds. |
-| 216–220 | Add archaeological discoveries and personal stories tied to exploration. |
-| 221–225 | Compare trade, risk and campaign pace with and without an outpost. Measure surplus after discretionary purchases and protect early payroll. |
 
 | M13 | Endings and release |
 |---|---|

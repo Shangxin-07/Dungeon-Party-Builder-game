@@ -5,6 +5,7 @@ import {FloorScene} from "../art/FloorScene";
 import {Badge} from "./Alignment";
 import { floorWay } from "../../sim/town/renown";
 import { sealCelebration } from "../../sim/town/stones";
+import {footholdRules} from "../../sim/town/foothold";
 import {fatigueCost} from "../../sim/fatigue";
 import { runeHits, runeTotals } from "../../sim/equipment";
 /**
@@ -39,6 +40,7 @@ import {
 } from "../../sim/town";
 import { ItemIcon, MonsterIcon } from "../art/Icon";
 import { Portrait, SheetAccess } from "../art/Portrait";
+import { FindCard } from "./Archaeology";
 import { ix } from "../game";
 export { pendingSales } from "./casualties";
 import {reportedCrew, returnCount} from "../../sim/town/rollCall";
@@ -125,7 +127,7 @@ export function DebriefPanel({
   const others = trips.filter(t=>t!==trip&&(!grouped||!latest.includes(t)));
   const body = (
     <>
-      {trip ? <Debrief town={town} choices={choices} trip={trip} onWatch={onWatch} /> : null}
+      {trip ? <Debrief act={act} town={town} choices={choices} trip={trip} onWatch={onWatch} /> : null}
       {waiting.length ? <HaulChoices town={town} act={act} choices={choices} setPicked={setPicked} /> : null}
     </>
   );
@@ -216,13 +218,14 @@ function ArchiveReport({entry,town,onWatch,select}:{
 
 /** One trip's tally: each line opens to the detail. */
 function Debrief({
-  town, choices,
+  town, choices, act,
   trip,
   onWatch,
 }: {
   town: TownState;
   trip: TripReport;
   choices: Record<string, HaulChoice>;
+  act: Act;
   onWatch: (trip: TripReport, initialEvent?:number) => void;
 }) {
   const r = trip.result;
@@ -244,6 +247,9 @@ function Debrief({
         <small>{trip.name??"The crew"} · {trip.party.map(h=>h.name).join(", ")}</small>
       </section>)}
       <ExpeditionReview town={town} trip={trip}/>
+      {trip.fieldFind&&town.excavations?.[trip.fieldFind.floor]&&
+        <div><strong>{trip.fieldFind.followup?"Trail completed":"Archaeological find"} · Current record</strong>
+          <FindCard town={town} act={act} find={town.excavations[trip.fieldFind.floor]!}/></div>}
       {heartReport(trip) && <p className="guild-plan">{heartReport(trip)}</p>}
       {!trip.account&&r.orders.bearer && <p className="guild-plan">
         {r.shards?.includes(r.orders.bearer) ? (madeItBack(trip)?"Challenge won · Shard brought home.":"The shard was found but the crew did not return.") :
@@ -268,7 +274,8 @@ function Debrief({
         <div>{balance.coins} coin + {balance.net === undefined ? "unknown" : balance.sales} sales{balance.gifts ? " + " + balance.gifts + " gifts" : ""}
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
         </div>
-        {r.activity&&<div>Fatigue +{exertion.total} · travel {exertion.travel} · exploration {exertion.exploration} · combat {exertion.combat} · recover {ix.lib.wear.restPerDay}/night</div>}
+        {trip.stationCare?.map(line=><div className={line.includes(" unavailable · ")?"warn":"good"} key={line}>{line}</div>)}
+        {r.activity&&<div>Trip fatigue +{exertion.total-(trip.footholdRelief??0)} · travel {exertion.travel} · exploration {exertion.exploration} · combat {exertion.combat}{trip.footholdRelief && <strong className="good"> · Floor 5 foothold −{trip.footholdRelief}{trip.footholdRelief>footholdRules.relief?" · used 1 glowcap":""}</strong>} · recover {ix.lib.wear.restPerDay}/night</div>}
         {runeHits(r.log).map(([label,s])=><div key={label}>{label} · {s.matches}/{s.hits} hits against matching foes · {s.extra} extra HP damage · {s.finishes} decisive blows</div>)}
         {runeTotals(r.log).map(([label,value])=><div key={label}>{label} · {value} HP</div>)}
         <div className="muted">Excludes town pay, equipment and restocking.</div>

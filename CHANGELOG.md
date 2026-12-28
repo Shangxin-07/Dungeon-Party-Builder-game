@@ -2,6 +2,72 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.221–225 · The cost of going deeper
+
+- Recruitment and building screens warn when spending would leave less than seven nights of pay with everyone home. The crew desk includes the new hire and checks the separate kit estimate.
+- Foothold confirmations show what you can afford after wages, arrears, upkeep and repairs. You can still take the risk.
+- Added matched campaign comparisons for the forward camp, the foothold and the second cage. The cage helped crews complete more deep orders at a real cost. Wages, loot values and prices are unchanged.
+
+## M13.216–220 · Stories in the stone
+
+- After shutting the Hearthstone, target floors 5–10 and bring the whole crew home safely. Each floor holds a small trace of the people who lived there. Rescue trips and passing through on the way deeper do not count.
+- Read the finder’s account in the debrief, their History or Pit → Foothold → Archaeology. The field book is available without building a settlement.
+- Decide what to do with the find. Keep it, exhibit it, restore it, make copies or put it back. The next crew to set out and complete that exploration can tell you what happened afterwards.
+
+## M13.211–215 · Holding the landing
+
+- Pit → Foothold now warns when raiders gather on floor 5 or approach through an open or broken gateway from floor 6. You have three days to patrol, brace the landing or evacuate.
+- The store and stair watch help defend the landing. Two spare planks below buy +3 defence for one attack.
+- A broken supply line pauses deliveries and services. Complete a trip to floor 5 or deeper to escort stranded residents out and restore the line. With nobody stranded, you can also repair from town with two planks and one set of iron bands.
+- Evacuees keep their homes and stop accumulating isolation. Bring them back when the danger has passed and the route is safe.
+
+## M13.206–210 · Keeping in touch
+
+- Open Pit → Foothold to see who each permanent resident misses, where that person lives and how the last few weeks have affected morale.
+- Send a free letter over the signal line. A reply takes two open nights. The next letter picks up where the last one left off. A relative who goes missing cannot reply.
+- Pay 40 gold for a day upstairs. Check what the watch or workshop will lose before you agree. Residents return to their post tomorrow if morale allows.
+- Another household below eases the strain of separation. Below 35 morale a resident rests without losing their home or job. Existing saves get a fresh start on the separation clock.
+
+## M13.201–205 · A home in the Old Delve
+
+- Open Pit → Foothold and select a building on the new cavern map. Inspect the cache, see who works in each facility and find out who lives below.
+- Visiting settlers can ask to stay after three active shifts. A qualified specialist needs one. Confirm the permanent move to free a surface bed and keep the worker on their chosen duty.
+- Barracks and a signal line support the first household. The guild can house four residents at 300 renown. Losing renown never evicts a resident.
+- A graduate remembers their mentor with a personalised keepsake. Veterans can offer to share their routes while keeping the private pages of their field book.
+
+## M13.196–200 · A bell below the Old Delve
+
+- Build a signal line in Pit → Foothold after the dry store. The signal book records deliveries, cage bookings, returning crews and calls for help.
+- Before sending a search party, use two spare glowcaps from the foothold to give known survivors below floor 5 two more nights. Each site can receive one delivery.
+- With the signal line and a level 5 surface Mine Cage, build and enable the second cage. Crews can change at floor 5 and ride past secured floors 6 and 7. A transfer costs 40 extra gold including return.
+- Check the fare and route before departure. Service the lower winch with two spare sets of iron bands after ten transfers. If the link goes down, booked returns are covered and new crews can still take the surface cage.
+
+## M13.191–195 · Staffing the foothold
+
+- Open Pit → Foothold → Assign settlers. A worker can help one extra crew each day. Match a carpenter to the barracks, a healer to the infirmary or an armourer to the workshop to save the extra supply.
+- Put a settler on stair watch for +2 defence, or a watch captain for +3. They use one cached plank only when the other defences fall short.
+- Keep the last of each supply for construction or freight. Check how much the watch, lamps and facilities used and who held the stairs.
+- Settlers keep their normal beds and meals. Release them to resume surface work, even while the route is closed.
+
+## M13.186–190 · A bunk, a healer and a repair bench
+
+- Open Pit → Foothold after finishing the dry store. Choose an underground facility, compare its surface alternative and load the missing parts. Each service starts disabled.
+- Barracks save a night of rest for qualifying heroes and porters. The infirmary shortens one serious injury. The workshop repairs up to two worn items. Each uses supplies from floor 5 only when it can help.
+- The dry store serves one returning crew per facility per day. The vaulted store doubles that limit. Check the debrief for results and the foothold for missed crews and supply shortages.
+
+## M13.181–185 · Supplies below ground
+
+- Pit → Foothold now shows town stock and eight underground storage spaces. Send planks, iron bands, deep silver and glowcaps in either direction. Hand deliveries are free. The Mine Cage carries more and arrives sooner for a fare and a winch trip.
+- Load missing parts previews a shipment for the next store. Build the dry store for 24 spaces and the vaulted store for 48. Construction uses supplies already on floor 5.
+- Closing the foothold pauses work and freight. When the route reopens, both continue where they left off.
+- Light the return path to spend one cached glowcap when a crew can benefit from extra rest. The report shows the glowcap and the actual fatigue reduction.
+
+## M13.176–180 · A light in the Old Delve
+
+- After shutting off the Hearthstone, open Pit → Foothold. A completed forward camp on a quiet, sealed floor 5 can become a way station for 1,200 gold, 12 planks and three iron bands. Either kind of Seal Stone works.
+- Crews and porters returning from floor 6 or deeper shed up to eight points of travel and exploration fatigue if the station is open on arrival. Check the expedition report for the actual reduction.
+- A breach, an open gateway or too many monsters suspends service until the route is safe. You can also close and reopen the station for free. The entire campaign remains playable from town.
+
 ## M13.175a–175z · After the long campaign
 
 - Roster and Workshops show how many heroes can actually pack from stores and let you isolate a single workshop. Look for qualified settlers without jobs and check which finish date a departing worker puts at risk. The Market Buy button stays on one line.

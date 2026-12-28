@@ -18,7 +18,7 @@ import { fatigueTier, inCampClass } from "../hero";
 import type { Index } from "../library";
 import { gearCheck } from "../report";
 import { edit, news } from "./internal";
-import {cagePlan,shaftRisk} from "./cage";
+import {journeyPlan,shaftRisk,transferFare} from "./cage";
 import {startFloor,tripDays} from "../expedition/clock";
 import {forwardCamp} from "./digging";
 import { openPosts, postWorkers, postFolk, routeDays, usualDays, usualHours, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
@@ -85,7 +85,7 @@ export function readyHeroes(ix: Index, town: TownState) {
 /** Vary room count without inspecting the hidden expedition roll. Keep the
  * search deadline on the same typical route as launch, even after a retreat. */
 export function returnWindow(ix:Index,t:TownState,walk=false){
-  const ride=cagePlan(t,t.orders.targetFloor,walk);
+  const ride=journeyPlan(ix,t,t.orders.targetFloor,walk);
   const camp=forwardCamp(ix,t);
   // Normal encounters can already meet a thinning target. In that case no
   // side tunnels are needed. Keep fixed challenges in both estimates.
@@ -111,7 +111,7 @@ export function endurance(ix:Index,t:TownState) {
   const low=Math.min(...crew.map(h=>h.level));
   const worn=crew.filter(h=>h.fatigue>=30||h.injuries.length);
   if(low>=floor&&!worn.length&&floor<5)return;
-  const lift=cagePlan(t).lift,camp=forwardCamp(ix,t);
+  const lift=journeyPlan(ix,t).lift,camp=forwardCamp(ix,t);
   const {first}=startFloor(floor,lift,camp);
   const climb=first<floor?"the climb through floor "+(floor-1):"the trip home";
   return "Return risk · "+(low<floor?"Lowest level "+low+" against floor "+floor+". ":"")+
@@ -123,7 +123,7 @@ export function endurance(ix:Index,t:TownState) {
 export function departureWatch(ix:Index,t:TownState,walk=false){
   const floor=t.orders.targetFloor;
   const walls = defence(ix,t,new Set([...awaySet(t), ...t.party, ...t.porters]));
-  const ride=cagePlan(t,floor,walk);
+  const ride=journeyPlan(ix,t,floor,walk);
   let raid:{day:number;wall:number;threat:number;text:string}|undefined;
   const m=t.dungeon.pressure?.pending;
   if(m){
@@ -216,6 +216,8 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
       ". Search from day "+(window.due+1)+" if overdue."+
       (reserve.length?" Fit reserve now · "+reserve.map(h=>h.name).join(", ")+".":""));
   }
+  if(ride.transfer)reasons.push("Change at floor 5 · second cage past floor "+ride.lift+" · "+transferFare+" gold included.");
+  if(ride.reason)reasons.push("No transfer · "+ride.reason);
   if(walk&&floor===1&&ride.depth)reasons.push("Walking · no fare or winch wear.");
   else if(ride.depth)reasons.push(ride.blocked?ride.blocked+". The crew will walk.":"Mine Cage · "+ride.mode+" · "+ride.cost+" gold return. "+(t.gold-ride.cost)+" gold left.");
   if(raid)reasons.push(raid.text);

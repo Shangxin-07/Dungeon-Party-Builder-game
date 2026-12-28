@@ -2,7 +2,7 @@ import type { Index } from "../library";
 import { isSneaking, lairOf } from "../expedition/orders";
 import { startFloor } from "../expedition/clock";
 import { monsterTier, TIER_NAMES } from "../research";
-import { cagePlan } from "./cage";
+import { journeyPlan } from "./cage";
 import { forwardCamp } from "./digging";
 import { rescueTarget } from "./read";
 import type { TownState } from "./state";
@@ -11,7 +11,7 @@ export function terrainRoute(ix: Index, town: TownState, walk=false) {
   const site = rescueTarget(town)?.site;
   const stop = site && !site.visitor ? site.floor : undefined;
   const target = Math.max(town.orders.targetFloor, stop ?? 0);
-  const { first } = startFloor(target, cagePlan(town,target,walk).lift, forwardCamp(ix,town), stop);
+  const { first } = startFloor(target, journeyPlan(ix,town,target,walk).lift, forwardCamp(ix,town), stop);
   const wards: string[] = [];
   const check = (id: string, floor: number) => {
     const monster = ix.monster(id);

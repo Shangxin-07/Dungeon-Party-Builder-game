@@ -1,10 +1,11 @@
+import {stairWatch} from "./stationDuties";
 import {qualified} from "./professions";
 import { active as specialised } from "./specialisations";
 import { fieldJob, objectives } from "../expedition/objectives";
 import { cantChallenge } from "./shards";
 import {fitDefenders} from "../raid";
 import {guildNight} from "../pressure";
-import {cagePlan,shaftRisk,rescueArrival} from "./cage";
+import {journeyPlan,shaftRisk,rescueArrival} from "./cage";
 import {boundary} from "./care";
 import {objection} from "./leadership";
 import {refuses} from "./loyalty";
@@ -146,6 +147,7 @@ export function defenceParts(ix:Index, town:TownState, away:ReadonlySet<string>,
   const order=town.precautions?.due===night ? town.precautions.kind : undefined;
   return {
     buildings:total(ix,town,"defence"),
+    watch:stairWatch(ix,town,night),
     posts:postEffects(ix,town,away).reduce((s,e)=>s+(e.type==="defence"?e.amount:0),0),
     cage:town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0,
     brace:order&&order!=="patrol"?braceStrength:0,
@@ -193,7 +195,7 @@ export const healingBonus = (ix: Index, town: TownState) => total(ix, town, "hea
 
 /** Floors the parties ride the cage down past (the Mine Cage). */
 export const liftFloors = (ix: Index, town: TownState) =>
-  !cagePlan(town).lift?0:effects(ix, town).reduce((m, e) => (e.type === "lift" ? Math.max(m, e.floors) : m), 0);
+  journeyPlan(ix,town).lift;
 
 /** Percent of the guild's gold that raiders can't get at (the Vault). */
 export const vaultShare = (ix: Index, town: TownState) =>
@@ -471,7 +473,7 @@ export function launchWarnings(ix: Index, town: TownState): string[] {
     out.push(`The search needs the party to go down to floor ${floor}.`);
   const site = rescueSite(town);
   if (site && !site.unknown) {
-    const arrive=rescueArrival(town,site.floor);
+    const arrive=rescueArrival(ix,town,site.floor);
     const alive = site.trapped.filter((x) => x.until >= arrive);
     if (site.trapped.length && !alive.length)
       out.push(

@@ -1,0 +1,13 @@
+.freight { margin-top:1rem; border-top:1px solid currentColor; max-width:38rem; overflow-wrap:anywhere; }
+.freight h4 { margin:1rem 0 .35rem; }
+.freight p { margin:.45rem 0; }
+.freight-goods { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.freight-goods :is(td,th) { padding:.2rem; text-align:center; }
+.freight-goods th:first-child { text-align:left; }
+.freight-goods input { box-sizing:border-box; width:3.5rem; min-width:0; text-align:center; min-height:44px; }
+.freight-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem; }
+.freight-actions select { flex:1 1 11rem; min-width:0; min-height:44px; }
+.freight label { display:flex; align-items:center; gap:.5rem; min-height:44px; }
+.freight label select { min-width:0; max-width:100%; min-height:44px; }
+.station-duty { padding:.65rem 0; border-bottom:1px solid #ffffff30; }
+.station-duty select, .station-duty button { width:100%; min-width:0; min-height:44px; }

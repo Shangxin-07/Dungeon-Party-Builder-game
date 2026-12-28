@@ -1,3 +1,4 @@
+import {ix} from "../game";
 import type { Hero } from "../../sim/hero";
 import type { Index } from "../../sim/library";
 import { awaySet, openPosts, postFolk, postWorkers, rescueSite, type TownState } from "../../sim/town";
@@ -27,7 +28,7 @@ export function crewReadiness(ix:Index,t:TownState,slot:number,heroes:Hero[]){
 // Never read a hidden site to predict an overdue party's fate.
 export function rescueTiming(t:TownState,site=rescueSite(t)){
   if(!site||site.unknown||site.outing||!site.trapped.length)return;
-  const arrival=rescueArrival(t,site.floor);
+  const arrival=rescueArrival(ix,t,site.floor);
   const first=Math.min(...site.trapped.map(x=>x.until));
   const names=site.trapped.filter(x=>x.until===first).map(x=>x.hero.name);
   return {first,late:arrival>first,text:names.join(", ")+" · supplies through day "+first+

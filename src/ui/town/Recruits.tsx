@@ -1,3 +1,4 @@
+import {PayrollWarning} from "./PayrollWarning";
 import { Badge } from "../town/Alignment";
 import {candidates,inviteAdult} from "../../sim/town/generations";
 import {HomeLine} from "./Homes";
@@ -211,6 +212,8 @@ export function RecruitCard({
               </>
             )}
           </p>
+          <PayrollWarning town={town} cost={asking==="hire"?price:porter}
+            joining={asking==="hire"?hero:{...h,porter:{watched:0,xp:0}}}/>
           <div className="hero-actions">
             <button
               type="button"
