@@ -1,3 +1,4 @@
+import {StationLinks} from "./StationLinks";
 import {availableSupply} from "../../sim/town/stationDuties";
 import {facilities,projects} from "../../sim/town/stationServices";
 import {Freight} from "./Freight";
@@ -46,6 +47,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
     <button className="btn" disabled={!!blocked || !!town.closed} onClick={change}>
       {action==="found"?"Open foothold":action==="pause"?"Close foothold":"Reopen foothold"}
     </button>
+    {station&&<StationLinks town={town} act={act}/>}
     {station&&<Freight town={town} act={act}/>}
   </details>;
 }

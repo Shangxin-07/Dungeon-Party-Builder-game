@@ -1,10 +1,10 @@
 import {StationDuties} from "./StationDuties";
 import {availableSupply} from "../../sim/town/stationDuties";
-import {unitName,facilities,projects,availability,serviceLimit,setStationService,surfaceAlternative,type Facility} from "../../sim/town/stationServices";
+import {unitName,facilities,projects,availability,serviceLimit,setStationService,surfaceAlternative} from "../../sim/town/stationServices";
 import {useState} from "react";
 import {materialWords,type TownState} from "../../sim/town";
 import {footholdRules} from "../../sim/town/foothold";
-import {buildStore,freightGoods,freightQuote,sendFreight,setLamps,storeStatus,
+import {constructionProject,completed,projectIds,type ProjectId,buildStore,freightGoods,freightQuote,sendFreight,setLamps,storeStatus,
   type Direction,type FreightRoute} from "../../sim/town/freight";
 import {ix} from "../game";
 import {askConfirm} from "../Confirm";
@@ -16,8 +16,8 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
   const [route,via]=useState<FreightRoute>("hand");
   const [cargo,pack]=useState<Record<string,number>>({});
   const station=town.foothold!;
-  const [selected,select]=useState<Facility|"store">("store");
-  const choices=facilities.filter(id=>!station.facilities?.[id]);
+  const [selected,select]=useState<ProjectId|"store">("store");
+  const choices=projectIds().filter(id=>!completed(town,id));
   const expanded=(station.storeLevel??0)>0;
   const canExpand=(station.storeLevel??0)<2;
   const facility=station.construction ? station.construction.facility :
@@ -104,13 +104,13 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
     })}
     {next&&<div>
       {expanded&&!station.construction&&<label>Build
-        <select aria-label="Floor 5 project" value={facility??"store"} onChange={e=>select(e.target.value as Facility|"store")}>
+        <select aria-label="Floor 5 project" value={facility??"store"} onChange={e=>select(e.target.value as ProjectId|"store")}>
           {canExpand&&<option value="store">Vaulted store</option>}
-          {choices.map(id=><option key={id} value={id}>{projects[id].name}</option>)}
+          {choices.map(id=><option key={id} value={id}>{constructionProject(id).name}</option>)}
         </select></label>}
       <h4>{next.name}{"capacity" in next?" · "+next.capacity+" spaces":""}</h4>
-      {facility?<><p>{projects[facility].benefit} Uses {unitName(ix,facility)} per crew helped. Enable after construction.</p>
-        <p className="small">{surfaceAlternative(town,facility)}</p></>:<p className="small">{"capacity" in next&&next.capacity===48?"Serve up to two crews per facility each day.":"Unlock three return services."}</p>}
+      {facility==="signal"||facility==="lowerCage"?<p>{constructionProject(facility).benefit}</p>:facility?<><p>{projects[facility].benefit} Uses {unitName(ix,facility)} per crew helped. Enable after construction.</p>
+        <p className="small">{surfaceAlternative(town,facility)}</p></>:<p className="small">{"capacity" in next&&next.capacity===48?"Serve up to two crews per facility each day.":"Unlock three return services and the signal line."}</p>}
       {station.construction?<p>{due(station.construction.daysLeft)}</p>:<>
         <p>{next.gold} gold · {count(next.days)} · {materialWords(ix,next.materials)} from below</p>
         {buildBlock&&<p className="small">{buildBlock}</p>}

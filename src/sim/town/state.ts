@@ -96,6 +96,8 @@ export interface LostSite {
   heard?: number;
   /** A party that holed up (M7.02): the trapped are holding out together. */
   holed?: boolean;
+  signalled?: boolean;
+  relieved?: boolean;
   /** A party sent to this site is on its way (M7.02): the site waits for it. */
   visitor?: string;
   trapped: Trapped[];
@@ -479,7 +481,10 @@ export interface TownState {
     founded: number;
     stock?: Record<string,number>;
     storeLevel?: number;
-    construction?: { daysLeft: number; facility?: Facility };
+    construction?: { daysLeft: number; facility?: Facility | import("./stationLinks").Link };
+    signal?: boolean;
+    messages?: {day:number; text:string}[];
+    lowerCage?: {enabled:boolean; trips:number};
     facilities?: Partial<Record<Facility,ServiceRecord>>;
     shipment?: import("./freight").Shipment;
     lamps?: boolean;

@@ -1,3 +1,4 @@
+import {message} from "./stationLinks";
 import type { Index } from "../library";
 import { book, edit, news, useMaterials } from "./internal";
 import { materialsShort } from "./read";
@@ -52,6 +53,7 @@ export function welcomeCrew(ix: Index, t: TownState, crew: string, depth: number
     if (!stock.glowcap) news(t,"Floor 5 used its last glowcap. The foothold still offers normal rest.");
   }
   station.visits++;
+  message(t,crew+" checked in from floor "+depth+" · "+relief+" fatigue relieved.");
   station.last = { day: t.day, crew, depth, relief };
   if (station.visits === 1)
     news(t, crew+" hung the first lamp beside ours. The chalk mark beneath it reads “Home from floor "+depth+"”.", "story");

@@ -1,6 +1,6 @@
 import { departureSummary } from "./orderSummary";
 import {FloorScene} from "../art/FloorScene";
-import {cagePlan,rescueArrival} from "../../sim/town/cage";
+import {journeyPlan,rescueArrival} from "../../sim/town/cage";
 import { rescueCrew, prepareSearch } from "../../sim/town/relief";
 import { fatigueTier } from "../../sim/hero";
 /**
@@ -148,6 +148,8 @@ export function SearchButtons({
   const site = town.sites.find(s => !s.outing && s.id === id);
   const floor = site ? (site.unknown ? site.heading ?? site.floor : site.floor)
     : town.outings.find(o => o.id === id)?.result.orders.targetFloor;
+  const arrival=floor?rescueArrival(ix,town,floor):town.day;
+  const ride=floor?journeyPlan(ix,town,floor):undefined;
   const button = (m: "rescue" | "recover", label: string, title: string) => (
     <button
       type="button"
@@ -162,10 +164,10 @@ export function SearchButtons({
   return (
     <div className="guild-plan small">
       <div>Search to floor {floor} · {fit.length} fit at home · {selected.length} selected</div>
-      {floor && fit.length>0 && <div>Leaving today · estimated arrival day {rescueArrival(town,floor)}
-        {cagePlan(town,floor).emergency?" · emergency extraction":cagePlan(town,floor).lift?" · by cage":" · on foot"}.
-        {site&&!site.unknown&&site.trapped.map(x=><div key={x.hero.id} className={x.until<rescueArrival(town,floor)?"warn":""}>
-          {x.hero.name} · supplies through day {x.until}{x.until<rescueArrival(town,floor)?" · likely too late":""}
+      {floor && fit.length>0 && <div>Leaving today · estimated arrival day {arrival}
+        {ride?.emergency?" · emergency extraction":ride?.transfer?" · by both cages":ride?.lift?" · by cage":" · on foot"}.
+        {site&&!site.unknown&&site.trapped.map(x=><div key={x.hero.id} className={x.until<arrival?"warn":""}>
+          {x.hero.name} · supplies through day {x.until}{x.until<arrival?" · likely too late":""}
         </div>)}
       </div>}
       {!fit.length && <div className="warn">Nobody can leave yet. Use Next day to wait for news.</div>}
@@ -174,7 +176,7 @@ export function SearchButtons({
         <summary>Suggested search party · {crew.map(h=>h.name).join(", ")}</summary>
         <p>Prioritises a front line, healer and scout. Replaces the current selection only. Review before sending.</p>
         {crew.map(h=><div key={h.id}>{h.name} · {ix.cls(h.classId).name} {h.level}{fatigueTier(ix,h)?" · tired":""}{!h.equipment.weapon?" · unarmed":""}</div>)}
-        {site && !site.unknown && site.trapped.length>0 && site.trapped.every(x=>x.until<rescueArrival(town,site.floor)) &&
+        {site && !site.unknown && site.trapped.length>0 && site.trapped.every(x=>x.until<arrival) &&
           <div className="warn">Too late to reach the survivors. Recovery may still retrieve gear and bodies.</div>}
         <div className="warn">{!crew.some(h=>h.row==="front")?"No front line. ":""}
           {!crew.some(h=>h.classId==="cleric")?"No cleric. ":""}

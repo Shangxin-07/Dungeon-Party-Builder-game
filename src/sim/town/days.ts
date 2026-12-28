@@ -1,3 +1,4 @@
+import {checkSignals} from "./stationLinks";
 import {holdStairs} from "./stationDuties";
 import {calendarMorning} from "./calendar";
 import {friendsApart} from "./bondHistory";
@@ -589,6 +590,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
     dayInTown(ix, t, h);
   }
   sitesNight(ix, t);
+  checkSignals(ix,t);
   quitters(ix, t);
   // Nobody who has left the guild stays picked (this also mends saves from
   // before quitting porters were taken off the porter list).

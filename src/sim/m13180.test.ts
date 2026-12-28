@@ -1,3 +1,6 @@
+import {dispatchJourney,journeyPlan,rescueArrival,setLowerCage} from "./town/cage";
+import {checkSignals,sendRelief} from "./town/stationLinks";
+import {returnWindow} from "./town/career";
 import {nightfall} from "./town/days";
 import {defenceParts} from "./town/read";
 import {dailyLimit,keepSupplies} from "./town/stationServices";
@@ -458,4 +461,101 @@ it("uses the forecast stair watch at nightfall and records its actual cost",()=>
   expect(u.pit.at(-1)?.watch?.parts).toEqual(parts);
   expect(u.foothold!.lastWatch).toEqual({day:101,name:r.hero.name,bonus:2});
   expect(u.foothold!.stock!.planks).toBe(3);
+});
+
+function linked(){
+  const t=fitted("barracks");
+  t.buildings["mine-cage"]=5;
+  t.foothold!.signal=true;
+  t.foothold!.lowerCage={enabled:true,trips:0};
+  t.dungeon.stones[6]={...t.dungeon.stones[5]!};
+  t.orders.targetFloor=7;
+  return t;
+}
+
+it("shares builders, pauses the line and commissions the second cage switched off",()=>{
+  const t=fitted("barracks");
+  expect(()=>buildStore(ix,t,"lowerCage")).toThrow(/signal line/);
+  t.foothold!.stock!["deep-silver"]=1;
+  const u=buildStore(ix,t,"signal");
+  expect(()=>buildStore(ix,u,"workshop")).toThrow(/Already building/);
+  const v=load(changeFoothold(ix,u,"pause"));
+  freightDay(ix,v);
+  expect(v.foothold!.construction!.daysLeft).toBe(3);
+  const w=changeFoothold(ix,v,"resume");
+  for(let i=0;i<3;i++)freightDay(ix,w);
+  expect(w.foothold!.signal).toBe(true);
+  expect(()=>buildStore(ix,w,"lowerCage")).toThrow(/surface cage/);
+  w.buildings["mine-cage"]=5;
+  w.foothold!.stock={planks:10,"iron-bands":8,"deep-silver":4};
+  const built=buildStore(ix,w,"lowerCage");
+  for(let i=0;i<8;i++)freightDay(ix,built);
+  expect(built.gold).toBe(2850);
+  expect(built.foothold!.lowerCage).toEqual({enabled:false,trips:0});
+  expect(()=>buildStore(ix,built,"lowerCage")).toThrow(/Already built/);
+});
+
+it("books both winches once and matches the route, fare and search clock on launch",()=>{
+  const t=linked();
+  expect(journeyPlan(ix,t)).toMatchObject({lift:6,cost:72,transfer:true});
+  expect(rescueArrival(ix,t,7)).toBe(t.day);
+  const u=launch(ix,t,heroNames);
+  expect(u.outings[0]!.expected).toBe(returnWindow(ix,t).due);
+  expect(u.outings[0]!.result.log.some(e=>e.text.includes("second Mine Cage"))).toBe(true);
+  expect(u.gold).toBe(t.gold-72);
+  expect(u.cage!.trips).toBe(1);
+  expect(load(u).foothold!.lowerCage!.trips).toBe(1);
+  expect(t.foothold!.lowerCage!.trips).toBe(0);
+});
+
+it("never jumps an open gate or the target, never charges freight a transfer fare",()=>{
+  const t=linked();
+  t.dungeon.stones[7]={...t.dungeon.stones[6]!};
+  expect(journeyPlan(ix,t,9).lift).toBe(7);
+  expect(journeyPlan(ix,t,7).lift).toBe(6);
+  expect(journeyPlan(ix,t,6).transfer).toBe(false);
+  expect(freightQuote(ix,t,"up","cage",{planks:1}).gold).toBe(32);
+  t.dungeon.stones[6]!.setting="open";
+  expect(journeyPlan(ix,t,9).lift).toBe(5);
+  t.dungeon.stones[6]!.setting="trickle";
+  expect(journeyPlan(ix,changeFoothold(ix,t,"pause")).lift).toBe(5);
+  expect(journeyPlan(ix,setCage(t,"sealed")).lift).toBe(0);
+  t.gold=71;
+  expect(dispatchJourney(ix,t,7)).toMatchObject({cost:32,lift:5,transfer:false});
+  expect(t.foothold!.lowerCage!.trips).toBe(0);
+});
+
+it("services the lower winch separately and protects reserved bands",()=>{
+  const t=linked();
+  t.foothold!.lowerCage!.trips=9;
+  dispatchJourney(ix,t,7);
+  expect(journeyPlan(ix,t).lift).toBe(5);
+  t.foothold!.stock!["iron-bands"]=2;
+  expect(()=>setLowerCage(ix,keepSupplies(t,true),"service")).toThrow();
+  const u=setLowerCage(ix,t,"service");
+  expect(u.cage!.trips).toBe(1);
+  expect(u.foothold!.stock!["iron-bands"]).toBe(0);
+  expect(journeyPlan(ix,u).lift).toBe(6);
+});
+
+it("relays distress once, never reveals a hidden party or changes an active search",()=>{
+  const t=linked();
+  t.foothold!.stock!.glowcap=2;
+  const site={id:"site",floor:7,room:1,day:t.day,items:[],bodies:[],trapped:[{hero:t.roster.pop()!,until:t.day}]};
+  for(const extra of [{visitor:"search"},{outing:"hidden"},{unknown:true},{floor:5}]){
+    t.sites=[{...site,...extra}];
+    checkSignals(ix,t);
+    expect(t.foothold!.messages).toBeUndefined();
+    expect(()=>sendRelief(ix,t,site.id)).toThrow();
+  }
+  t.sites=[site];
+  checkSignals(ix,t);
+  checkSignals(ix,t);
+  expect(t.foothold!.messages).toHaveLength(1);
+  expect(()=>sendRelief(ix,keepSupplies(t,true),site.id)).toThrow();
+  expect(()=>sendRelief(ix,changeFoothold(ix,t,"pause"),site.id)).toThrow();
+  const u=load(sendRelief(ix,t,site.id));
+  expect(u.sites[0]!.trapped[0]!.until).toBe(t.day+2);
+  expect(u.foothold!.stock!.glowcap).toBe(0);
+  expect(()=>sendRelief(ix,u,site.id)).toThrow(/already sent/);
 });

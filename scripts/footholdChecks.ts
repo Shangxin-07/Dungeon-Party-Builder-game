@@ -84,6 +84,22 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await page.locator(".confirm-box .btn-main").tap();
     await panel.getByText(/Due day 226/).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    const linked=structuredClone(ready);
+    linked.dungeon.stones[6]={...linked.dungeon.stones[5]!};
+    linked.sites=[{floor:7,room:1,day:220,id:"deep",items:[],bodies:[],trapped:[{hero:{...linked.roster[0]!,id:"stranded",name:"Rowan"},until:221}]}];
+    linked.foothold.stock.glowcap=3;
+    Object.assign(linked.foothold,{signal:true,lowerCage:{enabled:false,trips:10}});
+    await loadTown(exportSave(linked,new Date(0)));
+    await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
+    await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await click("Send two glowcaps · +2 nights");
+    await panel.getByText(/Emergency supplies delivered/).waitFor();
+    await click("Service lower winch · 2 sets of iron bands");
+    await panel.getByLabel(/Use the second cage/).check();
+    await panel.getByText(/Both cages · 72 gold return/).waitFor();
+    await panel.getByText(/Signal book/).tap();
+    await panel.getByText(/supplied through day 223/).waitFor();
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     console.log("Foothold passed",width);
   }
 }

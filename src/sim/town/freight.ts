@@ -1,3 +1,4 @@
+import {linkProjects,links,message,type Link} from "./stationLinks";
 import {facilities,projects,type Facility} from "./stationServices";
 import type { MaterialCost } from "../../content/types";
 import type { Index } from "../library";
@@ -34,11 +35,18 @@ export const stores: readonly Store[] = [
 
 const units = (cargo:MaterialCost) => Object.values(cargo).reduce((sum,n)=>sum+n,0);
 
-export function storeStatus(ix:Index,t:TownState,facility?:Facility) {
+export type ProjectId=Facility|Link;
+export const constructionProject=(id:ProjectId)=>id==="signal"||id==="lowerCage"?linkProjects[id]:projects[id];
+export const projectIds=():ProjectId[]=>[...facilities,...links];
+export function completed(t:TownState,id:ProjectId){
+  return id==="signal"||id==="lowerCage"?!!t.foothold?.[id]:!!t.foothold?.facilities?.[id];
+}
+
+export function storeStatus(ix:Index,t:TownState,facility?:ProjectId) {
   const station=t.foothold;
   const level=station?.storeLevel??0;
   const store=stores[level]!;
-  const next=facility ? projects[facility] : stores[level+1];
+  const next=facility ? constructionProject(facility) : stores[level+1];
   const stock=station?.stock??{};
   const used=units(stock);
   const shipment=station?.shipment;
@@ -54,14 +62,16 @@ export function storeStatus(ix:Index,t:TownState,facility?:Facility) {
   }
   const buildBlock=paused??(!next?"Storage fully upgraded.":station?.construction?"Already building.":
     facility && !level?"Build the dry store first.":
-    facility && station?.facilities?.[facility]?"Already built.":
+    facility && completed(t,facility)?"Already built.":
+    facility==="lowerCage"&&!station?.signal?"Build the signal line first.":
+    facility==="lowerCage"&&(t.buildings["mine-cage"]??0)<5?"Extend the surface cage to floor 5 first.":
     units(missing)?"Needed below · "+materialWords(ix,missing):
     t.gold<next.gold?"Short of "+(next.gold-t.gold)+" gold.":undefined);
   return {store,next,stock,used,incoming,free,paused,missing,buildBlock};
 }
 
-export function buildStore(ix:Index,town:TownState,facility?:Facility) {
-  if(facility!==undefined&&!facilities.includes(facility))throw new TownError("Unknown construction project.");
+export function buildStore(ix:Index,town:TownState,facility?:ProjectId) {
+  if(facility!==undefined&&!projectIds().includes(facility))throw new TownError("Unknown construction project.");
   const {next,buildBlock}=storeStatus(ix,town,facility);
   if(buildBlock||!next)throw new TownError(buildBlock??"Storage fully upgraded.");
   const t=edit(town);
@@ -120,7 +130,13 @@ export function freightDay(ix:Index,t:TownState) {
   if(station.construction&&--station.construction.daysLeft<=0){
     const {facility}=station.construction;
     delete station.construction;
-    if(facility){
+    if(facility==="signal"||facility==="lowerCage"){
+      if(facility==="signal")station.signal=true;
+      else station.lowerCage={enabled:false,trips:0};
+      const text=linkProjects[facility].name+" complete on floor 5. "+(facility==="signal"?"Town bell answering.":"Enable it in Pit → Foothold.");
+      message(t,text);
+      news(t,text,"good");
+    }else if(facility){
       (station.facilities??={})[facility]={enabled:false,uses:0};
       news(t,projects[facility].name+" finished on floor 5. Enable it in Pit → Foothold to serve returning crews.","good");
     }else{
@@ -137,5 +153,6 @@ export function freightDay(ix:Index,t:TownState) {
     for(const [id,n] of Object.entries(job.cargo))stock[id]=(stock[id]??0)+n;
   }
   delete station.shipment;
+  message(t,(job.direction==="up"?"Town":"Floor 5")+" received "+materialWords(ix,job.cargo)+".");
   news(t,(job.direction==="up"?"Town":"Floor 5")+" received "+materialWords(ix,job.cargo)+".","good");
 }

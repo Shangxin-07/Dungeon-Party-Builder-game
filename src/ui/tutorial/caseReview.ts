@@ -1,6 +1,6 @@
 import { startFloor } from "../../sim/expedition";
 import { forwardCamp, type TownState } from "../../sim/town";
-import { cagePlan } from "../../sim/town/cage";
+import { journeyPlan } from "../../sim/town/cage";
 import { available, canDiscuss, clues, needsHeir, options, type Investigation } from "../../sim/town/investigations";
 import { preoccupied } from "../../sim/town/mood";
 import { ix } from "../game";
@@ -42,7 +42,7 @@ export function fieldPlan(t:TownState,q:Investigation){
   if(t.orders.rescue)return "Search orders are active. Review them before planning fieldwork.";
   const target=t.orders.targetFloor;
   if(target<q.floor)return "Current orders stop at floor "+target+".";
-  const {first}=startFloor(target,cagePlan(t).lift,forwardCamp(ix,t));
+  const {first}=startFloor(target,journeyPlan(ix,t).lift,forwardCamp(ix,t));
   if(first>q.floor)return "This route skips floor "+q.floor+". Target that floor directly.";
   return "Current orders include this floor. The crew still has to reach a room and return.";
 }

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.195 · Staffing the foothold** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.196–200 · Second Mine Cage, messages and emergency links**
+**M13.200 · Linking the foothold to town** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.201–205 · Permanent settlement and succession**
 
 ## M13 · A Guild That Endures
 
@@ -519,13 +519,24 @@ Only returning crews from floor 6 or deeper qualify. The dry store allows one cr
 
 These shifts use surface beds and normal food. A closed route suspends the benefits and automatic spending. Unstaffed facilities retain their original daily allowance. Permanent settlement and attacks targeting the foothold remain separate milestones.
 
+### M13.196–200 · Linking the foothold to town
+
+| M13 | Delivered |
+|---|---|
+| 196 | Build the signal line after the dry store for 950 gold and three working days. Both new projects share the station builders, require delivered materials and pause while the foothold is closed. |
+| 197 | The signal book keeps eight dated messages including deliveries, transfers, homeward check-ins and distress calls. Only known survivors awaiting a search can call for help. |
+| 198 | After the signal line and surface Mine Cage level 5, build the second cage for 4,200 gold over eight working days. Opt in to transfer on floor 5 and bypass consecutive held floors 6 and 7, stopping before the destination. |
+| 199 | Add 40 gold per booked round trip and one lower winch use. Service every ten transfers for two spare sets of iron bands. Use the same route for departure, return estimates, terrain, rescue timing and replay. |
+| 200 | Send two spare glowcaps once per known site below floor 5 to extend survivors’ deadlines by two nights. Confirm rescue, closure, fare fallback and save behaviour in [simulation tests](../src/sim/m13180.test.ts) and [browser checks](../scripts/footholdChecks.ts). |
+
+The two cages share the surface operating mode. A broken or open intermediate gateway stops the lower ride at the previous secured floor. The upper ride remains available independently. Freight still ends on floor 5. Emergency supplies buy time and a search is still required. Check the effect on late travel and gold in M13.221–225.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 196–200 | Explore a second Mine Cage, messages and emergency links to town. |
 | 201–205 | Let volunteers and specialists settle below permanently. Review renown beyond the last rank, succession and gifts that matter to individual veterans. |
 | 206–210 | Follow isolation, morale and separation from family. |
 | 211–215 | Test raids, broken supply lines, rescues and evacuation. Tie pressure to access and neglected threats. Keep forecasts, patrols and defence improvements meaningful even after day 200. Avoid a calendar penalty for cautious guilds. |

@@ -216,6 +216,7 @@ export class Expedition extends TripRescue {
     this.pathFloors = start.path;
     const time = this.ix.lib.time;
     if (start.cage) {
+      if(start.cage>5)this.emit("depart","At the floor 5 bell, the party changes to the second Mine Cage.");
       this.emit(
         "depart",
         `The party rides the cage down past ${start.cage === 1 ? "floor 1" : `floors 1 to ${start.cage}`}.`,

@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.196–200 · A bell below the Old Delve
+
+- Build a signal line in Pit → Foothold after the dry store. The signal book records deliveries, cage bookings, returning crews and calls for help.
+- Before sending a search party, use two spare glowcaps from the foothold to give known survivors below floor 5 two more nights. Each site can receive one delivery.
+- With the signal line and a level 5 surface Mine Cage, build and enable the second cage. Crews can change at floor 5 and ride past secured floors 6 and 7. A transfer costs 40 extra gold including return.
+- Check the fare and route before departure. Service the lower winch with two spare sets of iron bands after ten transfers. If the link goes down, booked returns are covered and new crews can still take the surface cage.
+
 ## M13.191–195 · Staffing the foothold
 
 - Open Pit → Foothold → Assign settlers. A worker can help one extra crew each day. Match a carpenter to the barracks, a healer to the infirmary or an armourer to the workshop to save the extra supply.
