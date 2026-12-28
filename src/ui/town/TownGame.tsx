@@ -747,6 +747,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           <button onClick={()=>openInbox()}>Inbox</button>
           <button onClick={()=>showFold("needs","needs-heading")}>News &amp; offers</button>
           <button onClick={()=>showFold("accounts","accounts-heading")}>Accounts</button>
+          <button onClick={()=>showFold("memorial","guild-calendar")}>Calendar</button>
           <button onClick={()=>showFold("memorial","memorial-heading")}>Memorial</button>
           {(!!town.settlement?.retired.length||Object.values(town.records).some(r=>r.dismissedHero))&&<button onClick={()=>showFold("memorial","guild-service")}>Service</button>}
           {!!earnedEndings(town).length&&<button onClick={()=>showFold("memorial","ending-archive")}>Endings</button>}

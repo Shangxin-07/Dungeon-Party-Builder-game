@@ -2,6 +2,40 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.146–150 · The guild year
+
+- **Journal → Calendar** shows the year and upcoming dates. Each year lasts 365 days. Orders, deadlines and saved birthdays keep their original dates.
+- Choose a Founding Day tradition. Ring the bell, read out the first shift or light lamps for the crews below. After a loss or breach the hall keeps a quiet watch.
+- Heroes mark years of service in their diaries. Four annual festivals bring back familiar faces from home without adding another decision or bill.
+
+## M13.141–145 · Passing on the trade
+
+- Open **Retirement & service** to see why a hero is thinking about settling down. Resurrection, deep service or a finished ambition at home can bring the target closer. Retirement stays optional.
+- A retired veteran can teach a less experienced adventurer. Pick the pupil at work or in the service panel and follow the lessons in **Growth**. Three safe returns earn a permanent +1 to the teacher’s speciality, or +3 morale for a refresher. Repairs pause training.
+- You can write to a dismissed hero and read their reply three days later. Heroes who fled and made it home can tell you what happened. Their companions still remember who ran.
+
+## M13.136–140 · Lives beyond the guild
+
+- A veteran may ask to help someone back home collect recipes, sing in the river choir or trade a button for a fiddle. Eight stories unfold over three visits each.
+- A local visit takes one day and a journey out of town takes two. Returning earns one trust. Missing the occasion costs one trust, and the next invitation remembers it.
+- Follow the same person through **Personality → Ambitions** or search the civilian directory by project. These requests share the existing leave calendar.
+
+## M13.131–135 · Old friends and second chances
+
+- Open **Relationships** to see how a pair met, fell out or made peace. Companions remember the last six milestones between them.
+- Friends with at least 12 shared returns can become old friends. Both write about it, sometimes rather differently.
+- Old friends can grow apart after at least 45 days on different crews and five successful delves each. Time on leave or recovering alone won’t do it.
+- Give estranged friends two safe delves together, or make time for a conversation at home and follow up with one safe delve. A rescue or revival can also bring them back together.
+- Rivals still need two safe delves. A desertion that cost a life takes four. Another friendship making news that day no longer costs a pair their progress.
+
+## M13.126–130 · Letters, familiar faces and town work
+
+- New applicants have three ways to tell each of twelve backstories. The guild remembers recent introductions even when you hire nobody.
+- Gear letters name the weak kit and explain what it means on the selected floor. Headings rotate through the journal.
+- Outstanding pay letters resume oldest first, at most one per morning. Waiting in the queue costs no decision time. You can still answer early from Payroll or the roster.
+- The Tavern serves eight menus and gives other companions a turn. New supper invitations are at least three weeks apart.
+- Contracts and petitions leave at least four days between postings. The same job waits four weeks, even if there’s nothing else on offer.
+
 ## M13.121–125 · Specialist traders and a week without income
 
 - Visit Town services from day 22. Spend the weekly trader visit on stock, a reservation, a fitted commission or rare materials. Returning from the required depth opens the last two choices.

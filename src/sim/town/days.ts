@@ -1,3 +1,5 @@
+import {calendarMorning} from "./calendar";
+import {friendsApart} from "./bondHistory";
 import { refill } from "./lineup";
 import { growingUp } from "./generations";
 import { breach } from "./breach";
@@ -485,13 +487,15 @@ function holdingOut(ix: Index, t: TownState, site: LostSite): void {
  */
 export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = new Set()): void {
   const r = ix.lib.town.raises;
-  // Only the newly invited speaker is staggered. Existing asks keep their own clocks.
-  const speaker=t.day-(t.sceneCounts?.raiseDay??-5)<(t.day>90?5:3)?undefined:t.roster
+  // Let a returning request take the next opening before inviting a new one.
+  const queued=t.roster.some(h=>h.raiseAsk?.deferred&&!away.has(h.id));
+  const speaker=queued||t.day-(t.sceneCounts?.raiseDay??-5)<(t.day>90?5:3)?undefined:t.roster
     .filter(h=>!away.has(h.id)&&!h.raiseAsk&&h.level>=h.payLevel+r.everyLevels)
     .sort((a,b)=>(b.level-b.payLevel)-(a.level-a.payLevel))[0];
   for (const h of t.roster) {
     if (away.has(h.id)) continue;
     if (h.raiseAsk) {
+      if(h.raiseAsk.deferred)continue;
       const waited = (h.raiseAsk.waited ?? 0) + 1;
       h.raiseAsk = { ...h.raiseAsk, waited };
       if (waited >= r.patienceDays) {
@@ -515,6 +519,22 @@ export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = n
     h.raiseAsk = { amount: r.amount, day: t.day, waited: 0 };
     news(t, `${h.name} (level ${h.level}) asks for ${raiseWords(h.raiseAsk)}.`);
   }
+}
+
+/** Returning crews can bring several outstanding letters at once. Preserve the
+ * original request, including its id and remaining days, until it resurfaces. */
+export function resumeRaises(t:TownState,previouslyAway:ReadonlySet<string>){
+  const away=awaySet(t);
+  const waiting=t.roster.filter(h=>h.raiseAsk&&!away.has(h.id)&&
+    (previouslyAway.has(h.id)||h.raiseAsk.deferred))
+    .sort((a,b)=>a.raiseAsk!.day-b.raiseAsk!.day);
+  if(!waiting.length)return;
+  const counts=t.sceneCounts??={};
+  const busy=counts.raiseDay===t.day-1||counts.payReturn===t.day;
+  for(const h of waiting)h.raiseAsk!.deferred=true;
+  if(busy)return;
+  delete waiting[0]!.raiseAsk!.deferred;
+  counts.payReturn=t.day;
 }
 
 /** "a raise of 1 gold a day", "half a share more of every haul". */
@@ -596,10 +616,13 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   tributeDay(ix,t,town);
   personalDay(ix,t,away);
   leaveDay(ix,t,h=>{quit(ix,t,h);reconcile(t);});
+  resumeRaises(t,away);
   homeLife(t,away);
   eveningDay(ix,t,names);
   townVisits(ix,t);
+  friendsApart(t);
   settlementDay(ix,t,town);
+  calendarMorning(t);
   growingUp(t);
   releaseCover(ix,t);
   maintain(ix,t);

@@ -19,20 +19,24 @@ export function diversify(ix: Index, t: TownState, h: Hero) {
   ];
   distinguishPortrait(h,visible);
   const counts = (t.sceneCounts ??= {});
+  // A new slate clears yesterday’s applicants. Remember the last few faces
+  // even when none were hired, without storing discarded heroes.
+  const serial=counts.originSerial=(counts.originSerial??0)+1;
   const choices = ix.lib.backstories
     .map((b) => {
       const active = visible.filter((x) => x?.backstory === b.id).length;
       return {
         id: b.id,
         active,
+        recent: Number(serial-(counts["seen/"+b.id]??-6)<=5),
         total: counts["origin/" + b.id] ?? 0,
         weight: b.weight * (b.alignments?.[h.alignment] ?? 1),
       };
     })
     .filter((b) => b.weight > 0)
-    .sort((a, b) => a.active - b.active || a.total - b.total);
+    .sort((a, b) => a.active - b.active || a.recent - b.recent || a.total - b.total);
   const first = choices[0]!;
-  const pool = choices.filter((x) => x.active === first.active && x.total === first.total);
+  const pool = choices.filter((x) => x.active === first.active && x.recent === first.recent && x.total === first.total);
   if (!pool.some((x) => x.id === h.backstory))
     h.backstory = pickWeighted(
       createRng(hashText(h.id + "|" + h.name + "|origin")),
@@ -40,6 +44,8 @@ export function diversify(ix: Index, t: TownState, h: Hero) {
       (x) => x.weight,
     ).id;
   counts["origin/" + h.backstory] = first.total + 1;
+  counts["seen/"+h.backstory]=serial;
+  h.originLine=draw(t,"origin-line/"+h.backstory,3);
   h.originDetail=draw(t,"origin-detail/"+h.backstory,5);
   return h;
 }

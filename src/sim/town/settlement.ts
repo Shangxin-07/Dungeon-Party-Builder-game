@@ -1,3 +1,5 @@
+import {formerMail,type Pupil} from "./succession";
+import {milestone,togetherAgain} from "./bondHistory";
 import {houseGuest} from "./civilians";
 import {draw,fragment} from "./episodes";
 import {preoccupied} from "./mood";
@@ -27,6 +29,7 @@ import {voice} from "./voice";
 export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
 export type Role=typeof roles[number];
 export type Retiree={
+  pupil?:Pupil;
   hero:Hero;role:Role;day:number;farewell?:string;
   reply?:string;gift?:string;guest?:{id:string;name:string;returns:number};
   reunion?:{day:number;visitor:string;name:string;text:string;count:number};
@@ -60,11 +63,13 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
   const a=t.companions.bonds[h.id]?.find(b=>b.id===x.id);
   const b=t.companions.bonds[x.id]?.find(b=>b.id===h.id);
   if(!sites.length||!a||!b||a.abandoned||b.abandoned)return false;
+  if(a.relationship==="estranged"||b.relationship==="estranged")return false;
+  delete a.apart;delete b.apart;
   const s=life(t);
   const site=sites[s.visits++%sites.length];
   const both=(n:number,title:string)=>[h,x].forEach(p=>nudgeMorale(ix,p,n,title,t.day));
   const free=!a.relationship&&!b.relationship;
-  const rival=()=>{a.relationship=b.relationship="rivals";a.truce=b.truce=0;};
+  const rival=()=>{a.relationship=b.relationship="rivals";a.truce=b.truce=0;for(const link of [a,b])milestone(t,link,"Rivalry at the "+ix.building(site!).name);};
   const say=(title:string,text:string)=>{memory(t,h,title,text);return true;};
   if(site==="tavern"){
     if(roll%4===0&&!s.careful&&Math.min(savings(t,h),savings(t,x))>=3){
@@ -85,7 +90,7 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
       nudgeMorale(ix,x,3,"Tavern champion",t.day);
       return say("The copper cup",x.name+" beat me at skittles. "+cupStory(t)+" "+x.name+" +3 morale.");
     }
-    if(free)a.relationship=b.relationship="friends";
+    if(free)togetherAgain(t,a,b,"Became friends at the Tavern");
     both(2,"A shared table");
     return say("A shared table",x.name+fragment(t,"shared-table",[
       " kept a seat for me by the fire. "," made room on the windowsill. We ate with our feet outside. ",
@@ -290,11 +295,25 @@ export function dreams(t:TownState){
 }
 export const workplace=(role:Role)=>role==="Blacksmith"?"blacksmith":role==="Innkeeper"?"tavern":"guild-hall";
 export const inviteAt=(h:Hero)=>5+hashText(h.name+h.id)%4;
-export function retireAt(t:TownState,h:Hero){
-  const goal=t.stories?.threads.some(q=>q.who===h.id&&q.stage==="done");
-  return Math.max(12,15+hashText(h.id+"/"+h.name)%6+(h.motivation==="glory"?3:0)
-    -(goal?2:0)-Math.min(3,h.injuries.length*2)-(h.morale<40?1:0));
+export function retirementPlan(t:TownState,h:Hero){
+  const base=15+hashText(h.id+"/"+h.name)%6;
+  const r=t.records[h.id];
+  const factors:{reason:string;change:number}[]=[];
+  const add=(reason:string,change:number)=>factors.push({reason,change});
+  if(h.motivation==="glory")add("Seeking glory",3);
+  if(h.level<5)add("Still learning the trade",3);
+  if((r?.deepest??0)>=5)add("Served at the Hearthstone or deeper",-2);
+  if(r?.returnsFromDeath?.length)add("Returned from death",-2);
+  if(t.stories?.threads.some(q=>q.who===h.id&&q.stage==="done"))add("Personal goal reached",-2);
+  if(h.injuries.length)add("Injuries",-Math.min(3,h.injuries.length*2));
+  if(h.morale<40)add("Low morale",-1);
+  const settled=(v:Pick<import("./people").Visit,"plan"|"returned"|"outcome">)=>v.plan?.step===2&&(v.returned||v.outcome==="missed");
+  if(t.personal?.requests?.[h.id]?.some(settled)||t.visitArchive?.byHero[h.id]?.some(settled))
+    add("A new chapter at home",-1);
+  const target=Math.max(12,Math.min(25,base+factors.reduce((sum,f)=>sum+f.change,0)));
+  return {base,factors,target};
 }
+export const retireAt=(t:TownState,h:Hero)=>retirementPlan(t,h).target;
 export const unfinished=(t:TownState,id:string)=>t.stories?.threads.filter(q=>
   (q.heir??q.who)===id&&q.stage!=="left"&&!q.finale&&q.chapter!=="closed")??[];
 export function obligations(t:TownState,h:Hero){
@@ -319,7 +338,7 @@ export function obligations(t:TownState,h:Hero){
   return list;
 }
 export function retireBlock(t:TownState,h:Hero,role:Role){
-  if(t.camp||t.closed||h.porter||trips(t,h)<retireAt(t,h))return "Needs "+retireAt(t,h)+" trips";
+  if(t.camp||t.closed||h.untrained||h.porter||trips(t,h)<retireAt(t,h))return "Needs "+retireAt(t,h)+" trips";
   const first=obligations(t,h)[0];
   if(first)return first.text;
   if(t.settlement?.retired.some(r=>r.role===role))return "Post filled";
@@ -327,8 +346,8 @@ export function retireBlock(t:TownState,h:Hero,role:Role){
 }
 export function successors(t:TownState,id:string){
   const bond=(p:Hero)=>t.companions.bonds[id]?.find(b=>b.id===p.id);
-  const score=(p:Hero)=>{const b=bond(p);return (p.roots?.sponsor===id?200:0)+(b?.connection?100:0)+(b?trust(b):0);};
-  return t.roster.filter(p=>p.id!==id&&!p.porter&&!awaySet(t).has(p.id)&&p.condition==="ok").sort((a,b)=>score(b)-score(a));
+  const score=(p:Hero)=>{const b=bond(p);return (b?.relationship==="student"?150:0)+ (p.roots?.sponsor===id?200:0)+(b?.connection?100:0)+(b?trust(b):0);};
+  return t.roster.filter(p=>p.id!==id&&!p.porter&&!p.untrained&&!awaySet(t).has(p.id)&&p.condition==="ok").sort((a,b)=>score(b)-score(a));
 }
 export function passOn(town:TownState,owner:string,to:string){
   const t=edit(town),q=t.stories?.threads.find(q=>q.who===owner);
@@ -420,7 +439,7 @@ export function visitRetiree(town:TownState,id:string,visitor:string){
   }[r.role];
   const shared=bond.rescues?" We still remember the rescue.":bond.returns?
     " We made it home together "+(bond.returns===1?"once":bond.returns+" times")+".":"";
-  const reply=bond.relationship==="rivals"?" We still disagree about who was braver.":
+  const reply=bond.relationship==="estranged"?" We had to learn how to talk to each other again.":bond.relationship==="rivals"?" We still disagree about who was braver.":
     h.alignment==="evil"?" I missed that stubborn bastard.":" I’d forgotten how much I missed those talks.";
   const text=r.hero.name+" "+lines[(count-1)%lines.length]+(count===1?shared:count===2?reply:"");
   r.reunion={day:t.day,visitor,name:h.name,text,count};
@@ -437,7 +456,7 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
   const friend=successors(t,id).find(x=>home.has(x.id));
   const bond=t.companions.bonds[id]?.find(b=>b.id===friend?.id);
   const line=role==="Innkeeper"?"I’ll leave a lamp lit until the last of you is home.":role==="Advisor"?"This time I’ll be the one reading the reports. Bring everyone back.":"I know where a blade breaks. I’ll make yours hold.";
-  const goodbye=bond?.relationship==="rivals"?"You’ll have to find someone else to argue with.":
+  const goodbye=bond?.relationship==="estranged"?"I wish we’d made time for that walk. You know where to find me.":bond?.relationship==="rivals"?"You’ll have to find someone else to argue with.":
     bond?.connection==="cousin"?"Family looks after family. I’ll make you proud.":
     bond?.rescues?"I’m here because you came back for me.":
     bond?.returns?"After "+bond.returns+(bond.returns===1?" trip":" trips")+" together, who’s going to watch my back?":
@@ -480,6 +499,7 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   const away=awaySet(t);
   const home=t.roster.filter(h=>!away.has(h.id));
   const crew=home.filter(h=>!h.porter);
+  formerMail(t);
   const callings=life(t).dreams=dreams(t);
   // Start the clock only for the hero actually featured in Morning orders.
   const notice=serviceNotice(t);

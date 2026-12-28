@@ -92,6 +92,7 @@ export interface Hero {
   favourite: string;
   /** Backstory id (M8.29): where they came from before the pit. Gives a small bonus. */
   originDetail?: number;
+  originLine?: number;
   backstory: string;
   /** Family name (M8.29). Logs use their first name alone. */
   surname: string;
@@ -124,7 +125,7 @@ export interface Hero {
    * the days they've spent in town since (days away don't count); missing on
    * saves from before M6.20, which read as 0.
    */
-  raiseAsk?: { amount: number; day: number; waited?: number; kind?: "share" };
+  raiseAsk?: { deferred?: boolean; amount: number; day: number; waited?: number; kind?: "share" };
   /**
    * A recruit who hasn't picked a class yet (M6): `stats` are their own,
    * before training, and `classId` is only the best fit. Hiring trains them.

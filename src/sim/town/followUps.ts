@@ -1,3 +1,4 @@
+import {DAYS_PER_YEAR} from "./year";
 import type { TownState } from "./state";
 import type { Need, Personal } from "./leave";
 import { revisit, pageant, type Visit } from "./people";
@@ -68,10 +69,10 @@ function next(t: TownState, history: readonly Visit[]) {
       (v.encore || age >= 13)
     ) {
       if (age < 13) add("wrist", v.day + 60);
-      if (age >= 15 && age < 18) add("heart", Math.max(v.day + 90, life.born + 15 * 365));
-      if (age === 18) add("graduation", Math.max(v.day + 120, life.born + 18 * 365));
+      if (age >= 15 && age < 18) add("heart", Math.max(v.day + 90, life.born + 15 * DAYS_PER_YEAR));
+      if (age === 18) add("graduation", Math.max(v.day + 120, life.born + 18 * DAYS_PER_YEAR));
     }
-    if (key === "wedding" && t.day <= v.day + 395) add("anniversary", v.day + 365);
+    if (key === "wedding" && t.day <= v.day + DAYS_PER_YEAR + 30) add("anniversary", v.day + DAYS_PER_YEAR);
     if (key === "bakery" && v.returned) add("loaf", v.returned + 45);
   }
   return candidates.sort((a, b) => a.due - b.due)[0];

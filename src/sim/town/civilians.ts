@@ -1,10 +1,11 @@
+import {DAYS_PER_YEAR} from "./year";
 import { hashText } from "../rng";
 import type { TownState } from "./state";
 import type { Household } from "./origins";
 import type { Person } from "./people";
 
 export type Home = { address: string; local: boolean };
-export type Life = { home: string; born: number; trade: string };
+export type Life = { home: string; born: number; trade: string; interest?:{title:string;day:number;chapter:number;attended:boolean} };
 
 const streets = ["Lamp Row", "Foundry Lane", "The Steps", "Copper Court", "Market Hill"];
 const villages = ["Alder Ford", "Low Fell", "Stonecross", "Reedbank", "Westmere"];
@@ -55,7 +56,7 @@ function settle(t: TownState, id: string, role: string, home: string, guest = fa
           : trades[roll(id + "/trade", trades.length)]!;
   return {
     home,
-    born: t.day - years * 365 - roll(id + "/birthday", 365),
+    born: t.day - years * DAYS_PER_YEAR - roll(id + "/birthday", DAYS_PER_YEAR),
     trade,
   };
 }
@@ -95,7 +96,7 @@ export function populateHomes(t: TownState) {
 }
 
 export function details(t: TownState, life: Life, day = t.day) {
-  const age = Math.floor((day - life.born) / 365);
+  const age = Math.floor((day - life.born) / DAYS_PER_YEAR);
   const work = age < 13 ? "schoolchild" : age < 18 ? "apprentice " + life.trade : life.trade;
   return { age, work, home: t.homes?.[life.home] };
 }

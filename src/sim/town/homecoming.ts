@@ -56,6 +56,7 @@ import { landAllKills } from "./launch";
 import { recordLoss, resolveLoss } from "./lossReport";
 import { note as lossNote } from "../chronicle";
 import { hearOfLoss } from "./lost";
+import {coachReturn} from "./succession";
 import { deserterReturns, grudgeHolders, holdGrudges } from "./deserters";
 
 /** Kills per hero in a trip. */
@@ -542,6 +543,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   const safe=result.outcome==="returned" && !result.deserters?.length &&
     o.heroes.every(id=>cameHome.some(h=>h.id===id));
   for(const h of cameHome) recordService(t,h.id,safe,result.deepestFloor);
+  if(safe)for(const h of cameHome)coachReturn(ix,t,h);
   const saved = recoverCivilian(t, o, cameHome.map(h => h.id));
   recogniseReturn(t,cameHome,result,saved?.name);
   for (const h of cameHome) tripOutlook(t,h,result.deeds,result,saved?.name);

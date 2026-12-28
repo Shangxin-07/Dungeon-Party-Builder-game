@@ -1,3 +1,4 @@
+import {atOdds,makeTime,talkBlock,truceNeeded} from "../../sim/town/bondHistory";
 import {coverTerms} from "./rotation";
 import {tieBetween,tieText} from "../../sim/ties";
 import {describePassives} from "../Heroes";
@@ -157,7 +158,7 @@ export function Memories({town,h,act}:MemoryProps) {
   return <details className="guild-plan small">
     <summary>Trust in you · {m.score>0?"+":""}{m.score} · {rows.length} {rows.length===1?"companion":"companions"}</summary>
     <TrustRecord town={town} h={h} act={act}/>
-    <Bonds town={town} h={h} rows={rows}/>
+    <Bonds town={town} h={h} act={act} rows={rows}/>
   </details>;
 }
 
@@ -191,14 +192,17 @@ export function together(town:TownState,h:Hero,peer:Hero,tie=tieBetween(ix,h,pee
   return effects;
 }
 
-export function Bonds({town,h,rows=companionsFor(town,h),visit}:MemoryProps & {
+export function Bonds({town,h,act,rows=companionsFor(town,h),visit}:MemoryProps & {
   rows?:ReturnType<typeof companionsFor>;visit?:(id:string)=>void
 }) {
   if(!rows.length)return <p>No ties or shared expeditions yet.</p>;
   return <>{rows.map(({id,peer,tie,bond:b})=>{
     const memorial=!peer&&town.memorial.find(m=>m.heroId===id);
     const retired=town.settlement?.retired.find(r=>r.hero.id===id);
-    const label=[tie?.tie.name,b?.relationship].filter(Boolean).join(" · ")||"Crewmate";
+    const estranged=b?.relationship==="estranged";
+    const canTalk=estranged&&peer&&!b.truce&&!!act;
+    const reason=canTalk?talkBlock(town,h,peer):undefined;
+    const label=[tie?.tie.name,b?.close&&b.relationship==="friends"?"Old friends":b?.relationship].filter(Boolean).join(" · ")||"Crewmate";
     const effects=peer?together(town,h,peer,tie):[];
     return <details className="bond-entry" key={id}>
       <summary>
@@ -210,6 +214,7 @@ export function Bonds({town,h,rows=companionsFor(town,h),visit}:MemoryProps & {
               {memorial?" · "+memorial.fate+" day "+memorial.day:retired?" · retired as "+retired.role:!peer?" · absent":""}
             </small>
             {retired?.reunion?.visitor===h.id&&<small>Visited day {retired.reunion.day} · {retired.reunion.text}</small>}
+            {b&&peer&&atOdds(b)&&<small className="warn">No companion cover · Reconcile {b.truce??0}/{truceNeeded(b)}</small>}
             {effects.map(line=><small className="pair-effect" key={line}>{line}</small>)}
           </span>
         </span>
@@ -220,7 +225,12 @@ export function Bonds({town,h,rows=companionsFor(town,h),visit}:MemoryProps & {
       {peer&&visit&&<button onClick={()=>visit(id)}>View {peer.name}’s history →</button>}
       {b&&<>
         {b.relationship==="mentor"&&<p>{b.learned?"Mastered "+b.learned:"Lessons together · "+(b.lessons??0)+"/3 successful delves"}</p>}
-        {b.relationship==="rivals"&&<p>Reconcile · {b.truce??0}/{b.abandoned?4:2} successful delves together</p>}
+        {peer&&atOdds(b)&&<p>{b.abandoned?"After desertion, only four safe delves can restore trust.":
+          estranged?"They’ve grown apart. Two safe delves together can bring them back.":"Two safe delves together can settle this rivalry."}
+          {" "}The whole crew must return. Surveys and retreats don’t count.</p>}
+        {canTalk&&<button className="btn" disabled={!!reason} onClick={()=>act(t=>makeTime(t,h.id,id))}>
+          Make time to talk · {reason??"Free · counts as the first step"}</button>}
+        {b.history?.map((e,i)=><p key={i}>Day {e.day} · {e.text}</p>)}
         {b.support&&<p>Day {b.support.day} · {b.support.reason}</p>}
         {b.connection&&<p>Introduced at the Tavern · {b.connection}</p>}
         {!!b.drinks&&<p>Celebrated together · +{b.drinks} trust</p>}

@@ -1,3 +1,4 @@
+import {DAYS_PER_YEAR} from "./year";
 import type { TownState, Outing } from "./state";
 import type { Evenings } from "./evenings";
 import type { NightWatch, PersonAtRisk } from "./safety";
@@ -50,7 +51,7 @@ export function breach(t: TownState, r: NightWatch, outcome: RaidReport["outcome
   const id = person.id;
   const visitor = t.evenings?.visitor?.hero.id === id ? t.evenings.visitor : undefined;
   const life = t.people?.[id]?.life ?? visitor?.hero.civilian;
-  const adult = life && t.day - life.born >= 18 * 365;
+  const adult = life && t.day - life.born >= 18 * DAYS_PER_YEAR;
   const fatal = adult && r.gap >= 18 && hashText(key + "/fate") % 3 === 0;
   const fate = fatal ? "killed" : "taken";
   const loss: Loss = {day:t.day, address, person, fate, reactions:{}};

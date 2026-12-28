@@ -1,3 +1,4 @@
+import {planTitle,availableContact} from "../../sim/town/lifePlans";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
 import {dreams,retireAt,retireBlock,savings,trips,unfinished} from "../../sim/town/settlement";
@@ -45,12 +46,21 @@ function Convictions({town,h,act}:Props) {
 
 function Ambitions({town,h}:Props) {
   const motive=ix.motivation(h.motivation);
+  const plans=visits(town,h.id).filter(v=>v.plan);
+  const latest=plans.at(-1);
+  const contact=latest?.personId&&town.people?.[latest.personId];
   const need=town.stories?.need;
   const role=!town.camp&&!town.closed&&!h.porter&&!h.untrained?dreams(town)[h.id]:undefined;
   const count=trips(town,h),goal=retireAt(town,h);
   return <section>
     <h3>Ambitions · {motive.name}</h3>
     <p>{motive.blurb}</p>
+    {latest?.plan&&contact&&<details className="guild-plan small">
+      <summary>{planTitle(latest.plan)} · {contact.name} · {latest.plan.step+1}/3</summary>
+      {!availableContact(town,contact.id)&&<p>Last recorded with {contact.name}</p>}
+      {plans.map(v=><p key={v.day}>Day {v.day} · {v.returned?"Attended":v.outcome==="granted"?"On leave":v.outcome??"Requested"}
+        <br/>{v.report??v.title}{v.letter&&<><br/>Day {v.letterDay} · {v.letter}</>}</p>)}
+    </details>}
     {need?.who===h.id&&<p><strong>Asked for</strong> · {needWords(need)} · day {need.day}</p>}
     {unfinished(town,h.id).filter(q=>q.stage!=="done"||q.chapter).map(q=>
       <details key={q.who}><summary>{tales[q.key].title}{q.heir&&" · from "+q.name}</summary>
@@ -101,7 +111,7 @@ export function RelationshipsPanel({town,h,act,visit}:Props & {visit?:(id:string
   return <div className="sheet-groups personal-panels">
     <section>
       <h3>Companions</h3>
-      <Bonds town={town} h={h} visit={visit}/>
+      <Bonds town={town} h={h} act={act} visit={visit}/>
       {!!recent?.length&&<details><summary>Recent stories · {recent.length}</summary>
         {recent.map((item,i)=><p key={i}><strong>Day {item.day} · {item.title}</strong><br/>{item.text}</p>)}
       </details>}

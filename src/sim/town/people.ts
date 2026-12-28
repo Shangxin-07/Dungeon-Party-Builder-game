@@ -1,3 +1,4 @@
+import {DAYS_PER_YEAR} from "./year";
 import { housePerson, populateHomes } from "./civilians";
 import { hashText } from "../rng";
 import type { TownState } from "./state";
@@ -19,6 +20,7 @@ export type Person = {
   parent?: string;
 };
 export type Connection = {
+  plan?:import("./lifePlans").Plan;
   alternate?:boolean;
   recovery?: import("./aftermath").RecoveryVisit;
   follow?: import("./followUps").FollowUp;
@@ -87,6 +89,7 @@ type Request = Connection & {
   relative?: string;
 };
 export function connect(t: TownState, id: string, q: Request, legacy = false) {
+  if(q.plan)return;
   const key = (q.storyId = storyKey(q));
   const f = t.families?.find((f) => f.members.includes(id));
   if (!f || q.personId) return;
@@ -186,7 +189,7 @@ export function revisit(
     day - first.day < 28 ||
     (t &&
       first.personId &&
-      day >= (t.people?.[first.personId]?.life?.born ?? Infinity) + 13 * 365) ||
+      day >= (t.people?.[first.personId]?.life?.born ?? Infinity) + 13 * DAYS_PER_YEAR) ||
     history.some((q) => q.encore) ||
     !(first.outcome === "granted" || first.outcome === "missed")
   )

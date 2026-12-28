@@ -101,16 +101,20 @@ export function offersDay(ix: Index, t: TownState, names: readonly string[]): vo
     if (!rng.chance(rules.chancePerDay + total(ix, t, "offerChance") / 100)) return undefined;
     const options = ix.lib.offers.filter((d) => canTurnUp(t, d));
     if (!options.length) return undefined;
-    // Rotate recurring town work. Keep the dice for caravans and visitors unchanged.
+    // A quiet day is preferable to immediately reissuing the same job.
     const fresh=options.filter(d=>{
       if(d.kind!=="contract"&&d.kind!=="petition")return true;
       const last=t.sceneCounts?.["job/"+d.id];
-      return last===undefined||t.day-last>=21;
+      return t.day-(t.sceneCounts?.townJobDay??-4)>=4 &&
+        (last===undefined||t.day-last>=28);
     });
-    return pickWeighted(rng, fresh.length?fresh:options);
+    return fresh.length?pickWeighted(rng,fresh):undefined;
   });
   if (!def) return;
-  if(def.kind==="contract"||def.kind==="petition")(t.sceneCounts??={})["job/"+def.id]=t.day;
+  if(def.kind==="contract"||def.kind==="petition"){
+    (t.sceneCounts??={})["job/"+def.id]=t.day;
+    t.sceneCounts.townJobDay=t.day;
+  }
   const hero = visitorHero(ix, t, def, names);
   const o: Offer = {
     id: `x${t.nextThingId++}`,

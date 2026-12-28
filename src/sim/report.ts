@@ -127,7 +127,7 @@ export function gearCheck(
   ix: Index,
   floor: number,
   party: readonly Hero[],
-  brief = false,
+  brief: boolean|"personal" = false,
 ): { hero: string; slot: "armor"|"weapon"; text: string }[] {
   const threat = floorThreat(ix, floor);
   if (!threat.hit) return [];
@@ -141,7 +141,8 @@ export function gearCheck(
       const what = worn ? `${h.name}'s ${worn}` : `${h.name}, with no armour,`;
       out.push({
         hero: h.id, slot:"armor",
-        text: `${what} won't stop much on floor ${floor}: a usual hit there is about ${usual}, and ${worn ? "it" : "they"} stop${worn ? "s" : ""} ${armor}.` + (brief ? "" : " Monsters tend to go for the thinnest armour they can reach."),
+        text: brief==="personal" ? `On floor ${floor} a typical hit lands for ${usual}. I can only stop ${armor} in the front row.` :
+          `${what} won't stop much on floor ${floor}: a usual hit there is about ${usual}, and ${worn ? "it" : "they"} stop${worn ? "s" : ""} ${armor}.` + (brief ? "" : " Monsters tend to go for the thinnest armour they can reach."),
       });
     }
     const ai = ix.cls(mainClass(h)).ai;
@@ -152,7 +153,10 @@ export function gearCheck(
       const weapon = h.equipment.weapon ? ix.item(h.equipment.weapon).name.toLowerCase() : "fists";
       out.push({
         hero: h.id, slot:"weapon",
-        text: `${h.name}'s ${weapon} will take about ${Number.isFinite(blows) ? Math.round(blows) : "too many"} hits to fell a usual foe on floor ${floor}.`,
+        text: brief==="personal" ? (Number.isFinite(blows)
+          ? `I’d need about ${Math.round(blows)} hits to drop an ordinary foe on floor ${floor}.`
+          : `I can barely scratch the armour on floor ${floor}.`) :
+          `${h.name}'s ${weapon} will take about ${Number.isFinite(blows) ? Math.round(blows) : "too many"} hits to fell a usual foe on floor ${floor}.`,
       });
     }
   }

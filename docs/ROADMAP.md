@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.125 · Specialist traders and commissions** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.126–130 · Repetition and request timing**
+**M13.150 · The guild year** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.151–155 · Population, housing, jobs and consumption**
 
 ## M13 · A Guild That Endures
 
@@ -341,17 +341,65 @@ Records begin at naming, acquisition or the first recorded use of an existing ar
 
 **Next playtest.** Track how often a trader earns the weekly sale over a local workshop and whether deep silver comes too cheaply for gate upgrades.
 
+### M13.126–130 · Dialogue and request timing · Complete
+
+| M13 | Change |
+|---|---|
+| 126 | Remember the last five new arrivals’ origins, including unsigned applicants. Rotate three introductions per origin separately from personal details. Keep existing heroes’ accounts intact. |
+| 127 | Draw gear headings from the least recently used in the journal. Name the kit and use the party preview’s armour and damage estimates. |
+| 128 | After leave or a delve, resume at most one waiting pay letter each morning, oldest first. A new pay letter takes that morning’s place. Preserve time left and allow early decisions in Payroll. |
+| 129 | Rotate eight supper menus, prefer a different pair and leave 21 days between invitations. Avoid mornings with new pay letters or town jobs. Existing invitations retain their terms. |
+| 130 | Separate contract and petition postings by four days and repeats by 28. Keep accepted deadlines, visitors and caravan eligibility intact. |
+
+**Next playtest.** Watch for backlogs when several crews return together. Check whether the longer gap between contracts leaves early guilds short of gold, and whether the same friends still dominate the Tavern.
+
+### M13.131–135 · Old friends and second chances · Complete
+
+| M13 | Change |
+|---|---|
+| 131 | Keep the six most recent milestones per companion, including the causes of quarrels and reconciliations. Existing saves begin recording new events without inventing past dates. |
+| 132 | Recognise old friends from 12 shared returns. Give both heroes a diary entry and space these moments at least a week apart. |
+| 133 | Count every qualifying return towards a truce, even if another pair spoke first. A casualty or desertion in the adventuring crew prevents progress. |
+| 134 | Old friends can grow apart once per pair after at least 45 days apart and five complete delves each on separate crews. Wait until both are fit and home, without an active promise between them. Limit new estrangements to one a week. |
+| 135 | Show progress in Relationships. Offer a conversation for the first step, a reunion through shared delves, and callbacks for rescues, grief and retirement. |
+
+**Consequences.** Estrangement suspends companion cover and ordinary requests to travel together. Family ties and trust in the guild master remain separate. Two intact delves restore a pair, or one after a conversation. A fatal desertion still requires four safe delves. Surveys, retreats and repeated processing of a report give no credit.
+
+**Next playtest.** Rotate established crews, then redistribute veterans between them. Watch for too many simultaneous estrangements, missed reconciliation prompts and repeated diary lines in a mature guild.
+
+### M13.136–140 · Complete
+
+| Milestone | Lives beyond the guild |
+| --- | --- |
+| 136 | Link a veteran to an existing relative or friend by identity. Respect family history, absence and recruitment. |
+| 137 | Give each motivation two three-part ambitions. Use each story once per guild. |
+| 138 | Use ordinary leave slots from day 60 after six trips. Space openings by 24 days across the guild and chapters by at least 36 days per hero. |
+| 139 | Let the civilian carry on when the hero misses a chapter. Preserve the decision, trust change, return and later letter across saves. |
+| 140 | Review past chapters under Personality → Ambitions and find projects in the civilian directory. Check interruptions, old visits and small screens. |
+
+### M13.141–145 · Complete
+
+| Milestone | Passing on the trade |
+| --- | --- |
+| 141 | Explain the optional 12–25 trip retirement target. Account for early training, depth, resurrection, health, morale and completed ambitions. |
+| 142 | Name a pupil at a retired hero’s workplace or under Retirement & service. Carry forward unfinished lessons with the same teacher. |
+| 143 | Advance on safe returns while the workplace is open. Show progress in Growth. Keep crew vacancies, inherited quests and teaching separate. |
+| 144 | Write to dismissed members and hear the accounts of deserters who made it home. Preserve grudges and the fate of the missing. |
+| 145 | Check retirement, replacement pupils, repairs, correspondence, save round trips and responsive service controls. |
+
+### M13.146–150 · Complete
+
+| Milestone | The guild year |
+| --- | --- |
+| 146 | Keep 365 days to a year for civilian ages, childhood milestones and weddings. Keep campaign days on deadlines and preserve the one-month tribute. |
+| 147 | Mark service anniversaries in diaries and the ledger. Give heroes a week to return home fit for the occasion. |
+| 148 | Hold Seed Fair, River Lights, Long Table and Night of Mending. Welcome familiar local civilians and wait for a quiet morning after loss or a breach. |
+| 149 | Choose the bell, the first shift roll or lamps for crews below on Founding Day. Keep a quiet watch during mourning. |
+| 150 | Show upcoming dates and the latest 24 observances in Journal → Calendar. Test multiple years, interrupted dates, saves and phone to 4K layouts. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
-
-| M13 | Wealth, equipment and lives |
-|---|---|
-| 126–130 | Track repetition across declined recruits and gear request headings. Stagger deferred raises, suppers and recurring contracts. |
-| 131–135 | Develop friendships, rivalries, estrangement and reconciliation over long careers. |
-| 136–140 | Revisit named family members, civilian lives, ambitions and trust. Make room for events important only to the hero. |
-| 141–145 | Tie retirement to experience and circumstances. Develop mentors, successors and contact with retired, dismissed or deserting members. |
-| 146–150 | Decide how days map to years. Test anniversaries, festivals and guild traditions against narrative continuity. Keep Evil heroes’ language intact. |
 
 | M13 | Settlement and optional underground outpost |
 |---|---|

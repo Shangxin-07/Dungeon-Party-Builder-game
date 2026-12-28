@@ -1,3 +1,4 @@
+import {atOdds} from "./bondHistory";
 import {credit} from "./settlement";
 import type {Index} from "../library";
 import type {Hero} from "../hero";
@@ -81,7 +82,7 @@ export function objection(ix:Index,t:TownState){
   const alone=h.pack.every(id=>!ix.item(id).tags.includes("heal"));
   const hurt=h.hp<maxHp(ix,h);
   if(!alone||(!hurt&&t.orders.retreat.kind!=="never"))return;
-  const b=t.companions.bonds[h.id]?.filter(b=>b.relationship!=="rivals"&&(b.rescues||b.revived||b.relationship||b.returns>=3))
+  const b=t.companions.bonds[h.id]?.filter(b=>!atOdds(b)&&(b.rescues||b.revived||b.relationship||b.returns>=3))
     .filter(b=>t.roster.some(x=>x.id===b.id&&readyAtHome(x,awaySet(t))))
     .sort((a,b)=>Number(b.relationship==="mentor")-Number(a.relationship==="mentor")||b.rescues-a.rescues||b.returns-a.returns)[0];
   const hard=hurt&&(t.orders.retreat.kind==="never"||h.hp*2<maxHp(ix,h)||opinion(t,h.id).score<0);

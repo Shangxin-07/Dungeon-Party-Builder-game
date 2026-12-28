@@ -1,3 +1,4 @@
+import {calendarChecks} from "./calendarChecks";
 import {recoveryChecks} from "./recoveryChecks";
 import {indexedChecks} from "./indexedChecks";
 import {storageChecks} from "./storageChecks";
@@ -193,6 +194,7 @@ try {
   await rotationChecks(page,loadTown);
   await developmentChecks(page,loadTown);
   await serviceChecks(page,loadTown);
+  await calendarChecks(page,loadTown);
   await discoveryChecks(page,loadTown);
   await spendingChecks(page,loadTown);
   await raidChecks(page,loadTown);

@@ -1,3 +1,4 @@
+import {milestone,togetherAgain} from "./bondHistory";
 import {fragment} from "./episodes";
 import { benefit, previousReading, shelf, type Reading } from "./books";
 import { note } from "../chronicle";
@@ -33,12 +34,17 @@ const suppers=[
   {dish:"Buy supper",cost:12,morale:4,quiet:"Quiet drink",rest:0,party:"Let them celebrate",result:"sang the roof off the Tavern"},
   {dish:"Share a pot of stew",cost:8,morale:3,quiet:"Take tea by the fire",rest:4,party:"Start a singing contest",result:"mopped the pot clean with bread"},
   {dish:"Order the Sunday roast",cost:18,morale:6,quiet:"Walk home together",rest:3,party:"Open the dance floor",result:"split the last roast potato"},
-  {dish:"Split a hot pie",cost:5,morale:2,quiet:"Sit on the back step",rest:5,party:"Call for a round of dice",result:"flipped a coin for the last bit of crust"}
+  {dish:"Split a hot pie",cost:5,morale:2,quiet:"Sit on the back step",rest:5,party:"Call for a round of dice",result:"flipped a coin for the last bit of crust"},
+  {dish:"Order smoked trout",cost:14,morale:5,quiet:"Sit out by the river",rest:6,party:"Invite the boatmen in",result:"saved the crisp ends for the cook’s cat"},
+  {dish:"Buy a board of cheese",cost:7,morale:3,quiet:"Borrow the snug",rest:3,party:"Set up the skittle pins",result:"argued over which end of the cheese was stronger"},
+  {dish:"Treat them to honey cakes",cost:10,morale:4,quiet:"Share the window seat",rest:4,party:"Hire the fiddler",result:"left sticky fingerprints on every mug"},
+  {dish:"Bring out the pepper broth",cost:6,morale:2,quiet:"Watch the embers",rest:6,party:"Challenge the miners to darts",result:"had to ask for a second jug of water"}
 ];
 type Event={menu?:number;favour?:"rest"|"bench";wasPaused?:boolean;paused?:number;checked?:number;remindOn?:number;volume?:number;day:number;kind:Kind;who:string;other?:string;title:string;text:string;
   social?:"argument"|"lesson"|"meal";roll:number;monster?:string;guest?:Hero;relation?:string;choices:string[];cost?:number};
 type Entry={day:number;title:string;text:string};
 export type Evenings={
+  lastTable?:string[];
   readings?: Record<number,Reading>;
   contacts?:NonNullable<Evenings["visitor"]>[];
   lastRelation?:string;
@@ -109,7 +115,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   }
   if(s.pending){
     const e=s.pending;
-    const present=[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id));
+    const overtaken=e.kind==="social"&&t.companions.bonds[e.who]?.some(b=>b.id===e.other&&b.abandoned);
+    const present=!overtaken&&[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id));
     if(present){
       const blocked=pauseReason(t,e);
       // Charge at most one decision day per morning. The first morning
@@ -122,19 +129,21 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       if(blocked||t.day<=eveningDue(e))return;
     }
     delete s.pending;
-    report(t,e.title,"The opportunity passed without a decision.");
+    report(t,e.title,overtaken?"The desertion put an end to those plans.":"The opportunity passed without a decision.");
   }
   if(t.day<(s.nextDay??s.last+4)||s.later)return;
   const rng=createRng(hashText("evening/"+t.seed+"/"+t.day));
   const fit=available(t).filter(h=>!preoccupied(t,h)&&!t.companions.requests.some(q=>!q.answered&&q.who===h.id));
   const veteran=fit.filter(h=>(t.records[h.id]?.trips??0)>0);
   if(!veteran.length)return;
-  const pairs=veteran.flatMap(h=>(t.companions.bonds[h.id]??[]).filter(b=>b.returns&&t.day-b.last<=2&&
+  const pairs=veteran.flatMap(h=>(t.companions.bonds[h.id]??[]).filter(b=>b.relationship!=="estranged"&&b.returns&&t.day-b.last<=2&&
     fit.some(x=>x.id===b.id)).map(b=>({h,b})));
   const loyal=veteran.filter(h=>opinion(t,h.id).score>=1);
   const friendly=veteran.filter(h=>opinion(t,h.id).score>=0 && (t.records[h.id]?.trips??0)>=2);
   const kinds:Kind[]=[];
-  if(tavern&&pairs.length&&t.day-(t.sceneCounts?.supperDay??-14)>=14)kinds.push("tavern");
+  const last=t.sceneCounts?.supperDay;
+  const busy=t.sceneCounts?.townJobDay===t.day||t.sceneCounts?.payReturn===t.day||t.sceneCounts?.raiseDay===t.day-1;
+  if(tavern&&pairs.length&&!busy&&(last===undefined||t.day-last>=21))kinds.push("tavern");
   if(library)kinds.push("library");
   if(!s.visitor&&t.roster.length<rosterSize(ix,t)&&t.day-(t.sceneCounts?.inviteDay??-16)>=16&&names.length&&friendly.length&&tavern)kinds.push("invite");
   if(loyal.length&&t.day-(t.sceneCounts?.lastFavour??-20)>=15)kinds.push("gift");
@@ -145,7 +154,9 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   const poolKinds=fresh.length?fresh:kinds.filter(k=>k!==s.recent.at(-1));
   const kind=s.recent.length&&poolKinds.length?rng.pick(poolKinds):kinds[0]!;
   if(kind===s.recent.at(-1)&&t.day-s.last<8)return;
-  const pool=kind==="social"?social.map(x=>x.h):kind==="tavern"?pairs.map(x=>x.h):kind==="invite"?friendly:kind==="gift"?loyal:veteran;
+  const otherTables=pairs.filter(({h,b})=>!s.lastTable?.includes(h.id)||!s.lastTable.includes(b.id));
+  const tables=otherTables.length?otherTables:pairs;
+  const pool=kind==="social"?social.map(x=>x.h):kind==="tavern"?tables.map(x=>x.h):kind==="invite"?friendly:kind==="gift"?loyal:veteran;
   const score=(h:Hero)=>(s.previous?.[kind]===h.id?-16:0)+(s.speakers.includes(h.id)?-10:0)+(kind==="library"&&h.motivation==="knowledge"?2:0)+
     (kind==="invite"?opinion(t,h.id).score:0)+(h.favourite===kind?1:0);
   const h=[...pool].sort((a,b)=>score(b)-score(a))[0]!;
@@ -187,7 +198,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     }
   }else if(kind==="tavern"){
     (t.sceneCounts??={}).supperDay=t.day;
-    const b=rng.pick(pairs.filter(x=>x.h===h)).b;
+    const b=rng.pick(tables.filter(x=>x.h===h)).b;
+    s.lastTable=[h.id,b.id];
     e.other=b.id;
     e.title=h.morale<35?"One quiet corner":"A round for the survivors";
     e.text=b.name+" saved us a table after floor "+b.floor+". "+(h.morale<35?"I don’t want to talk about what we saw. I just don’t want to be alone.":voice(h,"Could we raise a glass to everyone who made it home?","The fiddler wants to know how late we’re staying.","I won the bet. You’re buying."));
@@ -386,11 +398,19 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
     const x=t.roster.find(x=>x.id===e.other)!;
     const rivals=e.social==="argument"&&choice===1;
     const mentor=e.social==="lesson"&&!choice;
-    for(const [a,b] of [[h,x],[x,h]] as const){
-      const bond=t.companions.bonds[a.id]?.find(y=>y.id===b.id);
-      if(bond&&rivals)bond.truce=0;
-      if(bond&&(rivals||!choice))bond.relationship=rivals?"rivals":mentor?(a===h?"student":"mentor"):"friends";
-      if(!rivals)morale(a,mentor?3:1);
+    const a=t.companions.bonds[h.id]?.find(y=>y.id===x.id);
+    const b=t.companions.bonds[x.id]?.find(y=>y.id===h.id);
+    if(!a||!b||a.abandoned||b.abandoned)return town;
+    if(rivals){
+      for(const link of [a,b]){
+        link.truce=0;
+        link.relationship="rivals";
+        milestone(t,link,"Took sides · "+e.title);
+      }
+    }else{
+      if(mentor){a.relationship="student";b.relationship="mentor";}
+      else if(!choice)togetherAgain(t,a,b,e.social==="argument"?"Heard both sides · "+e.title:"Shared a table");
+      for(const p of [h,x])morale(p,mentor?3:1);
     }
     if(rivals)rememberMaster(t,h.id,1,"Took my side against "+x.name);
     result=h.name+" and "+x.name+(rivals?" are rivals. They won’t cover each other.":mentor?" practise as mentor and student. Both +3 morale.":choice?" both gain 1 morale.":" are friends. Both +1 morale and closer bonds.");

@@ -405,9 +405,9 @@ export function HeroCard({
             {h.raiseAsk.kind === "share"
               ? `${shareUnits(ix, h)} ${shareUnits(ix, h) === 1 ? "share" : "shares"}`
               : `${retainer(ix, h)} gold a day at home`}
-            ). They'll take silence as a no after{" "}
+            ). {h.raiseAsk.deferred?"Queued for the inbox. The deadline is paused.":<>They’ll take silence as a no after{" "}
             {Math.max(1, ix.lib.town.raises.patienceDays - (h.raiseAsk.waited ?? 0))} more {ix.lib.town.raises.patienceDays-(h.raiseAsk.waited??0)<=1?"day":"days"} in
-            town.
+            town.</>}
           </p>
           <button
             type="button"
@@ -732,7 +732,7 @@ export function CharacterSheet({town,hero:root,act,close,read,error,initialTab="
             {tasks.map(q=><button key={q.m.id} onClick={()=>read(q.m.id)}>{q.m.title}{q.due?" · day "+q.due:""} →</button>)}
             {locked?<p>Review requests when they return.</p>:!tasks.length&&!reconsider&&!relationships.length&&!h.raiseAsk&&!h.levelUps.length&&!pendingLeave(town).some(q=>q.id===h.id)&&<p>No decisions waiting.</p>}
             {!locked&&<>
-              {h.raiseAsk&&<p>{raiseWords(h.raiseAsk)} <button onClick={()=>act(t=>answerRaise(ix,t,h.id,true))}>Agree</button> <button onClick={()=>act(t=>answerRaise(ix,t,h.id,false))}>Refuse</button></p>}
+              {h.raiseAsk&&<p>{raiseWords(h.raiseAsk)} {h.raiseAsk.deferred&&"· deadline paused "} <button onClick={()=>act(t=>answerRaise(ix,t,h.id,true))}>Agree</button> <button onClick={()=>act(t=>answerRaise(ix,t,h.id,false))}>Refuse</button></p>}
               <TimeOff town={town} h={h} act={act}/>
             </>}
           </section>

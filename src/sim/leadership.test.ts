@@ -1,3 +1,4 @@
+import {hearAccount} from "./town/succession";
 /**
  * Leaders and command (M7.05, DESIGN.md §17.5).
  */
@@ -371,6 +372,12 @@ describe("in town", () => {
         const now = t.roster.find((x) => x.id === h.id);
         if (now) expect(now.grudges).toContain(d.id);
       }
+      expect(t.records[d.id]?.walkedHome?.floor).toBe(d.floor);
+      back.injuries=[];
+      const heard=hearAccount(t,d.id);
+      expect(heard.records[d.id]?.walkedHome?.words).toContain("Floor "+d.floor);
+      expect(heard.roster.map(h=>h.grudges)).toEqual(t.roster.map(h=>h.grudges));
+      expect(()=>hearAccount(heard,d.id)).toThrow();
       expect(t.lastTrip!.deserters?.map((x) => x.name)).toContain(d.name);
       return;
     }
