@@ -1,3 +1,4 @@
+import {atOdds} from "./bondHistory";
 import {preoccupied} from "./mood";
 import { approach, pursuits } from "./threads";
 import {note} from "../chronicle";
@@ -50,7 +51,7 @@ export function jointReturn(t:TownState,crew:Hero[],floor:number){
     const x=crew.find(x=>{
       const b=t.companions.bonds[h.id]?.find(b=>b.id===x.id);
       return x.id!==h.id&&t.records[x.id]&&!t.records[x.id]?.paired&&b&&!b.abandoned&&
-        b.relationship!=="rivals"&&(b.relationship||b.connection||h.backstory===x.backstory);
+        !atOdds(b)&&(b.relationship||b.connection||h.backstory===x.backstory);
     });
     if(!x)continue;
     const scene=draw(t,"joint",pairs.length);

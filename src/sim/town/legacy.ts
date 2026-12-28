@@ -1,3 +1,4 @@
+import {atOdds,oldFriends,milestone,togetherAgain,truceNeeded} from "./bondHistory";
 import {fragment,draw} from "./episodes";
 import {chosen} from "./routes";
 import {note} from "../chronicle";
@@ -30,7 +31,7 @@ export function memory(t:TownState,h:Hero,title:string,text:string){
   news(t,h.name+" · "+text,"story");
 }
 
-export function growTogether(ix:Index,t:TownState,home:Hero[]){
+export function growTogether(ix:Index,t:TownState,home:Hero[],intact=true){
   const counts=t.sceneCounts??={};
   for(const h of home){
     for(const b of t.companions.bonds[h.id]??[]){
@@ -51,11 +52,11 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
           memory(t,h,"The third lesson",friend.name+" let me take the lead today. "+
             (learned?"I knew the drill. +3 morale.":"I can do it on my own now. +1 "+skill+" permanently."));
         }
-      }else if([h,friend].some(x=>counts["bondDay/"+x.id]===t.day))continue;
-      else if(b.relationship==="rivals"&&h.id<friend.id){
+      }else if(atOdds(b)&&h.id<friend.id&&intact){
+        const estranged=b.relationship==="estranged";
         b.truce=(b.truce??0)+1;
         other.truce=b.truce;
-        const need=b.abandoned||other.abandoned?4:2;
+        const need=Math.max(truceNeeded(b),truceNeeded(other));
         if(b.truce>=need){
           if(need===4){
             delete b.abandoned;
@@ -63,8 +64,18 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
             h.grudges=h.grudges?.filter(id=>id!==friend.id);
             friend.grudges=friend.grudges?.filter(id=>id!==h.id);
           }
-          other.relationship=b.relationship="friends";
+          togetherAgain(t,b,other,need===4?"Forgiven after four safe delves":estranged?"Found their way back to each other":"Settled a rivalry");
+          note(t,friend.id,"I’m glad "+h.name+" and I can count on each other again.");
+          if([h,friend].some(x=>counts["bondDay/"+x.id]===t.day)){
+            note(t,h.id,"I can count on "+friend.name+" again.");
+            continue;
+          }
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
+          if(estranged){
+            memory(t,h,"Back in step",friend.name+" waited for me at the last stair. "+voice(h,
+              "We walked the rest together. I’ve missed that.","We picked up a conversation we started months ago.","I missed the stubborn bastard."));
+            continue;
+          }
           memory(t,h,"A truce",need===4?"Four trips since the desertion. "+friend.name+" stayed beside me every time. I can forgive that.":friend.name+[
             " held the lantern for me all the way out. Twice now. I’m done keeping score.",
             " waited for me at the last turning. I’d have walked straight past it.",
@@ -74,10 +85,14 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
             " saved the last joke for me. It was dreadful. I laughed anyway."
           ][draw(t,"truce",6)]+" We’ll cover each other again.");
         }
+      }else if([h,friend].some(x=>counts["bondDay/"+x.id]===t.day))continue;
+      else if(b.relationship==="friends"&&other.relationship==="friends"&&h.id<friend.id&&intact){
+        oldFriends(t,h,friend,b,other);
       }else if(!b.relationship&&!other.relationship&&b.returns>=4&&h.id<friend.id){
         if(h.alignment!==friend.alignment&&h.alignment!=="neutral"&&friend.alignment!=="neutral"&&b.returns>=4){
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
           other.relationship=b.relationship="rivals";
+          for(const link of [b,other])milestone(t,link,"Fell out over conflicting values");
           memory(t,h,"A falling out",friend.name+[
             " and I can’t agree who deserves saving.",
             " and I had it out over leaving the slowest behind.",
@@ -87,7 +102,7 @@ export function growTogether(ix:Index,t:TownState,home:Hero[]){
             " and I had words about pocketing a dead hand’s last coin."
           ][draw(t,"falling-out",6)]+" We won’t cover each other. Two clean delves together could mend this.");
         }else if(b.returns>=6){
-          other.relationship=b.relationship="friends";
+          togetherAgain(t,b,other,"Became friends on the way home");
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
           memory(t,h,"Old hands",friend.name+fragment(t,"friendship",[
             " left a place for me at the noisy end of the table."," took the long watch so I could finish a letter.",
@@ -154,6 +169,7 @@ export function tributeDay(ix:Index,t:TownState,previous:TownState){
     const risk=m.cause==="raid"?undefined:s.risks?.[id];
     const guilt=b?.revived?.day===t.day;
     const line=!h?"The guild remembers "+m.name+".":(guilt?m.name+" got me back on my feet. I couldn’t do the same for them. ":b?.relationship==="mentor"?"I still turn to "+m.name+" to check my grip. ":
+      b?.relationship==="estranged"?"I kept putting off that walk with "+m.name+". Now I can’t ask. ":
       b?.relationship==="rivals"?"I thought I wanted the last word with "+m.name+". I didn’t. ":
       q?"I’ve been sorting through "+m.name+"’s things. ":
       b?.returns===2?"Twice I walked home with "+m.name+". I kept looking back on the stairs today. ":
@@ -280,7 +296,7 @@ function mourn(ix:Index,t:TownState,v:Tribute,h:Hero,away:Set<string>){
   if(!v.grieved)return;
   if(!v.comforted&&t.day>=v.day+3){
     const friends=t.roster.filter(x=>!x.porter&&x.id!==h.id&&!away.has(x.id)&&x.condition==="ok"&&
-      !t.companions.bonds[h.id]?.some(b=>b.id===x.id&&b.relationship==="rivals"));
+      !t.companions.bonds[h.id]?.some(b=>b.id===x.id&&atOdds(b)));
     const x=friends.find(x=>t.companions.bonds[h.id]?.some(b=>b.id===x.id&&b.returns))??friends[0];
     if(x && !sharedWatch(ix,t,v,h,x)){
       v.comforted=t.day;
@@ -306,7 +322,7 @@ export function townVisits(ix:Index,t:TownState){
   const away=awaySet(t);
   const home=t.roster.filter(h=>readyAtHome(h,away));
   const pairs=home.flatMap(h=>home.filter(x=>x!==h&&t.companions.bonds[h.id]?.some(b=>
-    b.id===x.id&&b.returns>=2&&b.relationship!=="rivals")).map(x=>({h,x})));
+    b.id===x.id&&b.returns>=2&&!atOdds(b))).map(x=>({h,x})));
   if(!pairs.length)return;
   if(!s.nextVisit){s.nextVisit=t.day+3;return;}
   const fresh=pairs.filter(p=>p.h.id!==s.lastHost);

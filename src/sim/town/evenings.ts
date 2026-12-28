@@ -1,3 +1,4 @@
+import {milestone,togetherAgain} from "./bondHistory";
 import {fragment} from "./episodes";
 import { benefit, previousReading, shelf, type Reading } from "./books";
 import { note } from "../chronicle";
@@ -114,7 +115,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   }
   if(s.pending){
     const e=s.pending;
-    const present=[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id));
+    const overtaken=e.kind==="social"&&t.companions.bonds[e.who]?.some(b=>b.id===e.other&&b.abandoned);
+    const present=!overtaken&&[e.who,e.other].every(id=>!id||t.roster.some(h=>h.id===id));
     if(present){
       const blocked=pauseReason(t,e);
       // Charge at most one decision day per morning. The first morning
@@ -127,14 +129,14 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       if(blocked||t.day<=eveningDue(e))return;
     }
     delete s.pending;
-    report(t,e.title,"The opportunity passed without a decision.");
+    report(t,e.title,overtaken?"The desertion put an end to those plans.":"The opportunity passed without a decision.");
   }
   if(t.day<(s.nextDay??s.last+4)||s.later)return;
   const rng=createRng(hashText("evening/"+t.seed+"/"+t.day));
   const fit=available(t).filter(h=>!preoccupied(t,h)&&!t.companions.requests.some(q=>!q.answered&&q.who===h.id));
   const veteran=fit.filter(h=>(t.records[h.id]?.trips??0)>0);
   if(!veteran.length)return;
-  const pairs=veteran.flatMap(h=>(t.companions.bonds[h.id]??[]).filter(b=>b.returns&&t.day-b.last<=2&&
+  const pairs=veteran.flatMap(h=>(t.companions.bonds[h.id]??[]).filter(b=>b.relationship!=="estranged"&&b.returns&&t.day-b.last<=2&&
     fit.some(x=>x.id===b.id)).map(b=>({h,b})));
   const loyal=veteran.filter(h=>opinion(t,h.id).score>=1);
   const friendly=veteran.filter(h=>opinion(t,h.id).score>=0 && (t.records[h.id]?.trips??0)>=2);
@@ -396,11 +398,19 @@ export function chooseEvening(ix:Index,town:TownState,day:number,choice:number){
     const x=t.roster.find(x=>x.id===e.other)!;
     const rivals=e.social==="argument"&&choice===1;
     const mentor=e.social==="lesson"&&!choice;
-    for(const [a,b] of [[h,x],[x,h]] as const){
-      const bond=t.companions.bonds[a.id]?.find(y=>y.id===b.id);
-      if(bond&&rivals)bond.truce=0;
-      if(bond&&(rivals||!choice))bond.relationship=rivals?"rivals":mentor?(a===h?"student":"mentor"):"friends";
-      if(!rivals)morale(a,mentor?3:1);
+    const a=t.companions.bonds[h.id]?.find(y=>y.id===x.id);
+    const b=t.companions.bonds[x.id]?.find(y=>y.id===h.id);
+    if(!a||!b||a.abandoned||b.abandoned)return town;
+    if(rivals){
+      for(const link of [a,b]){
+        link.truce=0;
+        link.relationship="rivals";
+        milestone(t,link,"Took sides · "+e.title);
+      }
+    }else{
+      if(mentor){a.relationship="student";b.relationship="mentor";}
+      else if(!choice)togetherAgain(t,a,b,e.social==="argument"?"Heard both sides · "+e.title:"Shared a table");
+      for(const p of [h,x])morale(p,mentor?3:1);
     }
     if(rivals)rememberMaster(t,h.id,1,"Took my side against "+x.name);
     result=h.name+" and "+x.name+(rivals?" are rivals. They won’t cover each other.":mentor?" practise as mentor and student. Both +3 morale.":choice?" both gain 1 morale.":" are friends. Both +1 morale and closer bonds.");

@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.131–135 · Old friends and second chances
+
+- Open **Relationships** to see how a pair met, fell out or made peace. Companions remember the last six milestones between them.
+- Friends with at least 12 shared returns can become old friends. Both write about it, sometimes rather differently.
+- Old friends can grow apart after at least 45 days on different crews and five successful delves each. Time on leave or recovering alone won’t do it.
+- Give estranged friends two safe delves together, or make time for a conversation at home and follow up with one safe delve. A rescue or revival can also bring them back together.
+- Rivals still need two safe delves. A desertion that cost a life takes four. Another friendship making news that day no longer costs a pair their progress.
+
 ## M13.126–130 · Letters, familiar faces and town work
 
 - New applicants have three ways to tell each of twelve backstories. The guild remembers recent introductions even when you hire nobody.

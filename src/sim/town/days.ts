@@ -1,3 +1,4 @@
+import {friendsApart} from "./bondHistory";
 import { refill } from "./lineup";
 import { growingUp } from "./generations";
 import { breach } from "./breach";
@@ -618,6 +619,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   homeLife(t,away);
   eveningDay(ix,t,names);
   townVisits(ix,t);
+  friendsApart(t);
   settlementDay(ix,t,town);
   growingUp(t);
   releaseCover(ix,t);

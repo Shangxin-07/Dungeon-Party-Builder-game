@@ -101,7 +101,7 @@ export function RelationshipsPanel({town,h,act,visit}:Props & {visit?:(id:string
   return <div className="sheet-groups personal-panels">
     <section>
       <h3>Companions</h3>
-      <Bonds town={town} h={h} visit={visit}/>
+      <Bonds town={town} h={h} act={act} visit={visit}/>
       {!!recent?.length&&<details><summary>Recent stories · {recent.length}</summary>
         {recent.map((item,i)=><p key={i}><strong>Day {item.day} · {item.title}</strong><br/>{item.text}</p>)}
       </details>}

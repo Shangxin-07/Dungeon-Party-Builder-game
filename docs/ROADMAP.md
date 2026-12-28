@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.130 · Dialogue and request timing** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.131–135 · Friendships, rivalries and reconciliation**
+**M13.135 · Old friends and second chances** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.136–140 · Family, civilian lives and ambitions**
 
 ## M13 · A Guild That Endures
 
@@ -353,13 +353,26 @@ Records begin at naming, acquisition or the first recorded use of an existing ar
 
 **Next playtest.** Watch for backlogs when several crews return together. Check whether the longer gap between contracts leaves early guilds short of gold, and whether the same friends still dominate the Tavern.
 
+### M13.131–135 · Old friends and second chances · Complete
+
+| M13 | Change |
+|---|---|
+| 131 | Keep the six most recent milestones per companion, including the causes of quarrels and reconciliations. Existing saves begin recording new events without inventing past dates. |
+| 132 | Recognise old friends from 12 shared returns. Give both heroes a diary entry and space these moments at least a week apart. |
+| 133 | Count every qualifying return towards a truce, even if another pair spoke first. A casualty or desertion in the adventuring crew prevents progress. |
+| 134 | Old friends can grow apart once per pair after at least 45 days apart and five complete delves each on separate crews. Wait until both are fit and home, without an active promise between them. Limit new estrangements to one a week. |
+| 135 | Show progress in Relationships. Offer a conversation for the first step, a reunion through shared delves, and callbacks for rescues, grief and retirement. |
+
+**Consequences.** Estrangement suspends companion cover and ordinary requests to travel together. Family ties and trust in the guild master remain separate. Two intact delves restore a pair, or one after a conversation. A fatal desertion still requires four safe delves. Surveys, retreats and repeated processing of a report give no credit.
+
+**Next playtest.** Rotate established crews, then redistribute veterans between them. Watch for too many simultaneous estrangements, missed reconciliation prompts and repeated diary lines in a mature guild.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 131–135 | Develop friendships, rivalries, estrangement and reconciliation over long careers. |
 | 136–140 | Revisit named family members, civilian lives, ambitions and trust. Make room for events important only to the hero. |
 | 141–145 | Tie retirement to experience and circumstances. Develop mentors, successors and contact with retired, dismissed or deserting members. |
 | 146–150 | Decide how days map to years. Test anniversaries, festivals and guild traditions against narrative continuity. Keep Evil heroes’ language intact. |
