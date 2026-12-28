@@ -1,4 +1,5 @@
-import { armourRunes, forgeable, gearId, qualities, stateFor, weaponRunes, type Gear } from "../equipment";
+import {fittings,fits} from "../fittings";
+import { armourRunes, forgeable, smithable, gearId, qualities, stateFor, weaponRunes, type Gear } from "../equipment";
 import type { EquipSlot, Hero } from "../hero";
 import type { Index } from "../library";
 import { book, edit, news, useMaterials } from "./internal";
@@ -10,12 +11,12 @@ export function atForge(ix:Index,t:TownState) {
   const away = awaySet(t);
   const refs:ForgeRef[] = [];
   for (const h of t.roster) if (!away.has(h.id))
-    for (const slot of ["weapon","offhand","armor"] as const) {
+    for (const slot of ["weapon","offhand","armor","accessory"] as const) {
       const item = h.equipment[slot];
       if (item) refs.push({item,heroId:h.id,slot});
     }
   for (const item of new Set(t.stash)) refs.push({item});
-  return refs.filter(r=>forgeable(ix.item(r.item)));
+  return refs.filter(r=>smithable(ix.item(r.item)));
 }
 
 type Cost = Record<string,number>;
@@ -34,10 +35,16 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
       : missing ? "Need more "+ix.item(missing).name
       : t.gold<gold ? "Need "+(gold-t.gold)+" more gold" : undefined;
     const replaces = change.rune && g.rune!=="none" ? item.enchantment?.name??g.rune
-      : change.material && g.material!=="plain" ? g.material : undefined;
+      : change.material && g.material!=="plain" ? (fittings.find(f=>f.id===g.material)?.name??g.material) : undefined;
     const restored = change.quality!==undefined || change.material!==undefined;
     list.push({action,result:gearId({...g,...change,wear:restored ? 0 : change.wear??g.wear}),gold,cost,blocked,replaces});
   }
+  if(ref.slot!=="offhand" && smithable(item)){
+    const base=ix.item(g.base);
+    for(const f of fittings)if(fits(base,f) && g.material!==f.id)
+      add("Fit · "+f.name,{material:f.id},f.level,f.gold,f.cost);
+  }
+  if(!forgeable(item))return list;
   if (g.wear) add("Repair",{wear:0},1,2*g.wear,{});
   if(g.quality<4 && ref.slot!=="offhand" && (t.buildings.blacksmith??0)>=2)
     add("Commission a masterwork",{quality:4},2,975,{"mithril-ore":1,"deep-silver":1,"iron-ore":6});

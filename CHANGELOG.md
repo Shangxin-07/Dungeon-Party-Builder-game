@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.106–110 · Equipment and materials
+
+- Choose a heavier blow, faster handling or stronger spells at the Blacksmith. Rivet armour, line it with silk or ground it against fire. The Gear tab previews gains and losses before you spend.
+- Fit an accessory for appraisal, scouting or medicine. Each has a drawback. Accessories keep their original bonuses and never wear out.
+- One fitting replaces the current material finish. Quality and runes stay intact. Fitted weapons require the main hand.
+- Both previews show materials left over and warn when the purchase would cut into a gateway repair or upgrade. You can still go ahead.
+
 ## M13.101–105 · Guild finances and full packs
 
 - Town → Accounts shows cash flow over seven or thirty days, outstanding shares and how many nights of retainers the guild can cover with everyone home. New payments distinguish advances and equipment repairs.

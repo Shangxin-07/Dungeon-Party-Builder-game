@@ -12,6 +12,9 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
   start.buildings.blacksmith=2;
   start.gold=500;
   start.materials["iron-ore"]=5;
+  start.materials["deep-silver"]=1;
+  start.materials["votive-silver"]=2;
+  start.roster[0]!.equipment.accessory="quickstep";
   start.roster[0]!.equipment.weapon="sword~1~plain~precision~6";
   start.stash=["staff","ring-focus"];
   const t=addParty(ix,start);
@@ -85,6 +88,17 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     const gains=await sheet.locator(".compare-work table").innerText();
     assert.match(gains,/Spell power.*\+1/);
     assert.match(gains,/Attack.*\+1/);
+    await select.selectOption("Fit · Channelled");
+    const trade=await sheet.locator(".compare-work table").innerText();
+    assert.match(trade,/Spell power.*\+3/);
+    assert.match(trade,/Attack.*[-−]2/);
+    await check();
+    await sheet.locator(".loadout-slots button").nth(3).tap();
+    await select.selectOption("Fit · Assayer’s");
+    assert.match(await sheet.locator(".compare-work table").innerText(),/Appraisal.*\+15/);
+    await check();
+    await sheet.locator(".commit-gear").tap();
+    await sheet.getByText("Completed · Fit · Assayer’s").waitFor();
     await check();
     await sheet.getByText("Close",{exact:true}).tap();
     await page.locator(".destinations").getByText("Guild",{exact:true}).tap();

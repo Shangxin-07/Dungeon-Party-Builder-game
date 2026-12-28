@@ -1,3 +1,4 @@
+import {MaterialPreview} from "./MaterialPreview";
 import {plural} from "../Heroes";
 import {useRef,useState} from "react";
 import {EQUIP_SLOTS,type EquipSlot,type Hero} from "../../sim/hero";
@@ -92,7 +93,7 @@ export function Loadout({town,h,act,preview=false}:{town:TownState;h:Hero;act?:A
           {ix.floor(floor).identity?.advice}
           {[h,after].map((hero,i)=><p key={i}>{i?"After":"Now"} · {gearCheck(ix,floor,[hero],true).map(x=>x.text).join(" ")||"No gear warnings"}</p>)}
         </details>
-        {deal.cost&&Object.entries(deal.cost).map(([id,n])=><span key={id}>{n} {ix.item(id).name} ({town.materials[id]??0} held) </span>)}
+        {deal.cost&&<MaterialPreview town={town} cost={deal.cost} replaces={deal.replaces} result={deal.result}/>}
         {deal.blocked?<p className="warn">{deal.blocked}</p>:deal.gold>0&&<p className={left<due?"warn":""}>{left} gold left · {due} for wages and arrears</p>}
         {act&&<button className="commit-gear" disabled={!!deal.blocked} onClick={()=>{
           act(deal.apply);say("Completed · "+deal.label);choose("");reveal();

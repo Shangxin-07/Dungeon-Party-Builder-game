@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.105 · [Guild finances](M13.105.md)** · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.106–110 · Equipment and materials**
+**M13.110 · Equipment and materials** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.111–115 · Specialist manufacture and enchantments**
 
 ## M13 · A Guild That Endures
 
@@ -261,13 +261,38 @@ Browser recovery points share storage with their slot. Keep external backups. If
 
 **Carry forward.** Test equipment choices against the cost of keeping bands and silver for the next gate. The corrected eight-person seed 7 run finished with 116,771 gold after 1,000 days. Recheck that surplus with players who invest in gear before changing income. Protect early wages and small crews.
 
+### M13.106–110 · Equipment and materials · Complete
+
+| M13 | Delivered |
+|---|---|
+| 106 | Fit physical weapons for heavier hits or casting weapons for spell power. Both can trade attack for speed. Preserve primary gains at each quality step. |
+| 107 | Choose protection, stealth or fire resistance for armour. Compare capped resistance and skill totals on the character sheet. |
+| 108 | Fit an accessory for appraisal, scouting or medicine. Keep the underlying item and its bonuses. Accessories take no wear. |
+| 109 | Show stock after purchase in Gear and at the Blacksmith. Warn when a material drops below a specific gate’s repair or upgrade requirement. The player decides. |
+| 110 | Check previews against applied stats, spent materials and saved equipment. Exercise the mobile and desktop comparisons and prevent an off-hand swap from avoiding handling penalties. |
+
+A fitting occupies the material slot. Changing it clears wear, keeps quality and runes, and consumes the old finish. Fitted weapons need the main hand because second weapons contribute attack without the handling penalties. Existing gear and income rates are unchanged.
+
+| Fitting | Benefit | Cost in use | Smith level · gold · ingredients |
+|---|---|---|---|
+| Weighted | +3 attack | −4 accuracy, −2 initiative | 2 · 220 · 2 iron bands, 1 fang steel |
+| Channelled | +3 spell power | −2 attack, −2 initiative | 2 · 260 · 1 deep silver, 2 votive silver |
+| Swift | +5 initiative, +3 accuracy | −1 attack | 1 · 105 · 1 silk cord, 2 iron ore |
+| Riveted | +3 armour | −4 evasion, −10 stealth | 2 · 240 · 2 iron bands, 3 iron ore |
+| Silk-lined | +5 evasion, +10 stealth | −1 armour | 1 · 120 · 2 silk cord |
+| Grounded | +4 resist, +30% fire resistance | −3 initiative | 2 · 310 · 1 ward cog, 1 deep silver |
+| Assayer’s | +15 appraisal | −2 initiative | 1 · 140 · 1 deep silver |
+| Pathfinder’s | +12 scouting | −2 evasion | 1 · 130 · 1 silk cord, 1 beast fang |
+| Medic’s | +12 medicine, +2 spell power | −4 accuracy | 2 · 235 · 2 ash salt, 1 votive silver |
+
+**Next playtest.** With four bands in stock, riveting armour leaves two. A level 2 gate needs three to mend. Check whether waiting for the smith or risking the gate feels worthwhile. Check how often an Assayer’s accessory changes who values the haul, particularly as veterans approach the skill cap of 100.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 106–110 | Add meaningful weapon, armour, accessory and material trade-offs. Preserve primary stat gains. |
 | 111–115 | Explore specialist manufacture, advanced enchantments and counter-builds for deep floors. |
 | 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |
 | 121–125 | Test specialist traders, commissions and rare materials against the cost of surviving a bad week. |

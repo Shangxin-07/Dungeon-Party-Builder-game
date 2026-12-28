@@ -1,3 +1,4 @@
+import {fittings,fits,spellWeapon} from "./fittings";
 import type { ItemDef, Library, PassiveEffect } from "../content/types";
 
 export type Gear = NonNullable<ItemDef["gear"]>;
@@ -7,6 +8,7 @@ export const weaponRunes = ["precision","haste","thirst","embers"];
 export const armourRunes = ["ward","renewal","winter","antidote"];
 export const forgeable = (i:ItemDef) =>
   (i.slot==="weapon" || i.slot==="armor") && !i.tags.includes("makeshift");
+export const smithable = (i:ItemDef) => forgeable(i) || i.slot==="accessory";
 export const stateFor = (i:ItemDef):Gear => i.gear ?? {
   base:i.baseWeapon ?? i.id, quality:1, material:"plain", rune:i.enchantment?.id ?? "none", wear:0
 };
@@ -32,9 +34,11 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
     const quality = Number(q), wear = Number(w);
     const gear = {base,quality,material,rune,wear};
     const enchantment = weapon ? lib.enchantments.find(e=>e.id===rune) : undefined;
-    if (!forgeable(raw) || raw.baseWeapon || !qualities[quality] || !Number.isInteger(wear) ||
+    const fitting=fittings.find(f=>f.id===material);
+    const allowedMaterial=fitting ? fits(raw,fitting) : material==="plain" || treatments.includes(material);
+    if (!smithable(raw) || (raw.slot==="accessory" && (!fitting || quality!==1 || rune!=="none" || wear!==0)) || raw.baseWeapon || !qualities[quality] || !Number.isInteger(wear) ||
         wear<0 || wear>12 || gearId(gear)!==id ||
-        (material!=="plain" && !treatments.includes(material)) ||
+        !allowedMaterial ||
         (rune!=="none" && !enchantment && !(weapon?weaponRunes:armourRunes).includes(rune)))
       throw new Error("Unknown item id "+id);
     const passives:PassiveEffect[] = [...raw.passives??[]];
@@ -45,7 +49,7 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
     const grade = quality-1; // Common is the unmodified catalogue item.
     stat(main,grade-Math.floor(wear/6));
     if (weapon) {
-      if (raw.passives?.some(p=>p.type==="modifyStat" && p.stat==="spellPower" && p.amount>0))
+      if (spellWeapon(raw))
         stat("spellPower",grade);
       // Exceptional craftsmanship adds a single handling bonus, retained at Masterwork.
       if (quality>=3) {
@@ -53,6 +57,7 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
         if (raw.tags.includes("dagger")) stat("initiative",1);
       }
     }
+    if (fitting) passives.push(...fitting.effects);
     if (material==="iron") stat(weapon?"accuracy":"evasion",1);
     if (material==="steel") stat(main,1);
     if (material==="silver") {
@@ -95,7 +100,7 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
       passives.push({type:"resist",damageType:rune==="winter"?"fire":"poison",percent:35});
     const title = (s:string)=>s.charAt(0).toUpperCase()+s.slice(1);
     // Keep the original name of an already named metal item, e.g. Iron Sword.
-    const treatment = material!=="plain" && title(material);
+    const treatment = material!=="plain" && (fitting?.name ?? title(material));
     const treated = treatment && /^(Iron|Silver)\b/.test(raw.name)
       ? raw.name+" ("+treatment+" finish)" : [treatment,raw.name].filter(Boolean).join(" ");
     const name = [quality!==1 && qualities[quality],treated,rune!=="none" && "of "+(enchantment?.name??title(rune)),

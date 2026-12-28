@@ -1,3 +1,4 @@
+import {MaterialPreview} from "./MaterialPreview";
 import {showFold} from "../Fold";
 import {ordersFor} from "../../sim/town/delegation";
 import { useState } from "react";
@@ -59,14 +60,14 @@ export function Forge({town,act}:Props) {
   return <section id="reforge">
     <h4>Reforge & repair</h4>
     <Maintenance town={town} act={act}/>
-    <p className="small">Each item holds one material treatment and one rune. A trip with combat adds 1 wear.
+    <p className="small">Weapons and armour hold one finish and one rune. Fittings replace the finish. Accessories take one fitting and never wear out. A trip with combat adds 1 wear.
       At 6 and 12 wear you lose 1 attack or armour each time. Repairs, reforging and tempering clear wear. Inscribing a rune keeps wear.</p>
     {(town.buildings.blacksmith??0)>=2&&<p className="small">Blacksmith 3 can temper exceptional and masterwork gear with fang steel, ash salt and votive silver for an Oathbound finish.</p>}
     <div className="controls rune-options">
       <select aria-label="Forge item" value={ref?key:""} onChange={e=>{select(e.target.value);choose("");}}>
-        <option value="">Choose a weapon or armour</option>
+        <option value="">Choose a weapon, armour or accessory</option>
         {refs.map(r=><option key={JSON.stringify(r)} value={JSON.stringify(r)}>
-          {r.slot ? town.roster.find(h=>h.id===r.heroId)?.name+" · "+SLOT_NAMES[r.slot] : "Store room"} · {ix.item(r.item).name} · {stateFor(ix.item(r.item)).wear}/12 wear
+          {r.slot ? town.roster.find(h=>h.id===r.heroId)?.name+" · "+SLOT_NAMES[r.slot] : "Store room"} · {ix.item(r.item).name}{ix.item(r.item).slot!=="accessory"&&" · "+stateFor(ix.item(r.item)).wear+"/12 wear"}
         </option>)}
       </select>
       {ref && <select aria-label="Forge work" value={deal?action:""} onChange={e=>choose(e.target.value)}>
@@ -75,14 +76,12 @@ export function Forge({town,act}:Props) {
       </select>}
     </div>
     {ref && gear && <>
-      <p className="small">Current quality · {qualities[gear.quality]}</p>
+      {ix.item(ref.item).slot!=="accessory"&&<p className="small">Current quality · {qualities[gear.quality]}</p>}
       <Details id={ref.item}/>
       {ref.slot==="offhand" && <p className="small">Second weapons contribute attack and on-hit effects only.</p>}
       {deal && <>
-        <p className="small">After work · {stateFor(ix.item(deal.result)).wear}/12 wear</p><Details id={deal.result}/>
-        <p className="small">{deal.gold} gold {Object.entries(deal.cost).map(([id,n])=>
-          <span key={id}> · {n} {ix.item(id).name} ({town.materials[id]??0} held) · {ix.item(id).blurb}</span>)}</p>
-        {deal.replaces && <p className="warn">Permanently replaces {deal.replaces}.</p>}
+        <p className="small">After work{ix.item(ref.item).slot!=="accessory"&&" · "+stateFor(ix.item(deal.result)).wear+"/12 wear"}</p><Details id={deal.result}/>
+        <MaterialPreview town={town} cost={deal.cost} replaces={deal.replaces} result={deal.result}/>
         {deal.blocked ? <p className="warn">{deal.blocked}</p> :
           <p className={left<retainerBill(ix,town)+owedTotal(town)?"warn":"small"}>{left} gold left · {retainerBill(ix,town)+owedTotal(town)} needed for retainers and arrears</p>}
         <button disabled={!!deal.blocked} onClick={()=>{

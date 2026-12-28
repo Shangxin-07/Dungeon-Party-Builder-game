@@ -1,7 +1,7 @@
 import {knownAbilities} from "../../sim/abilities";
-import {baseDerived} from "../../sim/stats";
+import {baseDerived,resistance} from "../../sim/stats";
 import {DERIVED,STATS} from "../../content/types";
-import {forgeable,gearId,stateFor} from "../../sim/equipment";
+import {smithable,gearId,stateFor} from "../../sim/equipment";
 import {heroSheet,offhandWeapon,weaponAttackBonus,type Hero,type EquipSlot} from "../../sim/hero";
 import type {Index} from "../../sim/library";
 import {gearTags,moraleChanges} from "../../sim/morale";
@@ -12,11 +12,11 @@ import type {TownState} from "../../sim/town";
 
 export function gearOptions(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
   const old=h.equipment[slot];
-  const choices:{itemId?:string;label:string;gold:number;blocked?:string;apply:(town:TownState)=>TownState;cost?:Record<string,number>;result?:string}[]=[];
+  const choices:{itemId?:string;label:string;gold:number;blocked?:string;apply:(town:TownState)=>TownState;cost?:Record<string,number>;replaces?:string;result?:string}[]=[];
   if(old){
     const ref={heroId:h.id,item:old,slot};
-    if(forgeable(ix.item(old)) && !t.camp)for(const deal of offers(ix,t,ref)){
-      if(deal.action!=="Repair"&&!deal.action.startsWith("Reforge")&&!deal.action.startsWith("Commission"))continue;
+    if(smithable(ix.item(old)) && !t.camp)for(const deal of offers(ix,t,ref)){
+      if(!deal.action.startsWith("Fit · ")&&deal.action!=="Repair"&&!deal.action.startsWith("Reforge")&&!deal.action.startsWith("Commission"))continue;
       choices.push({...deal,label:deal.action,apply:town=>forge(ix,town,ref,deal.action)});
     }
   }
@@ -60,7 +60,8 @@ function totals(ix:Index,h:Hero){
   for(const skill of ix.lib.skills)values[skill.name]=s.skills[skill.id]!;
   for(const p of s.passives){
     const k=p.type==="resist"?p.damageType+" resist %":p.type==="bonusVsTag"?"vs "+p.tag+" %":undefined;
-    if(k && (p.type==="resist"||p.type==="bonusVsTag"))values[k]=(values[k]??0)+p.percent;
+    if(k && p.type==="resist")values[k]=resistance(s.passives,p.damageType);
+    if(k && p.type==="bonusVsTag")values[k]=(values[k]??0)+p.percent;
   }
   const off=offhandWeapon(ix,h);
   if(off){

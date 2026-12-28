@@ -1,3 +1,4 @@
+import {fittings} from "./fittings";
 import {distinctions, type Distinction} from "./distinctions";
 /**
  * Heroes: the persistent state of a party member between fights, including
@@ -311,6 +312,8 @@ export function cantOffhand(ix: Index, hero: Hero, itemId: string): string | und
   const item = ix.item(itemId);
   if (item.slot === "offhand") return undefined;
   if (item.slot !== "weapon") return "That doesn't go in the off hand.";
+  if (item.gear && fittings.some(f=>f.id===item.gear?.material))
+    return "Fitted weapons require the main hand.";
   if (offhandPercent(ix, hero, item) === undefined)
     return `${hero.name} can't fight with ${item.name.toLowerCase()} in the off hand.`;
   const main = hero.equipment.weapon ? ix.item(hero.equipment.weapon) : undefined;
