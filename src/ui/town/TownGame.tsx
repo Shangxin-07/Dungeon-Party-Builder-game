@@ -1,3 +1,4 @@
+import { branches } from "../../sim/town/specialisations";
 import {captive} from "../../sim/town/breach";
 import {warning} from "../../sim/town/safety";
 import {Morning} from "./Morning";
@@ -760,6 +761,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           <button onClick={()=>pickTab("debrief")}>Expedition reports</button>
         </>:<>
           <button onClick={()=>showFold("townmap","townmap-heading")}>Map</button>
+          <button onClick={()=>showFold("folk","folk-heading")}>Townsfolk</button>
           <button onClick={()=>showFold("market","market-heading")}>Market</button>
           <button onClick={()=>showFold("delegation","delegation-heading")}>Delegation</button>
           <button onClick={()=>showFold("buildings","buildings-heading")}>Buildings</button>
@@ -961,7 +963,7 @@ export function TownBar({
         </span>
       ) : null}
       {town.camp ? <span>At the mining camp</span> : <RenownBadge town={town} />}
-      {town.construction.map(c=><span key={c.building}>{ix.building(c.building).name} · {c.daysLeft}d left</span>)}
+      {town.construction.map(c=><span key={c.building+(c.repair?"-repair":"")}>{ix.building(c.building).name}{c.specialisation && " · "+branches[c.specialisation].name} · {c.daysLeft}d left</span>)}
       <StoreChips town={town} />
       </section>
       {town.outings.map((o) => {

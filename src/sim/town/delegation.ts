@@ -1,6 +1,7 @@
 import {incoming,productionPlan,validProduction,type Production} from "./production";
 import {upkeep} from "./services";
-import {startJob} from "./workshops";
+import {assignCover,coverPlan,coverWords} from "./benchCover";
+import {startJob,releaseQueueCover} from "./workshops";
 import type {Index} from "../library";
 import {TownError,type TownState} from "./state";
 import {book,edit} from "./internal";
@@ -8,6 +9,7 @@ import {buyPrice,owedTotal,retainerBill,shopStock,standing} from "./read";
 import {repairPlan,serviceRepairs} from "./forge";
 
 export type Orders={
+  coverQueues?:boolean;
   production?:Production;
   wear:0|1|6|12;
   targets:Record<string,number>;
@@ -30,7 +32,7 @@ export function ordersFor(t:TownState):Orders|undefined {
 export const supplies=(ix:Index)=>ix.lib.items.filter(i=>i.slot==="consumable"&&i.value>0);
 const whole=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export function validOrders(ix:Index,o:Orders){
-  return [0,1,6,12].includes(o.wear)&&whole(o.reserve)&&
+  return (o.coverQueues===undefined||typeof o.coverQueues==="boolean") && [0,1,6,12].includes(o.wear)&&whole(o.reserve)&&
     (o.limit===undefined||whole(o.limit))&&
     (o.weekLimit===undefined||whole(o.weekLimit))&&
     validProduction(ix,o.production??{})&&!!o.targets&&Object.entries(o.targets).every(([id,n])=>
@@ -109,23 +111,29 @@ export function orderPlan(ix:Index,t:TownState,o:Orders,once=false){
   const crafting=repairs.reduce((sum,p)=>sum+p.price,0);
   const cost=budget-left;
   const limited=production.some(p=>p.reason==="Outside the remaining budget")||(smith&&jobs.length>repairs.length)||lines.some(l=>l.available&&l.count<l.need);
-  return {production,batches,workshopGold,...funds,hold,budget,jobs,repairs,smith,lines,crafting,cost,
+  const cover=o.coverQueues&&!stopped?coverPlan(ix,t):[];
+  return {cover,production,batches,workshopGold,...funds,hold,budget,jobs,repairs,smith,lines,crafting,cost,
     reason:limited&&!stopped?funds.constraint:undefined};
 }
 
 // Run after wages and arrivals. One ledger row per day keeps same-day manual
 // runs and settings changes inside the same allowance.
 export function maintain(ix:Index,t:TownState,once=false){
+  releaseQueueCover(ix,t);
   const o=ordersFor(t);
   if(!o||t.camp||t.closed||o.paused||o.skipDay===t.day||!validOrders(ix,o))return;
   const plan=orderPlan(ix,t,o,once);
-  if(!plan.cost&&!plan.batches.length)return plan;
+  if(!plan.cost&&!plan.batches.length&&!plan.cover.length)return plan;
   const log=t.delegationLog??=[];
   let row=log.find(l=>l.day===t.day);
   if(!row){
     row={day:t.day,repairs:0,crafting:0,bought:0,items:{}};
     log.unshift(row);
     log.length=Math.min(7,log.length);
+  }
+  if(plan.cover.length){
+    assignCover(ix,t,plan.cover);
+    (row.cover??=[]).push(...plan.cover.map(c=>coverWords(ix,c)));
   }
   serviceRepairs(t,plan.repairs);
   row.repairs+=plan.repairs.length;

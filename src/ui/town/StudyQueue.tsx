@@ -11,7 +11,7 @@ export function StudyQueue({town:t,act,options,queue,followers}:{
   const choices=options.filter(o=>!queue.some(q=>q.entry.id===o.topic.id));
   const selected=queue.find(q=>!q.blocked);
   const paused=t.research.paused;
-  const rate=followers.reduce((n,h)=>n+studyRate(ix,h),0);
+  const rate=followers.reduce((n,h)=>n+studyRate(ix,h,t),0);
   const working=researchDesks(ix,t)>0;
   const message=!working?"Requires a working Library":paused?"Queue paused · Manual assignments continue":
     !selected?"Waiting for evidence or study · Add the missing monster when available":

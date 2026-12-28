@@ -1,20 +1,18 @@
-import {ambition} from "../../sim/town/residents";
-import { enlist, residents } from "../../sim/town/residents";
-import { hirePrice } from "../../sim/town/roster";
-import { askConfirm } from "../Confirm";
+import {activeHands,buyFood,foodOrder,productiveSlots,supplies} from "../../sim/town/folk";
+import {residents} from "../../sim/town/residents";
+import {qualified,trades,lessonsNeeded} from "../../sim/town/professions";
+import {ResidentCard} from "./ResidentCard";
 /**
  * Townsfolk (M7.15, DESIGN.md §18.1b): how many, housing and food, what they
  * pay, why no more are coming, and who works where. Worked out in
  * src/sim/town/folk.ts; rules are content (content/townsfolk.ts).
  */
-import { Fold } from "../Fold";
+import { Fold,showFold } from "../Fold";
 import {
   folkAt,
   folkIdle,
   folkJobs,
   folkRoom,
-  foodGrown,
-  housing,
   jobName,
   setFolkJob,
   whyNoSettlers,
@@ -26,9 +24,13 @@ import type { Act } from "./shared";
 export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
   const rules = ix.lib.townsfolk;
   const folk = town.folk;
-  const room = housing(ix, town);
-  const grown = foodGrown(ix, town);
-  const eaten = folk.count * rules.eats;
+  const plan=supplies(ix,town);
+  const {beds:room,grown,eaten}=plan;
+  const settlers=residents(ix,town);
+  const working=activeHands(ix,town,settlers);
+  const specialists=settlers.filter(r=>Object.keys(trades).some(id=>qualified(r,id))).length;
+  const learners=settlers.filter(r=>r.training).length;
+  const order=foodOrder(ix,town);
   const why = whyNoSettlers(ix, town);
   const idle = folkIdle(town);
   const jobs = folkJobs(ix, town);
@@ -38,58 +40,62 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
       title="Townsfolk"
       summary={
         room || folk.count
-          ? `${folk.count}/${room} settlers, ${idle} idle, food ${folk.food} (${grown - eaten >= 0 ? "+" : ""}${grown - eaten}/day), ${folk.count * rules.tax} gold a day in tax`
+          ? `${folk.count}/${room} settlers, ${idle} idle, food ${folk.food} (${grown - eaten >= 0 ? "+" : ""}${grown - eaten}/day), ${folk.count * plan.tax} gold tax tonight`
           : "build Cottages and a Farm"
       }
     >
-      <p className="small muted">
-        Settlers come when the pit has been held for {rules.safeDays} days and there's housing
-        (Cottages) and food for one more (the Farm). Each eats {rules.eats} food a day and pays{" "}
-        {rules.tax} gold in tax, {rules.marketDay} more on market days (every {rules.marketEvery}{" "}
-        days, with a Market). Cover ends when the hero returns or recovers. They can work the salvage crew, the lookout and workshop benches, in
-        whatever room the heroes leave, but never the barricade or the dungeon. A raid that gets
-        through sends {Math.round(rules.fleeOnRaid * 100)}% of them packing; a town without food
-        loses one a day.
-      </p>
-      <p className="small">
-        <strong>{folk.count}</strong> of {room} homes taken. Food: <strong>{folk.food}</strong> in
-        store (holds {rules.foodStore}), {grown} grown and {eaten} eaten a day.{" "}
-        {why ? <span className="muted">{why}</span> : <span>More may come any day.</span>}
-      </p>
+      <div className="folk-overview">
+        <section>
+          <h3>Cottages</h3>
+          <strong>{folk.count} settlers · {room} beds</strong>
+          <p>Homes and harvest can support {plan.sustainable} settlers.</p>
+          <p>{why??"More may come any day."}</p>
+          {!!plan.displaced&&<p className="warn">{plan.displaced} in emergency shelter. {town.day>=plan.leave!?"One leaves tonight.":"Departures start at the end of day "+plan.leave+"."}</p>}
+          <button className="btn" onClick={()=>showFold("buildings","building-cottages")}>{town.damaged.includes("cottages")?"Repair":"Review"} Cottages</button>
+        </section>
+        <section>
+          <h3>Food stores</h3>
+          <strong>{folk.food}/{rules.foodStore} food · {grown} grown · {eaten} eaten daily</strong>
+          {plan.shortage!==undefined&&plan.shortage<town.day+7?
+            <p className="warn">{plan.shortage===town.day?"Short tonight":"First shortage on day "+plan.shortage}. One settler leaves each hungry night.</p>:
+            <p>In seven nights · {plan.week} food at this rate.</p>}
+          <button className="btn" onClick={()=>showFold("buildings","building-farm")}>{town.damaged.includes("farm")?"Repair":"Review"} Farm</button>
+          {!!order.amount&&<div>
+            <button className="btn" disabled={!!order.block} onClick={()=>act(t=>buyFood(ix,t))}>Buy {order.amount} food · {order.price} gold</button>
+            <div className="small">{order.block??"Market delivery · "+(town.gold-order.price)+" gold left"}</div>
+          </div>}
+        </section>
+        <section>
+          <h3>Employment</h3>
+          <strong>{working.size} working · {folk.count-idle-working.size-learners} waiting · {learners} learning · {idle} unassigned</strong>
+          <p>Tax tonight · {plan.tax*folk.count} gold if everyone stays.</p>
+          <p>One garden plot per Farm level. Each worker grows {rules.gardenYield} extra food daily.</p>
+        </section>
+      </div>
+      <details className="small">
+        <summary>How the settlement works</summary>
+        <p>Settlers need a bed, food and {rules.safeDays} quiet days after a breach. Each eats {rules.eats} food a day and pays {rules.tax} gold, plus {rules.marketDay} every {rules.marketEvery} days with an open Market. Guild members and visiting families have separate arrangements.</p>
+        <p>A breach drives away {Math.round(rules.fleeOnRaid*100)}% of settlers. Emergency shelter buys {rules.shelterNights} nights to repair damaged Cottages. Restoring housing stops departures.</p>
+        <p>Heroes have first call on posts and benches. A settler waiting on materials or an order keeps the assignment. Only working shifts count towards training.</p>
+      </details>
       {folk.count ? (
         <>
-          <p className="small">{idle ? `${idle} with nothing to do.` : "Everyone has a job."}</p>
           <details className="small">
-            <summary>Meet the settlers · work and recruitment</summary>
-            {residents(ix,town).map(({hero:h,preferred,job,neighbour,shared=0,rivalry,shifts=0})=>{
-              const price=hirePrice(ix,town,h);
-              const role=ix.cls(h.classId).name;
-              const want=h.alignment==="good"?"I’d like to help at":h.alignment==="evil"?"Put me in charge of":"I know my way around";
-              return <p key={h.id}><strong>{h.name}</strong> · {h.alignment} · {job?jobName(ix,job):"idle"}<br/>
-                “{want} the {jobName(ix,preferred)}. {shifts>=5?"I earned my place as":"I’m training to be"} { /^(a|e|i|o|u)/.test(ambition(preferred))?"an":"a"} {ambition(preferred)}.” · {shifts}/5 shifts
-                {neighbour&&<span><br/>{rivalry?"Rival":"Friend"} · {town.folk.residents?.find(x=>x.hero.id===neighbour)?.hero.name} · Cart project {shared}/4 days both working</span>}
-                {!job && jobs.includes(preferred) && folkRoom(ix,town,preferred)>folkAt(town,preferred) &&
-                  <button className="link" onClick={()=>act(t=>{
-                    const locals=residents(ix,t);
-                    const local=locals.find(r=>r.hero.id===h.id)!;
-                    local.job=preferred;
-                    const next=setFolkJob(ix,t,preferred,folkAt(t,preferred)+1);
-                    next.folk.residents=locals;
-                    return next;
-                  })}>Assign {h.name}</button>}{" "}
-                <button className="btn small" onClick={async()=>{
-                  if(await askConfirm({message:"Train "+h.name+" as a "+role+" for "+price+" gold? They leave the Cottages and join the roster without gear."+(job?" This frees a place at the "+jobName(ix,job)+".":""),ok:"Enlist"}))
-                    act(t=>enlist(ix,t,h.id));
-                }}>Train {h.name} · {price} gold</button></p>;
-            })}
+            <summary>Meet the settlers · {specialists} qualified · {learners} learning · work and recruitment</summary>
+            <p>Work five shifts in a preferred trade to qualify. Other trades take eight shifts alone, earning half a lesson each shift. Services then apply automatically while working in that trade.</p>
+            <p>A specialist can teach one unassigned neighbour a different trade in {lessonsNeeded} working shifts. Apprentices still need food and a bed. They shadow the teacher without taking a bench or producing goods. Assign them after graduation.</p>
+            <div className="resident-cards">
+              {settlers.map(r=><ResidentCard key={r.hero.id} town={town} act={act} r={r} locals={settlers} working={working} jobs={jobs} room={room}/>)}
+            </div>
           </details>
           <ul className="small folk-jobs">
             {jobs.map((job) => {
               const n = folkAt(town, job);
+              const workingNow=Math.min(n,productiveSlots(ix,town,job));
               const more = !!idle && folkRoom(ix, town, job) > n;
               return (
                 <li key={job}>
-                  {jobName(ix, job)}: <strong>{n}</strong>{" "}
+                  <span>{jobName(ix, job)} · <strong>{n}/{folkRoom(ix,town,job)}</strong>{workingNow<n&&" · "+(n-workingNow)+" waiting"}</span>
                   <button
                     type="button"
                     className="btn small"

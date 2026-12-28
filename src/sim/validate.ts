@@ -1034,6 +1034,8 @@ export function validateLibrary(lib: Library): string[] {
     err("townsfolk: bad arrival rules");
   if (tf.eats <= 0 || tf.foodStore < 0 || tf.tax < 0 || tf.marketDay < 0 || tf.marketEvery < 0)
     err("townsfolk: food and taxes can't be negative");
+  if (![tf.gardenYield,tf.provisionPrice,tf.shelterNights].every(n=>Number.isInteger(n)&&n>0))
+    err("townsfolk: invalid garden yield, food price or shelter duration");
   if (tf.fleeOnRaid < 0 || tf.fleeOnRaid > 1) err("townsfolk: fleeOnRaid must be 0-1");
 
   const fog = lib.scouting.fog;

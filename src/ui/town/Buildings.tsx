@@ -1,3 +1,5 @@
+import { branches, choicesFor, refitDays } from "../../sim/town/specialisations";
+import { Specialisations } from "./Specialisations";
 import {Council} from "./Council";
 import { buildingPlan, daysToFinish, constructionSummary } from "./map/activity";
 import { BenchLink } from "./map/Services";
@@ -109,7 +111,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   building={b}
                   level={level}
                   next={next ? level + 1 : undefined}
-                  going={work?.repair?undefined:work?.level}
+                  going={work?.repair || work?.specialisation?undefined:work?.level}
                   damaged={damaged}
                 />
                 <h3>
@@ -127,6 +129,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                 </div>}
                 <p className="small">{b.blurb}</p>
                 {now ? <p className="small">Now: {now.summary}.</p> : null}
+                <Specialisations town={town} id={b.id} act={act}/>
                 {b.raidProof ? <p className="small muted">Raids can't damage it.</p> : null}
                 {level && !willDeal(ix, town, b.id) ? (
                   <p className="small warn">
@@ -139,7 +142,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                   <Works
                     building={b.name}
                     work={work}
-                    total={work.repair?job.days:b.levels[work.level - 1]!.days}
+                    total={work.repair?job.days:work.specialisation?refitDays:b.levels[work.level - 1]!.days}
                     town={town}
                   />
                 ) : null}
@@ -187,7 +190,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                     </button>
                   </>
                 ) : (
-                  <p className="small muted">As big as it gets for now.</p>
+                  !choicesFor(b.id).length && <p className="small muted">As big as it gets for now.</p>
                 )}
               </li>
             );
@@ -232,10 +235,10 @@ export function Works({
   return (
     <div className="works">
       <p className="small">
-        {work.repair?"Repairs underway":"Building level "+work.level} · {work.daysLeft}{" "}
+        {work.repair?"Repairs underway":work.specialisation?"Installing "+branches[work.specialisation].name:"Building level "+work.level} · {work.daysLeft}{" "}
         {work.daysLeft === 1 ? "day" : "days"} of work left, estimated day {town.day + eta}
         {eta < work.daysLeft ? " if these helpers stay home" : ""}.
-        {!work.repair && work.level > 1 && !town.damaged.includes(work.building) && willDeal(ix,town,work.building)
+        {!work.repair && !work.specialisation && work.level > 1 && !town.damaged.includes(work.building) && willDeal(ix,town,work.building)
           ? ` The ${building} keeps working at level ${work.level - 1} until then.`
           : ""}
       </p>

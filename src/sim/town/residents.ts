@@ -1,3 +1,5 @@
+import {canTeach, lessonsNeeded, qualified, serviceInterval, trades} from "./professions";
+import {activeHands} from "./settlerJobs";
 import {diversify} from "./origins";
 import { rollRecruit } from "../hero";
 import type { Index } from "../library";
@@ -6,20 +8,48 @@ import { edit, news } from "./internal";
 import { hire } from "./roster";
 import { TownError, type TownState } from "./state";
 
-const trades:Record<string,[string,string]>={
-  "post:salvage":["wreck diver","found a cache of dry boards under the rubble"],
-  "post:lookout":["watch captain","mapped the blind spots and earned the watch captain’s whistle"],
-  "workshop:sawmill":["carpenter","fitted a new rail on the pit stairs"],
-  "workshop:blacksmith":["armourer","forged a first shield boss and stamped it with the guild crest"],
-  "workshop:temple":["healer","sat through the night with a frightened patient"]
-};
 export function ambition(job:string) {
-  return trades[job]?.[0]??"foreman";
+  return trades[job]?.name??"foreman";
 }
 
 export function residentDay(ix:Index,t:TownState) {
   settleResidents(ix,t);
   const locals=t.folk.residents??[];
+  const working=activeHands(ix,t,locals);
+  // Check for services before crediting new qualifications.
+  // Only shifts after qualification count. Never pay for holding an idle bench.
+  for(const r of locals) {
+    const job=r.job;
+    if(!job || !working.has(r.hero.id) || !qualified(r,job))continue;
+    const trade=trades[job];
+    if(!trade?.output)continue;
+    const shifts=r.serviceShifts??={};
+    shifts[job]=((shifts[job]??0)+1)%serviceInterval;
+    if(shifts[job]!==0)continue;
+    if(trade.output==="bandages")t.stash.push(trade.output);
+    else t.materials[trade.output]=(t.materials[trade.output]??0)+1;
+    r.lastService={job,day:t.day};
+  }
+  for(const pupil of locals) {
+    if(!pupil.training){
+      const job=pupil.job;
+      if(job && trades[job] && job!==pupil.preferred && working.has(pupil.hero.id) && !qualified(pupil,job)){
+        const lessons=pupil.lessons??={};
+        lessons[job]=Math.min(lessonsNeeded,(lessons[job]??0)+0.5);
+        if(qualified(pupil,job))news(t,pupil.hero.name+" learned the trade on the job · "+ambition(job)+".","good");
+      }
+      continue;
+    }
+    const {mentor,job}=pupil.training;
+    const teacher=locals.find(x=>x.hero.id===mentor);
+    if(!teacher || teacher.job!==job || !working.has(mentor) || !qualified(teacher,job))continue;
+    const lessons=pupil.lessons??={};
+    lessons[job]=Math.min(lessonsNeeded,(lessons[job]??0)+1);
+    if(lessons[job]>=lessonsNeeded){
+      delete pupil.training;
+      news(t,teacher.hero.name+" signed off "+pupil.hero.name+"’s apprenticeship · "+ambition(job)+". Available for work.","good");
+    }
+  }
   // Pair neighbours once. Keep their progress through job changes.
   for(const r of locals) {
     if(!locals.some(x=>x.hero.id===r.neighbour)){
@@ -27,8 +57,8 @@ export function residentDay(ix:Index,t:TownState) {
     }
   }
   for(const r of locals) {
-    if(!r.job||r.neighbour)continue;
-    const other=locals.find(x=>x!==r&&x.job&&!x.neighbour);
+    if(!working.has(r.hero.id)||r.neighbour)continue;
+    const other=locals.find(x=>x!==r&&working.has(x.hero.id)&&!x.neighbour);
     if(!other)continue;
     r.neighbour=other.hero.id;
     other.neighbour=r.hero.id;
@@ -36,7 +66,7 @@ export function residentDay(ix:Index,t:TownState) {
   }
   for(const r of locals) {
     const other=locals.find(x=>x.hero.id===r.neighbour);
-    if(!other?.job||!r.job||r.hero.id>other.hero.id||(r.shared??0)>=4)continue;
+    if(!other||!working.has(other.hero.id)||!working.has(r.hero.id)||r.hero.id>other.hero.id||(r.shared??0)>=4)continue;
     other.shared=r.shared=(r.shared??0)+1;
     const pair=r.hero.name+" and "+other.hero.name;
     if(r.shared===2)news(t,pair+(r.rivalry?" are racing to finish a new cart first.":" have started sharing lunch and sketching plans for a cart."),"story");
@@ -46,10 +76,10 @@ export function residentDay(ix:Index,t:TownState) {
     }
   }
   for(const r of locals) {
-    if(r.job!==r.preferred||(r.shifts??0)>=5)continue;
+    if(!working.has(r.hero.id)||r.job!==r.preferred||(r.shifts??0)>=5)continue;
     r.shifts=(r.shifts??0)+1;
     if(r.shifts!==5)continue;
-    const tale=trades[r.job]?.[1]??"trained a new hand";
+    const tale=trades[r.job]?.story??"trained a new hand";
     const bonus=r.job==="post:salvage";
     if(bonus)t.materials.timber=(t.materials.timber??0)+2;
     else t.folk.food=Math.min(ix.lib.townsfolk.foodStore,t.folk.food+2);
@@ -73,13 +103,26 @@ export function residents(ix: Index, t: TownState) {
     const preferred = Object.keys(trades)[n%Object.keys(trades).length]!;
     list.push({hero,preferred,joined:t.day});
   }
+  // Keep bed numbers stable through enlistment, repairs and a change of job.
+  const takenBeds=new Set<number>();
+  for(const r of list){
+    if(r.bed && !takenBeds.has(r.bed))takenBeds.add(r.bed);
+    else delete r.bed;
+  }
+  for(const r of list)if(!r.bed){
+    let bed=1;
+    while(takenBeds.has(bed))bed++;
+    r.bed=bed;
+    takenBeds.add(bed);
+  }
   const left = {...f.jobs};
   for (const r of list) {
     if (r.job && left[r.job]) left[r.job] = left[r.job]! - 1;
-    else delete r.job;
+    else {delete r.job;delete r.queueCover;}
   }
   for (const [job,n] of Object.entries(left)) for (let i=0;i<n;i++) {
-    const r = list.find(x=>!x.job && x.preferred===job) ?? list.find(x=>!x.job);
+    const free=list.filter(x=>!x.job && !x.training);
+    const r = free.find(x=>qualified(x,job)) ?? free.find(x=>x.preferred===job) ?? free[0];
     if (r) r.job=job;
   }
   return list;
@@ -93,13 +136,13 @@ export function settleResidents(ix: Index,t:TownState) {
   f.serial = (f.serial ?? before) + Math.max(0,f.count-before);
 }
 
-export function enlist(ix:Index,town:TownState,id:string) {
-  const t=edit(town);
-  settleResidents(ix,t);
-  const r=t.folk.residents?.find(x=>x.hero.id===id);
-  if (!r || t.camp || t.freeHires || t.roster.some(x=>x.id===id))
-    throw new TownError("This settler cannot sign today.");
-  const partner=t.folk.residents?.find(x=>x.neighbour===id);
+/** Recruitment and departure both release the same bed, job and neighbour. */
+export function removeResident(t:TownState,r:NonNullable<TownState["folk"]["residents"]>[number]){
+  for(const pupil of t.folk.residents??[])if(pupil.training?.mentor===r.hero.id){
+    news(t,pupil.hero.name+" needs a new teacher. Lessons with "+r.hero.name+" still count.","story");
+    delete pupil.training;
+  }
+  const partner=t.folk.residents?.find(x=>x.neighbour===r.hero.id);
   if(partner) {
     delete partner.shared;
     delete partner.neighbour;
@@ -112,6 +155,34 @@ export function enlist(ix:Index,town:TownState,id:string) {
   }
   t.folk.count--;
   t.folk.residents=t.folk.residents!.filter(x=>x!==r);
+  if(!t.folk.count)delete t.folk.displacedSince;
+}
+
+/** One pupil shadows a named specialist without occupying another productive slot. */
+export function teach(ix:Index,town:TownState,pupilId:string,mentorId?:string) {
+  const t=edit(town);
+  settleResidents(ix,t);
+  const list=t.folk.residents??[];
+  const pupil=list.find(r=>r.hero.id===pupilId);
+  if(!pupil || t.camp || t.closed)throw new TownError("This settler is unavailable.");
+  if(mentorId===undefined){
+    delete pupil.training;
+    return t;
+  }
+  const mentor=list.find(r=>r.hero.id===mentorId);
+  if(!mentor?.job || !canTeach(mentor,pupil) || list.some(r=>r.training?.mentor===mentorId || r.training?.mentor===pupilId))
+    throw new TownError("Choose a free learner and a specialist working in their trade.");
+  pupil.training={mentor:mentorId,job:mentor.job};
+  return t;
+}
+
+export function enlist(ix:Index,town:TownState,id:string) {
+  const t=edit(town);
+  settleResidents(ix,t);
+  const r=t.folk.residents?.find(x=>x.hero.id===id);
+  if (!r || t.camp || t.freeHires || t.roster.some(x=>x.id===id))
+    throw new TownError("This settler cannot sign today.");
+  removeResident(t,r);
   t.recruits.push(r.hero);
   const next=hire(ix,t,id,r.hero.classId);
   news(next,r.hero.name+" left the Cottages to join the guild as a "+ix.cls(r.hero.classId).name+".","good");

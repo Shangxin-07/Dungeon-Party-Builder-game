@@ -2,6 +2,37 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.171–175 · Managing a large guild
+
+- **Guild → Roster** can search names and classes, narrow results by status, alignment or crew, and show a compact list. Tap a portrait row to inspect the full sheet. Apply saved plans or preview packing supplies for matching heroes at home. Packing uses stores in hiring order and spends no gold.
+- **Town → Workshops** can show just the queues, find a recipe or filter by current work. Cover queues previews a named settler for each matching unstaffed workshop with materials ready.
+- **Delegation** can check stalled queues each morning. This starts off, respects pauses and holds, and records assignments in the order history. Cover ends when work runs out or needs parts. Apprentices, teachers and assigned workers keep their roles.
+
+## M13.166–170 · Coordinated raids and suppression
+
+- After 60 dungeon nights, ordinary raiders can bring a second floor into the attack for up to four extra strength. Cutting off a committed late siege escort can remove up to eight strength.
+- Crews can share three kills on one floor over three days to weaken a march or keep that floor from supplying reinforcements for six nights. Closing the route can also split an attack.
+- **Review defence** compares hunting each floor today and shows what Brace and Muster can hold with current staff. The send warning names both floors. The morning account records which reinforcements made it through.
+
+## M13.161–165 · Civilian specialists
+
+- **Town → Townsfolk → Meet the settlers** shows who can do each job. Give someone a particular post, release them or choose an apprentice. Existing five-shift qualifications carry over.
+- A new trade takes eight shifts alone or four with a qualified teacher. Apprentices use food and beds as usual and share their teacher’s workplace. Lessons pause when work stops. If the teacher leaves, the apprentice keeps their progress.
+- A watch captain sees at least two nights ahead. Each qualified gardener grows one more food per day. Every five qualified shifts, wreck divers recover ore, carpenters save planks, armourers supply iron bands, healers roll bandages, herbalists grow glowcaps and brokers find spider silk.
+
+## M13.156–160 · Building specialisations
+
+- In **Town → Buildings**, level 2 opens a choice for each service. The Blacksmith can speed production or cut repair costs. The Library can accelerate desk research or boost expedition XP. The Temple can help injuries heal faster or lower the gold cost of bringing someone back.
+- Each refit takes four workdays before help from resting heroes. Compare prices and completion dates before spending. A replacement costs full price and the previous benefit lasts until handover. Raid damage suspends the benefit until repairs finish.
+- Existing saves start without specialisations. All regular services, the third Blacksmith level and the campaign remain available without choosing a branch.
+
+## M13.151–155 · Homes, work and food
+
+- **Town → Townsfolk** shows beds, working and waiting settlers, tonight’s tax and a seven-night food forecast. Shortages and emergency shelter have dated warnings.
+- Each Farm level opens a kitchen garden plot. Assign a settler to grow two extra food per day, or buy up to three days of food from the Market at two gold per unit.
+- Damaged Cottages give residents three nights of shelter. After that, one person leaves each night until housing is restored. Hunger and expired shelter together still cost only one departure that night.
+- Settlers keep their bed numbers when neighbours move out. Empty or blocked workshops no longer award training shifts or advance shared cart projects.
+
 ## M13.146–150 · The guild year
 
 - **Journal → Calendar** shows the year and upcoming dates. Each year lasts 365 days. Orders, deadlines and saved birthdays keep their original dates.

@@ -1,0 +1,8 @@
+.management-tools { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:.75rem 0; padding:.65rem; background:#152536; border:1px solid #415365; border-radius:.6rem; }
+.management-tools > * { min-width:0; max-width:100%; }
+.management-tools :is(input,button,select), .compact-heroes button { min-height:44px; max-width:100%; white-space:normal; }
+.management-tools :is(input,select) { flex:1 1 10rem; min-width:0; background:#102030; color:inherit; border:1px solid #81704d; border-radius:.4rem; padding:.45rem; }
+.management-tools input[type=search] { flex-basis:14rem; }
+.compact-heroes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr)); gap:.5rem; }
+.compact-heroes button { display:flex; align-items:center; gap:.55rem; text-align:left; overflow-wrap:anywhere; }
+.compact-heroes small { display:block; }

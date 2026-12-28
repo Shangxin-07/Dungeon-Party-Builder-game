@@ -7,9 +7,9 @@ import {describeItem} from "./shared";
 import {gearScore} from "../../sim/town/gear";
 import type {TownState} from "../../sim/town/state";
 import { useRef, useState } from "react";
-import { projectedBand, neglect } from "../../sim/pressure";
+import { projectedBand, neglect, patrolPreview } from "../../sim/pressure";
 import { fitDefenders } from "../../sim/raid";
-import { awaySet, defence, standing } from "../../sim/town/read";
+import { awaySet, defenceParts, standing, braceStrength, musterStrength, musterLimit } from "../../sim/town/read";
 import { researchTopics } from "../../sim/town/research";
 import { commission, prepare, quote, specialist, upkeep, type Order } from "../../sim/town/services";
 import { shaftRisk } from "../../sim/town/cage";
@@ -20,6 +20,7 @@ type Props={town:TownState;act:Act};
 
 export function Watch({town:t,act}:Props){
   const margin=useRef<HTMLElement>(null);
+  const [review,setReview]=useState(false);
   const d=t.dungeon, m=d.pressure?.pending;
   if(t.camp||t.closed||!m)return null;
   const away=awaySet(t);
@@ -27,11 +28,13 @@ export function Watch({town:t,act}:Props){
   const when=m.due-d.days;
   const power=projectedBand(ix,d,m);
   const total=power?power+shaftRisk(t):0;
-  const braced=!!t.precautions&&t.precautions.kind!=="patrol";
-  const watch=!!t.precautions&&t.precautions.kind!=="brace";
-  const muster=Math.min(6,home.length*2);
-  const bonus=(braced?5:0)+(watch?muster:0);
-  const wall=defence(ix,t,away)+(when>0?bonus:0);
+  const parts=defenceParts(ix,t,away,m.due);
+  const braced=!!parts.brace;
+  const watch=t.precautions?.due===m.due && t.precautions.kind!=="brace";
+  const muster=musterStrength(home.length);
+  const bonus=parts.brace+parts.muster;
+  const wall=Object.values(parts).reduce((sum,n)=>sum+n,0);
+  const ceiling=wall-bonus+braceStrength+muster;
   const peak=Math.max(1,total,wall);
   const gap=total-wall;
   const damageRisk=m.siege&&gap>=6;
@@ -47,7 +50,7 @@ export function Watch({town:t,act}:Props){
           <path d="M2 4 16 1l14 3v13q0 10-14 17Q2 27 2 17Z"/>
           <path d="M9 24h14M11 24V14l-2-2V8h3v3h3V8h2v3h3V8h3v4l-2 2v10M15 24v-5a1 1 0 0 1 2 0v5"/>
         </svg>
-        <div><strong>{m.siege?"Siege":"Raid"} · {when?"day "+(t.day+when):"tonight"}</strong>
+        <div><strong>{m.siege?"Siege":m.allies?"Joint raid":"Raid"} · {when?"day "+(t.day+when):"tonight"}</strong>
           <div>{ix.floor(m.floor).name}{m.allies?" with "+ix.floor(m.allies).name:""}</div>
         </div>
       </div>
@@ -59,9 +62,9 @@ export function Watch({town:t,act}:Props){
         <strong ref={margin} role="status" tabIndex={-1} className="wall-gap">{gap>0?gap+" short":gap===0?"Even":-gap+" spare"}</strong>
       </div>
       <div className="wall-actions">
-        {braced?<strong>✓ Braced · +5</strong>:
+        {braced?<strong>✓ Braced · +{braceStrength}</strong>:
           <Action reason={(t.materials.timber??0)<3?"Short of timber":undefined} onClick={()=>commit("brace")}>
-            <strong>Brace gate</strong>3 timber · +5
+            <strong>Brace gate</strong>3 timber · +{braceStrength}
           </Action>}
         {watch?<strong>✓ Watch hired · +{muster}</strong>:
           <Action reason={!home.length?"No fit defenders":t.gold<40?"Short of gold":undefined} onClick={()=>commit("patrol")}>
@@ -70,12 +73,22 @@ export function Watch({town:t,act}:Props){
       </div>
     </div>
     {damageRisk&&<div className="wall-damage">A breach of 6 or more can damage a building even if you win.</div>}
-    <details>
+    {m.cutOff && <p>Reinforcements from {ix.floor(m.cutOff).name} cut off.</p>}
+    <details onToggle={e=>setReview(e.currentTarget.open)}>
       <summary>{home.length} {home.length===1?"fit defender":"fit defenders"} · {braced&&watch?"Both preparations in place":braced||watch?"One preparation left":"You can use both preparations"} · Review defence</summary>
-      <p>The watch adds 2 per fit hero at home, up to 6. Sending a crew can reduce that bonus.
-        {t.precautions&&<strong> Preparations add {bonus} on the attack night.</strong>}</p>
-      <p>Kill at least three on floor {m.floor} to weaken the band, or block its route.
-        {m.siege&&!damageRisk?" A breach of 6 or more can damage a building even if you win.":""}</p>
+      <p>Buildings and blessings {parts.buildings} · posts {parts.posts} · cage {parts.cage} · preparations +{bonus}</p>
+      <p>With both preparations and these posts, <strong>{ceiling} defence</strong>{total>ceiling?" · still "+(total-ceiling)+" short":""}.
+        The watch adds 2 per fit hero at home, up to {musterLimit}. Sending a crew can reduce that bonus.</p>
+      {power>0 ? <>
+        <p>Three kills on one floor within three days weaken its band or cut off its support. Crews can share the hunt.</p>
+        {review && (m.allies?[m.floor,m.allies]:[m.floor]).map(floor=>{
+          const {needed,strength}=patrolPreview(ix,d,m,floor);
+          return <p key={floor}><strong>Floor {floor} · {floor===m.floor?"Main band":"Reinforcements"}</strong> · {needed} {needed===1?"kill":"kills"} today
+            {" → "}{strength?(strength+shaftRisk(t))+" projected attack":"band scattered"}</p>;
+        })}
+        <p>Each estimate assumes that hunt alone. Closing the route above a floor can also stop its march.</p>
+      </>:<p>No organised attack expected. Ordinary overflow can still reach the wall.</p>}
+      {m.siege&&!damageRisk&&<p>A breach of 6 or more can damage a building even if you win.</p>}
       {home.map(h=>h.name).join(", ")||"No defenders"} · heroes who leave cannot help.
       {d.floors.map((f,i)=><div key={i}>{ix.floor(i+1).name} · {neglect(d,i)} day{neglect(d,i)===1?"":"s"} without a patrol
         {f.vanguard?" · raiders from "+ix.floor(f.vanguard).name:""}</div>)}

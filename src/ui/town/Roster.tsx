@@ -1,3 +1,8 @@
+import {useEffect} from "react";
+import {onShowTarget} from "../Fold";
+import {clearRoster,matchingHeroes} from "./management";
+import {packFromStores} from "../../sim/town/gear";
+import "./management.css";
 import {levelSteps} from "../levelSteps";
 import {Service} from "./Service";
 import {planChoice,applyPlans} from "./trainingPlans";
@@ -90,8 +95,29 @@ export function Roster({
   send?: ReactNode;
 }) {
   const absent=awaySet(town);
-  const home = town.roster.filter((h) => !absent.has(h.id));
-  const away = town.roster.length - home.length;
+  const [filter,setFilter]=useState(clearRoster);
+  useEffect(()=>onShowTarget(target=>{
+    if(/^(hero-card-|level-up-|raise-|review-upgrades|roster-heading|retirement|settlement|homes)/.test(target))setFilter(clearRoster);
+  }),[]);
+  const matches=town.camp?town.roster:matchingHeroes(town,filter);
+  const home=matches.filter(h=>!absent.has(h.id));
+  const away=matches.length-home.length;
+  const scope=new Set(home.map(h=>h.id));
+  const filtered=matches.length!==town.roster.length;
+  const packable=home.filter(h=>!h.porter&&!h.untrained).map(h=>h.id);
+  async function pack(){
+    const next=packFromStores(ix,town,packable);
+    const notes=next.roster.flatMap((h,i)=>{
+      const added=h.pack.slice(town.roster[i]!.pack.length);
+      return added.length?[h.name+" · "+added.map(id=>ix.item(id).name).join(", ")]:[];
+    });
+    if(!notes.length){
+      await askConfirm({message:"No matching supplies to add. Check store stock and free pack slots.",ok:"Understood"});
+      return;
+    }
+    if(await askConfirm({message:"Pack usual supplies from stores in hiring order? No purchases or equipment changes.",notes,ok:"Pack supplies"}))
+      act(t=>packFromStores(ix,t,packable));
+  }
   const access=useContext(SheetAccess);
   const [sort, setSort] = useRosterSort();
   const upgrades=home.filter(h=>h.levelUps.length);
@@ -102,6 +128,7 @@ export function Roster({
   const groups = sortRoster(ix, town, home, sort);
   // A hero listed twice (in two parties) keeps the page id on their first card only.
   const seen = new Set<string>();
+  const compactHeroes=filter.compact?Array.from(new Set(groups.flatMap(g=>g.heroes))):[];
   return (
     <Fold
       id="roster"
@@ -120,16 +147,34 @@ export function Roster({
           </select>
         </label>
       }
-      summary={`${town.roster.length} in the guild${away ? `, ${away} away` : ""}`}
+      summary={`${town.roster.length} in the guild${absent.size?`, ${absent.size} away`:""}`}
     >
       <a className="link portrait-link" href="?playtest=portraits" target="_blank" rel="noopener">Portrait studies ↗</a>
-      {!town.camp&&<Service town={town} act={act}/>}
+      {!town.camp&&<section className="management-tools" aria-label="Roster filters">
+        <input type="search" aria-label="Search heroes" placeholder="Name or class" value={filter.query} onChange={e=>setFilter({...filter,query:e.target.value})}/>
+        <select aria-label="Hero status" value={filter.status} onChange={e=>setFilter({...filter,status:e.target.value})}>
+          <option value="">All statuses</option><option value="home">At home</option><option value="away">Away</option>
+          <option value="train">Level-ups at home</option><option value="recover">Tired or injured at home</option><option value="porter">Porters</option>
+        </select>
+        <select aria-label="Hero alignment" value={filter.alignment} onChange={e=>setFilter({...filter,alignment:e.target.value})}>
+          <option value="">All alignments</option>{ix.lib.alignments.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
+        </select>
+        <select aria-label="Saved crew" value={filter.crew} onChange={e=>setFilter({...filter,crew:e.target.value})}>
+          <option value="">All crews</option><option value="none">No saved crew</option>
+          {town.parties.map((p,i)=><option key={i} value={i}>{p.name}</option>)}
+        </select>
+        <span role="status">{home.length} home · {away} away</span>
+        <button className="btn" onClick={()=>setFilter(clearRoster)}>Reset roster</button>
+        <button className="btn" aria-pressed={filter.compact} onClick={()=>setFilter({...filter,compact:!filter.compact})}>{filter.compact?"Full cards":"Compact list"}</button>
+        <button className="btn" disabled={!packable.length} onClick={pack}>Pack from stores · {packable.length}</button>
+      </section>}
+      {!town.camp&&!filtered&&!filter.compact&&<Service town={town} act={act}/>}
       {upgrades.length>0&&<details id="review-upgrades">
-        <summary>Review all level-ups · {upgrades.length} {upgrades.length===1?"hero":"heroes"}</summary>
+        <summary>{matches.length===town.roster.length?"Review all level-ups":"Review matching level-ups"} · {upgrades.length} {upgrades.length===1?"hero":"heroes"}</summary>
         <p>Choose a plan for each hero at home or train manually below. Plans are saved. They run only when you apply them, one level per hero.</p>
         <p className="small">Preferred choices take the wanted perk and first available main stat. Milestone perks, missing preferences and other classes wait for you.</p>
         <button className="btn" disabled={!planned.length} onClick={async()=>{
-          if(await askConfirm({message:"Apply these training plans? Class gains and choices are permanent.",notes:planned,ok:"Train heroes"}))act(applyPlans);
+          if(await askConfirm({message:"Apply these training plans? Class gains and choices are permanent.",notes:planned,ok:"Train heroes"}))act(t=>applyPlans(t,scope));
         }}>Apply plans · {planned.length}</button>
         <div className="development-grid">{upgrades.map(h=>{
           const plan=town.trainingPlans?.[h.id];
@@ -163,13 +208,13 @@ export function Roster({
           </section>;
         })}</div>
       </details>}
-      {town.personal?.away.map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
-      {away>0&&<div className="row-buttons">{town.roster.filter(h=>absent.has(h.id)).map(h=>
+      {town.personal?.away.filter(r=>matches.some(h=>h.id===r.id)).map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
+      {away>0&&<div className="row-buttons">{matches.filter(h=>absent.has(h.id)).map(h=>
         <button key={h.id} className="btn" onClick={()=>access?.open(h.id)}>{h.name} · away ↗</button>)}</div>}
       {party}
-      <Homes town={town}/>
-      {!town.camp && <Settlement town={town} act={act}/>}
-      {home.length>4&&<label className="roster-jump">Jump to hero{" "}
+      {!filtered&&!filter.compact&&<Homes town={town}/>}
+      {!town.camp&&!filtered&&!filter.compact && <Settlement town={town} act={act}/>}
+      {!filter.compact&&home.length>4&&<label className="roster-jump">Jump to hero{" "}
         <select value="" onChange={e=>{
           const card=document.getElementById("hero-card-"+e.target.value);
           card?.scrollIntoView({block:"center"});
@@ -179,7 +224,12 @@ export function Roster({
           {home.map(h=><option key={h.id} value={h.id}>{h.name} · {heroTitle(ix,h,true)}</option>)}
         </select>
       </label>}
-      {home.length ? (
+      {!matches.length&&town.roster.length ? <p>No heroes match. Reset the roster to see everyone.</p> :
+        filter.compact&&home.length ? <div className="compact-heroes">{compactHeroes.map(h=>
+          <button className="btn" key={h.id} onClick={()=>access?.open(h.id)}>
+            <Portrait hero={h} size={38}/><span><strong>{h.name}</strong> <Badge hero={h} mini/>
+            <small>{heroTitle(ix,h,true)} · {h.hp} HP · {h.morale} morale{h.levelUps.length?" · Level up":""}</small></span>
+          </button>)}</div> : home.length ? (
         <ul className="hero-cards">
           {groups.map((g) => [
             g.heading ? (
@@ -198,14 +248,14 @@ export function Roster({
           ])}
         </ul>
       ) : away ? (
-        <p className="muted">Everyone is away.</p>
+        <p className="muted">All matching heroes are away.</p>
       ) : (
         <p className="muted">Nobody is left in the guild. Hire someone below.</p>
       )}
-      {town.outings.map((o) => (
+      {town.outings.filter(o=>[...o.party,...o.porterParty].some(h=>matches.some(m=>m.id===h.id))).map((o) => (
         <p key={o.id} className="small muted">
           Away with <strong>{o.name}</strong>:{" "}
-          {[...o.party, ...o.porterParty]
+          {[...o.party, ...o.porterParty].filter(h=>matches.some(m=>m.id===h.id))
             .map((h) => `${h.name} (${h.porter ? "porter" : heroTitle(ix, h, true)})`)
             .join(", ")}
           . Nothing can be changed for them until they're back.

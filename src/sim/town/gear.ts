@@ -6,8 +6,21 @@ import type { Row } from "../../content/types";
 import { cantOffhand, EQUIP_SLOTS, heroSheet, type EquipSlot, type Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, TownError } from "./state";
-import { retainerBill, owedTotal, shopStock, buyPrice } from "./read";
+import { awaySet, retainerBill, owedTotal, shopStock, buyPrice } from "./read";
 import { book, edit, hero, takeFromStash } from "./internal";
+
+/** Supply eligible heroes once each, without buying or changing equipment. */
+export function packFromStores(ix:Index,town:TownState,ids:readonly string[]){
+  if(town.camp||town.closed)throw new TownError("Requires an active guild.");
+  const t=edit(town);
+  const away=awaySet(t);
+  for(const id of new Set(ids)){
+    const h=t.roster.find(x=>x.id===id);
+    if(!h||h.porter||h.untrained||away.has(id))throw new TownError("Review who is available to pack.");
+    fillKit(ix,t,id,false,"supplies");
+  }
+  return t;
+}
 
 /**
  * Give a hero their class's usual kit (content/classes/*.ts startingKit):

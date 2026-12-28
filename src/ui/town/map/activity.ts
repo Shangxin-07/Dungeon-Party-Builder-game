@@ -1,7 +1,8 @@
+import { branches, choicesFor } from "../../../sim/town/specialisations";
 import type { Index } from "../../../sim/library";
 import { awaySet, builderHands, materialsShort, needsRenown, nextLevel, repairCost,
   underConstruction, willDeal, type Construction, type TownState } from "../../../sim/town";
-import { advanceConstruction, dependency, reconstruction } from "../../../sim/town/buildings";
+import { advanceConstruction, refitBlock, dependency, reconstruction } from "../../../sim/town/buildings";
 import { benches, queueDays, waitingOnParts, workingHands } from "../../../sim/town/workshops";
 import { costWords } from "./cost";
 
@@ -32,19 +33,24 @@ export function buildingPlan(ix:Index,t:TownState,id:string) {
   const short=next && materialsShort(ix,t,next.materials);
   const fame=dependency(t,id)??needsRenown(ix,t,next);
   const affordable=!!next && t.gold>=next.cost && !short && !fame;
-  const canAct=damaged ? !work?.repair && (t.gold>=fix || rebuild) : !work && affordable;
+  const current=t.specialisations?.[id];
+  const options=!current && (t.buildings[id]??0)>=2 ? choicesFor(id) : [];
+  const ready=options.some(key=>!refitBlock(ix,t,key));
+  const canAct=damaged ? !work?.repair && (t.gold>=fix || rebuild) : !work && (affordable || ready);
   const level=t.buildings[id]??0;
   const closed=level>0 && !willDeal(ix,t,id);
   const duration=next && estimateDays(ix,t,next.days,t.construction);
   const finish=work && t.day+daysToFinish(ix,t,work);
 
   const status=work?.repair ? "Repairing · offline" : damaged ? "Damaged · offline" :
+    work?.specialisation ? "Installing "+branches[work.specialisation].name :
     work ? (level?"Upgrading to level ":"Building level ")+work.level : closed ? "Shut" : "Open";
   const block=fame || (short && "Short of "+short) || (next && t.gold<next.cost && "Short of "+(next.cost-t.gold)+" gold");
   const detail=work?.repair || (work && !damaged) ? work.daysLeft+" workday"+(work.daysLeft===1?"":"s")+" left · est. day "+finish :
     damaged ? fix+" gold or "+job.timber+" timber + "+job.ore+" iron ore · "+(job.days?job.days+" builder days":"instant") :
     closed ? "Requires "+ix.building(id).dealsWith!.map(a=>ix.alignment(a).name).join(" or ")+" heroes" :
-    next ? "Level "+(level+1)+" · "+(block || costWords(next.cost,next.materials)+(duration?" · ~"+duration+"d":"")) : "Fully upgraded";
+    ready && !affordable ? "Specialisation available" :
+    next ? "Level "+(level+1)+" · "+(block || costWords(next.cost,next.materials)+(duration?" · ~"+duration+"d":"")) : current ? branches[current].name : options.length ? "Compare specialisations" : "Fully upgraded";
   return {duration,work,damaged,job,fix,rebuild,next,short,fame,canAct,level,closed,status,detail,finish};
 }
 
@@ -54,7 +60,7 @@ export function daysToFinish(ix: Index, town: TownState, work: Construction): nu
 }
 
 // Each job gets a day. Only the first job still needing work gets the helpers.
-function estimateDays(ix:Index,t:TownState,days:number,prior:Construction[],helped=0){
+export function estimateDays(ix:Index,t:TownState,days:number,prior:Construction[],helped=0){
   const help=builderHands(ix,t).work;
   const target={daysLeft:days,helped};
   const jobs=[...prior.map(job=>({...job})),target];

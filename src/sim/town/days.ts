@@ -88,7 +88,10 @@ export function nightfall(
   const pending=t.dungeon.pressure?.pending;
   const { dungeon, day, attack } = guildNight(ix, t.dungeon,!t.camp);
   const warning=dungeon.pressure?.pending;
-  if(!pending&&warning)news(t,ix.floor(warning.floor).name+(warning.siege?" is preparing a siege":" is massing for a raid")+". Prepare the wall by day "+(t.day+3)+".","bad");
+  if(!pending&&warning)news(t,ix.floor(warning.floor).name+(warning.siege?" is preparing a siege":warning.allies?" is organising a joint raid":" is massing for a raid")+
+    (warning.allies?" with "+ix.floor(warning.allies).name:"")+". Prepare the wall by day "+(t.day+3)+".","bad");
+  if(pending?.allies && (warning??attack)?.cutOff)
+    news(t,ix.floor(pending.allies).name+" reinforcements cut off. The main band can still march.","good");
   if(pending&&!warning&&!attack)news(t,"The war band scattered before it reached the pit.","story");
   const prepared=t.precautions?.due===t.dungeon.days?t.precautions:undefined;
   if(attack){

@@ -1,3 +1,4 @@
+import { active as specialised } from "./specialisations";
 import {recordItem} from "./itemHistory";
 import {fittings,fits} from "../fittings";
 import { armourRunes, forgeable, smithable, gearId, qualities, stateFor, weaponRunes, type Gear } from "../equipment";
@@ -20,6 +21,7 @@ export function atForge(ix:Index,t:TownState) {
   return refs.filter(r=>smithable(ix.item(r.item)));
 }
 
+const repairPrice = (t:TownState,wear:number) => wear * (specialised(t,"armoury") ? 1 : 2);
 type Cost = Record<string,number>;
 type Offer = { action:string; result:string; gold:number; cost:Cost; blocked?:string; replaces?:string };
 export function offers(ix:Index,t:TownState,ref:ForgeRef) {
@@ -46,7 +48,7 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
       add("Fit · "+f.name,{material:f.id},f.level,f.gold,f.cost);
   }
   if(!forgeable(item))return list;
-  if (g.wear) add("Repair",{wear:0},1,2*g.wear,{});
+  if (g.wear) add("Repair",{wear:0},1,repairPrice(t,g.wear),{});
   if(g.quality<4 && ref.slot!=="offhand" && (t.buildings.blacksmith??0)>=2)
     add("Commission a masterwork",{quality:4},2,975,{"mithril-ore":1,"deep-silver":1,"iron-ore":6});
   const quality = g.quality+1;
@@ -144,7 +146,7 @@ export function repairPlan(ix:Index,t:TownState,scope:RepairScope="worn") {
     const g = stateFor(ix.item(ref.item));
     if (g.wear<(scope==="all"?1:6)) return [];
     return [{owner:ref.heroId,slot:ref.slot,wear:g.wear,item:ref.item,
-      result:gearId({...g,wear:0}),price:g.wear*2}];
+      result:gearId({...g,wear:0}),price:repairPrice(t,g.wear)}];
   }).sort((a,b)=>b.wear-a.wear);
   return {pieces,cost:pieces.reduce((sum,p)=>sum+p.price,0)};
 }

@@ -237,3 +237,24 @@
 #guild-calendar { padding: .7rem 0; overflow-wrap: anywhere; }
 #guild-calendar summary { color: var(--gold); cursor: pointer; min-height: 44px; }
 #guild-calendar button { display: block; margin: .4rem 0; min-height: 44px; white-space: normal; max-width: 100%; text-align: left; }
+
+.folk-overview { display:grid; gap:.65rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); margin-bottom:.8rem; }
+.folk-overview section { padding:.75rem; border:1px solid #415365; border-radius:.6rem; min-width:0; overflow-wrap:anywhere; }
+.folk-overview h3 { margin:0 0 .45rem; }
+.folk-overview p { margin:.5rem 0; }
+.folk-overview button { white-space:normal; max-width:100%; margin:.15rem 0; min-height:44px; }
+.town-folk .folk-jobs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.25rem 1rem; }
+.town-folk .folk-jobs li { display:grid; align-items:center; grid-template-columns:1fr 44px 44px; gap:.35rem; }
+.town-folk .folk-jobs button { min-height:44px; }
+
+.branch-options { margin-block: .75rem; }
+.branch-options > summary { color: #efc578; cursor: pointer; padding-block: .65rem; min-height: 44px; }
+.branch-options > div { padding-block: .8rem; border-top: 1px solid #ffffff38; }
+.branch-options .btn { min-height: 44px; max-width: 100%; white-space: normal; }
+
+.resident-cards { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
+.resident-card { min-width:0; padding:.8rem; border:1px solid #415365; border-radius:.6rem; overflow-wrap:anywhere; }
+.resident-card > strong { color:#efc578; }
+.resident-card p { margin:.35rem 0; }
+.resident-card .trade-line { margin-block:.65rem; border-left:3px solid #bc914f; padding-left:.6rem; }
+.resident-card :is(button,select) { max-width:100%; min-height:44px; margin:.15rem 0; white-space:normal; width:100%; }
