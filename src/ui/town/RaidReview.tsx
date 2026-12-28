@@ -57,7 +57,7 @@ export function RaidReview({town,night:n,go=showFold,onWatch}:{
     </div>
     {!!w?.shaft&&<p>Attack includes +{w.shaft} from the cage shaft.</p>}
     {parts&&<p>Buildings {parts.buildings} · Posts {parts.posts}
-      {!!parts.cage&&" · Grate +"+parts.cage}{!!parts.brace&&" · Brace +"+parts.brace}{!!parts.muster&&" · Muster +"+parts.muster}</p>}
+      {!!parts.watch&&" · Stair watch +"+parts.watch}{!!parts.cage&&" · Grate +"+parts.cage}{!!parts.brace&&" · Brace +"+parts.brace}{!!parts.muster&&" · Muster +"+parts.muster}</p>}
     {!gap?<p>The wall held. No fighting in town.</p>:<>
       <p>{gap} strength broke through{raiders?" · "+raiders.length+(raiders.length===1?" raider":" raiders"):""}.
         {n.outcome==="unopposed"?" Nobody was fit to fight.":n.outcome==="repelled"?" The guard drove them back.":" The guard was overwhelmed."}

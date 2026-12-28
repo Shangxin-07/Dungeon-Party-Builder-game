@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.190 · Underground return services** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.191–195 · Staffing, supplies and defence**
+**M13.195 · Staffing the foothold** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.196–200 · Second Mine Cage, messages and emergency links**
 
 ## M13 · A Guild That Endures
 
@@ -507,13 +507,24 @@ The two upgrades together cost 4,700 gold before freight, about 16% of the [seed
 
 Only returning crews from floor 6 or deeper qualify. The dry store allows one crew per facility each day and the vaulted store allows two. Lamps have first call on glowcaps. The infirmary treats injuries before the barracks estimates nights saved. Surface facilities keep their own allowances. Review the counts of missed crews before setting staffing requirements.
 
+### M13.191–195 · Staffing the foothold
+
+| M13 | Delivered |
+|---|---|
+| 191 | Assign a named, available settler to the stair watch or a completed facility. A shift reserves one worker through closures. Release them from the foothold or their town card. |
+| 192 | Each staffed facility takes one additional returning crew per day. A carpenter at the barracks, healer at the infirmary or armourer at the workshop saves the supply on that extra crew. |
+| 193 | Protect the last unit of each supply from automatic uses. Track consumption by lamps, services and defence alongside specialist savings. |
+| 194 | The stair watch adds 2 defence, or 3 with a qualified watch captain. Spend one spare plank only on nights when attackers would get through without the watch. Show the contribution in forecasts and raid reviews. |
+| 195 | Check staffing, assignment conflicts, closure, save continuity, supply priority and a siege at nightfall. Exercise assignment and release in the [Pit checks](../scripts/footholdChecks.ts). |
+
+These shifts use surface beds and normal food. A closed route suspends the benefits and automatic spending. Unstaffed facilities retain their original daily allowance. Permanent settlement and attacks targeting the foothold remain separate milestones.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 191–195 | Balance staffing, supply consumption and defence duties. |
 | 196–200 | Explore a second Mine Cage, messages and emergency links to town. |
 | 201–205 | Let volunteers and specialists settle below permanently. Review renown beyond the last rank, succession and gifts that matter to individual veterans. |
 | 206–210 | Follow isolation, morale and separation from family. |

@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.191–195 · Staffing the foothold
+
+- Open Pit → Foothold → Assign settlers. A worker can help one extra crew each day. Match a carpenter to the barracks, a healer to the infirmary or an armourer to the workshop to save the extra supply.
+- Put a settler on stair watch for +2 defence, or a watch captain for +3. They use one cached plank only when the other defences fall short.
+- Keep the last of each supply for construction or freight. Check how much the watch, lamps and facilities used and who held the stairs.
+- Settlers keep their normal beds and meals. Release them to resume surface work, even while the route is closed.
+
 ## M13.186–190 · A bunk, a healer and a repair bench
 
 - Open Pit → Foothold after finishing the dry store. Choose an underground facility, compare its surface alternative and load the missing parts. Each service starts disabled.

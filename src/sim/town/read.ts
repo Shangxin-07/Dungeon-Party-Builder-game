@@ -1,3 +1,4 @@
+import {stairWatch} from "./stationDuties";
 import {qualified} from "./professions";
 import { active as specialised } from "./specialisations";
 import { fieldJob, objectives } from "../expedition/objectives";
@@ -146,6 +147,7 @@ export function defenceParts(ix:Index, town:TownState, away:ReadonlySet<string>,
   const order=town.precautions?.due===night ? town.precautions.kind : undefined;
   return {
     buildings:total(ix,town,"defence"),
+    watch:stairWatch(ix,town),
     posts:postEffects(ix,town,away).reduce((s,e)=>s+(e.type==="defence"?e.amount:0),0),
     cage:town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0,
     brace:order&&order!=="patrol"?braceStrength:0,

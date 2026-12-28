@@ -1,3 +1,4 @@
+import {availableSupply,shift} from "./stationDuties";
 import type { MaterialCost } from "../../content/types";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
@@ -13,6 +14,7 @@ export type Facility=typeof facilities[number];
 export type ServiceRecord={
   enabled:boolean;
   uses:number;
+  saved?:number;
   today?:number;
   short?:number;
   busy?:number;
@@ -63,12 +65,32 @@ export function serviceLimit(t:TownState){
   return (t.foothold?.storeLevel??0)>=2?2:1;
 }
 
+export function keepSupplies(town:TownState,keep:boolean){
+  if(!town.foothold||town.closed)throw new TownError("Open a foothold first.");
+  const t=edit(town);
+  t.foothold!.keepLast=keep;
+  return t;
+}
+
+export function dailyLimit(t:TownState,id:Facility){
+  return serviceLimit(t)+Number(!!shift(t,id).worker);
+}
+
+function usedToday(t:TownState,service:ServiceRecord){
+  return service.last?.day===t.day ? service.today??1 : 0;
+}
+
+function specialistCover(t:TownState,id:Facility,service:ServiceRecord){
+  return usedToday(t,service)===serviceLimit(t) && shift(t,id).expert;
+}
+
 export function availability(t:TownState,id:Facility){
   const facility=t.foothold?.facilities?.[id];
   if(!facility?.enabled)return "Off";
+  if(usedToday(t,facility)>=dailyLimit(t,id))return "Used today";
   const supply=projects[id].supply;
-  if((t.foothold?.stock?.[supply]??0)<1)return "Out of supplies";
-  if(facility.last?.day===t.day && (facility.today??1)>=serviceLimit(t))return "Used today";
+  if(!availableSupply(t,supply)&&!specialistCover(t,id,facility))
+    return t.foothold?.stock?.[supply]?"Last unit reserved":"Out of supplies";
   return "Ready";
 }
 
@@ -122,11 +144,14 @@ export function stationCare(ix:Index,t:TownState,crew:string,depth:number,people
       notes.push(project.name+" unavailable · "+reason);
       continue;
     }
-    station.stock![project.supply]! -= 1;
+    const saved=specialistCover(t,id,service);
+    if(saved)service.saved=(service.saved??0)+1;
+    else station.stock![project.supply]! -= 1;
+    detail+=" · "+(saved?shift(t,id).worker!.hero.name+" saved ":"used ")+unitName(ix,id);
     service.uses++;
-    service.today=service.last?.day===t.day?(service.today??1)+1:1;
+    service.today=usedToday(t,service)+1;
     service.last={day:t.day,crew,detail};
-    notes.push(project.name+" · "+detail+" · used "+unitName(ix,id));
+    notes.push(project.name+" · "+detail);
   }
   return notes;
 }

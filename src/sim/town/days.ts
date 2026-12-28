@@ -1,3 +1,4 @@
+import {holdStairs} from "./stationDuties";
 import {calendarMorning} from "./calendar";
 import {friendsApart} from "./bondHistory";
 import { refill } from "./lineup";
@@ -104,6 +105,9 @@ export function nightfall(
   }
   const parts=defenceParts(ix,t,away);
   const walls=Object.values(parts).reduce((sum,n)=>sum+n,0);
+  const breachBonus=day.strength?shaftRisk(t):0;
+  const stairReport=holdStairs(t,day.strength+breachBonus,walls,parts.watch);
+  if(stairReport)news(t,stairReport);
   t.dungeon = dungeon;
   if(!pending&&warning){
     const power=projectedBand(ix,dungeon,warning);
@@ -111,7 +115,6 @@ export function nightfall(
   }
   sealsBroke(t, day.broke);
   gatewayNews(ix, t, day);
-  const breachBonus=day.strength?shaftRisk(t):0;
   if(breachBonus&&day.strength+breachBonus>walls)
     news(t,"The raiders used the cage shaft to bypass the gate. +"+breachBonus+" strength.","bad");
   const targets = ix.lib.buildings

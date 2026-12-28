@@ -1,3 +1,4 @@
+import {dutyFor,dutyBuilt,stationRoute,availableSupply} from "./stationDuties";
 import type {Index} from "../library";
 import type {Folk,TownState} from "./state";
 import {standing,awaySet,postWorkers,openPosts} from "./read";
@@ -9,6 +10,8 @@ export const gardenBeds=(t:TownState)=>standing(t,"farm")?t.buildings.farm??0:0;
 /** An assignment reserves a place. Only a staffed, supplied shift earns experience. */
 export function productiveSlots(ix:Index,t:TownState,job:string){
   if(job===garden)return gardenBeds(t);
+  const duty=dutyFor(job);
+  if(duty)return stationRoute(ix,t).active && (duty==="watch"?availableSupply(t,"planks")>0:t.foothold?.facilities?.[duty]?.enabled)?1:0;
   if(job.startsWith("workshop:")){
     const first=t.workshops[job.slice(9)]?.queue[0];
     if(!first||waitingOnParts(ix,first))return 0;
@@ -30,6 +33,8 @@ export function activeHands(ix:Index,t:TownState,locals:NonNullable<Folk["reside
 export function folkRoom(ix: Index, town: TownState, job: string): number {
   const [kind, id] = job.split(":") as [string, string];
   if(job===garden)return gardenBeds(town);
+  const duty=dutyFor(job);
+  if(duty)return dutyBuilt(town,duty)?1:0;
   if (kind === "post") {
     const post = openPosts(ix, town).find((p) => p.id === id);
     if (!post?.settlers) return 0;

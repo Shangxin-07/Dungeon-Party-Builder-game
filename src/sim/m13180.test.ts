@@ -1,3 +1,9 @@
+import {nightfall} from "./town/days";
+import {defenceParts} from "./town/read";
+import {dailyLimit,keepSupplies} from "./town/stationServices";
+import {settleResidents} from "./town/residents";
+import {placeResident,folkIdle,jobName} from "./town/folk";
+import {holdStairs,stairWatch} from "./town/stationDuties";
 import {buyCare,recoveryQuote} from "./town/recovery";
 import {availability,facilities,projects,setStationService,stationCare,surfaceAlternative,type Facility} from "./town/stationServices";
 import {gearId,stateFor} from "./equipment";
@@ -366,4 +372,90 @@ it("compares actual upgraded surface care with independent underground recovery"
   const treated=buyCare(ix,u,"prayer",patient.id);
   expect(treated.roster[0]!.injuries[0]!.days).toBe(after-2);
   expect(treated.gold).toBe(u.gold-110);
+});
+
+// M13.191–195 · named, reversible shifts
+function staffed(){
+  const t=fitted("barracks");
+  t.folk={count:2,food:12,jobs:{}};
+  settleResidents(ix,t);
+  return t;
+}
+
+it("reserves a real settler across closures and reloads without double booking",()=>{
+  const t=staffed();
+  const [a,b]=t.folk.residents!;
+  const u=placeResident(ix,t,a!.hero.id,"station:watch");
+  expect(folkIdle(t)).toBe(2);
+  expect(folkIdle(u)).toBe(1);
+  expect(jobName(ix,"station:watch")).toContain("Stair watch");
+  expect(()=>placeResident(ix,u,b!.hero.id,"station:watch")).toThrow();
+  expect(()=>placeResident(ix,u,a!.hero.id,"station:barracks")).toThrow();
+  expect(()=>placeResident(ix,u,b!.hero.id,"station:workshop")).toThrow();
+  const v=load(changeFoothold(ix,u,"pause"));
+  expect(stairWatch(ix,v)).toBe(0);
+  expect(()=>placeResident(ix,v,b!.hero.id,"station:barracks")).toThrow();
+  expect(stairWatch(ix,changeFoothold(ix,v,"resume"))).toBe(2);
+  expect(folkIdle(placeResident(ix,v,a!.hero.id))).toBe(2);
+});
+
+it("pays only for threatened nights, using the forecast bonus and respecting the reserve",()=>{
+  const t=staffed(),r=t.folk.residents![0]!;
+  r.lessons={"post:lookout":4};
+  const u=keepSupplies(placeResident(ix,t,r.hero.id,"station:watch"),true);
+  u.foothold!.stock!.planks=2;
+  const bonus=defenceParts(ix,u,new Set()).watch;
+  expect(bonus).toBe(3);
+  expect(holdStairs(u,30,33,bonus)).toBeUndefined();
+  expect(u.foothold!.stock!.planks).toBe(2);
+  expect(holdStairs(u,31,33,bonus)).toContain(r.hero.name);
+  expect(u.foothold!.stock!.planks).toBe(1);
+  expect(stairWatch(ix,load(u))).toBe(0);
+  const v=keepSupplies(u,false);
+  expect(stairWatch(ix,v)).toBe(3);
+  v.dungeon.stones[5]!.damaged=true;
+  expect(stairWatch(ix,v)).toBe(0);
+});
+
+for(const expert of [false,true])it("charges only non-specialists for the extra shift · expert "+expert,()=>{
+  const t=staffed(),r=t.folk.residents![0]!;
+  if(expert)r.lessons={"workshop:sawmill":4};
+  const u=placeResident(ix,t,r.hero.id,"station:barracks");
+  expect(dailyLimit(u,"barracks")).toBe(2);
+  const [a,b]=u.roster;
+  a!.fatigue=b!.fatigue=38;
+  u.foothold!.stock!.planks=expert?1:2;
+  stationCare(ix,u,"A",6,[a!]);
+  expect(availability(u,"barracks")).toBe("Ready");
+  stationCare(ix,u,"B",6,[b!]);
+  expect(b!.fatigue).toBe(28);
+  expect(u.foothold!.stock!.planks).toBe(0);
+  expect(u.foothold!.facilities!.barracks!.saved??0).toBe(Number(expert));
+  const v=placeResident(ix,placeResident(ix,u,r.hero.id),r.hero.id,"station:barracks");
+  expect(availability(v,"barracks")).toBe("Used today");
+  v.day++;
+  expect(availability(v,"barracks")).toBe("Out of supplies");
+});
+
+it("protects the final supply from lamps and services without stopping normal rest",()=>{
+  const t=keepSupplies(setLamps(fitted("infirmary"),true),true);
+  t.foothold!.stock!.glowcap=1;
+  expect(welcomeCrew(ix,t,"A",6,20)).toBe(8);
+  expect(availability(t,"infirmary")).toBe("Last unit reserved");
+  expect(t.foothold!.stock!.glowcap).toBe(1);
+});
+
+it("uses the forecast stair watch at nightfall and records its actual cost",()=>{
+  const t=staffed();
+  t.day=101;
+  t.dungeon.days=100;
+  t.dungeon.floors[1]!.population=30;
+  t.dungeon.pressure={charge:8,waves:2,pending:{floor:2,due:100,siege:true}};
+  const r=t.folk.residents![0]!;
+  const u=placeResident(ix,t,r.hero.id,"station:watch");
+  const parts=defenceParts(ix,u,new Set());
+  nightfall(ix,u,new Set());
+  expect(u.pit.at(-1)?.watch?.parts).toEqual(parts);
+  expect(u.foothold!.lastWatch).toEqual({day:101,name:r.hero.name,bonus:2});
+  expect(u.foothold!.stock!.planks).toBe(3);
 });

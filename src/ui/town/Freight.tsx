@@ -1,3 +1,5 @@
+import {StationDuties} from "./StationDuties";
+import {availableSupply} from "../../sim/town/stationDuties";
 import {unitName,facilities,projects,availability,serviceLimit,setStationService,surfaceAlternative,type Facility} from "../../sim/town/stationServices";
 import {useState} from "react";
 import {materialWords,type TownState} from "../../sim/town";
@@ -80,9 +82,10 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
     <label><input type="checkbox" checked={!!station.lamps} disabled={!!town.closed}
       onChange={e=>{const on=e.target.checked;act(t=>setLamps(t,on));}}/> Light the return path</label>
     <p className="small">Spend one glowcap per returning crew for up to {footholdRules.lampBonus} extra fatigue relief. Only used when it helps.
-      {station.lamps&&!stock.glowcap&&" Out of glowcaps below. Normal rest continues."}</p>
+      {station.lamps&&!availableSupply(town,"glowcap")&&" No spare glowcaps below. Normal rest continues."}</p>
+    <StationDuties town={town} act={act}/>
     <h4>Return services</h4>
-    <p className="small">{expanded?"Switch on the services you want for arrivals from floor 6 or deeper.":"Build the dry store to unlock barracks, an infirmary and a workshop."} Each facility can help {serviceLimit(town)===1?"one crew":"two crews"} a day. Lamps use glowcaps first.</p>
+    <p className="small">{expanded?"Switch on the services you want for arrivals from floor 6 or deeper.":"Build the dry store to unlock barracks, an infirmary and a workshop."} Before staffing, each facility can help {serviceLimit(town)===1?"one crew":"two crews"} a day. Lamps use glowcaps first.</p>
     {facilities.map(id=>{
       const service=station.facilities?.[id];
       if(!service)return null;
@@ -93,6 +96,7 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
           {p.name} · {paused?"Paused":availability(town,id)}</label>
         <details><summary>{service.uses} {service.uses===1?"use":"uses"} · {unitName(ix,id)} per crew</summary>
           <p>{p.benefit}</p>
+          <p>Supplies used · {service.uses-(service.saved??0)} · Saved by specialists · {service.saved??0}</p>
           <p>Missed crews · {service.short??0} short of supplies · {service.busy??0} at daily limit</p><p className="small">{surfaceAlternative(town,id)}</p>
           {service.last&&<p>Day {service.last.day} · {service.last.crew} · {service.last.detail}</p>}
         </details>

@@ -61,7 +61,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.getByText(/Due day 224/).waitFor();
     await panel.getByText(/Supply cache · 1\/8/).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-    const ready={...stocked,gold:3500,foothold:{...stocked.foothold,storeLevel:1,
+    const ready={...stocked,gold:3500,folk:{count:2,food:12,jobs:{}},foothold:{...stocked.foothold,storeLevel:1,
       stock:{planks:10,"iron-bands":4,glowcap:1,"deep-silver":2},
       facilities:{barracks:{enabled:false,uses:0}}}};
     await loadTown(exportSave(ready,new Date(0)));
@@ -69,6 +69,15 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await page.getByRole("button",{name:"Foothold",exact:true}).tap();
     await panel.getByLabel(/Barracks · Off/).check();
     await panel.getByLabel(/Barracks · Ready/).waitFor();
+    await panel.getByText(/Assign settlers/).tap();
+    await panel.getByLabel("Floor 5 watch duty").selectOption({index:1});
+    await panel.getByText(/Stair watch \+2 defence/).waitFor();
+    await panel.getByLabel("Floor 5 barracks duty").selectOption({index:1});
+    await panel.getByText(/2 crews\/day/).waitFor();
+    await panel.getByLabel(/Keep the last/).check();
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await panel.getByRole("button",{name:/^Release /}).first().tap();
+    await panel.getByText(/Stair watch \+0 defence/).waitFor();
     await panel.getByLabel("Floor 5 project").selectOption("infirmary");
     await click("Build infirmary");
     assert.match(await page.locator(".confirm-box").innerText(),/1300 left/);

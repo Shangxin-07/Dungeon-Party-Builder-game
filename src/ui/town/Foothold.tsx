@@ -1,3 +1,4 @@
+import {availableSupply} from "../../sim/town/stationDuties";
 import {facilities,projects} from "../../sim/town/stationServices";
 import {Freight} from "./Freight";
 import { materialWords, type TownState } from "../../sim/town";
@@ -55,6 +56,6 @@ export function FootholdPreview({town}:{town:TownState}) {
   const enabled=facilities.filter(id=>town.foothold?.facilities?.[id]?.enabled);
   return <p className="small">Floor 5 foothold · {town.foothold.paused ? "closed by guild" :
     s.active ? "Up to "+restLimit(town)+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
-    {s.active&&enabled.map(id=><span key={id}>{projects[id].name} · {(town.foothold?.stock?.[projects[id].supply]??0)>0?"on":"out of supplies"}. </span>)}
+    {s.active&&enabled.map(id=><span key={id}>{projects[id].name} · {availableSupply(town,projects[id].supply)?"on":"no spare supplies"}. </span>)}
     <button className="link" onClick={()=>showFold("hearthstone","foothold")}>Review foothold</button></p>;
 }

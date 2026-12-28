@@ -483,6 +483,10 @@ export interface TownState {
     facilities?: Partial<Record<Facility,ServiceRecord>>;
     shipment?: import("./freight").Shipment;
     lamps?: boolean;
+    keepLast?: boolean;
+    lampsUsed?: number;
+    watches?: number;
+    lastWatch?: {day:number; name:string; bonus:number};
     paused: boolean;
     visits: number;
     last?: { day: number; crew: string; depth: number; relief: number };
