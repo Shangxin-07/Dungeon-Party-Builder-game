@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.136–140 · Lives beyond the guild
+
+- A veteran may ask to help someone back home collect recipes, sing in the river choir or trade a button for a fiddle. Eight stories unfold over three visits each.
+- A local visit takes one day and a journey out of town takes two. Returning earns one trust. Missing the occasion costs one trust, and the next invitation remembers it.
+- Follow the same person through **Personality → Ambitions** or search the civilian directory by project. These requests share the existing leave calendar.
+
 ## M13.131–135 · Old friends and second chances
 
 - Open **Relationships** to see how a pair met, fell out or made peace. Companions remember the last six milestones between them.

@@ -1,3 +1,4 @@
+import {nextPlan} from "./lifePlans";
 import { legacy, storyKey } from "./leaveStories";
 import type { Hero } from "../hero";
 import type { TownState } from "./state";
@@ -80,6 +81,27 @@ export function schedule(t: TownState, p: Personal, away: ReturnType<typeof away
       start < 0
         ? [first, ...ordinary.filter((k) => k !== first)]
         : ordinary.map((_, i) => ordinary[(start + i) % ordinary.length]!);
+    // Use an ordinary opening. Leave emergencies and existing follow-ups alone.
+    if(first!=="family" && t.day>=60 && !p.following && t.day-(t.sceneCounts?.planDay??0)>=24){
+      const choices=t.roster.flatMap(h=>{
+        if(!readyAtHome(h,away)||h.untrained||preoccupied(t,h)||(t.records[h.id]?.trips??0)<6||
+          t.day-recent(h.id)<12||t.day-(t.sceneCounts?.["rest/"+h.id]??0)<12||
+          t.day-(p.visits[h.id]?.pastime??0)<24)return [];
+        const pick=nextPlan(t,h,visits(t,h.id));
+        return pick?[{h,...pick}]:[];
+      });
+      const pick=choices.sort((a,b)=>a.due-b.due||recent(a.h.id)-recent(b.h.id))[0];
+      if(pick){
+        const {h,personId,plan}=pick;
+        p.need={id:h.id,kind:"pastime",plan,personId,due:t.day+4,next:t.day,later:0,
+          phrasing:draw(t,"leave-words/"+h.alignment,5)};
+        openVisit(t,p,p.need);
+        (t.sceneCounts??={}).planDay=t.day;
+        t.sceneCounts["plan/"+plan.key]=t.day;
+        p.serial++;
+        return {h,q:p.need};
+      }
+    }
     for (const kind of order) {
       if (kind === "family" && (t.day < 25 || t.day - lastEmergency < 45)) continue;
       const eligible = t.roster.filter(

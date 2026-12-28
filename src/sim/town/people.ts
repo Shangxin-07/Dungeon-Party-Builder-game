@@ -19,6 +19,7 @@ export type Person = {
   parent?: string;
 };
 export type Connection = {
+  plan?:import("./lifePlans").Plan;
   alternate?:boolean;
   recovery?: import("./aftermath").RecoveryVisit;
   follow?: import("./followUps").FollowUp;
@@ -87,6 +88,7 @@ type Request = Connection & {
   relative?: string;
 };
 export function connect(t: TownState, id: string, q: Request, legacy = false) {
+  if(q.plan)return;
   const key = (q.storyId = storyKey(q));
   const f = t.families?.find((f) => f.members.includes(id));
   if (!f || q.personId) return;

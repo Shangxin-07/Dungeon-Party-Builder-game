@@ -19,6 +19,7 @@ export function HomeLine({
   return home ? (
     <div className="small">
       {former ? "Last known · " : ""}Age {age} · {work} · {former?home.address:address(home)}
+      {life.interest&&<div>Day {life.interest.day} · {life.interest.title} · {life.interest.chapter}/3</div>}
     </div>
   ) : null;
 }
@@ -77,7 +78,7 @@ function Directory({ town }: { town: TownState }) {
         const shown = rows.filter(
           (p) =>
             p.group === i &&
-            match([p.name, p.relation, p.work, p.home?.address, p.status].join(" ")),
+            match([p.name, p.relation, p.work, p.life.interest?.title, p.home?.address, p.status].join(" ")),
         );
         return (
           <section key={label}>
@@ -89,6 +90,7 @@ function Directory({ town }: { town: TownState }) {
                 {p.life.home !== shown[n - 1]?.life.home && <strong>{p.home?.address}</strong>}
                 <div>
                   {p.name} · {p.age} · {p.work} · {p.relation}
+                  {p.life.interest&&<div>{p.life.interest.title} · {p.life.interest.chapter}/3 · day {p.life.interest.day}</div>}
                   {p.status==="alive" && town.people?.[p.id]?.application && " · Looking for work → Next generation"}
                   {p.status !== "alive" && " · " + p.status + (p.day ? " on day " + p.day : "")}
                 </div>

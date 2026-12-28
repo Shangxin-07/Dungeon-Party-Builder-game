@@ -186,7 +186,7 @@ export function deadlineRisk(t:TownState,m:Speech){
   if(m.payroll)return "Silence counts as refusing the raise and hurts morale.";
   const who=opinion(t,m.hero.id);
   if(m.leave){
-    const score=m.leave.recovery?Math.max(-30,who.score-1):consequence(who,"leave",m.leave.kind==="family"?8:3);
+    const score=m.leave.recovery||m.leave.plan?Math.max(-30,who.score-1):consequence(who,"leave",m.leave.kind==="family"?8:3);
     return "Missed leave · trust "+who.score+" → "+score;
   }
   if(m.request?.deadline&&m.request.state==="apart"&&!m.request.outing&&!waitingFor(t,m.request)){

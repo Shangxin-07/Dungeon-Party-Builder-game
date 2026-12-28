@@ -83,6 +83,7 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
   const v: Visit = {
     day: t.day,
     alternate:q.alternate,
+    plan:q.plan,
     recovery: q.recovery,
     kind,
     scene: scene ?? 0,

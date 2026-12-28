@@ -1,3 +1,4 @@
+import {planTitle} from "../../sim/town/lifePlans";
 import {levelSteps} from "../levelSteps";
 import { shardSummary } from "../../sim/town/shards";
 import { eveningDue, pauseReason } from "../../sim/town/evenings";
@@ -243,7 +244,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     if(applicant&&!away.has(applicant.id)&&t.day>=timeOff.next)add({
       id:"leave-"+timeOff.id+"-"+timeOff.due+"-"+timeOff.later+"-"+(t.day===timeOff.due?"last":"open"),
       priority:timeOff.kind==="family"||timeOff.due<=t.day+1?"urgent":"request",hero:applicant,leave:timeOff,major:true,
-      title:timeOff.due===t.day?"Last day to leave":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff,t)});
+      title:timeOff.due===t.day?"Last day to leave":timeOff.plan?planTitle(timeOff.plan)+" · "+(timeOff.plan.step+1)+"/3":"Time away · "+applicant.name,text:leaveWords(applicant,timeOff,t)});
   }
   for(const e of t.personal?.events??[]){
     const h=t.roster.find(x=>x.id===e.id);

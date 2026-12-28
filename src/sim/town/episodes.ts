@@ -1,3 +1,4 @@
+import {planLine} from "./lifePlans";
 import {followWords} from "./followWords";
 import type { Hero } from "../hero";
 import { createRng, hashText } from "../rng";
@@ -50,6 +51,7 @@ export function line(
 ) {
   const person = q.personId ? t?.people?.[q.personId] : undefined;
   const name = person?.name;
+  if(q.plan)return planLine(q.plan,name??"My friend",i);
   if(q.follow?.event==="bells" && q.alternate) return [
     "Two old ringers are getting married. They’ve asked me to take the smallest bell.",
     "They tugged the ropes on their way out, still holding hands. We rang till dark.",

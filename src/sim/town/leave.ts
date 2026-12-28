@@ -1,3 +1,4 @@
+import {availableContact,planTitle,recordPlan} from "./lifePlans";
 import { rememberLineup } from "./lineup";
 import {aftermath,finishRecovery} from "./aftermath";
 import {followRequest} from "./followUps";
@@ -66,6 +67,10 @@ export function culture(t:TownState){
 }
 export function leaveDays(t:TownState|undefined,q:Need){
   if(q.recovery)return 1;
+  if(q.plan&&q.personId&&t){
+    const home=t.people?.[q.personId]?.life?.home;
+    return home&&t.homes?.[home]?.local===false?2:1;
+  }
   const home=q.personId&&t?.people?.[q.personId]?.life?.home;
   if(home&&t?.homes?.[home]?.local&&(q.kind==="family"||q.kind==="friend"))return 1;
   return trips[q.kind].days;
@@ -77,7 +82,7 @@ export function needWords(h:Hero,q:Need,t?:TownState) {
   const ask=line(q,0,t)+" "+(q.kind==="family"?voice(h,"Please find someone to take my watch.","I need to leave as soon as I can.","Don’t make me bloody beg."):request(h,q.phrasing??(q.scene??0)%5));
   return (q.later?"I’ve asked before. ":"")+ask+" Leave by day "+q.due+
     (q.kind==="family"?" or I’ll miss my last goodbye.":" or I’ll miss my chance.")+
-    (days<trips[q.kind].days?" In town · one day off.":" Away "+days+(days===1?" day.":" days."));
+    (days<trips[q.kind].days||q.plan&&days===1?" In town · one day off.":" Away "+days+(days===1?" day.":" days."));
 }
 export function blocked(t:TownState,h:Hero,kind:Purpose){
   if(t.camp||h.untrained||!readyAtHome(h,awaySet(t)))return "Needs to be fit and home";
@@ -93,7 +98,7 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
   const id=h.id;
   const back=t.day+(q?leaveDays(t,q):trips[kind].days);
   const scene=q?q.scene??0:nextScene(t,h,kind);
-  const visit:Leave={id,kind,back,recovery:q?.recovery,asked:!!q,alternate:q?.alternate,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
+  const visit:Leave={id,kind,back,plan:q?.plan,recovery:q?.recovery,asked:!!q,alternate:q?.alternate,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
   if(!q)openVisit(t,p,visit,true);
   if(chance!==undefined){
     visit.chance=chance;
@@ -144,10 +149,15 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
       (record.qualifications??=[]).push(r.scene??0);
     (record.letters??=[]).push({due:t.day+6,words:line(r,3,t),requestDay:entry?.day});
   }
+  if(r.plan&&r.personId){
+    const person=t.people![r.personId]!;
+    recordPlan(person,r.plan,t.day,true);
+    rememberMaster(t,h.id,1,planTitle(r.plan)+" with "+person.name);
+  }
   nudgeMorale(ix,h,4,trips[r.kind].name,t.day);
   if(!r.asked)rememberMaster(t,h.id,1,"Gave me time without being asked · "+trips[r.kind].name);
   p.care=Math.min(6,p.care+1);
-  speak(t,h,"Back from leave",words+(r.asked?"":" +1 trust."));
+  speak(t,h,"Back from leave",words+(r.asked?"":" +1 trust."),false,!!r.plan);
 }
 
 function miss(ix:Index,t:TownState,h:Hero,q:Need) {
@@ -157,6 +167,16 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
     finishRecovery(t,h.id,q.recovery,false);
     if(entry)entry.report=q.recovery.missed;
     speak(t,h,"A day I needed",q.recovery.missed,true);
+    clearNeed(t,p,q);
+    return;
+  }
+  if(q.plan&&q.personId){
+    const person=t.people![q.personId]!;
+    recordPlan(person,q.plan,t.day,false);
+    const m=rememberMaster(t,h.id,-1,"Missed "+planTitle(q.plan)+" with "+person.name);
+    const words=line(q,2,t);
+    if(entry)entry.report=words;
+    speak(t,h,"Too late",words+" Trust in you "+m.score+".",false,true);
     clearNeed(t,p,q);
     return;
   }
@@ -237,13 +257,14 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     {
       const letter=letters.shift()!;
       const entry=p.requests?.[h.id]?.find(v=>v.day===letter.requestDay);
+      if(entry?.plan&&entry.personId&&!availableContact(t,entry.personId))continue;
       if(entry){entry.letter=letter.words;entry.letterDay=t.day;}
       speak(t,h,"A few days later",letter.words);
     }
   }
   for(const q of pendingLeave(t)){
     const h=t.roster.find(x=>x.id===q.id);
-    if(!h){
+    if(!h||(q.plan&&q.personId&&!availableContact(t,q.personId))){
       closeRequest(p,q.id,"cancelled");
       if(q.relative)markKin(t,q.id,q.relative,"unconfirmed");
       clearNeed(t,p,q,true);

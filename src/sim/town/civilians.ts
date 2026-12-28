@@ -4,7 +4,7 @@ import type { Household } from "./origins";
 import type { Person } from "./people";
 
 export type Home = { address: string; local: boolean };
-export type Life = { home: string; born: number; trade: string };
+export type Life = { home: string; born: number; trade: string; interest?:{title:string;day:number;chapter:number;attended:boolean} };
 
 const streets = ["Lamp Row", "Foundry Lane", "The Steps", "Copper Court", "Market Hill"];
 const villages = ["Alder Ford", "Low Fell", "Stonecross", "Reedbank", "Westmere"];

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.135 · Old friends and second chances** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.136–140 · Family, civilian lives and ambitions**
+**M13.140 · Lives beyond the guild** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.141–145 · Retirement, mentors and successors**
 
 ## M13 · A Guild That Endures
 
@@ -367,13 +367,22 @@ Records begin at naming, acquisition or the first recorded use of an existing ar
 
 **Next playtest.** Rotate established crews, then redistribute veterans between them. Watch for too many simultaneous estrangements, missed reconciliation prompts and repeated diary lines in a mature guild.
 
+### M13.136–140 · Complete
+
+| Milestone | Lives beyond the guild |
+| --- | --- |
+| 136 | Link a veteran to an existing relative or friend by identity. Respect family history, absence and recruitment. |
+| 137 | Give each motivation two three-part ambitions. Use each story once per guild. |
+| 138 | Use ordinary leave slots from day 60 after six trips. Space openings by 24 days across the guild and chapters by at least 36 days per hero. |
+| 139 | Let the civilian carry on when the hero misses a chapter. Preserve the decision, trust change, return and later letter across saves. |
+| 140 | Review past chapters under Personality → Ambitions and find projects in the civilian directory. Check interruptions, old visits and small screens. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 136–140 | Revisit named family members, civilian lives, ambitions and trust. Make room for events important only to the hero. |
 | 141–145 | Tie retirement to experience and circumstances. Develop mentors, successors and contact with retired, dismissed or deserting members. |
 | 146–150 | Decide how days map to years. Test anniversaries, festivals and guild traditions against narrative continuity. Keep Evil heroes’ language intact. |
 
