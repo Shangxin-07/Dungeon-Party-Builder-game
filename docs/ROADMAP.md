@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.120 · Named weapons and artefacts** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.121–125 · Specialist traders, commissions and rare materials**
+**M13.125 · Specialist traders and commissions** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.126–130 · Repetition and request timing**
 
 ## M13 · A Guild That Endures
 
@@ -319,13 +319,34 @@ Each rune costs one part and four iron ore in addition to the inscription price.
 
 Records begin at naming, acquisition or the first recorded use of an existing artefact. Older saves keep their equipment without invented expeditions. A name stays in the guild records after sale or salvage. Raising the previous bearer leaves the heir’s equipment untouched.
 
+### M13.121–125 · Specialist traders and commissions · Complete
+
+| M13 | Change |
+|---|---|
+| 121 | Show a week without income at Town services. Assume everyone is home, pay outstanding shares and full upkeep and repair currently worn gear at home. |
+| 122 | Keep one purchase per trader per week from day 22. Compare regular stock, a deposit, fitted gear and workshop supplies against that budget. |
+| 123 | Commission a fitted version of the weekly item. Compare its benefits and drawbacks with equipped gear before paying. |
+| 124 | Offer small lots of rare materials for local manufacturing. Both special orders require a successful non-rescue return from the listed floor or deeper. |
+| 125 | Check payroll, ledger entries, saving, weekly turnover and delivery when the Market is damaged. |
+
+| Visitor | Floor | Fitted order | Material order |
+|---|---:|---|---|
+| Abbey armourer | 3 | Swift silvered mace · 1,030 gold | 2 votive silver · 240 gold |
+| Shield caravan | 2 | Riveted scale mail · 1,340 gold | 1 fang steel · 195 gold |
+| Rune cutter | 5 | Channelled iron staff · 1,320 gold | 1 deep silver · 340 gold |
+
+**Delivery.** Pay in full for one order in transit. The goods reach stores three mornings later, even if a raid damages the Market. An earlier reservation keeps its own collection deadline. The cover estimate excludes that balance, supplies and future damage. It warns without locking the treasury.
+
+**Seven-day check.** With four heroes on 4 gold per day combined, 28 owed, 35 upkeep and 16 in repairs, the estimate was 107 gold. We ordered on billing day, repaired immediately and ran payroll and upkeep without income for seven days. For each fitted order the exact reserve left 4 gold because upkeep waived 4 to protect payroll. With an extra 4 gold for each materials order the full bill was paid and the same 4 remained. These controlled checks isolate operating costs. A campaign still needs a cushion for raids and expedition losses.
+
+**Next playtest.** Track how often a trader earns the weekly sale over a local workshop and whether deep silver comes too cheaply for gate upgrades.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 121–125 | Test specialist traders, commissions and rare materials against the cost of surviving a bad week. |
 | 126–130 | Track repetition across declined recruits and gear request headings. Stagger deferred raises, suppers and recurring contracts. |
 | 131–135 | Develop friendships, rivalries, estrangement and reconciliation over long careers. |
 | 136–140 | Revisit named family members, civilian lives, ambitions and trust. Make room for events important only to the hero. |

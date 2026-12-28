@@ -2,9 +2,10 @@ import {buyCare,recoveryQuote} from "./recovery";
 import {reconstruction,startRepairs} from "./buildings";
 import type {Index} from "../library";
 import {gearId,stateFor} from "../equipment";
-import {book,edit,news,useMaterials} from "./internal";
+import {repairPlan} from "./forge";
+import {book,addMaterials,edit,news,useMaterials} from "./internal";
 import {standing,retainerBill,owedTotal} from "./read";
-import {learnMonster,researchTopics} from "./research";
+import {fieldHistory,learnMonster,researchTopics} from "./research";
 import {TownError,type TownState} from "./state";
 
 export interface Services { inn?:number; prayer?:number; lesson?:number; purchase?:number }
@@ -52,12 +53,66 @@ export function specialist(ix:Index,t:TownState){
 }
 function stockFor(ix:Index,week:number){
   const stock=[
-    {name:"Abbey armourer",base:"silvered-mace",rune:"precision",price:780},
-    {name:"Shield caravan",base:"scale-mail",rune:"renewal",price:960},
-    {name:"Rune cutter",base:"iron-staff",rune:"haste",price:880}
+    {name:"Abbey armourer",base:"silvered-mace",rune:"precision",price:780,finish:"swift",premium:250,floor:3,material:"votive-silver",quantity:2,cost:240,use:"Channelled weapons or Medic’s accessories"},
+    {name:"Shield caravan",base:"scale-mail",rune:"renewal",price:960,finish:"riveted",premium:380,floor:2,material:"fang-steel",quantity:1,cost:195,use:"Weighted weapons"},
+    {name:"Rune cutter",base:"iron-staff",rune:"haste",price:880,finish:"channelled",premium:440,floor:5,material:"deep-silver",quantity:1,cost:340,use:"Grounded armour, Channelled weapons or gate upgrades"}
   ][week%3]!;
   const item=gearId({...stateFor(ix.item(stock.base)),quality:3,rune:stock.rune});
   return {...stock,item,week};
+}
+
+// A quiet week assumes every hero is home, no income and one round of repairs.
+export function quietWeek(ix:Index,t:TownState){
+  const wages=7*retainerBill(ix,{...t,outings:[]});
+  const arrears=owedTotal(t), maintenance=7*upkeep(t), repairs=repairPlan(ix,t).cost;
+  return {wages,arrears,maintenance,repairs,total:wages+arrears+maintenance+repairs};
+}
+
+type SpecialKind=NonNullable<TownState["specialOrder"]>["kind"];
+function consignment(ix:Index,week:number,kind:SpecialKind){
+  const shop=stockFor(ix,week);
+  const item=kind==="fitted"?gearId({...stateFor(ix.item(shop.item)),material:shop.finish}):undefined;
+  const label=item?ix.item(item).name:shop.quantity+" × "+ix.item(shop.material).name;
+  return {shop,item,label,price:item?shop.price+shop.premium:shop.cost};
+}
+
+export function tradeOffer(ix:Index,t:TownState,kind:SpecialKind){
+  const week=specialist(ix,t).week;
+  const deal=consignment(ix,week,kind);
+  const depth=Math.max(0,...Object.entries(fieldHistory(t).returns).filter(([,n])=>n>0).map(([f])=>Number(f)));
+  const blocked=t.closed||t.camp||!standing(t,"market")?"Needs a working Market":
+    t.day<22?"First caravan arrives on day 22":
+    t.services?.purchase===week?"Already used":
+    t.specialOrder?"Wait for delivery on day "+t.specialOrder.due:
+    depth<deal.shop.floor?"Return from floor "+deal.shop.floor+" or deeper first":
+    t.gold<deal.price?"Short by "+(deal.price-t.gold)+" gold":undefined;
+  return {...deal,blocked,due:t.day+3};
+}
+
+export function placeTrade(ix:Index,town:TownState,kind:SpecialKind,week:number){
+  const q=tradeOffer(ix,town,kind);
+  if(q.blocked)throw new TownError(q.blocked);
+  if(q.shop.week!==week)throw new TownError("The trader changed. Check the new offer.");
+  const t=edit(town);
+  book(t,"trade",-q.price);
+  (t.services??={}).purchase=week;
+  t.specialOrder={week,kind,due:q.due,paid:q.price};
+  news(t,q.shop.name+" · "+q.label+" ordered for "+q.price+" gold. Due day "+q.due+".","story");
+  return t;
+}
+
+export function pendingTrade(ix:Index,t:TownState){
+  const r=t.specialOrder;
+  if(r)return {...consignment(ix,r.week,r.kind),...r};
+}
+
+function deliverTrade(ix:Index,t:TownState){
+  const order=pendingTrade(ix,t);
+  if(!order||order.due>t.day)return;
+  if(order.item)t.stash.push(order.item);
+  else addMaterials(t,{[order.shop.material]:order.shop.quantity});
+  delete t.specialOrder;
+  news(t,order.shop.name+" delivered "+order.label+" to stores. Paid in full.","good");
 }
 
 // A deposit buys this week's stock. The next trader is independent.
@@ -99,6 +154,7 @@ export function collectItem(ix:Index,town:TownState){
   return t;
 }
 export function reservationMorning(ix:Index,t:TownState){
+  deliverTrade(ix,t);
   const deal=heldItem(ix,t);
   if(!deal)return;
   if(t.day>deal.until){

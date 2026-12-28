@@ -304,6 +304,7 @@ export interface TownState {
   damageGrade?:Record<string,number>;
   improvedShops?:string[];
   reservation?:{week:number;deposit:number;until:number};
+  specialOrder?: {week:number; kind:"fitted"|"materials"; due:number; paid:number};
   services?:import("./services").Services;
   rotationPair?:string[];
   trainingPlans?:Record<string,"class"|"preferred">;

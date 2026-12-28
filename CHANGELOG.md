@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.121–125 · Specialist traders and a week without income
+
+- Visit Town services from day 22. Spend the weekly trader visit on stock, a reservation, a fitted commission or rare materials. Returning from the required depth opens the last two choices.
+- Compare a Swift mace, Riveted scale mail or Channelled staff with the gear your heroes carry. Alternatively, order votive silver, fang steel or deep silver for your own smith.
+- Pay up front for delivery to stores three mornings later. A change of trader or a damaged Market won’t cost you a paid order.
+- Check what you’d have left after seven days of wages, outstanding shares, upkeep and repairs. You can still confirm a risky order.
+
 ## M13.116–120 · Named weapons and artefacts
 
 - Open **Gear → Name this weapon** at home to name a forgeable weapon for free. The name is permanent and follows that copy through the forge.

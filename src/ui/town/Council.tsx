@@ -1,6 +1,7 @@
 import { Action } from "../Controls";
 import {Recovery} from "./Recovery";
-import {heldItem,collectItem,reservationOffer,reserveItem} from "../../sim/town/services";
+import {askConfirm} from "../Confirm";
+import {quietWeek,tradeOffer,placeTrade,pendingTrade,heldItem,collectItem,reservationOffer,reserveItem} from "../../sim/town/services";
 import {retainerBill,owedTotal} from "../../sim/town/read";
 import {describeItem} from "./shared";
 import {gearScore} from "../../sim/town/gear";
@@ -107,6 +108,12 @@ export function Council({town:t,act}:Props){
   const [study,select]=useState("");
   if(t.camp||t.closed)return null;
   const shop=specialist(ix,t);
+  const pending=pendingTrade(ix,t);
+  const budget=quietWeek(ix,t);
+  const margin=(price:number)=>{
+    const spare=t.gold-price-budget.total;
+    return <span style={{display:"block"}} className={spare<0?"warn":"good"}>{spare<0?-spare+" gold short of a week’s cover":spare+" gold spare after a week’s cover"}</span>;
+  };
   const offer=reservationOffer(ix,t),held=heldItem(ix,t);
   function order(kind:Order,label:string,id=""){
     const q=quote(ix,t,kind,id);
@@ -116,7 +123,11 @@ export function Council({town:t,act}:Props){
   return <details id="town-services" className="guild-plan small">
     <summary>Town services · upkeep {7*upkeep(t)} gold/week{held?" · reserved until day "+held.until:""}{t.day>=22?" · "+shop.name:""}</summary>
     <p>Upgraded buildings charge every seventh day after payroll. We protect a week of wages.
-      Tavern recovery, Temple care and research are each available once a day. Traders offer one purchase per week.</p>
+      Tavern recovery, Temple care and research are each available once a day.</p>
+    <details><summary>A week without income · {budget.total} gold</summary>
+      <p>Seven days of wages with everyone home {budget.wages} · arrears {budget.arrears} · full upkeep {budget.maintenance} · worn gear at home {budget.repairs}.</p>
+      <p>This estimate sets no gold aside. It excludes fresh damage, supplies and unpaid balances on reservations.</p>
+    </details>
     <Recovery town={t} act={act}/>
     {standing(t,"library")?<p>
       <select aria-label="Magical research" value={study} onChange={e=>select(e.target.value)}>
@@ -124,20 +135,43 @@ export function Council({town:t,act}:Props){
         {researchTopics(ix,t).filter(q=>q.kind==="monster"&&!q.done).map(q=>
           <option key={q.id} value={q.id.slice(8)}>{q.name} · {q.points}/{q.need}</option>)}
       </select>{" "}{order("lesson","Commission magical research · +35 points",study)}
+      {margin(125)}
     </p>:<p>Build a Library for commissioned research.</p>}
+    {pending&&<p role="status"><strong>{pending.label} · due day {pending.due}</strong><br/>
+      {pending.shop.name} · {pending.paid} gold paid. Delivered directly to stores, even if the Market closes.</p>}
     {held&&<section>
       <strong>Reserved · {ix.item(held.shop.item).name} through day {held.until}</strong>
       <Comparison town={t} item={held.shop.item} price={held.balance}/>
-      <button disabled={!!held.blocked} onClick={()=>act(s=>collectItem(ix,s))}>
+      {margin(held.balance)}
+      <button className="btn" disabled={!!held.blocked} onClick={()=>act(s=>collectItem(ix,s))}>
         Collect · {held.balance} gold{held.blocked?" · "+held.blocked:""}</button>
     </section>}
     {t.day>=22&&t.services?.purchase!==shop.week&&<section>
       <strong>{shop.name} · {ix.item(shop.item).name} through day {(shop.week+1)*7}</strong>
+      <p>Choose one this week. Buy now, reserve the stock or order a delivery.</p>
       <Comparison town={t} item={shop.item} price={shop.price}/>
+      {margin(shop.price)}
       {order("purchase","Buy "+ix.item(shop.item).name)}{" "}
-      <button disabled={!!offer.blocked} onClick={()=>act(s=>reserveItem(ix,s))}>
+      <button className="btn" disabled={!!offer.blocked} onClick={()=>act(s=>reserveItem(ix,s))}>
         Reserve · {offer.deposit} gold{offer.blocked?" · "+offer.blocked:""}</button>
       <div>Non-refundable deposit. Pay the remaining {shop.price-offer.deposit} gold by day {offer.until}.</div>
+      <div>Deposit only</div>{margin(offer.deposit)}
+      {(["fitted","materials"] as const).map(kind=>{
+        const q=tradeOffer(ix,t,kind);
+        return <details key={kind} className="guild-plan small">
+          <summary>{q.item?"Commission":"Rare materials"} · {q.label} · {q.price} gold</summary>
+          {q.item?<Comparison town={t} item={q.item} price={q.price}/>:
+            <p>{t.materials[shop.material]??0} in stores · {shop.use}</p>}
+          <p>Pay now · arrives day {q.due}</p>
+          {margin(q.price)}
+          <Action reason={q.blocked} onClick={async()=>{
+            const short=budget.total+q.price-t.gold;
+            if(await askConfirm({message:"Order "+q.label+" for "+q.price+" gold? Delivery on day "+q.due+
+              ". This uses this week’s purchase."+(short>0?" You’ll be "+short+" gold short of a week’s cover.":""),ok:"Place order"}))
+              act(s=>placeTrade(ix,s,kind,shop.week));
+          }}>Order {q.label} · {q.price} gold</Action>
+        </details>;
+      })}
     </section>}
     {!held&&t.services?.purchase===shop.week&&<p>Sold out · next trader on day {(shop.week+1)*7+1}</p>}
   </details>;
