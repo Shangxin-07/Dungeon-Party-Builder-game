@@ -128,12 +128,21 @@ try {
   await inbox.locator("summary").filter({hasText:"Floor 1"}).first().waitFor();
   await inbox.getByText("Close",{exact:true}).tap();
   console.log("Inbox, investigation and archive passed");
+  // A pending autosave from the outgoing town can overwrite a fixture
+  // written before reload. Install it once in the next document, before
+  // the app reads the slot. Ordinary reloads still test real persistence.
+  await page.addInitScript(()=>{
+    if(window!==window.top || location.origin!=="http://game.test")return;
+    const raw=sessionStorage.getItem("layout-next-town");
+    if(raw===null)return;
+    sessionStorage.removeItem("layout-next-town");
+    localStorage.setItem("dpb-slot-1",raw);
+    localStorage.setItem("dpb-active-slot","1");
+  });
   const loadTown=async(raw:string)=>{
-    // Each fixture opens a different town. Do not restore the previous
-    // document’s scroll offset over the first touch in the new town.
     await page.evaluate(data=>{
       history.scrollRestoration="manual";
-      localStorage.setItem("dpb-slot-1",data);
+      sessionStorage.setItem("layout-next-town",data);
     },raw);
     await page.reload();
     await nav.waitFor();
