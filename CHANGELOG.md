@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.176–180 · A light in the Old Delve
+
+- After shutting off the Hearthstone, open Pit → Foothold. A completed forward camp on a quiet, sealed floor 5 can become a way station for 1,200 gold, 12 planks and three iron bands. Either kind of Seal Stone works.
+- Crews and porters returning from floor 6 or deeper shed up to eight points of travel and exploration fatigue if the station is open on arrival. Check the expedition report for the actual reduction.
+- A breach, an open gateway or too many monsters suspends service until the route is safe. You can also close and reopen the station for free. The entire campaign remains playable from town.
+
 ## M13.175a–175z · After the long campaign
 
 - Roster and Workshops show how many heroes can actually pack from stores and let you isolate a single workshop. Look for qualified settlers without jobs and check which finish date a departing worker puts at risk. The Market Buy button stays on one line.

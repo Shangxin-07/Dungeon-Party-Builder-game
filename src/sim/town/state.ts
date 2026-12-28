@@ -292,6 +292,8 @@ export interface TripReport {
   quit?: string[];
   /** Injuries picked up on the trip, by hero id (injury ids). */
   injuries?: Record<string, string[]>;
+  /** Non-combat fatigue saved per returning crew member. */
+  footholdRelief?: number;
   /** Each hero's fatigue when they got home, by hero id. */
   fatigue?: Record<string, number>;
 }
@@ -471,6 +473,12 @@ export interface TownState {
   shards: Record<string, ShardFind>;
   /** How far the guild's name has gone (M8.19, DESIGN.md §20, content/renown.ts). */
   renown: number;
+  foothold?: {
+    founded: number;
+    paused: boolean;
+    visits: number;
+    last?: { day: number; crew: string; depth: number; relief: number };
+  };
   /**
    * Dig sites on held floors (M8.20, DESIGN.md §20, content/digsites/): by
    * floor, then by site id. A site still being dug out has level 0.

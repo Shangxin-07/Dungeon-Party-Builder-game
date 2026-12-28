@@ -1,3 +1,4 @@
+import {footholdChecks} from "./footholdChecks";
 import {managementChecks} from "./managementChecks";
 import {folkChecks} from "./folkChecks";
 import {calendarChecks} from "./calendarChecks";
@@ -199,6 +200,7 @@ try {
   await calendarChecks(page,loadTown);
   await folkChecks(page,loadTown);
   await managementChecks(page,loadTown);
+  await footholdChecks(page,loadTown);
   await discoveryChecks(page,loadTown);
   await spendingChecks(page,loadTown);
   await raidChecks(page,loadTown);

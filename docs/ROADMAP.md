@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.175z · [Campaign follow-up](M13.175z.md)** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.176–180 · Underground foothold**
+**M13.180 · Floor 5 foothold** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.181–185 · Construction, caches and transport**
 
 ## M13 · A Guild That Endures
 
@@ -471,13 +471,24 @@ This comparison starts on dungeon night 100 with five open floors, no blessings 
 | v–x | Offer weapon naming at the forge, identify veterans at twice their trip target and show the travel window before search timing. |
 | y–z | [Compare cash, raids, cargo and guardian fights](M13.175z.md). Check trader compatibility, journal retention, equipment prompts and six viewport sizes. |
 
+### M13.176–180 · An optional foothold in the Old Delve
+
+| M13 | Delivered |
+|---|---|
+| 176 | Reveal the Foothold in the Pit after the Hearthstone shuts. Show the state of gateway 5, the local monster count and the forward camp. |
+| 177 | Charter a completed floor 5 forward camp for 1,200 gold, 12 planks and three iron bands. Confirm the cost and remaining balance. No extra dig slot or required story step. |
+| 178 | Suspend service if the gate breaches, opens or the floor gets too busy. Resume when safe. Players can close and reopen the station without losing the charter. |
+| 179 | Crews and porters coming up from floor 6 or deeper can shed up to eight points of travel and exploration fatigue on arrival. Show the effect in preparation, debriefs and the station log. Combat and search timing are unchanged. |
+| 180 | Compare the same expedition with and without the station. Test both seal types, save continuity and the [Pit controls](../scripts/footholdChecks.ts). |
+
+The guild still launches trips, pays everyone and receives all returns on the surface. The charter price and relief cap are initial tuning values. Compare their value against a surface-only run before expanding the settlement.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 176–180 | Prototype an optional foothold on secured floor 5 after the Hearthstone. Keep the surface guild essential. |
 | 181–185 | Plan construction, caches, transport and storage below ground. Price optional long-term projects against the day 400 surplus. |
 | 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. Compare surface building upgrades and demand for specialist services. |
 | 191–195 | Balance staffing, supply consumption and defence duties. |

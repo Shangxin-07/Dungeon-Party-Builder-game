@@ -758,6 +758,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           <button onClick={()=>showFold("posts","posts-heading")}>Posts</button>
           <button onClick={()=>showFold("research","research-heading")}>Research</button>
           <button onClick={()=>showFold("hearthstone","hearthstone-heading")}>Hearthstone &amp; seals</button>
+          {town.dungeon.hearts.hearthstone?.shut&&<button onClick={()=>showFold("hearthstone","foothold")}>Foothold</button>}
           <button onClick={()=>pickTab("debrief")}>Expedition reports</button>
         </>:<>
           <button onClick={()=>showFold("townmap","townmap-heading")}>Map</button>

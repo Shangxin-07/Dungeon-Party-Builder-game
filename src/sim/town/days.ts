@@ -64,6 +64,7 @@ import { sealsBroke } from "./seals";
 import { gatewayNews } from "./gateways";
 import { boundSeals } from "./renown";
 import { wayFacts } from "./core";
+import { footholdStatus } from "./foothold";
 import { digDay } from "./digs";
 import { storyDay } from "./story";
 import { offersDay } from "./offers";
@@ -630,6 +631,12 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   releaseCover(ix,t);
   maintain(ix,t);
   refill(ix,t);
+  if (t.foothold && !t.foothold.paused && !t.closed) {
+    const now = footholdStatus(ix,t);
+    if (now.active !== footholdStatus(ix,town).active)
+      news(t, now.active ? "Floor 5 foothold reopened. Returning crews can rest again." :
+        "Floor 5 foothold suspended. "+now.blocked, now.active ? "good" : "bad");
+  }
   return t;
 }
 

@@ -1,3 +1,4 @@
+import { FootholdPreview } from "./Foothold";
 import { fieldJob, jobs, objectives, type Objective } from "../../sim/expedition/objectives";
 import { majorThreat } from "../../sim/town/majorThreat";
 import { TerrainReview } from "./TerrainReview";
@@ -814,7 +815,7 @@ export function PartyPanel({
           {!cage.offline && cage.left===1 && <span className="warn"> · Last ride before service</span>}
           {" "}<button className="link" onClick={()=>showFold("buildings",cage.target)}>{cage.action}</button>
         </div>}
-        {forecast}
+        {forecast}<FootholdPreview town={town}/>
         {returnRisk&&<div className="warn">{returnRisk}</div>}
         {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}
         {promotions.length > 0 && <div>Level up · {promotions.map(h=>
@@ -898,7 +899,7 @@ export function PartyPanel({
         <h3>Departure · {ix.floor(floor).name}</h3>
         <p>{party.map(h=>h.name).join(", ")||"Pick a crew first."}</p>
         {prep&&<>
-          {forecast}
+          {forecast}<FootholdPreview town={town}/>
           <p>{prep.walls} defence at home · {prep.supplies} healing supplies</p>
           {prep.issues.map(issue=><p key={issue} className="warn">{issue}</p>)}
         </>}
