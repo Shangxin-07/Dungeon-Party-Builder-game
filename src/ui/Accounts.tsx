@@ -1,3 +1,5 @@
+import {useState} from "react";
+import {accounts} from "../sim/town/accounts";
 import {SpendingForecast} from "./town/SpendingForecast";
 import {ordersFor} from "../sim/town/delegation";
 /**
@@ -7,18 +9,19 @@ import {ordersFor} from "../sim/town/delegation";
  */
 import { Fold,showFold } from "./Fold";
 import type { LedgerKind, TownState } from "../sim/town";
-import { awaySet, owedTotal, retainer, retainerBill, shareUnits } from "../sim/town";
+import { LEDGER_DAYS, awaySet, retainer, shareUnits } from "../sim/town";
 import { ix } from "./game";
 
 const KINDS: Record<LedgerKind, string> = {
-  haul: "Hauls sold",
+  haul: "Haul coins and sales",
   sold: "Sold at the Market",
   bought: "Bought at the Market",
   hired: "Hiring",
-  wages: "Retainers",
+  wages: "Retainers", settlements: "Companion agreements",
   shares: "Shares of the haul",
   operations: "Building upkeep", services: "Town services", passage: "Mine Cage", defending: "Raid preparations",
-  crafting: "Workshop jobs",
+  crafting: "Workshop jobs and upgrades",
+  advances: "Expedition advances", gearRepairs: "Equipment repairs",
   taxes: "Townsfolk's taxes",
   trade: "Caravans",
   contracts: "Contracts",
@@ -26,30 +29,25 @@ const KINDS: Record<LedgerKind, string> = {
   built: "Building",
   repairs: "Repairs",
   stolen: "Stolen by raiders",
-  temple: "The Temple",
+  temple: "Resurrection and vigils",
   burials: "Burials",
   gathered: "Work on the posts",
   spoils: "Spoils from raiders",
   gifts: "Thanks for good deeds",
 };
 
-/** Days of accounts shown. */
-const WEEK = 7;
+const signed=(n:number)=>n>0?"+"+n:String(n);
 
 export function Accounts({ town }: { town: TownState }) {
-  const from = town.day - WEEK;
-  const lines = town.ledger.filter((l) => l.day > from);
-  const byKind = new Map<LedgerKind, number>();
-  for (const l of lines) byKind.set(l.kind, (byKind.get(l.kind) ?? 0) + l.amount);
+  const [days,setDays]=useState<7|typeof LEDGER_DAYS>(7);
+  const {first,totals:byKind,net,trips,running,other,bill,owed,full,short,nights,weekGap}=accounts(ix,town,days);
   const rows = (Object.keys(KINDS) as LedgerKind[]).filter((k) => byKind.get(k));
-  const net = lines.reduce((s, l) => s + l.amount, 0);
-  const bill = retainerBill(ix, town);
   const away = awaySet(town);
-  const owed = owedTotal(town);
+  for(const leave of town.personal?.away??[])away.delete(leave.id);
   const r = ix.lib.town.retainer;
   const sh = ix.lib.town.shares;
   return (
-    <Fold id="accounts" title="The books" summary={`Last 7 days ${net >= 0 ? "+" : ""}${net} gold`}>
+    <Fold id="accounts" title="The books" summary={`Last ${days} days ${net >= 0 ? "+" : ""}${net} gold`}>
       {town.camp ? (
         <p className="muted">
           Nobody is paid at the mining camp: the miners work for their keep. Pay starts once the
@@ -57,6 +55,27 @@ export function Accounts({ town }: { town: TownState }) {
         </p>
       ) : (
         <>
+          {!town.closed&&<section className="guild-plan" aria-label="Payroll cover">
+            <h3>Payroll cover</h3>
+            <strong className={short?"bad":weekGap?"warn":"good"}>
+              {short?short+" gold short tonight":weekGap?weekGap+" gold short of a full week":"A full week covered"}
+            </strong>
+            <p>Tonight · {bill} retainers + {owed} outstanding shares</p>
+            {!!full&&<p>With everyone home · {full} gold a night · {nights} full {nights===1?"night":"nights"} after outstanding shares, before other spending or income.</p>}
+            {!!town.haul.length&&<p>{town.haul.length} unsold {town.haul.length===1?"item":"items"} awaiting decisions. Only coins and completed sales count as cash.</p>}
+          </section>}
+          <section className="guild-plan" aria-label="Cash flow">
+            <label>Cash flow{" "}
+              <select className="btn" value={days} onChange={e=>setDays(e.target.value==="7"?7:LEDGER_DAYS)}>
+                <option value={7}>Last 7 days</option><option value={LEDGER_DAYS}>Last {LEDGER_DAYS} days</option>
+              </select>
+            </label>
+            <p>Days {first}–{town.day} · <strong>{signed(net)} gold</strong></p>
+            <div>Expeditions · {signed(trips)}</div>
+            <small>Hauls and gifts less shares, advances and cage fares</small>
+            <p>Retainers, repairs and upkeep · {signed(running)}</p>
+            <div>All other transactions · {signed(other)}</div>
+          </section>
           {!town.closed&&<>
             <SpendingForecast town={town} orders={ordersFor(town)}/>
             <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>Review spending limits →</button>
@@ -64,14 +83,7 @@ export function Accounts({ town }: { town: TownState }) {
           <p className="muted">
             Heroes are paid like adventurers. At home each draws a retainer of {r.base} gold a day
             plus 1 for every {r.levelsPerGold} levels; the heroes at home cost{" "}
-            <strong>{bill}</strong> gold a day
-            {bill ? (
-              <>
-                , so {town.gold} gold lasts about <strong>{Math.floor(town.gold / bill)}</strong>{" "}
-                days on current retainers alone
-              </>
-            ) : null}
-            . A party takes {sh.percent}% of what its haul is worth when it comes home, split
+            <strong>{bill}</strong> gold a day. A party takes {sh.percent}% of what its haul is worth when it comes home, split
             between the heroes who went (porters take {sh.porter === 0.5 ? "half" : sh.porter} a
             share), and draws no retainer while it's away. Anyone who goes unpaid takes it badly.
           </p>
@@ -110,7 +122,7 @@ export function Accounts({ town }: { town: TownState }) {
       ) : null}
       {rows.length ? (
         <table className="haul">
-          <caption className="muted small">The last {WEEK} days</caption>
+          <caption className="muted small">Days {first}–{town.day} · Gold by category</caption>
           <thead>
             <tr>
               <th>What</th>
@@ -137,7 +149,7 @@ export function Accounts({ town }: { town: TownState }) {
           </tbody>
         </table>
       ) : (
-        <p className="muted">Nothing in the books this week.</p>
+        <p className="muted">Nothing in the books for this period.</p>
       )}
     </Fold>
   );

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.100z · [Campaign follow-up](M13.100z.md)** · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.101–105 · Guild finances and the wage shortfall**
+**M13.105 · [Guild finances](M13.105.md)** · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.106–110 · Equipment and materials**
 
 ## M13 · A Guild That Endures
 
@@ -247,13 +247,26 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | y | Separate advance spending from sustainable guild costs before adjusting rewards. |
 | z | Add rotation, negotiation, forecast, rescue and timing regressions and record the review. |
 
+### M13.101–105 · Guild finances · Complete
+
+[Campaign methods, results and limits](M13.105.md) · Reward rates unchanged.
+
+| M13 | Delivered |
+|---|---|
+| 101 | Compare seven and thirty days of cash flow in Accounts. Separate equipment repairs, advances and companion agreements on new transactions. |
+| 102 | Show tonight’s payroll and a full week with everyone home after outstanding shares. Compare caps of four, six, eight and ten across three seeds. |
+| 103 | Repeat seed 7 with alternate leaders and a separate advance policy. Repair overfilled legacy packs on return and let the best conscious appraiser weigh surplus supplies against the haul. |
+| 104 | Measure iron, finished bands, idle queues and paid maintenance. Prevent negative monster populations during long campaigns. |
+| 105 | Compare field assignment time and materials, reconcile the campaign books and record the remaining risks. |
+
+**Carry forward.** Test equipment choices against the cost of keeping bands and silver for the next gate. The corrected eight-person seed 7 run finished with 116,771 gold after 1,000 days. Recheck that surplus with players who invest in gear before changing income. Protect early wages and small crews.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 101–105 | Hold income steady. Recheck advance spending after the rotation fix, iron supply and bench interruptions. Compare gold distributions, shares, repairs, gifts, wages, buildings, resurrection and discretionary spending by crew size. Investigate the [seed 7 wage shortfall](M13.25.md) when haul income dries up. |
 | 106–110 | Add meaningful weapon, armour, accessory and material trade-offs. Preserve primary stat gains. |
 | 111–115 | Explore specialist manufacture, advanced enchantments and counter-builds for deep floors. |
 | 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |

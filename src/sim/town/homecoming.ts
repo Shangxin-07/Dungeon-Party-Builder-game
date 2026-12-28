@@ -284,6 +284,15 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   for (const after of result.party) {
     if (after.condition === "dead") continue;
     returnHero(t, after);
+    // Older campaigns could collect more supplies than the pack could hold.
+    // Repair the roster copy only. Keep the expedition report intact.
+    const home=findHero(t,after.id)!;
+    const slots=heroSheet(ix,home).derived.carrySlots;
+    if(home.pack.length>slots){
+      const spare=home.pack.splice(Math.floor(slots/2));
+      t.stash.push(...spare);
+      news(t,home.name+" unpacked "+spare.length+" surplus supplies into the store room.","story");
+    }
   }
 
   const { injuries, fatigue, fights, tiredBy } = wear(ix, t, party, result);

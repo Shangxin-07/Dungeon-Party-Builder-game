@@ -92,7 +92,10 @@ export function guildNight(ix:Index,d:DungeonState,active:boolean){
     pressure.charge=0;
     delete pressure.threshold;
     if(power){
-      work.floors[m.floor-1]!.population-=Math.min(power,8);
+      // Strength can exceed headcount. Negative populations corrupt the
+      // weighted level when the next group moves upstairs.
+      const source=work.floors[m.floor-1]!;
+      source.population-=Math.min(source.population,power,8);
       if(m.allies&&accessible(work,m.allies)&&work.floors[m.allies-1]!.population>=5)
         work.floors[m.allies-1]!.population-=3;
       pressure.waves++;

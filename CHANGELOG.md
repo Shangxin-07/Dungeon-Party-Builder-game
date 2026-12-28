@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.101–105 · Guild finances and full packs
+
+- Town → Accounts shows cash flow over seven or thirty days, outstanding shares and how many nights of retainers the guild can cover with everyone home. New payments distinguish advances and equipment repairs.
+- Crews keep up to half of each pack for ready supplies they find. The best conscious appraiser weighs surplus supplies against other finds by estimated value per slot. Any spares brought home go into stores. Overfilled packs from older campaigns clear on return.
+- A small raiding band can no longer subtract more monsters than its floor holds and corrupt later reinforcements.
+- The [campaign review](docs/M13.105.md) compares four crew limits, tracks workshop delays and revisits the thousand-day wage shortfall. Income rates are unchanged.
+
 ## M13.100a–100z · Campaign playtest follow-up
 
 - Recent service, time off and duties protect trust. Five safe returns beyond the Diggings can rebuild it. Deep surveys now share refusal rules with delves.

@@ -16,6 +16,13 @@ export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>)
     await page.setViewportSize({width,height});
     await load(exportSave(t,new Date(0)));
     await page.locator(".town-links").getByText("Accounts",{exact:true}).tap();
+    const period=page.locator("#accounts-body").getByRole("combobox",{name:"Cash flow"});
+    await page.getByRole("region",{name:"Payroll cover"}).getByText(/10 outstanding shares/).waitFor();
+    for(const days of ["30","7"]){
+      await period.selectOption(days);
+      assert.equal(await period.inputValue(),days);
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    }
     await page.locator("#accounts-body").getByText("Nightly breakdown").tap();
     assert.equal(await page.locator("#accounts-body .spending-forecast details>div").count(),7);
     await page.getByText("Review spending limits →").tap();

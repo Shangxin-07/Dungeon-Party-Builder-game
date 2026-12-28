@@ -92,7 +92,7 @@ export function forge(ix:Index,town:TownState,ref:ForgeRef,action:string) {
   const owner = t.roster.find(h=>h.id===ref.heroId);
   if (owner && ref.slot) owner.equipment[ref.slot]=result.id;
   else t.stash[t.stash.indexOf(ref.item)] = result.id;
-  book(t,"crafting",-deal.gold);
+  book(t,action==="Repair"?"gearRepairs":"crafting",-deal.gold);
   useMaterials(t,deal.cost);
   news(t,(owner?.name??"Store room")+" · "+action+" · "+result.name,"good");
   return t;
@@ -147,7 +147,7 @@ export function serviceRepairs(t:TownState,pieces:ReturnType<typeof repairPlan>[
     cost+=p.price;
   }
   if (!cost) return;
-  book(t,"crafting",-cost);
+  book(t,"gearRepairs",-cost);
   news(t,"Blacksmith repaired "+pieces.length+" equipped "+(pieces.length===1?"item":"items")+" for "+cost+" gold.","good");
 }
 

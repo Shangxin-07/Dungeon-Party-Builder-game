@@ -596,6 +596,7 @@ export type LedgerKind =
   /** Gold paid for workshop jobs, and given back when one is called off (M7.14). */
   | "operations" | "services" | "passage" | "defending"
   | "crafting"
+  | "advances" | "gearRepairs" | "settlements"
   /** Townsfolk's taxes and market days (M7.15). */
   | "taxes"
   /** Bought from and sold to caravans (M7.17). */

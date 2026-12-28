@@ -119,7 +119,7 @@ export function negotiateTime(t:TownState,id:string) {
   const q=t.companions.requests.find(x=>x.id===id);
   if(!q?.advocate||q.extended||!q.deadline||q.answered||q.state!=="apart"||waitingFor(t,q)||t.gold<20)return t;
   const next=edit(t),deal=next.companions.requests.find(x=>x.id===id)!;
-  record(next,"wages",-20);
+  record(next,"settlements",-20);
   deal.extended=true;
   deal.deadline=q.deadline+2;
   decision(next,deal,"Negotiated two more days");
@@ -130,7 +130,7 @@ export function settlePromise(t:TownState,id:string) {
   const settlement=q && quote(q);
   if (!settlement || !q || !pending(q) || q.state!=="apart" || waitingFor(t,q) || t.gold<settlement) return t;
   const next=edit(t);
-  record(next,"wages",-settlement);
+  record(next,"settlements",-settlement);
   const updated=next.companions.requests.find(x=>x.id===id)!;
   updated.state="settled";
   updated.answered=t.day;

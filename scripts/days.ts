@@ -1,3 +1,4 @@
+import {withinCommand,negotiateCrew,financeDay,serviceWornKit} from "./finance";
 import {counts, record, risk} from "./commandTrials";
 import {careers} from "../src/content/classes/careers";
 import {checkpoint} from "./campaignCheckpoint";
@@ -368,6 +369,7 @@ function answerInvestigations(t:TownState){
 }
 
 function step(t: TownState): TownState {
+  if(flag("maintain-gear"))t=serviceWornKit(ix,t);
   if (gateOpening && t.camp) {
     if (t.day === 1) t = upgrade(ix,t,"gate");
     const wall = t.buildings.palisade || underConstruction(t,"palisade");
@@ -697,6 +699,11 @@ function step(t: TownState): TownState {
       tally.seals++;
     }
   }
+  if(flag("command-limit")){
+    t=withinCommand(ix,t);
+    if(t.party.length<2)return rest(ix,t,heroNames);
+  }
+  if(flag("pay-advances"))t=negotiateCrew(ix,t);
   // Recheck the actual destination. A crew willing to leave on yesterday's
   // orders can refuse today's deeper trip. Never override a refusal or rescue.
   if (cantLaunch(ix,t)) {
@@ -840,7 +847,11 @@ function play(seed: number, print: boolean) {
       "night  population (lvl)           out  str  def  outcome     gold  heroes  damaged",
     );
   }
+  const mornings:ReturnType<typeof financeDay>[]=[];
   while (t.day <= days) {
+    if(flag("finance")&&mornings.at(-1)?.day!==t.day){
+      mornings.push(financeDay(ix,t));
+    }
     const key = (x: TripReport) => `${x.seed}:${x.account?.by ?? ""}`;
     const heard = new Set(t.trips.map(key));
     if(flag("review")&&t.evenings?.pending){
@@ -964,7 +975,7 @@ function play(seed: number, print: boolean) {
     for (const trip of t.trips.filter((x) => !heard.has(key(x)))) {
       // A deserter's account (M7.05): the trip itself is counted when it's heard of.
       if (trip.account) continue;
-      if(flag("metrics"))trips.push({
+      if(flag("metrics")||flag("finance"))trips.push({
         day:trip.day,back:trip.back,target:trip.result.orders.targetFloor,depth:trip.result.deepestFloor,
         outcome:trip.result.outcome,kills:trip.result.floorKills,coins:trip.coins,sales:trip.receipts?.sales,
         finds:trip.result.haul.filter(h=>!h.keep).map(h=>[h.item,h.value]),
@@ -1020,6 +1031,8 @@ function play(seed: number, print: boolean) {
       gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
+  if(flag("finance"))console.log("Finance",JSON.stringify({seed,size,limited:flag("command-limit"),advances:flag("pay-advances"),gear:flag("maintain-gear"),
+    mornings,final:financeDay(ix,t),ledger:[...books.values()],unpaid:[...unpaidDays],trips}));
   if(flag("review"))console.log("Review",JSON.stringify({seed,policy,unpaid:unpaidDays.size,...audit,repeatTitles,raised:tally.resurrected-audit.raised,
     rescued:tally.rescued-audit.rescued,memorial:t.memorial.length,gold:t.gold,
     spent:[...books.values()].reduce((n,l)=>n+Math.max(0,-l.amount),0),
