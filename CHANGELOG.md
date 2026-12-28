@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.111–115 · Specialist workshops and deep expeditions
+
+- Make Ward Keys at the Blacksmith, Split Prisms at the Sawmill and Rime Paste at the Apothecary. Reserve a part for an accessory or queue it directly from a master rune preview.
+- A Keeper’s Clasp, Twilight Lens or Frostseal can take the place of a terrain tool on floors 6–10. The crew still needs the right specialist. The benefit applies once per fight.
+- Master a matching enemy at the Library to unlock Unmaking, Fracture or Quench at Blacksmith 3. Each consumes one crafted part and replaces the weapon’s current rune. The weapon keeps its quality, finish and wear.
+
 ## M13.106–110 · Equipment and materials
 
 - Choose a heavier blow, faster handling or stronger spells at the Blacksmith. Rivet armour, line it with silk or ground it against fire. The Gear tab previews gains and losses before you spend.

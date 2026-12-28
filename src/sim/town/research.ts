@@ -75,13 +75,11 @@ export interface Topic {
 function nextUnlock(ix: Index, def: MonsterDef, tier: number, town?:TownState): string {
   const [studied, mastered] = ix.lib.research.damage;
   const ward = def.ward && def.ward.tier === tier + 1 ? `; breaks its ward (${def.ward.name})` : "";
-  if (tier <= 1) {
-    const runes = ix.lib.enchantments.filter(r => def.tags.includes(r.tag) && (!town ||
-      (!town.camp&&!town.closed&&standing(town,"library")&&standing(town,"blacksmith")&&(town.buildings.blacksmith??0)>=r.smith))).map(r => r.name);
-    return `Studied: +${studied}% damage against it, its weak spots and tricks known${ward}` +
-      (runes.length ? ". Blacksmith runes · " + runes.join(", ") : "");
-  }
-  if (tier === 2) return `Mastered: +${mastered}% damage against it, its resistances halved${ward}`;
+  const runes = ix.lib.enchantments.filter(r => def.tags.includes(r.tag) && !!r.component===(tier===2) && (!town ||
+    (!town.camp&&!town.closed&&standing(town,"library")&&standing(town,"blacksmith")&&(town.buildings.blacksmith??0)>=r.smith))).map(r => r.name);
+  const smith=runes.length ? ". Blacksmith runes · " + runes.join(", ") : "";
+  if (tier <= 1) return `Studied: +${studied}% damage against it, its weak spots and tricks known${ward}${smith}`;
+  if (tier === 2) return `Mastered: +${mastered}% damage against it, its resistances halved${ward}${smith}`;
   return "Mastered: there's nothing more to learn";
 }
 

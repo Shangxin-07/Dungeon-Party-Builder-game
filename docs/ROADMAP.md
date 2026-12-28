@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.110 · Equipment and materials** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.111–115 · Specialist manufacture and enchantments**
+**M13.115 · Specialist workshops and deep expeditions** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.116–120 · Named weapons, artefacts and inheritance**
 
 ## M13 · A Guild That Endures
 
@@ -287,13 +287,32 @@ A fitting occupies the material slot. Changing it clears wear, keeps quality and
 
 **Next playtest.** With four bands in stock, riveting armour leaves two. A level 2 gate needs three to mend. Check whether waiting for the smith or risking the gate feels worthwhile. Check how often an Assayer’s accessory changes who values the haul, particularly as veterans approach the skill cap of 100.
 
+### M13.111–115 · Specialist workshops and deep expeditions · Complete
+
+| M13 | Delivered |
+|---|---|
+| 111 | Make Ward Keys, Split Prisms and Rime Paste at three different level 2 workshops. Let the existing linked orders reserve parts for the final job. |
+| 112 | Craft three accessories at the Blacksmith. The crew gains flexibility at the cost of an accessory slot, personal stat penalties and materials. |
+| 113 | Master a matching enemy through research and use a working Library and Blacksmith 3 to inscribe a master rune. Preserve quality, finish and wear. |
+| 114 | Show the alternative tools in expedition preparation and the part, stock, queue and combined price in the rune preview. Allow ordering missing parts from the preview. |
+| 115 | Exercise linked production across a save, all five deep terrain drills, weapon hits on matching and unrelated enemies, and the workshop controls at phone through 4K sizes. |
+
+| Part and source | Accessory option | Master rune option |
+|---|---|---|
+| Ward Key · Blacksmith 2 · 110 gold | Keeper’s Clasp · fighter on floor 6 · +1 armour, −2 initiative | Unmaking · +40% against Keeper-work · 490 gold |
+| Split Prism · Sawmill 2 · 135 gold | Twilight Lens · scout on 7, mage on 8 · +3 accuracy, −1 evasion | Fracture · +35% against crystal-grown enemies · 560 gold |
+| Rime Paste · Apothecary 2 · 150 gold | Frostseal · mage on 9, fighter on 10 · +15% fire resistance, −2 initiative | Quench · +35% against ember-touched enemies · 620 gold |
+
+Each rune costs one part and four iron ore in addition to the inscription price. The bonus applies only to hits with that weapon. The old tools still work. Each drill applies once per fight, and both the bearer and the specialist must be conscious. A single hero can do both jobs.
+
+**Next playtest.** Compare keeping a shield or class weapon equipped with giving up an accessory. Track actual rune hits, the cost of replacing a rune and whether the crew still uses its older equipment below the Coalstone.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 111–115 | Explore specialist manufacture, advanced enchantments and counter-builds for deep floors. |
 | 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |
 | 121–125 | Test specialist traders, commissions and rare materials against the cost of surviving a bad week. |
 | 126–130 | Track repetition across declined recruits and gear request headings. Stagger deferred raises, suppers and recurring contracts. |

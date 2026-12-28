@@ -45,6 +45,7 @@ export const ICON_SHEETS = {
   "monsters-2": { cols: 4, rows: 2 },
   weapons: { cols: 4, rows: 4 },
   arsenal: { cols: 6, rows: 3 },
+  deepCraft: { cols: 3, rows: 2 },
   forge: { cols: 2, rows: 1 },
   heirlooms: { cols: 4, rows: 3 },
   armour: { cols: 4, rows: 4 },
@@ -144,6 +145,8 @@ export interface ClassDef {
 export type ItemSlot = "weapon" | "offhand" | "armor" | "accessory" | "consumable" | "loot" | "material";
 
 export interface EnchantmentDef {
+  /** A master rune consumes one crafted component and requires Mastered research. */
+  component?: string;
   id: string;
   name: string;
   tag: string;

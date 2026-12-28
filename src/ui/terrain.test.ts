@@ -15,6 +15,10 @@ it("distinguishes stored kit from a ready crew and lists only traversed approach
   const review=()=>renderToStaticMarkup(createElement(TerrainReview,{party,town}));
   expect(review()).toMatch(/Cart track \d+%/);
   town.orders.targetFloor=8;
+  town.stash=[];
+  expect(review()).toContain("Equip Prism Lens or Twilight Lens");
+  town.stash=["twilight-lens"];
+  expect(review()).toContain("Equip Twilight Lens (in store)");
   town.stash=["prism-lens"];
   expect(review()).toContain("Equip Prism Lens (in store)");
   expect(review()).toContain("Floor 5 · An unknown spirit");

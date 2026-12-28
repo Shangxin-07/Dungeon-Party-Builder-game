@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="64" viewBox="0 0 96 64" stroke="#231c29" stroke-width="2" stroke-linejoin="round">
+  <!-- Ward key -->
+  <g>
+    <path fill="#b57a3c" fill-rule="evenodd" d="M2 25 15 12 14 6 20 2 27 4 30 11 25 17 20 17 13 24 15 26 11 30 5 29ZM19 9 23 6 26 10 23 13Z"/>
+    <path stroke="#ffdf87" d="M5 25 17 13M16 7 21 4 26 6M9 23 12 26"/>
+    <path stroke="#81e5dc" d="M20 16h5l4-5"/>
+  </g>
+  <!-- Split prism -->
+  <g transform="translate(32)">
+    <path fill="#6454a4" d="M2 24 14 3 15 17 12 29ZM18 10 23 4 30 24 16 29Z"/>
+    <path stroke="none" fill="#65c9e9" d="M4 23 13 6 10 21 12 27ZM20 13 23 7 27 22 18 26Z"/>
+    <path fill="none" stroke="#e6ffff" d="M5 22 12 9M19 23 22 12 25 20"/>
+  </g>
+  <!-- Rime paste -->
+  <g transform="translate(64)">
+    <path fill="#38658a" d="M7 10 11 7H21L25 10 28 23 23 29H9L4 23Z"/>
+    <path fill="#ba8447" d="M6 5 10 2H22L26 5 24 10H8Z"/>
+    <path stroke="#84e4ef" d="M7 16 9 12H23L25 16Z"/>
+    <path stroke="#daffff" d="M16 15V26M11 18 21 23M11 23 21 18"/>
+    <path stroke="#ffde99" d="M9 5H22"/>
+  </g>
+  <!-- Keeper's clasp -->
+  <g transform="translate(0 32)">
+    <path fill="#704433" d="M2 10H30V22H2Z"/>
+    <path fill="#ca9049" d="M5 10 11 4H21L27 10V22L21 28H11L5 22Z"/>
+    <path fill="#28465b" stroke="#ffe19a" d="M9 12 16 7 23 12V20L16 25 9 20Z"/>
+    <path fill="#91ecdc" stroke="none" d="M11 14 16 10 21 14 18 17 19 21H13L14 17Z"/>
+  </g>
+  <!-- Twilight lens -->
+  <g transform="translate(32 32)">
+    <path stroke="#be8843" stroke-width="5" d="M20 20 28 28"/>
+    <circle cx="14" cy="14" r="12" fill="#e5b862"/>
+    <circle cx="14" cy="14" r="9" fill="#654e9b"/>
+    <path stroke="none" fill="#74cbe8" d="M7 14Q12 5 19 9L10 20Z"/>
+    <path fill="none" stroke="#edfbff" d="M8 13 12 9H16M17 19 20 16"/>
+  </g>
+  <!-- Frostseal -->
+  <g transform="translate(64 32)">
+    <path fill="none" stroke="#bd9c61" d="M5 2 16 12 27 2"/>
+    <path fill="#8ab7d0" d="M4 15 16 6 28 15 23 26 16 30 9 26Z"/>
+    <path fill="#285481" stroke="#d6f9fb" d="M8 16 16 10 24 16 21 23 16 26 11 23Z"/>
+    <path stroke="#bdfafc" d="M16 12V24M11 16 21 21M11 21 21 16"/>
+  </g>
+</svg>

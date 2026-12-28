@@ -1,3 +1,4 @@
+import {MaterialPreview} from "./MaterialPreview";
 import {canStaffWithSettler,folkAt,setFolkJob} from "../../sim/town/folk";
 import {stoneOrderFor,orderForecast} from "../../sim/town/workshops";
 import {SiteArt} from "./BuildingPicture";
@@ -314,6 +315,7 @@ function RecipeList({
               {stones ? ix.item(r.makes).name : `Make ${name}`}
             </button>
             <span className="recipe-cost">
+              {item.blurb && (item.slot==="accessory" || ix.lib.enchantments.some(e=>e.component===item.id))&&<div>{item.blurb}</div>}
               {slot&&<details><summary>Compare {item.name} with current gear</summary>
                 <p>{item.name} · {describeItem(item)}</p>
                 {town.roster.filter(h=>!h.porter&&!h.untrained).map(h=>{
@@ -346,7 +348,10 @@ function RecipeList({
                   <p>Pay now. Keep each workshop staffed. Cancelling any linked job refunds unfinished jobs and returns held parts. Finished work stays paid.</p>
                 </>}
               </details>}
-              <MaterialChips cost={r.materials} gold={r.gold} short={stones} />
+              {slot==="accessory" ? <>
+                <strong>{r.gold} gold</strong>
+                <MaterialPreview town={town} cost={r.materials}/>
+              </> : <MaterialChips cost={r.materials} gold={r.gold} short={stones} />}
               <span className="muted">
                 {ready&&why?why+" · ":""}{r.work} {r.work === 1 ? "day" : "days"} ({r.stat})
                 {ready ? "" : `, needs level ${r.level}`}

@@ -10,13 +10,14 @@ function drill(town: TownState, crew: Hero[], depth: number) {
   const plan = terrainPlan(ix,depth,crew);
   if (!plan) return null;
   const { rule, role, tool, required, specialists, bearer, matches, names, ready } = plan;
-  const stocked = !bearer && town.stash.some(matches);
+  const stocked = town.stash.find(matches);
+  const choices = stocked ? ix.item(stocked).name+" (in store)" : [tool,plan.alternative].filter(Boolean).join(" or ");
   return <div>
     <strong className={ready ? "good" : undefined}>{ready ? "✓ " : ""}{rule.action}</strong>
     {" · "}{rule.benefit}
     <div>{ready ? role+" + "+tool+" · "+names.join(" and ") :
       [specialists.length >= required ? role+" ✓" : "Need "+role,
-       bearer ? tool+" ✓" : "Equip "+tool+(stocked ? " (in store)" : "")].join(" · ")}</div>
+       bearer ? tool+" ✓" : "Equip "+choices].join(" · ")}</div>
   </div>;
 }
 
