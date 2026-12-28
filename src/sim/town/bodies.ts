@@ -1,3 +1,4 @@
+import { active as specialised } from "./specialisations";
 import { refill } from "./lineup";
 import { resolveLoss } from "./lossReport";
 import {note} from "../chronicle";
@@ -79,6 +80,7 @@ export function resurrectQuote(
   const e = effects(ix, town).find((x) => x.type === "resurrect");
   if (!e) return { why: "You need a working Temple to bring anyone back." };
   const terms = resurrectTerms(e, b.hero);
+  if (specialised(town,"sanctuary")) terms.gold = Math.ceil(terms.gold / 2);
   if (town.roster.length >= rosterSize(ix, town))
     return { terms, why: "The guild has no room on the roster." };
   if (town.gold < terms.gold) return { terms, why: `The priests want ${terms.gold} gold.` };

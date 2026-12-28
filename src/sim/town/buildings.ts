@@ -5,7 +5,31 @@ import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, TownError } from "./state";
 import { awaySet, materialsShort, repairCost } from "./read";
-import { book, edit, useMaterials } from "./internal";
+import { branches, refitDays, type Specialisation } from "./specialisations";
+import { book, edit, useMaterials, news } from "./internal";
+
+export function refitBlock(ix:Index, town:TownState, key:Specialisation) {
+  const {building, cost, materials} = branches[key];
+  if (town.camp || town.closed) return "Requires an active guild.";
+  if ((town.buildings[building] ?? 0) < 2) return "Requires level 2.";
+  if (town.damaged.includes(building)) return "Repair it first.";
+  if (underConstruction(town,building)) return "Wait for construction to finish.";
+  if (town.specialisations?.[building] === key) return "Already installed.";
+  const short = materialsShort(ix,town,materials);
+  if (short) return "Short of " + short + ".";
+  if (town.gold < cost) return "Need " + (cost-town.gold) + " more gold.";
+}
+
+export function refit(ix:Index, town:TownState, key:Specialisation):TownState {
+  const why = refitBlock(ix,town,key);
+  if (why) throw new TownError(why);
+  const {building,cost,materials} = branches[key];
+  const t = edit(town);
+  book(t,"built",-cost);
+  useMaterials(t,materials);
+  t.construction.push({building,level:t.buildings[building]!,specialisation:key,daysLeft:refitDays,started:t.day});
+  return t;
+}
 
 /** The next level of a building, if there is one. */
 export function nextLevel(ix: Index, town: TownState, buildingId: string) {
@@ -93,7 +117,10 @@ export function buildersWork(ix: Index, t: TownState, away: ReadonlySet<string>)
   for(const c of t.construction){
     if(c.daysLeft<=0){
       if(c.repair)restoreBuilding(t,c.building);
-      else t.buildings[c.building]=c.level;
+      else if (c.specialisation) {
+        (t.specialisations ??= {})[c.building] = c.specialisation;
+        news(t,ix.building(c.building).name+" · "+branches[c.specialisation].name+" installed.","good");
+      } else t.buildings[c.building]=c.level;
     }
   }
   t.construction = t.construction.filter((c) => c.daysLeft > 0);
@@ -108,6 +135,7 @@ export function reconstruction(t:TownState,id:string){
 
 function restoreBuilding(t:TownState,id:string){
   t.damaged=t.damaged.filter(x=>x!==id);
+  if(id==="cottages")delete t.folk.displacedSince;
   if(t.damageGrade)delete t.damageGrade[id];
 }
 

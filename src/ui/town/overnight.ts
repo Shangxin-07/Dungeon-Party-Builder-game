@@ -1,3 +1,4 @@
+import { branches } from "../../sim/town/specialisations";
 import { casualties } from "./casualties";
 import type { Index } from "../../sim/library";
 import type { TownState } from "../../sim/town";
@@ -31,7 +32,7 @@ export function overnight(ix: Index, before: TownState, after: TownState): strin
   }
   for (const job of before.construction) {
     const remaining = after.construction.find(c => c.building === job.building && c.repair===job.repair);
-    parts.push(ix.building(job.building).name + (remaining
+    parts.push(ix.building(job.building).name + (job.specialisation ? " · "+branches[job.specialisation].name : "") + (remaining
       ? " · " + remaining.daysLeft + (remaining.daysLeft === 1 ? " workday left" : " workdays left")
       : " ready"));
   }

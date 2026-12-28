@@ -452,6 +452,9 @@ export interface TownsfolkRules {
   /** Food each settler eats a day, and the most the stores hold. */
   eats: number;
   foodStore: number;
+  gardenYield: number;
+  provisionPrice: number;
+  shelterNights: number;
   /** Gold each settler pays a day; and every `marketEvery` days with a Market, `marketDay` more each. */
   tax: number;
   marketEvery: number;

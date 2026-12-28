@@ -40,12 +40,12 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
   });
   const followers=working.flatMap(d=>open.some(x=>x.id===d.topic)?[]:town.roster.filter(h=>h.id===d.hero));
   const daily = working.filter(d=>deskTopic(ix,town,d,topics,queue)).reduce(
-    (s, d) => s + studyRate(ix, town.roster.find((x) => x.id === d.hero)!),
+    (s, d) => s + studyRate(ix, town.roster.find((x) => x.id === d.hero)!, town),
     0,
   );
   const free = town.roster
     .filter((h) => !h.porter && !deskOf(town, h.id) && !below.has(h.id))
-    .sort((a, b) => studyRate(ix, b) - studyRate(ix, a));
+    .sort((a, b) => studyRate(ix, b, town) - studyRate(ix, a, town));
   const studiedCount = topics.filter((x) => x.kind === "monster" && (x.tier ?? 0) >= 2).length;
   return (
     <Fold
@@ -93,7 +93,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
                 <li key={d.hero} className="card">
                   <h3>{h.name}</h3>
                   <p className="small">
-                    {pts(studyRate(ix, h))} points a day
+                    {pts(studyRate(ix, h, town))} points a day
                     {out ? (
                       <span className="muted"> (away, back to it on return)</span>
                     ) : canStudy(h, below) ? null : (
@@ -142,7 +142,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
               <option value="">Put someone at a desk…</option>
               {free.map((h) => (
                 <option key={h.id} value={h.id}>
-                  {h.name}: {pts(studyRate(ix, h))} a day
+                  {h.name}: {pts(studyRate(ix, h, town))} a day
                 </option>
               ))}
             </select>

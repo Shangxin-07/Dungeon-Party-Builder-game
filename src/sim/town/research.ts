@@ -1,3 +1,4 @@
+import { active as specialised } from "./specialisations";
 import { shardSetOpen } from "../shards";
 /**
  * Research at the Library (M7.07, DESIGN.md §17.7). High-INT heroes study in
@@ -46,13 +47,14 @@ import { shardTaken, shardStudyOpen, studyShard } from "./shards";
 export const researchDesks = (ix: Index, town: TownState) => total(ix, town, "researchDesks");
 
 /** Research points a hero puts in on a day at a desk. */
-export function studyRate(ix: Index, h: Hero): number {
+export function studyRate(ix: Index, h: Hero, town?: TownState): number {
   const rules = ix.lib.research;
   const sheet = heroSheet(ix, h);
   const base =
     Math.max(0, sheet.stats.INT - rules.intBase) + (sheet.skills.lore ?? 0) * rules.loreShare;
   const keen = h.motivation === "knowledge" ? 1 + rules.knowledgeBonus / 100 : 1;
-  return Math.round(base * keen * 10) / 10;
+  const rate = Math.round(base * keen * 10) / 10;
+  return town && specialised(town,"archive") ? rate * 1.5 : rate;
 }
 
 /** A topic the Library can work on, for the Research panel. */
@@ -339,7 +341,7 @@ export function studyDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
     if (!h || !canStudy(h, away)) continue;
     const topic = deskTopic(ix, t, desk);
     if (!topic) continue;
-    const points = studyRate(ix, h);
+    const points = studyRate(ix, h, t);
     if (topic.kind === "monster") learnMonster(ix, t, topic.id.slice("monster:".length), points);
     else if (topic.kind === "shard") studyShard(ix, t, topic.id.slice("shard:".length), points);
     else {

@@ -1,3 +1,5 @@
+import {qualified} from "./professions";
+import { active as specialised } from "./specialisations";
 import { fieldJob, objectives } from "../expedition/objectives";
 import { cantChallenge } from "./shards";
 import {fitDefenders} from "../raid";
@@ -135,26 +137,30 @@ export function postEffects(
   return out;
 }
 
+export const braceStrength=5;
+export const musterLimit=6;
+export const musterStrength=(fit:number)=>Math.min(musterLimit,fit*2);
+
 /** Overflow strength held back each night: the pit defences, plus heroes on posts. */
-export function defenceParts(ix:Index, town:TownState, away:ReadonlySet<string>) {
-  const order=town.precautions?.due===town.dungeon.days ? town.precautions.kind : undefined;
+export function defenceParts(ix:Index, town:TownState, away:ReadonlySet<string>,night=town.dungeon.days) {
+  const order=town.precautions?.due===night ? town.precautions.kind : undefined;
   return {
     buildings:total(ix,town,"defence"),
     posts:postEffects(ix,town,away).reduce((s,e)=>s+(e.type==="defence"?e.amount:0),0),
     cage:town.cage?.mode==="fortified"&&standing(town,"mine-cage")?2:0,
-    brace:order&&order!=="patrol"?5:0,
-    muster:order&&order!=="brace"?Math.min(6,fitDefenders(ix,town.roster.filter(h=>!away.has(h.id))).length*2):0,
+    brace:order&&order!=="patrol"?braceStrength:0,
+    muster:order&&order!=="brace"?musterStrength(fitDefenders(ix,town.roster.filter(h=>!away.has(h.id))).length):0,
   };
 }
 
-export const defence = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set()) =>
-  Object.values(defenceParts(ix,town,away)).reduce((sum,n)=>sum+n,0);
+export const defence = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set(),night=town.dungeon.days) =>
+  Object.values(defenceParts(ix,town,away,night)).reduce((sum,n)=>sum+n,0);
 
 /** How many nights ahead the watchtowers (or a lookout) can see (0 = none). */
 export const warningDays = (ix: Index, town: TownState, away: ReadonlySet<string> = new Set()) =>
   [...effects(ix, town), ...postEffects(ix, town, away)].reduce(
     (m, e) => (e.type === "raidWarning" ? Math.max(m, e.days) : m),
-    0,
+    postFolk(ix,town,"lookout",away)>0 && town.folk.residents?.some(r=>r.job==="post:lookout" && qualified(r,r.job)) ? 2 : 0,
   );
 
 /**
@@ -180,10 +186,10 @@ export const restMorale = (ix: Index, town: TownState) => total(ix, town, "restM
 export const trainingXp = (ix: Index, town: TownState) => total(ix, town, "trainingXp");
 
 /** Extra XP from trips, in percent (the Library). */
-export const xpBonus = (ix: Index, town: TownState) => total(ix, town, "xpPercent");
+export const xpBonus = (ix: Index, town: TownState) => total(ix, town, "xpPercent") + (specialised(town,"academy") ? 10 : 0);
 
 /** Extra days every injury mends for each day in town (the Apothecary). */
-export const healingBonus = (ix: Index, town: TownState) => total(ix, town, "healing");
+export const healingBonus = (ix: Index, town: TownState) => total(ix, town, "healing") + (specialised(town,"infirmary") ? 0.5 : 0);
 
 /** Floors the parties ride the cage down past (the Mine Cage). */
 export const liftFloors = (ix: Index, town: TownState) =>

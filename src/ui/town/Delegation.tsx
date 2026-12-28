@@ -1,3 +1,4 @@
+import {coverWords} from "../../sim/town/benchCover";
 import {SpendingForecast} from "./SpendingForecast";
 import {stockRecipes,type Production} from "../../sim/town/production";
 import {benches,costWords,recipeWords,workshopIds} from "../../sim/town/workshops";
@@ -11,7 +12,7 @@ import "./delegation.css";
 
 // Raw strings keep temporarily empty number fields editable across navigation.
 export type DelegationDraft={
-  production:Production; wear:Orders["wear"]; reserve:string; limit:string; weekly:string;
+  coverQueues?:boolean; production:Production; wear:Orders["wear"]; reserve:string; limit:string; weekly:string;
   protectWeek:boolean; holdDebt:boolean; holdSiege:boolean; counts:Record<string,string>;
 };
 type Props={town:TownState;act:Act;edits?:DelegationDraft;change:(value?:DelegationDraft)=>void};
@@ -23,6 +24,7 @@ export function delegationStatus(t:TownState){
   const hold=orderHold(t,o);
   if(hold)return "On hold · "+hold;
   if(o.skipDay===t.day+1)return "Skipping tomorrow";
+  if(o.coverQueues&&!o.wear&&!Object.keys(o.production??{}).length&&!Object.values(o.targets).some(Boolean))return "Daily bench cover";
   const funds=orderBudget(ix,t,o);
   if(!funds.available)return funds.constraint+" · no gold available";
   return o.limit===undefined?"Daily":"Up to "+o.limit+" gold/day";
@@ -38,18 +40,18 @@ export function Delegation({town,act,edits,change}:Props){
 const number=(s:string)=>/^\d+$/.test(s)?Number(s):NaN;
 function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
   const fields:DelegationDraft=edits??{
-    production:saved?.production??{},wear:saved?.wear??0,reserve:String(saved?.reserve??100),
+    coverQueues:saved?.coverQueues,production:saved?.production??{},wear:saved?.wear??0,reserve:String(saved?.reserve??100),
     limit:saved?String(saved.limit??""):"50",weekly:String(saved?.weekLimit??""),
     protectWeek:!!saved?.protectWeek,holdDebt:!!saved?.holdDebt,holdSiege:!!saved?.holdSiege,counts:{}
   };
   const {production,wear,reserve,limit,weekly,protectWeek,holdDebt,holdSiege,counts}=fields;
   const patch=(value:Partial<DelegationDraft>)=>change({...fields,...value});
   const targets=Object.fromEntries(supplies(ix).map(i=>[i.id,number(counts[i.id]??String(saved?.targets[i.id]??0))]));
-  const draft:Orders={...saved,production,wear,protectWeek,holdDebt,holdSiege,
+  const draft:Orders={...saved,coverQueues:fields.coverQueues,production,wear,protectWeek,holdDebt,holdSiege,
     weekLimit:weekly===""?undefined:number(weekly),reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)};
   const valid=validOrders(ix,draft);
-  const configured=Object.keys(production).length>0||!!wear||Object.values(targets).some(n=>n>0);
-  const changed=!saved||saved.wear!==wear||saved.reserve!==draft.reserve||saved.limit!==draft.limit||
+  const configured=!!draft.coverQueues||Object.keys(production).length>0||!!wear||Object.values(targets).some(n=>n>0);
+  const changed=!saved||!!saved.coverQueues!==!!draft.coverQueues||saved.wear!==wear||saved.reserve!==draft.reserve||saved.limit!==draft.limit||
     saved.weekLimit!==draft.weekLimit||!!saved.protectWeek!==protectWeek||!!saved.holdDebt!==holdDebt||!!saved.holdSiege!==holdSiege||
     workshopIds(ix).some(id=>production[id]?.recipe!==saved.production?.[id]?.recipe||production[id]?.target!==saved.production?.[id]?.target)||
     Object.keys(targets).some(id=>targets[id]!== (saved.targets[id]??0));
@@ -123,6 +125,8 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
     <button className="btn" onClick={()=>showFold("research","research-heading")}>Research queue · manage separately →</button>
     {t.parties.length>1&&<button className="btn" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review crew rotation →</button>}
     <h3>Workshop standing orders</h3>
+    <label><input type="checkbox" checked={!!fields.coverQueues} onChange={e=>patch({coverQueues:e.target.checked})}/> Cover stalled queues with idle settlers</label>
+    <p>Each morning, assign one free settler per unstaffed queue with parts ready. Specialists go first. No heroes, apprentices or teachers move. Cover ends when the queue empties or waits for parts. Pausing stops new assignments.</p>
     <p>Choose one recipe per workshop. Each staffed workshop with an empty queue starts one whole batch below target, in the order shown. Queued output counts towards both workshop and shopping targets. Pausing stops new orders. Paid work continues.</p>
     <div className="order-grid">
       {workshopIds(ix).map(id=>{
@@ -163,11 +167,12 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
     <section className="order-preview" aria-live="polite">
       <h3>{changed?"Draft":"Saved orders"} · {plan.used} gold spent today</h3>
       {!valid?<p className="warn">Use whole numbers. Workshop targets must be 1–99, shop targets 0–99 and gold at least zero.</p>:
-        !configured?<p>Choose repairs, a workshop recipe or a supply target to begin.</p>:
+        !configured?<p>Choose bench cover, repairs, a workshop recipe or a supply target to begin.</p>:
         paused||skipped?<p>{paused?"Orders paused.":"Today’s shift was skipped."}</p>:<>
           {hold&&<p className="warn">On hold · {hold}. Approving once keeps the hold and all gold limits in place.</p>}
           <strong>At current prices · {plan.cost} gold → {t.gold-plan.cost} left</strong>
           <p>Repairs {plan.crafting} gold · Workshops {plan.workshopGold} gold · Supplies {plan.cost-plan.crafting-plan.workshopGold} gold · Reserve {plan.reserve} gold</p>
+          {draft.coverQueues&&<p>Bench cover · {plan.cover.map(c=>coverWords(ix,c)).join(" · ")||"No eligible assignments"}</p>}
           {plan.batches.map(p=><div key={p.id}>{ix.building(p.id).name} · {recipeWords(ix,p.r)} · {costWords(ix,p.r)}</div>)}
           {plan.repairs.map(p=><div key={p.owner+p.slot}>{t.roster.find(h=>h.id===p.owner)?.name} · {ix.item(p.item).name} · {p.price} gold</div>)}
           {plan.reason&&<p className="warn">{plan.reason} prevents further spending.</p>}
@@ -177,12 +182,13 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
     <div className="order-buttons">
       <button className="btn btn-main" disabled={!changed||!valid||!configured} onClick={()=>update(draft)}>{saved?"Save changes":"Enable daily orders"}</button>
       {edits&&<button className="btn" onClick={()=>change()}>Discard changes</button>}
-      {saved&&!changed&&<button className="btn" disabled={!plan.cost&&!plan.batches.length} onClick={()=>act(town=>runNow(ix,town,!!hold))}>{hold?"Approve once":"Run now"} · {plan.cost} gold</button>}
+      {saved&&!changed&&<button className="btn" disabled={!plan.cost&&!plan.batches.length&&!plan.cover.length} onClick={()=>act(town=>runNow(ix,town,!!hold))}>{hold?"Approve once":"Run now"} · {plan.cost} gold</button>}
     </div>
     {!!t.delegationLog?.length&&<details><summary>Order history · last {t.delegationLog.length} active {t.delegationLog.length===1?"day":"days"}</summary>
       <small>Gross charges count towards both limits even if you cancel a job for a refund.</small>
       {t.delegationLog.map(l=><p key={l.day}>Day {l.day} · <strong>{l.crafting+l.bought+(l.workshopGold??0)} gold</strong>
         {!!l.repairs&&" · "+l.repairs+" repaired ("+l.crafting+" gold)"}
+        {l.cover?.map(text=>" · "+text)}
         {l.recipes?.map(id=>" · Queued "+recipeWords(ix,ix.recipe(id))+" ("+(ix.recipe(id).gold??0)+" gold)")}
         {Object.entries(l.items).map(([id,n])=>" · "+n+" × "+ix.item(id).name)}</p>)}
     </details>}

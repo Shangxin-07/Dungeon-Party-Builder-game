@@ -1,3 +1,4 @@
+import {settleResidents} from "./residents";
 import {diversify,syncFamilies} from "./origins";
 /**
  * Town news (M7.17, DESIGN.md §18.1c): offers that turn up in town, want an
@@ -292,6 +293,7 @@ export function grantPetition(ix: Index, town: TownState, offerId: string): Town
     const folk = t.folk;
     const n = Math.min(e.count, housing(ix, t) - folk.count);
     t.folk = { ...folk, count: folk.count + n };
+    settleResidents(ix,t);
   } else if (e.type === "food") {
     const folk = t.folk;
     t.folk = { ...folk, food: Math.min(ix.lib.townsfolk.foodStore, folk.food + e.amount) };

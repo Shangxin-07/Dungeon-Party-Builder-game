@@ -1,3 +1,4 @@
+import { active as specialised } from "./specialisations";
 import { onTownDuty } from "./loyalty";
 /**
  * Workshops (M7.14, DESIGN.md §18.1): buildings that make things over days.
@@ -147,7 +148,8 @@ export function installTools(ix:Index,town:TownState,id:string){
   news(t,ix.building(id).name+" · precision tools installed. All workers produce 50% more each day.","good");
   return t;
 }
-export const toolRate=(t:TownState,id:string)=>t.improvedShops?.includes(id)?1.5:1;
+export const toolRate=(t:TownState,id:string)=>
+  (t.improvedShops?.includes(id)?1.5:1) * (id==="blacksmith" && specialised(t,"foundry") ? 1.5 : 1);
 
 /** Call a job off: everything it cost comes back, whatever work went in. */
 export function cancelJob(ix: Index, town: TownState, shopId: string, jobId: string): TownState {
@@ -158,7 +160,7 @@ export function cancelJob(ix: Index, town: TownState, shopId: string, jobId: str
   if(job.standingOrder&&t.delegation?.production?.[shopId]?.recipe===job.recipe){
     const orders=t.delegation;
     delete t.delegation.production[shopId];
-    if(!orders.wear&&!Object.values(orders.targets).some(Boolean)&&!Object.keys(orders.production??{}).length)
+    if(!orders.coverQueues&&!orders.wear&&!Object.values(orders.targets).some(Boolean)&&!Object.keys(orders.production??{}).length)
       delete t.delegation;
   }
   const final=job.forJob??job.id;
@@ -171,7 +173,22 @@ export function cancelJob(ix: Index, town: TownState, shopId: string, jobId: str
       return false;
     });
   }
+  releaseQueueCover(ix,t);
   return t;
+}
+
+/** Temporary workers return to the free pool once the queue empties or stalls on parts. */
+export function releaseQueueCover(ix:Index,t:TownState){
+  for(const r of t.folk.residents??[]){
+    if(!r.queueCover || !r.job)continue;
+    const first=t.workshops[r.job.slice(9)]?.queue[0];
+    if(first&&!waitingOnParts(ix,first))continue;
+    const n=t.folk.jobs[r.job]??0;
+    if(n>1)t.folk.jobs[r.job]=n-1;
+    else delete t.folk.jobs[r.job];
+    delete r.job;
+    delete r.queueCover;
+  }
 }
 
 /** Which workshop a hero works at, if any. */

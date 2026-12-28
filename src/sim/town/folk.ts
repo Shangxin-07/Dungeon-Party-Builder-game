@@ -1,4 +1,5 @@
-import { residentDay, settleResidents } from "./residents";
+import {qualified} from "./professions";
+import { residentDay, settleResidents, removeResident } from "./residents";
 /**
  * Townsfolk (M7.15, DESIGN.md §18.1b and §18.2b). Settlers come to a town
  * that is safe (no raid has got through for `safeDays`), has housing to
@@ -8,47 +9,72 @@ import { residentDay, settleResidents } from "./residents";
  *   town that runs out loses a settler a day until it can feed them;
  * - pay: `tax` gold a day each, and more on market days with a Market;
  * - work: the player puts them on posts that take settlers (salvage,
- *   lookout; never the barricade, and they add no defence) or at workshop
+ *   lookout; never the barricade, and they add no defence), in gardens or at workshop
  *   benches, sharing the slots with heroes, who come first;
  * - scare: a raid that gets through sends a share of them packing.
  *
- * Settlers are a number, not people with names: one line next to the gold,
- * never a management screen. Rules: content/townsfolk.ts.
+ * Named residents share job counts with production. Rules: content/townsfolk.ts.
  */
 import type { Index } from "../library";
 import type { RaidReport } from "../raid";
-import { type Folk, type TownState, TownError } from "./state";
-import { awaySet, postWorkers, openPosts, total } from "./read";
+import { type TownState, TownError } from "./state";
+import { standing, openPosts, total } from "./read";
 import { book, edit, news, roll } from "./internal";
-import { availableBenches, benches } from "./workshops";
+import { benches } from "./workshops";
+
+import {garden,gardenBeds,productiveSlots,folkRoom} from "./settlerJobs";
+export {garden,activeHands,productiveSlots,folkRoom} from "./settlerJobs";
+
+export function supplies(ix:Index,t:TownState){
+  const {food,count}=t.folk;
+  const rules=ix.lib.townsfolk;
+  const beds=housing(ix,t);
+  const displaced=Math.max(0,count-beds);
+  const grown=foodGrown(ix,t),eaten=count*rules.eats,net=grown-eaten;
+  const shortage=net<0?t.day+Math.floor(food/-net):undefined;
+  const leave=displaced?(t.folk.displacedSince??t.day)+rules.shelterNights:undefined;
+  const extra=standing(t,"market")&&rules.marketEvery&&t.day%rules.marketEvery===0?rules.marketDay:0;
+  const sustainable=Math.min(beds,Math.floor(grown/rules.eats));
+  return {beds,displaced,leave,grown,eaten,net,shortage,sustainable,tax:rules.tax+extra,
+    week:Math.max(0,Math.min(rules.foodStore,food+7*net))};
+}
+
+export function foodOrder(ix:Index,t:TownState){
+  const rules=ix.lib.townsfolk;
+  const amount=Math.min(t.folk.count*rules.eats*3,Math.max(0,rules.foodStore-t.folk.food));
+  const price=amount*rules.provisionPrice;
+  const block=t.camp||t.closed?"Guild unavailable":!standing(t,"market")?"Build or repair the Market":
+    !amount?"No food needed":t.gold<price?"Need "+(price-t.gold)+" more gold":undefined;
+  return {amount,price,block};
+}
+
+export function buyFood(ix:Index,town:TownState){
+  const {amount,price,block}=foodOrder(ix,town);
+  if(block)throw new TownError(block);
+  const t=edit(town);
+  book(t,"bought",-price);
+  t.folk.food+=amount;
+  news(t,"The Market delivered "+amount+" food to the Cottages for "+price+" gold.","good");
+  return t;
+}
 
 /** Room for settlers (Cottages). */
 export const housing = (ix: Index, town: TownState) => total(ix, town, "housing");
 
 /** Food grown a day (the Farm). */
-export const foodGrown = (ix: Index, town: TownState) => total(ix, town, "food");
+export const foodGrown = (ix: Index, town: TownState) =>
+  total(ix, town, "food")+Math.min(gardenBeds(town),folkAt(town,garden))*ix.lib.townsfolk.gardenYield+
+  (town.folk.residents??[]).filter(r=>r.job===garden).slice(0,Math.min(gardenBeds(town),folkAt(town,garden)))
+    .filter(r=>qualified(r,garden)).length;
 
 /** Settlers with a job, and with none. */
 export const folkWorking = (town: TownState) =>
-  Object.values(town.folk.jobs).reduce((s, n) => s + n, 0);
+  Object.values(town.folk.jobs).reduce((s, n) => s + n, 0) +
+  (town.folk.residents?.filter(r=>r.training).length??0);
 export const folkIdle = (town: TownState) => town.folk.count - folkWorking(town);
 
 /** Settlers on a job ("post:<id>" or "workshop:<building id>"). */
 export const folkAt = (town: TownState, job: string) => town.folk.jobs[job] ?? 0;
-
-/** Room left for settlers on a job today, after the heroes. 0 if they can't work it. */
-export function folkRoom(ix: Index, town: TownState, job: string): number {
-  const [kind, id] = job.split(":") as [string, string];
-  if (kind === "post") {
-    const post = openPosts(ix, town).find((p) => p.id === id);
-    if (!post?.settlers) return 0;
-    return Math.max(0, post.slots - postWorkers(ix, town, id, awaySet(town)).length);
-  }
-  if (kind === "workshop") {
-    return availableBenches(ix, town, id);
-  }
-  return 0;
-}
 
 export function canStaffWithSettler(ix:Index,t:TownState,id:string){
   const job="workshop:"+id;
@@ -63,16 +89,20 @@ export function folkJobs(ix: Index, town: TownState): string[] {
   const shops = ix.lib.buildings
     .filter((b) => benches(ix, town, b.id) > 0)
     .map((b) => `workshop:${b.id}`);
-  return [...posts, ...shops];
+  return [...posts, ...shops, ...(gardenBeds(town)?[garden]:[])];
 }
 
 /** Count vacant posts and only benches with a queue for the idle hands notice. */
 export const folkOpenings = (ix: Index, town: TownState): number =>
-  folkJobs(ix, town).filter(job=>!job.startsWith("workshop:") || town.workshops[job.slice(9)]?.queue.length).reduce((n, job) => n + Math.max(0, folkRoom(ix, town, job) - folkAt(town, job)), 0);
+  folkJobs(ix, town).reduce((n,job)=>{
+    if(job===garden&&foodGrown(ix,town)>=Math.min(housing(ix,town),town.folk.count+1)*ix.lib.townsfolk.eats)return n;
+    return n+Math.max(0,productiveSlots(ix,town,job)-folkAt(town,job));
+  },0);
 
 /** A job's name for people: "Salvage crew", "Sawmill". */
 export function jobName(ix: Index, job: string): string {
   const [kind, id] = job.split(":") as [string, string];
+  if(job===garden)return "Kitchen garden";
   return kind === "post" ? ix.post(id).name : ix.building(id).name;
 }
 
@@ -89,21 +119,38 @@ export function setFolkJob(ix: Index, town: TownState, job: string, n: number): 
   }
   if (n) folk.jobs[job] = n;
   else delete folk.jobs[job];
-  t.folk = folk;
   settleResidents(ix,t);
   return t;
 }
 
-/** Fewer settlers than jobs: take the last ones off their jobs. */
-function trimJobs(folk: Folk): void {
-  let over = Object.values(folk.jobs).reduce((s, n) => s + n, 0) - folk.count;
-  for (const job of Object.keys(folk.jobs).reverse()) {
-    if (over <= 0) break;
-    const off = Math.min(over, folk.jobs[job]!);
-    folk.jobs[job]! -= off;
-    over -= off;
-    if (!folk.jobs[job]) delete folk.jobs[job];
+/** Choose the individual, including when the usual automatic pick would differ. */
+export function placeResident(ix:Index,town:TownState,id:string,job?:string){
+  const t=edit(town);
+  settleResidents(ix,t);
+  const r=t.folk.residents?.find(x=>x.hero.id===id);
+  if(!r || r.training || t.closed || t.camp)throw new TownError("This settler is unavailable.");
+  if(job){
+    if(r.job || !folkJobs(ix,t).includes(job) ||
+      folkAt(t,job)>=folkRoom(ix,t,job))throw new TownError("No suitable place available.");
+    r.job=job;
+    t.folk.jobs[job]=folkAt(t,job)+1;
+  }else if(r.job){
+    const n=folkAt(t,r.job)-1;
+    if(n)t.folk.jobs[r.job]=n;
+    else delete t.folk.jobs[r.job];
+    delete r.job;
+    delete r.queueCover;
   }
+  return t;
+}
+
+// Keep established workers where possible. A departure frees that person's actual job.
+function departSettler(ix:Index,t:TownState){
+  settleResidents(ix,t);
+  const list=t.folk.residents!;
+  const r=list.slice().reverse().find(x=>!x.job&&!x.training)??list.at(-1)!;
+  removeResident(t,r);
+  return r.hero.name;
 }
 
 /** The day the last raid got through, if any. */
@@ -115,12 +162,17 @@ export function whyNoSettlers(ix: Index, town: TownState): string | undefined {
   if (town.camp) return "Nobody settles at a mining camp.";
   const folk = town.folk;
   const rules = ix.lib.townsfolk;
-  if (folk.count >= housing(ix, town))
-    return housing(ix, town)
+  if (town.damaged.includes("cottages"))return "Repair the Cottages to restore housing.";
+  const beds=housing(ix,town);
+  if (folk.count >= beds)
+    return beds
       ? "The Cottages are full."
       : "There's nowhere to live: build Cottages.";
   if (foodGrown(ix, town) < (folk.count + 1) * rules.eats)
-    return "The town doesn't grow enough food for more: build up the Farm.";
+    return town.damaged.includes("farm")?"Repair the Farm to grow food.":
+      !gardenBeds(town)?"Build a Farm to grow food.":
+      folkAt(town,garden)<gardenBeds(town)?"The town needs more food. Staff the kitchen garden or expand the Farm.":
+      "Expand the Farm to grow more food.";
   const breach = lastBreach(town);
   if (breach !== undefined && town.day - breach < rules.safeDays)
     return `A raid got through on day ${breach}: they'll wait until it's been quiet for ${rules.safeDays} days.`;
@@ -135,25 +187,23 @@ export function folkDay(ix: Index, t: TownState): void {
   if (t.camp) return;
   const rules = ix.lib.townsfolk;
   const folk = t.folk;
-  const grown = foodGrown(ix, t);
-  if (!folk.count && !grown && !housing(ix, t)) return;
-  t.folk = folk;
-  // Food: grown, eaten, the rest stored.
-  const food = folk.food + grown - folk.count * rules.eats;
-  if (food < 0 && folk.count) {
-    folk.count -= 1;
-    folk.food = 0;
-    trimJobs(folk);
-    settleResidents(ix,t);
-    news(t, "There isn't enough food: a family of settlers packed up and left.", "bad");
-  } else folk.food = Math.min(rules.foodStore, Math.max(0, food));
+  const {grown,eaten,beds,displaced,leave,tax,sustainable}=supplies(ix,t);
+  if(!displaced)delete folk.displacedSince;
+  if (!folk.count && !grown && !beds) return;
+  if(displaced&&folk.displacedSince===undefined){
+    folk.displacedSince=t.day;
+    news(t,"Emergency shelter opened. Restore the Cottages before the end of day "+leave+" to keep everyone.","bad");
+  }
+  const food=folk.food+grown-eaten;
+  folk.food=Math.min(rules.foodStore,Math.max(0,food));
+  // Hunger and failed housing together cost at most one departure per night.
+  if(folk.count&&(food<0||(leave!==undefined&&t.day>=leave))){
+    const name=departSettler(ix,t);
+    news(t,(food<0?"There isn't enough food. ":"Emergency shelter ran out. ")+name+" packed up and left.","bad");
+    if(folk.count<=beds)delete folk.displacedSince;
+  }
   residentDay(ix,t);
-  // Taxes, and market days.
-  let gold = folk.count * rules.tax;
-  const market = (t.buildings.market ?? 0) > 0 && !t.damaged.includes("market");
-  if (market && rules.marketEvery && t.day % rules.marketEvery === 0)
-    gold += folk.count * rules.marketDay;
-  book(t, "taxes", gold);
+  book(t,"taxes",folk.count*tax);
   // Newcomers.
   if (whyNoSettlers(ix, t)) return;
   const come = roll(t, (rng) =>
@@ -161,7 +211,7 @@ export function folkDay(ix: Index, t: TownState): void {
       ? rng.int(1, rules.arrivalMax)
       : 0,
   );
-  const room = Math.min(housing(ix, t) - folk.count, Math.floor(grown / rules.eats) - folk.count);
+  const room = sustainable - folk.count;
   const n = Math.max(0, Math.min(come, room));
   if (!n) return;
   folk.count += n;
@@ -179,17 +229,17 @@ export function folkScared(ix: Index, t: TownState, raid: RaidReport): void {
   const folk = t.folk;
   if (!folk.count) return;
   const gone = Math.min(folk.count, Math.ceil(folk.count * ix.lib.townsfolk.fleeOnRaid));
-  folk.count -= gone;
-  trimJobs(folk);
-  settleResidents(ix,t);
+  const names=Array.from({length:gone},()=>departSettler(ix,t));
+  if(!gone)return;
   news(
     t,
-    `After the raid, ${gone === 1 ? "a settler" : `${gone} settlers`} packed up and left.`,
+    `After the raid, ${names.join(", ")} packed up and left.`,
     "bad",
   );
 }
 
 export function releaseCover(ix: Index, town: TownState) {
+  if(town.folk.displacedSince!==undefined&&town.folk.count<=housing(ix,town))delete town.folk.displacedSince;
   for (const [job, n] of Object.entries(town.folk.jobs)) {
     const room = folkRoom(ix, town, job);
     if (!room) delete town.folk.jobs[job];

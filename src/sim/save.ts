@@ -1,3 +1,5 @@
+import {validateApprenticeships} from "./town/professions";
+import { choicesFor } from "./town/specialisations";
 import {distinctions} from "./distinctions";
 import { ARCHIVE_LIMIT,packTrip,unpackTrip,type PackedTrip } from "./replayArchive";
 import {populateHomes} from "./town/civilians";
@@ -599,7 +601,16 @@ export function missingContent(ix: Index, town: TownState): string[] {
   check("lair", ix.lair, town.orders.lair);
   Object.keys(town.buildings).forEach(building);
   town.damaged.forEach(building);
-  for (const c of town.construction) building(c.building);
+  validateApprenticeships(town.folk.residents??[]);
+  function validateBranch(id:string, key:unknown) {
+    if ((town.buildings[id]??0)<2 || !choicesFor(id).some(k=>k===key))
+      throw new Error("Invalid building specialisation for "+id);
+  }
+  for (const [id,key] of Object.entries(town.specialisations??{})) validateBranch(id,key);
+  for (const c of town.construction) {
+    building(c.building);
+    if (c.specialisation !== undefined) validateBranch(c.building,c.specialisation);
+  }
   for (const m of town.memorial) {
     cls(m.classId);
     check("alignment", ix.alignment, m.alignment);

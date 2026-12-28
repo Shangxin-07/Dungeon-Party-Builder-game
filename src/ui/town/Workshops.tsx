@@ -1,3 +1,8 @@
+import {useEffect,useState} from "react";
+import {askConfirm} from "../Confirm";
+import {onShowTarget} from "../Fold";
+import {coverPlan,coverOnce,coverWords} from "../../sim/town/benchCover";
+import "./management.css";
 import {MaterialPreview} from "./MaterialPreview";
 import {canStaffWithSettler,folkAt,setFolkJob} from "../../sim/town/folk";
 import {stoneOrderFor,orderForecast} from "../../sim/town/workshops";
@@ -52,6 +57,21 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   const parts=activity.filter(a=>a.waiting).map(a=>a.name);
   const idle=open.filter(id=>town.workshops[id]?.workers.length&&!town.workshops[id]?.queue.length);
   const rules = ix.lib.workshops;
+  const [state,filter]=useState("");
+  const [search,find]=useState("");
+  const [queues,toggle]=useState(false);
+  function reset(){filter("");find("");toggle(false);}
+  useEffect(()=>onShowTarget(target=>{
+    if(/^(bench-|order-|stones-|reforge|enchantments|workshops-heading)/.test(target))reset();
+  }),[]);
+  const query=search.trim().toLowerCase();
+  const visible=open.filter((id,i)=>{
+    if(state && state!==activity[i]?.state)return false;
+    if(!query || ix.building(id).name.toLowerCase().includes(query))return true;
+    if(queues)return town.workshops[id]?.queue.some(job=>recipeWords(ix,ix.recipe(job.recipe)).toLowerCase().includes(query));
+    return recipesAt(ix,town,id).some(({recipe})=>recipeWords(ix,recipe).toLowerCase().includes(query));
+  });
+  const cover=coverPlan(ix,town,visible);
   return (
     <Fold
       id="workshops"
@@ -68,7 +88,22 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
         job, and come back if you call it off. A strong arm speeds up the forge and the saw, a sharp
         mind the still; porters work at half pace.
       </p>
-      {open.length>1&&<nav className="draft-nav" aria-label="Jump to workshop">
+      {!!open.length&&<section className="management-tools" aria-label="Workshop filters">
+        <input type="search" aria-label="Search workshops" placeholder="Workshop or recipe" value={search} onChange={e=>find(e.target.value)}/>
+        <select aria-label="Workshop status" value={state} onChange={e=>filter(e.target.value)}>
+          <option value="">All workshops</option>
+          {["Needs a worker","Awaiting parts","Working","Idle"].map(s=><option key={s}>{s}</option>)}
+        </select>
+        <span role="status">{visible.length} of {open.length} workshops</span>
+        <button className="btn" onClick={reset}>Reset workshops</button>
+        <button className="btn" aria-pressed={queues} onClick={()=>toggle(!queues)}>{queues?"Show recipes":"Queues only"}</button>
+        <button className="btn" disabled={!cover.length} onClick={async()=>{
+          if(await askConfirm({message:"Staff matching queues with idle settlers? Cover ends when the queue empties or waits for parts.",notes:cover.map(c=>coverWords(ix,c)),ok:"Assign settlers"}))
+            act(t=>coverOnce(ix,t,visible,cover));
+        }}>Cover queues · {cover.length}</button>
+        {!cover.length&&visible.some(id=>stalled.includes(ix.building(id).name))&&<span>No idle settlers available.</span>}
+      </section>}
+      {open.length>1&&!query&&!state&&<nav className="draft-nav" aria-label="Jump to workshop">
         {open.map((id,i)=><button key={id} onClick={()=>showFold("workshops","bench-"+id)}>
           {ix.building(id).name} · {town.workshops[id]?.queue.length??0} queued
           {activity[i]?.needsWorker?" · Needs worker":activity[i]?.waiting?" · Awaiting parts":""}
@@ -76,7 +111,8 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
       </nav>}
       <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>Manage standing orders →</button>
       {open.length ? (
-        open.map((id) => <Shop key={id} id={id} town={town} act={act} below={below} />)
+        !visible.length?<p>No matching workshops. Reset workshops to see all queues.</p>:
+        visible.map((id) => <Shop key={id} queues={queues} query={ix.building(id).name.toLowerCase().includes(query)?"":query} id={id} town={town} act={act} below={below} />)
       ) : (
         <p className="small">
           Build a{" "}
@@ -90,12 +126,13 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   );
 }
 
-function Shop({
+function Shop({queues,query,
   id,
   town,
   act,
   below,
 }: {
+  queues:boolean; query:string;
   id: string;
   town: TownState;
   act: Act;
@@ -118,7 +155,7 @@ function Shop({
     .sort((a, b) => (front ? workRate(ix, b, front) - workRate(ix, a, front) : 0));
   let total = 0;
   const firstBlocked=shop.queue.findIndex(job=>waitingOnParts(ix,job));
-  const all = recipesAt(ix, town, id);
+  const all = recipesAt(ix, town, id).filter(({recipe})=>!query||recipeWords(ix,recipe).toLowerCase().includes(query));
   const isStone = (r: RecipeDef) => ix.item(r.makes).tags.includes("seal-stone");
   const plain = all.filter((x) => !isStone(x.recipe));
   // Seal stones by floor, whatever order the shard sets were written in.
@@ -160,8 +197,8 @@ function Shop({
           <MaterialChips cost={toolCost.materials} gold={toolCost.gold}/>
           <button disabled={!!tools} onClick={()=>act(t=>installTools(ix,t,id))}>Install permanently{tools?" · "+tools:""}</button>
         </details>}
-      {id === "blacksmith" && <Forge town={town} act={act} />}
-      {id === "blacksmith" && <Enchant town={town} act={act} />}
+      {!queues&&!query&&id === "blacksmith" && <Forge town={town} act={act} />}
+      {!queues&&!query&&id === "blacksmith" && <Enchant town={town} act={act} />}
       <p className="small">
         {shop.workers.length ? (
           shop.workers.map((hid, i) => {
@@ -190,7 +227,7 @@ function Shop({
         ) : (
           !settlers && <span className="muted">Nobody at the benches.</span>
         )}
-        {settlers > 0 && <span> · Settlers assigned {settlers} </span>}{" "}
+        {settlers > 0 && <span> · Settlers assigned {settlers} {town.folk.residents?.filter(r=>r.job===duty&&r.queueCover).map(r=>" · "+r.hero.name+" covering")} </span>}{" "}
         {shop.workers.length < seats && free.length ? (
           <select
             aria-label={`Put someone to work at the ${def.name}`}
@@ -239,8 +276,8 @@ function Shop({
       ) : (
         <p className="small muted">Nothing queued.</p>
       )}
-      <RecipeList town={town} act={act} id={id} recipes={plain} />
-      {stones.length ? (
+      {!queues&&<RecipeList town={town} act={act} id={id} recipes={plain} />}
+      {!queues&&stones.length ? (
         <Fold
           id={`stones-${id}`}
           level={3}

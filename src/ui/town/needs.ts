@@ -1,3 +1,4 @@
+import {supplies} from "../../sim/town/folk";
 import { casualties } from "./casualties";
 /**
  * The town screen's tabs, and the "needs you" list at the top of News: the
@@ -233,9 +234,17 @@ export function needsYou(ix: Index, town: TownState): Need[] {
     });
   // Only when there's somewhere to put them (playtest 2026-12-20): with every
   // post and bench taken the line could never be cleared.
+  if(town.folk.count){
+    const {displaced,leave,shortage}=supplies(ix,town);
+    const warnings:string[]=[];
+    if(displaced)warnings.push(displaced+" in shelter · "+(leave!<=town.day?"departure tonight":"restore housing by day "+leave));
+    if(shortage!==undefined&&shortage<=town.day+3)warnings.push(shortage===town.day?"Food short tonight":"Food short on day "+shortage);
+    if(warnings.length)out.push({key:"folk-risk",short:warnings.join(" · "),text:warnings.join(". ")+". Check beds and food before someone leaves.",
+      fold:"folk",target:"folk-heading",tone:"warn",go:"Townsfolk"});
+  }
   const idle = Math.min(folkIdle(town), folkOpenings(ix, town));
   if (idle > 0) out.push({key:"idle", short:idle+" idle "+plural(idle,"settler","settlers"),
-    text:"Idle settlers · "+idle+". Cover vacant posts or workshop benches until heroes return.",
+    text:"Idle settlers · "+idle+". Check vacant posts, supplied benches and garden plots.",
     fold:"folk", target:"folk-heading", go:"Assign"});
   const deadline = Math.min(...town.offers.map(o => o.until));
   const offers = town.offers.length;

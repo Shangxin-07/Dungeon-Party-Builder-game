@@ -32,6 +32,8 @@ import type { Index } from "./library";
 
 export interface FloorPressure {
   lastCull?:number;
+  /** At most two unspent kill dates, shared by crews on this floor. */
+  patrolKills?:number[];
   vanguard?:number;
   /** Monsters living on the floor. */
   population: number;
@@ -216,13 +218,25 @@ export function levelBand(f: FloorPressure): [number, number] {
   return [round2(Math.max(1, f.level - 0.5)), round2(f.level + 0.5)];
 }
 
-/** Take monsters killed on each floor out of the population. Returns a new state. */
+/** Remaining kills for a patrol today, including the two preceding days. */
+export function patrolNeeded(d:DungeonState,depth:number) {
+  return 3-(d.floors[depth-1]?.patrolKills??[]).filter(day=>d.days-day<3).length;
+}
+
 export function applyKills(d: DungeonState, killsByFloor: Record<number, number>): DungeonState {
   const out = structuredClone(d);
   for (const [depth, n] of Object.entries(killsByFloor)) {
     const f = out.floors[Number(depth) - 1];
     if (f && n>0) {
-      if(n>=3){ f.lastCull=d.days; delete f.vanguard; }
+      // One engagement can span midnight or be split between multiple crews.
+      if(n>=patrolNeeded(out,Number(depth))){
+        f.lastCull=d.days;
+        delete f.vanguard;
+        delete f.patrolKills;
+      }else{
+        f.patrolKills=(f.patrolKills??[]).filter(day=>d.days-day<3);
+        for(let i=0;i<n;i++)f.patrolKills.push(d.days);
+      }
       f.population = Math.max(0, f.population - n);
     }
   }

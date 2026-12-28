@@ -1,3 +1,4 @@
+import { branches } from "../../../sim/town/specialisations";
 import { memorialCounts } from "../remembrance";
 import { cageStatus, type CageStatus } from "../cageStatus";
 import { staffedPosts } from "../overviewStatus";
@@ -57,6 +58,7 @@ function caption(
   const parts = [level ? `${def.name}, level ${level}` : `${def.name}, going up`];
   if (level) parts.push(def.levels[level - 1]?.summary ?? "");
   if (work?.repair) parts.push("repairs underway, "+days(work.daysLeft));
+  else if (work?.specialisation) parts.push("Installing "+branches[work.specialisation].name+", "+days(work.daysLeft));
   else if (work)
     parts.push(
       level ? `level ${work.level} going up, ${days(work.daysLeft)}` : days(work.daysLeft),

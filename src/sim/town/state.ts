@@ -317,7 +317,7 @@ export interface TownState {
   /** Opt-in maintenance, with a minimum balance in gold. */
   repairReserve?: number;
   delegation?: import("./delegation").Orders;
-  delegationLog?: {day:number;repairs:number;workshopGold?:number;recipes?:string[];crafting:number;bought:number;items:Record<string,number>}[];
+  delegationLog?: {cover?:string[];day:number;repairs:number;workshopGold?:number;recipes?:string[];crafting:number;bought:number;items:Record<string,number>}[];
   homes?:Record<string,import("./civilians").Home>;
   people?:Record<string,import("./people").Person>;
   visitArchive?:import("./visitHistory").Archive;
@@ -394,6 +394,7 @@ export interface TownState {
   /** The most recent raids that reached the town, oldest first. */
   raids: RaidReport[];
   /** Buildings and upgrades the builders are working on. Paid for up front. */
+  specialisations?: Partial<Record<string, import("./specialisations").Specialisation>>;
   construction: Construction[];
   /** Where parties fell, waiting for rescue (DESIGN.md §10). */
   sites: LostSite[];
@@ -484,10 +485,28 @@ export interface TownState {
 
 /**
  * The town's settlers (M7.15). `jobs` counts settlers by job: "post:<id>"
- * or "workshop:<building id>". The rest are just living here.
+ * or "workshop:<building id>" or "field:farm". Other settlers are unassigned.
  */
+export interface Resident {
+  hero: Hero;
+  joined: number;
+  bed?: number;
+  preferred: string;
+  job?: string;
+  shifts?: number;
+  neighbour?: string;
+  shared?: number;
+  rivalry?: boolean;
+  queueCover?: boolean;
+  training?: {mentor:string; job:string};
+  lessons?: Record<string,number>;
+  serviceShifts?: Record<string,number>;
+  lastService?: {day:number; job:string};
+}
+
 export interface Folk {
-  residents?: { hero: Hero; preferred: string; neighbour?:string; shared?:number; rivalry?:boolean; shifts?: number; job?: string; joined: number }[];
+  displacedSince?: number;
+  residents?: Resident[];
   serial?: number;
   count: number;
   food: number;
@@ -666,6 +685,7 @@ export interface News {
 
 /** A building or upgrade in progress. */
 export interface Construction {
+  specialisation?: import("./specialisations").Specialisation;
   repair?:boolean;
   building: string;
   /** The level it will be when finished. */

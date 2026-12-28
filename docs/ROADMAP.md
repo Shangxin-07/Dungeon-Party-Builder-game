@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.150 · The guild year** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.151–155 · Population, housing, jobs and consumption**
+**M13.175 · Roster and workshop management** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.176–180 · Underground foothold**
 
 ## M13 · A Guild That Endures
 
@@ -397,17 +397,74 @@ Records begin at naming, acquisition or the first recorded use of an existing ar
 | 149 | Choose the bell, the first shift roll or lamps for crews below on Founding Day. Keep a quiet watch during mourning. |
 | 150 | Show upcoming dates and the latest 24 observances in Journal → Calendar. Test multiple years, interrupted dates, saves and phone to 4K layouts. |
 
+### M13.151–155 · Complete
+
+| Milestone | Homes, work and food |
+| --- | --- |
+| 151 | Show how many settlers the beds and current harvest can support. Keep the adventurers’ roster and civilian contacts separate from the Cottages. |
+| 152 | Give named settlers stable beds. Allow three nights of shelter after housing damage, then lose one settler each night until housed. Preserve jobs and neighbours through departures. |
+| 153 | Distinguish productive work from waiting on orders, parts or a workstation. Count actual shifts for training and shared projects. Open one kitchen garden plot per Farm level. |
+| 154 | Forecast seven nights of food at the current rate, show tonight’s taxes and flag shortages. Offer Market deliveries of up to three days of food at two gold per unit. |
+| 155 | Check old saves, repairs, departures, garden output, tax days, store limits and Townsfolk controls from 320px to 4K. |
+
+### M13.156–160 · Complete
+
+| Milestone | Building specialisations |
+| --- | --- |
+| 156 | Open two optional branches per building at level 2. Spend gold and materials for four builder days. Keep ordinary upgrades and services available. |
+| 157 | Choose a Waterwheel forge for 50% faster Blacksmith production or a Repair hall for half-price equipment repairs, including delegated work. |
+| 158 | Choose a Research archive for 50% more points at desks or a Lecture hall for 10 extra percentage points of expedition XP. |
+| 159 | Choose an Infirmary for an extra half day of recovery each night or a Sanctuary for half-price resurrection gold. Keep dust, level loss and vigil terms intact. |
+| 160 | Preview costs and completion, confirm replacements and track work on the map. Check old saves, mid-refit saves, damage, repairs and six screen sizes. |
+
+### M13.161–165 · Complete
+
+| Milestone | Civilian specialists |
+| --- | --- |
+| 161 | Recognise the five preferred shifts settlers already earned. Give all eight civilian jobs a profession and show the service each provides. |
+| 162 | Let settlers learn another trade in eight working shifts, or shadow one qualified neighbour for four shifts. Lessons survive interruptions and changes of teacher. |
+| 163 | Reserve apprentices separately from productive staff. Pause lessons when a teacher is off duty, a hero fills the post, a building closes or the queue lacks work or parts. |
+| 164 | Include gardeners in food forecasts and watch captains in raid warnings. Deliver extra materials or bandages every five qualified shifts in the other trades. |
+| 165 | Assign or release named workers, show services and training progress, and check transfers, departures, saves and the Townsfolk screen from 320px to 4K. |
+
+### M13.166–170 · Complete
+
+| Milestone | Raids and sieges |
+| --- | --- |
+| 166 | Compare the completed wall with staffed posts and attack-night preparations. Retain existing building limits and the early warning cadence. |
+| 167 | After 60 dungeon nights, the second wave in each cycle of three can draw support from another reachable floor. The third remains a siege. |
+| 168 | Combine three kills on the same floor over three days, even across crews. A patrol weakens the main band or denies support for six nights. A column cut off during a march cannot rejoin it. |
+| 169 | Compare main and supporting targets in Review defence. Count only fit heroes for Muster, show the prepared ceiling with current posts and record lost support in the morning report. |
+| 170 | Check saved patrols, closed routes, forecasts, wall staffing and joint raid controls. Repeat the [180-night comparison](../scripts/raid-balance.ts) with `node --import tsx scripts/raid-balance.ts`. |
+
+**Organised attacks exceeding the wall in 180 nights**
+
+| Patrol policy | Attacks | Buildings (29) | Brace and Muster (40) | Also staff barricade and lookout (47) |
+| --- | ---: | ---: | ---: | ---: |
+| None | 22 | 20 | 7 | 1 |
+| Rotate every two nights | 18 | 5 | 0 | 0 |
+| Hunt the main band | 22 | 0 | 0 | 0 |
+| Hunt reinforcements | 22 | 18 | 0 | 0 |
+| Hunt both | 22 | 0 | 0 | 0 |
+
+This comparison starts on dungeon night 100 with five open floors, no blessings or cage, and fixed defences. Targeted patrols assume three kills on each chosen floor two nights before the attack. It measures pressure before combat. It excludes ordinary overflow, travel time, staffing conflicts, repair costs and the chance of losing a fight. The main band is the best target when reachable. Cutting support gives prepared defenders another way to hold.
+
+### M13.171–175 · Complete
+
+| Milestone | Managing a large guild |
+| --- | --- |
+| 171 | Search the roster by name or class and combine availability, alignment and saved crew filters. Open character sheets from a compact list. |
+| 172 | Review and apply saved training plans to matching heroes at home. Preview usual pack supplies from stores in hiring order. A hero shared by crews is counted once. |
+| 173 | Filter workshops by state, building or recipe. Switch to queues only and keep direct links to individual orders and services usable. |
+| 174 | Preview named civilian cover for visible stalled queues. Prefer specialists and protect apprentices, teachers and existing assignments. Offer daily cover as a separate opt-in under Delegation. |
+| 175 | Check saved and stale assignments, cancelled orders, release of temporary staff, event holds and [30-hero controls](../scripts/managementChecks.ts) from 320px to 4K. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 151–155 | Connect population, housing, employment and consumption. |
-| 156–160 | Explore branching upgrades for the Blacksmith, Library and Temple. |
-| 161–165 | Give civilian specialists professions, apprenticeships and services. |
-| 166–170 | Compare coordinated raids and sieges with capped defences and active floor suppression. |
-| 171–175 | Streamline large rosters and workshops with filters, bulk work and optional delegation, especially on phones. |
 | 176–180 | Prototype an optional foothold on secured floor 5 after the Hearthstone. Keep the surface guild essential. |
 | 181–185 | Plan construction, caches, transport and storage below ground. |
 | 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. |

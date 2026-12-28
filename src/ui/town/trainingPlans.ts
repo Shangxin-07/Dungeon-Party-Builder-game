@@ -32,8 +32,9 @@ export function trainOne(t:TownState,h:Hero,plan:Plan){
   return choice?chooseLevelUp(ix,next,h.id,up.wants,choice.stat):next;
 }
 
-export function applyPlans(t:TownState){
+export function applyPlans(t:TownState,only?:ReadonlySet<string>){
   return t.roster.reduce((state,h)=>{
+    if(only&&!only.has(h.id))return state;
     const plan=state.trainingPlans?.[h.id];
     return plan&&h.levelUps.length?trainOne(state,state.roster.find(x=>x.id===h.id)!,plan):state;
   },t);

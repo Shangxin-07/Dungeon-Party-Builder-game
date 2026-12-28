@@ -13,7 +13,7 @@ export const notableNight=(n:PitNight)=>!!(n.attack||n.intercepted||n.outcome!==
 
 export function nightTitle(n:PitNight){
   const source=n.attack??n.watch?.source;
-  const name=source?ix.floor(source.floor).name+(source.siege?" siege":" war band"):"Night watch";
+  const name=source?ix.floor(source.floor).name+(source.siege?" siege":n.watch?.source?.allies?" joint raid":" war band"):"Night watch";
   const result=n.result??({held:"Held",repelled:"Repelled",overrun:"Overrun",unopposed:"Unopposed"} as const)[n.outcome];
   return name+" · "+(n.intercepted?"Intercepted"+(n.outcome==="held"?"":" · Overflow "+result):result);
 }
@@ -49,6 +49,7 @@ export function RaidReview({town,night:n,go=showFold,onWatch}:{
       n.climbed>0&&<p>Overflow from the Diggings reached the surface. The first gateway is below this floor.</p>}
     {first&&<p>Day {first.day} warning · {first.strength} projected attack</p>}
     {w?.source?.allies&&!n.intercepted&&<p>Reinforcements from {ix.floor(w.source.allies).name}</p>}
+    {w?.source?.cutOff&&<p>Reinforcements from {ix.floor(w.source.cutOff).name} were cut off before the march.</p>}
     {n.intercepted&&<p>The war band scattered. Only ordinary overflow could reach the wall.</p>}
     <div className="night-counts">
       <span>Attack<b>{n.strength}</b></span><span>Defence<b>{n.defence}</b></span>
