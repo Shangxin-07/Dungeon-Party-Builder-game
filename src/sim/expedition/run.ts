@@ -388,6 +388,11 @@ export class Expedition extends TripRescue {
     if(this.searching) this.secrets.found++;
     this.collectLoot(finds,"on assignment",true,true);
     this.searching=false;
+    // Pair the research item with a local material, using ordinary haul capacity.
+    if(job==="artefact"){
+      const extra=["iron-ore","spider-silk","bone-dust","eel-hide","deep-silver","ward-cog","black-coke","deep-silver","heart-coal","kiln-star"][this.depth-1];
+      if(extra && this.ix.lib.items.some(i=>i.id===extra))this.collectLoot([extra],"beside the reliquary",true);
+    }
     this.packedFind=this.haul.some(h=>h.fieldFind);
     return this.packedFind ? "The crew packs the find for home." : "No space for the find.";
   }

@@ -31,7 +31,7 @@ export function Safety({ town: t, act, forecast }: { town: TownState; act: Act; 
       {missing && (
         <section className="guild-plan">
           <strong>Rescue {missing.person.name} · {missing.person.relation}</strong>
-          <div>Taken from {missing.address} on night {missing.day}. {rescueOrder}</div>
+          <div>Taken from {missing.address} on night {missing.day} · {t.day-missing.day} nights missing. {rescueOrder}</div>
         </section>
       )}
       {last && (

@@ -26,7 +26,7 @@ import { researchTiers } from "./research";
 import { applyKills } from "../dungeon";
 import { fatigueTier } from "../hero";
 import type { Index } from "../library";
-import { betray, passedOver, opinionOfMaster, onTownDuty } from "./loyalty";
+import { betray, deepOrder, opportunity, passedOver, opinionOfMaster, onTownDuty } from "./loyalty";
 import { familiarLinks } from "../crewTactics";
 import { crewPlan } from "./companions";
 import { applyMorale, nudgeMorale } from "../morale";
@@ -36,7 +36,7 @@ import {
   cantLaunch,
   outingStatus,
   rescueTarget,
-  usualDays,
+  routeDays, usualDays,
   awaySet,
 } from "./read";
 import {dispatchCage} from "./cage";
@@ -130,15 +130,19 @@ export function launch(
   for (const h of t.roster) {
     if (away.has(h.id) || h.porter) continue;
     const fit = h.condition === "ok" && !h.injuries.length && !fatigueTier(ix, h);
-    if (fit && !t.camp) passedOver(t,h);
-    if (fit && !onTownDuty(t,h)) applyMorale(ix, h, { benched: 1 }, startDay);
+    const eligible=fit && opportunity(t,h);
+    if (fit && !t.camp && (eligible || onTownDuty(t,h))) {
+      passedOver(t,h);
+      opinionOfMaster(t,h.id).lastMiss=t.day;
+    }
+    if (fit && !onTownDuty(t,h) && (eligible || !t.records[h.id]?.trips && h.motivation==="glory")) applyMorale(ix, h, { benched: 1 }, startDay);
   }
 
   const onFile = t.parties.find(
     (p) => p.heroes.length === t.party.length && p.heroes.every((x) => t.party.includes(x)),
   );
   const called = name?.trim() || onFile?.name || `${(cmd.leader ?? party[0]!).name}'s party`;
-  const expected = startDay + usualDays(ix, orders, ride.lift, camp,ride.emergency);
+  const expected = startDay + (walk ? usualDays(ix,orders,0,camp) : routeDays(ix,t,orders,ride.lift,camp,ride.emergency));
   if (t.career) t.career.launched++;
   for(const id of t.party) opinionOfMaster(t,id).overlooked=0;
   rememberOrders(ix,t,party);
@@ -274,9 +278,10 @@ export const outingView = (ix: Index, t: TownState, o: Outing) => ({
 /** Apply departure morale to a private copy for both launch and the final risk preview. */
 export function prepareDeparture(ix: Index, town: TownState) {
   const t = edit(town);
-  if(!t.orders.mission&&t.orders.targetFloor>=3)for(const id of t.party){
+  if(deepOrder(t))for(const id of t.party){
     const m=opinion(t,id);
     delete m.advance;
+    delete m.paidDepth;
     if(m.score>=3)nudgeMorale(ix,findHero(t,id)!,2,"Trust in the guild master",t.day);
   }
   for (const h of t.roster) {

@@ -9,7 +9,7 @@ import { canStudy, deskTopic, researchDesks } from "./research";
 
 import {assess,warning} from "./safety";
 import {pendingLeave} from "./leave";
-import {bandPower} from "../pressure";
+import {projectedBand} from "../pressure";
 import {consequence,opinion as standing} from "./loyalty";
 import {dangerous,orderWarning} from "./care";
 import { meetsGoal, pending, waitingFor } from "./companions";
@@ -21,7 +21,7 @@ import { edit, news } from "./internal";
 import {cagePlan,shaftRisk} from "./cage";
 import {startFloor,tripDays} from "../expedition/clock";
 import {forwardCamp} from "./digging";
-import { openPosts, postWorkers, postFolk, usualDays, usualHours, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
+import { openPosts, postWorkers, postFolk, routeDays, usualDays, usualHours, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
 import { makeHero } from "./start";
 import { newRecord, TownError, type TownState } from "./state";
 
@@ -92,8 +92,9 @@ export function returnWindow(ix:Index,t:TownState,walk=false){
   const quick={...t.orders,clearPercent:undefined};
   const hours=(rooms:"few"|"many")=>usualHours(ix,rooms==="few"?quick:t.orders,ride.lift,camp,ride.emergency,rooms);
   const day=(h:number)=>t.day+tripDays(ix.lib.time.startHour,h);
-  const early=day(hours("few")),late=day(hours("many"));
-  const due=t.day+usualDays(ix,t.orders,ride.lift,camp,ride.emergency);
+  const earliest=day(hours("few")),late=day(hours("many"));
+  const due=t.day+(walk ? usualDays(ix,t.orders,0,camp) : routeDays(ix,t,t.orders,ride.lift,camp,ride.emergency));
+  const early=Math.min(earliest,due);
   const skipped=startFloor(t.orders.targetFloor,ride.lift,camp).cage;
   return {early,late,due,text:(early===late?"Around day "+early:"Days "+early+"–"+late)+
     " for a full route. Rooms and rest stops vary. "+
@@ -129,7 +130,7 @@ export function departureWatch(ix:Index,t:TownState,walk=false){
     const when=m.due-t.dungeon.days;
     const after={...t,dungeon:{...t.dungeon,days:m.due}};
     const wall=defence(ix,after,new Set([...awaySet(t), ...t.party,...t.porters]));
-    const power=bandPower(t.dungeon,m);
+    const power=projectedBand(ix,t.dungeon,m);
     const threat=power?power+Math.max(shaftRisk(t),ride.lift&&ride.mode==="operational"?1:0):0;
     raid={day:t.day+when,wall,threat,text:(m.siege?"Siege":"Raid")+" on day "+(t.day+when)+" · "+ix.floor(m.floor).name+
       " currently "+threat+" against "+wall+" defence if this crew is away."};

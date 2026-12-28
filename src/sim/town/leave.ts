@@ -51,7 +51,7 @@ function ledger(t:TownState):Personal {
 }
 // A separate calendar avoids moving the expedition random stream.
 function nextRequest(t:TownState){
-  const intervals=[3,4,5,6,7,9,10,11,13,16];
+  const intervals=t.day>90?[6,7,8,9,10,11,12,13,15,16]:[3,4,5,6,7,9,10,11,13,16];
   return t.day+intervals[draw(t,"request-spacing",intervals.length)]!;
 }
 function speak(t:TownState,h:Hero,title:string,words:string,major=false,permanent=major) {

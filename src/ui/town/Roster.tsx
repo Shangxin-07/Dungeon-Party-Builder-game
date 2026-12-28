@@ -169,6 +169,16 @@ export function Roster({
       {party}
       <Homes town={town}/>
       {!town.camp && <Settlement town={town} act={act}/>}
+      {home.length>4&&<label className="roster-jump">Jump to hero{" "}
+        <select value="" onChange={e=>{
+          const card=document.getElementById("hero-card-"+e.target.value);
+          card?.scrollIntoView({block:"center"});
+          card?.querySelector("button")?.focus({preventScroll:true});
+        }}>
+          <option value="">Choose a hero…</option>
+          {home.map(h=><option key={h.id} value={h.id}>{h.name} · {heroTitle(ix,h,true)}</option>)}
+        </select>
+      </label>}
       {home.length ? (
         <ul className="hero-cards">
           {groups.map((g) => [

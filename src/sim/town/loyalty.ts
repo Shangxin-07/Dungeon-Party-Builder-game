@@ -15,6 +15,11 @@ export type Opinion = {
   heard?:{day:number;words:string;title:string};
   defended?:number;
   advance?:boolean;
+  paidDepth?:number;
+  homeOn?:number;
+  safeReturns?:number;
+  lastCredit?:number;
+  lastMiss?:number;
   score:number;
   breaches:number;
   overlooked:number;
@@ -149,19 +154,60 @@ export function passedOver(t:TownState,h:Hero) {
   news(t,h.name+" feels overlooked after five expeditions at home. Trust in you fell by one.","bad");
 }
 
+// Only count a real opportunity for a fit hero left in town.
+export function opportunity(t:TownState,h:Hero){
+  const m=opinion(t,h.id), need=t.stories?.need;
+  const o=t.orders;
+  // Older campaigns can still show recent service in the public reports.
+  const home=m.homeOn??t.trips.slice().reverse().find(r=>!r.account && r.back!==undefined &&
+    r.party.some(member=>member.id===h.id))?.back;
+  return !h.untrained && h.hp>0 && !o.mission && !o.objective && !o.rescue &&
+    !(need?.who===h.id && need.kind==="rest") &&
+    ![t.personal?.need,t.personal?.following].some(q=>q?.id===h.id) &&
+    !(m.score<=-3 && o.targetFloor>=3) && m.lastMiss!==t.day &&
+    t.day-(home??t.records[h.id]?.joined??0)>=10;
+}
+
+export function recordService(t:TownState,id:string,safe:boolean,depth:number){
+  const m=opinionOfMaster(t,id);
+  m.homeOn=t.day;
+  m.overlooked=0;
+  if(!safe || depth<2)return;
+  m.safeReturns=Math.min(5,(m.safeReturns??0)+1);
+  if(m.safeReturns===5 && t.day-(m.lastCredit??-20)>=20){
+    m.safeReturns=0;
+    m.lastCredit=t.day;
+    if(m.score<3)rememberMaster(t,id,1,"Five safe expeditions beyond the Diggings");
+  }
+}
+
+export function grievance(t:TownState,id:string){
+  const h=t.roster.find(x=>x.id===id);
+  return t.civilianLosses?.find(l=>l.fate==="taken"&&!l.rescued&&l.person.connections.includes(id)
+    && t.day-l.day>=14 && (h?.alignment==="good"||h?.motivation==="comrades"));
+}
+
+export function deepOrder(t:TownState){
+  return !t.orders.rescue && t.orders.mission!=="rescue" && t.orders.mission!=="recover" && t.orders.targetFloor>=3;
+}
 export function refuses(t:TownState,id:string){
   const m=opinion(t,id);
-  return t.party.includes(id)&&!t.orders.mission&&t.orders.targetFloor>=3&&m.score<=-3&&!m.advance;
+  return t.party.includes(id)&&deepOrder(t)&&m.score<=-3&&(!m.advance||(m.paidDepth??Infinity)<t.orders.targetFloor);
 }
 export function advancePrice(t:TownState,id:string){
-  return 25+Math.max(0,-opinion(t,id).score-3)*30+Math.max(0,t.orders.targetFloor-3)*25;
+  const h=t.roster.find(x=>x.id===id);
+  const rate=h?.motivation==="gold"?20:h?.motivation==="comrades"?40:30;
+  const m=opinion(t,id);
+  if(m.advance && m.paidDepth!==undefined)return Math.max(0,t.orders.targetFloor-m.paidDepth)*25;
+  return 25+Math.max(0,-m.score-3)*rate+Math.max(0,t.orders.targetFloor-3)*25;
 }
 export function negotiate(town:TownState,id:string){
   const price=advancePrice(town,id);
-  if(!refuses(town,id)||town.gold<price)return town;
+  if(grievance(town,id)||!refuses(town,id)||town.gold<price)return town;
   const t=edit(town);
   book(t,"services",-price);
   opinionOfMaster(t,id).advance=true;
-  news(t,"Paid "+price+" gold for one deep delve with "+t.roster.find(h=>h.id===id)?.name+".","story");
+  opinionOfMaster(t,id).paidDepth=t.orders.targetFloor;
+  news(t,"Paid "+price+" gold for one deep trip with "+t.roster.find(h=>h.id===id)?.name+".","story");
   return t;
 }

@@ -64,7 +64,7 @@ export async function indexedChecks(page:Page,raw:string){
   assert.equal(await page.evaluate(()=>localStorage.getItem("dpb-slot-1")),null);
   await page.locator(".menu-burger").click();
   await page.locator(".menu-list").getByText("Save",{exact:true}).click();
-  await page.getByText("Campaigns saved in IndexedDB").waitFor();
+  await page.getByText("Campaigns saved in browser storage").waitFor();
   await page.getByText("Save a copy here").click();
   await page.getByText(/Copied day/).waitFor();
   assert.equal(JSON.parse((await read(3))!).town.testPadding.length,large.town.testPadding.length);

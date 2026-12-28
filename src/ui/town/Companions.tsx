@@ -126,6 +126,7 @@ export function TrustRecord({town,h,act}:MemoryProps) {
     {latest&&<p>Day {latest.day} · {latest.reason} <b className={latest.amount<0?"down":latest.amount?"up":""}>
       {latest.amount>0?"+":""}{latest.amount}</b></p>}
     {m.heard&&<details><summary>Day {m.heard.day} · {m.heard.title}</summary>{m.heard.words}</details>}
+    <p className="small">Safe returns beyond floor 1 · {m.safeReturns??0}/5. Earn +1 trust up to +3, at most once in 20 days. Recent service protects against feeling overlooked for ten days.</p>
     <details><summary>Trust history · peak {peakTrust(m)} · low {m.minimum??Math.min(m.score,0)}</summary>
     <p>Repeating a betrayal can reopen an old wound.</p>
     <strong>Guild master · {m.breaches} broken {m.breaches===1?"promise":"promises"}</strong>

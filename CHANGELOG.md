@@ -2,6 +2,16 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.100a–100z · Campaign playtest follow-up
+
+- Recent service, time off and duties protect trust. Five safe returns beyond the Diggings can rebuild it. Deep surveys now share refusal rules with delves.
+- Missing loved ones prompt rescue appeals in Morning orders. Families react to long waits and reunions. Rescuers remember who came home.
+- Raises and personal requests arrive less often later in the campaign. Tavern suppers and invitations have longer gaps.
+- Review availability across crews, jump to a hero or bench, and compare gateway strain by floor. Read assignment details beside the mission picker. Specialist titles wrap on narrow screens.
+- Find damaged buildings from Morning orders and paused jobs from workshop shortcuts. Research buttons are easier to tap.
+- Project war bands through muster night. Familiar shallow hunts use recent returns. Artefact searches can bring back local materials.
+- Strengthen groups on the Keepers’ Stair and in the Coal Halls after matched trials. [Campaign review](docs/M13.100z.md).
+
 ## M13.96–100 · Expedition objectives and return estimates
 
 - Survey the route with scouts or escort a cartographer through a fighting delve. Search for a cache, collect a specimen from a fallen enemy or recover a Strange Trinket for the Library.

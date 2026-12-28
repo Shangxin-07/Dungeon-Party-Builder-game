@@ -6,7 +6,7 @@ import {describeItem} from "./shared";
 import {gearScore} from "../../sim/town/gear";
 import type {TownState} from "../../sim/town/state";
 import { useRef, useState } from "react";
-import { bandPower, neglect } from "../../sim/pressure";
+import { projectedBand, neglect } from "../../sim/pressure";
 import { fitDefenders } from "../../sim/raid";
 import { awaySet, defence, standing } from "../../sim/town/read";
 import { researchTopics } from "../../sim/town/research";
@@ -24,7 +24,7 @@ export function Watch({town:t,act}:Props){
   const away=awaySet(t);
   const home=fitDefenders(ix,t.roster.filter(h=>!away.has(h.id)));
   const when=m.due-d.days;
-  const power=bandPower(d,m);
+  const power=projectedBand(ix,d,m);
   const total=power?power+shaftRisk(t):0;
   const braced=!!t.precautions&&t.precautions.kind!=="patrol";
   const watch=!!t.precautions&&t.precautions.kind!=="brace";

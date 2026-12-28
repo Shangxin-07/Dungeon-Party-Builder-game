@@ -231,7 +231,8 @@ export class TripFights extends TripCare {
     const s = this.ix.lib.leadership.scaling;
     const extra=Math.max(0,this.fighters-s.over);
     // Narrow deep galleries limit how many reinforcements fit.
-    return 1+s.perFighter*(this.depth>=8?Math.min(this.depth===8?2:1,extra):extra);
+    const pressure=this.depth===6?1.18:this.depth===7?1.22:1;
+    return pressure*(1+s.perFighter*(this.depth>=8?Math.min(this.depth===8?2:1,extra):extra));
   }
 
   /** Monster power of a usual fight here, for this party's size. */

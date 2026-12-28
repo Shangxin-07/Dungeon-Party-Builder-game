@@ -40,7 +40,10 @@ it("uses the assigned extra time and a real haul slot even under valuables-only 
     const r=[7920,15839,23758,31677].map(seed=>trip({objective,loot:"valuable"},seed)).find(r=>fieldOutcome(r)?.success)!;
     const find=r.haul.find(h=>h.fieldFind)!;
     expect(find).toBeDefined();
-    if(objective==="artefact")expect(find.item).toBe("trinket");
+    if(objective==="artefact"){
+      expect(find.item).toBe("trinket");
+      expect(r.log.some(e=>e.text.includes("beside the reliquary"))).toBe(true);
+    }
     if(objective==="specimen")expect(ix.item(find.item).research?.monsters?.some(m=>r.kills.includes(m))).toBe(true);
   }
 });

@@ -27,7 +27,7 @@ import {goalText} from "../../sim/town/legacy";
 import {underConstruction} from "../../sim/town/buildings";
 import {words,tales,needWords} from "../../sim/town/stories";
 import {voice} from "../../sim/town/voice";
-import {refuses,negotiate,opinion,advancePrice} from "../../sim/town/loyalty";
+import {grievance,refuses,negotiate,opinion,advancePrice} from "../../sim/town/loyalty";
 import { CrewRequests } from "./Companions";
 import { CrewTactics } from "./CrewTactics";
 /**
@@ -529,6 +529,13 @@ export function PartyPanel({
             </select>
           </label>
         )}
+      {!!special && !target && <p className="small muted">Clear the hunt, challenge, stairs or heart order to choose a field assignment.</p>}
+      {job && <section className="guild-plan small">
+        <strong>{objectives[job].name} · +{objectives[job].hours} hours</strong>
+        <div>{objectives[job].detail}</div>
+        {expert && <div>{expert.name} · {skill} · {Math.min(100,expert.value)}% if still standing</div>}
+        <div>Retreat orders come first. {job!=="escort" && "Finds take pack space and have priority over ordinary loot."}</div>
+      </section>}
         {target || scouting || !lairChoices.length ? null : (
           <label title="A huge beast's lair the scouts found, off the main tunnels. Ordinary trips never go in.">
             Lair{" "}
@@ -696,13 +703,6 @@ export function PartyPanel({
         ) : null}
         </div>
       </section>
-      {!!special && !target && <p className="small muted">Clear the hunt, challenge, stairs or heart order to choose a field assignment.</p>}
-      {job && <section className="guild-plan small">
-        <strong>{objectives[job].name} · +{objectives[job].hours} hours</strong>
-        <div>{objectives[job].detail}</div>
-        {expert && <div>{expert.name} · {skill} · {Math.min(100,expert.value)}% if still standing</div>}
-        <div>Retreat orders come first. {job!=="escort" && "Finds take pack space and have priority over ordinary loot."}</div>
-      </section>}
       {threat ? (
         <section className="guild-plan small">
           <strong>{threat.title}</strong>
@@ -820,8 +820,8 @@ export function PartyPanel({
             <button className="btn small" disabled={town.gold<protest.price} onClick={()=>act(t=>bargain(ix,t))}>Agree to {protest.price} gold on departure</button>)}
         </section>}
         {!protest?.hard&&town.roster.filter(h=>relevant(h.id)&&refuses(town,h.id)).map(h=><p key={h.id} className="bad">
-          {h.name} · {voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
-          <button className="btn small" disabled={town.gold<advancePrice(town,h.id)} onClick={()=>act(t=>negotiate(t,h.id))}>Pay {advancePrice(town,h.id)} gold for one deep delve</button>
+          {h.name} · {grievance(town,h.id) ? <>Bring {grievance(town,h.id)?.person.name} home from floor 1 before we talk about money.</> : <>{voice(h,"Please don’t ask that of me.","Floor 2 is my limit.","Pay first. Then we talk.")} Trust {opinion(town,h.id).score}. Choose floor 1–2 or{" "}
+          <button className="btn small" disabled={town.gold<advancePrice(town,h.id)} onClick={()=>act(t=>negotiate(t,h.id))}>Pay {advancePrice(town,h.id)} gold for this trip</button></>}<br/>{opinion(town,h.id).history.find(e=>e.amount<0)?.reason}
         </p>)}
         {floor>=3&&!town.orders.mission&&party.filter(h=>opinion(town,h.id).score>=3).map(h=>
           <div key={h.id} className="good">{h.name} trusts you · +2 morale on departure</div>)}
