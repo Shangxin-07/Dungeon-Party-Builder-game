@@ -36,6 +36,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await page.locator(".confirm-box").getByText("Cancel",{exact:true}).tap();
     await click("Open foothold");
     assert.match(await page.locator(".confirm-box").innerText(),/400 gold left/);
+    assert.match(await page.locator(".confirm-box").innerText(),/payroll/i);
     await page.locator(".confirm-box .btn-main").tap();
     await panel.getByText(/Opened day 220/).waitFor();
     await click("Close foothold");

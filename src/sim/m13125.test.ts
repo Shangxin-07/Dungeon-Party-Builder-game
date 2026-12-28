@@ -3,7 +3,7 @@ import {library,heroNames} from "../content";
 import {indexLibrary} from "./library";
 import {autoStart,newTown} from "./town";
 import {importSave,exportSave} from "./save";
-import {commission,heldItem,operations,pendingTrade,placeTrade,quietWeek,reservationMorning,reserveItem,tradeOffer} from "./town/services";
+import {payrollReserve,spendingNote,commission,heldItem,operations,pendingTrade,placeTrade,quietWeek,reservationMorning,reserveItem,tradeOffer} from "./town/services";
 import {payDay} from "./town/pay";
 import {repairBatch} from "./town/forge";
 import {gearId,stateFor} from "./equipment";
@@ -82,4 +82,20 @@ it("rejects corrupt delivery details before opening services",()=>{
   const t=placeTrade(ix,guild(),"materials",3);
   t.specialOrder!.week=-1;
   expect(()=>load(t)).toThrow(/invalid specialist order/);
+});
+
+it("separates full payroll and arrears from the broader quiet-week reserve",()=>{
+  const t=guild();
+  const reserve=payrollReserve(ix,t);
+  t.roster[0]!.owed=37;
+  const week=quietWeek(ix,t);
+  expect(payrollReserve(ix,t)).toBe(reserve+37);
+  expect(week.total).toBeGreaterThan(reserve+37);
+  t.gold=1200+reserve+36;
+  expect(spendingNote(ix,t,1200)).toContain("1 gold short");
+  t.gold++;
+  expect(spendingNote(ix,t,1200)).toContain("Payroll covered");
+  t.gold=1200+week.total;
+  expect(spendingNote(ix,t,1200)).toContain("0 gold spare");
+  expect(t.gold).toBe(1200+week.total);
 });

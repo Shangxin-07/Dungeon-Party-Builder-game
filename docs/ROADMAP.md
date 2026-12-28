@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.220 · Stories in the stone** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.221–225 · Outpost campaign comparison**
+**M13.225 · The cost of going deeper** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.226–230 · The three hearts and the Long Peace**
 
 ## M13 · A Guild That Endures
 
@@ -579,13 +579,21 @@ Review raid frequency and rescue timing over a long campaign. The landing uses i
 
 Archaeology is optional. Finds occupy no pack slots and carry no sale value. Compare both campaign routes with the same access to these stories.
 
+### M13.221–225 · The cost of going deeper
+
+| Milestone | Delivered |
+| --- | --- |
+| 221 | Compare the same six starting guilds with a forward camp alone, a chartered foothold and a second cage. |
+| 222 | Track freight, trader purchases, travel fares, advances and proceeds after shares. Reconcile each run with its ledger. |
+| 223 | Measure landing attacks, cuts, downtime, injuries and retreats during 90 nights per route. |
+| 224 | Compare completed orders, deep travel time, shards and cash above a quiet week’s expenses. |
+| 225 | Test seven nights of payroll cover in six fresh openings. Show the shortfall before signing recruits, building and investing underground. |
+
+[Results and reproduction commands](M13.225.md). The second cage bought more completed orders but left less cash in all six pairs. Keep the surface route viable. Review advances and injuries per trip with rotating crews in M13.236–240 before changing prices or combat.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
-
-| M13 | Settlement and optional underground outpost |
-|---|---|
-| 221–225 | Compare trade, risk and campaign pace with and without an outpost. Measure surplus after discretionary purchases and protect early payroll. |
 
 | M13 | Endings and release |
 |---|---|

@@ -1,3 +1,4 @@
+import {spendingNote} from "../../sim/town/services";
 import {StationFamily} from "./StationFamily";
 import {homeOffer,settleBelow,homeCost} from "../../sim/town/stationHomes";
 import {askConfirm} from "../Confirm";
@@ -49,6 +50,7 @@ export function StationDuties({town,act}:{town:TownState;act:Act}){
               <button className="btn" onClick={async()=>{
                 if(await askConfirm({message:"Make a permanent home for "+worker.hero.name+"?",
                   notes:[homeCost+" gold · "+(town.gold-homeCost)+" left · 4 planks and 2 glowcaps from the cache.",
+                    spendingNote(ix,town,homeCost),
                     "A bunk and mushroom bed replace surface housing and meals. Town taxes stop.",
                     "Permanent "+name.toLowerCase()+" duty. They cannot be released or recruited. Closures suspend work."],ok:"Settle on floor 5"}))
                   act(t=>t===town?settleBelow(ix,t,id,worker.hero.id):t);

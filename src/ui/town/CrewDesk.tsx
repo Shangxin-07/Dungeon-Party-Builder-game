@@ -1,3 +1,4 @@
+import {PayrollWarning} from "./PayrollWarning";
 import {refuses} from "../../sim/town/loyalty";
 import {Loadout} from "./Loadout";
 import {coverTerms} from "./rotation";
@@ -194,6 +195,7 @@ function Signing({town:t,name,recruit:h,role,sign}:{town:TownState;name:string;r
     <RecruitPersonality town={t} hero={hero}/>
     <p>Sign for {cost} gold · {retainer(ix,hero)} gold/day at home</p>
     <p>Separate kit estimate {kit} gold after stores · {ix.cls(job).startingKit.map(id=>ix.item(id).name).join(", ")}</p>
+    {!reason&&<PayrollWarning town={t} cost={cost} joining={hero} kit={kit}/>}
     {!reason&&kit>t.gold-cost&&<p className="warn">You can sign now. The kit would need {kit+cost-t.gold} more gold.</p>}
     {reason&&<p role="status">{reason}</p>}
     <button disabled={!!reason} className="btn btn-main" onClick={()=>sign(h,job)}>

@@ -1,3 +1,4 @@
+import {PayrollWarning} from "./PayrollWarning";
 import { branches, choicesFor, refitDays } from "../../sim/town/specialisations";
 import { Specialisations } from "./Specialisations";
 import {Council} from "./Council";
@@ -175,6 +176,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                         {short ? `: short of ${short}` : ""}.
                       </p>
                     ) : null}
+                    {!short&&!fame&&<PayrollWarning town={town} cost={next.cost}/>}
                     {town.gold<next.cost&&<p className="small warn">Short of {next.cost-town.gold} gold.</p>}
                     {fame ? <p className="small warn">{fame}</p> : null}
                     <button

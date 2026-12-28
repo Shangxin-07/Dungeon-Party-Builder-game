@@ -1,3 +1,4 @@
+import {spendingNote} from "../../sim/town/services";
 import {FieldBook} from "./Archaeology";
 import {StationDefence} from "./StationDefence";
 import {DelveMap} from "./DelveMap";
@@ -26,6 +27,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
     if (action==="found" && !await askConfirm({
       message:"Open a foothold in the Old Delve?",
       notes:[price+" · "+(town.gold-gold)+" gold left.",
+        spendingNote(ix,town,gold),
         "The charter is permanent. You can close and reopen the station for free. The forward camp keeps working independently."],
       ok:"Open foothold",
     })) return;

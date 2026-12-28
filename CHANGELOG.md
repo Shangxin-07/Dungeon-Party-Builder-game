@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.221–225 · The cost of going deeper
+
+- Recruitment and building screens warn when spending would leave less than seven nights of pay with everyone home. The crew desk includes the new hire and checks the separate kit estimate.
+- Foothold confirmations show what you can afford after wages, arrears, upkeep and repairs. You can still take the risk.
+- Added matched campaign comparisons for the forward camp, the foothold and the second cage. The cage helped crews complete more deep orders at a real cost. Wages, loot values and prices are unchanged.
+
 ## M13.216–220 · Stories in the stone
 
 - After shutting the Hearthstone, target floors 5–10 and bring the whole crew home safely. Each floor holds a small trace of the people who lived there. Rescue trips and passing through on the way deeper do not count.

@@ -11,7 +11,7 @@ import {commissionSurvey,researchTopics,surveyQuote} from "../src/sim/town/resea
 import {shardSetOpen} from "../src/sim/shards";
 import {careOffers,buyCare} from "../src/sim/town/recovery";
 import {monsterTier} from "../src/sim/research";
-import {quote,commission,heldItem,collectItem,reserveItem,reservationOffer,fieldRepair} from "../src/sim/town/services";
+import {payrollReserve,quote,commission,heldItem,collectItem,reserveItem,reservationOffer,fieldRepair} from "../src/sim/town/services";
 import {reconstruction} from "../src/sim/town/buildings";
 import {dependency} from "../src/sim/town/buildings";
 import {awaySet} from "../src/sim/town/read";
@@ -331,7 +331,7 @@ function properKit(t: TownState): TownState {
       if (now && !ix.item(now).tags.includes("makeshift")) continue;
       if (now === id) continue;
       if (!t.stash.includes(id)) {
-        if (t.gold < item.value + 40 + 3 * retainerBill(ix, t)) continue;
+        if (t.gold < item.value + Math.max(protectedPay(t),40 + 3 * retainerBill(ix, t))) continue;
         try {
           t = buy(ix, t, id);
         } catch {
@@ -367,6 +367,9 @@ function answerInvestigations(t:TownState){
   }
   return t;
 }
+
+// Opt in to comparing a full week of payroll against the original opening policy.
+const protectedPay=(t:TownState)=>flag("reserve-payroll")&&!t.camp?payrollReserve(ix,t):0;
 
 function step(t: TownState): TownState {
   if(flag("maintain-gear"))t=serviceWornKit(ix,t);
@@ -436,11 +439,11 @@ function step(t: TownState): TownState {
     const next = DEFENCES.map((id) => ({ id, lvl: nextLevel(ix, t, id) }))
       .filter(buildable)
       .sort((a, b) => a.lvl!.cost - b.lvl!.cost)[0];
-    if (next && t.gold >= next.lvl!.cost + 40) t = upgrade(ix, t, next.id);
+    if (next && t.gold >= next.lvl!.cost + Math.max(40,protectedPay(t))) t = upgrade(ix, t, next.id);
     // Once the walls are up, build and upgrade everything else, cheapest
     // first, keeping a few days' wages in hand: a guild that spends it all.
     const defended = DEFENCES.every((id) => (t.buildings[id] ?? 0) > 0);
-    const reserve = 60 + 3 * retainerBill(ix, t);
+    const reserve = Math.max(protectedPay(t),60 + 3 * retainerBill(ix, t));
     // The Temple and Graveyard only once there's a body waiting for them.
     const waiting = t.bodies.length > 0;
     const more = library.buildings
@@ -524,7 +527,7 @@ function step(t: TownState): TownState {
       t = answerRaise(ix, t, h.id, t.gold > 30 * (retainerBill(ix, t) + h.raiseAsk.amount));
   // Put back what the last trip used up, as far as the gold goes.
   const plan = restockPlan(ix, t);
-  let budget = t.gold - 2 * retainerBill(ix, t);
+  let budget = t.gold - Math.max(protectedPay(t),2 * retainerBill(ix, t));
   const okd = plan.filter((l) => (budget -= l.cost) >= 0);
   if (okd.length) t = restock(ix, t, okd);
   // Porters (--porters N): keep N, and train one when the party is short.
@@ -558,8 +561,10 @@ function step(t: TownState): TownState {
     t.roster.length < rosterSize(ix, t) &&
     t.recruits.length &&
     t.gold >= hirePrice(ix, t, t.recruits[0]!) + 60
-  )
-    t = signUp(t);
+  ){
+    const signed=signUp(t);
+    if(signed.gold>=protectedPay(signed))t=signed;
+  }
   // Pick the party: with --static, the same heroes every time (topped up if
   // someone's gone); otherwise the freshest heroes, injuries last.
   const fit = (h: Hero) => h.condition === "ok" && h.hp >= heroSheet(ix, h).derived.maxHp * 0.9;

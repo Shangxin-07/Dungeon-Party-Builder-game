@@ -1,3 +1,4 @@
+import {spendingNote} from "../../sim/town/services";
 import {StationDuties} from "./StationDuties";
 import {availableSupply} from "../../sim/town/stationDuties";
 import {unitName,facilities,projects,availability,serviceLimit,setStationService,surfaceAlternative} from "../../sim/town/stationServices";
@@ -35,6 +36,7 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
     if(q.blocked)return;
     if(await askConfirm({message:"Send "+materialWords(ix,cargo)+" to "+destination+"?",
       notes:[route==="hand"?"Hand delivery · free":`Mine Cage · ${q.gold} gold · ${town.gold-q.gold} left · one winch trip`,
+        ...(q.gold?[spendingNote(ix,town,q.gold)]:[]),
         due(q.days)+". Goods leave now. The load waits if the foothold closes."],ok:"Dispatch"})){
       act(t=>t===town?sendFreight(ix,t,direction,route,cargo):t);
       pack({});
@@ -44,6 +46,7 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
     if(!next||buildBlock)return;
     if(await askConfirm({message:"Build the "+next.name.toLowerCase()+" on floor 5?",
       notes:[next.gold+" gold · "+(town.gold-next.gold)+" left",materialWords(ix,next.materials)+" taken from the cache now.",
+        spendingNote(ix,town,next.gold),
         due(next.days)+". Construction pauses while closed. No refunds."],ok:"Start building"}))
       act(t=>t===town?buildStore(ix,t,facility):t);
   }
