@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.100z · [Campaign follow-up](M13.100z.md)** · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.101–105 · Guild finances and the wage shortfall**
+**M13.125 · Specialist traders and commissions** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.126–130 · Repetition and request timing**
 
 ## M13 · A Guild That Endures
 
@@ -247,17 +247,106 @@ Browser recovery points share storage with their slot. Keep external backups. If
 | y | Separate advance spending from sustainable guild costs before adjusting rewards. |
 | z | Add rotation, negotiation, forecast, rescue and timing regressions and record the review. |
 
+### M13.101–105 · Guild finances · Complete
+
+[Campaign methods, results and limits](M13.105.md) · Reward rates unchanged.
+
+| M13 | Delivered |
+|---|---|
+| 101 | Compare seven and thirty days of cash flow in Accounts. Separate equipment repairs, advances and companion agreements on new transactions. |
+| 102 | Show tonight’s payroll and a full week with everyone home after outstanding shares. Compare caps of four, six, eight and ten across three seeds. |
+| 103 | Repeat seed 7 with alternate leaders and a separate advance policy. Repair overfilled legacy packs on return and let the best conscious appraiser weigh surplus supplies against the haul. |
+| 104 | Measure iron, finished bands, idle queues and paid maintenance. Prevent negative monster populations during long campaigns. |
+| 105 | Compare field assignment time and materials, reconcile the campaign books and record the remaining risks. |
+
+**Carry forward.** Test equipment choices against the cost of keeping bands and silver for the next gate. The corrected eight-person seed 7 run finished with 116,771 gold after 1,000 days. Recheck that surplus with players who invest in gear before changing income. Protect early wages and small crews.
+
+### M13.106–110 · Equipment and materials · Complete
+
+| M13 | Delivered |
+|---|---|
+| 106 | Fit physical weapons for heavier hits or casting weapons for spell power. Both can trade attack for speed. Preserve primary gains at each quality step. |
+| 107 | Choose protection, stealth or fire resistance for armour. Compare capped resistance and skill totals on the character sheet. |
+| 108 | Fit an accessory for appraisal, scouting or medicine. Keep the underlying item and its bonuses. Accessories take no wear. |
+| 109 | Show stock after purchase in Gear and at the Blacksmith. Warn when a material drops below a specific gate’s repair or upgrade requirement. The player decides. |
+| 110 | Check previews against applied stats, spent materials and saved equipment. Exercise the mobile and desktop comparisons and prevent an off-hand swap from avoiding handling penalties. |
+
+A fitting occupies the material slot. Changing it clears wear, keeps quality and runes, and consumes the old finish. Fitted weapons need the main hand because second weapons contribute attack without the handling penalties. Existing gear and income rates are unchanged.
+
+| Fitting | Benefit | Cost in use | Smith level · gold · ingredients |
+|---|---|---|---|
+| Weighted | +3 attack | −4 accuracy, −2 initiative | 2 · 220 · 2 iron bands, 1 fang steel |
+| Channelled | +3 spell power | −2 attack, −2 initiative | 2 · 260 · 1 deep silver, 2 votive silver |
+| Swift | +5 initiative, +3 accuracy | −1 attack | 1 · 105 · 1 silk cord, 2 iron ore |
+| Riveted | +3 armour | −4 evasion, −10 stealth | 2 · 240 · 2 iron bands, 3 iron ore |
+| Silk-lined | +5 evasion, +10 stealth | −1 armour | 1 · 120 · 2 silk cord |
+| Grounded | +4 resist, +30% fire resistance | −3 initiative | 2 · 310 · 1 ward cog, 1 deep silver |
+| Assayer’s | +15 appraisal | −2 initiative | 1 · 140 · 1 deep silver |
+| Pathfinder’s | +12 scouting | −2 evasion | 1 · 130 · 1 silk cord, 1 beast fang |
+| Medic’s | +12 medicine, +2 spell power | −4 accuracy | 2 · 235 · 2 ash salt, 1 votive silver |
+
+**Next playtest.** With four bands in stock, riveting armour leaves two. A level 2 gate needs three to mend. Check whether waiting for the smith or risking the gate feels worthwhile. Check how often an Assayer’s accessory changes who values the haul, particularly as veterans approach the skill cap of 100.
+
+### M13.111–115 · Specialist workshops and deep expeditions · Complete
+
+| M13 | Delivered |
+|---|---|
+| 111 | Make Ward Keys, Split Prisms and Rime Paste at three different level 2 workshops. Let the existing linked orders reserve parts for the final job. |
+| 112 | Craft three accessories at the Blacksmith. The crew gains flexibility at the cost of an accessory slot, personal stat penalties and materials. |
+| 113 | Master a matching enemy through research and use a working Library and Blacksmith 3 to inscribe a master rune. Preserve quality, finish and wear. |
+| 114 | Show the alternative tools in expedition preparation and the part, stock, queue and combined price in the rune preview. Allow ordering missing parts from the preview. |
+| 115 | Exercise linked production across a save, all five deep terrain drills, weapon hits on matching and unrelated enemies, and the workshop controls at phone through 4K sizes. |
+
+| Part and source | Accessory option | Master rune option |
+|---|---|---|
+| Ward Key · Blacksmith 2 · 110 gold | Keeper’s Clasp · fighter on floor 6 · +1 armour, −2 initiative | Unmaking · +40% against Keeper-work · 490 gold |
+| Split Prism · Sawmill 2 · 135 gold | Twilight Lens · scout on 7, mage on 8 · +3 accuracy, −1 evasion | Fracture · +35% against crystal-grown enemies · 560 gold |
+| Rime Paste · Apothecary 2 · 150 gold | Frostseal · mage on 9, fighter on 10 · +15% fire resistance, −2 initiative | Quench · +35% against ember-touched enemies · 620 gold |
+
+Each rune costs one part and four iron ore in addition to the inscription price. The bonus applies only to hits with that weapon. The old tools still work. Each drill applies once per fight, and both the bearer and the specialist must be conscious. A single hero can do both jobs.
+
+**Next playtest.** Compare keeping a shield or class weapon equipped with giving up an accessory. Track actual rune hits, the cost of replacing a rune and whether the crew still uses its older equipment below the Coalstone.
+
+### M13.116–120 · Named weapons and artefacts · Complete
+
+| M13 | What the guild remembers |
+|---|---|
+| 116 | Name one equipped, forgeable weapon at home. Identical copies stay ordinary. Naming is free, permanent and gives no combat bonus. |
+| 117 | Record who named it or which foe yielded a legendary artefact. Preserve the record through wear, repair, reforging and enchantment. |
+| 118 | Count trips and deepest floor per bearer. Credit the crew for its first shard-bearer victory with the item and record recovery from the dungeon. |
+| 119 | Choose who inherits a fallen or retired hero’s gear. Show the previous bearer before equipping and mark the handover in the news and diaries. |
+| 120 | Review past and present items on the hero’s History page. Protect them from automatic kit swaps and confirm sale or salvage. |
+
+Records begin at naming, acquisition or the first recorded use of an existing artefact. Older saves keep their equipment without invented expeditions. A name stays in the guild records after sale or salvage. Raising the previous bearer leaves the heir’s equipment untouched.
+
+### M13.121–125 · Specialist traders and commissions · Complete
+
+| M13 | Change |
+|---|---|
+| 121 | Show a week without income at Town services. Assume everyone is home, pay outstanding shares and full upkeep and repair currently worn gear at home. |
+| 122 | Keep one purchase per trader per week from day 22. Compare regular stock, a deposit, fitted gear and workshop supplies against that budget. |
+| 123 | Commission a fitted version of the weekly item. Compare its benefits and drawbacks with equipped gear before paying. |
+| 124 | Offer small lots of rare materials for local manufacturing. Both special orders require a successful non-rescue return from the listed floor or deeper. |
+| 125 | Check payroll, ledger entries, saving, weekly turnover and delivery when the Market is damaged. |
+
+| Visitor | Floor | Fitted order | Material order |
+|---|---:|---|---|
+| Abbey armourer | 3 | Swift silvered mace · 1,030 gold | 2 votive silver · 240 gold |
+| Shield caravan | 2 | Riveted scale mail · 1,340 gold | 1 fang steel · 195 gold |
+| Rune cutter | 5 | Channelled iron staff · 1,320 gold | 1 deep silver · 340 gold |
+
+**Delivery.** Pay in full for one order in transit. The goods reach stores three mornings later, even if a raid damages the Market. An earlier reservation keeps its own collection deadline. The cover estimate excludes that balance, supplies and future damage. It warns without locking the treasury.
+
+**Seven-day check.** With four heroes on 4 gold per day combined, 28 owed, 35 upkeep and 16 in repairs, the estimate was 107 gold. We ordered on billing day, repaired immediately and ran payroll and upkeep without income for seven days. For each fitted order the exact reserve left 4 gold because upkeep waived 4 to protect payroll. With an extra 4 gold for each materials order the full bill was paid and the same 4 remained. These controlled checks isolate operating costs. A campaign still needs a cushion for raids and expedition losses.
+
+**Next playtest.** Track how often a trader earns the weekly sale over a local workshop and whether deep silver comes too cheaply for gate upgrades.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 101–105 | Hold income steady. Recheck advance spending after the rotation fix, iron supply and bench interruptions. Compare gold distributions, shares, repairs, gifts, wages, buildings, resurrection and discretionary spending by crew size. Investigate the [seed 7 wage shortfall](M13.25.md) when haul income dries up. |
-| 106–110 | Add meaningful weapon, armour, accessory and material trade-offs. Preserve primary stat gains. |
-| 111–115 | Explore specialist manufacture, advanced enchantments and counter-builds for deep floors. |
-| 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |
-| 121–125 | Test specialist traders, commissions and rare materials against the cost of surviving a bad week. |
 | 126–130 | Track repetition across declined recruits and gear request headings. Stagger deferred raises, suppers and recurring contracts. |
 | 131–135 | Develop friendships, rivalries, estrangement and reconciliation over long careers. |
 | 136–140 | Revisit named family members, civilian lives, ambitions and trust. Make room for events important only to the hero. |

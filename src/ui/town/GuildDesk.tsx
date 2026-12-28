@@ -29,6 +29,7 @@ export function GuildDesk({ town, act, reportsOnly, adminOnly }: { adminOnly?:bo
         onClick={()=>showFold("roster","level-up-"+h.id)}>{h.name} (L{h.level})</button>)}</details></>}
       <details id="payroll" open={raises.length>0||undefined}>
         <summary>Payroll · {bill} gold/day · {owedTotal(town)} owed · {raises.length} raise request{raises.length===1?"":"s"}</summary>
+        <button className="link" onClick={()=>showFold("accounts","accounts-heading")}>Check payroll cover and cash flow →</button>
         {raises.map(h=><div key={h.id}>{h.name} wants {raiseWords(h.raiseAsk!)}.{" "}
           <button onClick={()=>act(t=>answerRaise(ix,t,h.id,true))}>Grant</button>
           <button onClick={()=>act(t=>answerRaise(ix,t,h.id,false))}>Refuse</button></div>)}

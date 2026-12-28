@@ -45,6 +45,9 @@ export function validateLibrary(lib: Library): string[] {
   const itemIds = ids("item", lib.items);
   const runeIds = ids("enchantment", lib.enchantments);
   for (const r of lib.enchantments) {
+    if(r.component && (!lib.items.some(i=>i.id===r.component&&i.slot==="material") ||
+        !lib.recipes.some(recipe=>recipe.makes===r.component)))
+      err("Missing craftable component for "+r.id);
     if (!lib.monsters.some(m => m.tags.includes(r.tag))) err("Unknown enchantment target " + r.tag);
     if (![r.gold, r.ore, r.percent, r.smith].every(n => Number.isInteger(n) && n > 0))
       err("Invalid enchantment costs or bonus for " + r.id);

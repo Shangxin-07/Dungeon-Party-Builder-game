@@ -11,6 +11,9 @@ export const enchantments: readonly EnchantmentDef[] = [
   { id: "fault", name: "Faultline", tag: "construct", percent: 25, smith: 2, gold: 240, ore: 4 },
   { id: "frost", name: "Winter’s Teeth", tag: "ember-touched", percent: 20, smith: 3, gold: 310, ore: 5 },
   { id: "shatter", name: "Shatterglass", tag: "crystal-grown", percent: 20, smith: 3, gold: 340, ore: 5 },
+  { id:"unmake", name:"Unmaking", tag:"keeper-work", percent:40, smith:3, gold:490, ore:4, component:"ward-key" },
+  { id:"fracture", name:"Fracture", tag:"crystal-grown", percent:35, smith:3, gold:560, ore:4, component:"split-prism" },
+  { id:"quench", name:"Quench", tag:"ember-touched", percent:35, smith:3, gold:620, ore:4, component:"rime-paste" },
 ];
 
 // Stable item IDs travel through inventory, graves, recovery and saves. Neither the

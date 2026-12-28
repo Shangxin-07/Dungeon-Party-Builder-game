@@ -1,3 +1,4 @@
+import {carryItem,historyKey} from "./itemHistory";
 /**
  * Kitting heroes out: equipping, packing and formation rows.
  */
@@ -137,7 +138,7 @@ function upgradeFromStash(ix: Index, t: TownState, h: Hero) {
     if (worn) {
       const item = ix.item(worn);
       const g = item.gear;
-      if (item.enchantment || item.tags.includes("legendary") ||
+      if (item.enchantment || historyKey(item) ||
           (g && (g.quality>1 || g.rune!=="none" || g.material!=="plain"))) continue;
     }
     if (slot === "offhand" && worn && ix.item(worn).slot !== "offhand") continue;
@@ -146,6 +147,7 @@ function upgradeFromStash(ix: Index, t: TownState, h: Hero) {
     let best: string | undefined;
     let score = now;
     for (const id of new Set(t.stash)) {
+      if(historyKey(ix.item(id)))continue;
       const s = gearScore(ix, h, id, slot);
       if (s !== undefined && s > score) [best, score] = [id, s];
     }
@@ -223,8 +225,12 @@ export function positionScout(ix:Index,h:Hero){
 function equipFromStash(ix: Index, t: TownState, h: Hero, itemId: string, slot: EquipSlot) {
   takeFromStash(t, itemId);
   const old = h.equipment[slot];
-  if (old) t.stash.push(old);
+  if (old) {
+    carryItem(ix,t,h,ix.item(old));
+    t.stash.push(old);
+  }
   const displaced = putOn(ix,h,itemId,slot);
+  carryItem(ix,t,h,ix.item(itemId));
   if (displaced) t.stash.push(displaced);
   return keepHpInBounds(ix, t, h);
 }
@@ -256,6 +262,7 @@ export function unequip(ix: Index, town: TownState, heroId: string, slot: EquipS
   const h = hero(t, heroId);
   const old = h.equipment[slot];
   if (!old) return town;
+  carryItem(ix,t,h,ix.item(old));
   t.stash.push(old);
   delete h.equipment[slot];
   if(slot==="weapon")positionScout(ix,h);

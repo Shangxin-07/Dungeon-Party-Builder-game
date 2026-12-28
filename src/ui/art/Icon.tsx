@@ -1,3 +1,4 @@
+import deepCraft from "./icons/deepCraft.svg?inline";
 import careers from "./icons/careers.svg?inline";
 import components from "./icons/components.png?inline";
 import heirlooms from "./heirlooms.svg";
@@ -38,6 +39,7 @@ export const ICON_ART: Partial<Record<IconSheet, { url: string; cell: number }>>
   "monsters-1": { url: monsters1, cell: 64 },
   "monsters-2": { url: monsters2, cell: 64 },
   arsenal: { url: arsenal, cell: 32 },
+  deepCraft: { url: deepCraft, cell: 32 },
   forge: { url: forge, cell: 32 },
   weapons: { url: weapons, cell: 64 },
   heirlooms: { url: heirlooms, cell: 16 },

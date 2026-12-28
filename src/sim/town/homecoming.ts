@@ -1,3 +1,4 @@
+import {recordKitTrip,recordItem} from "./itemHistory";
 import {recogniseReturn} from "./distinctions";
 import {ARCHIVE_LIMIT, archiveTrip} from "../replayArchive";
 import { rememberLineup } from "./lineup";
@@ -150,6 +151,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   sealHome(ix, t, o);
   stoneNews(ix, t, o);
   coreNews(ix, t, o);
+  recordKitTrip(ix,t,party,result.deepestFloor,{kills:result.kills,crew:o.name});
   const kills = heroKills(party, result);
   // Every kill teaches the Library a little (M7.07).
   learnFromKills(ix, t, result.kills);
@@ -219,6 +221,10 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     gold: tally.gold + hiddenGold,
   };
   t.stash.push(...recovered.map((h) => h.item));
+  for(const find of recovered){
+    const history=recordItem(ix,t,ix.item(find.item),"Recovered by "+o.name);
+    if(history)history.recovered=t.day;
+  }
   t.scavenged = t.scavenged.filter((g) => !result.gearTaken.includes(g.id));
   bringIntel(ix, t, o);
   recordSightings(ix, t, o);
@@ -284,6 +290,15 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   for (const after of result.party) {
     if (after.condition === "dead") continue;
     returnHero(t, after);
+    // Older campaigns could collect more supplies than the pack could hold.
+    // Repair the roster copy only. Keep the expedition report intact.
+    const home=findHero(t,after.id)!;
+    const slots=heroSheet(ix,home).derived.carrySlots;
+    if(home.pack.length>slots){
+      const spare=home.pack.splice(Math.floor(slots/2));
+      t.stash.push(...spare);
+      news(t,home.name+" unpacked "+spare.length+" surplus supplies into the store room.","story");
+    }
   }
 
   const { injuries, fatigue, fights, tiredBy } = wear(ix, t, party, result);

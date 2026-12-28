@@ -1,3 +1,4 @@
+import {ItemRecord} from "./ItemHistory";
 import {useMemo,useState} from "react";
 import {bonus,collections,pieces,trail,wearSet} from "../../sim/chronicle";
 import {qualifications} from "../../sim/town/episodes";
@@ -49,6 +50,7 @@ export function History({town,hero:h,act,locked,visit}:{town:TownState;hero:Hero
   const path=trail(h),stage=life?.stage??0;
   const relic=life?.relic;
   if(!record)return <p>No service record available.</p>;
+  const carried=Object.entries(town.itemHistories??{}).filter(([,r])=>r.bearers.some(b=>b.id===h.id));
   const links=town.roster.filter(p=>p.id!==h.id&&
     [record.bequest?.heir,record.unfinishedTrail?.heir,h.roots?.sponsor].includes(p.id));
   return <div className="sheet-groups personal-panels">
@@ -61,6 +63,9 @@ export function History({town,hero:h,act,locked,visit}:{town:TownState;hero:Hero
     </section>
     {!!related.length&&<section className="remembrance"><h3>Remembering</h3>
       {related.map(m=><NameCard key={m.heroId} m={m} town={town} away={away} visit={visit} current={h.id}/>)}
+    </section>}
+    {!!carried.length&&<section><h3>Weapons and artefacts</h3>
+      {carried.map(([key,record])=><ItemRecord key={key} record={record}/>)}
     </section>}
     {(h.roots||links.length>0)&&<section><h3>Legacy</h3>
       <fieldset disabled={locked}><Inheritance town={town} h={h} act={act}/></fieldset>

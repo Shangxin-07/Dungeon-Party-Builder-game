@@ -1,4 +1,6 @@
-import { armourRunes, forgeable, gearId, qualities, stateFor, weaponRunes, type Gear } from "../equipment";
+import {recordItem} from "./itemHistory";
+import {fittings,fits} from "../fittings";
+import { armourRunes, forgeable, smithable, gearId, qualities, stateFor, weaponRunes, type Gear } from "../equipment";
 import type { EquipSlot, Hero } from "../hero";
 import type { Index } from "../library";
 import { book, edit, news, useMaterials } from "./internal";
@@ -10,12 +12,12 @@ export function atForge(ix:Index,t:TownState) {
   const away = awaySet(t);
   const refs:ForgeRef[] = [];
   for (const h of t.roster) if (!away.has(h.id))
-    for (const slot of ["weapon","offhand","armor"] as const) {
+    for (const slot of ["weapon","offhand","armor","accessory"] as const) {
       const item = h.equipment[slot];
       if (item) refs.push({item,heroId:h.id,slot});
     }
   for (const item of new Set(t.stash)) refs.push({item});
-  return refs.filter(r=>forgeable(ix.item(r.item)));
+  return refs.filter(r=>smithable(ix.item(r.item)));
 }
 
 type Cost = Record<string,number>;
@@ -34,10 +36,16 @@ export function offers(ix:Index,t:TownState,ref:ForgeRef) {
       : missing ? "Need more "+ix.item(missing).name
       : t.gold<gold ? "Need "+(gold-t.gold)+" more gold" : undefined;
     const replaces = change.rune && g.rune!=="none" ? item.enchantment?.name??g.rune
-      : change.material && g.material!=="plain" ? g.material : undefined;
+      : change.material && g.material!=="plain" ? (fittings.find(f=>f.id===g.material)?.name??g.material) : undefined;
     const restored = change.quality!==undefined || change.material!==undefined;
     list.push({action,result:gearId({...g,...change,wear:restored ? 0 : change.wear??g.wear}),gold,cost,blocked,replaces});
   }
+  if(ref.slot!=="offhand" && smithable(item)){
+    const base=ix.item(g.base);
+    for(const f of fittings)if(fits(base,f) && g.material!==f.id)
+      add("Fit · "+f.name,{material:f.id},f.level,f.gold,f.cost);
+  }
+  if(!forgeable(item))return list;
   if (g.wear) add("Repair",{wear:0},1,2*g.wear,{});
   if(g.quality<4 && ref.slot!=="offhand" && (t.buildings.blacksmith??0)>=2)
     add("Commission a masterwork",{quality:4},2,975,{"mithril-ore":1,"deep-silver":1,"iron-ore":6});
@@ -92,7 +100,7 @@ export function forge(ix:Index,town:TownState,ref:ForgeRef,action:string) {
   const owner = t.roster.find(h=>h.id===ref.heroId);
   if (owner && ref.slot) owner.equipment[ref.slot]=result.id;
   else t.stash[t.stash.indexOf(ref.item)] = result.id;
-  book(t,"crafting",-deal.gold);
+  book(t,action==="Repair"?"gearRepairs":"crafting",-deal.gold);
   useMaterials(t,deal.cost);
   news(t,(owner?.name??"Store room")+" · "+action+" · "+result.name,"good");
   return t;
@@ -121,6 +129,7 @@ export function trophies(ix:Index,t:TownState,kills:string[]) {
     if (relic && !t.sceneCounts?.["relic-"+relic]) {
       (t.sceneCounts??={})["relic-"+relic]=1;
       t.stash.push(relic);
+      recordItem(ix,t,ix.item(relic),"Won from "+m.name);
       news(t,m.name+" fell. "+ix.item(relic).name+" is in the store room.","good");
     }
   }
@@ -147,7 +156,7 @@ export function serviceRepairs(t:TownState,pieces:ReturnType<typeof repairPlan>[
     cost+=p.price;
   }
   if (!cost) return;
-  book(t,"crafting",-cost);
+  book(t,"gearRepairs",-cost);
   news(t,"Blacksmith repaired "+pieces.length+" equipped "+(pieces.length===1?"item":"items")+" for "+cost+" gold.","good");
 }
 

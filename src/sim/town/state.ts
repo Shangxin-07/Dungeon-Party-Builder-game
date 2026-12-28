@@ -295,6 +295,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  itemHistories?: Record<string,import("./itemHistory").ItemHistory>;
   fieldwork?: { returns: Record<number,number>; reports: string[] };
   safety?:import("./safety").Plan;
   civilianLosses?:import("./breach").Loss[];
@@ -303,6 +304,7 @@ export interface TownState {
   damageGrade?:Record<string,number>;
   improvedShops?:string[];
   reservation?:{week:number;deposit:number;until:number};
+  specialOrder?: {week:number; kind:"fitted"|"materials"; due:number; paid:number};
   services?:import("./services").Services;
   rotationPair?:string[];
   trainingPlans?:Record<string,"class"|"preferred">;
@@ -596,6 +598,7 @@ export type LedgerKind =
   /** Gold paid for workshop jobs, and given back when one is called off (M7.14). */
   | "operations" | "services" | "passage" | "defending"
   | "crafting"
+  | "advances" | "gearRepairs" | "settlements"
   /** Townsfolk's taxes and market days (M7.15). */
   | "taxes"
   /** Bought from and sold to caravans (M7.17). */

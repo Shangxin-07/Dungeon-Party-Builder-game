@@ -2,6 +2,39 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.121–125 · Specialist traders and a week without income
+
+- Visit Town services from day 22. Spend the weekly trader visit on stock, a reservation, a fitted commission or rare materials. Returning from the required depth opens the last two choices.
+- Compare a Swift mace, Riveted scale mail or Channelled staff with the gear your heroes carry. Alternatively, order votive silver, fang steel or deep silver for your own smith.
+- Pay up front for delivery to stores three mornings later. A change of trader or a damaged Market won’t cost you a paid order.
+- Check what you’d have left after seven days of wages, outstanding shares, upkeep and repairs. You can still confirm a risky order.
+
+## M13.116–120 · Named weapons and artefacts
+
+- Open **Gear → Name this weapon** at home to name a forgeable weapon for free. The name is permanent and follows that copy through the forge.
+- Open **History → Weapons and artefacts** to see who carried each piece, how deep they went and which shard bearer their crew defeated first.
+- Choose an heir when replacing a fallen hero or equip a retired hero’s keepsake from storage. The handover appears in the diary and guild news. Kit out leaves these items alone, and the Market asks before selling or salvaging one.
+
+## M13.111–115 · Specialist workshops and deep expeditions
+
+- Make Ward Keys at the Blacksmith, Split Prisms at the Sawmill and Rime Paste at the Apothecary. Reserve a part for an accessory or queue it directly from a master rune preview.
+- A Keeper’s Clasp, Twilight Lens or Frostseal can take the place of a terrain tool on floors 6–10. The crew still needs the right specialist. The benefit applies once per fight.
+- Master a matching enemy at the Library to unlock Unmaking, Fracture or Quench at Blacksmith 3. Each consumes one crafted part and replaces the weapon’s current rune. The weapon keeps its quality, finish and wear.
+
+## M13.106–110 · Equipment and materials
+
+- Choose a heavier blow, faster handling or stronger spells at the Blacksmith. Rivet armour, line it with silk or ground it against fire. The Gear tab previews gains and losses before you spend.
+- Fit an accessory for appraisal, scouting or medicine. Each has a drawback. Accessories keep their original bonuses and never wear out.
+- One fitting replaces the current material finish. Quality and runes stay intact. Fitted weapons require the main hand.
+- Both previews show materials left over and warn when the purchase would cut into a gateway repair or upgrade. You can still go ahead.
+
+## M13.101–105 · Guild finances and full packs
+
+- Town → Accounts shows cash flow over seven or thirty days, outstanding shares and how many nights of retainers the guild can cover with everyone home. New payments distinguish advances and equipment repairs.
+- Crews keep up to half of each pack for ready supplies they find. The best conscious appraiser weighs surplus supplies against other finds by estimated value per slot. Any spares brought home go into stores. Overfilled packs from older campaigns clear on return.
+- A small raiding band can no longer subtract more monsters than its floor holds and corrupt later reinforcements.
+- The [campaign review](docs/M13.105.md) compares four crew limits, tracks workshop delays and revisits the thousand-day wage shortfall. Income rates are unchanged.
+
 ## M13.100a–100z · Campaign playtest follow-up
 
 - Recent service, time off and duties protect trust. Five safe returns beyond the Diggings can rebuild it. Deep surveys now share refusal rules with delves.

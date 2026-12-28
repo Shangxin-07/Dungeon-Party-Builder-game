@@ -15,7 +15,7 @@ export interface HaulItem {
   value: number;
   /** What the party's best appraiser thinks it's worth. */
   estimate: number;
-  /** A hero's own gear, recovered: it goes back in the store room instead of being sold. */
+  /** Recovered kit or spare supplies: it goes back in the store room instead of being sold. */
   keep?: boolean;
   /** Whose it was, for recovered gear ("Bram's Sword"). */
   owner?: string;

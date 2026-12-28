@@ -205,7 +205,7 @@ export function negotiate(town:TownState,id:string){
   const price=advancePrice(town,id);
   if(grievance(town,id)||!refuses(town,id)||town.gold<price)return town;
   const t=edit(town);
-  book(t,"services",-price);
+  book(t,"advances",-price);
   opinionOfMaster(t,id).advance=true;
   opinionOfMaster(t,id).paidDepth=t.orders.targetFloor;
   news(t,"Paid "+price+" gold for one deep trip with "+t.roster.find(h=>h.id===id)?.name+".","story");

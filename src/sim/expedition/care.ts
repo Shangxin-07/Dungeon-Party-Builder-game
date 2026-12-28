@@ -150,16 +150,24 @@ export class TripCare extends TripBase {
         def = this.ix.item(id);
       }
       if (def.slot === "consumable") {
-        const taker = [...this.conscious()].sort((a, b) => a.pack.length - b.pack.length)[0];
-        if (!taker) return;
-        taker.pack.push(id);
-        this.emit("loot", `${taker.name} finds ${an(def.name)} ${from}.`);
-        continue;
+        // Leave half of each pack for loot when picking up free supplies.
+        // Explicitly packed supplies stay with their owner, even above this limit.
+        const taker = this.conscious()
+          .filter(h=>h.pack.length < Math.floor(heroSheet(this.ix,h).derived.carrySlots/2))
+          .sort((a,b)=>a.pack.length-b.pack.length)[0];
+        if (taker && this.load() < this.capacity()) {
+          taker.pack.push(id);
+          this.emit("loot", `${taker.name} finds ${an(def.name)} ${from}.`);
+          continue;
+        }
+        // Spare supplies compete with other finds for space at their
+        // appraised value. Bring them back to stores without selling them.
       }
       const rolled = rollValue(def, this.rng, this.depth, this.extras.openingLoot);
       const value = this.extras.openingLoot ? rolled : treasureValue(def, rolled, this.depth);
       const estimate = appraise(value, appraiser?.value ?? 0, this.rng);
       const item: HaulItem = { item: id, value, estimate };
+      if (def.slot === "consumable") item.keep = true;
       if (fieldFind) item.fieldFind=true;
       if (this.searching) item.hidden = true;
       this.emit("loot", `Found ${an(def.name)} ${from} (worth about ${item.estimate}).`);
@@ -198,14 +206,15 @@ export class TripCare extends TripBase {
         if (shard(h)) return;
         const other=this.haul[worst];
         if (!other || (other.fieldFind && !h.fieldFind) ||
-            (other.fieldFind===h.fieldFind && worthPerSlot(this.ix,h)<=worthPerSlot(this.ix,other)))
+            (!!other.fieldFind === !!h.fieldFind && worthPerSlot(this.ix,h)<=worthPerSlot(this.ix,other)))
           worst = i;
       });
       const [dropped] = this.haul.splice(worst, 1);
       const name = this.ix.item(dropped!.item).name.toLowerCase();
-      const who = this.best("appraisal")?.hero.name ?? "Someone";
-      const worth = dropped!.estimate;
-      this.emit("drop", `Packs are full. ${who} leaves the ${name} behind (worth about ${worth}).`);
+      const judge = this.best("appraisal");
+      const who = judge ? `${judge.hero.name} (Appraisal ${judge.value})` : "The crew";
+      const worth = Number(worthPerSlot(this.ix, dropped!).toFixed(1));
+      this.emit("drop", `Packs are full. ${who} leaves the ${name} behind (about ${worth} gold per slot).`);
     }
   }
 }

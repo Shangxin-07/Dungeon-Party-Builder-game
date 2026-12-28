@@ -522,6 +522,23 @@ export function missingContent(ix: Index, town: TownState): string[] {
     }
   };
   const item = (id?: string) => check("item", ix.item, id);
+  const order = town.specialOrder;
+  if (order && (!Number.isSafeInteger(order.week) || order.week < 3 ||
+      !["fitted", "materials"].includes(order.kind) ||
+      !Number.isSafeInteger(order.paid) || order.paid <= 0 ||
+      !Number.isSafeInteger(order.due) || order.due < order.week * 7 + 4 || order.due > order.week * 7 + 10)) {
+    out.add("invalid specialist order");
+  }
+  for (const [key, record] of Object.entries(town.itemHistories ?? {})) {
+    if (!record || typeof record.base !== "string" || typeof record.name !== "string" ||
+        typeof record.origin !== "string" || !Number.isInteger(record.day) ||
+        !Array.isArray(record.bearers) || record.bearers.some(b =>
+          !b || typeof b.id !== "string" || typeof b.name !== "string" ||
+          ![b.first, b.trips, b.deepest].every(n => Number.isInteger(n) && n >= 0)) ||
+        new Set(record.bearers.map(b => b.id)).size !== record.bearers.length) {
+      out.add("invalid item history " + key);
+    } else item(record.base);
+  }
   const cls = (id?: string) => check("class", ix.cls, id);
   const building = (id?: string) => check("building", ix.building, id);
   const monster = (id?: string) => check("monster", ix.monster, id);

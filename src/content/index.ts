@@ -1,3 +1,4 @@
+import {deepParts,deepAccessories,specialistRecipes} from "./deepCraft";
 import { identify } from "./floor-identities";
 import {relics} from "./heirlooms";
 /**
@@ -679,6 +680,7 @@ export const materials: readonly ItemDef[] = [
   glowcapMaterial,
   deepSilverMaterial,
   ...components,
+  ...deepParts,
   shardDiggingsMaterial,
   shardWarrensMaterial,
   shardBoneHallsMaterial,
@@ -770,6 +772,7 @@ export const posts: readonly PostDef[] = [barricadePost, lookoutPost, salvagePos
 
 const baseItems: readonly ItemDef[] = [
   ...arsenal,
+  ...deepAccessories,
   boarSpear, warPick,
   axeItem,
   bandagesItem,
@@ -1289,6 +1292,7 @@ export const recipes: readonly RecipeDef[] = [
     materials:{"fang-steel":2,"iron-bands":2,"silk-cord":1},gold:65,work:4,stat:"STR"},
   {id:"forge-halberd",workshop:"blacksmith",level:2,makes:"halberd",
     materials:{"fang-steel":1,planks:2,"silk-cord":1},gold:35,work:2,stat:"STR"},
+  ...specialistRecipes,
   ...stones.recipes,
   planksRecipe,
   ironBandsRecipe,

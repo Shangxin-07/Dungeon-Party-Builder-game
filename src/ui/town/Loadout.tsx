@@ -1,3 +1,5 @@
+import {Inscription,StoredHistory} from "./ItemHistory";
+import {MaterialPreview} from "./MaterialPreview";
 import {plural} from "../Heroes";
 import {useRef,useState} from "react";
 import {EQUIP_SLOTS,type EquipSlot,type Hero} from "../../sim/hero";
@@ -64,6 +66,10 @@ export function Loadout({town,h,act,preview=false}:{town:TownState;h:Hero;act?:A
         </select></label>:<p>No replacements available.</p>)}
       {notice&&<p role="status">{notice}</p>}
       {!after&&<div className="gear-pair"><div><small>Equipped</small><Piece id={old}/></div></div>}
+      {!deal&&old&&<>
+        <StoredHistory town={town} id={old}/>
+        {act&&<Inscription key={h.id+slot+old} town={town} h={h} slot={slot} id={old} act={act}/>}
+      </>}
       {after&&deal&&<section aria-live="polite">
         {h.row!==after.row&&<p className="warn">Moves to the {after.row} row.</p>}
         {slot==="weapon"&&h.equipment.offhand&&!blade&&<p className="warn">Both hands needed. {ix.item(h.equipment.offhand).name} returns to stores.</p>}
@@ -85,6 +91,7 @@ export function Loadout({town,h,act,preview=false}:{town:TownState;h:Hero;act?:A
         {!!gained.length&&<div className="good">Gain · {gained.join(", ")}</div>}
         <div className="gear-pair"><div><small>Equipped</small><Piece id={old}/></div>
           <div><small>Proposed</small><Piece id={proposed}/></div></div>
+        {proposed&&<StoredHistory town={town} id={proposed}/>}
         {fixed&&<small>Fixed shows your current item after repair. Change compares against today.</small>}
         <p>{h.likes&&"Likes "+plural(h.likes)+". "}{h.dislikes&&"Dislikes "+plural(h.dislikes)+". "}
           {changes.some(c=>c.key==="Gear morale¹")&&"¹ Estimated gear contribution on return, before leadership effects."}</p>
@@ -92,7 +99,7 @@ export function Loadout({town,h,act,preview=false}:{town:TownState;h:Hero;act?:A
           {ix.floor(floor).identity?.advice}
           {[h,after].map((hero,i)=><p key={i}>{i?"After":"Now"} · {gearCheck(ix,floor,[hero],true).map(x=>x.text).join(" ")||"No gear warnings"}</p>)}
         </details>
-        {deal.cost&&Object.entries(deal.cost).map(([id,n])=><span key={id}>{n} {ix.item(id).name} ({town.materials[id]??0} held) </span>)}
+        {deal.cost&&<MaterialPreview town={town} cost={deal.cost} replaces={deal.replaces} result={deal.result}/>}
         {deal.blocked?<p className="warn">{deal.blocked}</p>:deal.gold>0&&<p className={left<due?"warn":""}>{left} gold left · {due} for wages and arrears</p>}
         {act&&<button className="commit-gear" disabled={!!deal.blocked} onClick={()=>{
           act(deal.apply);say("Completed · "+deal.label);choose("");reveal();

@@ -30,18 +30,20 @@ export function runeOptions(ix: Index, t: TownState) {
   const foes = ix.lib.monsters.map(m => ({ m, tier: monsterTier(ix, t, m.id, known) }));
   return ix.lib.enchantments.map(rune => {
     const family = foes.filter(x => x.tier && x.m.tags.includes(rune.tag));
-    const studied = family.find(x => x.tier >= 2)?.m.name;
+    const studied = family.find(x => x.tier >= (rune.component ? 3 : 2))?.m.name;
     const locked = t.camp || t.closed ? "Requires an active guild"
       : !standing(t, "blacksmith") || (t.buildings.blacksmith ?? 0) < rune.smith
         ? "Requires a working Blacksmith level " + rune.smith
       : !standing(t, "library") ? "Build or repair the Library"
-      : !studied ? "Reach Studied with " + (family[0]?.m.name ?? "one " + rune.tag + " enemy")
+      : !studied ? "Reach "+(rune.component?"Mastered":"Studied")+" with " + (family[0]?.m.name ?? "one " + rune.tag + " enemy")
       : undefined;
     return { rune, studied, locked, known: family.map(x => x.m.name) };
   });
 }
 
 export function priceBlock(t: TownState, rune: EnchantmentDef) {
+  if (rune.component && !(t.materials[rune.component]??0))
+    return "Need 1 "+rune.component.replaceAll("-"," ");
   if (t.gold < rune.gold) return "Need " + (rune.gold - t.gold) + " more gold";
   const ore = t.materials["iron-ore"] ?? 0;
   if (ore < rune.ore) return "Need " + (rune.ore - ore) + " more iron ore";
@@ -65,7 +67,7 @@ export function enchant(ix: Index, town: TownState, ref: WeaponRef, runeId: stri
   if (owner && selected.slot) owner.equipment[selected.slot] = result.id;
   else t.stash[t.stash.indexOf(old.id)] = result.id;
   book(t, "crafting", -rune.gold);
-  useMaterials(t, { "iron-ore": rune.ore });
+  useMaterials(t, { "iron-ore": rune.ore, ...(rune.component ? {[rune.component]:1} : {}) });
   news(t, (owner ? owner.name + " · " : "Store room · ") + result.name +
     " forged. +" + rune.percent + "% weapon damage against " + rune.tag + " foes.", "good");
   return t;
