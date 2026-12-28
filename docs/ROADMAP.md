@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.140 · Lives beyond the guild** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.141–145 · Retirement, mentors and successors**
+**M13.145 · Passing on the trade** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.146–150 · Time, anniversaries and guild traditions**
 
 ## M13 · A Guild That Endures
 
@@ -377,13 +377,22 @@ Records begin at naming, acquisition or the first recorded use of an existing ar
 | 139 | Let the civilian carry on when the hero misses a chapter. Preserve the decision, trust change, return and later letter across saves. |
 | 140 | Review past chapters under Personality → Ambitions and find projects in the civilian directory. Check interruptions, old visits and small screens. |
 
+### M13.141–145 · Complete
+
+| Milestone | Passing on the trade |
+| --- | --- |
+| 141 | Explain the optional 12–25 trip retirement target. Account for early training, depth, resurrection, health, morale and completed ambitions. |
+| 142 | Name a pupil at a retired hero’s workplace or under Retirement & service. Carry forward unfinished lessons with the same teacher. |
+| 143 | Advance on safe returns while the workplace is open. Show progress in Growth. Keep crew vacancies, inherited quests and teaching separate. |
+| 144 | Write to dismissed members and hear the accounts of deserters who made it home. Preserve grudges and the fate of the missing. |
+| 145 | Check retirement, replacement pupils, repairs, correspondence, save round trips and responsive service controls. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 141–145 | Tie retirement to experience and circumstances. Develop mentors, successors and contact with retired, dismissed or deserting members. |
 | 146–150 | Decide how days map to years. Test anniversaries, festivals and guild traditions against narrative continuity. Keep Evil heroes’ language intact. |
 
 | M13 | Settlement and optional underground outpost |

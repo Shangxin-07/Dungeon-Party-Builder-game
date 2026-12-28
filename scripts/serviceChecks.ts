@@ -17,7 +17,7 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
   const discuss=page.locator("#retirement").getByText(/Discuss Blacksmith/).first();
   const modal=page.locator(".service-dialog");
   const fits=async()=>assert.deepEqual(await page.locator(".service-board,.service-dialog,.service-dialog .mail-list,.service-board button,.town-veteran").evaluateAll(els=>els.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.className)),[]);
-  for(const [width,height] of [[320,640],[390,844],[1366,768],[3840,2160]] as const){
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const){
     await page.setViewportSize({width,height});
     await load(save);
     await page.locator(".orders-desk").getByText(/Review service/).tap();
@@ -37,6 +37,9 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
     const worker=page.locator("#building-blacksmith .town-veteran");
     await worker.locator("summary").tap();
     assert.match(await worker.innerText(),/Next visit/);
+    await worker.getByLabel("Choose a pupil").selectOption(x.id);
+    await worker.getByText("Have "+h.name+" teach "+x.name).tap();
+    await worker.getByText(/Next lesson on a safe return/).waitFor();
     await fits();
     await page.reload();
     await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
@@ -44,6 +47,7 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
     await page.locator("#retirement > summary").tap();
     await page.locator("#retirement summary").filter({hasText:"Blacksmith since"}).first().tap();
     assert.match(await page.locator("#retirement").innerText(),/brass stamp/);
+    await page.locator("#retirement").getByText(/Next lesson on a safe return/).waitFor();
     if(width===390){
       const later=retire(t,h.id,"Blacksmith");
       later.day+=7;

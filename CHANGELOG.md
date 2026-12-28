@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.141–145 · Passing on the trade
+
+- Open **Retirement & service** to see why a hero is thinking about settling down. Resurrection, deep service or a finished ambition at home can bring the target closer. Retirement stays optional.
+- A retired veteran can teach a less experienced adventurer. Pick the pupil at work or in the service panel and follow the lessons in **Growth**. Three safe returns earn a permanent +1 to the teacher’s speciality, or +3 morale for a refresher. Repairs pause training.
+- You can write to a dismissed hero and read their reply three days later. Heroes who fled and made it home can tell you what happened. Their companions still remember who ran.
+
 ## M13.136–140 · Lives beyond the guild
 
 - A veteran may ask to help someone back home collect recipes, sing in the river choir or trade a button for a fiddle. Eight stories unfold over three visits each.

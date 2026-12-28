@@ -37,6 +37,7 @@ export function deserterHome(ix: Index, t: TownState, o: Outing, d: Deserter): v
   returnHero(t, h);
   const back = findHero(t, d.id)!;
   const rec = t.records[d.id] ?? newRecord(o.left);
+  rec.walkedHome={day,party:o.name,floor:d.floor};
   rec.trips += 1;
   rec.deepest = Math.max(rec.deepest, d.floor);
   t.records[d.id] = rec;

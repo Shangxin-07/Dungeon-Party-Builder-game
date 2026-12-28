@@ -1,3 +1,4 @@
+import {teach,lessonSkill} from "./succession";
 import {atOdds,oldFriends,milestone,togetherAgain,truceNeeded} from "./bondHistory";
 import {fragment,draw} from "./episodes";
 import {chosen} from "./routes";
@@ -42,15 +43,8 @@ export function growTogether(ix:Index,t:TownState,home:Hero[],intact=true){
       if(b.relationship==="mentor"&&!b.learned){
         b.lessons=(b.lessons??0)+1;
         if(b.lessons===3){
-          const skill=friend.classId==="mage"?"initiative":friend.classId==="scout"?"accuracy":
-            friend.classId==="cleric"?"evasion":"attack";
-          b.learned=skill;
-          const skills=h.lessons??=[];
-          const learned=skills.includes(skill);
-          if(!learned)skills.push(skill);
-          else nudgeMorale(ix,h,3,"Refresher lesson",t.day);
-          memory(t,h,"The third lesson",friend.name+" let me take the lead today. "+
-            (learned?"I knew the drill. +3 morale.":"I can do it on my own now. +1 "+skill+" permanently."));
+          b.learned=lessonSkill(friend);
+          memory(t,h,"The third lesson",friend.name+" let me take the lead today. "+teach(ix,t,h,friend));
         }
       }else if(atOdds(b)&&h.id<friend.id&&intact){
         const estranged=b.relationship==="estranged";

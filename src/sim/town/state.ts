@@ -24,7 +24,8 @@ export const TRIP_HISTORY = 4;
 export interface HeroRecord {
   retirementPrompt?:{phase:"soon"|"ready"; day:number};
   retirementSeen?:"soon"|"ready";
-  dismissedHero?:{name:string;classId:string;day?:number};
+  dismissedHero?:{name:string;classId:string;day?:number;alignment?:string;sent?:number;reply?:{day:number;words:string}};
+  walkedHome?:{day:number;party:string;floor:number;heard?:number;words?:string};
   returnsFromDeath?:{day:number;died:number;party?:string;name?:string}[];
   payLine?:number;
   lessons?: number;

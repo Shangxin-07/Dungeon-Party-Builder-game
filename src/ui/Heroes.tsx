@@ -17,6 +17,7 @@ import { tieBetween, tieText } from "../sim/ties";
 import { abilityCost, knownAbilities, upcomingAbilities } from "../sim/abilities";
 import { classSkills, growthFor, practiceBonus, supportStat } from "../sim/progression";
 import { combatClass } from "../sim/combat/base";
+import {lessonSkill} from "../sim/town/succession";
 import { expeditionRate } from "../sim/town/homecoming";
 import { classDepth, heroSheet, type Hero } from "../sim/hero";
 import { classOptions, levelIn, xpProgress, type ClassOption } from "../sim/levels";
@@ -305,6 +306,9 @@ export function ClassList({ hero, town }: { hero: Hero; town?: TownState }) {
       </section>}
       {town&&<section>
         <h3>Experience & training</h3>
+        {town.settlement?.retired.map(r=>r.pupil?.id===hero.id&&<p key={r.hero.id}>
+          {r.hero.name} · {lessonSkill(r.hero)} · {r.pupil.lessons}/3 lessons · {r.pupil.result??"Return safely while the workplace is open."}
+        </p>)}
         {!xp.max&&<ExperienceExample town={town} hero={hero}/>}
         {Object.entries(hero.practice??{}).map(([skill,days])=><p key={skill}>{skill} +{practiceBonus(days)} · {days}/30 shifts</p>)}
       </section>}
