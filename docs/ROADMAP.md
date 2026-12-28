@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.180 · Floor 5 foothold** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.181–185 · Construction, caches and transport**
+**M13.185 · Underground supplies** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.186–190 · Barracks, infirmary and workshop**
 
 ## M13 · A Guild That Endures
 
@@ -483,13 +483,24 @@ This comparison starts on dungeon night 100 with five open floors, no blessings 
 
 The guild still launches trips, pays everyone and receives all returns on the surface. The charter price and relief cap are initial tuning values. Compare their value against a surface-only run before expanding the settlement.
 
+### M13.181–185 · Construction, caches and transport
+
+| M13 | Delivered |
+|---|---|
+| 181 | Give every charter, including older saves, eight spaces separate from town. Count one unit per plank, iron band, deep silver or glowcap. |
+| 182 | Start construction with gold from town and materials already below. The dry store costs 1,500 gold, five planks and two iron bands for 24 spaces in four working days. The vaulted store costs another 3,200 gold, 12 planks, five iron bands and two deep silver for 48 spaces in seven working days. |
+| 183 | Move mixed loads either way. Carry four units on foot in three days for free, or use the Mine Cage for 6 + twice its level in two days, one day at level 5. Apply existing fare, winch and dispatch-night shaft rules. |
+| 184 | Preview missing parts and reserve incoming capacity. Pause transport and building when the route closes. Optionally light the return path with one cached glowcap per crew for up to four more points of non-combat fatigue relief. |
+| 185 | Check transfers, saved loads, capacity limits, interruptions, both builds, lamp use and the [Pit controls](../scripts/footholdChecks.ts) on phone, laptop and 4K. |
+
+The two upgrades together cost 4,700 gold before freight, about 16% of the [seed 7 day 400 balance](M13.175z.md). This is a starting price for optional storage. Test the value of extra space as more underground services arrive. The charter and normal rest still work without deliveries.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 181–185 | Plan construction, caches, transport and storage below ground. Price optional long-term projects against the day 400 surplus. |
 | 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. Compare surface building upgrades and demand for specialist services. |
 | 191–195 | Balance staffing, supply consumption and defence duties. |
 | 196–200 | Explore a second Mine Cage, messages and emergency links to town. |

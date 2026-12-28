@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.181–185 · Supplies below ground
+
+- Pit → Foothold now shows town stock and eight underground storage spaces. Send planks, iron bands, deep silver and glowcaps in either direction. Hand deliveries are free. The Mine Cage carries more and arrives sooner for a fare and a winch trip.
+- Load missing parts previews a shipment for the next store. Build the dry store for 24 spaces and the vaulted store for 48. Construction uses supplies already on floor 5.
+- Closing the foothold pauses work and freight. When the route reopens, both continue where they left off.
+- Light the return path to spend one cached glowcap when a crew can benefit from extra rest. The report shows the glowcap and the actual fatigue reduction.
+
 ## M13.176–180 · A light in the Old Delve
 
 - After shutting off the Hearthstone, open Pit → Foothold. A completed forward camp on a quiet, sealed floor 5 can become a way station for 1,200 gold, 12 planks and three iron bands. Either kind of Seal Stone works.

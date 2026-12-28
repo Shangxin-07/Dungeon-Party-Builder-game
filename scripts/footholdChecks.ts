@@ -14,7 +14,8 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   t.dungeon.stones[5]={stone:"seal-stone-old-delve-bound",day:219,setting:"shut",strain:0,level:1,damaged:false};
   t.digs[5]={"forward-camp":{level:1}};
   t.dungeon.floors[4]!.population=1;
-  t.materials={planks:12,"iron-bands":3};
+  t.materials={planks:17,"iron-bands":5};
+  t.buildings["mine-cage"]=5;
   t.gold=1600;
   const sample=exportSave(t,new Date(0));
   const panel=page.locator("#foothold");
@@ -34,8 +35,32 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await click("Reopen foothold");
     await panel.getByText("Open",{exact:true}).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
+    await panel.getByLabel("Freight route").selectOption("cage");
+    await click("Load missing parts");
+    await panel.getByText(/7\/16 loaded/).waitFor();
+    await click("Send to floor 5");
+    await page.locator(".confirm-box").getByText("Cancel",{exact:true}).tap();
+    await click("Send to floor 5");
+    await page.locator(".confirm-box .btn-main").tap();
+    await panel.getByText(/7 reserved for delivery/).waitFor();
+    await click("Close foothold");
+    await panel.getByText(/Paused · 1 day left/).waitFor();
+    await click("Reopen foothold");
+    await panel.getByText(/Due day 221/).waitFor();
     await click("Floor 5 dig sites");
     await page.locator("#dig-floor-5").waitFor();
+    const stocked={...t,gold:2000,materials:{},foothold:{founded:220,paused:false,visits:0,
+      stock:{planks:5,"iron-bands":2,glowcap:1}}};
+    await loadTown(exportSave(stocked,new Date(0)));
+    await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
+    await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await panel.getByLabel("Light the return path").check();
+    await click("Build dry store");
+    assert.match(await page.locator(".confirm-box").innerText(),/500 left/);
+    await page.locator(".confirm-box .btn-main").tap();
+    await panel.getByText(/Due day 224/).waitFor();
+    await panel.getByText(/Supply cache · 1\/8/).waitFor();
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     console.log("Foothold passed",width);
   }
 }

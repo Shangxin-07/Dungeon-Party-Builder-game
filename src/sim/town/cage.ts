@@ -27,7 +27,9 @@ export function shaftRisk(t:TownState){
   if(!t.buildings["mine-cage"]||t.damaged.includes("mine-cage"))return 0;
   const mode=t.cage?.mode??"operational";
   if(mode==="fortified")return 0;
-  return Math.max(mode==="emergency"?3:0,...t.outings.map(o=>o.givenUp===undefined ? o.shaftRisk??0 : 0));
+  // Freight uses the shaft on dispatch night only. The rest of the route is on foot.
+  const lift=t.foothold?.shipment?.lift;
+  return Math.max(mode==="emergency"?3:0,lift?.day===t.day?lift.risk:0,...t.outings.map(o=>o.givenUp===undefined ? o.shaftRisk??0 : 0));
 }
 
 export function setCage(town:TownState,action:Mode|"service"|"fortify"){

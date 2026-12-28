@@ -1,3 +1,5 @@
+import {buildStore,freightDay,freightQuote,sendFreight,setLamps,storeStatus} from "./town/freight";
+import {setCage,shaftRisk} from "./town/cage";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
 import {addNewFloors} from "./dungeon";
@@ -104,4 +106,119 @@ it("checks the station on arrival for both heroes and porters across a saved tri
   expect(active.footholdRelief).toBeGreaterThan(0);
   for(const id of [...t.party,porter])
     expect(closed.fatigue![id]!-active.fatigue![id]!).toBe(active.footholdRelief);
+});
+
+// M13.181–185 · older charters have no freight fields.
+function charter(){
+  const t=changeFoothold(ix,held(),"found");
+  t.gold=8000;
+  t.materials={planks:30,"iron-bands":20,"deep-silver":3,glowcap:12};
+  return t;
+}
+it("reserves just the cargo on dispatch and returns the same stock once across reloads",()=>{
+  const start=load(charter());
+  expect(storeStatus(ix,start)).toMatchObject({used:0,free:8});
+  const loadout={planks:3,glowcap:1};
+  let t=load(sendFreight(ix,start,"down","hand",loadout));
+  expect(start.materials.planks).toBe(30);
+  expect(t.materials.planks).toBe(27);
+  expect(t.gold).toBe(start.gold);
+  expect(storeStatus(ix,t)).toMatchObject({used:0,incoming:4,free:4});
+  expect(()=>sendFreight(ix,t,"down","hand",loadout)).toThrow(/on the way/);
+  t=rest(ix,t,heroNames);
+  expect(t.foothold?.shipment?.daysLeft).toBe(2);
+  t=setGateway(ix,t,5,"open");
+  freightDay(ix,t);
+  expect(t.foothold?.shipment?.daysLeft).toBe(2);
+  t=setGateway(ix,load(t),5,"shut");
+  freightDay(ix,t);
+  freightDay(ix,t);
+  freightDay(ix,t);
+  expect(t.foothold?.stock).toEqual(loadout);
+  t=sendFreight(ix,t,"up","hand",loadout);
+  expect(storeStatus(ix,t).used).toBe(0);
+  const before=t.materials.planks!;
+  t=load(t);
+  for(let i=0;i<4;i++)freightDay(ix,t);
+  expect(t.materials.planks).toBe(before+3);
+  expect(t.foothold?.shipment).toBeUndefined();
+});
+
+it("blocks unavailable, invalid, oversized and unfunded loads",()=>{
+  const t=charter();
+  const invalid:Record<string,number>[]=[{},{glowcap:-1},{planks:1.5},{planks:NaN},{planks:5},{"iron-ore":1},{"deep-silver":4}];
+  for(const cargo of invalid)
+    expect(()=>sendFreight(ix,t,"down","hand",cargo)).toThrow();
+  expect(()=>sendFreight(ix,t,"up","hand",{planks:1})).toThrow();
+  expect(()=>sendFreight(ix,t,"down","cage",{planks:1})).toThrow(/Mine Cage/);
+  t.buildings["mine-cage"]=3;
+  t.gold=0;
+  expect(()=>sendFreight(ix,t,"down","cage",{planks:1})).toThrow(/gold/);
+  t.gold=100;
+  expect(()=>sendFreight(ix,t,"down","cage",{planks:9})).toThrow(/8 spaces/);
+  expect(()=>sendFreight(ix,setCage(t,"sealed"),"down","cage",{planks:1})).toThrow(/sealed/);
+  t.damaged.push("mine-cage");
+  expect(()=>sendFreight(ix,t,"down","cage",{planks:1})).toThrow(/Repair/);
+});
+
+it("books one real ride, honours the last winch trip and ends shaft exposure after dispatch night",()=>{
+  const t=charter();
+  t.buildings["mine-cage"]=3;
+  t.cage={trips:9,mode:"operational"};
+  const cargo={planks:5,"iron-bands":2};
+  expect(freightQuote(ix,t,"down","cage",cargo)).toMatchObject({gold:20,limit:12,days:2});
+  let u=sendFreight(ix,t,"down","cage",cargo);
+  expect(u.gold).toBe(t.gold-20);
+  expect(u.cage?.trips).toBe(10);
+  u=setCage(u,"sealed");
+  expect(shaftRisk(u)).toBe(1);
+  u.day++;
+  freightDay(ix,u);
+  expect(shaftRisk(u)).toBe(0);
+  freightDay(ix,u);
+  expect(u.foothold?.stock).toEqual(cargo);
+  expect(()=>sendFreight(ix,setCage(u,"operational"),"up","cage",cargo)).toThrow(/service/);
+});
+
+it("builds both tiers from delivered supplies, paying once and pausing at a breach",()=>{
+  let t=charter();
+  t.buildings["mine-cage"]=5;
+  const first={planks:5,"iron-bands":2,glowcap:1};
+  t=sendFreight(ix,t,"down","cage",first);
+  expect(()=>buildStore(ix,t)).toThrow(/Needed below/);
+  freightDay(ix,t);
+  expect(storeStatus(ix,t).free).toBe(0);
+  const before=t.gold;
+  t=buildStore(ix,t);
+  expect(t.gold).toBe(before-1500);
+  expect(storeStatus(ix,t).used).toBe(1);
+  expect(()=>buildStore(ix,t)).toThrow(/Already/);
+  t.dungeon.stones[5]!.damaged=true;
+  freightDay(ix,t);
+  expect(t.foothold?.construction?.daysLeft).toBe(4);
+  t=load(t);
+  t.dungeon.stones[5]!.damaged=false;
+  for(let i=0;i<4;i++)freightDay(ix,t);
+  expect(storeStatus(ix,t).free).toBe(23);
+  t=sendFreight(ix,t,"down","cage",{planks:12,"iron-bands":4});
+  freightDay(ix,t);
+  t=sendFreight(ix,t,"down","cage",{"iron-bands":1,"deep-silver":2});
+  freightDay(ix,t);
+  expect(()=>buildStore(ix,{...t,gold:3199})).toThrow(/1 gold/);
+  t=buildStore(ix,t);
+  for(let i=0;i<7;i++)freightDay(ix,t);
+  expect(storeStatus(ix,t).free).toBe(47);
+  expect(()=>buildStore(ix,t)).toThrow(/fully upgraded/);
+});
+
+it("only spends a glowcap on useful relief and never takes it from town",()=>{
+  let t=charter();
+  t.foothold!.stock={glowcap:1};
+  expect(welcomeCrew(ix,t,"A",7,20)).toBe(8);
+  t=load(setLamps(t,true));
+  expect(welcomeCrew(ix,t,"B",7,8)).toBe(8);
+  expect(t.foothold!.stock!.glowcap).toBe(1);
+  expect(welcomeCrew(ix,t,"C",7,20)).toBe(12);
+  expect(welcomeCrew(ix,t,"D",7,20)).toBe(8);
+  expect(t.materials.glowcap).toBe(12);
 });

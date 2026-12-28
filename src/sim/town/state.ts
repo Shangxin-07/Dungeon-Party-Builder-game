@@ -475,6 +475,11 @@ export interface TownState {
   renown: number;
   foothold?: {
     founded: number;
+    stock?: Record<string,number>;
+    storeLevel?: number;
+    construction?: { daysLeft: number };
+    shipment?: import("./freight").Shipment;
+    lamps?: boolean;
     paused: boolean;
     visits: number;
     last?: { day: number; crew: string; depth: number; relief: number };

@@ -7,7 +7,7 @@ import { TownError, type TownState } from "./state";
 
 // The charter extends an existing camp. It never occupies a second dig slot.
 export const footholdRules = {
-  floor: 5, gold: 1200, materials: { planks: 12, "iron-bands": 3 }, relief: 8,
+  floor: 5, gold: 1200, materials: { planks: 12, "iron-bands": 3 }, relief: 8, lampBonus: 4,
 };
 
 export function footholdStatus(ix: Index, t: TownState) {
@@ -51,11 +51,21 @@ export function changeFoothold(ix: Index, town: TownState, action: "found"|"paus
   return t;
 }
 
+export function restLimit(t:TownState) {
+  const lamps=t.foothold?.lamps && (t.foothold.stock?.glowcap??0)>0;
+  return footholdRules.relief+(lamps?footholdRules.lampBonus:0);
+}
+
 // Evaluate on arrival. A breach during the expedition matters, as does a timely repair.
 export function welcomeCrew(ix: Index, t: TownState, crew: string, depth: number, nonCombat: number) {
   const station = t.foothold;
   if (!station || depth <= footholdRules.floor || nonCombat <= 0 || !footholdStatus(ix,t).active) return 0;
-  const relief = Math.min(footholdRules.relief, nonCombat);
+  const relief = Math.min(restLimit(t), nonCombat);
+  if (relief > footholdRules.relief) {
+    const stock=station.stock!;
+    stock.glowcap = stock.glowcap! - 1;
+    if (!stock.glowcap) news(t,"Floor 5 used its last glowcap. The foothold still offers normal rest.");
+  }
   station.visits++;
   station.last = { day: t.day, crew, depth, relief };
   if (station.visits === 1)

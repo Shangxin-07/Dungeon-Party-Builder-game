@@ -1,5 +1,6 @@
+import {Freight} from "./Freight";
 import { materialWords, type TownState } from "../../sim/town";
-import { changeFoothold, footholdRules, footholdStatus } from "../../sim/town/foothold";
+import { changeFoothold, footholdRules, restLimit, footholdStatus } from "../../sim/town/foothold";
 import { askConfirm } from "../Confirm";
 import { showFold } from "../Fold";
 import { ix } from "../game";
@@ -26,7 +27,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
   }
   return <details id="foothold" className="guild-plan">
     <summary>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></summary>
-    <p>A lamp and a place to put your pack down on the way home. Crews and porters returning from floor 6 or deeper shed up to {relief} travel and exploration fatigue. Combat fatigue stays.</p>
+    <p>A lamp and a place to put your pack down on the way home. Crews and porters returning from floor 6 or deeper normally shed up to {relief} travel and exploration fatigue. Combat fatigue stays.</p>
     <p className="small">The station must be open when they return. Everyone still leaves from town and comes home for pay, healing and supplies. All depths remain accessible without it.</p>
     <ul>
       <li>Gateway 5 · {s.gate ? s.gate.damaged?"breached":s.gate.setting : "not sealed"}{" "}
@@ -43,6 +44,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
     <button className="btn" disabled={!!blocked || !!town.closed} onClick={change}>
       {action==="found"?"Open foothold":action==="pause"?"Close foothold":"Reopen foothold"}
     </button>
+    {station&&<Freight town={town} act={act}/>}
   </details>;
 }
 
@@ -50,6 +52,6 @@ export function FootholdPreview({town}:{town:TownState}) {
   if (!town.foothold || town.orders.targetFloor <= footholdRules.floor) return null;
   const s = footholdStatus(ix,town);
   return <p className="small">Floor 5 foothold · {town.foothold.paused ? "closed by guild" :
-    s.active ? "Up to "+footholdRules.relief+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
+    s.active ? "Up to "+restLimit(town)+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
     <button className="link" onClick={()=>showFold("hearthstone","foothold")}>Review foothold</button></p>;
 }

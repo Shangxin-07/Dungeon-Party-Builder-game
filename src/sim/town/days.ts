@@ -64,6 +64,7 @@ import { sealsBroke } from "./seals";
 import { gatewayNews } from "./gateways";
 import { boundSeals } from "./renown";
 import { wayFacts } from "./core";
+import { freightDay } from "./freight";
 import { footholdStatus } from "./foothold";
 import { digDay } from "./digs";
 import { storyDay } from "./story";
@@ -578,6 +579,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
   // A day at the benches is only part of a day's rest (M7.14).
   const worked = workshopDay(ix, t, away);
   digDay(ix, t);
+  freightDay(ix,t);
   for (const h of t.roster) {
     if (away.has(h.id)) continue;
     restHero(ix, h, worked.has(h.id) ? ix.lib.workshops.rest : 1);
