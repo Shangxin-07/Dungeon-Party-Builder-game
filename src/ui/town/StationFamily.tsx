@@ -26,8 +26,8 @@ export function StationFamily({town,act,id}:{town:TownState;act:Act;id:Duty}){
     <p>Permanent home since day {home.day} · <strong className={off?"warn":""}>Morale {hero.morale}</strong></p>
     {p&&<p><b>{p.name}</b> · {p.role} · {plan.status}
       {place?.home&&<><br/>{place.work} · {address(place.home)}</>}</p>}
-    <p>{plan.apart===0?"In touch today":plan.apart+" days since contact"}
-      {!!life.isolated&&" · "+life.isolated+" nights cut off"}</p>
+    {town.foothold?.evacuated?<p>Safe in town</p>:<p>{plan.apart===0?"In touch today":plan.apart+" days since contact"}
+      {!!life.isolated&&" · "+life.isolated+" nights cut off"}</p>}
     {life.memories[0]&&<p>{life.memories[0].text}</p>}
     <details><summary>Morale and recent memories</summary>
       <p>After 14 days apart, morale falls weekly. A closed route costs morale every third night instead. Neighbours soften both losses. Below {dutyMorale}, residents rest until morale recovers.</p>

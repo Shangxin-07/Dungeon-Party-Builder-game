@@ -1,4 +1,5 @@
 import {stationCare} from "./stationServices";
+import {escortHome} from "./stationRaid";
 import { welcomeCrew } from "./foothold";
 import {recordKitTrip,recordItem} from "./itemHistory";
 import {recogniseReturn} from "./distinctions";
@@ -305,6 +306,8 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   }
 
   const { injuries, fatigue, fights, tiredBy, relief } = wear(ix, t, party, result, o.name);
+  if(result.outcome==="returned"&&result.party.some(h=>h.condition!=="dead"))
+    escortHome(t,o.name,result.deepestFloor);
   if (fights) for (const h of t.roster) if (result.party.some(p=>p.id===h.id)) wearGear(ix,h);
 
   // Porters: they watched the fights and bank some XP for when they train.

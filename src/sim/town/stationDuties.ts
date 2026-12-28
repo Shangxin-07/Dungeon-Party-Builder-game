@@ -24,7 +24,8 @@ export function stationRoute(ix: Index, t: TownState) {
     !floorQuiet(ix, t, floor) ? `Hunt floor 5 down to ${limit} monsters.` :
     !camp?.level ? camp?.work ? `Forward camp under construction · ${camp.work.daysLeft} days left.`
       : "Build a forward camp on floor 5." : undefined;
-  return {visible,camp,gate,limit,population,obstruction,active:!!t.foothold&&!t.foothold.paused&&!obstruction};
+  const block=t.foothold?.cut?"Supply line cut. Review the landing.":t.foothold?.evacuated?"Station evacuated.":obstruction;
+  return {visible,camp,gate,limit,population,routeBlock:obstruction,obstruction:block,active:!!t.foothold&&!t.foothold.paused&&!block};
 }
 
 export const duties = {
@@ -46,7 +47,7 @@ export const dutyMorale=35;
 export function shift(t:TownState,id:Duty,day=t.day){
   const worker=t.foothold?.homes?.[id]?.resident??t.folk.residents?.find(r=>r.job==="station:"+id);
   const home=t.foothold?.homes?.[id];
-  const off=home?.life?.visitDay===day?"Visiting town":home&&home.resident.hero.morale<dutyMorale?"Resting":undefined;
+  const off=t.foothold?.evacuated?"Evacuated":t.foothold?.cut?"Line cut":home?.life?.visitDay===day?"Visiting town":home&&home.resident.hero.morale<dutyMorale?"Resting":undefined;
   return {worker,off,onDuty:!!worker&&!off,expert:!!worker&&qualified(worker,duties[id].trade)};
 }
 

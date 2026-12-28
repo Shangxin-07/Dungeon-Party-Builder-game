@@ -123,6 +123,11 @@ export function stationLifeDay(ix:Index,t:TownState){
       delete life.absence;
       remember(ix,t,home,name+" is safe again. I can breathe.",8);
     }
+    if(t.foothold.evacuated||(t.foothold.cut&&!t.foothold.stranded?.includes(h.id))){
+      life.lastContact=t.day;
+      life.isolated=0;
+      continue;
+    }
     if(!open){
       life.isolated++;
       if(life.isolated%3===0)remember(ix,t,home,"Cut off from town for "+life.isolated+" nights.",company?-2:-4);

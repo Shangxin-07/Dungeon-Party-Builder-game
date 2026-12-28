@@ -688,6 +688,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         />
         {!town.camp&&!crisis&&<Morning onWatch={onWatchRaid} key={slot} town={town} act={act}/>}
         <Watch town={town} act={act}/>
+        {(town.foothold?.raid||town.foothold?.cut)&&<button className="btn warn" onClick={()=>showFold("hearthstone","foothold")}>Old Delve · {town.foothold.raid?"Raid on night "+town.foothold.raid.due:town.foothold.stranded?.length?"Rescue needed":"Supply line cut"} · Review foothold</button>}
         {(!compact||urgentSafety)&&<Safety town={town} act={act} forecast={safetyWarning}/>}
         {compact&&needs.filter(n=>n.key==="lost").map(n=>
           <button key={n.key} className="btn warn" onClick={()=>showFold(n.fold,n.target)}>{n.text} · Review rescue</button>)}

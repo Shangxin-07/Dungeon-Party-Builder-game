@@ -478,6 +478,12 @@ export interface TownState {
   /** How far the guild's name has gone (M8.19, DESIGN.md §20, content/renown.ts). */
   renown: number;
   foothold?: {
+    raid?: import("./stationRaid").StationRaid;
+    incident?: {day:number;text:string};
+    nextRaid?:number;
+    cut?:boolean;
+    stranded?:string[];
+    evacuated?:boolean;
     founded: number;
     stock?: Record<string,number>;
     storeLevel?: number;

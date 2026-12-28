@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.211–215 · Holding the landing
+
+- Pit → Foothold now warns when raiders gather on floor 5 or approach through an open or broken gateway from floor 6. You have three days to patrol, brace the landing or evacuate.
+- The store and stair watch help defend the landing. Two spare planks below buy +3 defence for one attack.
+- A broken supply line pauses deliveries and services. Complete a trip to floor 5 or deeper to escort stranded residents out and restore the line. With nobody stranded, you can also repair from town with two planks and one set of iron bands.
+- Evacuees keep their homes and stop accumulating isolation. Bring them back when the danger has passed and the route is safe.
+
 ## M13.206–210 · Keeping in touch
 
 - Open Pit → Foothold to see who each permanent resident misses, where that person lives and how the last few weeks have affected morale.

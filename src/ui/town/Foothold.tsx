@@ -1,3 +1,4 @@
+import {StationDefence} from "./StationDefence";
 import {DelveMap} from "./DelveMap";
 import {StationLinks} from "./StationLinks";
 import {availableSupply} from "../../sim/town/stationDuties";
@@ -16,7 +17,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
   const station = town.foothold;
   const {gold,materials,relief} = footholdRules;
   const price = gold+" gold, "+materialWords(ix,materials);
-  const status = !station ? "Optional" : station.paused ? "Closed by guild" : s.active ? "Open" : "Suspended";
+  const status = !station ? "Optional" : station.cut ? "Supply line cut" : station.evacuated ? "Evacuated" : station.paused ? "Closed by guild" : s.active ? "Open" : "Suspended";
   const action = !station ? "found" : station.paused ? "resume" : "pause";
   const last = station?.last;
   const blocked = action !== "pause" && s.blocked;
@@ -31,6 +32,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
   }
   return <details id="foothold" className="guild-plan">
     <summary>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></summary>
+    {station&&<StationDefence town={town} act={act}/>}
     {station&&<DelveMap town={town} open={s.active}/>}
     <p>A lamp and a place to put your pack down on the way home. Crews and porters returning from floor 6 or deeper normally shed up to {relief} travel and exploration fatigue. Combat fatigue stays.</p>
     <p className="small">The station must be open when they return. Everyone still leaves from town and comes home for pay, healing and supplies. All depths remain accessible without it.</p>

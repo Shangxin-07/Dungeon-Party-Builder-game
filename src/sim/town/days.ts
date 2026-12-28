@@ -1,3 +1,4 @@
+import {stationNight} from "./stationRaid";
 import {stationLifeDay} from "./stationLife";
 import {checkSignals} from "./stationLinks";
 import {holdStairs} from "./stationDuties";
@@ -110,6 +111,7 @@ export function nightfall(
   const breachBonus=day.strength?shaftRisk(t):0;
   const stairReport=holdStairs(t,day.strength+breachBonus,walls,parts.watch);
   if(stairReport)news(t,stairReport);
+  stationNight(ix,t);
   t.dungeon = dungeon;
   if(!pending&&warning){
     const power=projectedBand(ix,dungeon,warning);

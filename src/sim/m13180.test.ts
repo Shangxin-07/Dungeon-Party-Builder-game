@@ -1,3 +1,5 @@
+import {stationNight,stationPlan,stationOrder} from "./town/stationRaid";
+import {applyKills} from "./dungeon";
 import {breach,recoverCivilian} from "./town/breach";
 import {households} from "./town/safety";
 import {contactPlan,reachHome,stationLifeDay,surfaceTie} from "./town/stationLife";
@@ -727,4 +729,94 @@ it("cancels mail on a real abduction and recognises the same person after rescue
   expect(h.life!.memories.filter(m=>m.text.includes("died"))).toHaveLength(1);
   expect(contactPlan(ix,t,h).letter).toContain("No reply");
   expect(reachHome(ix,t,"watch","visit").foothold!.messages![0]!.text).toContain("guild kept a seat");
+});
+
+function threatened(){
+  const t=settled();
+  t.day=250;
+  t.dungeon.days=249;
+  t.dungeon.floors[4]!.population=20;
+  stationNight(ix,t);
+  expect(t.foothold!.raid).toMatchObject({floor:5,due:253,strength:8});
+  return t;
+}
+
+it("warns only on neglected approaches, even late, and calls off a stopped column",()=>{
+  const t=settled();
+  t.day=410;
+  t.dungeon.days=409;
+  t.dungeon.floors[5]!.population=22;
+  stationNight(ix,t);
+  expect(t.foothold!.raid).toBeUndefined();
+  t.dungeon.stones[5]!.damaged=true;
+  stationNight(ix,t);
+  expect(t.foothold!.raid?.floor).toBe(6);
+  t.dungeon.stones[5]!.damaged=false;
+  stationNight(ix,t);
+  expect(t.foothold!.raid).toBeUndefined();
+  const u=threatened();
+  u.dungeon=applyKills(u.dungeon,{5:3});
+  expect(stationPlan(ix,u).attack).toBe(0);
+  stationNight(ix,u);
+  expect(u.foothold!.raid).toBeUndefined();
+  expect(u.foothold!.cut).toBeUndefined();
+});
+
+it("honours the local forecast, cancels double spending and protects reserved supplies",()=>{
+  const t=threatened();
+  const f=t.foothold!;
+  f.keepLast=true;
+  f.stock!.planks=2;
+  expect(()=>stationOrder(ix,t,"brace")).toThrow(/spare/);
+  f.stock!.planks=3;
+  const u=load(stationOrder(ix,t,"brace"));
+  expect(u.foothold!.stock!.planks).toBe(1);
+  expect(()=>stationOrder(ix,u,"brace")).toThrow();
+  expect(stationPlan(ix,u).defence).toBeGreaterThanOrEqual(8);
+  u.day=253;
+  nightfall(ix,u,new Set());
+  expect(u.foothold!.incident!.text).toContain("landing held");
+  expect(u.foothold!.raid).toBeUndefined();
+});
+
+it("halts freight and requires a real escort for stranded residents after reload",()=>{
+  const t=threatened();
+  const name=t.foothold!.homes!.watch!.resident.hero.name;
+  t.day=253;
+  stationNight(ix,t);
+  t.dungeon.floors[4]!.population=0;
+  const u=load(t);
+  expect(u.foothold!.stranded).toEqual([t.foothold!.homes!.watch!.resident.hero.id]);
+  expect(()=>stationOrder(ix,u,"repair")).toThrow(/Rescue/);
+  expect(()=>stationOrder(ix,u,"evacuate")).toThrow(/escort/);
+  u.foothold!.shipment={direction:"down",cargo:{planks:1},route:"hand",daysLeft:2};
+  freightDay(ix,u);
+  expect(u.foothold!.shipment.daysLeft).toBe(2);
+  u.orders.targetFloor=5;
+  const v=launchAndWait(ix,u,heroNames);
+  expect(v.foothold!.evacuated).toBe(true);
+  expect(v.foothold!.incident!.text).toContain(name);
+  expect(v.foothold!.cut).toBeUndefined();
+  expect(v.foothold!.shipment!.daysLeft).toBe(2);
+  v.dungeon.floors[4]!.population=0;
+  const w=stationOrder(ix,v,"return");
+  freightDay(ix,w);
+  expect(w.foothold!.shipment!.daysLeft).toBe(1);
+});
+
+it("evacuates before the raid without losing a home or accumulating separation",()=>{
+  const u=stationOrder(ix,threatened(),"evacuate");
+  expect(()=>stationOrder(ix,u,"return")).toThrow(/raid/);
+  u.day=253;
+  stationNight(ix,u);
+  expect(u.foothold!.stranded).toBeUndefined();
+  expect(u.foothold!.cut).toBe(true);
+  u.materials={planks:2,"iron-bands":1};
+  const v=stationOrder(ix,u,"repair");
+  expect(v.materials).toEqual({});
+  expect(()=>stationOrder(ix,v,"repair")).toThrow();
+  nights(v,30);
+  expect(v.foothold!.homes!.watch!.resident.hero.morale).toBe(60);
+  v.dungeon.floors[4]!.population=0;
+  expect(shift(stationOrder(ix,v,"return"),"watch").onDuty).toBe(true);
 });

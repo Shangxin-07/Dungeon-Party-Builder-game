@@ -133,6 +133,21 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.getByText(/Letter paused/).waitFor();
     await click("Reopen foothold");
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
+    await panel.getByText(/Landing defence/).tap();
+    await click("Evacuate to town");
+    await page.locator(".confirm-box .btn-main").tap();
+    await panel.locator(".landing-defence").getByText(/safe in town/).waitFor();
+    await click("Return to the foothold");
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    const threatened=structuredClone(shift);
+    threatened.dungeon.days=219;
+    threatened.dungeon.floors[4]!.population=20;
+    threatened.foothold!.raid={floor:5,due:223,strength:8};
+    await loadTown(exportSave(threatened,new Date(0)));
+    await page.getByRole("button",{name:/Raid on night 223.*Review foothold/}).tap();
+    await click("Brace landing · 2 planks below · +3 defence");
+    await panel.getByText(/Braced ·/).waitFor();
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
     console.log("Foothold passed",width);
   }
 }

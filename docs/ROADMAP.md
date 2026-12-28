@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.210 · Keeping in touch** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.211–215 · Raids, supply lines, rescues and evacuation**
+**M13.215 · Holding the landing** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.216–220 · Archaeology and personal discoveries**
 
 ## M13 · A Guild That Endures
 
@@ -541,7 +541,7 @@ The two cages share the surface operating mode. A broken or open intermediate ga
 | 204 | Start with one home. Renown at 120, 200 and 300 opens a second, third and fourth home. A breach can delay new moves. Existing residents remain. |
 | 205 | Graduating pupils give a retiring mentor a keepsake tied to the veteran’s service. A hero with 25 trips can offer their field book once. Choose between sharing routes and keeping private notes at home. |
 
-One household per duty. The permanent choice ends recruitment and surface transfer for that resident. Closures suspend services. Evacuation and the long-term cost of feeding a settlement remain subjects for the next reviews.
+One household per duty. The permanent choice ends recruitment and surface transfer for that resident. Closures suspend services. The long-term cost of feeding a settlement remains a subject for review.
 
 ### M13.206–210 · Keeping in touch
 
@@ -555,13 +555,24 @@ One household per duty. The permanent choice ends recruitment and surface transf
 
 Below 35 morale the resident rests. Their home and assignment remain theirs. Letters and visits share a seven-day interval.
 
+### M13.211–215 · Holding the landing
+
+| Milestone | Delivered |
+| --- | --- |
+| 211 | Check pressure on floor 5 and the exposed approach from floor 6 separately from surface raids. Give three days of warning and at least fourteen days after resolution before another warning. |
+| 212 | Forecast local strength against the landing, store and stair watch. Patrol the source, secure gateway 5 against a lower attack or spend two spare planks to brace. |
+| 213 | Cut freight, construction, links and services on defeat. Preserve cargo, permanent homes and work in progress. |
+| 214 | Name stranded residents and bring them out on a successful expedition reaching floor 5 or deeper. Allow surface repairs when nobody needs an escort. |
+| 215 | Evacuate ahead of danger, suspend isolation while in town and return once safe. Test late patrols, reloads, rescue, supply recovery and small-screen controls. |
+
+Review raid frequency and rescue timing over a long campaign. The landing uses its own defence and the actual state of the approaches, with no automatic strength increase on day 200.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 211–215 | Test raids, broken supply lines, rescues and evacuation. Tie pressure to access and neglected threats. Keep forecasts, patrols and defence improvements meaningful even after day 200. Avoid a calendar penalty for cautious guilds. |
 | 216–220 | Add archaeological discoveries and personal stories tied to exploration. |
 | 221–225 | Compare trade, risk and campaign pace with and without an outpost. Measure surplus after discretionary purchases and protect early payroll. |
 
