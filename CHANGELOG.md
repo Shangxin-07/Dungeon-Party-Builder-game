@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.186–190 · A bunk, a healer and a repair bench
+
+- Open Pit → Foothold after finishing the dry store. Choose an underground facility, compare its surface alternative and load the missing parts. Each service starts disabled.
+- Barracks save a night of rest for qualifying heroes and porters. The infirmary shortens one serious injury. The workshop repairs up to two worn items. Each uses supplies from floor 5 only when it can help.
+- The dry store serves one returning crew per facility per day. The vaulted store doubles that limit. Check the debrief for results and the foothold for missed crews and supply shortages.
+
 ## M13.181–185 · Supplies below ground
 
 - Pit → Foothold now shows town stock and eight underground storage spaces. Send planks, iron bands, deep silver and glowcaps in either direction. Hand deliveries are free. The Mine Cage carries more and arrives sooner for a fare and a winch trip.

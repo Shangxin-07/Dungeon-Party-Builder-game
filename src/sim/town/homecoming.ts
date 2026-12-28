@@ -1,3 +1,4 @@
+import {stationCare} from "./stationServices";
 import { welcomeCrew } from "./foothold";
 import {recordKitTrip,recordItem} from "./itemHistory";
 import {recogniseReturn} from "./distinctions";
@@ -327,6 +328,8 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   ]
     .map((h) => findHero(t, h.id))
     .filter((h): h is Hero => !!h);
+  const services=stationCare(ix,t,o.name,result.deepestFloor,takers);
+  if(services.length)for(const h of takers)fatigue[h.id]=h.fatigue;
   const shares = payShares(ix, t, takers, goldEarned);
 
   // Deserters who never made it home are lost (M7.05).
@@ -592,6 +595,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     injuries,
     fatigue,
     ...(relief ? { footholdRelief: relief } : {}),
+    ...(services.length ? {stationCare:services} : {}),
     haggledBy: haggle.hero?.name,
     lootRate: marketRate(ix, ix.lib.town.haulRate + fenced / 100, haggle.bonus),
     hiddenGold,

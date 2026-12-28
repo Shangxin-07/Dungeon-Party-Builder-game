@@ -1,3 +1,4 @@
+import {unitName,facilities,projects,availability,serviceLimit,setStationService,surfaceAlternative,type Facility} from "../../sim/town/stationServices";
 import {useState} from "react";
 import {materialWords,type TownState} from "../../sim/town";
 import {footholdRules} from "../../sim/town/foothold";
@@ -13,7 +14,13 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
   const [route,via]=useState<FreightRoute>("hand");
   const [cargo,pack]=useState<Record<string,number>>({});
   const station=town.foothold!;
-  const {store,used,incoming,stock,free,next,buildBlock,missing,paused}=storeStatus(ix,town);
+  const [selected,select]=useState<Facility|"store">("store");
+  const choices=facilities.filter(id=>!station.facilities?.[id]);
+  const expanded=(station.storeLevel??0)>0;
+  const canExpand=(station.storeLevel??0)<2;
+  const facility=station.construction ? station.construction.facility :
+    selected!=="store"&&choices.includes(selected)?selected:canExpand?undefined:choices[0];
+  const {store,used,incoming,stock,free,next,buildBlock,missing,paused}=storeStatus(ix,town,facility);
   const q=freightQuote(ix,town,direction,route,cargo);
   const job=station.shipment;
   const down=direction==="down";
@@ -36,7 +43,7 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
     if(await askConfirm({message:"Build the "+next.name.toLowerCase()+" on floor 5?",
       notes:[next.gold+" gold · "+(town.gold-next.gold)+" left",materialWords(ix,next.materials)+" taken from the cache now.",
         due(next.days)+". Construction pauses while closed. No refunds."],ok:"Start building"}))
-      act(t=>t===town?buildStore(ix,t):t);
+      act(t=>t===town?buildStore(ix,t,facility):t);
   }
   return <section className="freight" aria-label="Floor 5 supplies">
     <h4>{store.name} · {used}/{store.capacity}</h4>
@@ -74,8 +81,32 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
       onChange={e=>{const on=e.target.checked;act(t=>setLamps(t,on));}}/> Light the return path</label>
     <p className="small">Spend one glowcap per returning crew for up to {footholdRules.lampBonus} extra fatigue relief. Only used when it helps.
       {station.lamps&&!stock.glowcap&&" Out of glowcaps below. Normal rest continues."}</p>
+    <h4>Return services</h4>
+    <p className="small">{expanded?"Switch on the services you want for arrivals from floor 6 or deeper.":"Build the dry store to unlock barracks, an infirmary and a workshop."} Each facility can help {serviceLimit(town)===1?"one crew":"two crews"} a day. Lamps use glowcaps first.</p>
+    {facilities.map(id=>{
+      const service=station.facilities?.[id];
+      if(!service)return null;
+      const p=projects[id];
+      return <div key={id}>
+        <label><input type="checkbox" checked={service.enabled} disabled={!!town.closed}
+          onChange={e=>{const on=e.target.checked;act(t=>setStationService(t,id,on));}}/>
+          {p.name} · {paused?"Paused":availability(town,id)}</label>
+        <details><summary>{service.uses} {service.uses===1?"use":"uses"} · {unitName(ix,id)} per crew</summary>
+          <p>{p.benefit}</p>
+          <p>Missed crews · {service.short??0} short of supplies · {service.busy??0} at daily limit</p><p className="small">{surfaceAlternative(town,id)}</p>
+          {service.last&&<p>Day {service.last.day} · {service.last.crew} · {service.last.detail}</p>}
+        </details>
+      </div>;
+    })}
     {next&&<div>
-      <h4>{next.name} · {next.capacity} spaces</h4>
+      {expanded&&!station.construction&&<label>Build
+        <select aria-label="Floor 5 project" value={facility??"store"} onChange={e=>select(e.target.value as Facility|"store")}>
+          {canExpand&&<option value="store">Vaulted store</option>}
+          {choices.map(id=><option key={id} value={id}>{projects[id].name}</option>)}
+        </select></label>}
+      <h4>{next.name}{"capacity" in next?" · "+next.capacity+" spaces":""}</h4>
+      {facility?<><p>{projects[facility].benefit} Uses {unitName(ix,facility)} per crew helped. Enable after construction.</p>
+        <p className="small">{surfaceAlternative(town,facility)}</p></>:<p className="small">{"capacity" in next&&next.capacity===48?"Serve up to two crews per facility each day.":"Unlock three return services."}</p>}
       {station.construction?<p>{due(station.construction.daysLeft)}</p>:<>
         <p>{next.gold} gold · {count(next.days)} · {materialWords(ix,next.materials)} from below</p>
         {buildBlock&&<p className="small">{buildBlock}</p>}

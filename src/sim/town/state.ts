@@ -1,3 +1,4 @@
+import type {Facility, ServiceRecord} from "./stationServices";
 import type { ArchivedTrip } from "../replayArchive";
 /**
  * The shape of a town: everything a save holds (TownState and its parts).
@@ -294,6 +295,7 @@ export interface TripReport {
   injuries?: Record<string, string[]>;
   /** Non-combat fatigue saved per returning crew member. */
   footholdRelief?: number;
+  stationCare?: string[];
   /** Each hero's fatigue when they got home, by hero id. */
   fatigue?: Record<string, number>;
 }
@@ -477,7 +479,8 @@ export interface TownState {
     founded: number;
     stock?: Record<string,number>;
     storeLevel?: number;
-    construction?: { daysLeft: number };
+    construction?: { daysLeft: number; facility?: Facility };
+    facilities?: Partial<Record<Facility,ServiceRecord>>;
     shipment?: import("./freight").Shipment;
     lamps?: boolean;
     paused: boolean;

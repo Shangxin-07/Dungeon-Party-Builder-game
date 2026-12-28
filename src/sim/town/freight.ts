@@ -1,3 +1,4 @@
+import {facilities,projects,type Facility} from "./stationServices";
 import type { MaterialCost } from "../../content/types";
 import type { Index } from "../library";
 import { cagePlan, dispatchCage } from "./cage";
@@ -33,11 +34,11 @@ export const stores: readonly Store[] = [
 
 const units = (cargo:MaterialCost) => Object.values(cargo).reduce((sum,n)=>sum+n,0);
 
-export function storeStatus(ix:Index,t:TownState) {
+export function storeStatus(ix:Index,t:TownState,facility?:Facility) {
   const station=t.foothold;
   const level=station?.storeLevel??0;
   const store=stores[level]!;
-  const next=stores[level+1];
+  const next=facility ? projects[facility] : stores[level+1];
   const stock=station?.stock??{};
   const used=units(stock);
   const shipment=station?.shipment;
@@ -52,19 +53,22 @@ export function storeStatus(ix:Index,t:TownState) {
     if(need>0)missing[id]=need;
   }
   const buildBlock=paused??(!next?"Storage fully upgraded.":station?.construction?"Already building.":
+    facility && !level?"Build the dry store first.":
+    facility && station?.facilities?.[facility]?"Already built.":
     units(missing)?"Needed below · "+materialWords(ix,missing):
     t.gold<next.gold?"Short of "+(next.gold-t.gold)+" gold.":undefined);
   return {store,next,stock,used,incoming,free,paused,missing,buildBlock};
 }
 
-export function buildStore(ix:Index,town:TownState) {
-  const {next,buildBlock}=storeStatus(ix,town);
+export function buildStore(ix:Index,town:TownState,facility?:Facility) {
+  if(facility!==undefined&&!facilities.includes(facility))throw new TownError("Unknown construction project.");
+  const {next,buildBlock}=storeStatus(ix,town,facility);
   if(buildBlock||!next)throw new TownError(buildBlock??"Storage fully upgraded.");
   const t=edit(town);
   const station=t.foothold!;
   book(t,"built",-next.gold);
   for(const [id,n] of Object.entries(next.materials))station.stock![id]! -= n;
-  station.construction={daysLeft:next.days};
+  station.construction={daysLeft:next.days,facility};
   news(t,next.name+" started on floor 5. The builders need "+next.days+" working days.");
   return t;
 }
@@ -114,10 +118,16 @@ export function freightDay(ix:Index,t:TownState) {
   const station=t.foothold;
   if(!station||(!station.shipment&&!station.construction)||!footholdStatus(ix,t).active)return;
   if(station.construction&&--station.construction.daysLeft<=0){
-    station.storeLevel=(station.storeLevel??0)+1;
+    const {facility}=station.construction;
     delete station.construction;
-    const store=stores[station.storeLevel]!;
-    news(t,store.name+" finished on floor 5 · space for "+store.capacity+" supplies.","good");
+    if(facility){
+      (station.facilities??={})[facility]={enabled:false,uses:0};
+      news(t,projects[facility].name+" finished on floor 5. Enable it in Pit → Foothold to serve returning crews.","good");
+    }else{
+      station.storeLevel=(station.storeLevel??0)+1;
+      const store=stores[station.storeLevel]!;
+      news(t,store.name+" finished on floor 5 · space for "+store.capacity+" supplies.","good");
+    }
   }
   const job=station.shipment;
   if(!job||--job.daysLeft>0)return;

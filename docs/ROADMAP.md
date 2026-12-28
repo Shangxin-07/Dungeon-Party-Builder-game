@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.185 · Underground supplies** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.186–190 · Barracks, infirmary and workshop**
+**M13.190 · Underground return services** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.191–195 · Staffing, supplies and defence**
 
 ## M13 · A Guild That Endures
 
@@ -495,13 +495,24 @@ The guild still launches trips, pays everyone and receives all returns on the su
 
 The two upgrades together cost 4,700 gold before freight, about 16% of the [seed 7 day 400 balance](M13.175z.md). This is a starting price for optional storage. Test the value of extra space as more underground services arrive. The charter and normal rest still work without deliveries.
 
+### M13.186–190 · Services on the way home
+
+| M13 | Delivered |
+|---|---|
+| 186 | Choose a project after the dry store. Each facility shares the existing builders, draws from the cache and pauses on closure. Enable each service separately after completion. |
+| 187 | Barracks · 1,800 gold and five days. Spend one plank to remove 10 fatigue from each crew member who saves a night of rest. |
+| 188 | Infirmary · 2,200 gold and six days. Spend one glowcap to shorten the longest qualifying injury by a night at the current healing rate. The final night stays with the surface guild. |
+| 189 | Workshop · 2,600 gold and seven days. Spend one set of iron bands to repair up to two of the returning crew’s most worn items before delegated repairs. Preserve enchantments and inscriptions. |
+| 190 | Compare surface care and repair quotes, record named results and count unmet demand. Test save continuity, route closures, shared daily limits and the [Pit controls](../scripts/footholdChecks.ts). |
+
+Only returning crews from floor 6 or deeper qualify. The dry store allows one crew per facility each day and the vaulted store allows two. Lamps have first call on glowcaps. The infirmary treats injuries before the barracks estimates nights saved. Surface facilities keep their own allowances. Review the counts of missed crews before setting staffing requirements.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. Compare surface building upgrades and demand for specialist services. |
 | 191–195 | Balance staffing, supply consumption and defence duties. |
 | 196–200 | Explore a second Mine Cage, messages and emergency links to town. |
 | 201–205 | Let volunteers and specialists settle below permanently. Review renown beyond the last rank, succession and gifts that matter to individual veterans. |

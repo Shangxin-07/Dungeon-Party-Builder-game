@@ -1,3 +1,7 @@
+import {buyCare,recoveryQuote} from "./town/recovery";
+import {availability,facilities,projects,setStationService,stationCare,surfaceAlternative,type Facility} from "./town/stationServices";
+import {gearId,stateFor} from "./equipment";
+import {healingNights} from "./town/read";
 import {buildStore,freightDay,freightQuote,sendFreight,setLamps,storeStatus} from "./town/freight";
 import {setCage,shaftRisk} from "./town/cage";
 import {expect,it} from "vitest";
@@ -221,4 +225,145 @@ it("only spends a glowcap on useful relief and never takes it from town",()=>{
   expect(welcomeCrew(ix,t,"C",7,20)).toBe(12);
   expect(welcomeCrew(ix,t,"D",7,20)).toBe(8);
   expect(t.materials.glowcap).toBe(12);
+});
+
+// M13.186–190 · one construction crew, three optional services.
+function fitted(id:Facility){
+  const t=charter();
+  t.foothold!.storeLevel=1;
+  t.foothold!.stock={planks:4,glowcap:4,"iron-bands":4};
+  t.foothold!.facilities={[id]:{enabled:true,uses:0}};
+  return t;
+}
+
+for(const id of facilities)it("constructs "+id+" from local stock, once, with opt-in service",()=>{
+  const t=charter(),project=projects[id];
+  expect(()=>buildStore(ix,t,id)).toThrow(/dry store/);
+  t.foothold!.storeLevel=1;
+  expect(()=>buildStore(ix,t,id)).toThrow(/Needed below/);
+  t.foothold!.stock={...project.materials};
+  let u=load(buildStore(ix,t,id));
+  expect(u.gold).toBe(t.gold-project.gold);
+  expect(storeStatus(ix,u).used).toBe(0);
+  expect(()=>buildStore(ix,u)).toThrow(/Already building/);
+  u=changeFoothold(ix,u,"pause");
+  freightDay(ix,u);
+  expect(u.foothold?.construction?.daysLeft).toBe(project.days);
+  u=changeFoothold(ix,u,"resume");
+  for(let i=0;i<project.days;i++)freightDay(ix,u);
+  expect(availability(u,id)).toBe("Off");
+  expect(u.foothold?.storeLevel).toBe(1);
+  expect(()=>buildStore(ix,u,id)).toThrow(/Already built/);
+  const active=load(setStationService(u,id,true));
+  expect(availability(active,id)).toBe("Out of supplies");
+  expect(availability(setStationService(active,id,false),id)).toBe("Off");
+});
+
+it("keeps a bunk free until it saves a rest night and shares daily capacity across crews",()=>{
+  const t=fitted("barracks");
+  const [a,b,c]=t.roster;
+  a!.fatigue=50;
+  b!.fatigue=38;
+  c!.fatigue=56;
+  expect(stationCare(ix,t,"A",6,[a!])).toEqual([]);
+  expect(stationCare(ix,t,"A",5,[b!])).toEqual([]);
+  expect(stationCare(ix,t,"A",6,[a!,b!])).toHaveLength(1);
+  expect([a!.fatigue,b!.fatigue]).toEqual([50,28]);
+  expect(stationCare(ix,t,"B",8,[c!])[0]).toContain("Used today");
+  expect(c!.fatigue).toBe(56);
+  expect(t.foothold!.facilities!.barracks!.busy).toBe(1);
+  const v=load(t);
+  expect(availability(v,"barracks")).toBe("Used today");
+  v.foothold!.storeLevel=2;
+  expect(stationCare(ix,v,"B",8,[v.roster[2]!])).toHaveLength(1);
+  expect(v.foothold!.stock!.planks).toBe(2);
+  expect(availability(v,"barracks")).toBe("Used today");
+  v.day++;
+  expect(availability(v,"barracks")).toBe("Ready");
+});
+
+it("treats one longest injury at the current healing rate and leaves minor cases to town",()=>{
+  const t=fitted("infirmary");
+  t.buildings.temple=2;
+  t.specialisations={temple:"infirmary"};
+  const h=t.roster[0]!,other=t.roster[1]!;
+  const id=library.injuries[0]!.id;
+  h.injuries=[{id,days:1}];
+  expect(stationCare(ix,t,"A",6,[h])).toEqual([]);
+  other.injuries=[{id,days:8}];
+  const nights=healingNights(ix,t,8);
+  expect(stationCare(ix,t,"A",6,[h,other])).toHaveLength(1);
+  expect(healingNights(ix,t,other.injuries[0]!.days)).toBe(nights-1);
+  expect(h.injuries[0]!.days).toBe(1);
+  expect(t.foothold!.stock!.glowcap).toBe(3);
+  expect(t.services?.prayer).toBeUndefined();
+});
+
+it("repairs only the returning crew’s two worst pieces and respects the surface armoury quote",()=>{
+  const t=fitted("workshop");
+  t.buildings.blacksmith=2;
+  t.specialisations={blacksmith:"armoury"};
+  const sword={...stateFor(ix.item("sword")),quality:3,rune:"haste",inscription:"Pit Warden"};
+  for(const [i,wear] of [7,11,10,12].entries())t.roster[i]!.equipment.weapon=gearId({...sword,wear});
+  const crew=t.roster.slice(0,3);
+  t.dungeon.stones[5]!.damaged=true;
+  expect(stationCare(ix,t,"A",7,crew)).toEqual([]);
+  t.dungeon.stones[5]!.damaged=false;
+  expect(stationCare(ix,t,"A",7,crew)[0]).toContain("21 gold");
+  expect(t.roster.slice(0,4).map(h=>stateFor(ix.item(h.equipment.weapon!)).wear)).toEqual([7,0,0,12]);
+  expect(t.roster[1]!.equipment.weapon).toBe(gearId(sword));
+  expect(t.foothold!.stock!["iron-bands"]).toBe(3);
+  expect(t.gold).toBe(8000);
+  expect(surfaceAlternative(t,"workshop")).toContain("1 gold");
+  t.damaged.push("blacksmith");
+  expect(surfaceAlternative(t,"workshop")).toContain("2 gold");
+});
+
+it("records repairs in the saved debrief without changing the expedition or spending town stock",()=>{
+  const t=fitted("workshop");
+  const h=t.roster.find(x=>t.party.includes(x.id))!;
+  h.equipment.weapon=gearId({...stateFor(ix.item("sword")),wear:9});
+  t.orders.targetFloor=6;
+  const plain=launchAndWait(ix,setStationService(t,"workshop",false),heroNames);
+  const served=load(launchAndWait(ix,t,heroNames));
+  expect(served.lastTrip!.result).toEqual(plain.lastTrip!.result);
+  expect(served.lastTrip!.stationCare?.[0]).toContain(h.name);
+  expect(served.materials).toEqual(plain.materials);
+  expect(served.foothold!.stock!["iron-bands"]).toBe(3);
+  expect(served.roster.find(x=>x.id===h.id)!.equipment.weapon).toBe("sword");
+});
+
+it("counts only genuine unmet demand without changing patients or using surface supplies",()=>{
+  const t=fitted("infirmary");
+  t.foothold!.stock!.glowcap=0;
+  const h=t.roster[0]!;
+  expect(stationCare(ix,t,"A",6,[h])).toEqual([]);
+  h.injuries=[{id:library.injuries[0]!.id,days:9}];
+  expect(stationCare(ix,t,"A",6,[h])[0]).toContain("Out of supplies");
+  expect(h.injuries[0]!.days).toBe(9);
+  expect(load(t).foothold!.facilities!.infirmary).toMatchObject({uses:0,short:1});
+  expect(t.materials.glowcap).toBe(12);
+});
+
+it("compares actual upgraded surface care with independent underground recovery",()=>{
+  const t=fitted("barracks");
+  t.buildings.tavern=2;
+  const guest=t.roster[0]!;
+  guest.fatigue=38;
+  const bath=recoveryQuote(ix,t,"inn");
+  expect(bath.changes.find(c=>c.before.id===guest.id)?.after.fatigue).toBe(8);
+  expect(surfaceAlternative(t,"barracks")).toContain("−30");
+  stationCare(ix,t,"A",6,[guest]);
+  expect(guest.fatigue).toBe(28);
+  expect(buyCare(ix,t,"inn").gold).toBe(t.gold-bath.price);
+
+  const u=fitted("infirmary");
+  u.buildings.temple=1;
+  const patient=u.roster[0]!;
+  patient.injuries=[{id:library.injuries[0]!.id,days:8}];
+  stationCare(ix,u,"A",7,[patient]);
+  const after=patient.injuries[0]!.days;
+  const treated=buyCare(ix,u,"prayer",patient.id);
+  expect(treated.roster[0]!.injuries[0]!.days).toBe(after-2);
+  expect(treated.gold).toBe(u.gold-110);
 });

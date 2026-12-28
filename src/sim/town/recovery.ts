@@ -11,7 +11,7 @@ export function restDays(ix: Index, h: Hero, t?: TownState) {
   return Math.max(0, fatigue, ...h.injuries.map((i) => t?healingNights(ix,t,i.days):Math.ceil(i.days)));
 }
 
-const treatments = {
+export const treatments = {
   bath: { name: "Hot bath", building: "tavern", slot: "inn", price: 20, fatigue: 20, days: 0 },
   inn: { name: "Private rooms", building: "tavern", slot: "inn", price: 65, fatigue: 25, days: 0 },
   dress: { name: "First aid", building: "temple", slot: "prayer", price: 30, fatigue: 0, days: 0 },
@@ -25,6 +25,7 @@ const treatments = {
     days: 5,
   },
 } as const;
+export const fatigueRelief=(kind:Care,level:number)=>treatments[kind].fatigue+5*(level-1);
 export type Care = keyof typeof treatments;
 export function atHome(t: TownState) {
   const away = awaySet(t);
@@ -33,7 +34,7 @@ export function atHome(t: TownState) {
 
 function treated(ix: Index, h: Hero, kind: Care, level: number) {
   const { fatigue, days } = treatments[kind];
-  if (fatigue) return { ...h, fatigue: Math.max(0, h.fatigue - fatigue - 5 * (level - 1)) };
+  if (fatigue) return { ...h, fatigue: Math.max(0, h.fatigue - fatigueRelief(kind,level)) };
   const injuries = h.injuries.map((i) => ({ ...i, days: i.days - days })).filter((i) => i.days > 0);
   const result = { ...h, injuries };
   result.hp = maxHp(ix, result);

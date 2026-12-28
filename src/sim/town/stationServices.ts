@@ -1,0 +1,132 @@
+import type { MaterialCost } from "../../content/types";
+import type { Hero } from "../hero";
+import type { Index } from "../library";
+import { footholdRules, footholdStatus } from "./foothold";
+import { repairPlan, repairPrice } from "./forge";
+import { edit } from "./internal";
+import { healingBonus, healingNights, standing } from "./read";
+import { restDays, treatments, fatigueRelief } from "./recovery";
+import { TownError, type TownState } from "./state";
+
+export const facilities=["barracks","infirmary","workshop"] as const;
+export type Facility=typeof facilities[number];
+export type ServiceRecord={
+  enabled:boolean;
+  uses:number;
+  today?:number;
+  short?:number;
+  busy?:number;
+  last?:{day:number; crew:string; detail:string};
+};
+interface Project {
+  name:string;
+  gold:number;
+  days:number;
+  materials:MaterialCost;
+  supply:string;
+  benefit:string;
+}
+
+export const projects:Record<Facility,Project>={
+  barracks:{name:"Barracks",gold:1800,days:5,materials:{planks:10,"iron-bands":2},
+    supply:"planks",benefit:"Reduce fatigue by 10 for each returning crew member who would save a night of rest."},
+  infirmary:{name:"Infirmary",gold:2200,days:6,materials:{planks:8,"iron-bands":2,"deep-silver":2},
+    supply:"glowcap",benefit:"Shorten the longest injury by one night at the town’s healing rate. Leave the final night to the surface."},
+  workshop:{name:"Workshop",gold:2600,days:7,materials:{planks:8,"iron-bands":6,"deep-silver":1},
+    supply:"iron-bands",benefit:"Fully repair up to two equipped pieces with the most wear (at least 6 of 12)."},
+};
+
+export function unitName(ix:Index,id:Facility){
+  return id==="workshop"?"one set of iron bands":id==="barracks"?"one plank":"one "+ix.item(projects[id].supply).name.toLowerCase();
+}
+
+export function surfaceAlternative(t:TownState,id:Facility){
+  const building={barracks:"tavern",infirmary:"temple",workshop:"blacksmith"}[id];
+  const level=t.buildings[building]??0;
+  const status=standing(t,building)?"level "+level:level?"damaged":"unbuilt";
+  switch(id){
+    case "barracks":return `Tavern (${status}) · ${treatments.inn.price} gold for private rooms, −${fatigueRelief("inn",Math.max(1,level))} fatigue for all tired guests at home.`;
+    case "infirmary":return `Temple (${status}) · ${treatments.prayer.price} gold for full HP and −${treatments.prayer.days} days of injury severity for one patient.`;
+    case "workshop":return `Blacksmith (${status}) · ${repairPrice(t,1)} gold per point of wear. Choose individual items or repair in bulk.`;
+  }
+}
+
+export function setStationService(town:TownState,id:Facility,enabled:boolean){
+  if(town.closed||!facilities.includes(id)||!town.foothold?.facilities?.[id])
+    throw new TownError("Build this facility first.");
+  const t=edit(town);
+  t.foothold!.facilities![id]!.enabled=enabled;
+  return t;
+}
+
+export function serviceLimit(t:TownState){
+  return (t.foothold?.storeLevel??0)>=2?2:1;
+}
+
+export function availability(t:TownState,id:Facility){
+  const facility=t.foothold?.facilities?.[id];
+  if(!facility?.enabled)return "Off";
+  const supply=projects[id].supply;
+  if((t.foothold?.stock?.[supply]??0)<1)return "Out of supplies";
+  if(facility.last?.day===t.day && (facility.today??1)>=serviceLimit(t))return "Used today";
+  return "Ready";
+}
+
+// Apply only to live roster copies after trip wear, before the town repair orders run.
+export function stationCare(ix:Index,t:TownState,crew:string,depth:number,people:Hero[]){
+  const notes:string[]=[];
+  const station=t.foothold;
+  if(!station?.facilities||depth<=footholdRules.floor||!footholdStatus(ix,t).active)return notes;
+  const home=people.filter(h=>h.condition!=="dead");
+  // Treat injuries before checking whether a bunk actually saves a night.
+  for(const id of ["infirmary","barracks","workshop"] as const){
+    const service=station.facilities[id];
+    if(!service?.enabled)continue;
+    const reason=availability(t,id);
+    const ready=reason==="Ready";
+    const project=projects[id];
+    let detail="";
+    if(id==="infirmary"){
+      const patient=home.flatMap(h=>h.injuries.map(injury=>({h,injury})))
+        .sort((a,b)=>b.injury.days-a.injury.days)[0];
+      if(!patient)continue;
+      const {h,injury}=patient;
+      const nights=healingNights(ix,t,injury.days);
+      if(nights<2)continue;
+      if(ready)injury.days-=1+healingBonus(ix,t);
+      detail=h.name+" · "+ix.injury(injury.id).name+" · "+nights+" → "+(nights-1)+" nights of healing";
+    }else if(id==="barracks"){
+      const guests:string[]=[];
+      for(const h of home){
+        const fatigue=Math.max(0,h.fatigue-10);
+        const before=restDays(ix,h,t);
+        const after=restDays(ix,{...h,fatigue},t);
+        if(after>=before)continue;
+        if(ready)h.fatigue=fatigue;
+        guests.push(h.name+" "+before+" → "+after);
+      }
+      if(!guests.length)continue;
+      detail="Rest nights · "+guests.join(", ")+" · −10 fatigue each";
+    }else{
+      const parts=repairPlan(ix,t).pieces.filter(p=>home.some(h=>h.id===p.owner)).slice(0,2);
+      if(!parts.length)continue;
+      detail=parts.map(p=>{
+        const h=home.find(h=>h.id===p.owner)!;
+        if(ready)h.equipment[p.slot]=p.result;
+        return h.name+" · "+ix.item(p.result).name+" · "+p.wear+" wear repaired";
+      }).join(", ")+" · Blacksmith price "+parts.reduce((sum,p)=>sum+p.price,0)+" gold";
+    }
+    if(!ready){
+      if(reason==="Used today")service.busy=(service.busy??0)+1;
+      else service.short=(service.short??0)+1;
+      notes.push(project.name+" unavailable · "+reason);
+      continue;
+    }
+    station.stock![project.supply]! -= 1;
+    service.uses++;
+    service.today=service.last?.day===t.day?(service.today??1)+1:1;
+    service.last={day:t.day,crew,detail};
+    notes.push(project.name+" · "+detail+" · used "+unitName(ix,id));
+  }
+  return notes;
+}
