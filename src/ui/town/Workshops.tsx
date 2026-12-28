@@ -59,13 +59,15 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   const rules = ix.lib.workshops;
   const [state,filter]=useState("");
   const [search,find]=useState("");
+  const [site,chooseSite]=useState("");
   const [queues,toggle]=useState(false);
-  function reset(){filter("");find("");toggle(false);}
+  function reset(){chooseSite("");filter("");find("");toggle(false);}
   useEffect(()=>onShowTarget(target=>{
     if(/^(bench-|order-|stones-|reforge|enchantments|workshops-heading)/.test(target))reset();
   }),[]);
   const query=search.trim().toLowerCase();
   const visible=open.filter((id,i)=>{
+    if(site && site!==id)return false;
     if(state && state!==activity[i]?.state)return false;
     if(!query || ix.building(id).name.toLowerCase().includes(query))return true;
     if(queues)return town.workshops[id]?.queue.some(job=>recipeWords(ix,ix.recipe(job.recipe)).toLowerCase().includes(query));
@@ -90,6 +92,10 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
       </p>
       {!!open.length&&<section className="management-tools" aria-label="Workshop filters">
         <input type="search" aria-label="Search workshops" placeholder="Workshop or recipe" value={search} onChange={e=>find(e.target.value)}/>
+        {open.length>1&&<select aria-label="Workshop building" value={site} onChange={e=>chooseSite(e.target.value)}>
+          <option value="">All buildings</option>
+          {open.map(id=><option key={id} value={id}>{ix.building(id).name} · {town.workshops[id]?.queue.length??0} queued</option>)}
+        </select>}
         <select aria-label="Workshop status" value={state} onChange={e=>filter(e.target.value)}>
           <option value="">All workshops</option>
           {["Needs a worker","Awaiting parts","Working","Idle"].map(s=><option key={s}>{s}</option>)}
@@ -103,7 +109,7 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
         }}>Cover queues · {cover.length}</button>
         {!cover.length&&visible.some(id=>stalled.includes(ix.building(id).name))&&<span>No idle settlers available.</span>}
       </section>}
-      {open.length>1&&!query&&!state&&<nav className="draft-nav" aria-label="Jump to workshop">
+      {open.length>1&&!query&&!state&&!site&&<nav className="draft-nav" aria-label="Jump to workshop">
         {open.map((id,i)=><button key={id} onClick={()=>showFold("workshops","bench-"+id)}>
           {ix.building(id).name} · {town.workshops[id]?.queue.length??0} queued
           {activity[i]?.needsWorker?" · Needs worker":activity[i]?.waiting?" · Awaiting parts":""}

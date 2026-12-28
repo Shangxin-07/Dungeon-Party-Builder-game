@@ -305,8 +305,8 @@ export interface TownState {
   wallRecord?:Record<import("../raid").DefenceResult,number> & {damaged:number};
   damageGrade?:Record<string,number>;
   improvedShops?:string[];
-  reservation?:{week:number;deposit:number;until:number};
-  specialOrder?: {week:number; kind:"fitted"|"materials"; due:number; paid:number};
+  reservation?:{rotation?:1;week:number;deposit:number;until:number};
+  specialOrder?: {rotation?:1;week:number; kind:"fitted"|"materials"; due:number; paid:number};
   services?:import("./services").Services;
   rotationPair?:string[];
   trainingPlans?:Record<string,"class"|"preferred">;

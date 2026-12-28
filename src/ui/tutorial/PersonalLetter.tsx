@@ -18,7 +18,7 @@ import { deadlineRisk, history, mailLine, seen } from "./mail";
 
 export function ArchivedLetter({line}:{line:Line}){
   return <details>
-    <summary>Day {line.day} · {line.name} · {line.title}</summary>
+    <summary>{line.id.startsWith("leave-")&&line.id.endsWith("-last")?"Reminder · ":""}Day {line.day} · {line.name} · {line.title}</summary>
     <p className="ledger-page">{line.text}</p>
     {line.reply&&<p className="letter-receipt">Your reply · {line.reply}</p>}
   </details>;

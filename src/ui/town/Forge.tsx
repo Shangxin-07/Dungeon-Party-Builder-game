@@ -1,3 +1,4 @@
+import {Inscription} from "./ItemHistory";
 import {MaterialPreview} from "./MaterialPreview";
 import {showFold} from "../Fold";
 import {ordersFor} from "../../sim/town/delegation";
@@ -53,6 +54,7 @@ export function Forge({town,act}:Props) {
   const [action,choose] = useState("");
   const refs = atForge(ix,town);
   const ref = refs.find(x=>JSON.stringify(x)===key);
+  const bearer=ref?.slot&&town.roster.find(h=>h.id===ref.heroId);
   const gear = ref && stateFor(ix.item(ref.item));
   const options = ref ? offers(ix,town,ref) : [];
   const deal = options.find(x=>x.action===action);
@@ -78,6 +80,7 @@ export function Forge({town,act}:Props) {
     {ref && gear && <>
       {ix.item(ref.item).slot!=="accessory"&&<p className="small">Current quality · {qualities[gear.quality]}</p>}
       <Details id={ref.item}/>
+      {bearer&&ref.slot&&<Inscription key={key} town={town} h={bearer} slot={ref.slot} id={ref.item} act={act}/>}
       {ref.slot==="offhand" && <p className="small">Second weapons contribute attack and on-hit effects only.</p>}
       {deal && <>
         <p className="small">After work{ix.item(ref.item).slot!=="accessory"&&" · "+stateFor(ix.item(deal.result)).wear+"/12 wear"}</p><Details id={deal.result}/>

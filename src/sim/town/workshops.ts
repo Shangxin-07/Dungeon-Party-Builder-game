@@ -501,9 +501,11 @@ export function benchWarnings(ix:Index,t:TownState) {
     if(!worker)return [];
     const recipe=ix.recipe(job.recipe);
     const replacement=spare.sort(bySuitability(ix,t,recipe)).shift();
+    const due=t.day+Math.ceil(queueDays(ix,t,id,away)[0]!);
+    const forecast=waitingOnParts(ix,job)?" Waiting for parts.":" Current finish · day "+due+". Without cover there is no finish date until someone returns.";
     return [{id,worker,replacement,job:job.id,warning:ix.building(id).name+" · "+
       recipeWords(ix,recipe)+" pauses when "+workers.map(x=>x.name).join(", ")+
-      (workers.length===1?" leaves.":" leave.")+" Nobody will be working the bench. Progress · "+Math.floor(100*job.done/recipe.work)+"%."}];
+      (workers.length===1?" leaves.":" leave.")+" Nobody will be working the bench. Progress · "+Math.floor(100*job.done/recipe.work)+"%."+forecast}];
   });
 }
 

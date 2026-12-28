@@ -18,7 +18,7 @@ export async function managementChecks(page:Page,loadTown:(raw:string)=>Promise<
     t.records[h.id]=newRecord(t.day);
   }
   t.gold=600;t.posts={};
-  Object.assign(t.buildings,{blacksmith:2,sawmill:2,cottages:2,farm:2});
+  Object.assign(t.buildings,{market:1,blacksmith:2,sawmill:2,cottages:2,farm:2});
   t.folk={count:5,food:20,jobs:{}};
   t.materials={"iron-ore":6,timber:10};
   for(const h of t.roster)h.pack=[];
@@ -39,7 +39,19 @@ export async function managementChecks(page:Page,loadTown:(raw:string)=>Promise<
    assert(await page.locator(".management-tools:visible").first().evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    await click("Reset roster");
    await nav.getByText("Town",{exact:true}).tap();
+   await click("Market");
+   const buy=page.locator('.shop button[aria-label^="Buy "]:visible').first();
+   await buy.waitFor();
+   assert(await buy.evaluate(e=>{
+     const r=document.createRange();
+     r.selectNodeContents(e);
+     return r.getClientRects().length===1&&document.documentElement.scrollWidth<=innerWidth;
+   }));
+   await nav.getByText("Town",{exact:true}).tap();
    await click("Workshops");
+   await page.getByLabel("Workshop building").selectOption("blacksmith");
+   assert.equal(await page.locator(".workshop:visible").count(),1);
+   await click("Reset workshops");
    await page.getByLabel("Search workshops").fill("iron bands");
    await click("Queues only");
    assert.equal(await page.locator(".workshop:visible").count(),1);
