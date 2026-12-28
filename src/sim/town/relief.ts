@@ -58,7 +58,7 @@ export function fillLoss(ix:Index,town:TownState,slot:number,from:string,to:stri
   if (file.deputy === from) delete file.deputy;
   const gear = town.bodies.find(b=>b.hero.id===from)?.gear;
   if (inherit && gear) {
-    for (const slot of ["weapon","armor","offhand"] as const) {
+    for (const slot of ["weapon","armor","offhand","accessory"] as const) {
       const item = gear[slot];
       const h = t.roster.find(x=>x.id===to)!;
       if (item && t.stash.includes(item) && !h.equipment[slot] && ix.item(item).slot===slot)

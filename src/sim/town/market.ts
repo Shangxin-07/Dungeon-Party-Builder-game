@@ -1,3 +1,4 @@
+import {recordItem} from "./itemHistory";
 /**
  * Buying, selling and restocking at the Market.
  */
@@ -20,6 +21,8 @@ export function buy(ix: Index, town: TownState, itemId: string): TownState {
 export function sell(ix: Index, town: TownState, itemId: string): TownState {
   const t = edit(town);
   takeFromStash(t, itemId);
+  const history=recordItem(ix,t,ix.item(itemId),"From the store room");
+  if(history)history.end={day:t.day,action:"Sold"};
   book(t, "sold", sellPrice(ix, ix.item(itemId), haggler(ix, t).bonus));
   return t;
 }

@@ -1,3 +1,4 @@
+import {recordItem} from "./itemHistory";
 import {fittings,fits} from "../fittings";
 import { armourRunes, forgeable, smithable, gearId, qualities, stateFor, weaponRunes, type Gear } from "../equipment";
 import type { EquipSlot, Hero } from "../hero";
@@ -128,6 +129,7 @@ export function trophies(ix:Index,t:TownState,kills:string[]) {
     if (relic && !t.sceneCounts?.["relic-"+relic]) {
       (t.sceneCounts??={})["relic-"+relic]=1;
       t.stash.push(relic);
+      recordItem(ix,t,ix.item(relic),"Won from "+m.name);
       news(t,m.name+" fell. "+ix.item(relic).name+" is in the store room.","good");
     }
   }

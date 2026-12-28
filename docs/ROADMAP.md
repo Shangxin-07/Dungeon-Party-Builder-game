@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.115 · Specialist workshops and deep expeditions** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.116–120 · Named weapons, artefacts and inheritance**
+**M13.120 · Named weapons and artefacts** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.121–125 · Specialist traders, commissions and rare materials**
 
 ## M13 · A Guild That Endures
 
@@ -307,13 +307,24 @@ Each rune costs one part and four iron ore in addition to the inscription price.
 
 **Next playtest.** Compare keeping a shield or class weapon equipped with giving up an accessory. Track actual rune hits, the cost of replacing a rune and whether the crew still uses its older equipment below the Coalstone.
 
+### M13.116–120 · Named weapons and artefacts · Complete
+
+| M13 | What the guild remembers |
+|---|---|
+| 116 | Name one equipped, forgeable weapon at home. Identical copies stay ordinary. Naming is free, permanent and gives no combat bonus. |
+| 117 | Record who named it or which foe yielded a legendary artefact. Preserve the record through wear, repair, reforging and enchantment. |
+| 118 | Count trips and deepest floor per bearer. Credit the crew for its first shard-bearer victory with the item and record recovery from the dungeon. |
+| 119 | Choose who inherits a fallen or retired hero’s gear. Show the previous bearer before equipping and mark the handover in the news and diaries. |
+| 120 | Review past and present items on the hero’s History page. Protect them from automatic kit swaps and confirm sale or salvage. |
+
+Records begin at naming, acquisition or the first recorded use of an existing artefact. Older saves keep their equipment without invented expeditions. A name stays in the guild records after sale or salvage. Raising the previous bearer leaves the heir’s equipment untouched.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Wealth, equipment and lives |
 |---|---|
-| 116–120 | Give named weapons and artefacts histories, previous owners and inheritance. |
 | 121–125 | Test specialist traders, commissions and rare materials against the cost of surviving a bad week. |
 | 126–130 | Track repetition across declined recruits and gear request headings. Stagger deferred raises, suppers and recurring contracts. |
 | 131–135 | Develop friendships, rivalries, estrangement and reconciliation over long careers. |

@@ -1,3 +1,4 @@
+import {recordKitTrip} from "./itemHistory";
 /**
  * Lost below (M7.02, DESIGN.md §17.3): a party that fell or holed up, and
  * what the town hears of it, when, and from whom. See launch.ts.
@@ -119,6 +120,7 @@ export function hearOfLoss(
     site.heard = t.day;
     site.unknown = knowWhere ? undefined : true;
   }
+  recordKitTrip(ix,t,o.party.filter(h=>!result.deserters?.some(d=>d.id===h.id)),how==="given-up"?0:result.deepestFloor);
   const kills = heroKills(o.party, result);
   const floor = site?.floor ?? result.deepestFloor;
   const members = new Set([...o.heroes, ...o.porters]);

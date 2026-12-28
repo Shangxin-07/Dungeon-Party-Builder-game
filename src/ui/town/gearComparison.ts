@@ -1,3 +1,4 @@
+import {inheritance} from "../../sim/town/itemHistory";
 import {knownAbilities} from "../../sim/abilities";
 import {baseDerived,resistance} from "../../sim/stats";
 import {DERIVED,STATS} from "../../content/types";
@@ -22,9 +23,12 @@ export function gearOptions(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
   }
   const spare=t.stash.filter(id=>ix.item(id).slot===slot);
   if(slot==="offhand")spare.push(...offhandChoices(ix,t,h));
-  for(const id of new Set(spare))if(id!==old)choices.push({
-    itemId:id,label:"Equip · "+ix.item(id).name+(ix.item(id).gear?.wear?" · "+ix.item(id).gear!.wear+" wear":""),gold:0,apply:town=>equip(ix,town,h.id,id,slot)
-  });
+  for(const id of new Set(spare))if(id!==old){
+    const previous=inheritance(t,ix.item(id),h.id);
+    choices.push({
+    itemId:id,label:(previous?"Inherit from "+previous.name+" · ":"Equip · ")+ix.item(id).name+(ix.item(id).gear?.wear?" · "+ix.item(id).gear!.wear+" wear":""),gold:0,apply:town=>equip(ix,town,h.id,id,slot)
+    });
+  }
   if(!t.camp)for(const id of shopStock(ix,t)){
     const item=ix.item(id);
     if(item.slot!==slot||id===old||spare.includes(id))continue;

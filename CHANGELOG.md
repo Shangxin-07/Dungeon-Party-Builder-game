@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.116–120 · Named weapons and artefacts
+
+- Open **Gear → Name this weapon** at home to name a forgeable weapon for free. The name is permanent and follows that copy through the forge.
+- Open **History → Weapons and artefacts** to see who carried each piece, how deep they went and which shard bearer their crew defeated first.
+- Choose an heir when replacing a fallen hero or equip a retired hero’s keepsake from storage. The handover appears in the diary and guild news. Kit out leaves these items alone, and the Market asks before selling or salvaging one.
+
 ## M13.111–115 · Specialist workshops and deep expeditions
 
 - Make Ward Keys at the Blacksmith, Split Prisms at the Sawmill and Rime Paste at the Apothecary. Reserve a part for an accessory or queue it directly from a master rune preview.

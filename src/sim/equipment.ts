@@ -13,13 +13,16 @@ export const stateFor = (i:ItemDef):Gear => i.gear ?? {
   base:i.baseWeapon ?? i.id, quality:1, material:"plain", rune:i.enchantment?.id ?? "none", wear:0
 };
 
+// The optional sixth field identifies one named weapon across every workshop change.
+export const validInscription=(s:string)=>s.length<=24 && /^[\p{L}\p{N}][\p{L}\p{M}\p{N} ’'-]*$/u.test(s) && s===s.trim();
+
 // Canonical IDs keep the old save and inventory format. Resolve combinations lazily.
 export function gearId(g:Gear) {
-  if (g.quality===1 && g.material==="plain" && !g.wear) {
+  if (!g.inscription && g.quality===1 && g.material==="plain" && !g.wear) {
     if (g.rune==="none") return g.base;
     if (![...weaponRunes,...armourRunes].includes(g.rune)) return g.base+"-rune-"+g.rune;
   }
-  return [g.base,g.quality,g.material,g.rune,g.wear].join("~");
+  return [g.base,g.quality,g.material,g.rune,g.wear,g.inscription].filter(v=>v!==undefined).join("~");
 }
 
 export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
@@ -28,11 +31,13 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
     if (!id.includes("~")) return lookup(id);
     const cached = cache.get(id);
     if (cached) return cached;
-    const [base="",q,material="",rune="",w] = id.split("~");
+    const [base="",q,material="",rune="",w,inscription] = id.split("~");
     const raw = lookup(base);
     const weapon = raw.slot==="weapon";
     const quality = Number(q), wear = Number(w);
-    const gear = {base,quality,material,rune,wear};
+    const gear = {base,quality,material,rune,wear,...(inscription ? {inscription} : {})};
+    if (inscription && (!weapon || raw.tags.includes("legendary") || !validInscription(inscription)))
+      throw new Error("Invalid weapon inscription");
     const enchantment = weapon ? lib.enchantments.find(e=>e.id===rune) : undefined;
     const fitting=fittings.find(f=>f.id===material);
     const allowedMaterial=fitting ? fits(raw,fitting) : material==="plain" || treatments.includes(material);
@@ -103,7 +108,7 @@ export function itemLookup(lib:Library, lookup:(id:string)=>ItemDef) {
     const treatment = material!=="plain" && (fitting?.name ?? title(material));
     const treated = treatment && /^(Iron|Silver)\b/.test(raw.name)
       ? raw.name+" ("+treatment+" finish)" : [treatment,raw.name].filter(Boolean).join(" ");
-    const name = [quality!==1 && qualities[quality],treated,rune!=="none" && "of "+(enchantment?.name??title(rune)),
+    const name = [inscription && inscription+" ·",quality!==1 && qualities[quality],treated,rune!=="none" && "of "+(enchantment?.name??title(rune)),
       wear>=12?"(battered)":wear>=6?"(worn)":""].filter(Boolean).join(" ");
     const item = {...raw,id,name,passives,gear,enchantment,baseWeapon:weapon?base:undefined};
     cache.set(id,item);

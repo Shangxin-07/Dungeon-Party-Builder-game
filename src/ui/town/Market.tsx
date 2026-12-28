@@ -1,3 +1,6 @@
+import {StoredHistory} from "./ItemHistory";
+import {historyKey} from "../../sim/town/itemHistory";
+import {askConfirm} from "../Confirm";
 import { useLayoutEffect, useRef } from "react";
 /**
  * The Market: buy, sell and haggle. The store room is here too, and with a
@@ -107,12 +110,17 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                 {stash.map(([id, n]) => {
                   const item = ix.item(id);
                   const salvage = salvageOf(ix, town, id);
+                  const dispose=async(action:"Sell"|"Salvage")=>{
+                    if(historyKey(item)&&!await askConfirm({message:action+" "+item.name+"? Its history will remain, but the guild will lose the item permanently.",danger:true,ok:action}))return;
+                    act(t=>action==="Sell"?sell(ix,t,id):salvageStash(ix,t,id));
+                  };
                   return (
                     <tr key={id}>
                       <td>
                         <ItemIcon id={id} size={24} />
                         {item.name}
                         {n > 1 ? ` ×${n}` : ""}
+                        <StoredHistory town={town} id={id}/>
                         <div className="muted small">{describeItem(item)}</div>
                       </td>
                       <td>
@@ -120,7 +128,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                           type="button"
                           className="btn"
                           aria-label={`Sell for ${sellPrice(ix, item, haggle.bonus)} gold · ${item.name}`}
-                          onClick={() => act((t) => sell(ix, t, id))}
+                          onClick={()=>dispose("Sell")}
                         >
                           Sell for {sellPrice(ix, item, haggle.bonus)}
                         </button>
@@ -132,7 +140,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                               className="btn"
                               aria-label={`Salvage ${item.name} for ${materialWords(ix, salvage)}`}
                               title="Break it down at the Blacksmith"
-                              onClick={() => act((t) => salvageStash(ix, t, id))}
+                              onClick={()=>dispose("Salvage")}
                             >
                               Salvage: {materialWords(ix, salvage)}
                             </button>

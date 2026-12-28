@@ -157,7 +157,7 @@ export interface EnchantmentDef {
 }
 
 export interface ItemDef {
-  gear?: {base:string; quality:number; material:string; rune:string; wear:number};
+  gear?: {base:string; inscription?:string; quality:number; material:string; rune:string; wear:number};
   baseWeapon?: string;
   enchantment?: EnchantmentDef;
   id: string;

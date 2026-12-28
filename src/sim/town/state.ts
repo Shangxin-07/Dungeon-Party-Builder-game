@@ -295,6 +295,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  itemHistories?: Record<string,import("./itemHistory").ItemHistory>;
   fieldwork?: { returns: Record<number,number>; reports: string[] };
   safety?:import("./safety").Plan;
   civilianLosses?:import("./breach").Loss[];

@@ -1,3 +1,4 @@
+import {recordItem} from "./itemHistory";
 /**
  * The haul in the debrief (M7.03, DESIGN.md §17.4). Coins go straight to the
  * purse and materials to the store, as before, but everything else a party
@@ -174,6 +175,8 @@ export function salvageStash(ix: Index, town: TownState, itemId: string): TownSt
     );
   const t = edit(town);
   takeFromStash(t, itemId);
+  const history=recordItem(ix,t,ix.item(itemId),"From the store room");
+  if(history)history.end={day:t.day,action:"Salvaged"};
   addMaterials(t, out);
   return t;
 }

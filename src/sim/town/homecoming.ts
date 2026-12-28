@@ -1,3 +1,4 @@
+import {recordKitTrip,recordItem} from "./itemHistory";
 import {recogniseReturn} from "./distinctions";
 import {ARCHIVE_LIMIT, archiveTrip} from "../replayArchive";
 import { rememberLineup } from "./lineup";
@@ -150,6 +151,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   sealHome(ix, t, o);
   stoneNews(ix, t, o);
   coreNews(ix, t, o);
+  recordKitTrip(ix,t,party,result.deepestFloor,{kills:result.kills,crew:o.name});
   const kills = heroKills(party, result);
   // Every kill teaches the Library a little (M7.07).
   learnFromKills(ix, t, result.kills);
@@ -219,6 +221,10 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     gold: tally.gold + hiddenGold,
   };
   t.stash.push(...recovered.map((h) => h.item));
+  for(const find of recovered){
+    const history=recordItem(ix,t,ix.item(find.item),"Recovered by "+o.name);
+    if(history)history.recovered=t.day;
+  }
   t.scavenged = t.scavenged.filter((g) => !result.gearTaken.includes(g.id));
   bringIntel(ix, t, o);
   recordSightings(ix, t, o);
