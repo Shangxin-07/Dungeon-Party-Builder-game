@@ -211,9 +211,9 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
     const window=returnWindow(ix,t,walk);
     const walkDays=usualDays(ix,t.orders,0,camp,false);
     const ordinary=usualDays(ix,{...t.orders,clearPercent:undefined,bearer:undefined},ride.lift,camp,ride.emergency);
-    reasons.push("Expected home day "+window.due+" for search planning"+(ride.lift?" · walking instead, day "+(t.day+walkDays):"")+
+    reasons.push(window.text+" Expected home day "+window.due+" for search planning"+(ride.lift?" · walking instead, day "+(t.day+walkDays):"")+
       (t.orders.clearPercent||t.orders.bearer?" · without the hunt, day "+(t.day+ordinary):"")+
-      ". "+window.text+" Search from day "+(window.due+1)+" if overdue."+
+      ". Search from day "+(window.due+1)+" if overdue."+
       (reserve.length?" Fit reserve now · "+reserve.map(h=>h.name).join(", ")+".":""));
   }
   if(walk&&floor===1&&ride.depth)reasons.push("Walking · no fare or winch wear.");

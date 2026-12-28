@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.175a–175z · After the long campaign
+
+- Roster and Workshops show how many heroes can actually pack from stores and let you isolate a single workshop. Look for qualified settlers without jobs and check which finish date a departing worker puts at risk. The Market Buy button stays on one line.
+- Journal and Inbox group routine offers and training reminders. Family emergencies appear near Next day, leave reminders are labelled, and several requests for equipment share a crew review. Heroes have more ways to ask for a raise.
+- Prepare expedition links refusals to Readiness, leads with the expected travel window and explains which Challenge and seal orders a saved crew will omit. Library shard searches name the creatures to study.
+- Specialists rotate through twelve equipment combinations each. Review the price and remaining gold before buying. Older deposits and commissions keep the gear originally promised.
+- Town services show when first aid saves no rest, let you name eligible equipped weapons at the forge and list veterans at twice their retirement target. The guild record distinguishes attacks past the wall from holds at the wall.
+- Campaign benchmarks now include eleven-hero guardian trials. Combat, raid strength and gold payouts remain unchanged.
+
 ## M13.171–175 · Managing a large guild
 
 - **Guild → Roster** can search names and classes, narrow results by status, alignment or crew, and show a compact list. Tap a portrait row to inspect the full sheet. Apply saved plans or preview packing supplies for matching heroes at home. Packing uses stores in hiring order and spends no gold.

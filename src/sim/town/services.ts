@@ -51,12 +51,23 @@ export function fieldRepair(ix:Index,town:TownState,id:string){
 export function specialist(ix:Index,t:TownState){
   return stockFor(ix,Math.floor((t.day-1)/7));
 }
-function stockFor(ix:Index,week:number){
+function stockFor(ix:Index,week:number,rotate=true){
   const stock=[
     {name:"Abbey armourer",base:"silvered-mace",rune:"precision",price:780,finish:"swift",premium:250,floor:3,material:"votive-silver",quantity:2,cost:240,use:"Channelled weapons or Medic’s accessories"},
     {name:"Shield caravan",base:"scale-mail",rune:"renewal",price:960,finish:"riveted",premium:380,floor:2,material:"fang-steel",quantity:1,cost:195,use:"Weighted weapons"},
     {name:"Rune cutter",base:"iron-staff",rune:"haste",price:880,finish:"channelled",premium:440,floor:5,material:"deep-silver",quantity:1,cost:340,use:"Grounded armour, Channelled weapons or gate upgrades"}
   ][week%3]!;
+  // A trader returns every three weeks. Rebuild the original offer for old receipts.
+  const visit=rotate?Math.max(0,Math.floor(week/3)-1):0;
+  const variants=[
+    ["silvered-mace","silver-sword","iron-sword"],
+    ["scale-mail","bone-mail","chainmail"],
+    ["iron-staff","mace","staff"]
+  ][week%3]!;
+  stock.base=variants[visit%variants.length]!;
+  const runes=week%3===1?["renewal","winter","antidote","ward"]:
+    week%3===0?["precision","haste","embers","thirst"]:["haste","embers","thirst","precision"];
+  stock.rune=runes[visit%runes.length]!;
   const item=gearId({...stateFor(ix.item(stock.base)),quality:3,rune:stock.rune});
   return {...stock,item,week};
 }
@@ -69,8 +80,8 @@ export function quietWeek(ix:Index,t:TownState){
 }
 
 type SpecialKind=NonNullable<TownState["specialOrder"]>["kind"];
-function consignment(ix:Index,week:number,kind:SpecialKind){
-  const shop=stockFor(ix,week);
+function consignment(ix:Index,week:number,kind:SpecialKind,rotate=true){
+  const shop=stockFor(ix,week,rotate);
   const item=kind==="fitted"?gearId({...stateFor(ix.item(shop.item)),material:shop.finish}):undefined;
   const label=item?ix.item(item).name:shop.quantity+" × "+ix.item(shop.material).name;
   return {shop,item,label,price:item?shop.price+shop.premium:shop.cost};
@@ -96,14 +107,14 @@ export function placeTrade(ix:Index,town:TownState,kind:SpecialKind,week:number)
   const t=edit(town);
   book(t,"trade",-q.price);
   (t.services??={}).purchase=week;
-  t.specialOrder={week,kind,due:q.due,paid:q.price};
+  t.specialOrder={rotation:1,week,kind,due:q.due,paid:q.price};
   news(t,q.shop.name+" · "+q.label+" ordered for "+q.price+" gold. Due day "+q.due+".","story");
   return t;
 }
 
 export function pendingTrade(ix:Index,t:TownState){
   const r=t.specialOrder;
-  if(r)return {...consignment(ix,r.week,r.kind),...r};
+  if(r)return {...consignment(ix,r.week,r.kind,r.rotation===1),...r};
 }
 
 function deliverTrade(ix:Index,t:TownState){
@@ -130,14 +141,14 @@ export function reserveItem(ix:Index,town:TownState){
   const t=edit(town);
   book(t,"trade",-deposit);
   (t.services??={}).purchase=shop.week;
-  t.reservation={week:shop.week,deposit,until};
+  t.reservation={rotation:1,week:shop.week,deposit,until};
   news(t,ix.item(shop.item).name+" reserved. Pay "+(shop.price-deposit)+" gold by day "+until+".","story");
   return t;
 }
 export function heldItem(ix:Index,t:TownState){
   const r=t.reservation;
   if(!r)return;
-  const shop=stockFor(ix,r.week);
+  const shop=stockFor(ix,r.week,r.rotation===1);
   const balance=shop.price-r.deposit;
   const blocked=t.closed||t.camp||!standing(t,"market")?"Needs a working Market":
     t.day>r.until?"Expired":t.gold<balance?"Short of gold":undefined;

@@ -126,7 +126,7 @@ export function researchTopics(ix: Index, town: TownState): Topic[] {
     if (source.kind !== "library" || !shardStudyOpen(ix, town, id)) continue;
     shards.push({
       id: `shard:${id}`,
-      name: shardLabel(ix,source.floor,set.item,set.floor),
+      name: shardLabel(ix,source.floor,set.item,set.floor,source.monsters),
       kind: "shard",
       points: town.shards[id]?.points ?? 0,
       need: source.points,
@@ -205,7 +205,7 @@ export function studyOptions(ix:Index,t:TownState,topics=researchTopics(ix,t)){
         (evidence.count>=3?" · investigate below":"");
       return (monsterTier(ix,t,m)?"Study ":"Encounter ")+name;
     });
-    const name=shardLabel(ix,source.floor,set.item,set.floor);
+    const name=shardLabel(ix,source.floor,set.item,set.floor,source.monsters);
     options.push({topic:{id:"shard:"+id,name,kind:"shard",points:t.shards[id]?.points??0,
       need:source.points,done:false,unlocks:source.hint},label:name,prerequisites,blocked:missing.join(" · ")});
   }
@@ -455,7 +455,8 @@ export function investigateReports(ix:Index,t:TownState,id:string){
   return next;
 }
 
-function shardLabel(ix:Index,floor:number,item:string,seal:number){
-  if(floor!==seal)return "Search floor "+floor+" · "+ix.floor(floor).name+" · "+ix.item(item).name+" for the floor "+seal+" seal";
-  return ix.floor(floor).name+" · floor "+floor+" · Search for "+ix.item(item).name;
+function shardLabel(ix:Index,floor:number,item:string,seal:number,monsters:readonly string[]){
+  const label=floor!==seal? "Search floor "+floor+" · "+ix.floor(floor).name+" · "+ix.item(item).name+" for the floor "+seal+" seal":
+    ix.floor(floor).name+" · floor "+floor+" · Search for "+ix.item(item).name;
+  return label+" · "+monsters.map(m=>ix.monster(m).name).join(" + ");
 }

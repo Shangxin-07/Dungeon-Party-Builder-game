@@ -51,16 +51,27 @@ export { clerkName, clerkNames } from "../../sim/town/clerk";
 export const ledgerFor = (t: TownState): Ledger => t.advisor ??
   { seed: t.seed, dismissed: {}, journal: [] };
 
+// Group routine notices independently of the advisor's generated name.
+export function noticeGroup(line:Pick<Line,"id">){
+  return /^(perks|offers)-/.test(line.id)?
+    (line.id.startsWith("perks-")?"Training":"Offers"):undefined;
+}
+
 export function note(book: Ledger, line: Line, dismiss = false): Ledger {
-  // A level-up reminder is one changing list, even when several heroes train.
+  // Keep the latest administrative list for the day. Never replace a recorded reply.
   const perks=line.id.startsWith("perks-");
-  const journal=perks?book.journal.filter(l=>l.day!==line.day||!l.id.startsWith("perks-")):book.journal;
+  const group=noticeGroup(line);
+  const journal=group?book.journal.filter(l=>l.reply||l.day!==line.day||noticeGroup(l)!==group||
+    l.id.startsWith("offers-soon-")!==line.id.startsWith("offers-soon-")):book.journal;
   const previous = journal.at(-1);
   const once=/^(crew|bond|tribute|letter|tale|reflect)-/.test(line.id);
   const same=journal.some(l=>l.id===line.id && l.text===line.text &&
     (once || l.day===line.day || (!perks && l===previous && l.title===line.title)));
+  // Leave room for stories even when the guild trains someone every morning.
+  const entries=same?journal:[...journal,line];
+  const excess=group?entries.filter(l=>!l.reply&&noticeGroup(l)===group).slice(0,-6):[];
   return { ...book,
-    journal: same ? journal : [...journal,line].slice(-80),
+    journal: entries.filter(l=>!excess.includes(l)).slice(-80),
     dismissed: dismiss ? {...book.dismissed, [line.id]: line.day} : book.dismissed };
 }
 
@@ -76,6 +87,11 @@ function payWords(h:Hero,t:TownState){
     ?["I’m worth ","I want ","You can bloody well afford ","My price is ","I’m done working cheap. Make it ","The pit can keep its bloody praise. I’ll take ","I’ve done my bloody share. Add ","I know what the others earn. I want ","Save the speech and give me "]
     :h.alignment==="good"?["Could we manage ","I’ve taken on more work. Could I ask for ","Could I have ","Can we find room in the books for ","When you settle the next accounts, could you allow me ","Could we put my training to work for ","I’m saving for home. Could I earn ","Would my extra shifts cover ","Could we stretch to "]
     :["I’ve checked the going rate. How about ","Can we agree on ","Could we settle on ","Could you spare ","I’d like to revise my terms. How about ","I’ve done the figures. Can you manage ","With my experience, would you consider ","For the next contract, how about ","Shall we raise my rate by "];
+  lines.push(...(h.alignment==="evil"
+    ?["My bloody neck’s worth ","Keep your medal. Pay me ","I’m taking the risks. Make it ","You can find room in that purse for ","If you want me back down there, I want ","Save us both the haggling. Add "]
+    :h.alignment==="good"
+    ?["Would it leave enough for everyone if I took ","Could you put me down for ","Is there room after the others are paid for ","Could you see your way to ","I’d like to put a little aside. Could we agree on ","When the crew’s paid, could I ask for "]
+    :["Could you amend my contract to give me ","What would you say to ","My reckoning comes to ","Can we pencil in ","I’d like the books to show ","At the next reckoning, could you add "]));
   return lines[(t.records[h.id]?.payLine??ask.day)%lines.length]+amount+(h.alignment==="evil"?".":"?");
 }
 
@@ -99,7 +115,7 @@ export function decisions(ix:Index,t:TownState,queue:Speech[]){
       raise?t.day+ix.lib.town.raises.patienceDays-(raise.waited??0)-1:undefined);
     if(!(due!==undefined||(m.priority==="urgent"&&m.action)||m.id.startsWith("tale-")||m.request||m.leave||m.evening||m.investigation||m.trailId||m.tribute||m.letter||raise||m.id.startsWith("perks-")||m.id.startsWith("reflect-")))return [];
     return [{key:decisionKey(m),m,due,paused,rank:due??(m.priority==="urgent"?t.day:Infinity)}];
-  }).sort((a,b)=>a.rank-b.rank||Number(b.m.priority==="urgent")-Number(a.m.priority==="urgent"));
+  }).sort((a,b)=>a.rank-b.rank||Number(b.m.leave?.kind==="family")-Number(a.m.leave?.kind==="family")||Number(!!b.m.leave)-Number(!!a.m.leave)||Number(b.m.priority==="urgent")-Number(a.m.priority==="urgent"));
   const seen=new Set<string>();
   return rows.filter(row=>!seen.has(row.key)&&seen.add(row.key));
 }
@@ -120,6 +136,18 @@ export function morningMessages(ix:Index,t:TownState){
   const saved=speechCache.get(t);
   if(saved?.ix===ix)return saved.messages;
   const messages=conversations(ix,t);
+  const kit=messages.filter(m=>m.id.startsWith("gear-"));
+  if(kit.length>1){
+    const first=messages.indexOf(kit[0]!);
+    for(const m of kit)messages.splice(messages.indexOf(m),1);
+    messages.splice(first,0,{
+      id:"kit-review-"+t.orders.targetFloor+"-"+kit.map(m=>m.hero!.id).join("-"),
+      priority:"request",title:"Crew equipment · "+kit.length+" heroes · floor "+t.orders.targetFloor,
+      text:kit.map(m=>m.hero!.name+" · "+m.title.split(" · ").slice(1).join(" · ")).join(" / ")+
+        ". "+kit[0]!.hero!.name+" · “"+kit[0]!.text+"”",
+      action:jump("Compare crew equipment","party","party-kit")
+    });
+  }
   speechCache.set(t,{ix,messages});
   return messages;
 }

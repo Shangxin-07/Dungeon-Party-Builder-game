@@ -983,14 +983,17 @@ export function TownBar({
  * last one; pressing it then asks first, unless the player switched that off.
  */
 function NextDay({ town, idle, onNextDay }: { town: TownState; idle: boolean; onNextDay: () => void }) {
-  const warnings=town.camp||town.closed?[]:mailbox(ix,town).tasks.flatMap(({m,due})=>{
+  const tasks=town.camp||town.closed?[]:mailbox(ix,town).tasks;
+  const family=tasks.find(d=>d.m.leave?.kind==="family"&&d.due!==undefined&&d.due<=town.day+1);
+  const warnings=tasks.flatMap(({m,due})=>{
     if(due===undefined||due>town.day)return [];
     const risk=deadlineRisk(town,m);
-    return risk?[m.hero!.name+" · "+risk]:[];
+    return risk?[m.hero!.name+(m.leave?.kind==="family"?" · Family emergency":"")+" · "+risk]:[];
   });
   return (
     <span className="next-day">
-      {!!warnings.length&&<button className="link warn" onClick={()=>openInbox()}>Personal deadlines today · {warnings.length}</button>}
+      {family?<button className="btn warn" onClick={()=>openInbox("Decisions")}>{family.m.hero?.name} · Family emergency · {family.due===town.day?"today":"tomorrow"}{warnings.length>(family.due===town.day?1:0)?" · "+warnings.length+(warnings.length===1?" deadline today":" deadlines today"):""}</button>:
+        !!warnings.length&&<button className="link warn" onClick={()=>openInbox("Decisions")}>Personal deadlines today · {warnings.length}</button>}
       <button
         type="button"
         className={`btn${idle ? " btn-idle" : ""}`}

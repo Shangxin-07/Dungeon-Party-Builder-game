@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.175 · Roster and workshop management** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.176–180 · Underground foothold**
+**M13.175z · [Campaign follow-up](M13.175z.md)** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.176–180 · Underground foothold**
 
 ## M13 · A Guild That Endures
 
@@ -459,6 +459,18 @@ This comparison starts on dungeon night 100 with five open floors, no blessings 
 | 174 | Preview named civilian cover for visible stalled queues. Prefer specialists and protect apprentices, teachers and existing assignments. Offer daily cover as a separate opt-in under Delegation. |
 | 175 | Check saved and stale assignments, cancelled orders, release of temporary staff, event holds and [30-hero controls](../scripts/managementChecks.ts) from 320px to 4K. |
 
+### M13.175a–z · Campaign follow-up
+
+| M13.175 | Delivered |
+|---|---|
+| a–d | Keep Market Buy together, select one workshop, suggest compact roster view and reduce laptop toolbar and advisor space. |
+| e–h | Remove portrait studies from the roster, count actual packs, group administrative prompts and keep six recent unanswered reminders per category. |
+| i–m | Surface urgent family leave, link refusals to Readiness, combine kit requests, vary pay dialogue and identify last-day leave reminders. |
+| n–q | Explain one-trip orders when saving, distinguish shard studies by creature, confirm specialist purchases and rotate equipment while honouring earlier orders. |
+| r–u | Spell out HP-only care, label attacks past the wall, forecast stalled orders and identify qualified settlers without jobs. |
+| v–x | Offer weapon naming at the forge, identify veterans at twice their trip target and show the travel window before search timing. |
+| y–z | [Compare cash, raids, cargo and guardian fights](M13.175z.md). Check trader compatibility, journal retention, equipment prompts and six viewport sizes. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
@@ -466,20 +478,20 @@ Each row is a five-milestone batch. Treat examples as candidates to test. Preser
 | M13 | Settlement and optional underground outpost |
 |---|---|
 | 176–180 | Prototype an optional foothold on secured floor 5 after the Hearthstone. Keep the surface guild essential. |
-| 181–185 | Plan construction, caches, transport and storage below ground. |
-| 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. |
+| 181–185 | Plan construction, caches, transport and storage below ground. Price optional long-term projects against the day 400 surplus. |
+| 186–190 | Test barracks, an infirmary and a workshop against surface recovery and repairs. Compare surface building upgrades and demand for specialist services. |
 | 191–195 | Balance staffing, supply consumption and defence duties. |
 | 196–200 | Explore a second Mine Cage, messages and emergency links to town. |
-| 201–205 | Let volunteers and specialists settle below permanently. |
+| 201–205 | Let volunteers and specialists settle below permanently. Review renown beyond the last rank, succession and gifts that matter to individual veterans. |
 | 206–210 | Follow isolation, morale and separation from family. |
-| 211–215 | Test raids, broken supply lines, rescues and evacuation. |
+| 211–215 | Test raids, broken supply lines, rescues and evacuation. Tie pressure to access and neglected threats. Keep forecasts, patrols and defence improvements meaningful even after day 200. Avoid a calendar penalty for cautious guilds. |
 | 216–220 | Add archaeological discoveries and personal stories tied to exploration. |
-| 221–225 | Compare trade, risk and campaign pace with and without an outpost. |
+| 221–225 | Compare trade, risk and campaign pace with and without an outpost. Measure surplus after discretionary purchases and protect early payroll. |
 
 | M13 | Endings and release |
 |---|---|
-| 226–230 | Review the Hearthstone on 5, Coalstone on 7 and Emberstone on 10 as distinct campaign goals. |
-| 231–235 | Develop advanced boss encounters, decisions and consequences after each ending. |
+| 226–230 | Review the Hearthstone on 5, Coalstone on 7 and Emberstone on 10 as distinct campaign goals. Explore an optional 30–60 day Long Peace after mending with family and pension outcomes, and a separate path for binding. |
+| 231–235 | Develop advanced boss encounters, decisions and consequences after each ending. Test floors 6–8 and tactical counters for large crews alongside six-hero survival. |
 | 236–240 | Run combined simulations across combat, command, settlements, wealth and personal lives. |
 | 241–245 | Check accessibility, performance, compatibility with older campaigns and narrative continuity. |
 | 246–250 | Play natural campaigns to floor 10, review release risks and update player guidance and records. |

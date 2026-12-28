@@ -114,6 +114,7 @@ function Treatment({
                     healingNights(ix,town,i.days-q.days) +
                     "d",
                 )}
+              {q.kind==="dress"&&from===to&&<strong className="warn"> · +{after.hp-h.hp} HP only · no earlier departure</strong>}
               {" · Nights of rest " + from + " → " + to}
             </div>
           ))}

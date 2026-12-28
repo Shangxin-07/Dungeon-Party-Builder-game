@@ -211,6 +211,16 @@ function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warn
 const draftSteps=["Crew","Orders","Equipment","Readiness","Depart","Saved"] as const;
 type DraftStep=typeof draftSteps[number];
 
+function oneTrip(t:TownState){
+  const o=t.orders;
+  return o.bearer?"Challenge "+(bearerTrails(ix,t,o.targetFloor).find(row=>row.id===o.bearer)?.name??"the shard-bearer"):o.stone||o.seal?"Seal the stairs":"";
+}
+async function saveNew(town:TownState,act:Act){
+  const order=oneTrip(town);
+  if(order&&!await askConfirm({message:order+" applies to this trip only. Saved crews leave without this order. Select it again under Orders before sending.",ok:"Save without order"}))return;
+  act(t=>t===town?addParty(ix,t):t);
+}
+
 async function reviewUpdate(town:TownState,slot:number,act:Act){
   const p=town.parties[slot]!;
   const sameCrew=sameIds(p.heroes,town.party);
@@ -218,7 +228,8 @@ async function reviewUpdate(town:TownState,slot:number,act:Act){
   if(await askConfirm({
     message:sameCrew ? "Update "+p.name+"’s "+drift.join(", ")+"?" : "Replace "+p.name+" with this crew and its orders?",
     detail:crewComparison(town,p,saveParty(ix,town,slot).parties[slot]!),
-    notes:sameCrew ? [] : ["To keep both crews, cancel and choose Add party."],
+    notes:[...(sameCrew ? [] : ["To keep both crews, cancel and choose Add party."]),
+      ...(oneTrip(town)?[oneTrip(town)+" applies once and will not be saved. Select it again under Orders before sending."]:[])],
     ok:(sameCrew ? "Update " : "Replace ")+p.name, danger:true
   }))act(t=>t===town?saveParty(ix,t,slot):t);
 }
@@ -279,6 +290,9 @@ export function PartyPanel({
   const ride=cagePlan(town);
   const cage=cageStatus(town);
   const returnRisk=endurance(ix,town);
+  const timing=returnWindow(ix,town);
+  const forecast=<p>{timing.text} <strong>Search from day {timing.due+1} if overdue.</strong>
+    {timing.late>timing.due&&" A longer route can still be on schedule when a search opens."}</p>;
   const gearWarnings = gearCheck(ix,floor,party);
   const canSeal = !scouting && !sneaking && !target && floor < town.dungeon.floors.length;
   const sealHere = sealsNow(ix, town).find((x) => x.floor === floor);
@@ -314,6 +328,7 @@ export function PartyPanel({
 
   // The party's outline (M9.07): its alignment's colour, purple when divided.
   const protest=objection(ix,town);
+  const refusing=party.filter(h=>refuses(town,h.id));
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
   const daysOff = Math.max(0,...party.map(h=>restDays(ix,h,town)));
@@ -346,6 +361,11 @@ export function PartyPanel({
         <strong>{town.restoreCrew?"Temporary crew":selected?.name??"Unsaved crew"}</strong>
         <span>{departureSummary(town.orders)}</span>
       </div>
+      {oneTrip(town)&&<p className="warn">{oneTrip(town)} · One trip only. Saving the crew omits this order.</p>}
+      {step!=="Readiness"&&(refusing.length>0||protest&&!protest.agreed)&&<div className="warn">
+        {refusing.length?refusing.map(h=>h.name).join(", ")+" · refusing this depth":protest?.h.name+" · "+protest?.quote}{" "}
+        <button className="btn" onClick={()=>setStep("Readiness")}>Review terms in Readiness</button>
+      </div>}
       <nav className="draft-nav" aria-label="Expedition preparation">
         {draftSteps.map(label=><button key={label} type="button" aria-pressed={step===label}
           onClick={()=>setStep(label)}>{label}</button>)}
@@ -362,7 +382,7 @@ export function PartyPanel({
       <div className="draft-save">
         {changed && selected && !town.restoreCrew && !filedAway(town,slot) &&
           <button className="btn" onClick={()=>reviewUpdate(town,slot,act)}>Update {selected.name}</button>}
-        {!!party.length && !exact && <button className="link" onClick={()=>act(t=>addParty(ix,t))}>Save as {freePartyName(town)}</button>}
+        {!!party.length && !exact && <button className="link" onClick={()=>saveNew(town,act)}>Save as {freePartyName(town)}</button>}
       </div>
       {["Crew","Equipment","Readiness"].includes(step) && <TerrainReview town={town} party={party} />}
       <div hidden={step!=="Crew"}>
@@ -794,7 +814,7 @@ export function PartyPanel({
           {!cage.offline && cage.left===1 && <span className="warn"> · Last ride before service</span>}
           {" "}<button className="link" onClick={()=>showFold("buildings",cage.target)}>{cage.action}</button>
         </div>}
-        <p>{returnWindow(ix,town).text}</p>
+        {forecast}
         {returnRisk&&<div className="warn">{returnRisk}</div>}
         {unscouted && <div className="warn">No scout report. Consider a scout mission first.</div>}
         {promotions.length > 0 && <div>Level up · {promotions.map(h=>
@@ -878,7 +898,7 @@ export function PartyPanel({
         <h3>Departure · {ix.floor(floor).name}</h3>
         <p>{party.map(h=>h.name).join(", ")||"Pick a crew first."}</p>
         {prep&&<>
-          <p>{returnWindow(ix,town).text}</p>
+          {forecast}
           <p>{prep.walls} defence at home · {prep.supplies} healing supplies</p>
           {prep.issues.map(issue=><p key={issue} className="warn">{issue}</p>)}
         </>}
@@ -1224,7 +1244,7 @@ export function PartiesOnFile({
                 ? "This party is already on file"
                 : "Keep the party being picked, its porters and orders, as a new party on file"
           }
-          onClick={() => act((t) => addParty(ix, t))}
+          onClick={()=>saveNew(town,act)}
         >
           + Add party
         </button>{" "}

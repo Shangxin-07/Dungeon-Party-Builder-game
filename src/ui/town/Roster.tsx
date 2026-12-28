@@ -1,4 +1,4 @@
-import {useEffect} from "react";
+import {useEffect,useMemo} from "react";
 import {onShowTarget} from "../Fold";
 import {clearRoster,matchingHeroes} from "./management";
 import {packFromStores} from "../../sim/town/gear";
@@ -105,16 +105,16 @@ export function Roster({
   const scope=new Set(home.map(h=>h.id));
   const filtered=matches.length!==town.roster.length;
   const packable=home.filter(h=>!h.porter&&!h.untrained).map(h=>h.id);
-  async function pack(){
+  const notes=useMemo(()=>{
+    if(!packable.length||town.closed||town.camp)return [];
     const next=packFromStores(ix,town,packable);
-    const notes=next.roster.flatMap((h,i)=>{
+    return next.roster.flatMap((h,i)=>{
       const added=h.pack.slice(town.roster[i]!.pack.length);
       return added.length?[h.name+" · "+added.map(id=>ix.item(id).name).join(", ")]:[];
     });
-    if(!notes.length){
-      await askConfirm({message:"No matching supplies to add. Check store stock and free pack slots.",ok:"Understood"});
-      return;
-    }
+  },[town,filter]);
+  async function pack(){
+    if(!notes.length)return;
     if(await askConfirm({message:"Pack usual supplies from stores in hiring order? No purchases or equipment changes.",notes,ok:"Pack supplies"}))
       act(t=>packFromStores(ix,t,packable));
   }
@@ -149,7 +149,7 @@ export function Roster({
       }
       summary={`${town.roster.length} in the guild${absent.size?`, ${absent.size} away`:""}`}
     >
-      <a className="link portrait-link" href="?playtest=portraits" target="_blank" rel="noopener">Portrait studies ↗</a>
+
       {!town.camp&&<section className="management-tools" aria-label="Roster filters">
         <input type="search" aria-label="Search heroes" placeholder="Name or class" value={filter.query} onChange={e=>setFilter({...filter,query:e.target.value})}/>
         <select aria-label="Hero status" value={filter.status} onChange={e=>setFilter({...filter,status:e.target.value})}>
@@ -165,8 +165,9 @@ export function Roster({
         </select>
         <span role="status">{home.length} home · {away} away</span>
         <button className="btn" onClick={()=>setFilter(clearRoster)}>Reset roster</button>
+        {matches.length>10&&!filter.compact&&<small>Try Compact list to scan {matches.length} heroes together.</small>}
         <button className="btn" aria-pressed={filter.compact} onClick={()=>setFilter({...filter,compact:!filter.compact})}>{filter.compact?"Full cards":"Compact list"}</button>
-        <button className="btn" disabled={!packable.length} onClick={pack}>Pack from stores · {packable.length}</button>
+        <button className="btn" disabled={!notes.length} onClick={pack}>Pack from stores · {notes.length} of {packable.length}</button>
       </section>}
       {!town.camp&&!filtered&&!filter.compact&&<Service town={town} act={act}/>}
       {upgrades.length>0&&<details id="review-upgrades">

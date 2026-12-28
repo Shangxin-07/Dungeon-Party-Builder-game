@@ -130,7 +130,13 @@ export function Council({town:t,act}:Props){
   const offer=reservationOffer(ix,t),held=heldItem(ix,t);
   function order(kind:Order,label:string,id=""){
     const q=quote(ix,t,kind,id);
-    return <Action reason={q.blocked} onClick={()=>act(s=>commission(ix,s,kind,id))}>
+    return <Action reason={q.blocked} onClick={async()=>{
+      if(kind==="purchase"&&!await askConfirm({
+        message:label+" for "+q.price+" gold? "+(t.gold-q.price)+" left. This uses this week’s purchase.",
+        ok:"Buy now"
+      }))return;
+      act(s=>kind==="purchase"&&s!==t?s:commission(ix,s,kind,id));
+    }}>
       {label} · {q.price} gold</Action>;
   }
   return <details id="town-services" className="guild-plan small">

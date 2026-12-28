@@ -29,6 +29,11 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
   const settlers=residents(ix,town);
   const working=activeHands(ix,town,settlers);
   const specialists=settlers.filter(r=>Object.keys(trades).some(id=>qualified(r,id))).length;
+  const available=settlers.flatMap(r=>{
+    if(r.job||r.training)return [];
+    const skills=Object.keys(trades).filter(job=>qualified(r,job)).map(job=>trades[job]!.name);
+    return skills.length?[r.hero.name+" · "+skills.join(", ")]:[];
+  });
   const learners=settlers.filter(r=>r.training).length;
   const order=foodOrder(ix,town);
   const why = whyNoSettlers(ix, town);
@@ -67,6 +72,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
         </section>
         <section>
           <h3>Employment</h3>
+          {!!available.length&&<p className="warn">Qualified and unassigned · {available.join(" / ")} · Assign under Meet the settlers.</p>}
           <strong>{working.size} working · {folk.count-idle-working.size-learners} waiting · {learners} learning · {idle} unassigned</strong>
           <p>Tax tonight · {plan.tax*folk.count} gold if everyone stays.</p>
           <p>One garden plot per Farm level. Each worker grows {rules.gardenYield} extra food daily.</p>

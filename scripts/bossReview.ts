@@ -39,6 +39,7 @@ function trial({kind,floor,monster,profile,size,level,orders,studied}:Trial) {
   for(let i=1;i<=samples;i++) {
     const seed=i*7919+floor;
     const crew=frontierCrew(ix,createRng(seed),size,level,"new",floor);
+    assert.equal(crew.length,size);
     for(const h of crew){h.alignment="neutral";h.morale=50;}
     const r=runExpedition(ix,crew,{...DEFAULT_ORDERS,targetFloor:floor,...orders},seed,dungeon.floors,{
       lift:Math.min(5,floor-1),
@@ -78,7 +79,7 @@ for(const {source} of shardPlaces(ix).values()) if(source.kind==="bearer") {
 for(const l of library.lairs) for(const studied of [false,true])
   trial({kind:"lair",monster:l.monster,floor:l.floor,level:l.floor+2,size:4,
     orders:{lair:l.id},profile:studied?"studied":"unknown",studied});
-for(const h of library.hearts) for(const size of [6,8])
+for(const h of library.hearts) for(const size of [6,8,11])
   for(const studied of h.floor===5 ? [false,true] : [false])
     trial({kind:"guardian",floor:h.floor,monster:h.guardian,size,level:Math.max(10,h.floor+4),
       profile:studied?"shade-studied":"assault",orders:{core:true},studied});

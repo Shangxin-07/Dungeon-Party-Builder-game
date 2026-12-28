@@ -12,7 +12,7 @@ import { waitingFor,quote } from "../../sim/town/companions";
 import type { ExitCard } from "../../sim/town/loyalty";
 import { ix } from "../game";
 import { Memories } from "../town/Companions";
-import { ledgerFor } from "./conversations";
+import { ledgerFor, noticeGroup } from "./conversations";
 import { Portrait } from "../art/Portrait";
 import { showFold } from "../Fold";
 
@@ -31,7 +31,9 @@ const tabs=["Outstanding","Investigations","Story so far","Personal goals","Rela
 export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requests:boolean;close:()=>void}) {
   const [tab,select]=useState<typeof tabs[number]>(requests?"Outstanding":"All");
   const list=town.companions.requests.filter(q=>!q.answered).sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity));
-  const journal=ledgerFor(town).journal.filter(l=>tab==="All"||l.id.startsWith("crew-"));
+  const entries=ledgerFor(town).journal;
+  const journal=entries.filter(l=>tab==="All"?!noticeGroup(l):l.id.startsWith("crew-"));
+  const notices=entries.filter(noticeGroup);
 
   const decisions=town.companions.decisions??[];
   return <>
@@ -82,7 +84,16 @@ export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requ
       <summary>Day {c.day} · {c.hero.name} resigned</summary>
       <Portrait hero={c.hero} size={96}/><p>{c.words}</p><Farewell card={c}/>
     </details>)}
-    {!journal.length && !town.companions.exits?.length && <p>No conversations yet.</p>}
+    {tab==="All"&&!!notices.length&&<details>
+      <summary>Routine reminders · {notices.length}</summary>
+      {(["Training","Offers"] as const).map(group=>{
+        const rows=notices.filter(l=>noticeGroup(l)===group);
+        return rows.length?<details key={group}><summary>{group} · {rows.length}</summary>
+          {rows.slice().reverse().map((l,i)=><p key={i}>Day {l.day} · {l.text}</p>)}
+        </details>:null;
+      })}
+    </details>}
+    {!notices.length&&!journal.length && !town.companions.exits?.length && <p>No conversations yet.</p>}
     {journal.filter((l,i)=>!l.id.startsWith("crew-")||(!l.id.startsWith("crew-exit-") && journal.findIndex(x=>x.id===l.id&&x.text===l.text)===i))
       .reverse().map((l,i)=><details key={i}><summary>Day {l.day} · {l.name} · {l.title}</summary><p>{l.text}</p></details>)}
     </>}

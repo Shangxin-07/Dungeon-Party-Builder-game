@@ -115,6 +115,7 @@ export function Service({town:t,act}:Props){
   const goals=dreams(t);
   const crew=t.roster.filter(h=>!h.porter&&!h.untrained);
   const left=(h:Hero)=>retireAt(t,h)-trips(t,h);
+  const longService=crew.filter(h=>-left(h)>=retireAt(t,h)).sort((a,b)=>left(a)-left(b));
   const notice=serviceNotice(t);
   const veterans=t.settlement?.retired??[];
   const guest=veterans.find(r=>r.hero.id===celebrate);
@@ -124,6 +125,9 @@ export function Service({town:t,act}:Props){
   return <>
     <details id="retirement" className="service-board">
       <summary>Retirement &amp; service · {crew.filter(h=>left(h)<=0).length} reached their target · {veterans.length} serving in town</summary>
+      {!!longService.length&&<details><summary>At least twice their trip target · {longService.length} veterans</summary>
+        {longService.map(h=><p key={h.id}>{h.name} · {trips(t,h)} trips · wanted {retireAt(t,h)} · {goals[h.id]}</p>)}
+      </details>}
       <p>Retirement is optional. Trip targets reflect experience, health, morale and life at home. A preferred job doubles its weekly benefit.</p>
       {notice&&<div>
         <p>Remind me about {notice.h.name} · Morning orders show each reminder for up to three days.</p>

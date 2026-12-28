@@ -8,7 +8,7 @@ import { Modal } from "../Controls";
 import { Portrait } from "../art/Portrait";
 import { ix } from "../game";
 import { Badge } from "../town/Alignment";
-import { deadline, ledgerFor } from "./conversations";
+import { deadline, ledgerFor, noticeGroup } from "./conversations";
 import { deadlineRisk, history, mailbox, personalLetter, speakerName } from "./mail";
 import { ArchivedLetter, PersonalLetter } from "./PersonalLetter";
 import type { Act } from "../town/shared";
@@ -37,6 +37,7 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
   const position=useRef(0);
   const [shelf,setShelf]=useState(initial);
   const [search,find]=useState("");
+  const [routine,showRoutine]=useState(false);
   const [payOnly,filterPay]=useState(false);
   const [onlyNew,toggle]=useState(false);
   const {tasks,paused,stories,unread,advice}=mailbox(ix,town);
@@ -101,7 +102,8 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
         </div>}
         {shelf==="Archive"?<>
           <p className="muted small">Recent correspondence and conversations · read only</p>
-          {past.map((l,i)=><ArchivedLetter key={l.id+l.day+i} line={l}/>)}
+          {past.some(noticeGroup)&&<label><input type="checkbox" checked={routine} onChange={e=>showRoutine(e.target.checked)}/> Include routine offers and training reminders ({past.filter(noticeGroup).length})</label>}
+          {past.filter(l=>routine||search.trim()||!!l.reply||!noticeGroup(l)).map((l,i)=><ArchivedLetter key={l.id+l.day+i} line={l}/>)}
         </>:visible.map(({m,label})=>
           <button className="mail-row" key={m.id} data-id={m.id} onClick={()=>{
             if(!m.investigation&&!m.trailId&&!personalLetter(m)){read(m.id);return;}
@@ -112,7 +114,8 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
             {m.hero&&<Portrait hero={m.hero} size={52}/>}
             <span><strong>{m.investigation?.name??speakerName(town,m)}</strong> {m.hero&&<Badge hero={m.hero}/>}
               <span className="mail-title">{shelf==="Decisions"&&<Moment kind="decision"/>}{m.title}</span>
-              {personalLetter(m)&&<span className="letter-preview small">{m.text}</span>}
+              {m.leave?.kind==="family"&&<strong className="warn">Family emergency · </strong>}
+              {m.leave&&m.id.endsWith("-last")?<span className="warn">Reminder · decide today</span>:personalLetter(m)&&<span className="letter-preview small">{m.text}</span>}
               <span className={label==="Due today"?"small warn":"small"}>{label}</span>
               {shelf==="Decisions"&&deadlineRisk(town,m)&&<span className="mail-title small">{deadlineRisk(town,m)}</span>}
             </span>

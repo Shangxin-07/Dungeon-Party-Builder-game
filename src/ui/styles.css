@@ -907,6 +907,8 @@ sup.down {
   vertical-align: middle;
 }
 
+.shop button[aria-label^="Buy "] { white-space: nowrap; min-width: max-content; }
+.shop td:first-child { overflow-wrap: anywhere; }
 .shop td:last-child {
   text-align: right;
   padding-right: 0;

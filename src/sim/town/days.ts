@@ -512,7 +512,7 @@ export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = n
     if(h!==speaker)continue;
     (t.sceneCounts??={}).raiseDay=t.day;
     const record=t.records[h.id];
-    if(record) record.payLine=draw(t,"pay/"+h.alignment,9);
+    if(record) record.payLine=draw(t,"pay/"+h.alignment,15);
     // Gold heroes want a bigger cut of the haul (M7.12); the rest a bigger retainer.
     if (h.motivation === "gold" && !h.porter) {
       h.raiseAsk = { amount: r.share, day: t.day, waited: 0, kind: "share" };

@@ -65,7 +65,7 @@ function Summary({ entry: e }: { entry: Entry }) {
       <span>Renown <strong>{e.renown}</strong></span>
       <span>Deepest recorded floor <strong>{e.deepest}</strong></span>
       {e.trips !== undefined && <span>Departures <strong>{e.trips}</strong></span>}
-      {e.raids !== undefined && <span>Raids repelled <strong>{e.repelled}/{e.raids}</strong></span>}
+      {e.raids !== undefined && <span>Repelled in town / attacks past the wall <strong>{e.repelled}/{e.raids}</strong></span>}
     </div>
     {e.closing&&<div className="closing-book">
       {!!e.closing.shift?.length&&<p><strong>First shift</strong> · {e.closing.shift.join(", ")}</p>}
