@@ -1,3 +1,6 @@
+import {placeResident} from "../src/sim/town/folk";
+import {settleResidents} from "../src/sim/town/residents";
+import type {TownState} from "../src/sim/town";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
@@ -100,6 +103,26 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.getByText(/Signal book/).tap();
     await panel.getByText(/supplied through day 223/).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    const village:TownState=structuredClone(linked);
+    village.sites=[];
+    village.foothold!.facilities={
+      barracks:{enabled:true,uses:2},infirmary:{enabled:true,uses:1},workshop:{enabled:true,uses:0}
+    };
+    settleResidents(ix,village);
+    const local=village.folk.residents![0]!;
+    local.serviceShifts={"station:workshop":3};
+    const shift=placeResident(ix,village,local.hero.id,"station:workshop");
+    await loadTown(exportSave(shift,new Date(0)));
+    await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
+    await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await click("Settle "+local.hero.name+" · 650 gold");
+    await page.locator(".confirm-box").getByText("Cancel",{exact:true}).tap();
+    await click("Settle "+local.hero.name+" · 650 gold");
+    await page.locator(".confirm-box .btn-main").tap();
+    await click("Homes");
+    await panel.locator("figcaption").getByText("Homes",{exact:true}).waitFor();
+    assert((await panel.locator("figcaption").innerText()).includes(local.hero.name));
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
     console.log("Foothold passed",width);
   }
 }

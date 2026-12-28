@@ -34,7 +34,7 @@ export function folkRoom(ix: Index, town: TownState, job: string): number {
   const [kind, id] = job.split(":") as [string, string];
   if(job===garden)return gardenBeds(town);
   const duty=dutyFor(job);
-  if(duty)return dutyBuilt(town,duty)?1:0;
+  if(duty)return dutyBuilt(town,duty)&&!town.foothold?.homes?.[duty]?1:0;
   if (kind === "post") {
     const post = openPosts(ix, town).find((p) => p.id === id);
     if (!post?.settlers) return 0;

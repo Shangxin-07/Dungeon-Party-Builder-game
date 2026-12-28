@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.200 · Linking the foothold to town** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.201–205 · Permanent settlement and succession**
+**M13.205 · A home in the Old Delve** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.206–210 · Isolation, morale and separation from family**
 
 ## M13 · A Guild That Endures
 
@@ -531,13 +531,24 @@ These shifts use surface beds and normal food. A closed route suspends the benef
 
 The two cages share the surface operating mode. A broken or open intermediate gateway stops the lower ride at the previous secured floor. The upper ride remains available independently. Freight still ends on floor 5. Emergency supplies buy time and a search is still required. Check the effect on late travel and gold in M13.221–225.
 
+### M13.201–205 · A home in the Old Delve
+
+| M13 | Delivered |
+|---|---|
+| 201 | Inspect the floor 5 settlement in Pit → Foothold. A new cavern backdrop carries the guild’s building sprites. The interactive map reflects construction, staffing, homes and closures. |
+| 202 | Visiting settlers volunteer after three active shifts in a duty, or one if already qualified in the matching trade. A release preserves their experience. |
+| 203 | With barracks and a signal line, spend 650 gold, four spare planks and two spare glowcaps on a permanent bunk and mushroom bed. Keep the worker and their qualifications on site, release the surface bed and stop counting surface meals and taxes. |
+| 204 | Start with one home. Renown at 120, 200 and 300 opens a second, third and fourth home. A breach can delay new moves. Existing residents remain. |
+| 205 | Graduating pupils give a retiring mentor a keepsake tied to the veteran’s service. A hero with 25 trips can offer their field book once. Choose between sharing routes and keeping private notes at home. |
+
+One household per duty. The permanent choice ends recruitment and surface transfer for that resident. Closures suspend services. Isolation, separation, evacuation and the long-term cost of feeding a settlement remain subjects for the next reviews.
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
-| 201–205 | Let volunteers and specialists settle below permanently. Review renown beyond the last rank, succession and gifts that matter to individual veterans. |
 | 206–210 | Follow isolation, morale and separation from family. |
 | 211–215 | Test raids, broken supply lines, rescues and evacuation. Tie pressure to access and neglected threats. Keep forecasts, patrols and defence improvements meaningful even after day 200. Avoid a calendar penalty for cautious guilds. |
 | 216–220 | Add archaeological discoveries and personal stories tied to exploration. |

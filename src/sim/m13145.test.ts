@@ -1,3 +1,4 @@
+import {chooseEvening} from "./town/evenings";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
 import {indexLibrary} from "./library";
@@ -43,6 +44,7 @@ it("continues field lessons after retirement, respects repairs and teaches only 
   coachReturn(ix,u,student);
   expect(p.lessons).toBe(3);
   expect(p.finished).toBe(u.day);
+  expect(load(u).settlement!.retired[0]!.pupil!.keepsake).toContain("brass touchmark");
   expect(student.lessons).toEqual([lessonSkill(h)]);
   expect(u.companions.bonds[x.id]![0]?.learned).toBe(lessonSkill(h));
   expect(load(u).records[h.id]?.diary?.[0]?.words).toContain(x.name);
@@ -62,4 +64,15 @@ it("allows a new pupil after dismissal and keeps the former pupil’s reply sepa
   settlementDay(ix,u);
   expect(load(u).records[x.id]!.dismissedHero!.reply?.day).toBe(u.day);
   expect(u.roster.some(a=>a.id===x.id)).toBe(false);
+});
+
+it("remembers a veteran's choice about the private pages of a field book after reload",()=>{
+  const {t,h}=fixture();
+  t.evenings={log:[],last:t.day,recent:[],speakers:[],pending:{day:t.day,kind:"gift",favour:"journal",
+    who:h.id,roll:1,title:"The margins",text:"Copy the routes?",choices:["Copy","Keep private"]}};
+  const shared=chooseEvening(ix,load(t),t.day,0);
+  expect(shared.records[h.id]!.diary?.[0]?.words).toContain("copies of the routes");
+  const kept=chooseEvening(ix,load(t),t.day,1);
+  expect(kept.records[h.id]!.diary?.some(x=>x.words.includes("Nobody asked"))).toBe(true);
+  expect(chooseEvening(ix,kept,t.day,0)).toBe(kept);
 });

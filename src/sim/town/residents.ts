@@ -1,3 +1,4 @@
+import {dutyFor,duties} from "./stationDuties";
 import {canTeach, lessonsNeeded, qualified, serviceInterval, trades} from "./professions";
 import {activeHands} from "./settlerJobs";
 import {diversify} from "./origins";
@@ -20,7 +21,17 @@ export function residentDay(ix:Index,t:TownState) {
   // Only shifts after qualification count. Never pay for holding an idle bench.
   for(const r of locals) {
     const job=r.job;
-    if(!job || !working.has(r.hero.id) || !qualified(r,job))continue;
+    if(!job || !working.has(r.hero.id))continue;
+    const duty=dutyFor(job);
+    if(duty){
+      const shifts=r.serviceShifts??={};
+      const needed=qualified(r,duties[duty].trade)?1:3;
+      const done=shifts[job]??0;
+      if(done<needed && (shifts[job]=done+1)===needed)
+        news(t,r.hero.name+" wants to live by the "+duties[duty].name.toLowerCase()+". Review the offer in Pit → Foothold.","story");
+      continue;
+    }
+    if(!qualified(r,job))continue;
     const trade=trades[job];
     if(!trade?.output)continue;
     const shifts=r.serviceShifts??={};
@@ -96,7 +107,7 @@ export function residents(ix: Index, t: TownState) {
     const n = (f.serial ?? f.residents?.length ?? 0) + list.length - (f.residents?.length ?? 0);
     const rng = createRng(t.seed + n * 97 + t.day);
     const base = names[n%names.length]!;
-    const taken = new Set([...t.roster,...t.recruits,...t.memorial,...list.map(r=>r.hero)].map(h=>h.name));
+    const taken = new Set([...t.roster,...t.recruits,...t.memorial,...Object.values(t.foothold?.homes??{}).map(x=>x.resident.hero),...list.map(r=>r.hero)].map(h=>h.name));
     let name=base;
     for(let k=2;taken.has(name);k++) name=base+" "+k;
     const hero = diversify(ix,{...t,folk:{...f,residents:list},sceneCounts:{...t.sceneCounts}},rollRecruit(ix,{id:"local-"+n,name},rng));

@@ -1,3 +1,6 @@
+import {homeLimit,settleBelow} from "./town/stationHomes";
+import {residentDay} from "./town/residents";
+import {shift} from "./town/stationDuties";
 import {dispatchJourney,journeyPlan,rescueArrival,setLowerCage} from "./town/cage";
 import {checkSignals,sendRelief} from "./town/stationLinks";
 import {returnWindow} from "./town/career";
@@ -558,4 +561,51 @@ it("relays distress once, never reveals a hidden party or changes an active sear
   expect(u.sites[0]!.trapped[0]!.until).toBe(t.day+2);
   expect(u.foothold!.stock!.glowcap).toBe(0);
   expect(()=>sendRelief(ix,u,site.id)).toThrow(/already sent/);
+});
+
+it("moves a willing specialist exactly once, keeping the duty and freeing a surface bed",()=>{
+  const t=staffed(),r=t.folk.residents![0]!;
+  t.foothold!.signal=true;
+  r.lessons={"workshop:sawmill":4};
+  const u=placeResident(ix,t,r.hero.id,"station:barracks");
+  expect(()=>settleBelow(ix,u,"barracks",r.hero.id)).toThrow(/shift/);
+  residentDay(ix,u);
+  expect(()=>settleBelow(ix,keepSupplies(u,true),"barracks",r.hero.id)).toThrow(/spare/);
+  const v=load(settleBelow(ix,u,"barracks",r.hero.id));
+  expect(v.gold).toBe(u.gold-650);
+  expect(v.foothold!.stock).toMatchObject({planks:0,glowcap:2});
+  expect(v.folk.count).toBe(1);
+  expect(v.folk.jobs).toEqual({});
+  expect(shift(v,"barracks").expert).toBe(true);
+  expect(dailyLimit(v,"barracks")).toBe(2);
+  expect(()=>placeResident(ix,v,v.folk.residents![0]!.hero.id,"station:barracks")).toThrow();
+  expect(()=>settleBelow(ix,v,"barracks",r.hero.id)).toThrow();
+  expect(shift(v,"barracks").worker?.hero.name).toBe(r.hero.name);
+  v.folk.count++;
+  settleResidents(ix,v);
+  expect(v.folk.residents!.some(x=>x.hero.id===r.hero.id||x.hero.name===r.hero.name)).toBe(false);
+});
+
+it("counts only active visits and gates further settlement by renown",()=>{
+  const t=staffed(),[a,b]=t.folk.residents!;
+  t.foothold!.signal=true;
+  const u=placeResident(ix,placeResident(ix,t,a!.hero.id,"station:watch"),b!.hero.id,"station:barracks");
+  u.foothold!.paused=true;
+  residentDay(ix,u);
+  u.foothold!.paused=false;
+  for(let i=0;i<2;i++){u.day++;residentDay(ix,u);}
+  expect(()=>settleBelow(ix,u,"watch",a!.hero.id)).toThrow(/shift/);
+  u.day++;
+  residentDay(ix,u);
+  const v=settleBelow(ix,u,"watch",a!.hero.id);
+  v.foothold!.stock!.planks=5;
+  expect(()=>settleBelow(ix,v,"barracks",b!.hero.id)).toThrow(/120 renown/);
+  expect([0,120,200,300].map(renown=>homeLimit({...t,renown}))).toEqual([1,2,3,4]);
+  v.renown=120;
+  const w=settleBelow(ix,v,"barracks",b!.hero.id);
+  w.renown=0;
+  expect(stairWatch(ix,w)).toBe(2);
+  expect(w.folk.count).toBe(0);
+  expect(stairWatch(ix,changeFoothold(ix,w,"pause"))).toBe(0);
+  expect(shift(load(w),"barracks").worker?.hero.id).toBe(b!.hero.id);
 });

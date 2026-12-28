@@ -43,7 +43,7 @@ export function dutyBuilt(t:TownState,id:Duty){
   return !!t.foothold && (id==="watch" || !!t.foothold.facilities?.[id]);
 }
 export function shift(t:TownState,id:Duty){
-  const worker=t.folk.residents?.find(r=>r.job==="station:"+id);
+  const worker=t.foothold?.homes?.[id]?.resident??t.folk.residents?.find(r=>r.job==="station:"+id);
   return {worker,expert:!!worker&&qualified(worker,duties[id].trade)};
 }
 

@@ -9,7 +9,7 @@ import {successors,workplace,type Retiree} from "./settlement";
 import {TownError,type TownState} from "./state";
 import {voice} from "./voice";
 
-export type Pupil={id:string;name:string;day:number;lessons:number;finished?:number;result?:string};
+export type Pupil={id:string;name:string;day:number;lessons:number;finished?:number;result?:string;keepsake?:string};
 
 export const lessonSkill=(teacher:Hero)=>teacher.classId==="mage"?"initiative":teacher.classId==="scout"?"accuracy":
   teacher.classId==="cleric"?"evasion":"attack";
@@ -64,6 +64,11 @@ export function coachReturn(ix:Index,t:TownState,h:Hero){
   if(p.lessons<3){note(t,h.id,line.trim(),false);return;}
   p.finished=t.day;
   p.result=teach(ix,t,h,r.hero);
+  const trips=t.records[r.hero.id]?.trips??0;
+  const token={Innkeeper:"a tankard",Advisor:"a map case",Blacksmith:"a brass touchmark"}[r.role];
+  p.keepsake=token+" engraved with both names and a tally of "+trips+" for "+r.hero.name+"’s trips";
+  note(t,r.hero.id,h.name+" gave me "+p.keepsake+". I left room for the next name.");
+  note(t,h.id,"I made "+p.keepsake+" for my teacher.");
   const reply=voice(r.hero,"I’d trust you to bring the others home.","Next time you can show me how it’s done.","You’re bloody good. Don’t let it go to your head.");
   note(t,r.hero.id,h.name+" finished training. "+reply);
   note(t,h.id,line+p.result+" "+r.hero.name+" said, “"+reply+"”");

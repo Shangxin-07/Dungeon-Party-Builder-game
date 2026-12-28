@@ -74,6 +74,7 @@ function Training({town:t,act,r}:Props & {r:Retiree}){
     <h4>Passing on {skill}</h4>
     {p&&<p>{p.name} · {p.lessons}/3 lessons · {p.finished!==undefined?"Finished day "+p.finished+" · "+p.result:
       !t.roster.some(h=>h.id===p.id)?"No longer on the roster":!open?"Paused for repairs":"Next lesson on a safe return"}</p>}
+    {p?.keepsake&&<p>{p.name} gave {r.hero.name} {p.keepsake}.</p>}
     {choices.length?<><p>One pupil per veteran. Three safe returns with the workplace open. Crew and story assignments stay as they are.</p>
       <label>Choose a pupil <select style={{maxWidth:"100%"}} value={selected?.id??""} onChange={e=>select(e.target.value)}>
         <option value="">Decide later</option>

@@ -50,5 +50,8 @@ export default defineRenownRules({
       summary: "The best recruits in the land: each is the best of one more again.",
       effects: [{ type: "recruitPicks", amount: 1 }],
     },
+    {at:120,name:"Keepers of the Delve",summary:"A second volunteer can settle on floor 5.",effects:[]},
+    {at:200,name:"Founders below",summary:"A third volunteer can settle on floor 5.",effects:[]},
+    {at:300,name:"A guild of two towns",summary:"All four floor 5 duties can have permanent residents.",effects:[]},
   ],
 });

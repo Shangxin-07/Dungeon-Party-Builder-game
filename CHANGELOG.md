@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.201–205 · A home in the Old Delve
+
+- Open Pit → Foothold and select a building on the new cavern map. Inspect the cache, see who works in each facility and find out who lives below.
+- Visiting settlers can ask to stay after three active shifts. A qualified specialist needs one. Confirm the permanent move to free a surface bed and keep the worker on their chosen duty.
+- Barracks and a signal line support the first household. The guild can house four residents at 300 renown. Losing renown never evicts a resident.
+- A graduate remembers their mentor with a personalised keepsake. Veterans can offer to share their routes while keeping the private pages of their field book.
+
 ## M13.196–200 · A bell below the Old Delve
 
 - Build a signal line in Pit → Foothold after the dry store. The signal book records deliveries, cage bookings, returning crews and calls for help.

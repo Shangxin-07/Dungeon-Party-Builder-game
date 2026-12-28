@@ -485,6 +485,7 @@ export interface TownState {
     signal?: boolean;
     messages?: {day:number; text:string}[];
     lowerCage?: {enabled:boolean; trips:number};
+    homes?: Partial<Record<import("./stationDuties").Duty,{resident:Resident;day:number}>>;
     facilities?: Partial<Record<Facility,ServiceRecord>>;
     shipment?: import("./freight").Shipment;
     lamps?: boolean;
