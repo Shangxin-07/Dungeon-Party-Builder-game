@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.146–150 · The guild year
+
+- **Journal → Calendar** shows the year and upcoming dates. Each year lasts 365 days. Orders, deadlines and saved birthdays keep their original dates.
+- Choose a Founding Day tradition. Ring the bell, read out the first shift or light lamps for the crews below. After a loss or breach the hall keeps a quiet watch.
+- Heroes mark years of service in their diaries. Four annual festivals bring back familiar faces from home without adding another decision or bill.
+
 ## M13.141–145 · Passing on the trade
 
 - Open **Retirement & service** to see why a hero is thinking about settling down. Resurrection, deep service or a finished ambition at home can bring the target closer. Retirement stays optional.

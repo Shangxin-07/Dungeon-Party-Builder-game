@@ -48,6 +48,7 @@ export function remembrance(t:TownState,m:Memorial){
 
 export function townHistory(t:TownState){
   const events:{day:number;text:string;heroId?:string}[]=[];
+  for(const e of t.calendar?.entries??[])events.push({day:e.day,text:e.title+" · "+e.text,heroId:e.who});
   if(t.guildOpened!=null)events.push({day:t.guildOpened,text:"The Guild Hall opened."});
   for(const honour of recoveryDetails(Object.keys(t.shards))){
     const find=t.shards[honour.id]!;

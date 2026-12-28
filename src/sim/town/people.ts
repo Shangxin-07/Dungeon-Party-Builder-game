@@ -1,3 +1,4 @@
+import {DAYS_PER_YEAR} from "./year";
 import { housePerson, populateHomes } from "./civilians";
 import { hashText } from "../rng";
 import type { TownState } from "./state";
@@ -188,7 +189,7 @@ export function revisit(
     day - first.day < 28 ||
     (t &&
       first.personId &&
-      day >= (t.people?.[first.personId]?.life?.born ?? Infinity) + 13 * 365) ||
+      day >= (t.people?.[first.personId]?.life?.born ?? Infinity) + 13 * DAYS_PER_YEAR) ||
     history.some((q) => q.encore) ||
     !(first.outcome === "granted" || first.outcome === "missed")
   )

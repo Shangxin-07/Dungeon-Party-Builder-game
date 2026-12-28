@@ -1,3 +1,4 @@
+import {calendarMorning} from "./calendar";
 import {friendsApart} from "./bondHistory";
 import { refill } from "./lineup";
 import { growingUp } from "./generations";
@@ -621,6 +622,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   townVisits(ix,t);
   friendsApart(t);
   settlementDay(ix,t,town);
+  calendarMorning(t);
   growingUp(t);
   releaseCover(ix,t);
   maintain(ix,t);

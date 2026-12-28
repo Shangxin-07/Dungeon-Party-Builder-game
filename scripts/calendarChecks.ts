@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+import type {Page} from "playwright-core";
+import {heroNames} from "../src/content";
+import {ix} from "../src/ui/game";
+import {autoStart,newTown} from "../src/sim/town";
+import {exportSave} from "../src/sim/save";
+
+export async function calendarChecks(page:Page,loadTown:(raw:string)=>Promise<void>){
+  const t=autoStart(ix,newTown(ix,heroNames,4));
+  t.day=365;
+  t.guildOpened=1;
+  const save=exportSave(t,new Date(0));
+  const calendar=page.locator("#guild-calendar");
+  const show=async()=>{
+    await page.locator(".destinations").getByText("Journal",{exact:true}).tap();
+    await page.locator("#destination-tools").getByText("Calendar",{exact:true}).tap();
+    await calendar.locator("h3").first().waitFor();
+  };
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const){
+    await page.setViewportSize({width,height});
+    await loadTown(save);
+    await show();
+    assert.match(await calendar.innerText(),/Day 366 · Founding Day/);
+    const option=calendar.getByRole("button",{name:/Light a lamp/});
+    await option.tap();
+    await page.reload();
+    await show();
+    assert.equal(await option.getAttribute("aria-pressed"),"true");
+    assert(await calendar.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+    console.log("Calendar and tradition passed",width);
+  }
+}

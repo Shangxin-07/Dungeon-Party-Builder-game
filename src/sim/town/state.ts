@@ -22,6 +22,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  serviceYear?:number;
   retirementPrompt?:{phase:"soon"|"ready"; day:number};
   retirementSeen?:"soon"|"ready";
   dismissedHero?:{name:string;classId:string;day?:number;alignment?:string;sent?:number;reply?:{day:number;words:string}};
@@ -435,6 +436,7 @@ export interface TownState {
   camp?: boolean;
   /** First morning after holding the camp. Absent for skipped openings and older saves. */
   guildOpened?: number;
+  calendar?:import("./calendar").GuildCalendar;
   /** The haul waiting in the debrief (M7.03), oldest first. */
   haul: HeldItem[];
   /** What the debrief proposes for each new haul (M7.03). */

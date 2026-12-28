@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.145 · Passing on the trade** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.146–150 · Time, anniversaries and guild traditions**
+**M13.150 · The guild year** · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.151–155 · Population, housing, jobs and consumption**
 
 ## M13 · A Guild That Endures
 
@@ -387,13 +387,19 @@ Records begin at naming, acquisition or the first recorded use of an existing ar
 | 144 | Write to dismissed members and hear the accounts of deserters who made it home. Preserve grudges and the fate of the missing. |
 | 145 | Check retirement, replacement pupils, repairs, correspondence, save round trips and responsive service controls. |
 
+### M13.146–150 · Complete
+
+| Milestone | The guild year |
+| --- | --- |
+| 146 | Keep 365 days to a year for civilian ages, childhood milestones and weddings. Keep campaign days on deadlines and preserve the one-month tribute. |
+| 147 | Mark service anniversaries in diaries and the ledger. Give heroes a week to return home fit for the occasion. |
+| 148 | Hold Seed Fair, River Lights, Long Table and Night of Mending. Welcome familiar local civilians and wait for a quiet morning after loss or a breach. |
+| 149 | Choose the bell, the first shift roll or lamps for crews below on Founding Day. Keep a quiet watch during mourning. |
+| 150 | Show upcoming dates and the latest 24 observances in Journal → Calendar. Test multiple years, interrupted dates, saves and phone to 4K layouts. |
+
 ### Planned work
 
 Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
-
-| M13 | Wealth, equipment and lives |
-|---|---|
-| 146–150 | Decide how days map to years. Test anniversaries, festivals and guild traditions against narrative continuity. Keep Evil heroes’ language intact. |
 
 | M13 | Settlement and optional underground outpost |
 |---|---|
