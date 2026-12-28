@@ -30,6 +30,23 @@ export async function delegationChecks(page:Page,load:(raw:string)=>Promise<void
     await page.locator(".destinations").getByText("Town",{exact:true}).press("Enter");
     await shortcut.tap();
     assert.equal(await desk.getByLabel("Daily limit in gold").inputValue(),"29");
+    // Move back to Town within the same frame as the Guild activation.
+    // A stale focus transfer used to send the next Enter to Crews instead.
+    const nav=page.locator(".destinations");
+    const town=nav.getByRole("button",{name:"Town",exact:true});
+    const guild=nav.getByRole("button",{name:"Guild",exact:true});
+    await guild.evaluate((button,target)=>{
+      if(!(button instanceof HTMLButtonElement) || !target)throw Error("Missing navigation buttons");
+      button.focus();
+      button.click();
+      target.focus();
+    },await town.elementHandle());
+    await page.locator("#destination-tools").waitFor();
+    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>resolve())));
+    assert.ok(await town.evaluate(el=>el===document.activeElement),"Town should keep keyboard focus");
+    await page.keyboard.press("Enter");
+    await shortcut.tap();
+    assert.equal(await desk.getByLabel("Daily limit in gold").inputValue(),"29");
     if(width===320||width===1366){
       await page.evaluate(raw=>localStorage.setItem("dpb-slot-2",raw),exportSave(t,new Date(0)));
       const play=async()=>{

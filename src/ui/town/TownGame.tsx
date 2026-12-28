@@ -276,12 +276,20 @@ export function TownPlay({ initial }: { initial: Game }) {
     if (isCentre(t)) setCentre(t);
   };
   const [visit,setVisit]=useState(0);
+  // A quick keyboard user can move to another control before the new
+  // destination paints. Only transfer focus if that move is still pending.
+  function afterNavigation(move:()=>void){
+    const from=document.activeElement;
+    requestAnimationFrame(()=>{
+      if(document.activeElement===from || document.activeElement===document.body)move();
+    });
+  }
   function destination(next:"crews"|"journal"){
     setVisit(n=>n+1);
     setWatching(false);
     pickTab(next==="crews"?"guild":"news");
     setDesk(next);
-    requestAnimationFrame(()=>{
+    afterNavigation(()=>{
       const tools=document.getElementById("destination-tools");
       tools?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({preventScroll:true});
       tools?.scrollIntoView({block:"start"});
@@ -296,7 +304,7 @@ export function TownPlay({ initial }: { initial: Game }) {
   function returnHome() {
     setWatching(false);
     setOverview(true);
-    requestAnimationFrame(()=>{
+    afterNavigation(()=>{
       const target=origin.current?.getClientRects().length?origin.current:document.querySelector<HTMLElement>(".destinations button");
       target?.focus({preventScroll:true});
       target?.scrollIntoView({block:"nearest"});
