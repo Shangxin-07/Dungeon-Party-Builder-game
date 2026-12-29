@@ -1,3 +1,4 @@
+import {chapterDays,type AfterStone} from "./afterStone";
 import type { Index } from "../library";
 import { knownMonsters, monsterTier, monsterNeeds } from "../research";
 import { shardPlace, stoneOf } from "../shards";
@@ -95,7 +96,9 @@ export function beyondStone(ix:Index,id:string){
   const heart=ix.lib.hearts[index],next=ix.lib.hearts[index+1];
   if(!heart||!next)return;
   const depth=heart.floor+1;
-  return "The stair below the "+heart.stone+" opens onto floor "+depth+" · "+ix.floor(depth).name+
+  const reward=index===0?"Once you hold floor 5, a forward camp can support a permanent foothold. ":
+    "The last descent needs seals on floors 7, 8 and 9. Beyond them lies the choice to mend or bind the Emberstone. ";
+  return reward+"The stair below the "+heart.stone+" opens onto floor "+depth+" · "+ix.floor(depth).name+
     ". The next heart is the "+next.stone+" on floor "+next.floor+
     ". Hold every gateway above it before the assault. Seals block the stairs, but monsters already above them can regroup. Patrol the Diggings to protect the town.";
 }
@@ -106,8 +109,12 @@ export function storyStep(ix: Index, t: TownState): StoryStep {
   const state = heartState(t.dungeon,heart.id);
   if (state.shut) {
     const way = heartWay(t,heart);
-    return way ? { goal:way.ending.title, text:way.ending.text, fold:"foremans-pages" }
-      : { goal:"The last decision", text:"Compare mending and binding the stone below. The choice is permanent.", fold:"hearthstone" };
+    const c=t.afterStone;
+    if(c?.finish&&!c.legacy)return {goal:"Choose a permanent legacy",text:"Compare both legacies in the Pit when you’re ready.",fold:"hearthstone"};
+    if(c)return {goal:c.way==="mended"?"The Long Peace":"The Kiln watch",
+      text:c.finish?c.entries.at(-1)!.text:"Day "+(t.day-c.start+1)+" of 42 · "+(c.way==="mended"?"Review family visits and pensions.":watchProgress(c,t.day)),fold:"foremans-pages"};
+    return way ? { goal:way.ending.title, text:way.ending.text+" An optional 42-night chapter is available in the Pit.", fold:"foremans-pages" }
+      : { goal:"The last decision", text:"Compare mending and binding the stone in the Pit. The choice is permanent.", fold:"hearthstone" };
   }
   const blockers = coreBlockers(ix,t,heart);
   const breach = blockers.find(b=>t.dungeon.stones[b.floor]?.damaged);
@@ -118,7 +125,7 @@ export function storyStep(ix: Index, t: TownState): StoryStep {
   };
   if (!blockers.length) return {
     goal:state.reached ? "Return to the heart" : "The way to the heart is open",
-    text:"Send a party to floor "+heart.floor+" with orders to reach the heart of the "+heart.stone+".",
+    text:"In Guild → Prepare expedition → Orders, select floor "+heart.floor+". Under The heart · "+heart.stone+", choose “shut it off for good”.",
     fold:"party",
   };
   const floors = shardProgress(ix, t);
@@ -183,4 +190,11 @@ export function storyStep(ix: Index, t: TownState): StoryStep {
   if (!best) return {goal,fold:"foremans-pages",text:"Review the Foreman’s pages for the way to the heart."};
   return {floor:best.floor, fold:best.fold, text:best.text, missing:best.missing,
     goal:[best.goal, goal.trim()].filter(Boolean).join(" · ")};
+}
+
+export function watchProgress(c:AfterStone,day:number){
+  const needed=35-c.secure;
+  const remaining=chapterDays-(day-c.start);
+  return c.secure+" secure nights · "+(needed<=0?"Double bonus earned":
+    needed>remaining?"Standard bonus at the end of the watch":needed+" more needed for the double bonus");
 }

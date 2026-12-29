@@ -17,7 +17,7 @@ function guild(){
   t.buildings["guild-hall"]=1;
   const h=t.roster[0]!,x=t.roster[1]!;
   for(const [p,q] of [[h,x],[x,h]] as const){
-    t.records[p.id]={...newRecord(t.day),trips:25};
+    t.records[p.id]={...newRecord(t.day),trips:retireAt(t,p)};
     t.companions.bonds[p.id]=[{id:q.id,name:q.name,last:t.day,floor:1,returns:3,rescues:0}];
   }
   return {t,h,x};

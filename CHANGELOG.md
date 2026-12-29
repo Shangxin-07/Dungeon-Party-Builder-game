@@ -2,6 +2,51 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.246–250 · Three hearts and a guild legacy
+
+- Check both final workshop costs before sending the Emberstone crew. If silk or bone dust runs short, the decision now tells you where to recover it.
+- Follow the current Orders controls to challenge a bearer or shut off a heart.
+- See when the Kiln watch has earned the double bonus or can only earn the standard reward.
+- Revisit the crews who stilled each heart, the guild’s decision and the optional chapter in Story so far and town history.
+- Verified both endings and continued play in [two fresh campaigns](docs/M13.250.md). Veteran strength and enemy statistics are unchanged.
+
+## M13.241–245 · Older campaigns and the last page
+
+- Older campaigns now upgrade with one working copy. The day-100 M11 save loaded in about 22 ms in the local benchmark, down from 323 ms.
+- The Long Peace remembers the last home visit. The Kiln watch shows when the doubled reward is earned. Older visits keep their original closing text.
+- Chapter actions focus the new entry. Visit and legacy buttons describe the household or reward, and cancelling a legacy returns to the same choice.
+- Added recovery guidance for damaged chapter records and [repeatable save and browser checks](docs/M13.245.md).
+
+## M13.236–240 · What veteran crews cost
+
+- Compared fresh guilds that push deeper, prioritise equipment, buy command training or repeatedly clear the Diggings. The campaign runner records veteran milestones and actual departures.
+- Tested 576 departures across three hearts and 144 additional Coalstone departures to check specialist careers. Reports distinguish winning from bringing everyone home intact.
+- Added checks for shared XP, training prerequisites and masterwork payments, plus a rotating foothold comparison. [Results and repeatable commands](docs/M13.240.md).
+- Veteran strength, enemy difficulty, rewards and existing saves are unchanged.
+
+## M13.231–235 · Deep bosses and guild legacies
+
+- Eight shard bearers on floors 6–8 and the Coalstone guardian announce attacks for rounds two and five. Pick the right formation and keep the required rows standing to halve the blow. The guardian spends its turn on the attack.
+- Named bearers on these floors keep their individual strength instead of taking a second reduction intended for packs. Preview the threat before departure and review each strike in the report.
+- After the Long Peace, build Lantern Row for more housing or open the veterans’ school for better recruitment. Visits and pensions improve the respective rewards.
+- After the Kiln watch, choose a permanent defence or expedition XP bonus. A successful watch doubles it. The choice can wait and needs confirmation.
+
+## M13.226–230 · The three hearts and the Long Peace
+
+- The first two hearts point to the next descent. The final choice explains what happens to the gates.
+- Mend clears remaining strain and opens the optional Long Peace. Arrange visits with local families and pay retired heroes a pension from the guild treasury.
+- Bind keeps the Kiln burning. Try to hold gate 9 below 70% strain for 35 of 42 nights. A relief crew can help once a fortnight.
+- Start either chapter from the Pit when ready. Reread the outcome under Journal → Endings. Existing saves qualify without replaying the final fight.
+
+## M13.225a–225z · Life at the landing
+
+- Open the foothold directly from the Pit. Switch between the map, projects, freight, residents, services, defence and archaeological finds.
+- Protect seal and heart materials by default. Set your own stock minimums, schedule multiple deliveries, or override protection on a manual shipment. The lower cage now explains where its rails end.
+- Staff the infirmary to treat several returning heroes and the workshop to catch wear sooner. Letters lose some comfort during long separations. A visit resets that clock.
+- Expect stronger late raids. Patrols still weaken them, and an established station can hire a relief watch for 650 gold for fourteen nights.
+- Rescue plans follow the search site. Failed civilian searches name the missing person, with a ransom option after thirty days. Departing researchers warn you about their desks.
+- Recent heart attempts get priority in reports. Routine reminders share less space with stories. Heroes have more varied retirement targets and can give notice at very low trust. Safe returns offer a way to rebuild it.
+
 ## M13.221–225 · The cost of going deeper
 
 - Recruitment and building screens warn when spending would leave less than seven nights of pay with everyone home. The crew desk includes the new hire and checks the separate kit estimate.

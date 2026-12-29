@@ -52,7 +52,10 @@ export function heartReport(t:TripReport) {
   const heart=ix.lib.hearts.find(h=>h.floor===r.orders.targetFloor);
   if(!heart) return "";
   if(r.core?.shut) return heart.stone+" shut off";
-  if(!r.core) return heart.stone+" still beating · crew did not reach the heart";
+  if(!r.core){
+    const turn=r.log.find(e=>e.turn&&e.turn.cause!=="return");
+    return heart.stone+" still beating · crew did not reach the heart"+(turn?" · "+turn.text:"");
+  }
   return heart.stone+" still beating · "+(r.kills.includes(heart.guardian)
     ? "guardian slain but the chamber was not secured" : "guardian held");
 }
@@ -67,6 +70,7 @@ export function pendingSales(town: TownState, trip: TripReport, choices: Record<
 export function rescueLine(t:TripReport){
   if(!madeItBack(t))return "";
   const r=t.result;
+  if(t.missingCivilian)return t.missingCivilian+" still missing · "+(t.result.outcome==="returned"?"No monster defeated on floor 1":"Search ended early");
   const survivors=[...(r.rescued?.map(h=>h.name)??t.rescued??[]),t.rescuedCivilian].filter(Boolean);
   if(!survivors.length){
     if(r.orders.mission!=="rescue"||!r.orders.rescue)return "";

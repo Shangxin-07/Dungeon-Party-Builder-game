@@ -29,7 +29,9 @@ export function muster(ix:Index,foes:Fighter[],depth:number,seed:number){
       d.attack+=depth===2?2:1;
     }
     // The deep floors already grow in numbers. Trim individual burst damage.
-    if(depth>=5&&rank!=="champion"){
+    // The named deep bearers fight alone or with their own summons.
+    // Apply only the named-foe adjustment below, not the pack reduction too.
+    if(depth>=5&&rank!=="champion"&&!(boss&&depth>=6&&depth<=8)){
       const factor=Math.max(.48,1-(depth-4)*.085-(depth === 6 ? .04 : 0));
       d.attack=Math.max(1,Math.round(d.attack*factor));
       d.spellPower=Math.round(d.spellPower*factor);

@@ -53,6 +53,8 @@ export const ledgerFor = (t: TownState): Ledger => t.advisor ??
 
 // Group routine notices independently of the advisor's generated name.
 export function noticeGroup(line:Pick<Line,"id">){
+  if(/^(gateway-|gear-|smith-maintenance|rescue-)/.test(line.id))return "Operations";
+  if(/^leave-.*-last$/.test(line.id))return "Deadlines";
   return /^(perks|offers)-/.test(line.id)?
     (line.id.startsWith("perks-")?"Training":"Offers"):undefined;
 }
@@ -61,7 +63,9 @@ export function note(book: Ledger, line: Line, dismiss = false): Ledger {
   // Keep the latest administrative list for the day. Never replace a recorded reply.
   const perks=line.id.startsWith("perks-");
   const group=noticeGroup(line);
-  const journal=group?book.journal.filter(l=>l.reply||l.day!==line.day||noticeGroup(l)!==group||
+  const journal=group==="Operations"||group==="Deadlines"?book.journal.filter(l=>l.reply||(
+    group==="Deadlines"?!l.id.startsWith(line.id.split("-").slice(0,2).join("-")+"-")||noticeGroup(l)!=="Deadlines":
+    l.id!==line.id)):group?book.journal.filter(l=>l.reply||l.day!==line.day||noticeGroup(l)!==group||
     l.id.startsWith("offers-soon-")!==line.id.startsWith("offers-soon-")):book.journal;
   const previous = journal.at(-1);
   const once=/^(crew|bond|tribute|letter|tale|reflect)-/.test(line.id);

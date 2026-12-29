@@ -1,3 +1,4 @@
+import {bossMoves} from "../src/sim/combat/bossMoves";
 import assert from "node:assert/strict";
 import { library } from "../src/content";
 import { addNewFloors, newDungeon } from "../src/sim/dungeon";
@@ -32,6 +33,7 @@ function trial({kind,floor,monster,profile,size,level,orders,studied}:Trial) {
   }
   assert(dungeon.floors[floor-1]);
   const row={declined:0,fought:0,slain:0,won:0,secured:0,intact:0,deathTrips:0,fightDeathTrips:0,wiped:0,wardRetreats:0,rounds:0};
+  let strikes=0,counters=0,exposure=0;
   const escorts=new Map<string,number>(), summons=new Map<string,number>();
   const count=(map:Map<string,number>,ids:string[])=>{
     for(const id of ids) map.set(id,(map.get(id)??0)+1);
@@ -53,6 +55,12 @@ function trial({kind,floor,monster,profile,size,level,orders,studied}:Trial) {
     const fight=majorFights(ix,r.log).find(f=>f.monster===monster && f.floor===floor);
     if(!fight) continue;
     row.fought++;
+    for(const m of fight.moves){
+      if(!m.targets)continue;
+      strikes++;
+      if(m.countered)counters++;
+      exposure+=m.targets*m.perTarget;
+    }
     if(fight.deaths) row.fightDeathTrips++;
     count(escorts,fight.escort);
     count(summons,fight.summons);
@@ -67,9 +75,20 @@ function trial({kind,floor,monster,profile,size,level,orders,studied}:Trial) {
     if(r.outcome==="returned" && r.party.length===size && r.party.every(h=>h.condition==="ok")) row.intact++;
   }
   const list=(map:Map<string,number>)=>[...map].sort().map(([id,n])=>id+"="+n).join("|");
-  console.log([kind,floor,monster,profile,size,level,samples,...Object.values(row),list(escorts),list(summons)].join(","));
+  console.log([kind,floor,monster,profile,size,level,samples,...Object.values(row),list(escorts),list(summons),...(process.argv[4]==="counter"?[strikes,counters,exposure]:[])].join(","));
 }
-console.log("kind,floor,monster,profile,size,level,sent,declined,fought,slain,won,secured,intact,deathTrips,fightDeathTrips,wiped,wardRetreats,rounds,escorts,summons");
+console.log("kind,floor,monster,profile,size,level,sent,declined,fought,slain,won,secured,intact,deathTrips,fightDeathTrips,wiped,wardRetreats,rounds,escorts,summons"+(process.argv[4]==="counter"?",strikes,counters,exposure":""));
+if(process.argv[4]==="counter"){
+  const compare=(floor:number,monster:string,kind:EncounterKind,orders:Partial<StandingOrders>)=>{
+    const move=bossMoves[monster];
+    if(!move)return;
+    for(const level of (kind==="guardian"?[12,14]:[floor+5]))for(const size of [6,11])for(const formation of [undefined,move.counter]){
+      trial({kind,floor,monster,size,level,profile:formation??"open",orders:{...orders,formation}});
+    }
+  };
+  for(const {source:s} of shardPlaces(ix).values())if(s.kind==="bearer")compare(s.floor,s.monster,"bearer",{bearer:s.id});
+  for(const h of library.hearts)compare(h.floor,h.guardian,"guardian",{core:true});
+}else{
 for(const {source} of shardPlaces(ix).values()) if(source.kind==="bearer") {
   const {floor,monster}=source, {size}=frontier(floor);
   const level=Math.max(floor,Math.ceil(source.stand/size));
@@ -87,4 +106,5 @@ for(const m of library.monsters) if(m.variant) {
   const floor=Math.ceil(m.variant.minLevel ?? 1);
   trial({kind:"variant",floor,monster:m.id,size:4,level:floor+1,profile:"natural"});
   if(m.ward) trial({kind:"variant",floor,monster:m.id,size:4,level:floor+1,profile:"studied",studied:true});
+}
 }

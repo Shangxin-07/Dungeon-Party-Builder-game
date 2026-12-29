@@ -288,6 +288,7 @@ export interface TripReport {
   /** Names of heroes trapped after a wipe, and of those freed by a rescue. */
   trapped?: string[];
   rescued?: string[];
+  missingCivilian?:string;
   rescuedCivilian?:string;
   /** Heroes' own gear brought home to the store room. */
   recovered?: HaulItem[];
@@ -304,6 +305,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  afterStone?:import("./afterStone").AfterStone;
   excavations?:Record<number,import('./archaeology').FieldFind>;
   itemHistories?: Record<string,import("./itemHistory").ItemHistory>;
   fieldwork?: { returns: Record<number,number>; reports: string[] };
@@ -321,6 +323,7 @@ export interface TownState {
   cage?:import("./cage").Cage;
   morningSeen?:{day:number;keys:string[]};
   lossReports?: import("./lossReport").LossReport[];
+  supplyPolicy?:import("./reserves").Policy;
   reserveDays?: number;
   /** Opt-in maintenance, with a minimum balance in gold. */
   repairReserve?: number;
@@ -488,6 +491,7 @@ export interface TownState {
     evacuated?:boolean;
     founded: number;
     stock?: Record<string,number>;
+    reliefUntil?:number;
     storeLevel?: number;
     construction?: { daysLeft: number; facility?: Facility | import("./stationLinks").Link };
     signal?: boolean;
@@ -495,6 +499,9 @@ export interface TownState {
     lowerCage?: {enabled:boolean; trips:number};
     homes?: Partial<Record<import("./stationDuties").Duty,import("./stationLife").StationHome>>;
     facilities?: Partial<Record<Facility,ServiceRecord>>;
+    route?:import("./freight").FreightRoute;
+    delivery?:{remaining:Record<string,number>;route:import("./freight").FreightRoute};
+    projectReserve?:Record<string,number>;
     shipment?: import("./freight").Shipment;
     lamps?: boolean;
     keepLast?: boolean;

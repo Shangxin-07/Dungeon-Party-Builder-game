@@ -1,4 +1,4 @@
-import { Foothold } from "./Foothold";
+import {AfterStone} from "./AfterStone";
 import {queuedStone,orderForecast} from "../../sim/town/workshops";
 import { shardSummary } from "../../sim/town/shards";
 import { fieldCases } from "../../sim/town/research";
@@ -54,7 +54,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
   const progress=shardSummary(floors);
   const step = storyStep(ix, town);
   const latest=ix.lib.hearts.filter(h=>heartState(town.dungeon,h.id).shut).at(-1);
-  const route=latest&&beyondStone(ix,latest.id);
+  const route=latest&&!heartWay(town,latest)&&beyondStone(ix,latest.id);
   const { rank, next } = renownRank(ix, town.renown);
   const d = ix.lib.renown.deeds;
   const sealed = Object.keys(town.dungeon.stones).length;
@@ -65,6 +65,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
       title="The Hearthstone"
       summary={`${progress}${sealed ? `, ${sealed} ${sealed === 1 ? "floor" : "floors"} sealed` : ""}`}
     >
+      <AfterStone town={town} act={act}/>
       <div className="guild-plan small">
         <strong>{step.goal || (sealed < floors.length ? "Set a Seal Stone for another page" : "The next lead")}</strong>
         <p>{step.text}</p>
@@ -77,11 +78,10 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
           {step.missing.slice(1).map((s,i)=><p key={i}>{s.text}</p>)}
         </details>}
         <button onClick={() => showFold(step.fold, step.fold==="hearthstone"
-          ? step.floor ? "seal-"+step.floor : "final-way" : step.fold + "-heading")}>
-          {step.fold==="hearthstone" ? step.floor?"See damaged gateway":"Compare endings" : "Open "+step.fold.replaceAll("-", " ")}
+          ? town.afterStone ? "after-stone" : step.floor ? "seal-"+step.floor : "final-way" : step.fold==="party" ? "party-orders" : step.fold + "-heading")}>
+          {town.afterStone&&step.fold==="hearthstone"?"Review legacies":town.afterStone?"Open the day-book":step.fold==="hearthstone" ? step.floor?"See damaged gateway":"Compare endings" : "Open "+step.fold.replaceAll("-", " ")}
         </button>
       </div>
-      <Foothold town={town} act={act}/>
       <details className="small">
         <summary>{rank.name} · {next ? (next.at - town.renown) + " Renown to " + next.name : "Highest rank"}</summary>
         <p>{rank.summary} {next && "At " + next.at + " Renown · " + next.summary}</p>
@@ -166,6 +166,11 @@ function CoreLine({ town, heart, act }: { town: TownState; heart: CoreRules; act
           From the Foreman's pages: {text}
         </p>
       ))}
+      {!shut && heart.ways && <details className="small">
+        <summary>What to set aside for the final choice</summary>
+        {heart.ways.map(w=><p key={w.id}>{w.name} · {ix.building(w.workshop).name} · {gatewayCostWords(ix,w)}</p>)}
+        <p>Only one payment is needed. These supplies stay available for other work.</p>
+      </details>}
       {shut && heart.ways ? (
         <WayLine town={town} heart={heart} act={act} />
       ) : shut ? (
@@ -186,7 +191,7 @@ function CoreLine({ town, heart, act }: { town: TownState; heart: CoreRules; act
           {reached
             ? `${reached} ${reached === 1 ? "party has" : "parties have"} reached it so far.`
             : "Whatever guards it will fight with nowhere to run."}{" "}
-          Shut, its floor breeds no more; leaving it beating is fine too.
+          {heart.ways?"You can decide the stone’s fate after the crew reports back.":"Once shut, this floor breeds no more."}
         </p>
       )}
     </div>
@@ -207,7 +212,7 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
   return (
     <>
       <p className="small">
-        {shut?.by} stilled it. Its floor breeds no more, and the guild has to decide what becomes of
+        {shut?.by} stilled it. The guild must decide what becomes of
         the stone. Whichever it chooses is for good.
       </p>
       <div className="way-options">{heart.ways!.map(way=>{
@@ -219,12 +224,18 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
         return <section key={way.id} data-stone={way.id}>
           <h3>{way.name} · {workshop}</h3>
           <p>{way.blurb}</p>
+          <p>{way.safe?"All gate strain clears. Optional Long Peace · 42 nights of home visits and pensions.":"Gate strain remains. Optional Kiln watch · keep gate 9 intact, Shut or on Trickle and below 70% for 35 of 42 nights."}</p>
           <strong>{way.blessing.name}</strong>
           <p>{way.blessing.text}</p>
           <p>Base daily morale at home · {feelings}</p>
           <p>{cost}</p>
           <p>{town.gold>=way.gold?(town.gold-way.gold)+" gold left":(way.gold-town.gold)+" gold short"}</p>
           {why&&<p className="warn">{why}</p>}
+          {Object.entries(way.materials??{}).map(([id,n])=>{
+            const floor=id==="spider-silk"?2:id==="bone-dust"?3:0;
+            if(!floor||(town.materials[id]??0)>=n)return null;
+            return <p className="small" key={id}>For {ix.item(id).name}, try Recover an artefact on floor {floor} even if it’s quiet. Bring a hero with high Lore and leave pack space.</p>;
+          })}
           {(!(town.buildings[way.workshop]??0)||town.damaged.includes(way.workshop))&&
             <button className="btn" onClick={()=>showFold("buildings","building-"+way.workshop)}>Review {workshop} →</button>}
           <button className="btn btn-main" disabled={!!why} onClick={async()=>{

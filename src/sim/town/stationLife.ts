@@ -9,7 +9,7 @@ import {voice} from "./voice";
 
 type Entry={day:number;text:string;change:number};
 type Life={
-  contact:string; lastContact:number; isolated:number; checked:number;
+  contact:string; settledOn?:number; lastContact:number; isolated:number; checked:number;
   posted?:number; replyIn?:number; visitDay?:number; visits?:number; letters:number;
   absence?: "missing"|"deceased"; memories:Entry[];
 };
@@ -18,7 +18,7 @@ export const visitCost=40;
 
 // Existing homes get a fresh grace period on upgrade, never retroactive losses.
 export function startStationLife(t:TownState,home:StationHome){
-  return home.life??={contact:stationContact(t,home.resident.hero),lastContact:t.day,
+  return home.life??={contact:stationContact(t,home.resident.hero),settledOn:t.day,lastContact:t.day,
     isolated:0,checked:t.day,letters:0,memories:[]};
 }
 
@@ -35,6 +35,11 @@ function remember(ix:Index,t:TownState,home:StationHome,text:string,amount:numbe
   const change=nudgeMorale(ix,h,amount,text,t.day);
   life.memories.unshift({day:t.day,text,change});
   life.memories.length=Math.min(6,life.memories.length);
+}
+
+export function letterGain(t:TownState,home:StationHome){
+  const apart=t.day-(home.life?.visitDay??home.life?.settledOn??home.day);
+  return apart>=56?1:apart>=28?4:8;
 }
 
 export function contactPlan(ix:Index,t:TownState,home:StationHome){
@@ -142,8 +147,14 @@ export function stationLifeDay(ix:Index,t:TownState){
           "I’ve put it behind the lining of my pack.",
           "None of your bloody business what it said. I’m keeping it.");
         const text="Letter from "+name+". "+line;
-        remember(ix,t,home,text,8);
+        remember(ix,t,home,text,letterGain(t,home));
         message(t,h.name+" · "+text);
+      }
+      const sinceVisit=t.day-(life.visitDay??life.settledOn??home.day);
+      if(sinceVisit>=28&&sinceVisit%14===0){
+        const line=voice(h,"I’d like to give them a hug this time.","Can I take a day upstairs?","I miss their bloody laugh. Ink won’t do.");
+        remember(ix,t,home,line,company?-3:-5);
+        if(sinceVisit===28)message(t,h.name+" · "+line);
       }
       const apart=t.day-life.lastContact;
       if(apart>=14&&apart%7===0){

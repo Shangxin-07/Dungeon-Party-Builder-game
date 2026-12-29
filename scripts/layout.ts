@@ -53,7 +53,7 @@ investigateReturn(t,t.roster[0]!,new Set([1,2]));
 const save=exportSave(addParty(ix,t,"First shift"),new Date(0));
 const browser=await chromium.launch(process.env.CHROME_PATH?
   {executablePath:process.env.CHROME_PATH}:{channel:"chrome"});
-try {
+async function checkLayout(){
   const page=await browser.newPage({viewport:{width:360,height:800},hasTouch:true,reducedMotion:"reduce"});
   page.setDefaultTimeout(25000);
   const errors:string[]=[];
@@ -157,6 +157,12 @@ try {
     await loadTown(save);
   }
   await saveFailureCheck(page,loadTown,save);
+  if(process.argv.includes("--release")){
+    await accessibilityChecks(page,loadTown,fits);
+    await endingChecks(page,loadTown);
+    assert.deepEqual(errors,[]);
+    return;
+  }
   await storageChecks(page,loadTown,fits,save);
   // M12.181–190
   // The scrolling destination must contain its positioned descendants (M9.19).
@@ -401,6 +407,9 @@ try {
   await onboardingChecks(page);
   assert.deepEqual(errors,[]);
   console.log("Scale, dialog and saved preferences passed");
+}
+try {
+  await checkLayout();
 } finally {
   await browser.close();
 }

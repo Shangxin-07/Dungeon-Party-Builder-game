@@ -9,7 +9,7 @@ import {townHistory} from "./remembrance";
 function fixture(){
   const t=autoStart(ix,newTown(ix,heroNames,1));
   const h=t.roster[0]!,x=t.roster[1]!;
-  t.records[h.id]!.trips=25;
+  t.records[h.id]!.trips=retireAt(t,h);
   t.buildings.blacksmith=1;
   t.companions.bonds[h.id]=[{id:x.id,name:x.name,returns:6,rescues:0,last:t.day,floor:2}];
   return {t,h,x};

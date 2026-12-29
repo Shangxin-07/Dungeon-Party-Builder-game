@@ -2,7 +2,7 @@ import {expect,it} from "vitest";
 import {heroNames} from "../content";
 import {addParty,autoStart,dismiss,hirePorter,newTown} from "../sim/town";
 import {makeRecruit} from "../sim/town/start";
-import {retire} from "../sim/town/settlement";
+import {retire,retireAt} from "../sim/town/settlement";
 import {exportSave,importSave} from "../sim/save";
 import {ix} from "./game";
 import {fillVacancy,openings} from "./town/crewPlan";
@@ -21,7 +21,7 @@ function guild(){
 it.each(["retired","dismissed","fallen"])("fills the right %s place and preserves orders",reason=>{
   const t=guild(),h=t.roster[0]!,reserve=t.roster[3]!;
   t.buildings.blacksmith=1;
-  t.records[h.id]!.trips=25;
+  t.records[h.id]!.trips=retireAt(t,h);
   const before=reason==="retired"?retire(t,h.id,"Blacksmith"):dismiss(ix,t,h.id);
   if(reason==="fallen")before.memorial.push({heroId:h.id,name:h.name,classId:h.classId,day:1,floor:1,fate:"dead",record:t.records[h.id]!});
   expect(openings(before,0)[0]).toMatchObject({id:h.id,name:h.name,reason});

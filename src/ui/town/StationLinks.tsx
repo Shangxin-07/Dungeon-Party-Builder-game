@@ -29,6 +29,7 @@ export function StationLinks({town,act}:Props){
   const sites=town.sites.filter(s=>contactable(town,s));
   const short=availableSupply(town,"iron-bands")<2;
   return <section className="freight" aria-label="Foothold communications">
+    <p className="small">The lower shaft ends at floor 7. Sealing deeper floors does not extend the rails.</p>
     <h4>Signal line · {open?"Connected":"Silent"}</h4>
     {sites.map(site=><Relief key={site.id} town={town} act={act} site={site}/>)}
     {sites.length?<button className="btn" onClick={()=>showFold("lost","lost-heading")}>Plan a rescue</button>:

@@ -4,6 +4,7 @@
  */
 import type { AbilityDef } from "../../content/types";
 import { preparedGround } from "../terrain";
+import {bossMoves,moveHint,resolveMove} from "./bossMoves";
 import { cooperation } from "./cooperation";
 import { muster } from "../frontier";
 import { getAi, type Action, type BattleView } from "../ai";
@@ -54,8 +55,16 @@ export class Battle extends BattleEffects {
   // -------------------------------------------------------------------------
 
   private withdrawBelow=0;
+  private spentTurns=new Set<Fighter>();
+  private tactics?:CombatOptions["tactics"];
+  private moves:{source:Fighter;move:NonNullable<typeof bossMoves[string]>}[]=[];
   deploy(opts:CombatOptions){
     this.withdrawBelow=opts.withdrawBelow??0;
+    this.tactics=opts.tactics;
+    if(opts.expeditionFloor)this.moves=this.fighters.flatMap(source=>{
+      const move=source.monsterId&&bossMoves[source.monsterId];
+      return move?[{source,move}]:[];
+    });
     if(opts.expeditionFloor===6 || opts.expeditionFloor===7)
       this.cooperation=cooperation(this.fighters,opts.tactics);
     if(opts.expeditionFloor)muster(this.ix,this.fighters.filter(f=>f.side==="monsters"),opts.expeditionFloor,opts.seed);
@@ -101,6 +110,8 @@ export class Battle extends BattleEffects {
       this.emit({kind:"ground",text:"The dead lock shields. Front-line undead gain 1 armour while another undead stands."});
     if (this.ground) this.emit({ kind: "ground", text: this.ground.text });
     for (const text of this.cooperation?.cues() ?? []) this.emit({kind:"ground",text});
+    for(const {source,move} of this.moves)
+      this.emit({kind:"ground",actor:source.uid,text:source.name+" prepares "+moveHint(move)});
     this.checkExposed();
     this.lurk();
 
@@ -113,6 +124,27 @@ export class Battle extends BattleEffects {
       this.round++;
       this.emit({ kind: "round", text: `Round ${this.round}` });
       if (this.round===2) this.reportCooperation();
+      this.spentTurns.clear();
+      for(const {source,move} of this.moves){
+        if(source.state!=="up")continue;
+        if(this.round===4)this.emit({kind:"ground",actor:source.uid,text:source.name+" prepares "+move.name+" again next round."});
+        if(this.round!==2&&this.round!==5)continue;
+        const {targets,blocked,amount}=resolveMove(move,this.fighters,this.tactics);
+        this.emit({kind:"ground",actor:source.uid,groupTargets:targets.map(h=>h.uid),
+          bossMove:{name:move.name,countered:blocked,perTarget:amount},
+          text:source.name+" · "+move.name+
+          (!targets.length?" misses the empty row.":blocked?" · Formation holds. Half damage.":" · Formation exposed. Full damage.")});
+        if(move.spendsTurn)this.spentTurns.add(source);
+        if(blocked&&move.repelsEscort){
+          const escort=foes.filter(f=>f!==source&&f.state==="up");
+          if(escort.length){
+            for(const f of escort)this.spentTurns.add(f);
+            this.emit({kind:"ground",tone:"good",text:"The line drives the escort back. They lose this round’s attacks."});
+          }
+        }
+        for(const h of targets)this.damage(h,amount,move.type,false,source);
+      }
+      if(this.moves.length&&(winner=this.winner())!=="none")break;
       for(const f of this.fighters){
         if(f.state!=="up"||!f.tags.includes("champion")||f.hp*2>f.derived.maxHp||f.tags.includes("enraged"))continue;
         f.tags.push("enraged");
@@ -278,6 +310,8 @@ export class Battle extends BattleEffects {
       if (f.state !== "up") return;
     }
     for (const id in f.cooldowns) if (f.cooldowns[id]! > 0) f.cooldowns[id]!--;
+    // The grate replaces the guardian’s regular attack. Statuses and cooldowns still tick.
+    if(!skipStatuses&&this.spentTurns.has(f))return;
     const action = getAi(f.ai)(this.view(f));
     this.perform(f, action);
   }

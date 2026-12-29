@@ -1,3 +1,5 @@
+import {useState} from "react";
+import {Fold} from "../Fold";
 import {spendingNote} from "../../sim/town/services";
 import {FieldBook} from "./Archaeology";
 import {StationDefence} from "./StationDefence";
@@ -14,6 +16,7 @@ import { ix } from "../game";
 import type { Act } from "./shared";
 
 export function Foothold({town,act}:{town:TownState;act:Act}) {
+  const [page,select]=useState("Overview");
   const s = footholdStatus(ix,town);
   if (!s.visible) return null;
   const station = town.foothold;
@@ -33,11 +36,18 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
     })) return;
     act(t=>t===town ? changeFoothold(ix,t,action) : t);
   }
-  return <details id="foothold" className="guild-plan">
-    <summary>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></summary>
-    {station&&<StationDefence town={town} act={act}/>}
-    <FieldBook town={town} act={act}/>
+  const tabs=station?["Overview","Construction","Logistics","Residents","Services","Defence","Discoveries"]:["Overview","Discoveries"];
+  return <Fold id="station" title="Old Delve · Floor 5" summary={status}>
+    <section id="foothold" className="station-page">
+    <nav aria-label="Foothold sections">{tabs.map(tab=><button key={tab} className="btn" aria-pressed={page===tab} onClick={()=>select(tab)}>{tab}</button>)}</nav>
+    <h3>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></h3>
+    {station&&(page==="Defence"||station.raid||station.cut||station.evacuated)&&<StationDefence town={town} act={act}/>}
+    <div className="station-layout">
     {station&&<DelveMap town={town} open={s.active}/>}
+    <div>
+    {page==="Discoveries"&&<FieldBook town={town} act={act}/>}
+    {page==="Overview"&&<>
+
     <p>A lamp and a place to put your pack down on the way home. Crews and porters returning from floor 6 or deeper normally shed up to {relief} travel and exploration fatigue. Combat fatigue stays.</p>
     <p className="small">The station must be open when they return. Everyone still leaves from town and comes home for pay, healing and supplies. All depths remain accessible without it.</p>
     <ul>
@@ -51,13 +61,14 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
       <p>Opened day {station.founded} · {station.visits} stops</p>
       {last&&<p>Day {last.day} · {last.crew} came up from floor {last.depth} · −{last.relief} fatigue each</p>}
     </> : <p>One-time charter · {price}</p>}
+    </>}
     {s.blocked&&<p className="warn">{s.blocked}</p>}
     <button className="btn" disabled={!!blocked || !!town.closed} onClick={change}>
       {action==="found"?"Open foothold":action==="pause"?"Close foothold":"Reopen foothold"}
     </button>
-    {station&&<StationLinks town={town} act={act}/>}
-    {station&&<Freight town={town} act={act}/>}
-  </details>;
+    {station&&(page==="Overview"||page==="Logistics")&&<StationLinks town={town} act={act}/>}
+    {station&&<Freight town={town} act={act} page={page}/>}
+    </div></div></section></Fold>;
 }
 
 export function FootholdPreview({town}:{town:TownState}) {
@@ -67,5 +78,5 @@ export function FootholdPreview({town}:{town:TownState}) {
   return <p className="small">Floor 5 foothold · {town.foothold.paused ? "closed by guild" :
     s.active ? "Up to "+restLimit(town)+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
     {s.active&&enabled.map(id=><span key={id}>{projects[id].name} · {availableSupply(town,projects[id].supply)?"on":"no spare supplies"}. </span>)}
-    <button className="link" onClick={()=>showFold("hearthstone","foothold")}>Review foothold</button></p>;
+    <button className="link" onClick={()=>showFold("station","foothold")}>Review foothold</button></p>;
 }

@@ -6,6 +6,14 @@ Follow the [living roadmap](docs/ROADMAP.md) for current milestones and balance 
 
 Read the [changelog](CHANGELOG.md) or open **Menu → Changelog** in the game. For each update, prepend a second-level milestone heading, then use one bullet per change explaining what it helps the player do. Keep commit links below the bullets. The game displays the headings and bullets directly from that file.
 
+## Finishing a campaign
+
+In **Guild → Prepare expedition → Orders**, choose the heart’s floor and set **The heart** to **shut it off for good**. Merely visiting the floor leaves the heart beating. Check the Pit for damaged gates first.
+
+Before the final expedition, compare the supplies for mending and binding. You only need to pay for one. If the early floors are quiet, **Recover an artefact** can still bring back spider silk from floor 2 or bone dust from floor 3. Send someone with high Lore and spare pack space.
+
+After choosing, keep playing or start the optional 42-night chapter in the Pit. For the Kiln watch, check gate 9 before the first night. Keep it intact, below 70% strain and either Shut or on Trickle. A secure night counts even if you miss the next one. See [campaign results and release checks](docs/M13.250.md).
+
 ## Running it
 
 You need Node 22 or newer.

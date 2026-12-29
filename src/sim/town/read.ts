@@ -370,8 +370,12 @@ const listAnd = (xs: readonly string[]) =>
 
 /** Materials in words: "4 iron ore and 3 spider silk". */
 export function materialWords(ix: Index, cost: MaterialCost | undefined): string {
-  const parts = Object.entries(cost ?? {}).map(
-    ([id, n]) => `${n} ${ix.item(id).name.toLowerCase()}`,
+  const parts = Object.entries(cost ?? {}).filter(([,n])=>n>0).map(
+    ([id,n]) => {
+      const name=ix.item(id).name.toLowerCase();
+      const unit=id==="iron-bands"?(n===1?"set of iron bands":"sets of iron bands"):id==="planks"&&n===1?"plank":id==="glowcap"&&n!==1?"glowcaps":name;
+      return n+" "+unit;
+    },
   );
   return parts.length > 1
     ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`

@@ -10,7 +10,7 @@ import { huntRelief } from "./gateways";
 import { experienceRate } from "../progression";
 import { workplace } from "./settlement";
 import { recordService } from "./loyalty";
-import { recoverCivilian } from "./breach";
+import { captive,recoverCivilian } from "./breach";
 import {fatigueCost} from "../fatigue";
 import {trophies,wearGear} from "./forge";
 import { investigateReturn } from "./investigations";
@@ -103,7 +103,9 @@ export function remember(t: TownState, m: Memorial): void {
 export function keepTrip(t: TownState, report: TripReport): void {
   const reports=[...t.trips,report];
   if(reports.length>TRIP_HISTORY){
-    const retired=reports.slice(0,-TRIP_HISTORY).map(archiveTrip);
+    // Keep recent heart attempts visible through routine same-day returns.
+    const index=reports.slice(0,-1).findIndex(r=>!r.result.orders.core || (r.back??r.day)<t.day-7);
+    const retired=reports.splice(Math.max(0,index),1).map(archiveTrip);
     t.replayArchive=[...(t.replayArchive??[]),...retired].slice(-ARCHIVE_LIMIT);
   }
   t.trips=reports.slice(-TRIP_HISTORY);
@@ -552,6 +554,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     o.heroes.every(id=>cameHome.some(h=>h.id===id));
   for(const h of cameHome) recordService(t,h.id,safe,result.deepestFloor);
   if(safe)for(const h of cameHome)coachReturn(ix,t,h);
+  const missing=captive(t);
   const saved = recoverCivilian(t, o, cameHome.map(h => h.id));
   recogniseReturn(t,cameHome,result,saved?.name);
   for (const h of cameHome) tripOutlook(t,h,result.deeds,result,saved?.name);
@@ -595,7 +598,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     morale,
     trapped: [],
     rescued: rescued.map((h) => h.name),
-    ...(saved?{rescuedCivilian:saved.name}:{}),
+    ...(saved?{rescuedCivilian:saved.name}:missing&&o.left>missing.day&&result.orders.targetFloor===1?{missingCivilian:missing.person.name}:{}),
     recovered,
     quit,
     injuries,

@@ -33,9 +33,9 @@ export const projects:Record<Facility,Project>={
   barracks:{name:"Barracks",gold:1800,days:5,materials:{planks:10,"iron-bands":2},
     supply:"planks",benefit:"Reduce fatigue by 10 for each returning crew member who would save a night of rest."},
   infirmary:{name:"Infirmary",gold:2200,days:6,materials:{planks:8,"iron-bands":2,"deep-silver":2},
-    supply:"glowcap",benefit:"Shorten the longest injury by one night at the town’s healing rate. Leave the final night to the surface."},
+    supply:"glowcap",benefit:"Treat the longest injury. With a worker, treat up to three patients and save up to two nights each. Leave the final night to town."},
   workshop:{name:"Workshop",gold:2600,days:7,materials:{planks:8,"iron-bands":6,"deep-silver":1},
-    supply:"iron-bands",benefit:"Fully repair up to two equipped pieces with the most wear (at least 6 of 12)."},
+    supply:"iron-bands",benefit:"Fully repair up to two equipped pieces with the most wear (4 wear when staffed, otherwise 6, before automatic surface repairs)."},
 };
 
 export function unitName(ix:Index,id:Facility){
@@ -110,14 +110,17 @@ export function stationCare(ix:Index,t:TownState,crew:string,depth:number,people
     const project=projects[id];
     let detail="";
     if(id==="infirmary"){
-      const patient=home.flatMap(h=>h.injuries.map(injury=>({h,injury})))
-        .sort((a,b)=>b.injury.days-a.injury.days)[0];
-      if(!patient)continue;
-      const {h,injury}=patient;
-      const nights=healingNights(ix,t,injury.days);
-      if(nights<2)continue;
-      if(ready)injury.days-=1+healingBonus(ix,t);
-      detail=h.name+" · "+ix.injury(injury.id).name+" · "+nights+" → "+(nights-1)+" nights of healing";
+      const staffed=shift(t,id).onDuty;
+      const patients=home.flatMap(h=>{
+        const injury=[...h.injuries].sort((a,b)=>b.days-a.days)[0];
+        return injury?[{h,injury,nights:healingNights(ix,t,injury.days)}]:[];
+      }).filter(p=>p.nights>1).sort((a,b)=>b.nights-a.nights).slice(0,staffed?3:1);
+      if(!patients.length)continue;
+      detail=patients.map(({h,injury,nights})=>{
+        const saved=Math.min(nights-1,staffed?2:1);
+        if(ready)injury.days-=saved*(1+healingBonus(ix,t));
+        return h.name+" · "+ix.injury(injury.id).name+" · "+nights+" → "+(nights-saved)+" nights of healing";
+      }).join(", ");
     }else if(id==="barracks"){
       const guests:string[]=[];
       for(const h of home){
@@ -131,7 +134,7 @@ export function stationCare(ix:Index,t:TownState,crew:string,depth:number,people
       if(!guests.length)continue;
       detail="Rest nights · "+guests.join(", ")+" · −10 fatigue each";
     }else{
-      const parts=repairPlan(ix,t).pieces.filter(p=>home.some(h=>h.id===p.owner)).slice(0,2);
+      const parts=repairPlan(ix,t,"all").pieces.filter(p=>p.wear>=(shift(t,id).onDuty?4:6)).filter(p=>home.some(h=>h.id===p.owner)).slice(0,2);
       if(!parts.length)continue;
       detail=parts.map(p=>{
         const h=home.find(h=>h.id===p.owner)!;

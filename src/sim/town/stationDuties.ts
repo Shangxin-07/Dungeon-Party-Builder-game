@@ -53,7 +53,9 @@ export function shift(t:TownState,id:Duty,day=t.day){
 
 // Protect the last unit from automatic uses only. Manual freight and building still work.
 export function availableSupply(t:TownState,item:string){
-  return Math.max(0,(t.foothold?.stock?.[item]??0)-(t.foothold?.keepLast?1:0));
+  const p=t.supplyPolicy;
+  const held=p?.mode==="free"?0:p?.mode==="custom"?p.below[item]??0:t.foothold?.projectReserve?.[item]??0;
+  return Math.max(0,(t.foothold?.stock?.[item]??0)-Math.max(held,t.foothold?.keepLast?1:0));
 }
 
 export function stairWatch(ix:Index,t:TownState,night=t.dungeon.days){

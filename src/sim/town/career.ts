@@ -5,7 +5,7 @@ import { commandWarnings, groupRisk, successor, successionLine } from "../leader
 import { prepareDeparture } from "./launch";
 import { describeParty, partyAlignment } from "../alignment";
 import { benchWarnings, benchDelays } from "./workshops";
-import { canStudy, deskTopic, researchDesks } from "./research";
+import { researchDesks } from "./research";
 
 import {assess,warning} from "./safety";
 import {pendingLeave} from "./leave";
@@ -32,7 +32,7 @@ export function dutyChanges(ix:Index,t:TownState){
     !postWorkers(ix,t,p.id,after).length && !postFolk(ix,t,p.id,after));
   const readers=t.research.desks.slice(0,researchDesks(ix,t)).filter(d=>{
     const h=t.roster.find(x=>x.id===d.hero);
-    return h&&canStudy(h,away)&&after.has(h.id)&&deskTopic(ix,t,d);
+    return h&&!away.has(h.id)&&after.has(h.id);
   });
   return [...benchWarnings(ix,t).map(w=>w.warning),...benchDelays(ix,t),...posts.map(p=>p.name+" left unstaffed."),
     ...readers.map(d=>t.roster.find(h=>h.id===d.hero)!.name+" leaves a Library desk.")];

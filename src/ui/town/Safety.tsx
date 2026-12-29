@@ -1,4 +1,5 @@
-import { captive, rescueOrder } from "../../sim/town/breach";
+import {askConfirm} from "../Confirm";
+import { captive, ransom, ransomCost, rescueOrder } from "../../sim/town/breach";
 import { ix } from "../game";
 import type { Act } from "./shared";
 import type { TownState } from "../../sim/town/state";
@@ -31,7 +32,11 @@ export function Safety({ town: t, act, forecast }: { town: TownState; act: Act; 
       {missing && (
         <section className="guild-plan">
           <strong>Rescue {missing.person.name} · {missing.person.relation}</strong>
-          <div>Taken from {missing.address} on night {missing.day} · {t.day-missing.day} nights missing. {rescueOrder}</div>
+          <div>Taken from {missing.address} on night {missing.day} · {t.day-missing.day} {t.day-missing.day===1?"night":"nights"} missing. {rescueOrder}</div>
+          {t.day-missing.day>=30?<button className="btn" disabled={t.gold<ransomCost(missing,t)} onClick={async()=>{
+            if(await askConfirm({message:"Ransom "+missing.person.name+"?",notes:["Bring them home today. "+ransomCost(missing,t)+" gold · "+(t.gold-ransomCost(missing,t))+" left."],ok:"Pay ransom"}))
+              act(s=>s===t?ransom(s):s);
+          }}>Ransom · {ransomCost(missing,t)} gold · increases daily to 1200</button>:<p>A ransom escort becomes available on day {missing.day+30}.</p>}
         </section>
       )}
       {last && (

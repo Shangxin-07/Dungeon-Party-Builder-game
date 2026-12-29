@@ -3,7 +3,8 @@ import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
 import {autoStart,newTown,launch} from "../src/sim/town";
-import {coreNews} from "../src/sim/town/core";
+import {beginChapter,chapterMorning} from "../src/sim/town/afterStone";
+import {chooseWay,coreNews} from "../src/sim/town/core";
 import {storyDay} from "../src/sim/town/story";
 import {exportSave} from "../src/sim/save";
 
@@ -58,7 +59,7 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     assert.deepEqual(await page.locator(".final-page,.final-page div,.final-page button,.way-options section").evaluateAll(els=>
       els.filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.className)),[]);
   };
-  for(const [width,height,mend] of [[320,640,true],[390,844,false],[1366,768,false],[3840,2160,true]] as const){
+  for(const [width,height,mend] of [[320,640,true],[390,844,false],[768,1024,true],[1366,768,false],[1920,1080,false],[3840,2160,true]] as const){
     await page.setViewportSize({width,height});
     await load(save);
     await book.getByText(/Tamm, foreman/).waitFor();
@@ -88,8 +89,14 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     await book.getByText(title,{exact:true}).waitFor();
     await book.locator(".final-voice .creed").first().waitFor();
     await fit();
-    await book.getByText("Keep playing").tap();
+    const chapter=mend?"The Long Peace":"The Kiln watch";
+    await book.getByText("Review "+chapter).tap();
     await book.waitFor({state:"detached"});
+    const panel=page.locator("#after-stone");
+    await panel.getByText("Begin "+chapter).press("Enter");
+    await panel.locator("p:focus").waitFor();
+    await panel.getByText(/0 \/ 42 nights/).waitFor();
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     // Continuing must advance the same town and preserve its choice on reload.
     await page.locator(".next-day button").first().click();
     const advance=page.locator(".confirm-box").getByText("Next day",{exact:true});
@@ -103,6 +110,7 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     assert.equal(await archive.getByText(new RegExp(other)).count(),0);
     await archive.getByText(new RegExp(title)).tap();
     await book.getByText(title,{exact:true}).waitFor();
+    await book.getByText(/1 \/ 42 nights/).waitFor();
     await book.getByText("Close",{exact:true}).tap();
     if(width===390){
       await page.getByText("Retire this guild",{exact:true}).tap();
@@ -110,6 +118,27 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
       await page.locator(".guild-end #ending-archive").getByText(new RegExp(title)).tap();
       await book.getByText("Close",{exact:true}).tap();
     }
+    const finished=beginChapter(chooseWay(ix,t,ix.lib.hearts.at(-1)!,mend?"mended":"bound"));
+    finished.day+=42;
+    chapterMorning(ix,finished);
+    for(const e of Object.values(finished.endings!))e.read=true;
+    finished.endings!["emberstone/"+(mend?"mended":"bound")]!.read=false;
+    await load(exportSave(finished,new Date(0)));
+    await book.getByText("Choose a legacy").tap();
+    const pick=panel.getByRole("button",{name:mend?"Lantern Row":"The iron parapet",exact:true});
+    assert.match(await pick.evaluate(el=>document.getElementById(el.getAttribute("aria-describedby")!)?.textContent??""),mend?/beds/:/town defence/);
+    await pick.press("Enter");
+    await confirm.waitFor();
+    await page.keyboard.press("Escape");
+    await confirm.waitFor({state:"detached"});
+    await page.waitForFunction(()=>document.activeElement?.matches("#after-stone button"));
+    assert(await pick.evaluate(el=>el===document.activeElement));
+    await page.keyboard.press("Enter");
+    await confirm.getByText("Choose legacy",{exact:true}).press("Enter");
+    await panel.locator("p:focus").waitFor();
+    await panel.getByText(mend?/Lantern Row ·/:/The iron parapet ·/).waitFor();
+    assert.equal(await pick.count(),0);
+    assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     console.log("Endings and archive passed",width,name);
   }
 }

@@ -27,6 +27,7 @@ export interface MajorFight {
   won: boolean;
   rounds: number;
   deaths: number;
+  moves:{round:number;name:string;countered:boolean;targets:number;perTarget:number}[];
 }
 
 // Battle-local IDs repeat on the next encounter. Keep the opening group, reinforcements
@@ -43,11 +44,14 @@ export function majorFights(ix: Index, log: readonly ExpeditionEvent[]) {
         const kind = monster && catalogue.get(monster);
         if (!kind || !monster) continue;
         const escort = e.monsters.filter(x=>x.uid!==foe.uid).map(x=>x.monsterId ?? x.name);
-        pending.set(foe.uid,{floor:e.floor, kind, monster, escort, summons:[], slain:false, won:false, rounds:0, deaths:0});
+        pending.set(foe.uid,{floor:e.floor, kind, monster, escort, summons:[], slain:false, won:false, rounds:0, deaths:0, moves:[]});
       }
     }
     const c=e.combat;
     if (!c || !pending.size) continue;
+    if(c.bossMove&&c.actor)pending.get(c.actor)?.moves.push({
+      ...c.bossMove,round:c.round,targets:c.groupTargets?.length??0,
+    });
     if (c.kind==="died") for (const f of pending.values()) f.deaths++;
     if (c.kind==="summon" && c.sheet?.monsterId)
       for (const f of pending.values()) f.summons.push(c.sheet.monsterId);

@@ -11,7 +11,7 @@ const load=(t:TownState)=>importSave(ix,exportSave(t,new Date(0)));
 function fixture(){
   const t=autoStart(ix,newTown(ix,heroNames,1));
   const [h,x,y]=t.roster;
-  t.records[h!.id]!.trips=25;
+  t.records[h!.id]!.trips=retireAt(t,h!);
   t.buildings.blacksmith=1;
   return {t,h:h!,x:x!,y:y!};
 }

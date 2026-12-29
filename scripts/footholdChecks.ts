@@ -17,7 +17,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   t.dungeon.stones[5]={stone:"seal-stone-old-delve-bound",day:219,setting:"shut",strain:0,level:1,damaged:false};
   t.digs[5]={"forward-camp":{level:1}};
   t.dungeon.floors[4]!.population=1;
-  t.materials={planks:17,"iron-bands":5};
+  t.materials={planks:35,"iron-bands":50};
   t.buildings["mine-cage"]=5;
   t.gold=1600;
   const sample=exportSave(t,new Date(0));
@@ -27,7 +27,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   const discovery=exportSave(launchAndWait(ix,dig,heroNames),new Date(0));
   const panel=page.locator("#foothold");
   const click=async(name:string)=>panel.getByRole("button",{name,exact:true}).tap();
-  for(const [width,height] of [[320,640],[390,844],[1366,768],[3840,2160]] as const) {
+  for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const) {
     await page.setViewportSize({width,height});
     await loadTown(sample);
     await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
@@ -43,6 +43,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await click("Reopen foothold");
     await panel.getByText("Open",{exact:true}).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
+    await click("Construction");
     await panel.getByLabel("Freight route").selectOption("cage");
     await click("Load missing parts");
     await panel.getByText(/7\/16 loaded/).waitFor();
@@ -55,6 +56,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.getByText(/Paused · 1 day left/).waitFor();
     await click("Reopen foothold");
     await panel.getByText(/Due day 221/).waitFor();
+    await click("Overview");
     await click("Floor 5 dig sites");
     await page.locator("#dig-floor-5").waitFor();
     const stocked={...t,gold:2000,materials:{},foothold:{founded:220,paused:false,visits:0,
@@ -62,7 +64,9 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await loadTown(exportSave(stocked,new Date(0)));
     await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
     await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await click("Services");
     await panel.getByLabel("Light the return path").check();
+    await click("Construction");
     await click("Build dry store");
     assert.match(await page.locator(".confirm-box").innerText(),/500 left/);
     await page.locator(".confirm-box .btn-main").tap();
@@ -75,8 +79,10 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await loadTown(exportSave(ready,new Date(0)));
     await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
     await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await click("Services");
     await panel.getByLabel(/Barracks · Off/).check();
     await panel.getByLabel(/Barracks · Ready/).waitFor();
+    await click("Residents");
     await panel.getByText(/Assign settlers/).tap();
     await panel.getByLabel("Floor 5 watch duty").selectOption({index:1});
     await panel.getByText(/Stair watch \+2 defence/).waitFor();
@@ -86,6 +92,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await panel.getByRole("button",{name:/^Release /}).first().tap();
     await panel.getByText(/Stair watch \+0 defence/).waitFor();
+    await click("Construction");
     await panel.getByLabel("Floor 5 project").selectOption("infirmary");
     await click("Build infirmary");
     assert.match(await page.locator(".confirm-box").innerText(),/1300 left/);
@@ -120,6 +127,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await loadTown(exportSave(shift,new Date(0)));
     await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
     await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await click("Residents");
     await click("Settle "+local.hero.name+" · 650 gold");
     await page.locator(".confirm-box").getByText("Cancel",{exact:true}).tap();
     await click("Settle "+local.hero.name+" · 650 gold");
@@ -138,6 +146,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.getByText(/Letter paused/).waitFor();
     await click("Reopen foothold");
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
+    await click("Defence");
     await panel.getByText(/Landing defence/).tap();
     await click("Evacuate to town");
     await page.locator(".confirm-box .btn-main").tap();
@@ -156,6 +165,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await loadTown(discovery);
     await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
     await page.getByRole("button",{name:"Foothold",exact:true}).tap();
+    await click("Discoveries");
     await panel.getByText(/Archaeology · 1 find/).tap();
     await panel.getByText("Choose the fate of this find").tap();
     await click("Restore it to working order");

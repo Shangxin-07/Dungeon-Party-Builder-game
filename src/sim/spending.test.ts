@@ -96,6 +96,9 @@ it("projects repeat production until stock is covered, skipping a requested morn
   t.workshops.sawmill={workers:[t.roster[0]!.id],queue:[]};
   t.materials={timber:4,"spider-silk":8};
   const o:Orders={wear:0,reserve:0,targets:{},skipDay:7,production:{sawmill:{recipe:"braid-cord",target:2}}};
+  // Four silk stay available for the Warrens until the guild opts out.
+  expect(spendingForecast(ix,t,o).reduce((sum,row)=>sum+row.workshops,0)).toBe(12);
+  t.supplyPolicy={mode:"free",town:{},below:{}};
   const rows=spendingForecast(ix,t,o);
   expect(rows[0]?.reason).toBe("Skipped");
   expect(rows[1]?.workshops).toBe(12);

@@ -1,3 +1,4 @@
+import {retireAt} from "../src/sim/town/settlement";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
@@ -10,7 +11,7 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
   const t=addParty(ix,autoStart(ix,newTown(ix,heroNames,1)));
   const [h,x]=t.roster;
   assert.ok(h&&x);
-  t.records[h.id]!.trips=25;
+  t.records[h.id]!.trips=retireAt(t,h);
   t.buildings.blacksmith=1;
   t.companions.bonds[h.id]=[{id:x.id,name:x.name,returns:9,rescues:0,last:t.day,floor:2}];
   const save=exportSave(t,new Date(0));

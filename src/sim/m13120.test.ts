@@ -8,7 +8,7 @@ import {forge,trophies,wearGear} from "./town/forge";
 import {enchant} from "./town/enchant";
 import {homecoming} from "./town/homecoming";
 import {resurrect} from "./town/bodies";
-import {retire} from "./town/settlement";
+import {retire,retireAt} from "./town/settlement";
 import {fillLoss} from "./town/relief";
 
 const ix=indexLibrary(library);
@@ -101,7 +101,7 @@ it("keeps a relic’s origin through retirement, inheritance and repeated equipp
   trophies(ix,t,["foremans-shade"]);
   const first=t.roster[0]!,next=t.roster[1]!;
   t=equip(ix,t,first.id,"shift-bell");
-  t.records[first.id]!.trips=30;
+  t.records[first.id]!.trips=retireAt(t,first);
   t=load(retire(t,first.id,"Blacksmith"));
   expect(inheritance(t,ix.item("shift-bell"),next.id)?.id).toBe(first.id);
   t=equip(ix,t,next.id,"shift-bell");
