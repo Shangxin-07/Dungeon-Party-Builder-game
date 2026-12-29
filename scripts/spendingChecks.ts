@@ -1,3 +1,4 @@
+import {timeFixture} from "./timeFixture";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
@@ -6,6 +7,19 @@ import {autoStart,newTown} from "../src/sim/town";
 import {exportSave} from "../src/sim/save";
 
 export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>){
+  const peaceful=timeFixture("mended");
+  await page.setViewportSize({width:320,height:640});
+  await load(exportSave(peaceful,new Date(0)));
+  await page.locator(".town-links").getByText("Accounts",{exact:true}).tap();
+  const shops=page.locator("#accounts-body details").filter({has:page.locator("summary").filter({hasText:"Household businesses"})}).last();
+  await shops.locator("summary").first().tap();
+  const shop=shops.locator("details").first();
+  await shop.locator("summary").tap();
+  await shop.getByLabel("Daily worker").selectOption(peaceful.roster[0]!.id);
+  await page.locator("#accounts-body").getByText(/Expected household fees/).waitFor();
+  assert(await shop.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+  await shop.getByText("End assignment").tap();
+  await page.locator("#accounts-body").getByText(/Expected household fees/).waitFor({state:"detached"});
   const t=autoStart(ix,newTown(ix,heroNames,4));
   t.gold=500;
   t.stash=[];

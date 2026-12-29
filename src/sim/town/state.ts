@@ -419,6 +419,7 @@ export interface TownState {
   news: News[];
   /** The last few weeks of gold in and out, by day and kind. */
   ledger: LedgerLine[];
+  businesses?: import("./localWork").Business[];
   economy?: import("./economy").EconomyDay[];
   /** Recruits the guild can still sign for nothing (the starting heroes). */
   freeHires: number;
@@ -651,6 +652,7 @@ export interface SavedParty {
 
 /** What the guild's gold went on, or came from. */
 export type LedgerKind =
+  | "localWork"
   | "haul"
   | "sold"
   | "bought"

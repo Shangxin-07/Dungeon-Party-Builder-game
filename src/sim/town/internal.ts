@@ -23,7 +23,8 @@ export function news(t: TownState, text: string, tone?: News["tone"]): void {
 export function book(t: TownState, kind: LedgerKind, amount: number, transfer?:"trade"|"personal"): void {
   if (!amount) return;
   const row=economyDay(t);
-  if(transfer==="personal")row.otherPay-=amount;
+  if(kind==="localWork")row.fees+=amount;
+  else if(transfer==="personal")row.otherPay-=amount;
   else if(transfer==="trade"||kind==="services"){
     if(amount>0)row.sales+=amount;
     else row.purchases-=amount;

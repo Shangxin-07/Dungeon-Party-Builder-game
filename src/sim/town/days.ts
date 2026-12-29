@@ -1,3 +1,4 @@
+import {workDay} from "./localWork";
 import {economyDay} from "./economy";
 import {chapterMorning} from "./afterStone";
 import {stationNight} from "./stationRaid";
@@ -582,6 +583,7 @@ export function answerRaise(ix: Index, town: TownState, heroId: string, agree: b
 export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): void {
   // Anyone already at the end of their tether goes before the day starts.
   quitters(ix, t);
+  workDay(t);
   payDay(ix, t);
   operations(ix,t);
   folkDay(ix, t);
