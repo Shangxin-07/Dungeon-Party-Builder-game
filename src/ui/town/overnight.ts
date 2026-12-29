@@ -6,7 +6,7 @@ import type { TownState } from "../../sim/town";
 /** Only compare the two snapshots around Rest. Buying or selling later that
  * morning must not change the numbers, and loading a save isn't a new day. */
 export function overnight(ix: Index, before: TownState, after: TownState): string {
-  const parts = ["Day " + after.day];
+  const parts = [after.day===before.day+1?"Day " + after.day:"Days "+before.day+"–"+after.day];
   const night = after.pit.at(-1);
   if (night && night.day === before.day) {
     const result = night.result ?? (night.outcome === "held" ? "Held" :

@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.16–20 · Advance time
+
+- Once the guild opens, choose Advance time for a week, the next crew return or the next decision. Finish the Long Peace and choose a legacy to unlock the next season and a full year.
+- Time pauses for warnings, family emergencies, deadlines and returning crews. Use Stop or Escape to keep the mornings already reached. Next day still lets you make your own call.
+- Review the reason for stopping alongside changes in gold, food, townsfolk, materials, construction and recovery. The guild saves when the run stops.
+
 ## M14.11–15 · Seasons and trade days
 
 - Open the weather in the town bar for a seven-day forecast. Each season starts with a trade day, from the Drovers’ Fair in spring to the Lantern Relay in winter.

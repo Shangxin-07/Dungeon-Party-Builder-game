@@ -1,3 +1,4 @@
+import {AdvanceTime} from "./AdvanceTime";
 import {conditions} from "../../sim/town/weather";
 import {dateLabel} from "../../sim/town/year";
 import {opinion} from "../../sim/town/loyalty";
@@ -684,6 +685,12 @@ export function TownPlay({ initial }: { initial: Game }) {
           town={town}
           act={act}
           idle={idle}
+          advance={!town.camp&&!crisis&&<AdvanceTime town={town} finish={(end,report)=>{
+            setGame(g=>({...g,town:end}));
+            setMorning(report);
+            setError(undefined);
+            setIdle(true);
+          }}/>}
           onNextDay={() => {
             act((t) => {
               const tomorrow = rest(ix, t, heroNames);
@@ -918,11 +925,13 @@ function RenownBadge({ town }: { town: TownState }) {
 export function TownBar({
   town,
   idle,
+  advance,
   onNextDay,
 }: {
   town: TownState;
   act: Act;
   idle?: boolean;
+  advance?: React.ReactNode;
   onNextDay: () => void;
 }) {
   const [stores,setStores]=useStoredChoice<"open"|"closed">(LAYOUT_KEYS.stores,s=>s==="open"||s==="closed","closed");
@@ -973,6 +982,7 @@ export function TownBar({
       <button className="btn small store-toggle" aria-expanded={expanded} aria-controls="guild-store"
         onClick={()=>setStores(expanded?"closed":"open")}>Stores{gates.length>1?" & gates ("+gates.length+")":""} {expanded?"−":"+"}</button>
       <NextDay town={town} idle={!!idle} onNextDay={onNextDay} />
+      {advance}
       <section id="guild-store" aria-label="Guild stores" hidden={!expanded}>
       {town.folk.count || foodGrown(ix, town) ? (
         <span title="Townsfolk, and the food in store (M7.15)">
