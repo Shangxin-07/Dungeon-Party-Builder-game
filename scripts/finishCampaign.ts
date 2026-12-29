@@ -1,6 +1,6 @@
 // Continue a real export through a permanent decision, the optional chapter and a further night.
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
+import {readFileSync,writeFileSync} from "node:fs";
 import {isDeepStrictEqual} from "node:util";
 import {library} from "../src/content";
 import {campaignNames} from "../src/content/names";
@@ -11,6 +11,7 @@ import {awaySet,toggleParty,setLeader,nextCommand,cantLaunch,launchAndWait,setOr
 import {beginChapter,chapterAction,chapterDays,chooseLegacy,homeCalls,period,watchCost} from "../src/sim/town/afterStone";
 import {gatewayLimit} from "../src/sim/dungeon";
 import {cantMendGateway,cantRaiseGateway,maintenance,mendGateway,raiseGateway,reinforce,setGateway} from "../src/sim/town/gateways";
+import {assignBench,canWork,queueJob} from "../src/sim/town/workshops";
 import {DEFAULT_ORDERS} from "../src/sim/expedition";
 
 const [, , file, way]=process.argv;
@@ -57,7 +58,22 @@ while((t.materials[item]??0)<10){
   t=settleByRule(ix,launchAndWait(ix,t,campaignNames),"sell");
   console.log(t.day,item,t.materials[item]);
 }
-t=chooseWay(ix,t,ix.lib.hearts.at(-1)!,way);
+const heart=ix.lib.hearts.at(-1)!;
+if(!mend && process.argv.includes("--forge-bands")){
+  const required=heart.ways!.find(w=>w.id===way)!.materials!["iron-bands"]!;
+  while((t.materials["iron-bands"]??0)<required){
+    assert(t.day-start<150,"Could not forge enough bands");
+    if(!t.workshops.blacksmith?.queue.length)t=queueJob(ix,t,"blacksmith","iron-bands");
+    if(!t.workshops.blacksmith?.workers.length){
+      const away=awaySet(t);
+      const worker=t.roster.find(h=>!t.party.includes(h.id)&&canWork(h,away));
+      assert(worker,"No spare smith");
+      t=assignBench(ix,t,worker.id,"blacksmith");
+    }
+    wait();
+  }
+}
+t=chooseWay(ix,t,heart,way);
 reload();
 t=beginChapter(t);
 const maintain=process.argv.includes("--maintain");
@@ -78,6 +94,8 @@ for(let i=0;i<chapterDays;i++){
   if(i%14===13)reload();
 }
 assert.equal(t.afterStone?.finish,t.day);
+const pending=process.argv.indexOf("--save-pending");
+if(pending>=0)writeFileSync(process.argv[pending+1]!,exportSave(t,new Date(0)),{flag:"wx"});
 const legacy=mend?"cottages":"rampart";
 t=chooseLegacy(t,legacy);
 wait();

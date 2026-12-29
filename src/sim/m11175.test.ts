@@ -4,9 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { heroNames,library } from "../content";
 import { indexLibrary } from "./library";
 import { exportSave,importSave } from "./save";
-import { autoStart,newTown,type TownState } from "./town";
+import { autoStart,newTown,rest,type TownState } from "./town";
 import { hire, hirePorter } from "./town/roster";
 import { candidates, growingUp, inheritBrooch, inviteAdult } from "./town/generations";
+import { grant } from "./town/leave";
 import { freshRecruits } from "./town/start";
 import { newBody,resurrect } from "./town/bodies";
 import { retire, retireAt } from "./town/settlement";
@@ -52,6 +53,27 @@ it("announces the apprenticeship and adult application once at the right ages",(
   const u=reload(t);
   growingUp(u);
   expect(u.records[parent.id]!.diary!.filter(d=>d.words.includes("has asked about joining"))).toHaveLength(1);
+});
+
+it("preserves graduation leave before one adult application across the year boundary",()=>{
+  const {t,child,id,parent}=family();
+  t.day=365;
+  child.life!.born=366-18*365;
+  growingUp(t);
+  expect(child.application).toBeUndefined();
+  const birthday=reload(rest(ix,reload(t),heroNames));
+  expect(birthday.personal?.following).toMatchObject({personId:id,id:parent.id,follow:{event:"graduation"}});
+  expect(birthday.people![id]!.application).toBeUndefined();
+  let u=reload(grant(birthday,parent.id,"pastime"));
+  const back=u.personal!.away.find(a=>a.id===parent.id)!.back;
+  while(u.day<back){
+    expect(u.people![id]!.application).toBeUndefined();
+    u=rest(ix,u,heroNames);
+  }
+  const next=rest(ix,reload(u),heroNames);
+  expect(next.people![id]).toMatchObject({owner:parent.id,application:back,name:child.name});
+  expect(next.records[parent.id]!.diary!.filter(d=>d.words.includes(child.name)&&
+    d.words.includes("has asked about joining"))).toHaveLength(1);
 });
 
 it.each([true,false])("keeps the pageant decision, identity and stats across applications, missed %s",missed=>{

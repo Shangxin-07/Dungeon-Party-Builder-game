@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · Proposed** · [Project handover](../PROJECT_HANDOVER.md) · [Last campaign review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.5** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,13 +8,13 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Start with M14.1–5.** All ranges below are proposals. Record delivery and evidence here as batches land. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.6–10.** Show the date alongside the absolute day. Keep day 366 as year two, day one. A graduation request can delay a guild application even when the birthday has passed. Preserve that order across reloads. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity
 
 | M14 | Proposed work | Check |
 |---|---|---|
-| 1–5 | Audit M13 carryovers, campaign baselines and save compatibility. Inventory calendar, family, retirement and economy code. | Load old, active, Mend and Bind saves. Record time per day, save size, finances and outstanding decisions before changing rules. |
+| 1–5 | **Complete** · [Carryovers, day order, save compatibility and campaign measurements](M14.5.md) | Older saves, active crews and pending legacies checked. Matched 100-day runs after Mend and Bind. No time or balance changes. |
 | 6–10 | Show a consistent date alongside the day count. Reconcile birthdays, ages and anniversaries with the existing 365-day year. | A birthday on the year boundary fires once across reloads. |
 | 11–15 | Extend the festival calendar with seasons, weather and annual events. | Explain an effect on travel or supplies before a player commits. |
 | 16–20 | Offer a week, next return or next decision, then a season or year in established peace. Let the player interrupt. | Stop in time to act on danger, family emergencies and deadlines. Summarise routine work. |

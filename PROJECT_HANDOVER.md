@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Project handover
 
-**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14 · A Living World](docs/ROADMAP.md) is proposed. No M14 gameplay ships with this plan.
+**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14.1–5](docs/M14.5.md) records the baseline for [A Living World](docs/ROADMAP.md). The rules and save format are unchanged.
 
 [Play the game](https://shangxin-07.github.io/Dungeon-Party-Builder-game/) · [Repository](https://github.com/Shangxin-07/Dungeon-Party-Builder-game) · [Running locally](README.md) · [Changelog](CHANGELOG.md) · [Design background](docs/DESIGN.md)
 
@@ -8,17 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.1–5.** Establish a baseline before changing time progression.
-
-1. **Carryover audit.** Map peaceful development, household finances, personal ambitions, recurring stories and succession to existing features, tests and missing behaviour.
-2. **Time audit.** Trace a normal day through dawn, expeditions, pay, deadlines, raids, letters and birthdays. List which events must interrupt fast-forward and when the player can still act.
-3. **Save compatibility.** Load representative older, active, Mend and Bind campaigns. Check export, restore, reload, pending choices and family identity. Record missing fixtures explicitly.
-4. **Measurements.** Record seed, build, day, roster size, save size, elapsed time per simulated day and 100-day cash flow. Compare active and idle branches from a shared save. Keep hands-on UI observations separate.
-5. **Review.** Publish reproducible findings, unresolved risks and regression cases in the milestone notes. Update the roadmap and player-facing changelog as appropriate. Agree on the calendar work before changing the length of a year or the meaning of existing dates.
-
-Suggested opening request for the next chat
-
-> Read PROJECT_HANDOVER.md and docs/ROADMAP.md, confirm the current merged version and start M14.1–5. Preserve existing saves and both endings. Document the baseline, what you tested and what remains uncertain.
+**Next proposed batch · M14.6–10.** Show a consistent date alongside the day count. Keep absolute days and the 365-day year. Check the [day order and regression cases](docs/M14.5.md) first. Preserve the distinction between a birthday, a graduation visit and eligibility to apply. Verify founding and service anniversaries separately, including returns from an expedition. Leave acceleration for M14.16–20.
 
 ## What the player is managing
 
