@@ -66,6 +66,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
             <p>In seven nights · {plan.week} food at this rate.</p>}
           <button className="btn" onClick={()=>showFold("buildings","building-farm")}>{town.damaged.includes("farm")?"Repair":"Review"} Farm</button>
           {!!order.amount&&<div>
+            <div className="small">{order.foodNote}{order.price!==order.base&&" · normally "+order.base+" gold"}</div>
             <button className="btn" disabled={!!order.block} onClick={()=>act(t=>buyFood(ix,t))}>Buy {order.amount} food · {order.price} gold</button>
             <div className="small">{order.block??"Market delivery · "+(town.gold-order.price)+" gold left"}</div>
           </div>}

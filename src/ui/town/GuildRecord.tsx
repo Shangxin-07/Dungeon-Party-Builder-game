@@ -1,3 +1,4 @@
+import {conditions,tradeDates} from "../../sim/town/weather";
 import {customs,opening,personalDates,setCustom,upcoming} from "../../sim/town/calendar";
 import {calendarDate,dateLabel,datedDay,DAYS_PER_YEAR} from "../../sim/town/year";
 import {townHistory} from "./remembrance";
@@ -99,6 +100,35 @@ function Summary({ entry: e }: { entry: Entry }) {
   </>;
 }
 
+function Forecast({day}:{day:number}){
+  const today=conditions(day);
+  return <section className="season-forecast" aria-label="Weather and trade">
+    <strong>{today.season} · {today.weather}</strong>
+    {today.fair&&<p className="good">Today · {today.fair.title} · {today.fair.benefit}</p>}
+    <details>
+      <summary>Seven-day forecast and annual trade days</summary>
+      <p>Market food orders round to the nearest gold. Hand freight normally takes three days.
+        Each load keeps its departure terms. A closed foothold still pauses delivery.</p>
+      <ol>
+        {Array.from({length:7},(_,i)=>{
+          const w=conditions(day+i);
+          return <li key={w.day}>
+            <strong>{datedDay(w.day)}</strong>
+            <div>{w.season} · {w.weather}{w.fair&&" · "+w.fair.title}</div>
+            <div>Hand freight {w.handDays} days · Market food {w.foodPercent===0?"normal":
+              w.foodPercent<0?-w.foodPercent+"% off":"+"+w.foodPercent+"%"}
+              {w.cageDiscount>0&&" · surface cage −"+w.cageDiscount+" gold"}</div>
+          </li>;
+        })}
+      </ol>
+      <h4>Annual trade days</h4>
+      <p>Trade days mark the start of each season. They keep their dates even if a festival waits.</p>
+      {tradeDates(day).map(f=><p key={f.title}><strong>{f.title} · {f.season}</strong>
+        <br/>{datedDay(f.day)} · {f.benefit}</p>)}
+    </details>
+  </section>;
+}
+
 export function Calendar({town,act}:{town:TownState;act:Act}){
   const {ordinal}=calendarDate(town.day);
   const ahead=town.closed?[]:personalDates(town);
@@ -108,6 +138,7 @@ export function Calendar({town,act}:{town:TownState;act:Act}){
     <summary>Guild calendar · {datedDay(town.day)}</summary>
     <p>Day {ordinal} of {DAYS_PER_YEAR} this year. The hall opened on {datedDay(opening(town))}. February always has 28 days.</p>
     {!town.closed&&<>
+      <Forecast day={town.day}/>
       <h3>Dates ahead</h3>
       {upcoming(town).map(e=><div key={e.title}>Day {e.day} · {e.title} · {dateLabel(e.day)}</div>)}
       <p>Festivals can wait up to six days for a quiet morning. Service anniversaries are marked when heroes are fit and home that week.</p>

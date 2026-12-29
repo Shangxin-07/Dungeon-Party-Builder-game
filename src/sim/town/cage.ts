@@ -1,3 +1,4 @@
+import {conditions} from "./weather";
 import type {Index} from "../library";
 import {stationRoute,availableSupply} from "./stationDuties";
 import {floorHeld} from "./digging";
@@ -18,11 +19,12 @@ export function cagePlan(t:TownState,floor=t.orders.targetFloor,walk=false){
   const mode=t.cage?.mode??"operational";
   const trips=t.cage?.trips??0;
   const emergency=mode==="emergency";
-  const cost=fare(Math.min(depth,floor),emergency);
+  const {cageDiscount,cageNote}=conditions(t.day);
+  const cost=Math.max(0,fare(Math.min(depth,floor),emergency)-cageDiscount);
   const blocked=walk&&floor===1?"Walking this trip · no fare or winch wear":!depth?"Build the Mine Cage":t.damaged.includes("mine-cage")?"Repair the Mine Cage":
     mode==="sealed"?"Shaft sealed":trips>=serviceInterval?"Winch needs service":
     t.gold<cost?"Short of operating gold":undefined;
-  return {depth,mode,trips,cost,blocked,lift:blocked?0:depth,emergency:emergency&&!blocked};
+  return {depth,mode,trips,cost,cageNote,blocked,lift:blocked?0:depth,emergency:emergency&&!blocked};
 }
 
 // Riding crews have already booked the return. Sealing cannot cancel a rescue

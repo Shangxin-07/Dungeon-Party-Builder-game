@@ -1,3 +1,4 @@
+import {conditions} from "../../sim/town/weather";
 import {dateLabel} from "../../sim/town/year";
 import {opinion} from "../../sim/town/loyalty";
 import {LegacyNotice} from "./AfterStone";
@@ -927,12 +928,17 @@ export function TownBar({
   const [stores,setStores]=useStoredChoice<"open"|"closed">(LAYOUT_KEYS.stores,s=>s==="open"||s==="closed","closed");
   const expanded=stores==="open";
   const gates=gateWatch(ix,town);
+  const sky=conditions(town.day);
   return (
     <div className="townbar">
       <div className="town-resources">
       <span>
         Day <strong>{town.day}</strong> · <span className="campaign-date">{dateLabel(town.day)}</span>
       </span>
+      {!town.camp&&!town.closed&&<button type="button" className="link" title="Open the guild calendar and weather forecast"
+        onClick={()=>showFold("memorial","guild-calendar")}>
+        {sky.season} · {sky.weather}{sky.fair&&" · "+sky.fair.title}
+      </button>}
       <span>
         <strong>{town.gold}</strong> gold
       </span>

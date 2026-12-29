@@ -20,7 +20,15 @@ export async function calendarChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await page.setViewportSize({width,height});
     await loadTown(save);
     assert.match(await page.locator(".town-resources .campaign-date").innerText(),/31 Dec · Year 1/);
-    await show();
+    await page.locator(".town-resources").getByRole("button",{name:/Winter ·/}).tap();
+    await calendar.locator("h3").first().waitFor();
+    const forecast=calendar.locator(".season-forecast");
+    await forecast.locator("summary").tap();
+    assert.equal(await forecast.locator("li").count(),7);
+    assert.match(await forecast.innerText(),/Day 371 · 6 Jan · Year 2/);
+    assert.match(await forecast.innerText(),/Winch Day/);
+    assert(await forecast.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+    await forecast.locator("summary").tap();
     assert.match(await calendar.innerText(),/Day 365 · 31 Dec · Year 1/);
     assert.match(await calendar.innerText(),/Day 366 · Founding Day · 1 Jan · Year 2/);
     const option=calendar.getByRole("button",{name:/Light a lamp/});

@@ -810,6 +810,7 @@ export function PartyPanel({
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
           <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
+        {ride.lift>0&&ride.cageNote&&<div className="good">{ride.cageNote} · included in the fare</div>}
         {ride.transfer&&<div>Transfer at floor 5 · second cage included</div>}
         {ride.reason&&<div className="warn">No transfer · {ride.reason}</div>}
         {cage&&<div className={ride.blocked?"warn":""}>

@@ -47,6 +47,7 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
     if(q.blocked)return;
     if(await askConfirm({message:"Send "+materialWords(ix,cargo)+" to "+destination+"?",
       notes:[...(usesReserve?["Warning · this shipment spends protected town supplies."]:[]),route==="hand"?"Hand delivery · free":`Mine Cage · ${q.gold} gold · ${town.gold-q.gold} left · one winch trip`,
+        ...(q.note?[q.note]:[]),
         ...(q.gold?[spendingNote(ix,town,q.gold)]:[]),
         due(q.days)+". Goods leave now. The load waits if the foothold closes."],ok:"Dispatch"})){
       act(t=>t===town?sendFreight(ix,t,direction,route,cargo):t);
@@ -92,6 +93,7 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
           <option value="hand">On foot · Free</option><option value="cage">Mine Cage</option>
         </select>
       </div>
+      {q.note&&<p className="small">{q.note} · applies at dispatch</p>}
       <p>{q.count}/{q.limit} loaded · {q.gold} gold · {count(q.days)}
         {route==="cage"&&" · Uses one winch trip. The shaft is in use tonight."}</p>
       {usesReserve&&<p className="warn">Uses protected supplies. Check reserves before sending.</p>}
@@ -147,7 +149,9 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
         {!job&&!plan&&total>0&&total<=free&&<button className="btn" disabled={!!paused} onClick={async()=>{
           const trips=Math.ceil(total/q.limit);
           if(await askConfirm({message:"Schedule parts for "+next.name+"?",notes:[materialWords(ix,missing),
-            trips+(trips===1?" load · ":" loads · ")+q.gold+" gold per load. Each load waits for a full batch or the final balance.",
+            trips+(trips===1?" load":" loads")+". Each load waits for a full batch or the final balance.",
+            "If sent today · "+q.gold+" gold per load · "+count(q.days)+(q.note?" · "+q.note:"")+".",
+            "Each load uses the fare and conditions on its own departure day.",
             "Uses spare stock only. Construction still needs your approval."],ok:"Schedule deliveries"}))
             act(t=>t===town?scheduleParts(ix,t,route,facility):t);
         }}>Deliver all required components</button>}

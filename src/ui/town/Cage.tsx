@@ -57,6 +57,7 @@ export function Cage({town,act}:{town:TownState;act:Act}){
         {s.reason && <p className="warn">{s.reason}. New crews walk.</p>}
         {s.mode!=="sealed" && <>
           <h4>Return fares by landing</h4>
+          {s.cageNote&&<p className="good">{s.cageNote} · included in these fares.</p>}
           <div className="cage-fares">{s.fares.map((cost,i)=>
             <span key={i}>F{i+1} · {cost} gold{cost>town.gold && <small>{short(cost)}</small>}</span>)}</div>
           <p>{s.depth<5 && "Deeper crews walk on from floor "+s.depth+". "}Monsters on skipped floors keep breeding.</p>

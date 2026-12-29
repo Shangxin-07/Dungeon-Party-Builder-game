@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.11–15 · Seasons and trade days
+
+- Open the weather in the town bar for a seven-day forecast. Each season starts with a trade day, from the Drovers’ Fair in spring to the Lantern Relay in winter.
+- Check the cost of Market food and the travel time for hand freight before committing. Weather can move prices by 10% and change a delivery by one day. Goods already travelling keep their original journey time.
+- Look for cheaper provisions at the Drovers’ Fair and Harvest Exchange, discounted surface cage fares on Winch Day and faster hand deliveries during the Lantern Relay.
+
 ## M14.6–10 · Dates and birthdays
 
 - See the date beside the campaign day in town, on the guild calendar and when choosing a save. Day 366 is 1 Jan of Year 2. Every year still has 365 days.
