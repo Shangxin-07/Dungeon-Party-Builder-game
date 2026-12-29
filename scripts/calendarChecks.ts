@@ -19,8 +19,10 @@ export async function calendarChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const){
     await page.setViewportSize({width,height});
     await loadTown(save);
+    assert.match(await page.locator(".town-resources .campaign-date").innerText(),/31 Dec · Year 1/);
     await show();
-    assert.match(await calendar.innerText(),/Day 366 · Founding Day/);
+    assert.match(await calendar.innerText(),/Day 365 · 31 Dec · Year 1/);
+    assert.match(await calendar.innerText(),/Day 366 · Founding Day · 1 Jan · Year 2/);
     const option=calendar.getByRole("button",{name:/Light a lamp/});
     await option.tap();
     await page.reload();

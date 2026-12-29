@@ -1,3 +1,4 @@
+import {datedDay} from "../../sim/town/year";
 import {madeItBack,rescueLine} from "./casualties";
 import {reportedCrew,desertionLine} from "../../sim/town/rollCall";
 import {earnedEndings,EndingPanel} from "./Ending";
@@ -95,7 +96,7 @@ export function Morning({town,act,onWatch}:{town:TownState;act:Act;onWatch:(raid
     }}>{p.title} · Review →</button>)}
     {page&&<Modal key={page.key} name="Morning audience" close={close} kind="inbox">
       <section className="audience">
-        <header><strong>Day {town.day} · Guild Hall</strong><button className="btn" onClick={close}>Close</button></header>
+        <header><strong>{datedDay(town.day)} · Guild Hall</strong><button className="btn" onClick={close}>Close</button></header>
         {page.id==="loss"&&<p>Closing marks these reports as read. The Memorial keeps the record.</p>}
         {!review&&pending[1]&&<p>Next · {pending[1].title}</p>}
         {page.id==="depart"&&departures.map(d=><section key={d.key}><h2>{d.name} · Desertion</h2><p>{d.text}</p></section>)}

@@ -64,6 +64,8 @@ it("preserves graduation leave before one adult application across the year boun
   const birthday=reload(rest(ix,reload(t),heroNames));
   expect(birthday.personal?.following).toMatchObject({personId:id,id:parent.id,follow:{event:"graduation"}});
   expect(birthday.people![id]!.application).toBeUndefined();
+  expect(birthday.calendar!.entries.filter(e=>e.title==="Birthdays"&&
+    e.text.includes(child.name+" turned 18"))).toHaveLength(1);
   let u=reload(grant(birthday,parent.id,"pastime"));
   const back=u.personal!.away.find(a=>a.id===parent.id)!.back;
   while(u.day<back){

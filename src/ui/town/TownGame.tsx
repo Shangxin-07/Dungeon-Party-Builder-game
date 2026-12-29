@@ -1,3 +1,4 @@
+import {dateLabel} from "../../sim/town/year";
 import {opinion} from "../../sim/town/loyalty";
 import {LegacyNotice} from "./AfterStone";
 import {Foothold} from "./Foothold";
@@ -930,7 +931,7 @@ export function TownBar({
     <div className="townbar">
       <div className="town-resources">
       <span>
-        Day <strong>{town.day}</strong>
+        Day <strong>{town.day}</strong> · <span className="campaign-date">{dateLabel(town.day)}</span>
       </span>
       <span>
         <strong>{town.gold}</strong> gold

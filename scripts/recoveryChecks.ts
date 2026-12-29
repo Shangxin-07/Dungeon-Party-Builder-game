@@ -1,3 +1,4 @@
+import {datedDay} from "../src/sim/town/year";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import type {Page} from "playwright-core";
@@ -89,7 +90,7 @@ export async function recoveryChecks(page:Page,raw:string){
   assert.match(await latest.innerText(),new RegExp("Day "+(day+31)));
   await importFile(backup);
   await menu();
-  assert.match(await current.innerText(),new RegExp("Day "+day+","));
+  assert.match(await current.innerText(),new RegExp(datedDay(day)+","));
   await page.evaluate(()=>new Promise<void>((resolve,reject)=>{
     const req=indexedDB.open("dpb-campaigns");
     req.onsuccess=()=>{

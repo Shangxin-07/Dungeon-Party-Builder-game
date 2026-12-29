@@ -7,7 +7,8 @@ import {awaySet,readyAtHome} from "./read";
 import {TownError,type TownState} from "./state";
 import {visits} from "./visitHistory";
 import {voice} from "./voice";
-import {DAYS_PER_YEAR,nextOccurrence} from "./year";
+import {residents} from "./civilians";
+import {DAYS_PER_YEAR,nextBirthday,nextOccurrence,yearsSince} from "./year";
 
 export const customs={
   lamp:"Light a lamp for every crew still below",
@@ -44,16 +45,53 @@ export function upcoming(t:TownState){
   return dates.sort((a,b)=>a.day-b.day);
 }
 
+// Use known birth dates only. A civilian can later have the same ID on the roster.
+export function birthdays(t:TownState,from:number,through:number){
+  const dates=new Map<string,{day:number;name:string;age:number}>();
+  function add(id:string,name:string,born:number){
+    const day=nextBirthday(born,from);
+    if(day<=through)dates.set(id,{day,name,age:yearsSince(born,day)});
+  }
+  for(const p of residents(t)){
+    if(p.status!=="alive"||t.people?.[p.id]?.absence||t.people?.[p.id]?.joined)continue;
+    add(p.id,p.name,p.life.born);
+  }
+  for(const h of t.roster)if(h.civilian)add(h.id,h.name,h.civilian.born);
+  return [...dates.values()].sort((a,b)=>a.day-b.day);
+}
+
+export function personalDates(t:TownState){
+  const from=t.day+1, through=t.day+30;
+  const dates=birthdays(t,from,through).map(b=>({day:b.day,text:b.name+" turns "+b.age}));
+  for(const h of t.roster){
+    const joined=t.records[h.id]?.joined;
+    if(joined===undefined||h.untrained)continue;
+    const day=nextOccurrence(joined+DAYS_PER_YEAR,from);
+    const years=yearsSince(joined,day);
+    if(day<=through)dates.push({day,text:h.name+" · "+years+(years===1?" year":" years")+" of service"});
+  }
+  return dates.sort((a,b)=>a.day-b.day);
+}
+
 export function calendarMorning(t:TownState){
   if(t.camp||t.closed||t.calendar?.checked===t.day)return;
   const c=t.calendar??={entries:[]};
   c.checked=t.day;
   const day=t.day;
+  // Keep a week of birthdays separately from the 24 guild events. They
+  // must never evict a delayed feast, change its speaker or interrupt travel.
+  const recent=c.entries.filter(e=>e.title==="Birthdays"&&day-e.day<7);
+  const today=birthdays(t,day,day);
+  if(today.length)recent.unshift({day,due:day,title:"Birthdays",
+    text:today.map(b=>b.name+" turned "+b.age).join(" · ")});
+  const guild=c.entries.filter(e=>e.title!=="Birthdays");
+  c.entries=[...recent,...guild].sort((a,b)=>b.day-a.day);
   const away=awaySet(t);
   const home=t.roster.filter(h=>!h.untrained&&readyAtHome(h,away)&&!preoccupied(t,h));
   const quiet=t.memorial.some(m=>day-m.day<4)||t.civilianLosses?.some(l=>day-l.day<4)||t.raids.some(r=>r.day>=day-1&&r.leftover>0);
   function record(e:Entry){
-    c.entries=[e,...c.entries].slice(0,24);
+    guild.unshift(e);
+    c.entries=[...guild.slice(0,24),...recent].sort((a,b)=>b.day-a.day);
     news(t,e.title+" · "+e.text,"story");
   }
 
@@ -62,12 +100,12 @@ export function calendarMorning(t:TownState){
     const r=t.records[h.id];
     if(!r)return false;
     const since=day-r.joined;
-    return since>=DAYS_PER_YEAR&&since%DAYS_PER_YEAR<7&&r.serviceYear!==Math.floor(since/DAYS_PER_YEAR);
+    return since>=DAYS_PER_YEAR&&since%DAYS_PER_YEAR<7&&r.serviceYear!==yearsSince(r.joined,day);
   });
   if(!quiet&&served.length){
     const names=served.map(h=>{
       const r=t.records[h.id]!;
-      const years=r.serviceYear=Math.floor((day-r.joined)/DAYS_PER_YEAR);
+      const years=r.serviceYear=yearsSince(r.joined,day);
       const term=years+(years===1?" year":" years");
       const line=fragment(t,"service-year/"+h.alignment,voice(h,
         ["I put another stitch in my cuff for the people who got me here.","I left a note for the next new hand.",
@@ -100,7 +138,7 @@ export function calendarMorning(t:TownState){
     const due=nextOccurrence(f.first,day-6);
     if(due>day||due<opening(t)||c.entries.some(e=>e.due===due&&e.title===f.title))continue;
     const last=c.entries.find(e=>e.title===f.title);
-    const speakers=new Set(c.entries.slice(0,3).map(e=>e.who));
+    const speakers=new Set(guild.slice(0,3).map(e=>e.who));
     const speaker=home.find(h=>!speakers.has(h.id)&&h.id!==last?.who)??home.find(h=>h.id!==last?.who)??home[0]!;
     const history=visits(t,speaker.id);
     const link=history.slice().reverse().find(v=>v.plan&&v.returned&&v.personId&&availableContact(t,v.personId)

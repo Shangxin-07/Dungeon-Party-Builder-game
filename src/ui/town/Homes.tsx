@@ -1,7 +1,13 @@
+import {datedDay,nextBirthday} from "../../sim/town/year";
 import {former as lastKnown} from "../../sim/town/safety";
 import { useState } from "react";
 import type { TownState } from "../../sim/town/state";
 import { address, details, residents, type Life } from "../../sim/town/civilians";
+
+function birthday(life:Life,day:number){
+  const due=nextBirthday(life.born,day);
+  return due===day?"Birthday today":"Birthday · "+datedDay(due);
+}
 
 export function HomeLine({
   town,
@@ -15,10 +21,11 @@ export function HomeLine({
   former?: boolean;
 }) {
   if (!life) return null;
-  const { age, work, home } = details(town, life, day);
+  const { age, work, home } = details(town, life, former ? day : town.day);
   return home ? (
     <div className="small">
       {former ? "Last known · " : ""}Age {age} · {work} · {former?home.address:address(home)}
+      {!former&&<div>{birthday(life,town.day)}</div>}
       {life.interest&&<div>Day {life.interest.day} · {life.interest.title} · {life.interest.chapter}/3</div>}
     </div>
   ) : null;
@@ -90,6 +97,7 @@ function Directory({ town }: { town: TownState }) {
                 {p.life.home !== shown[n - 1]?.life.home && <strong>{p.home?.address}</strong>}
                 <div>
                   {p.name} · {p.age} · {p.work} · {p.relation}
+                  {!lastKnown(p.status)&&<div>{birthday(p.life,town.day)}</div>}
                   {p.life.interest&&<div>{p.life.interest.title} · {p.life.interest.chapter}/3 · day {p.life.interest.day}</div>}
                   {p.status==="alive" && town.people?.[p.id]?.application && " · Looking for work → Next generation"}
                   {p.status !== "alive" && " · " + p.status + (p.day ? " on day " + p.day : "")}

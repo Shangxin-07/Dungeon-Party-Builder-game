@@ -1,5 +1,5 @@
-import {customs,opening,setCustom,upcoming} from "../../sim/town/calendar";
-import {calendarDate,DAYS_PER_YEAR} from "../../sim/town/year";
+import {customs,opening,personalDates,setCustom,upcoming} from "../../sim/town/calendar";
+import {calendarDate,dateLabel,datedDay,DAYS_PER_YEAR} from "../../sim/town/year";
 import {townHistory} from "./remembrance";
 import {EndingArchive,earnedEndings} from "./Ending";
 import { useState } from "react";
@@ -100,16 +100,21 @@ function Summary({ entry: e }: { entry: Entry }) {
 }
 
 export function Calendar({town,act}:{town:TownState;act:Act}){
-  const {year,ordinal}=calendarDate(town.day);
+  const {ordinal}=calendarDate(town.day);
+  const ahead=town.closed?[]:personalDates(town);
   const events=town.calendar?.entries??[];
   const custom=town.calendar?.custom??"bell";
   return <details id="guild-calendar">
-    <summary>Guild calendar · Year {year} · day {ordinal} of {DAYS_PER_YEAR}</summary>
-    <p>Campaign day {town.day} · Hall opened on day {opening(town)}. All dates below use campaign days.</p>
+    <summary>Guild calendar · {datedDay(town.day)}</summary>
+    <p>Day {ordinal} of {DAYS_PER_YEAR} this year. The hall opened on {datedDay(opening(town))}. February always has 28 days.</p>
     {!town.closed&&<>
       <h3>Dates ahead</h3>
-      {upcoming(town).map(e=><div key={e.title}>Day {e.day} · {e.title}</div>)}
+      {upcoming(town).map(e=><div key={e.title}>Day {e.day} · {e.title} · {dateLabel(e.day)}</div>)}
       <p>Festivals can wait up to six days for a quiet morning. Service anniversaries are marked when heroes are fit and home that week.</p>
+      {!!ahead.length&&<details>
+        <summary>Birthdays and service · next 30 days ({ahead.length})</summary>
+        {ahead.map((e,i)=><div key={i}>{datedDay(e.day)} · {e.text}</div>)}
+      </details>}
       <h3>Founding Day tradition</h3>
       <p>Choose how to mark the next anniversary. After a loss or breach the hall keeps a quiet watch instead.</p>
       {(Object.keys(customs) as (keyof typeof customs)[]).map(key=>
@@ -117,7 +122,8 @@ export function Calendar({town,act}:{town:TownState;act:Act}){
           onClick={()=>act(t=>setCustom(t,key))}>{custom===key?"✓ ":""}{customs[key]}</button>)}
     </>}
     {!!events.length&&<><h3>On the calendar</h3>
-      {events.map(e=><p key={e.title+e.day}><strong>Day {e.day} · {e.title}</strong><br/>{e.text}</p>)}
+      {events.map(e=><p key={e.title+e.day}><strong>{datedDay(e.day)} · {e.title}</strong>
+        {e.day!==e.due&&<> · Due {datedDay(e.due)}</>}<br/>{e.text}</p>)}
     </>}
   </details>;
 }
