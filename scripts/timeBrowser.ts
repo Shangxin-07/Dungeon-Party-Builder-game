@@ -68,6 +68,29 @@ export async function timeBrowser(browser:Browser,serve:(route:Route)=>Promise<v
       await page.reload();
       await page.locator(".destinations").waitFor();
       assert.ok(isDeepStrictEqual(JSON.parse(await read()).town,JSON.parse(raw).town),"Recovery changed "+way);
+      // Lose one live-slot transaction. The failed run must leave the old
+      // snapshot intact, with a usable retry after dismissing the report.
+      if(way==="mended"){
+        await page.evaluate(()=>{
+          const original=IDBObjectStore.prototype.put;
+          IDBObjectStore.prototype.put=new Proxy(original,{apply(target,table,args){
+            const result=Reflect.apply(target,table,args);
+            if(table.name==="slots"&&args[1]===1){
+              IDBObjectStore.prototype.put=original;
+              table.transaction.abort();
+            }
+            return result;
+          }});
+        });
+        await page.getByRole("button",{name:"Advance time",exact:true}).click();
+        await dialog.getByText("One week",{exact:true}).click();
+        await dialog.getByText(/Autosave failed/).waitFor();
+        assert.ok(isDeepStrictEqual(JSON.parse(await read()).town,JSON.parse(raw).town));
+        await dialog.getByText("Close",{exact:true}).click();
+        await page.getByText("Retry autosave",{exact:true}).click();
+        await page.getByText("Retry autosave",{exact:true}).waitFor({state:"detached"});
+        assert.ok(JSON.parse(await read()).town.day>start.day);
+      }
       console.log("Time check",way,"first morning / stop / autosave (ms)",timing,"bytes",Buffer.byteLength(saved));
     }finally{await page.close();}
   }
