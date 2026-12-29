@@ -1,3 +1,4 @@
+import {marketMorning} from "./demand";
 import {workDay} from "./localWork";
 import {economyDay} from "./economy";
 import {chapterMorning} from "./afterStone";
@@ -588,6 +589,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
   operations(ix,t);
   folkDay(ix, t);
   raiseTalk(ix, t, away);
+  marketMorning(t);
   t.day += 1;
   economyDay(t);
   reservationMorning(ix,t);

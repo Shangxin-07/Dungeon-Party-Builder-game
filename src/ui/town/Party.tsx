@@ -141,8 +141,8 @@ function PartyKit({ town, act }: { town: TownState; act: Act }) {
         if (item.slot !== "armor" && item.slot !== "weapon") return [];
         const worn = h.equipment[item.slot];
         if (worn && !ix.item(worn).tags.includes("makeshift")) return [];
-        const reason = shopStock(ix,next).includes(id) ? buyPrice(item) + " gold · short " +
-          Math.max(0, buyPrice(item)-next.gold+kitReserve(ix,next)) : "not stocked";
+        const reason = shopStock(ix,next).includes(id) ? buyPrice(item,next) + " gold · short " +
+          Math.max(0, buyPrice(item,next)-next.gold+kitReserve(ix,next)) : "not stocked";
         return [h.name + " needs " + item.name + " · " + reason];
       }));
     return { changes, missing, gaps, cost: town.gold - next.gold };
@@ -194,7 +194,7 @@ function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warn
     return <button className="link" onClick={()=>showFold("market","market-heading")}>Compare gear at Market</button>;
   return <div className="small">
     {offers.map(({ h, item }) => {
-      const price = buyPrice(ix.item(item));
+      const price = buyPrice(ix.item(item),town);
       const short = price - town.gold;
       return <div key={h.id + item}>
         {h.name} · {ix.item(item).name} · {price} gold{" "}

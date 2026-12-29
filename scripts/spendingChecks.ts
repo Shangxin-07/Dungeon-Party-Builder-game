@@ -1,3 +1,4 @@
+import {retail,marketMorning} from "../src/sim/town/demand";
 import {timeFixture} from "./timeFixture";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
@@ -20,6 +21,18 @@ export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>)
   assert(await shop.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
   await shop.getByText("End assignment").tap();
   await page.locator("#accounts-body").getByText(/Expected household fees/).waitFor({state:"detached"});
+  const roll=ix.item("bandages");
+  retail(peaceful,roll,5);
+  marketMorning(peaceful);
+  await load(exportSave(peaceful,new Date(0)));
+  await page.locator(".town-links").getByText("Market",{exact:true}).tap();
+  const market=page.locator("#market-body");
+  await market.getByText(/Local demand · day/).tap();
+  await market.getByText("Supplies · Shortage +25%",{exact:true}).waitFor();
+  await market.getByRole("button",{name:"Buy "+roll.name+" for 6 gold",exact:true}).tap();
+  assert.match(await market.getByRole("status").innerText(),new RegExp((peaceful.gold-6)+" gold remaining"));
+  assert.match(await market.innerText(),/Today · bought 1, supplied 0/);
+  assert(await market.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
   const t=autoStart(ix,newTown(ix,heroNames,4));
   t.gold=500;
   t.stash=[];

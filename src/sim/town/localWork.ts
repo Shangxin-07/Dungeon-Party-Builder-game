@@ -1,3 +1,4 @@
+import {jobDemand} from "./demand";
 import type {Hero} from "../hero";
 import {residents} from "./civilians";
 import {economyDay} from "./economy";
@@ -9,11 +10,11 @@ import {TownError,type TownState} from "./state";
 import {yearsSince} from "./year";
 
 export const jobs=[
-  {name:"Guarding",stat:"END",client:"Caravan masters",task:"Guard the wagons"},
-  {name:"Surveying",stat:"PER",client:"County surveyors",task:"Mark the new road"},
-  {name:"Enchanting",stat:"INT",client:"River merchants",task:"Ward cargo seals"},
-  {name:"Teaching",stat:"CHA",client:"Valley schools",task:"Teach apprentices"},
-  {name:"Healing",stat:"WIL",client:"Pilgrim hospice",task:"Tend travellers"}
+  {name:"Guarding",demand:"Armour",stat:"END",client:"Caravan masters",task:"Guard the wagons"},
+  {name:"Surveying",demand:"Arms",stat:"PER",client:"County surveyors",task:"Mark the new road"},
+  {name:"Enchanting",demand:"Charms",stat:"INT",client:"River merchants",task:"Ward cargo seals"},
+  {name:"Teaching",demand:"Supplies",stat:"CHA",client:"Valley schools",task:"Teach apprentices"},
+  {name:"Healing",demand:"Supplies",stat:"WIL",client:"Pilgrim hospice",task:"Tend travellers"}
 ] as const;
 export type Business={
   home:string;owner:string;till:number;savings:number;shifts:number;
@@ -82,6 +83,7 @@ export function workDay(t:TownState){
     shop.savings+=2;
     credit(t,h,1);
     row.tips++;
+    jobDemand(t,jobs[job]!.demand);
     shop.shifts++;
     shop.last={day:t.day,worker:h.name,job,fee:amount};
   }

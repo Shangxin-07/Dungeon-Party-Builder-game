@@ -1,3 +1,4 @@
+import {marketMorning} from "./demand";
 import {workDay} from "./localWork";
 import type {Index} from "../library";
 import type {TownState} from "./state";
@@ -29,6 +30,7 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
     const due=day%7===0?7*upkeep(t):0;
     operations(ix,t);
     const fees=start+income-paid-t.gold;
+    marketMorning(t);
     t.day++;
     workshopDay(ix,t,awaySet(t));
     // Overdue parties have no reliable return date.

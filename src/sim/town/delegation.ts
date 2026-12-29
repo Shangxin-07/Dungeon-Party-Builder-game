@@ -1,3 +1,4 @@
+import {retail} from "./demand";
 import {incoming,productionPlan,validProduction,type Production} from "./production";
 import {upkeep} from "./services";
 import {assignCover,coverPlan,coverWords} from "./benchCover";
@@ -100,7 +101,7 @@ export function orderPlan(ix:Index,t:TownState,o:Orders,once=false){
   const lines=supplies(ix).map(item=>{
     const target=o.targets[item.id]??0;
     const have=t.stash.filter(id=>id===item.id).length;
-    const price=buyPrice(item);
+    const price=buyPrice(item,t);
     const available=stock.includes(item.id);
     const queued=incoming(ix,t,item.id)+batches.reduce((n,p)=>n+(p.r.makes===item.id?p.r.count??1:0),0);
     const need=Math.max(0,target-have-queued);
@@ -146,6 +147,7 @@ export function maintain(ix:Index,t:TownState,once=false){
   for(const {item,count,price} of plan.lines){
     if(!count)continue;
     book(t,"bought",-count*price,"trade");
+    retail(t,item,count);
     row.bought+=count*price;
     row.items[item.id]=(row.items[item.id]??0)+count;
     for(let i=0;i<count;i++)t.stash.push(item.id);

@@ -1,3 +1,4 @@
+import {validDemand} from "./town/demand";
 import {validBusinesses} from "./town/localWork";
 import {validEconomy} from "./town/economy";
 import {clearHunts} from "./town/core";
@@ -442,6 +443,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
       Object.assign(row,{businessFunds:0,orders:0,tips:0,fees:0});
     }
   }
+  if(!validDemand(t.demand))throw new Error("Damaged Market prices. Try an earlier recovery point.");
   if(!validBusinesses(t)||!validEconomy(t))throw new Error("The weekly accounts are damaged. Try an earlier recovery point.");
   // Validate the visible index without opening every historical replay.
   const archive=t.replayArchive;

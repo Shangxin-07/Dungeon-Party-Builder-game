@@ -1,3 +1,4 @@
+import {retail} from "./demand";
 import {recordItem} from "./itemHistory";
 /**
  * Buying, selling and restocking at the Market.
@@ -10,10 +11,11 @@ import { book, edit, hero, takeFromStash } from "./internal";
 
 export function buy(ix: Index, town: TownState, itemId: string): TownState {
   if (!shopStock(ix, town).includes(itemId)) throw new TownError("The Market doesn't sell that.");
-  const price = buyPrice(ix.item(itemId));
+  const price = buyPrice(ix.item(itemId),town);
   if (town.gold < price) throw new TownError("Not enough gold.");
   const t = edit(town);
   book(t, "bought", -price,"trade");
+  retail(t,ix.item(itemId));
   t.stash.push(itemId);
   return t;
 }
@@ -23,7 +25,8 @@ export function sell(ix: Index, town: TownState, itemId: string): TownState {
   takeFromStash(t, itemId);
   const history=recordItem(ix,t,ix.item(itemId),"From the store room");
   if(history)history.end={day:t.day,action:"Sold"};
-  book(t, "sold", sellPrice(ix, ix.item(itemId), haggler(ix, t).bonus),"trade");
+  book(t, "sold", sellPrice(ix, ix.item(itemId), haggler(ix, t).bonus,t),"trade");
+  retail(t,ix.item(itemId),-1);
   return t;
 }
 
@@ -66,7 +69,7 @@ export function restockPlan(ix: Index, town: TownState): RestockLine[] {
         stash.splice(s, 1);
         out.push({ heroId: h.id, item: id, from: "store", cost: 0 });
       } else if (stock.includes(id)) {
-        out.push({ heroId: h.id, item: id, from: "market", cost: buyPrice(ix.item(id)) });
+        out.push({ heroId: h.id, item: id, from: "market", cost: buyPrice(ix.item(id),town) });
       } else continue;
       room--;
     }
@@ -76,6 +79,10 @@ export function restockPlan(ix: Index, town: TownState): RestockLine[] {
 
 /** Put used supplies back in packs, buying what the store room doesn't have. */
 export function restock(ix: Index, town: TownState, lines: readonly RestockLine[]): TownState {
+  for(const l of lines){
+    if(l.from==="store"?l.cost!==0:l.from!=="market"||!shopStock(ix,town).includes(l.item)||l.cost!==buyPrice(ix.item(l.item),town))
+      throw new TownError("Market quote changed. Review the restock plan.");
+  }
   const cost = lines.reduce((s, l) => s + l.cost, 0);
   if (cost > town.gold) throw new TownError("Not enough gold for all of that.");
   const t = edit(town);
@@ -84,7 +91,7 @@ export function restock(ix: Index, town: TownState, lines: readonly RestockLine[
     if (h.pack.length >= heroSheet(ix, h).derived.carrySlots)
       throw new TownError(`${h.name}'s pack is full.`);
     if (l.from === "store") takeFromStash(t, l.item);
-    else book(t, "bought", -buyPrice(ix.item(l.item)),"trade");
+    else {book(t,"bought",-l.cost,"trade");retail(t,ix.item(l.item));}
     h.pack.push(l.item);
   }
   return t;

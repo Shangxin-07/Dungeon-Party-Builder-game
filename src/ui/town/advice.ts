@@ -67,7 +67,7 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
   const fit = readyHeroes(ix, t);
   const funds = () => {
     const { bonus } = haggler(ix, t);
-    return t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus), 0);
+    return t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus,t), 0);
   };
   const stores = (text: string): Action => ({ text, label: "Sell spare gear", fold: "market", target: "store-room" });
   if (!home.length && !t.outings.length && !t.camp) {
