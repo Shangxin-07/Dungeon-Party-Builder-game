@@ -1,3 +1,4 @@
+import {economyDay} from "./economy";
 import {formerMail,type Pupil} from "./succession";
 import {milestone,togetherAgain} from "./bondHistory";
 import {houseGuest} from "./civilians";
@@ -158,6 +159,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
     const item=ix.item(id),slot=EQUIP_SLOTS.find(k=>k===item.slot);
     if(!slot||h.equipment[slot]||!stock.includes(id)||slot==="offhand"||
        (slot==="weapon"&&h.equipment.offhand)||!buyPrice(item)||buyPrice(item)>gold)continue;
+    economyDay(t).kit+=buyPrice(item);
     credit(t,h,-buyPrice(item));
     h.equipment[slot]=id;
     if(slot==="weapon")positionScout(ix,h);
@@ -178,6 +180,7 @@ export function spend(ix:Index,t:TownState,h:Hero){
     .sort((a,b)=>(counts["gift/"+a]??0)-(counts["gift/"+b]??0))[0]!;
   counts["gift/"+gift]=(counts["gift/"+gift]??0)+1;
   given.push(gift);
+  economyDay(t).gifts+=4;
   credit(t,h,-4);
   nudgeMorale(ix,x,3,"A gift",t.day);
   memory(t,h,"A little something",keepsakes[gift]!(x)+" −4 gold from my purse. +3 morale for "+x.name+".");

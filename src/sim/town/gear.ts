@@ -71,7 +71,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, only?: "
     if (!t.stash.includes(id)) {
       // Nothing is bought at the mining camp: its gold is for the build.
       if (!buy || t.camp || !stock.includes(id) || t.gold - kitReserve(ix,t) < buyPrice(item)) continue;
-      book(t, "bought", -buyPrice(item));
+      book(t, "bought", -buyPrice(item),"trade");
       t.stash.push(id);
     }
     if (wearable) equipFromStash(ix, t, h, id, slot);
@@ -193,7 +193,7 @@ export function buyAndEquip(ix: Index, town: TownState, heroId: string, itemId: 
   if (!shopStock(ix, town).includes(itemId)) throw new TownError("The Market doesn't sell that.");
   if (town.gold < buyPrice(item)) throw new TownError("Not enough gold.");
   const t = edit(town);
-  book(t, "bought", -buyPrice(item));
+  book(t, "bought", -buyPrice(item),"trade");
   t.stash.push(itemId);
   return equipFromStash(ix, t, hero(t, heroId), itemId, item.slot as EquipSlot);
 }

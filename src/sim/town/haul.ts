@@ -137,7 +137,7 @@ export function settleHaul(
     return { ...trip, receipts: { pending, sales } };
   });
   if (t.lastTrip?.receipts && t.trips.length) t.lastTrip = t.trips.at(-1)!;
-  book(t, "haul", gold);
+  book(t, "haul", gold,"trade");
   addMaterials(t, got);
   const said: string[] = [];
   if (sold) said.push(`sold ${pieces(sold)} for ${gold} gold`);

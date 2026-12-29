@@ -1,3 +1,4 @@
+import {validEconomy} from "./town/economy";
 import {clearHunts} from "./town/core";
 import {legacies} from "./town/heartLegacy";
 import {startStationLife} from "./town/stationLife";
@@ -434,6 +435,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
   for(const home of Object.values(t.foothold?.homes??{}))startStationLife(t,home);
+  if(!validEconomy(t))throw new Error("The weekly accounts are damaged. Try an earlier recovery point.");
   // Validate the visible index without opening every historical replay.
   const archive=t.replayArchive;
   if(archive!==undefined && (!Array.isArray(archive) || archive.length>ARCHIVE_LIMIT ||
