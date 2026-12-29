@@ -2,6 +2,11 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.21–25 · Saving after a time advance
+
+- The stop report now tells you when your guild has saved, when storage was too low for a new recovery point or when the save failed. If it fails, close the report to retry or download your guild.
+- While days are passing, the game asks your browser to warn you before leaving. Use Stop or Escape to save completed days. Reloading mid-run returns to the previous save.
+
 ## M14.16–20 · Advance time
 
 - Once the guild opens, choose Advance time for a week, the next crew return or the next decision. Finish the Long Peace and choose a legacy to unlock the next season and a full year.
