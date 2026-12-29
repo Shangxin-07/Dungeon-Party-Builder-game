@@ -275,7 +275,7 @@ export function dayInTown(ix: Index, t: TownState, h: Hero): void {
   if (healed.length)
     news(
       t,
-      `${h.name}'s ${listWords(healed)} ${healed.length > 1 ? "have" : "has"} healed.`,
+      `${h.name}'s ${listWords(healed)} ${healed.length > 1 || healed[0]==="cracked ribs" ? "have" : "has"} healed.`,
       "good",
     );
   const fav = standing(t, h.favourite);

@@ -29,6 +29,29 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   const click=async(name:string)=>panel.getByRole("button",{name,exact:true}).tap();
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const) {
     await page.setViewportSize({width,height});
+    if(width===320||width===1366){
+      const stalled=structuredClone(t);
+      stalled.foothold={founded:200,paused:false,visits:1,delivery:{
+        route:"cage",remaining:{"iron-bands":2},waitingSince:213
+      }};
+      stalled.supplyPolicy={mode:"custom",town:{"iron-bands":50},below:{}};
+      stalled.materials["iron-ore"]=2;
+      stalled.buildings.blacksmith=1;
+      stalled.cage={mode:"operational",trips:10};
+      await loadTown(exportSave(stalled,new Date(0)));
+      await page.getByRole("button",{name:/7 days without dispatch/}).tap();
+      const freight=panel.locator("#station-freight");
+      await freight.getByRole("button",{name:/Service winch/}).tap();
+      await freight.getByRole("button",{name:/Queue .*iron bands/i}).tap();
+      await freight.getByText(/2 queued/).waitFor();
+      assert.equal(await freight.getByRole("button",{name:/Service winch|Queue /}).count(),0);
+      await freight.getByText("Review supply reserves").tap();
+      await panel.locator(".parts-policy[open]").waitFor();
+      stalled.dungeon.stones[5]!.damaged=true;
+      await loadTown(exportSave(stalled,new Date(0)));
+      await page.getByRole("button",{name:/Suspended .*Mend the gateway/}).tap();
+      await panel.locator("#station-overview").waitFor();
+    }
     await loadTown(sample);
     await page.locator(".destinations").getByText("Pit",{exact:true}).tap();
     await page.getByRole("button",{name:"Foothold",exact:true}).tap();
@@ -171,7 +194,7 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     threatened.dungeon.floors[4]!.population=20;
     threatened.foothold!.raid={floor:5,due:223,strength:8};
     await loadTown(exportSave(threatened,new Date(0)));
-    await page.getByRole("button",{name:/Raid on night 223.*Review foothold/}).tap();
+    await page.getByRole("button",{name:/Landing raid .*night 223.*Review defence/}).tap();
     await click("Brace landing · 2 planks below · +3 defence");
     await panel.getByText(/Braced ·/).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));

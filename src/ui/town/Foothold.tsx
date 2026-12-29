@@ -1,5 +1,7 @@
-import {useState} from "react";
-import {Fold} from "../Fold";
+import {stationPlan} from "../../sim/town/stationRaid";
+import {stalledDays,waitingDays} from "../../sim/town/freightPlan";
+import {useEffect,useState} from "react";
+import {Fold,onShowTarget} from "../Fold";
 import {spendingNote} from "../../sim/town/services";
 import {FieldBook} from "./Archaeology";
 import {StationDefence} from "./StationDefence";
@@ -17,6 +19,11 @@ import type { Act } from "./shared";
 
 export function Foothold({town,act}:{town:TownState;act:Act}) {
   const [page,select]=useState("Overview");
+  useEffect(()=>onShowTarget(id=>{
+    if(id==="station-freight")select("Logistics");
+    if(id==="station-defence")select("Defence");
+    if(id==="station-overview")select("Overview");
+  }),[]);
   const s = footholdStatus(ix,town);
   if (!s.visible) return null;
   const station = town.foothold;
@@ -40,7 +47,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
   return <Fold id="station" title="Old Delve · Floor 5" summary={status}>
     <section id="foothold" className="station-page">
     <nav aria-label="Foothold sections">{tabs.map(tab=><button key={tab} className="btn" aria-pressed={page===tab} onClick={()=>select(tab)}>{tab}</button>)}</nav>
-    <h3>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></h3>
+    <h3 id={page==="Defence"?"station-defence":page==="Overview"?"station-overview":undefined}>Floor 5 foothold · <strong className={s.active?"good":station?"warn":""}>{status}</strong></h3>
     {station&&(page==="Defence"||station.raid||station.cut||station.evacuated)&&<StationDefence town={town} act={act}/>}
     <div className="station-layout">
     {station&&<DelveMap town={town} open={s.active}/>}
@@ -79,4 +86,23 @@ export function FootholdPreview({town}:{town:TownState}) {
     s.active ? "Up to "+restLimit(town)+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
     {s.active&&enabled.map(id=><span key={id}>{projects[id].name} · {availableSupply(town,projects[id].supply)?"on":"no spare supplies"}. </span>)}
     <button className="link" onClick={()=>showFold("station","foothold")}>Review foothold</button></p>;
+}
+
+export function StationNotices({town}:{town:TownState}){
+  const f=town.foothold;
+  if(!f||town.closed)return null;
+  const status=footholdStatus(ix,town);
+  const wait=waitingDays(town);
+  const {raid,attack,defence}=stationPlan(ix,town);
+  return <>
+    {raid&&<button className={"btn "+(attack>defence?"warn":"")} onClick={()=>showFold("station","station-defence")}>
+      Landing raid · night {raid.due} · {attack} attack against {defence} defence · {attack>defence?(attack-defence)+" short":"covered"} · Review defence
+    </button>}
+    {!f.paused&&!status.active&&<button className="btn warn" onClick={()=>showFold("station",f.cut||f.evacuated?"station-defence":"station-overview")}>
+      Old Delve · {f.stranded?.length?"Rescue needed":f.cut?"Supply line cut":f.evacuated?"Evacuated":"Suspended"} · {f.cut||f.evacuated?"Review landing":status.blocked}
+    </button>}
+    {wait>=stalledDays&&!f.paused&&<button className="btn warn" onClick={()=>showFold("station","station-freight")}>
+      Foothold freight · {wait} days without dispatch · Review delivery
+    </button>}
+  </>;
 }

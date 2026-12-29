@@ -158,3 +158,8 @@ describe("saves from before wear and tear", () => {
     expect(launchAndWait(ix, rest(ix, up, heroNames), heroNames).day).toBeGreaterThan(up.day);
   });
 });
+
+it("uses plural agreement for cracked ribs even as a single injury",()=>{
+  const t=withHero(fresh(),0,h=>({...h,injuries:[{id:"cracked-ribs",days:1}]}));
+  expect(rest(ix,t,heroNames).news.some(n=>n.text.includes("cracked ribs have healed"))).toBe(true);
+});

@@ -500,7 +500,7 @@ export interface TownState {
     homes?: Partial<Record<import("./stationDuties").Duty,import("./stationLife").StationHome>>;
     facilities?: Partial<Record<Facility,ServiceRecord>>;
     route?:import("./freight").FreightRoute;
-    delivery?:{remaining:Record<string,number>;route:import("./freight").FreightRoute};
+    delivery?:{waitingSince?:number;remaining:Record<string,number>;route:import("./freight").FreightRoute};
     projectReserve?:Record<string,number>;
     shipment?: import("./freight").Shipment;
     lamps?: boolean;

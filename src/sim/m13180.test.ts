@@ -991,3 +991,53 @@ it("saves a glowcap for the infirmary and treats significant wounds without wast
   expect(h.hp).toBe(maxHp(ix,h));
   expect(t.foothold!.stock!.glowcap).toBe(0);
 });
+
+import {freightBatches,nextDeparture,waitingDays} from "./town/freightPlan";
+import {queueBatch,workshopDay} from "./town/workshops";
+
+it("accounts for protected stock and queued jobs, then dispatches after winch service",()=>{
+  let t=charter();
+  t.buildings.blacksmith=1;
+  t.buildings["mine-cage"]=5;
+  t.cage={mode:"operational",trips:10};
+  t.materials["iron-ore"]=10;
+  t.supplyPolicy={mode:"custom",town:{"iron-bands":21},below:{}};
+  t=scheduleParts(ix,t,"cage");
+  expect(freightBatches(ix,t)[0]).toMatchObject({gap:3,queued:0,count:2,output:4});
+  t=queueBatch(ix,t,"blacksmith","iron-bands",1);
+  expect(freightBatches(ix,t)[0]).toMatchObject({gap:3,queued:2,count:1});
+  t=queueBatch(ix,t,"blacksmith","iron-bands",1);
+  expect(freightBatches(ix,t)[0]?.count).toBe(0);
+  t.day+=7;
+  t=load(t);
+  expect(waitingDays(t)).toBe(7);
+  expect(nextDeparture(ix,t)).toBeUndefined();
+  t=setCage(t,"service");
+  t.workshops.blacksmith!.workers=[t.roster[0]!.id];
+  const snapshot=JSON.stringify(t);
+  const eta=nextDeparture(ix,t);
+  expect(JSON.stringify(t)).toBe(snapshot);
+  expect(eta).toBeGreaterThan(t.day);
+  for(let i=0;i<10&&!t.foothold!.shipment;i++){
+    t.day++;
+    workshopDay(ix,t,new Set());
+    freightDay(ix,t);
+  }
+  expect(t.day).toBe(eta);
+  expect(t.foothold!.shipment?.cargo["iron-bands"]).toBe(2);
+  expect(t.materials["iron-bands"]).toBe(22);
+  expect(waitingDays(t)).toBe(0);
+});
+
+it("starts an old schedule's clock on load progress and resets it between loads",()=>{
+  let t=charter();
+  t.supplyPolicy={mode:"custom",town:{"iron-bands":20},below:{}};
+  t=scheduleParts(ix,t,"hand");
+  delete t.foothold!.delivery!.waitingSince;
+  t.day+=30;
+  expect(waitingDays(t)).toBe(0);
+  for(let i=0;i<3;i++){t.day++;freightDay(ix,t)}
+  expect(waitingDays(t)).toBe(0);
+  t.day++;freightDay(ix,t);
+  expect(waitingDays(t)).toBe(1);
+});
