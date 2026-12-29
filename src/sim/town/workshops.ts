@@ -1,3 +1,4 @@
+import {economyDay} from "./economy";
 import { active as specialised } from "./specialisations";
 import { onTownDuty } from "./loyalty";
 /**
@@ -330,6 +331,9 @@ export function workshopDay(ix: Index, t: TownState, away: ReadonlySet<string>):
             parent.held[r.makes]=reserved+amount;
             if(amount<(r.count??1))addMaterials(t,{[r.makes]:(r.count??1)-amount});
           }else finish(ix,t,r);
+          const row=economyDay(t);
+          row.made+=r.count??1;
+          row.used+=Object.values(r.materials).reduce((a,b)=>a+b,0);
           made.push(r);
         }
       }
@@ -577,7 +581,7 @@ export function stoneOrderFor(ix:Index,t:TownState,r:RecipeDef){
 // handoffs, preceding jobs, shared benches and fractional work at today's rates.
 export function orderForecast(ix:Index,t:TownState,job:Job){
   const shop=ix.recipe(job.recipe).workshop;
-  const preview={...t,workshops:structuredClone(t.workshops),materials:{...t.materials},stash:[...t.stash]};
+  const preview={...t,economy:undefined,workshops:structuredClone(t.workshops),materials:{...t.materials},stash:[...t.stash]};
   const away=awaySet(t);
   for(let nights=1;nights<=365;nights++){
     workshopDay(ix,preview,away);

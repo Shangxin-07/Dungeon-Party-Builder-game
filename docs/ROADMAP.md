@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.25** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.35** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.26–30.** Trace a week of wages, production, consumption, maintenance and transfers. Reconcile the treasury, businesses and personal savings before changing payouts. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.36–40.** Introduce local demand, shortages and changing prices. Explain price changes and test resale loops. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -28,8 +28,8 @@ The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the 
 
 | M14 | Proposed work | Check |
 |---|---|---|
-| 26–30 | Trace production, consumption, wages, maintenance and transfers among the treasury, town businesses and personal savings. | Reconcile a week's accounts without counting transfers as new wealth. |
-| 31–35 | Give households businesses and paid work. Offer guarding, surveying, enchanting, teaching and healing to adventurers. | A peaceful guild can meet ordinary expenses with a sensible mix of jobs. |
+| 26–30 | **Complete** · [Weekly town accounts](M14.30.md) trace food, workshop inputs and outputs, pay, maintenance and local trade. | A seven-night check balanced the treasury, hero savings and trader receipts. |
+| 31–35 | **Complete** · [Household businesses](M14.35.md) offer guarding, surveying, enchanting, teaching and healing after either chapter. | Two assignments cover retainers and upkeep in the small seven-night fixtures. Forecasts and weekly accounts include fees. |
 | 36–40 | Introduce local demand, shortages and changing prices. | Explain price movements and test for unlimited resale profit. |
 | 41–45 | Fund enterprises, commercial contracts and investments with visible costs, risks and returns. | A failed investment leaves a recovery route. Successful deep trips remain attractive. |
 | 46–50 | Compare five years of active, idle, peaceful and struggling guilds. | Record wage cover, savings, shortages and worthwhile purchases at each stage. |

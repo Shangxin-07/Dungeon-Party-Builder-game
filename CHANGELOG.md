@@ -2,6 +2,18 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.31–35 · Work close to home
+
+- After the Long Peace or the Kiln watch, open The books → Household businesses. Choose guarding, surveying, enchanting, teaching or healing and assign a qualified hero to a local household.
+- The guild earns a daily fee. The hero gets a tip, the family builds savings and the business keeps part of the payment in its till. Assignments pause while a hero is away, hurt or on another town duty.
+- Check the next seven nights for expected fees and review completed shifts in the weekly accounts.
+
+## M14.26–30 · Where the gold goes
+
+- Open The books → Town economy to follow the last seven nights and today’s activity. Compare treasury changes with hero savings and local trade. Pay and purchases move gold between accounts without creating extra wealth.
+- Check the food stores for harvests, purchases, meals, shortages and overflow. See how many inputs completed workshop jobs used and how many goods they produced.
+- Existing guilds start recording with their next transaction or night. Prices, pay and production rates are unchanged.
+
 ## M14.21–25 · Saving after a time advance
 
 - The stop report now tells you when your guild has saved, when storage was too low for a new recovery point or when the save failed. If it fails, close the report to retry or download your guild.

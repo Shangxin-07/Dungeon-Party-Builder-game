@@ -30,7 +30,7 @@ export function kindness(ix:Index,town:TownState,id:string,key:string) {
   const g=gestures.find(x=>x.key===key);
   if(!g||gestureBlock(town,id,g))return town;
   const t=edit(town),h=t.roster.find(x=>x.id===id)!;
-  book(t,"bought",-g.price);
+  book(t,"bought",-g.price,g.key==="purse"?"personal":undefined);
   if(g.key==="purse")credit(t,h,g.price);
   nudgeMorale(ix,h,2,g.name,t.day);
   const m=rememberMaster(t,id,1,g.name);

@@ -1,3 +1,6 @@
+import {LocalWork} from "./town/LocalWork";
+import type {Act} from "./town/shared";
+import {weeklyEconomy} from "../sim/town/economy";
 import {useState} from "react";
 import {accounts} from "../sim/town/accounts";
 import {SpendingForecast} from "./town/SpendingForecast";
@@ -13,6 +16,7 @@ import { LEDGER_DAYS, awaySet, retainer, shareUnits } from "../sim/town";
 import { ix } from "./game";
 
 const KINDS: Record<LedgerKind, string> = {
+  localWork: "Household commissions",
   haul: "Haul coins and sales",
   sold: "Sold at the Market",
   bought: "Bought at the Market",
@@ -38,10 +42,11 @@ const KINDS: Record<LedgerKind, string> = {
 
 const signed=(n:number)=>n>0?"+"+n:String(n);
 
-export function Accounts({ town }: { town: TownState }) {
+export function Accounts({ town,act }: { town: TownState;act?:Act }) {
   const [days,setDays]=useState<7|typeof LEDGER_DAYS>(7);
   const {first,totals:byKind,net,trips,running,other,bill,owed,full,short,nights,weekGap}=accounts(ix,town,days);
   const rows = (Object.keys(KINDS) as LedgerKind[]).filter((k) => byKind.get(k));
+  const week=weeklyEconomy(town);
   const away = awaySet(town);
   for(const leave of town.personal?.away??[])away.delete(leave.id);
   const r = ix.lib.town.retainer;
@@ -76,6 +81,27 @@ export function Accounts({ town }: { town: TownState }) {
             <p>Retainers, repairs and upkeep · {signed(running)}</p>
             <div>All other transactions · {signed(other)}</div>
           </section>
+          {act&&!town.closed&&<LocalWork town={town} act={act}/>}
+          <details className="guild-plan">
+            <summary>Town economy · weekly reconciliation</summary>
+            {!week?<p>Tracking starts with the next transaction or night.</p>:<>
+              <p>Day {week.opening.day} to now · {town.day-week.opening.day} nights and today’s activity</p>
+              <p>Treasury · {week.opening.gold} → {town.gold} ({signed(week.treasury)})</p>
+              <div>Paid to heroes · {week.wages} retainers, {week.shares} shares, {week.otherPay} other pay</div>
+              <div>Hero savings · {week.opening.savings} → {week.opening.savings+week.savings} ({signed(week.savings)})</div>
+              <div>Personal spending · {week.kit} kit, {week.gifts} gifts</div>
+              <p>Local trade · {signed(week.trade)} gold. Traders received {week.purchases} from the guild and {week.personal} from heroes, and paid {week.sales} for goods.</p>
+              <small>Trade tracks receipts and payouts only. Market receipts are separate from household commissions.</small>
+              {!!week.orders&&<p>Outside orders {week.orders} · guild fees {week.fees} · hero tips {week.tips} · household savings and tills {signed(week.businesses)}</p>}
+              <p>Taxes {signed(week.tax)} · upkeep {signed(-week.upkeep)} · repairs {signed(-week.repairs)} · other treasury activity {signed(week.otherCash)}</p>
+              <strong>Combined change · {signed(week.combined)} gold</strong>
+              <p>Pay and local trade move gold between these accounts. Each transfer cancels out.</p>
+              <div>Food · {week.opening.food} → {town.folk.food}. Grew {week.grown}, bought {week.bought}, received {week.donated}, ate {week.eaten}, lost {week.overflow} to overflow.</div>
+              {!!week.short&&<p className="warn">Unmet food demand · {week.short}</p>}
+              <p>Completed workshop jobs · {week.used} inputs used, {week.made} goods made including intermediate parts.</p>
+              <strong className={week.reconciled?"good":"warn"}>{week.reconciled?"Gold and food reconcile":"Check the ledger · balances differ"}</strong>
+            </>}
+          </details>
           {!town.closed&&<>
             <SpendingForecast town={town} orders={ordersFor(town)}/>
             <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>Review spending limits →</button>

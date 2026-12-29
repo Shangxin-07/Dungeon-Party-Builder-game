@@ -1,3 +1,5 @@
+import {validBusinesses} from "./town/localWork";
+import {validEconomy} from "./town/economy";
 import {clearHunts} from "./town/core";
 import {legacies} from "./town/heartLegacy";
 import {startStationLife} from "./town/stationLife";
@@ -434,6 +436,13 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
   for(const home of Object.values(t.foothold?.homes??{}))startStationLife(t,home);
+  // M14.30 tracked Market flows before households could take commissions.
+  if(Array.isArray(t.economy))for(const row of t.economy){
+    if(row&&typeof row==="object"&&row.businessFunds===undefined&&!t.businesses){
+      Object.assign(row,{businessFunds:0,orders:0,tips:0,fees:0});
+    }
+  }
+  if(!validBusinesses(t)||!validEconomy(t))throw new Error("The weekly accounts are damaged. Try an earlier recovery point.");
   // Validate the visible index without opening every historical replay.
   const archive=t.replayArchive;
   if(archive!==undefined && (!Array.isArray(archive) || archive.length>ARCHIVE_LIMIT ||

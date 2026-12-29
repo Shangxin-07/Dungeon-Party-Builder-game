@@ -592,7 +592,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       {centre === "books" ? (
         <>
           <GuildRecord town={town} act={act} />
-          <Accounts town={town} />
+          <Accounts town={town} act={act} />
           <Memorial town={town} />
         </>
       ) : null}

@@ -145,7 +145,7 @@ export function maintain(ix:Index,t:TownState,once=false){
   }
   for(const {item,count,price} of plan.lines){
     if(!count)continue;
-    book(t,"bought",-count*price);
+    book(t,"bought",-count*price,"trade");
     row.bought+=count*price;
     row.items[item.id]=(row.items[item.id]??0)+count;
     for(let i=0;i<count;i++)t.stash.push(item.id);

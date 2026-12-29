@@ -1,3 +1,5 @@
+import {workDay} from "./localWork";
+import {economyDay} from "./economy";
 import {chapterMorning} from "./afterStone";
 import {stationNight} from "./stationRaid";
 import {stationLifeDay} from "./stationLife";
@@ -581,11 +583,13 @@ export function answerRaise(ix: Index, town: TownState, heroId: string, agree: b
 export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): void {
   // Anyone already at the end of their tether goes before the day starts.
   quitters(ix, t);
+  workDay(t);
   payDay(ix, t);
   operations(ix,t);
   folkDay(ix, t);
   raiseTalk(ix, t, away);
   t.day += 1;
+  economyDay(t);
   reservationMorning(ix,t);
   buildersWork(ix, t, away);
   workPosts(ix, t, away);
@@ -619,6 +623,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
 export function rest(ix: Index, town: TownState, names: readonly string[]): TownState {
   if (town.closed) throw new TownError("This guild has closed.");
   const t = edit(town);
+  economyDay(t);
   landKills(ix, t);
   const away = awaySet(t);
   const raid=nightfall(ix, t, away);

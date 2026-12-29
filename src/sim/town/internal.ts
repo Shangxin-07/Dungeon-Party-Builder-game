@@ -1,3 +1,4 @@
+import {economyDay} from "./economy";
 /**
  * Small helpers the town actions share: copy-on-write, news, the ledger, dice.
  * Not part of the town's public API (index.ts doesn't re-export them).
@@ -19,8 +20,20 @@ export function news(t: TownState, text: string, tone?: News["tone"]): void {
 }
 
 /** Move gold in or out and write it in the accounts. */
-export function book(t: TownState, kind: LedgerKind, amount: number): void {
+export function book(t: TownState, kind: LedgerKind, amount: number, transfer?:"trade"|"personal"): void {
   if (!amount) return;
+  const row=economyDay(t);
+  if(kind==="localWork")row.fees+=amount;
+  else if(transfer==="personal")row.otherPay-=amount;
+  else if(transfer==="trade"||kind==="services"){
+    if(amount>0)row.sales+=amount;
+    else row.purchases-=amount;
+  }else if(kind==="wages")row.wages-=amount;
+  else if(kind==="shares")row.shares-=amount;
+  else if(kind==="operations")row.upkeep-=amount;
+  else if(kind==="gearRepairs"||kind==="repairs")row.repairs-=amount;
+  else if(kind==="taxes")row.tax+=amount;
+  else row.otherCash+=amount;
   t.gold += amount;
   const line = t.ledger.find((l) => l.day === t.day && l.kind === kind);
   if (line) line.amount += amount;
