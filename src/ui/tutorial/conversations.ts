@@ -53,7 +53,7 @@ export const ledgerFor = (t: TownState): Ledger => t.advisor ??
 
 // Group routine notices independently of the advisor's generated name.
 export function noticeGroup(line:Pick<Line,"id">){
-  if(/^(gateway-|gear-|smith-maintenance|rescue-)/.test(line.id))return "Operations";
+  if(/^(deeper-|gateway-|gear-|smith-maintenance|rescue-)/.test(line.id))return "Operations";
   if(/^leave-.*-last$/.test(line.id))return "Deadlines";
   return /^(perks|offers)-/.test(line.id)?
     (line.id.startsWith("perks-")?"Training":"Offers"):undefined;

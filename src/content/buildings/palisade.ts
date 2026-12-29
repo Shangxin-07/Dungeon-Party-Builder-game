@@ -29,8 +29,22 @@ export default defineBuilding({
       summary: "High stone wall: holds back 20 strength a night",
       effects: [{ type: "defence", amount: 20 }],
     },
+    {
+      cost: 3500,
+      materials: { planks: 8, "iron-bands": 4, "deep-silver": 2 },
+      days: 6,
+      summary: "Curtain wall · holds back 25 strength a night",
+      effects: [{ type: "defence", amount: 25 }],
+    },
+    {
+      cost: 7500,
+      materials: { planks: 12, "iron-bands": 6, "deep-silver": 4 },
+      days: 8,
+      summary: "Fortified curtain wall · holds back 30 strength a night",
+      effects: [{ type: "defence", amount: 30 }],
+    },
   ],
   // Its look on the town map (M8, DESIGN.md §19); the card gets a picture of
   // one stretch of wall per level (sheet DPBG-0041).
-  art: { shape: "wall", card: { sheet: "palisade", frames: [0, 1, 2] } },
+  art: { shape: "wall", card: { sheet: "palisade", frames: [0, 1, 2, 2, 2] } },
 });

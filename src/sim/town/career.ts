@@ -107,7 +107,7 @@ export function returnWindow(ix:Index,t:TownState,walk=false){
 export function endurance(ix:Index,t:TownState) {
   const crew=t.roster.filter(h=>t.party.includes(h.id));
   const floor=t.orders.targetFloor;
-  if(!crew.length||floor<3)return;
+  if(!crew.length||floor<3||t.dungeon.hearts.emberstone?.way?.id==="mended")return;
   const low=Math.min(...crew.map(h=>h.level));
   const worn=crew.filter(h=>h.fatigue>=30||h.injuries.length);
   if(low>=floor&&!worn.length&&floor<5)return;
@@ -187,7 +187,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   const noFront = !heroes.some(h => h.row === "front");
   const noHealing = !heroes.some(h => h.pack.some(id => ix.item(id).tags.includes("heal")));
   reasons.push(...terrainRoute(ix,t,walk).wards);
-  reasons.push(...equipmentAdvice(ix, floor, heroes));
+  if(t.dungeon.hearts.emberstone?.way?.id!=="mended")reasons.push(...equipmentAdvice(ix, floor, heroes));
   if (noFront) reasons.push("The back row is exposed.");
   if (noHealing) reasons.push("Nobody carries healing supplies.");
   const command = nextCommand(ix,t);

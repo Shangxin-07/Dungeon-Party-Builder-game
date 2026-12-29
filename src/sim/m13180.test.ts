@@ -965,3 +965,29 @@ it("can bring the same missing relative home by ransom only once after a month",
   expect(surfaceTie(v,watchHome(v)).status).not.toBe("missing");
   expect(ransom(v)).toBe(v);
 });
+
+import {deliveryWait} from "./town/freight";
+import {maxHp} from "./town/read";
+
+it("identifies protected bands and resumes when the reserve is released",()=>{
+  const t=charter();
+  t.supplyPolicy={mode:"custom",town:{"iron-bands":20},below:{}};
+  const u=scheduleParts(ix,t,"hand");
+  for(let i=0;i<3;i++)freightDay(ix,u);
+  expect(deliveryWait(ix,u)).toMatch(/iron bands.*20 protected/i);
+  u.supplyPolicy!.mode="free";
+  freightDay(ix,u);
+  expect(u.foothold?.shipment?.cargo["iron-bands"]).toBe(2);
+});
+
+it("saves a glowcap for the infirmary and treats significant wounds without wasting supplies",()=>{
+  const t=setLamps(fitted("infirmary"),true),h=t.roster[0]!;
+  t.foothold!.stock!.glowcap=1;
+  expect(welcomeCrew(ix,t,"Crew",8,30)).toBe(8);
+  h.hp=maxHp(ix,h)-1;
+  expect(stationCare(ix,t,"Crew",8,[h])).toEqual([]);
+  h.hp=10;
+  expect(stationCare(ix,t,"Crew",8,[h])[0]).toContain("HP");
+  expect(h.hp).toBe(maxHp(ix,h));
+  expect(t.foothold!.stock!.glowcap).toBe(0);
+});

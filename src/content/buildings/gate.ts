@@ -21,7 +21,21 @@ export default defineBuilding({
       summary: "Iron-bound gate: holds back 6 strength a night",
       effects: [{ type: "defence", amount: 6 }],
     },
+    {
+      cost: 3000,
+      materials: { planks: 8, "iron-bands": 4, "deep-silver": 2 },
+      days: 6,
+      summary: "Reinforced gatehouse · holds back 9 strength a night",
+      effects: [{ type: "defence", amount: 9 }],
+    },
+    {
+      cost: 6000,
+      materials: { planks: 12, "iron-bands": 6, "deep-silver": 4 },
+      days: 8,
+      summary: "Twin portcullis · holds back 13 strength a night",
+      effects: [{ type: "defence", amount: 13 }],
+    },
   ],
   // Its look on the town map (M8, DESIGN.md §19).
-  art: { shape: "gate", sprite: { sheet: "gate", frames: [0, 1] } },
+  art: { shape: "gate", sprite: { sheet: "gate", frames: [0, 1, 1, 1] } },
 });

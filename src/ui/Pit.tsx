@@ -92,9 +92,9 @@ export function PitPanel({
       summary={`Defence ${def}${last ? `, last night ${last.strength}` : ""}`}
     >
       <p className="muted small">
-        Neglected floors refill and send troops upstairs. War band strength depends on time,
+        {town.dungeon.hearts.emberstone?.way?.id==="mended"?"The Emberstone sleeps. No new raids can form. Previous attacks remain in the ledger.":<>Neglected floors refill and send troops upstairs. War band strength depends on time,
         numbers, patrols and allies. An exposed cage adds risk. Walls absorb strength first.
-        Heroes fight the survivors and can win even when buildings take damage.
+        Heroes fight the survivors and can win even when buildings take damage.</>}
       </p>
 
       {!!reports.length&&<details className="raid-ledger">
@@ -351,15 +351,15 @@ export function PressureMap({ town }: { town: TownState }) {
           {known.map(k=><option key={k.depth} value={k.depth}>{k.depth} · {ix.floor(k.depth).name}</option>)}
         </select>
       </label>
-      {floor>0&&<p>{ix.floor(floor).identity?.advice}</p>}
+      {floor>0&&town.dungeon.hearts.emberstone?.way?.id!=="mended"&&<p>{ix.floor(floor).identity?.advice}</p>}
       <p className="muted small">
-        The bottom floor breeds and neglected upper floors recover, and full floors push their weakest up. Kill them to
+        {town.dungeon.hearts.emberstone?.way?.id==="mended"?"The pit is quiet. Crews can still recover salvage, explore rooms and gain experience.":<>The bottom floor breeds and neglected upper floors recover, and full floors push their weakest up. Kill them to
         make room and let a floor calm down. The town only knows what it can see:{" "}
         {watch.floors
           ? `the watch over the pit shows ${watch.floors === 1 ? "floor 1" : `floors 1-${watch.floors}`}${watch.exact ? `, and counts ${watch.exact === 1 ? "floor 1" : `floors 1-${watch.exact}`}` : " roughly"}; `
           : "build a Watchtower (or man the lookout) to watch floor 1; "}
         below that, it's the last word from a party or scouts, forgotten after{" "}
-        {ix.lib.scouting.fog.fadeDays} days.
+        {ix.lib.scouting.fog.fadeDays} days.</>}
       </p>
       <PitSide
         town={town}

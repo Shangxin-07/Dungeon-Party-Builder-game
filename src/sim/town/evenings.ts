@@ -138,7 +138,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
   if(!veteran.length)return;
   const pairs=veteran.flatMap(h=>(t.companions.bonds[h.id]??[]).filter(b=>b.relationship!=="estranged"&&b.returns&&t.day-b.last<=2&&
     fit.some(x=>x.id===b.id)).map(b=>({h,b})));
-  const loyal=veteran.filter(h=>opinion(t,h.id).score>=1);
+  const loyal=veteran.filter(h=>opinion(t,h.id).score>=1&&t.day-(t.sceneCounts?.["favour/"+h.id]??-60)>=60);
   const friendly=veteran.filter(h=>opinion(t,h.id).score>=0 && (t.records[h.id]?.trips??0)>=2);
   const kinds:Kind[]=[];
   const last=t.sceneCounts?.supperDay;
@@ -298,6 +298,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     if(t.roster.length>=rosterSize(ix,t))e.text+=" The roster is full. We’ll need space to sign them.";
     e.choices=["Invite · 5 days to decide · 20 gold off signing","Decline without penalty"];
   }else{
+    (t.sceneCounts??={})["favour/"+h.id]=t.day;
     e.title="A favour returned";
     const kept=[...t.companions.requests].reverse().find(q=>q.who===h.id && q.state==="together" && q.agreed);
     (t.sceneCounts??={}).lastFavour=t.day;
@@ -334,7 +335,8 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
         "I’ve got a spare morning and a good story. Which would help more?"
       ]);
       e.choices=["Cover chores · fit heroes at home −5 fatigue","Host supper · fit heroes at home +2 morale"];
-    }else if(offer===2){
+    }else if(offer===2&&t.day-(t.sceneCounts?.offcutsDay??-90)>=90){
+      (t.sceneCounts??={}).offcutsDay=t.day;
       e.favour="bench";
       e.title="Offcuts";
       e.text=fragment(t,"bench-help",[

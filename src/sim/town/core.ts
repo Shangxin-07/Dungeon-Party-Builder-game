@@ -188,6 +188,13 @@ function lastWatch(t:TownState,way:HeartWay){
 }
 
 /** Mend or bind the last stone (M8.41). */
+export function clearHunts(t:TownState){
+  // Leave ongoing expeditions and reports intact.
+  for(const orders of [t.orders,...(t.parties??[]).map(p=>p.orders)]){
+    if(orders){delete orders.clearPercent;delete orders.bearer;delete orders.lair;}
+  }
+}
+
 export function chooseWay(ix: Index, town: TownState, heart: CoreRules, wayId: string): TownState {
   const why = cantChooseWay(ix, town, heart, wayId);
   if (why) throw new TownError(why);
@@ -201,6 +208,8 @@ export function chooseWay(ix: Index, town: TownState, heart: CoreRules, wayId: s
   if (way.safe) {
     for (const f of d.floors) f.population = 0;
     for (const gate of Object.values(d.stones)) gate.strain=0;
+    // New and saved crews can still explore for salvage. There is nothing left to hunt.
+    clearHunts(t);
     d.spawnCarry=0;
     delete d.pressure;
     if(t.foothold)delete t.foothold.raid;
@@ -220,6 +229,7 @@ export const wayEffects = (ix: Index, town: TownState): BuildingEffect[] => {
   const effects=ix.lib.hearts.flatMap((h) => heartWay(town, h)?.blessing.effects ?? []);
   const legacy=chosenLegacy(town.afterStone);
   if(legacy)effects.push(legacy.effect);
+  if(town.afterStone?.green===3)effects.push({type:"housing",amount:2});
   return effects;
 };
 

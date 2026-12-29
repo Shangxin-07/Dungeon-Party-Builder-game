@@ -10,7 +10,7 @@ import {gearId,stateFor} from "../src/sim/equipment";
 // Shared with the M11 frontier benchmark. A fixed kit level isolates training.
 export function frontierCrew(ix:Index, rng:Rng, size:number, level:number, mode:string, kitLevel=level) {
   const quality=frontier(kitLevel).quality;
-  const crew=createStarterParty(ix,heroNames,rng,["fighter","cleric","scout",mode==="melee"?"fighter":mode==="healer"?"cleric":"mage","fighter","cleric","mage","scout","fighter","mage","cleric"].slice(0,size));
+  const crew=createStarterParty(ix,heroNames,rng,["fighter","cleric","scout",mode==="melee"?"fighter":mode==="healer"?"cleric":"mage","fighter","cleric","mage","scout","fighter","mage","cleric","scout"].slice(0,size));
   for(const h of crew){
     gainXp(ix,h,xpForLevel(ix,level),rng);
     while(h.levelUps.length){

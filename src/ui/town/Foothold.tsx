@@ -63,10 +63,10 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
     </> : <p>One-time charter · {price}</p>}
     </>}
     {s.blocked&&<p className="warn">{s.blocked}</p>}
-    <button className="btn" disabled={!!blocked || !!town.closed} onClick={change}>
+    {page==="Overview"&&<button className="btn" disabled={!!blocked || !!town.closed} onClick={change}>
       {action==="found"?"Open foothold":action==="pause"?"Close foothold":"Reopen foothold"}
-    </button>
-    {station&&(page==="Overview"||page==="Logistics")&&<StationLinks town={town} act={act}/>}
+    </button>}
+    {station&&(page==="Overview"||page==="Logistics"||(page==="Construction"&&station.lowerCage&&!station.lowerCage.enabled))&&<StationLinks town={town} act={act}/>}
     {station&&<Freight town={town} act={act} page={page}/>}
     </div></div></section></Fold>;
 }

@@ -295,6 +295,7 @@ export function dreams(t:TownState){
 }
 export const workplace=(role:Role)=>role==="Blacksmith"?"blacksmith":role==="Innkeeper"?"tavern":"guild-hall";
 export const inviteAt=(h:Hero)=>5+hashText(h.name+h.id)%4;
+export const retirementLimits={min:12,max:48};
 export function retirementPlan(t:TownState,h:Hero){
   const base=20+hashText(h.id+"/"+h.name)%20;
   const r=t.records[h.id];
@@ -310,8 +311,21 @@ export function retirementPlan(t:TownState,h:Hero){
   const settled=(v:Pick<import("./people").Visit,"plan"|"returned"|"outcome">)=>v.plan?.step===2&&(v.returned||v.outcome==="missed");
   if(t.personal?.requests?.[h.id]?.some(settled)||t.visitArchive?.byHero[h.id]?.some(settled))
     add("A new chapter at home",-1);
-  const target=Math.max(12,Math.min(48,base+factors.reduce((sum,f)=>sum+f.change,0)));
+  const target=Math.max(retirementLimits.min,Math.min(retirementLimits.max,base+factors.reduce((sum,f)=>sum+f.change,0)));
   return {base,factors,target};
+}
+export function veteranGoal(t:TownState,h:Hero,role:Role){
+  const target=retireAt(t,h);
+  // Continuing to serve never delays retirement or resets the reminder.
+  const wishes={
+    Blacksmith:["I want to see which fittings last twice as long as the maker promised.","I’ll take the broken ones back and show the apprentices where they gave way.","I have a bench plan ready for my first pupil."],
+    Advisor:["Give me another term to mark the safe turns on our maps.","I want to bring a new company home along those paths.","I’m ready to put the maps in someone else’s hands."],
+    Innkeeper:["I’m collecting a recipe from every crew I walk with.","I want enough stories for a whole winter by the fire.","I’ve saved a seat for the first youngster I teach."]
+  }[role];
+  const count=trips(t,h);
+  if(count<target)return;
+  const stage=Math.min(3,Math.floor(count/target));
+  return wishes[stage-1]+(stage<3?" · "+count+"/"+((stage+1)*target)+" trips":" · Long service");
 }
 export const retireAt=(t:TownState,h:Hero)=>retirementPlan(t,h).target;
 export const unfinished=(t:TownState,id:string)=>t.stories?.threads.filter(q=>
@@ -456,11 +470,19 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
   const friend=successors(t,id).find(x=>home.has(x.id));
   const bond=t.companions.bonds[id]?.find(b=>b.id===friend?.id);
   const line=role==="Innkeeper"?"I’ll leave a lamp lit until the last of you is home.":role==="Advisor"?"This time I’ll be the one reading the reports. Bring everyone back.":"I know where a blade breaks. I’ll make yours hold.";
-  const goodbye=bond?.relationship==="estranged"?"I wish we’d made time for that walk. You know where to find me.":bond?.relationship==="rivals"?"You’ll have to find someone else to argue with.":
+  const replies=[
+    "After "+bond?.returns+(bond?.returns===1?" trip":" trips")+" together, who’s going to watch my back?",
+    "I still reach for your pack when we load up. I suppose I’ll have to learn.",
+    "I marked our last trip in the book. Left a little room beside it, just in case."
+  ];
+  const reply=bond?.relationship==="estranged"?"I wish we’d made time for that walk. You know where to find me.":bond?.relationship==="rivals"?"You’ll have to find someone else to argue with.":
     bond?.connection==="cousin"?"Family looks after family. I’ll make you proud.":
     bond?.rescues?"I’m here because you came back for me.":
-    bond?.returns?"After "+bond.returns+(bond.returns===1?" trip":" trips")+" together, who’s going to watch my back?":
+    bond?.returns?replies[life(t).retired.length%replies.length]:
     "Save me a seat at supper.";
+  // Vary consecutive toasts even when two guests have the same tie.
+  const used=new Set(life(t).retired.slice(-3).map(r=>r.reply));
+  const goodbye=[reply,...replies.slice(1),"You kept my place in the line. I’ll keep yours at supper."].find(s=>s&&!used.has(s))??reply;
   const farewell=line;
   const without=(ids:string[])=>ids.filter(i=>i!==id);
   for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
@@ -510,6 +532,14 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   if(previous)for(const h of crew){
     if(preoccupied(t,h))continue;
     const before=trips(previous,h),now=trips(t,h);
+    const term=retireAt(t,h);
+    if(now>before&&(now===term*2||now===term*3)){
+      const key="service-goal/"+h.id+"/"+(now/term);
+      if(!t.sceneCounts?.[key]){
+        (t.sceneCounts??={})[key]=t.day;
+        memory(t,h,"After the pit",veteranGoal(t,h,callings[h.id]!)!);
+      }
+    }
     if(before<inviteAt(h)&&now>=inviteAt(h)&&t.roster.length<rosterSize(ix,t)&&
         !t.evenings?.visitor&&t.evenings?.pending?.kind!=="invite"&&t.day-(t.sceneCounts?.inviteDay??-10)>=10){
       (t.sceneCounts??={}).inviteDay=t.day;

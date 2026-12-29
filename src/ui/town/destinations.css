@@ -260,3 +260,9 @@
 .resident-card p { margin:.35rem 0; }
 .resident-card .trade-line { margin-block:.65rem; border-left:3px solid #bc914f; padding-left:.6rem; }
 .resident-card :is(button,select) { max-width:100%; min-height:44px; margin:.15rem 0; white-space:normal; width:100%; }
+
+:is(#workshops-body,#roster-body,.guild-book,.station-page) :is(button,select,summary,input[type=number],input[type=search]){
+  min-height:44px;max-width:100%;white-space:normal;
+}
+#after-stone :is(button,input),.service-board input[type=search]{min-height:44px;max-width:100%}
+#after-stone details[open] label {display:block;margin:.5rem 0}

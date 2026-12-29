@@ -69,7 +69,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
       <div className="guild-plan small">
         <strong>{step.goal || (sealed < floors.length ? "Set a Seal Stone for another page" : "The next lead")}</strong>
         <p>{step.text}</p>
-        {route&&<details><summary>Beyond the {latest!.stone} · Why raids continue</summary><p>{route}</p></details>}
+        {route&&town.dungeon.hearts.emberstone?.way?.id!=="mended"&&<details><summary>Beyond the {latest!.stone} · Why raids continue</summary><p>{route}</p></details>}
         {fieldCases(ix,town).map(q=><button key={q.id} className="link field-lead" onClick={()=>showFold("research","field-"+q.id)}>
           Missing shard · {ix.monster(q.id).name} · floor {q.floor} · {q.count>=3?"Investigate field reports":q.count+"/3 successful trips"} → Library
         </button>)}
@@ -77,10 +77,10 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
           <summary>Other missing shards for floor {step.floor} ({step.missing.length-1})</summary>
           {step.missing.slice(1).map((s,i)=><p key={i}>{s.text}</p>)}
         </details>}
-        <button onClick={() => showFold(step.fold, step.fold==="hearthstone"
+        {!(town.afterStone?.finish&&!town.afterStone.legacy)&&<button onClick={() => showFold(step.fold, step.fold==="hearthstone"
           ? town.afterStone ? "after-stone" : step.floor ? "seal-"+step.floor : "final-way" : step.fold==="party" ? "party-orders" : step.fold + "-heading")}>
           {town.afterStone&&step.fold==="hearthstone"?"Review legacies":town.afterStone?"Open the day-book":step.fold==="hearthstone" ? step.floor?"See damaged gateway":"Compare endings" : "Open "+step.fold.replaceAll("-", " ")}
-        </button>
+        </button>}
       </div>
       <details className="small">
         <summary>{rank.name} · {next ? (next.at - town.renown) + " Renown to " + next.name : "Highest rank"}</summary>
@@ -176,7 +176,7 @@ function CoreLine({ town, heart, act }: { town: TownState; heart: CoreRules; act
       ) : shut ? (
         <p className="small">
           {shut.by} shut it off. Its floor breeds no more
-          {below ? ", but the stairs go on down, and the new bottom floor breeds in its place" : ""}
+          {below && town.dungeon.hearts.emberstone?.way?.id!=="mended" ? ", but the stairs go on down, and the new bottom floor breeds in its place" : ""}
           .
         </p>
       ) : blockers.length ? (
@@ -403,6 +403,7 @@ export function Gateway({ town, floor, act }: { town: TownState; floor: number; 
       {floor===5&&town.foothold&&!town.foothold.paused&&<p className="small">
         {g.setting==="open"?"The open gateway suspends the foothold. Choose Shut or Trickle to restore access.":"Opening this gateway suspends rest at the floor 5 foothold."}
       </p>}
+      {town.dungeon.hearts.emberstone?.way?.id==="mended"&&<p>Peace holds. No breeding or new strain. Keep a passage for transport.</p>}
       <div className="seg" role="group" aria-label={`Gateway below floor ${floor}`}>
         {SETTINGS.map((k) => (
           <button
@@ -426,18 +427,19 @@ export function Gateway({ town, floor, act }: { town: TownState; floor: number; 
             {g.setting==="open" ? " · Open relieves strain" : !Number.isFinite(g.days)
               ? " · No breach projected within 90 nights"
               : " · "+g.alert+" · About "+g.days+" night"+(g.days===1?"":"s")+" to breach without intervention"}
-            {g.setting!=="open" && " · Includes breeding and migration. Hunts and changed orders can shift this."}
+            {town.dungeon.hearts.emberstone?.way?.id!=="mended"&&g.setting!=="open" && " · Includes breeding and migration. Hunts and changed orders can shift this."}
           </span>
         </p>
       )}
       {!g.damaged && <>
+        {town.dungeon.hearts.emberstone?.way?.id!=="mended"&&<>
         <p>Hunt floor {floor+1} and return safely with at least three kills there to reduce strain by up to {Math.round(600/g.limit)} percentage points. Pressure can still grow during the trip.</p>
         <p className="warn">Opening relieves strain but lets monsters climb to floor {floor}.
           {floor>1 && town.dungeon.stones[floor-1] ? " Gate "+(floor-1)+" may strain faster." : " They may reach the town."}</p>
         <PressurePreview town={town} floor={floor}/>
         <p><button disabled={!!upkeep.blocked} onClick={()=>act(t=>reinforce(ix,t,floor))}>
           Reinforce · {gatewayCostWords(ix,upkeep)}
-        </button> −35 percentage points · once a day. {upkeep.blocked}</p>
+        </button> −35 percentage points · once a day. {upkeep.blocked}</p></>}
       </>}
       {next && !g.damaged ? (
         <p>

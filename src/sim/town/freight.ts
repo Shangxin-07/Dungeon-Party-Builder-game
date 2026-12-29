@@ -181,6 +181,24 @@ export function nextLoad(ix:Index,t:TownState,route:FreightRoute,remaining:Mater
   return cargo;
 }
 
+export function deliveryWait(ix:Index,t:TownState){
+  const order=t.foothold?.delivery;
+  if(!order||t.foothold?.shipment)return;
+  const load=nextLoad(ix,t,order.route,order.remaining);
+  const q=freightQuote(ix,t,"down",order.route,load);
+  const target=Math.min(q.limit,units(order.remaining));
+  if(q.count>=target)return q.blocked;
+  if(storeStatus(ix,t).free<target)return "Need "+target+" free spaces below for the next load.";
+  const held=townReserve(ix,t);
+  const reasons=freightGoods.flatMap(id=>{
+    const missing=(order.remaining[id]??0)-(load[id]??0);
+    if(missing<=0)return [];
+    const reserved=Math.min(held[id]??0,t.materials[id]??0);
+    return [ix.item(id).name+" · "+(reserved?reserved+" protected in town":"none spare")];
+  });
+  return "Waiting for a full load ("+q.count+"/"+target+"). "+reasons.join(" · ");
+}
+
 function continueDelivery(ix:Index,t:TownState){
   const order=t.foothold?.delivery;
   if(!order||t.foothold?.shipment)return;

@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.250a–250z · Veterans, the foothold and life after the Emberstone
+
+- Veterans who stay on have personal goals beyond their first retirement target. Find them by name, hear different farewells and get fewer repeat favours.
+- See what is holding up freight or seal work, review supply reserves and spot an idle second cage. On smaller screens the selected foothold task comes before the map.
+- Enabled infirmaries reserve the last spare glowcap for patients and can help badly hurt crews even without a lasting injury.
+- Build two further upgrades each for the wall, gate and watchtower. All six together add 22 defence for 27,500 gold plus materials.
+- Find the legacy choice from Town or the Journal, search home visits, and see peaceful exploration advice after Mend. Kiln relief costs 500 gold and removes up to 25 percentage points of strain once a fortnight.
+- After choosing a legacy, fund an optional town green in three stages. The opening dance brings two guest beds. Existing saves keep their choices.
+
 ## M13.246–250 · Three hearts and a guild legacy
 
 - Check both final workshop costs before sending the Emberstone crew. If silk or bone dust runs short, the decision now tells you where to recover it.

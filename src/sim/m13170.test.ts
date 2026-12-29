@@ -96,3 +96,12 @@ it("keeps joint raids out of the opening and rewards rotating patrols over 180 n
   expect(active.siege).toBeGreaterThan(0);
   expect(active.through).toBeLessThan(idle.through);
 });
+
+it("adds 22 permanent defence at full investment and keeps the watch",()=>{
+  const t=guild();
+  Object.assign(t.buildings,{palisade:3,gate:2,watchtower:3});
+  const base=defence(ix,t);
+  Object.assign(t.buildings,{palisade:5,gate:4,watchtower:5});
+  expect(defence(ix,t)).toBe(base+22);
+  expect(ix.building("watchtower").levels[4]!.effects).toContainEqual({type:"raidWarning",days:2});
+});

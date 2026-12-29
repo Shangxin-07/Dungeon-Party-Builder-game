@@ -45,7 +45,21 @@ export default defineBuilding({
         { type: "watch", floors: 2, exact: 1 },
       ],
     },
+    {
+      cost: 2500,
+      materials: { planks: 8, "iron-bands": 4, "deep-silver": 2 },
+      days: 6,
+      summary: "Signal towers · holds back 5 strength a night · retains two nights of warning and floor 2 listening",
+      effects: [{ type: "defence", amount: 5 }, { type: "raidWarning", days: 2 }, { type: "watch", floors: 2, exact: 1 }],
+    },
+    {
+      cost: 5000,
+      materials: { planks: 12, "iron-bands": 6, "deep-silver": 4 },
+      days: 8,
+      summary: "Defensive towers · holds back 8 strength a night · retains two nights of warning and floor 2 listening",
+      effects: [{ type: "defence", amount: 8 }, { type: "raidWarning", days: 2 }, { type: "watch", floors: 2, exact: 1 }],
+    },
   ],
   // Its look on the town map (M8, DESIGN.md §19).
-  art: { shape: "watchtowers", roof: "#8c3b2c", sprite: { sheet: "watchtower", frames: [0] } },
+  art: { shape: "watchtowers", roof: "#8c3b2c", sprite: { sheet: "watchtower", frames: [0, 0, 0, 0, 0] } },
 });

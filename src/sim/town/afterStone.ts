@@ -10,7 +10,13 @@ import {TownError,type TownState} from "./state";
 
 export const chapterDays=42;
 export const pension=250;
-export const watchCost=300;
+export const watchCost=500;
+export const watchRelief=25;
+export const greenStages=[
+  {name:"Clear the old muster ground",gold:500,story:"They lifted the stakes. Under the last one they found a child’s lost spinning top."},
+  {name:"Build a bandstand",gold:1500,story:"The smith hung the old watch bell under the eaves. The children know which rope to pull."},
+  {name:"Endow the town green",gold:3000,story:"The first dance lasted until morning. The spinning top went home with the smallest dancer."}
+] as const;
 export type AfterStone={
   way:"bound"|"mended";
   start:number;
@@ -21,6 +27,7 @@ export type AfterStone={
   entries:{day:number;text:string}[];
   finish?:number;
   legacy?:LegacyId;
+  green?:number;
 };
 
 export const chapterTitle=(way:string)=>way==="bound"?"The Kiln watch":"The Long Peace";
@@ -28,6 +35,16 @@ export const period=(t:TownState)=>Math.floor((t.day-t.afterStone!.start)/14);
 function entry(t:TownState,text:string){
   t.afterStone!.entries.push({day:t.day,text});
   news(t,text,"story");
+}
+
+export function fundGreen(town:TownState){
+  const t=edit(town),c=t.afterStone,index=c?.green??0;
+  const stage=greenStages[index];
+  if(t.closed||!c?.finish||!c.legacy||!stage||t.gold<stage.gold)throw new TownError("Town green project unavailable.");
+  book(t,"built",-stage.gold);
+  c.green=index+1;
+  entry(t,"Town green · "+stage.story);
+  return t;
 }
 
 export function beginChapter(town:TownState){
@@ -69,7 +86,7 @@ export function chapterAction(ix:Index,town:TownState,choice:ChapterAction){
     c.watches.push(phase);
     const limit=gatewayLimit(ix,gate);
     const before=Math.floor(100*gate.strain/limit);
-    gate.strain=Math.max(0,gate.strain-limit/2);
+    gate.strain=Math.max(0,gate.strain-limit*watchRelief/100);
     entry(t,"The relief crew drove fresh wedges into gate 9. Strain fell from "+before+"% to "+Math.floor(100*gate.strain/limit)+"%.");
   }else if(choice.kind==="pension"){
     const veteran=t.settlement?.retired.find(r=>r.hero.id===choice.id);

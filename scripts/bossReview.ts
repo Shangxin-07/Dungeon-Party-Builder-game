@@ -40,7 +40,7 @@ function trial({kind,floor,monster,profile,size,level,orders,studied}:Trial) {
   };
   for(let i=1;i<=samples;i++) {
     const seed=i*7919+floor;
-    const crew=frontierCrew(ix,createRng(seed),size,level,"new",floor);
+    const crew=frontierCrew(ix,createRng(seed),size,level,"new",profile.startsWith("common")?1:profile.startsWith("fine")?3:floor);
     assert.equal(crew.length,size);
     for(const h of crew){h.alignment="neutral";h.morale=50;}
     const r=runExpedition(ix,crew,{...DEFAULT_ORDERS,targetFloor:floor,...orders},seed,dungeon.floors,{
@@ -78,7 +78,12 @@ function trial({kind,floor,monster,profile,size,level,orders,studied}:Trial) {
   console.log([kind,floor,monster,profile,size,level,samples,...Object.values(row),list(escorts),list(summons),...(process.argv[4]==="counter"?[strikes,counters,exposure]:[])].join(","));
 }
 console.log("kind,floor,monster,profile,size,level,sent,declined,fought,slain,won,secured,intact,deathTrips,fightDeathTrips,wiped,wardRetreats,rounds,escorts,summons"+(process.argv[4]==="counter"?",strikes,counters,exposure":""));
-if(process.argv[4]==="counter"){
+if(process.argv[4]==="tender"){
+  for(const [size,level] of [[6,10],[8,12],[7,16],[8,16],[8,21],[10,18],[12,18]] as const)
+    for(const kit of ["common","fine","masterwork"]) for(const formation of [undefined,"loose"] as const)
+      trial({kind:"guardian",floor:10,monster:"the-tender",size,level,
+        profile:kit+"-"+(formation??"open"),orders:{core:true,formation}});
+}else if(process.argv[4]==="counter"){
   const compare=(floor:number,monster:string,kind:EncounterKind,orders:Partial<StandingOrders>)=>{
     const move=bossMoves[monster];
     if(!move)return;

@@ -1,5 +1,5 @@
 import {awaySet,readyAtHome} from "../../sim/town/read";
-import {retirementPlan} from "../../sim/town/settlement";
+import {retirementPlan,retirementLimits,veteranGoal} from "../../sim/town/settlement";
 import {pupils,takePupil,priorLessons,lessonSkill,writeFormer,hearAccount} from "../../sim/town/succession";
 import {Moment} from "../art/Moment";
 import {useState} from "react";
@@ -37,7 +37,7 @@ function Career({town:t,h}:{town:TownState;h:Hero}){
 function Toast({town:t,r}:{town:TownState;r:Retiree}){
   return <>
     <Career town={t} h={r.hero}/>
-    <p>Day {r.day} · {r.role} at the {ix.building(workplace(r.role)).name}</p>
+    <p>Day {r.day} · {r.role} · {r.role==="Blacksmith"?"Forge":ix.building(workplace(r.role)).name}</p>
     {r.farewell&&<blockquote>{r.hero.name} · “{r.farewell}”</blockquote>}
     {r.reply&&r.guest&&<blockquote>{r.guest.name} · “{r.reply}”</blockquote>}
     {r.gift&&<p>{r.guest?.name??"The guild"} presented {r.hero.name} with {r.gift}.</p>}
@@ -116,6 +116,7 @@ export function Service({town:t,act}:Props){
   const goals=dreams(t);
   const crew=t.roster.filter(h=>!h.porter&&!h.untrained);
   const left=(h:Hero)=>retireAt(t,h)-trips(t,h);
+  const [filter,setFilter]=useState("");
   const longService=crew.filter(h=>-left(h)>=retireAt(t,h)).sort((a,b)=>left(a)-left(b));
   const notice=serviceNotice(t);
   const veterans=t.settlement?.retired??[];
@@ -147,16 +148,18 @@ export function Service({town:t,act}:Props){
         <button className="btn" onClick={()=>showFold("buildings","building-"+workplace(r.role))}>Visit {r.hero.name} at work →</button>
         <button className="btn" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Review succession →</button>
       </details>)}
-      <div className="service-cards">{crew.sort((a,b)=>left(a)-left(b)).map(h=>{
-        const plan=retirementPlan(t,h);
+      <label>Find a career <input type="search" value={filter} onChange={e=>setFilter(e.target.value)} placeholder="Name or preferred job"/></label>
+      <div className="service-cards">{crew.filter(h=>(h.name+" "+goals[h.id]).toLowerCase().includes(filter.trim().toLowerCase())).sort((a,b)=>left(a)-left(b)).map(h=>{
+        const plan=retirementPlan(t,h),goal=veteranGoal(t,h,goals[h.id]!);
         const tasks=left(h)<=0?obligations(t,h):[];
         return <article key={h.id}>
           <Career town={t} h={h}/>
           <p>Wants to be {goals[h.id]} · {left(h)>0?left(h)+(left(h)===1?" trip":" trips")+" to go":"Trip target reached"}</p>
+          {goal&&<p className="small">{goal}</p>}
           <details><summary>Why {plan.target} trips?</summary>
             <p>Personal target · {plan.base} trips</p>
             {plan.factors.map(f=><div key={f.reason}>{f.reason} · {f.change>0?"+":""}{f.change}</div>)}
-            <small>Minimum 12 · maximum 25 trips</small>
+            <small>Minimum {retirementLimits.min} · maximum {retirementLimits.max} trips</small>
           </details>
           {left(h)<=2&&notice?.h.id!==h.id&&<button className="btn" onClick={()=>act(u=>deferService(u,h.id,7))}>
             {(t.records[h.id]?.retirementPrompt?.day??0)>t.day?"Reminder on day "+t.records[h.id]!.retirementPrompt!.day+" · reset to 7 days":"Remind me in 7 days"}

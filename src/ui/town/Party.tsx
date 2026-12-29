@@ -282,7 +282,8 @@ export function PartyPanel({
   const lairName = lairDef?.name.replace(/^The /, "the ");
   // Sealing the stairs below the target floor (M7.16): an ordinary delve only.
   const floor = town.orders.targetFloor;
-  const threat = majorThreat(ix,town);
+  const peaceful=town.dungeon.hearts.emberstone?.way?.id==="mended";
+  const threat = peaceful?undefined:majorThreat(ix,town);
   const job=fieldJob(town.orders);
   const special=town.orders.core || town.orders.bearer || town.orders.seal || town.orders.stone || town.orders.clearPercent;
   const skill=job==="cache"?"scouting":job==="artefact"?"lore":undefined;
@@ -649,7 +650,7 @@ export function PartyPanel({
             <option value="valuable">leave the junk</option>
           </select>
         </label>
-        {scouting || sneaking ? null : (
+        {peaceful?<p>Peaceful exploration · recover salvage and learn from the ruins. Allow for travel and rest.</p>:scouting || sneaking ? null : (
           <label
             title={`After walking floor ${town.orders.targetFloor}, stay and hunt until this share of its monsters are dead. Each extra room takes about ${ix.lib.time.hunt} hours plus any fight; retreat orders still apply.`}
           >
@@ -801,10 +802,10 @@ export function PartyPanel({
         {!party.length && <p>Pick a crew to review readiness.</p>}
       {prep && <div className="guild-plan small">
         <FloorScene depth={floor} caption="Destination"/>
-        {ix.floor(floor).identity&&<p>{ix.floor(floor).identity!.advice}</p>}
+        {!peaceful&&ix.floor(floor).identity&&<p>{ix.floor(floor).identity!.advice}</p>}
         <strong>{prep.front} front / {party.length - prep.front} back</strong>
         {" · "}{prep.supplies} healing {prep.supplies === 1 ? "item" : "items"}
-        {!visited && <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>}
+        {!peaceful && !visited && <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>}
         <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
