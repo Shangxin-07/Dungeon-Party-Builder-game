@@ -1,4 +1,4 @@
-import {DAYS_PER_YEAR} from "./year";
+import {DAYS_PER_YEAR,yearsSince} from "./year";
 import { hashText } from "../rng";
 import type { TownState } from "./state";
 import type { Household } from "./origins";
@@ -96,7 +96,7 @@ export function populateHomes(t: TownState) {
 }
 
 export function details(t: TownState, life: Life, day = t.day) {
-  const age = Math.floor((day - life.born) / DAYS_PER_YEAR);
+  const age = yearsSince(life.born,day);
   const work = age < 13 ? "schoolchild" : age < 18 ? "apprentice " + life.trade : life.trade;
   return { age, work, home: t.homes?.[life.home] };
 }

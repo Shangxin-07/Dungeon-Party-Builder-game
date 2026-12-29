@@ -1,3 +1,4 @@
+import {datedDay} from "../../sim/town/year";
 /**
  * The save slots, shown in the menu's Save and Load sections (M9.23; before
  * that a panel under Books). Save: copy this guild into another slot or to a
@@ -23,7 +24,7 @@ import { freshTown } from "./TownGame";
 
 const about = (t: TownState) =>
   (t.closed === "defeat" ? "Defeated · " : t.closed ? "Retired · " : "") +
-  `Day ${t.day}, ${t.gold} gold, ${t.roster.length} heroes` +
+  `${datedDay(t.day)}, ${t.gold} gold, ${t.roster.length} heroes` +
   (t.memorial.length ? `, ${t.memorial.length} fallen` : "");
 
 export function Saves({
@@ -246,7 +247,7 @@ export function Saves({
                   const loaded = importSave(ix, await file.text());
                   if (
                     await askConfirm({
-                      message: `Load this guild (day ${loaded.day}) into slot ${slot}? The one there now will be replaced.`,
+                      message: `Load this guild (${datedDay(loaded.day)}) into slot ${slot}? The one there now will be replaced.`,
                       ok: "Load it",
                     })
                   )

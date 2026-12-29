@@ -1,3 +1,4 @@
+import {datedDay} from "../../sim/town/year";
 import {useState} from "react";
 import type {TownState} from "../../sim/town";
 import {indexed,recoveryPoints,skipped,type Point} from "../campaignDB";
@@ -7,7 +8,7 @@ import {downloadPoint,fileSize,inspectSlot} from "../saves";
 function preview(slot:number,point:Point){
   const state=inspectSlot(slot,point.raw);
   const label=state.state==="ok"
-    ? "Day "+state.town.day+" · "+state.town.gold+" gold · "+state.town.roster.length+" heroes"
+    ? datedDay(state.town.day)+" · "+state.town.gold+" gold · "+state.town.roster.length+" heroes"
     : "Cannot restore this version";
   return {...point,label,size:fileSize(point.raw),valid:state.state==="ok"};
 }

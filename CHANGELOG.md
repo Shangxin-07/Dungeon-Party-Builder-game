@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.6–10 · Dates and birthdays
+
+- See the date beside the campaign day in town, on the guild calendar and when choosing a save. Day 366 is 1 Jan of Year 2. Every year still has 365 days.
+- Open Journal → Calendar to see birthdays from the past week and the next 30 days of birthdays and service anniversaries. Delayed festivals show both dates.
+- Family records and Homes and neighbours show birthdays and current ages. Missing and deceased relatives keep their last known details.
+
 ## M14.1–5 · A Living World begins
 
 - We checked older campaigns, crews still underground and both endings across saves and reloads. Your year still lasts 365 days and your existing dates stay put.
