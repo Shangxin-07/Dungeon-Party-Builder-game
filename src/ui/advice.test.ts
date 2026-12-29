@@ -19,7 +19,7 @@ describe("guild decisions", () => {
     t.buildings.gate = 1;
     t.damaged = ["gate"];
     expect(recovery(ix,t)?.target).toBe("building-gate");
-    expect(wallOptions(ix,t).find(o => o.id === "gate")?.label).toMatch(/Repair/);
+    expect(wallOptions(ix,t).find(o => o.id === "gate")?.label).toBe("Review repair · Pit Gate");
   });
 
   it("subtracts the departing guard and flags an exhausted back row without supplies", () => {

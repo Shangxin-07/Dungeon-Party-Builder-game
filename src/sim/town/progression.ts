@@ -3,10 +3,10 @@ import type { Index } from "../library";
 import { knownMonsters, monsterTier, monsterNeeds } from "../research";
 import { shardPlace, stoneOf } from "../shards";
 import { fieldCases } from "./research";
-import { standing } from "./read";
+import { standing,awaySet } from "./read";
 import { huntHint, shardProgress, type ShardStatus } from "./shards";
 import type { TownState } from "./state";
-import { benches, costWords } from "./workshops";
+import { benches, costWords, hands, waitingOnParts } from "./workshops";
 import { sealStoneId } from "../../content/types";
 import { heartState } from "../dungeon";
 import { currentHeart, coreBlockers, heartWay } from "./core";
@@ -162,7 +162,12 @@ export function storyStep(ix: Index, t: TownState): StoryStep {
     } else if (t.outings.some(o=>o.result.orders.stone && stone(o.result.orders.stone))) {
       route(1,"Stone on expedition","away","Wait for the crew’s report before sending another stone.");
     } else if (Object.values(t.workshops).some(w=>w.queue.some(j=>stone(ix.recipe(j.recipe).makes)))) {
-      route(2,"Seal Stone queued","workshops","Check the bench has a worker.");
+      const [shop,w]=Object.entries(t.workshops).find(([,w])=>w.queue.some(j=>stone(ix.recipe(j.recipe).makes)))!;
+      const first=w.queue[0]!;
+      const workers=hands(ix,t,shop,awaySet(t)).length;
+      const state=waitingOnParts(ix,first)?"Awaiting components":!workers?"Assign a worker":
+        stone(ix.recipe(first.recipe).makes)?"In progress":"Another job is ahead";
+      route(2,"Seal Stone queued","workshops",ix.building(shop).name+" · "+state+" · "+workers+" working hands");
     } else if (held >= need) {
       route(3,"All shards home",ix.lib.sealing.ways.some(w=>benches(ix,t,w.workshop))?"workshops":"buildings",
         "Forge the Seal Stone at the Temple or Black Market. It takes "+

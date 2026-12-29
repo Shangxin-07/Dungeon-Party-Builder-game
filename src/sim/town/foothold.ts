@@ -37,7 +37,7 @@ export function changeFoothold(ix: Index, town: TownState, action: "found"|"paus
 }
 
 export function restLimit(t:TownState) {
-  const lamps=t.foothold?.lamps && availableSupply(t,"glowcap")>0;
+  const lamps=t.foothold?.lamps && availableSupply(t,"glowcap")>(t.foothold.facilities?.infirmary?.enabled?1:0);
   return footholdRules.relief+(lamps?footholdRules.lampBonus:0);
 }
 

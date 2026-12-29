@@ -1,6 +1,6 @@
 import {Reserves} from "./Reserves";
 import {townReserve} from "../../sim/town/reserves";
-import {scheduleParts,nextLoad} from "../../sim/town/freight";
+import {scheduleParts,nextLoad,deliveryWait} from "../../sim/town/freight";
 import {servicePrice,setCage} from "../../sim/town/cage";
 import {spendingNote} from "../../sim/town/services";
 import {StationDuties} from "./StationDuties";
@@ -66,7 +66,10 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
     <h4>{store.name} · {used}/{store.capacity}</h4>
     <p>{free} free below{incoming?" · "+incoming+" reserved for delivery":""}</p>
     {plan&&<p role="status">Scheduled · {materialWords(ix,plan.remaining)} · {plan.route==="hand"?"on foot":"by cage"}.
-      {!job&&" Waiting for spare supplies, space or transport."}
+      {!job&&<> {deliveryWait(ix,town)} <button className="link" onClick={()=>{
+        const panel=document.querySelector<HTMLDetailsElement>("#foothold .parts-policy");
+        if(panel){panel.open=true;panel.querySelector("summary")?.focus();panel.scrollIntoView({block:"center"});}
+      }}>Review supply reserves</button></>}
       <button className="btn" onClick={()=>act(t=>({...t,foothold:{...t.foothold!,delivery:undefined,projectReserve:undefined}}))}>Cancel future loads</button></p>}
     {!plan&&station.projectReserve&&<button className="btn" onClick={()=>act(t=>({...t,foothold:{...t.foothold!,projectReserve:undefined}}))}>Release project reserves · {materialWords(ix,station.projectReserve)}</button>}
     <table className="freight-goods" aria-label="Supplies in town and below">
@@ -106,11 +109,11 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
     <label><input type="checkbox" checked={!!station.lamps} disabled={!!town.closed}
       onChange={e=>{const on=e.target.checked;act(t=>setLamps(t,on));}}/> Light the return path</label>
     <p className="small">Spend one glowcap per returning crew for up to {footholdRules.lampBonus} extra fatigue relief. Only used when it helps.
-      {station.lamps&&<> {availableSupply(town,"glowcap")} spare below for lamps and treatment. Town reserve · {held.glowcap??0} glowcaps.
+      {station.lamps&&<> {availableSupply(town,"glowcap")} spare below for lamps and treatment. An enabled infirmary gets the last spare glowcap. Town reserve · {held.glowcap??0} glowcaps.
         {!availableSupply(town,"glowcap")&&" Normal rest continues."}</>}</p>
 
     <h4>Return services</h4>
-    <p className="small">{expanded?"Switch on the services you want for arrivals from floor 6 or deeper.":"Build the dry store to unlock barracks, an infirmary and a workshop."} Before staffing, each facility can help {serviceLimit(town)===1?"one crew":"two crews"} a day. Lamps use glowcaps first.</p>
+    <p className="small">{expanded?"Switch on the services you want for arrivals from floor 6 or deeper.":"Build the dry store to unlock barracks, an infirmary and a workshop."} Before staffing, each facility can help {serviceLimit(town)===1?"one crew":"two crews"} a day.</p>
     {facilities.map(id=>{
       const service=station.facilities?.[id];
       if(!service)return null;
@@ -148,7 +151,7 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
         {!job&&!plan&&total>0&&total<=free&&<button className="btn" disabled={!!paused} onClick={async()=>{
           const trips=Math.ceil(total/q.limit);
           if(await askConfirm({message:"Schedule parts for "+next.name+"?",notes:[materialWords(ix,missing),
-            trips+" loads · "+q.gold+" gold per load. Each load waits for a full batch or the final balance.",
+            trips+(trips===1?" load · ":" loads · ")+q.gold+" gold per load. Each load waits for a full batch or the final balance.",
             "Uses spare stock only. Construction still needs your approval."],ok:"Schedule deliveries"}))
             act(t=>t===town?scheduleParts(ix,t,route,facility):t);
         }}>Deliver all required components</button>}

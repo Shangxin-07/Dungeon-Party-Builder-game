@@ -1,5 +1,5 @@
 import {storyReturn,chapterChoice,chapterText,personalDay} from "./town/stories";
-import {succession,retireAt} from "./town/settlement";
+import {succession,retireAt,veteranGoal} from "./town/settlement";
 import {dreams} from "./town/settlement";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
@@ -150,4 +150,17 @@ it("a retired hero's open quest doesn't stop others getting quests",()=>{
   storyReturn(u,u.roster.filter(x=>!x.porter),3);
   expect(u.stories!.threads.length).toBe(2);
   expect(u.stories!.threads[1]!.who).not.toBe(h.id);
+});
+
+it("lets veterans set new goals without pushing retirement further away",()=>{
+  const {t,h}=guild();
+  const n=retireAt(t,h);
+  const goals=new Set();
+  for(const term of [1,2,3]){
+    t.records[h.id]!.trips=n*term;
+    goals.add(veteranGoal(t,h,"Advisor"));
+    expect(retireAt(t,h)).toBe(n);
+  }
+  expect(goals.size).toBe(3);
+  expect(veteranGoal(t,h,"Advisor")).toContain("Long service");
 });

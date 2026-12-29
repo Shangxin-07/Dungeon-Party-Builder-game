@@ -26,3 +26,14 @@
 .station-layout figure{margin:0;position:sticky;top:4rem}
 }
 @media(max-width:420px){.freight-goods{font-size:.82rem}.freight-goods input{width:2.7rem}.freight-goods :is(td,th){padding:.1rem}}
+
+/* Show the selected task immediately, keeping the cavern on Overview. */
+@media(max-width:999px){
+  .station-page:not(:has(nav button:first-child[aria-pressed=true])) .station-layout {
+    display:flex;flex-direction:column;
+  }
+  .station-page:not(:has(nav button:first-child[aria-pressed=true])) .delve-map {order:1}
+}
+@media(min-width:2200px){
+  .station-layout:has(figure){grid-template-columns:minmax(0,42rem) minmax(0,1fr);font-size:1.08em}
+}

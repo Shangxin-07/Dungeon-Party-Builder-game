@@ -1,3 +1,4 @@
+import {LegacyNotice} from "../town/AfterStone";
 import { StoryLedger } from "./StoryLedger";
 import {openInbox} from "./Inbox";
 import {Investigations} from "./Investigations";
@@ -40,6 +41,7 @@ export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requ
     <strong>Conversation journal</strong> <button onClick={()=>openInbox("Archive")}>Search archive</button>
     <div className="speaker-nav">{tabs.map(x=><button key={x} aria-pressed={tab===x} onClick={()=>select(x)}>{x==="Decisions"?"Past decisions":x}</button>)}</div>
     <div key={tab} className="guild-book">
+      <LegacyNotice town={town} close={close}/>
     {tab==="Story so far"?<StoryLedger town={town} close={close}/>:tab==="Investigations"?<Investigations town={town} act={act}/>:tab==="Reputation"?<>
       <p>Guild culture · <strong>{culture(town)}</strong></p>
       <p>Time for people and your reputation shape whether former members want to return.</p>

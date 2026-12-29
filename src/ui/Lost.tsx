@@ -225,6 +225,11 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
                     : `${b.hero.name} is only level 1, so has no levels to lose.`}
                 </p>
               ) : null}
+              {q.rosterFull&&<div>
+                <p>Make room before raising {b.hero.name}. Dismissal is permanent and lives under History on a hero’s sheet.</p>
+                <button className="btn" onClick={()=>showFold("buildings","building-guild-hall")}>Review Guild Hall capacity</button>
+                <button className="btn" onClick={()=>showFold("roster","retirement")}>Review retirement and roster</button>
+              </div>}
               {q.why && !b.risen ? <p className="small warn">{q.why}</p> : null}
               <div className="row-buttons">
                 {!!q.terms?.levels && (town.buildings.temple??0)>=2 &&

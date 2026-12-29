@@ -5,7 +5,7 @@ import type { Index } from "../library";
 import { footholdRules, footholdStatus } from "./foothold";
 import { repairPlan, repairPrice } from "./forge";
 import { edit } from "./internal";
-import { healingBonus, healingNights, standing } from "./read";
+import { healingBonus, healingNights, maxHp, standing } from "./read";
 import { restDays, treatments, fatigueRelief } from "./recovery";
 import { TownError, type TownState } from "./state";
 
@@ -33,7 +33,7 @@ export const projects:Record<Facility,Project>={
   barracks:{name:"Barracks",gold:1800,days:5,materials:{planks:10,"iron-bands":2},
     supply:"planks",benefit:"Reduce fatigue by 10 for each returning crew member who would save a night of rest."},
   infirmary:{name:"Infirmary",gold:2200,days:6,materials:{planks:8,"iron-bands":2,"deep-silver":2},
-    supply:"glowcap",benefit:"Treat the longest injury. With a worker, treat up to three patients and save up to two nights each. Leave the final night to town."},
+    supply:"glowcap",benefit:"Treat the longest injury. With a worker, treat up to three patients and save up to two nights each. Leave the final night to town. If injuries need no treatment, restore full health to returning patients at 80% HP or less."},
   workshop:{name:"Workshop",gold:2600,days:7,materials:{planks:8,"iron-bands":6,"deep-silver":1},
     supply:"iron-bands",benefit:"Fully repair up to two equipped pieces with the most wear (4 wear when staffed, otherwise 6, before automatic surface repairs)."},
 };
@@ -115,8 +115,16 @@ export function stationCare(ix:Index,t:TownState,crew:string,depth:number,people
         const injury=[...h.injuries].sort((a,b)=>b.days-a.days)[0];
         return injury?[{h,injury,nights:healingNights(ix,t,injury.days)}]:[];
       }).filter(p=>p.nights>1).sort((a,b)=>b.nights-a.nights).slice(0,staffed?3:1);
-      if(!patients.length)continue;
-      detail=patients.map(({h,injury,nights})=>{
+      if(!patients.length){
+        const hurt=home.filter(h=>h.hp>0&&h.hp<=maxHp(ix,h)*0.8)
+          .sort((a,b)=>a.hp/maxHp(ix,a)-b.hp/maxHp(ix,b)).slice(0,staffed?3:1);
+        if(!hurt.length)continue;
+        detail=hurt.map(h=>{
+          const before=h.hp,full=maxHp(ix,h);
+          if(ready)h.hp=full;
+          return h.name+" · "+before+" → "+full+" HP";
+        }).join(", ");
+      }else detail=patients.map(({h,injury,nights})=>{
         const saved=Math.min(nights-1,staffed?2:1);
         if(ready)injury.days-=saved*(1+healingBonus(ix,t));
         return h.name+" · "+ix.injury(injury.id).name+" · "+nights+" → "+(nights-saved)+" nights of healing";

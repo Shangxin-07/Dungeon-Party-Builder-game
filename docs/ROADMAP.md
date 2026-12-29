@@ -1,10 +1,45 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.250 · [Final campaign review](M13.250.md)** · [Release checks](M13.245.md) · [What veteran crews cost](M13.240.md) · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md)
+**M13.250z · [Campaign follow-up and Tender trials](M13.250z.md)** · **M13.250 · [Final campaign review](M13.250.md)** · [Release checks](M13.245.md) · [What veteran crews cost](M13.240.md) · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md)
 
 ## M13 · A Guild That Endures
 
 A guild should outlive its founders. Give veterans distinct careers, let the depths change how the guild operates and carry the consequences of decisions across generations of adventurers. A thousand days of play should still leave a responsive game and a recoverable history.
+
+### M13.250a–250z · Campaign follow-up
+
+The pragmatic guild and the second tester’s day 617 campaign exposed different pressure points. Keep the payoff for training veterans, give defenders a way to prepare for late sieges and let the peace stand. The green is optional and neither ending depends on funding it.
+
+| M13.250 | Change |
+|---|---|
+| a | Show the same 12–48 trip limits used to calculate retirement. |
+| b | Vary companions’ farewell toasts across retirements. |
+| c | Search the service list and show further ambitions as a veteran serves a second or third term. Preserve the right to retire. |
+| d | Space out personal favours by 60 days and workshop offcuts by 90 days. |
+| e | Explain how to make room when resurrection is blocked by a full guild. |
+| f | Distinguish opening a repair for review from paying for it. |
+| g | Report seal bench staffing and missing parts separately. |
+| h | Identify supplies held back from scheduled freight and link to reserves. |
+| i | Correct the single-load label. |
+| j | Point out the second cage is switched off after construction. |
+| k | Put selected foothold tasks before the map on phones and tablets. |
+| l | Keep station closure and reopening on Overview. |
+| m | Protect a glowcap for treatment and offer care for serious HP loss after injury checks. |
+| n | Enlarge controls on the busiest pages and bring the map and work closer on wide displays. |
+| o | Group repeated floor guidance with operational reminders. |
+| p | Surface an unchosen legacy in Town and the Journal and remove the duplicate action. |
+| q | Search home calls by person, relationship or address and reveal six at a time. |
+| r | Describe quiet floors after Mend in the Pit and seal guidance. |
+| s | Retire hunt orders on Mend and explain peaceful salvage in expedition planning. |
+| t | Reduce paid Kiln watch relief to 25 percentage points for 500 gold per fortnight. Keep the 35-night bonus. |
+| u | Measure the Tender across seven crew profiles and three equipment grades. |
+| v | Compare default and loose formations, recording arrivals, success and intact returns separately. Keep earned power. |
+| w | Extend the wall, gate and tower by two tiers each. Fully developed defences gain 22 points before active preparation. |
+| x | Offer both endings a three-stage community project after the legacy choice. |
+| y | Exercise retirement, reminders, defences, supplies, endings, saves and responsive controls. |
+| z | Publish the reproducible review, update the in-game notes and record remaining questions. |
+
+Follow-up for longer campaigns — measure how often a staffed infirmary helps and how often the new walls hold with and without patrols. Compare Kiln watch with and without relief. Watch the late surplus and time spent on long workshop lists. A finite civic project is deliberately a farewell, not an endless spending requirement.
 
 ### M13.1–5 · Complete
 

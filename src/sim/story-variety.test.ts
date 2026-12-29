@@ -34,7 +34,12 @@ it.each([1,2,3,4,5])("checks the first rotation of recurring scenes in guild %i"
   rememberMaster(t,h.id,1,"Prior favour");
   const favours=new Set<string>();
   for(let i=0;i<10;i++) {
-    t.day+=16;
+    if(i){
+      t.day+=59;
+      eveningDay(ix,t,heroNames);
+      expect(t.evenings.pending).toBeUndefined();
+    }
+    t.day+=i?1:16;
     eveningDay(ix,t,heroNames);
     expect(t.evenings.pending?.kind).toBe("gift");
     favours.add(t.evenings.pending!.text);

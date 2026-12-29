@@ -73,7 +73,7 @@ export function resurrectQuote(
   ix: Index,
   town: TownState,
   bodyId: string,
-): { terms?: ResurrectTerms; why?: string } {
+): { terms?: ResurrectTerms; why?: string; rosterFull?: boolean } {
   const b = town.bodies.find((x) => x.id === bodyId);
   if (!b) return { why: "That body isn't in town." };
   if (b.risen) return { why: `${b.hero.name} rose once already. All that's left is to bury them.` };
@@ -82,7 +82,7 @@ export function resurrectQuote(
   const terms = resurrectTerms(e, b.hero);
   if (specialised(town,"sanctuary")) terms.gold = Math.ceil(terms.gold / 2);
   if (town.roster.length >= rosterSize(ix, town))
-    return { terms, why: "The guild has no room on the roster." };
+    return { terms, rosterFull:true, why: "The guild has no room on the roster." };
   if (town.gold < terms.gold) return { terms, why: `The priests want ${terms.gold} gold.` };
   const short = materialsShort(ix, town, terms.materials);
   if (short)

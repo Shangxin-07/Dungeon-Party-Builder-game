@@ -138,6 +138,9 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     await panel.locator("p:focus").waitFor();
     await panel.getByText(mend?/Lantern Row ·/:/The iron parapet ·/).waitFor();
     assert.equal(await pick.count(),0);
+    await panel.getByRole("button",{name:/Clear the old muster ground/}).tap();
+    await confirm.getByText("Fund project",{exact:true}).tap();
+    await panel.getByText("Town green · 1/3",{exact:true}).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     console.log("Endings and archive passed",width,name);
   }

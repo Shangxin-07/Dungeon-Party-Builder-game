@@ -44,6 +44,9 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.getByText("Open",{exact:true}).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
     await click("Construction");
+    if(width<1000) assert.ok(await panel.locator(".station-layout").evaluate(el=>
+      el.querySelector("figure")!.getBoundingClientRect().top>=el.querySelector(":scope > div")!.getBoundingClientRect().bottom-1
+    ),"Foothold tasks precede the map at "+width);
     await panel.getByLabel("Freight route").selectOption("cage");
     await click("Load missing parts");
     await panel.getByText(/7\/16 loaded/).waitFor();
@@ -52,9 +55,14 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await click("Send to floor 5");
     await page.locator(".confirm-box .btn-main").tap();
     await panel.getByText(/7 reserved for delivery/).waitFor();
+    assert.equal(await panel.getByRole("button",{name:"Close foothold"}).count(),0);
+    await click("Overview");
     await click("Close foothold");
+    await click("Construction");
     await panel.getByText(/Paused · 1 day left/).waitFor();
+    await click("Overview");
     await click("Reopen foothold");
+    await click("Construction");
     await panel.getByText(/Due day 221/).waitFor();
     await click("Overview");
     await click("Floor 5 dig sites");
@@ -142,9 +150,14 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await panel.getByRole("button",{name:/^Write to .*free/}).tap();
     await panel.getByText("Reply in 2 open nights").waitFor();
     assert(await panel.getByRole("button",{name:/^Visit .*40 gold/}).isDisabled());
+    await click("Overview");
     await click("Close foothold");
-    await panel.getByText(/Letter paused/).waitFor();
+    await click("Residents");
+    await panel.getByText("Letter paused · 2 open nights left").waitFor();
+    await click("Overview");
     await click("Reopen foothold");
+    await click("Residents");
+    await panel.getByText("Reply in 2 open nights").waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth));
     await click("Defence");
     await panel.getByText(/Landing defence/).tap();

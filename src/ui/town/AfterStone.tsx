@@ -1,13 +1,19 @@
 import {watchProgress} from "../../sim/town/progression";
-import {useRef,type Ref} from "react";
+import {useState,useRef,type Ref} from "react";
 import {legacies,type HeartLegacy} from "../../sim/town/heartLegacy";
-import {chooseLegacy,beginChapter,chapterAction,chapterDays,chapterTitle,homeCalls,pension,period,watchCost,type ChapterAction} from "../../sim/town/afterStone";
+import {chooseLegacy,beginChapter,chapterAction,chapterDays,chapterTitle,homeCalls,pension,period,greenStages,fundGreen,watchRelief,watchCost,type ChapterAction} from "../../sim/town/afterStone";
 import {gatewayLimit} from "../../sim/dungeon";
 import type {TownState} from "../../sim/town";
 import {ix} from "../game";
 import {askConfirm} from "../Confirm";
 import {showFold} from "../Fold";
 import type {Act} from "./shared";
+
+export function LegacyNotice({town,close}:{town:TownState;close?:()=>void}){
+  const c=town.afterStone;
+  if(!c?.finish||town.closed||c.legacy)return null;
+  return <button className="btn btn-main" onClick={()=>{close?.();showFold("hearthstone","after-stone");}}>Choose a permanent legacy · {chapterTitle(c.way)}</button>;
+}
 
 export function ChapterRecord({town,latest}:{town:TownState;latest?:Ref<HTMLParagraphElement>}){
   const c=town.afterStone;
@@ -19,6 +25,8 @@ export function ChapterRecord({town,latest}:{town:TownState;latest?:Ref<HTMLPara
 }
 
 export function AfterStone({town,act}:{town:TownState;act:Act}){
+  const [query,search]=useState("");
+  const [limit,expand]=useState(6);
   const pending=useRef(false);
   // Only a deliberate action should move focus. Overnight entries and loading
   // an old chapter must leave keyboard users where they were.
@@ -38,6 +46,8 @@ export function AfterStone({town,act}:{town:TownState;act:Act}){
   const c=town.afterStone,gate=town.dungeon.stones[9];
   const phase=c?period(town):0;
   const calls=homeCalls(town);
+  const matches=calls.filter(({hero,person,address})=>[hero.name,person.name,person.relation,address].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
+  const stage=greenStages[c?.green??0];
   async function select(option:HeartLegacy){
     if(await askConfirm({message:"Choose "+option.name+"?",notes:[option.text,"Permanent. The other legacy will be unavailable."],ok:"Choose legacy"}))
       commit(t=>chooseLegacy(t,option.id));
@@ -48,6 +58,16 @@ export function AfterStone({town,act}:{town:TownState;act:Act}){
   }
   return <section className="guild-plan" id="after-stone" aria-label={chapterTitle(way)}>
     <ChapterRecord town={town} latest={focusEntry}/>
+    {c?.finish&&c.legacy&&!town.closed&&<section>
+      <h3>Town green · {c.green??0}/{greenStages.length}</h3>
+      {stage?<>
+        <p>Turn the old muster ground into a meeting place. Three optional contributions totalling 5,000 gold provide two guest beds on completion.</p>
+        <button className="btn" disabled={town.gold<stage.gold} onClick={async()=>{
+          if(await askConfirm({message:stage.name+"?",notes:[stage.gold+" gold · "+(town.gold-stage.gold)+" left."],ok:"Fund project"}))commit(fundGreen);
+        }}>{stage.name} · {stage.gold} gold</button>
+        {town.gold<stage.gold&&<p>Short of {stage.gold-town.gold} gold.</p>}
+      </>:<p>The green is open · two extra beds for visitors.</p>}
+    </section>}
     {c?.finish&&!c.legacy&&!town.closed&&<>
       <h3>What will the guild leave behind?</h3>
       <p>Choose one permanent legacy whenever you’re ready.</p>
@@ -69,7 +89,10 @@ export function AfterStone({town,act}:{town:TownState;act:Act}){
         <h4>One afternoon at home each fortnight · up to +5 morale</h4>
         {c.visits.some(v=>v.period===phase)?<p>Visit taken this fortnight.</p>:calls.length?
           <details open><summary>Choose a household · free</summary>
-            {calls.map(({hero,person,address})=><p key={person.id}><button className="btn" aria-describedby={"visit-"+person.id} onClick={()=>commit(t=>chapterAction(ix,t,{kind:"visit",id:person.id}))}>
+            {calls.length>6&&<label>Find a visit <input type="search" value={query} onChange={e=>{search(e.target.value);expand(6);}} placeholder="Name, relation or address"/></label>}
+            {!matches.length&&<p>No households match this search.</p>}
+            {matches.length>limit&&<button className="btn" onClick={()=>expand(limit+6)}>Show more · {matches.length-limit} remaining</button>}
+            {matches.slice(0,limit).map(({hero,person,address})=><p key={person.id}><button className="btn" aria-describedby={"visit-"+person.id} onClick={()=>{search("");expand(6);commit(t=>chapterAction(ix,t,{kind:"visit",id:person.id}));}}>
               {hero.name} → {person.name}</button> <span id={"visit-"+person.id}>{person.relation} · {address}</span></p>)}
           </details>:<p>No eligible visitors. A healthy hero must be home with a local contact they haven’t visited in this chapter.</p>}
         <h4>One pension per retiree · {pension} gold into personal savings</h4>
@@ -83,7 +106,7 @@ export function AfterStone({town,act}:{town:TownState;act:Act}){
           <button className="link" onClick={()=>showFold("hearthstone","seal-9")}>Review gate 9</button></p>
         {c.watches.includes(phase)?<p>Relief crew used this fortnight.</p>:
           <button className="btn" disabled={!gate||gate.damaged||gate.strain<=0||town.gold<watchCost}
-            onClick={()=>pay({kind:"watch"},"Remove up to 50 percentage points of strain",watchCost)}>Shore up gate 9 · −50 points · {watchCost} gold once per fortnight</button>}
+            onClick={()=>pay({kind:"watch"},"Remove up to "+watchRelief+" percentage points of strain",watchCost)}>Shore up gate 9 · −{watchRelief} points · {watchCost} gold once per fortnight</button>}
       </>}
     </>}
   </section>;

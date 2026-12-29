@@ -38,6 +38,7 @@ export function StationLinks({town,act}:Props){
       {f.messages?.map((m,i)=><p key={i}>Day {m.day} · {m.text}</p>)}
     </details>
     {lower&&<>
+      {!lower.enabled&&!lower.trips&&<p className="warn">Construction complete · switch on the second cage below to transfer crews to floor 7.</p>}
       <h4>Second Mine Cage · {lower.trips}/{serviceInterval} rides</h4>
       <label><input type="checkbox" checked={lower.enabled} disabled={!!town.closed}
         onChange={e=>{const mode=e.target.checked?"on":"off";act(t=>setLowerCage(ix,t,mode));}}/>

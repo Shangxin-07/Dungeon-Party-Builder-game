@@ -35,7 +35,7 @@ export function wallOptions(ix: Index, t: TownState) {
     const supplies=broken&&(t.materials.timber??0)>=job.timber&&(t.materials["iron-ore"]??0)>=job.ore;
     const reason = work ? (work.repair?"being repaired":"under construction") : (!broken && (dependency(t,b.id)??needsRenown(ix, t, next))) ||
       (!supplies&&t.gold < cost ? "short " + (cost - t.gold) + " gold" : short ? "short " + short : "");
-    const label = (broken ? "Repair " : level ? "Upgrade " : "Build ") + b.name;
+    const label = (broken ? "Review repair · " : level ? "Upgrade " : "Build ") + b.name;
     const materials = broken ? "or "+job.timber+" timber and "+job.ore+" iron ore" : materialWords(ix, next.materials);
     return [{ id: b.id, gain, label, cost, reason, materials, days: broken ? job.days : next.days }];
   }).sort((a, b) => Number(!!a.reason) - Number(!!b.reason) || a.days - b.days || a.cost - b.cost);
@@ -178,7 +178,7 @@ export function preparation(ix: Index, t: TownState, party: Hero[]) {
   const command = commandIssue(nextCommand(ix,t));
   if (command) issues.push(command);
   if (!supplies) issues.push("no healing supplies");
-  issues.push(...equipmentAdvice(ix, floor, party));
+  if(t.dungeon.hearts.emberstone?.way?.id!=="mended")issues.push(...equipmentAdvice(ix, floor, party));
   if (!guard) issues.push("no home guard");
   const before = defence(ix, t, awaySet(t));
   if (walls < before) issues.push("Defence if sent · "+before+" → "+walls);

@@ -1,3 +1,4 @@
+import {LegacyNotice} from "../town/AfterStone";
 import {promptToday} from "../tutorial/mail";
 import {Moment} from "../art/Moment";
 import {serviceNotice} from "../../sim/town/settlement";
@@ -100,6 +101,7 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
     </div></div>
     <section className="orders-desk">
       <h2>Morning orders</h2>
+      <LegacyNotice town={town}/>
       <nav className="town-jumps" aria-label="Jump within Town">
         <button onClick={()=>jump(".filed-crews button")}>Crews <span>{town.roster.length-absent} home · {absent} away</span></button>
         <button onClick={()=>jump(".map-directory summary")}>Directory</button>

@@ -1,3 +1,4 @@
+import {clearHunts} from "./town/core";
 import {legacies} from "./town/heartLegacy";
 import {startStationLife} from "./town/stationLife";
 import {validateApprenticeships} from "./town/professions";
@@ -466,6 +467,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   if (t.dungeon) {
     addNewHearts(ix, t.dungeon);
     addNewFloors(ix, t.dungeon);
+    if(t.dungeon.hearts.emberstone?.way?.id==="mended")clearHunts(t);
   }
   return t;
 }
@@ -618,6 +620,7 @@ export function missingContent(ix: Index, town: TownState): string[] {
       !Array.isArray(c.visits)||c.visits.some(v=>!v||typeof v.person!=="string"||typeof v.hero!=="string"||
         (v.memory!==undefined&&typeof v.memory!=="string"))||
       !Array.isArray(c.watches)||!Array.isArray(c.pensions)||
+      (c.green!==undefined&&(!c.legacy||!c.finish||!Number.isInteger(c.green)||c.green<0||c.green>3))||
       (c.legacy!==undefined&&!legacies(c).some(l=>l.id===c.legacy)))
       throw new Error("The Emberstone chapter is damaged. Try an earlier recovery point.");
   }

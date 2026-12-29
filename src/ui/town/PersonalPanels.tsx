@@ -1,7 +1,7 @@
 import {planTitle,availableContact} from "../../sim/town/lifePlans";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
-import {dreams,retireAt,retireBlock,savings,trips,unfinished} from "../../sim/town/settlement";
+import {veteranGoal,dreams,retireAt,retireBlock,savings,trips,unfinished} from "../../sim/town/settlement";
 import {chapterText,needWords,tales,words} from "../../sim/town/stories";
 import {opinion} from "../../sim/town/loyalty";
 import {involved,pending,waitingFor,deadlineText} from "../../sim/town/companions";
@@ -70,6 +70,7 @@ function Ambitions({town,h}:Props) {
       .map(q=><p key={q.floor}>Investigate a room on floor {q.floor} and return.</p>)}
     {role&&<>
       <h4>After the pit · {role}</h4>
+      {count>=goal&&<p>{veteranGoal(town,h,role)}</p>}
       <p>{count} trips · {savings(town,h)} gold saved</p>
       <small>{count<goal?"Retirement currently possible after "+goal+" trips.":retireBlock(town,h,role)??"Eligible for this post."}</small>
     </>}

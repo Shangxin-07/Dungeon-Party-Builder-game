@@ -115,6 +115,13 @@ function finalChoice(id:"mended"|"bound"){
   return chooseWay(ix,t,heart,id);
 }
 
+it.each(["mended","bound"] as const)("cleans obsolete hunts in old saves only after Mend · %s",way=>{
+  const old=finalChoice(way);
+  old.orders.clearPercent=75;
+  const copy=importSave(ix,exportSave(old,new Date(0)));
+  expect(copy.orders.clearPercent).toBe(way==="mended"?undefined:75);
+});
+
 it("keeps the Long Peace optional, saves household visits and pays each pension once",()=>{
   expect(()=>beginChapter(campaign())).toThrow();
   const old=finalChoice("mended");
@@ -145,7 +152,8 @@ it("keeps strain after binding and counts only intact, restrained gates below 70
   expect(gate.strain).toBe(10);
   gate.strain=gatewayLimit(ix,gate)*.8;
   const u=chapterAction(ix,t,{kind:"watch"});
-  expect(u.gold).toBe(t.gold-300);
+  expect(u.gold).toBe(t.gold-500);
+  expect(u.dungeon.stones[9]!.strain).toBeCloseTo(gatewayLimit(ix,gate)*.55);
   expect(()=>chapterAction(ix,u,{kind:"watch"})).toThrow();
   expect(()=>chapterAction(ix,u,{kind:"visit",id:"any"})).toThrow();
   const g=u.dungeon.stones[9]!;
@@ -238,4 +246,24 @@ it("stops promising double rewards once eight nights have been lost",()=>{
   expect(watchProgress(c,c.start+8)).toContain("Standard");
   c.secure=35;
   expect(watchProgress(c,c.start+35)).toContain("earned");
+});
+
+import {fundGreen} from "../../sim/town/afterStone";
+import {wayEffects} from "../../sim/town/core";
+it.each(["mended","bound"] as const)("funds the green once after the %s legacy and preserves the reward",way=>{
+  const t=beginChapter(finalChoice(way));
+  t.day+=42;
+  chapterMorning(ix,t);
+  expect(()=>fundGreen(t)).toThrow();
+  const choice=chooseLegacy(t,way==="bound"?"drills":"school");
+  choice.gold=499;
+  expect(()=>fundGreen(choice)).toThrow();
+  choice.gold=5000;
+  const first=fundGreen(choice);
+  expect(choice.afterStone?.green).toBeUndefined();
+  const done=fundGreen(fundGreen(importSave(ix,exportSave(first,new Date(0)))));
+  expect(done.gold).toBe(0);
+  expect(wayEffects(ix,done)).toContainEqual({type:"housing",amount:2});
+  done.gold=5000;
+  expect(()=>fundGreen(done)).toThrow();
 });
