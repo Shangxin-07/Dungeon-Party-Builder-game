@@ -1,3 +1,4 @@
+import {townReserve} from "./reserves";
 import {linkProjects,links,message,type Link} from "./stationLinks";
 import {facilities,projects,type Facility} from "./stationServices";
 import type { MaterialCost } from "../../content/types";
@@ -78,6 +79,7 @@ export function buildStore(ix:Index,town:TownState,facility?:ProjectId) {
   const station=t.foothold!;
   book(t,"built",-next.gold);
   for(const [id,n] of Object.entries(next.materials))station.stock![id]! -= n;
+  delete station.projectReserve;
   station.construction={daysLeft:next.days,facility};
   news(t,next.name+" started on floor 5. The builders need "+next.days+" working days.");
   return t;
@@ -104,16 +106,22 @@ export function freightQuote(ix:Index,t:TownState,direction:Direction,route:Frei
 export function sendFreight(ix:Index,town:TownState,direction:Direction,route:FreightRoute,cargo:MaterialCost) {
   const q=freightQuote(ix,town,direction,route,cargo);
   if(q.blocked)throw new TownError(q.blocked);
+  if(town.foothold?.delivery)throw new TownError("Cancel scheduled loads first.");
   const t=edit(town);
+  dispatchLoad(ix,t,direction,route,cargo,q.days);
+  return t;
+}
+
+function dispatchLoad(ix:Index,t:TownState,direction:Direction,route:FreightRoute,cargo:MaterialCost,days:number){
   const station=t.foothold!;
   const load=Object.fromEntries(Object.entries(cargo).filter(([,n])=>n>0));
+  station.route=route;
   const ride=route==="cage"?dispatchCage(t,footholdRules.floor):undefined;
   if(direction==="down")useMaterials(t,load);
   else for(const [id,n] of Object.entries(load))station.stock![id]! -= n;
-  station.shipment={direction,route,cargo:load,daysLeft:q.days,
+  station.shipment={direction,route,cargo:load,daysLeft:days,
     lift:ride?{day:t.day,risk:ride.emergency?3:ride.mode==="fortified"?0:1}:undefined};
   news(t,materialWords(ix,load)+" sent "+(direction==="down"?"to floor 5":"to town")+".");
-  return t;
 }
 
 export function setLamps(town:TownState,on:boolean) {
@@ -126,7 +134,7 @@ export function setLamps(town:TownState,on:boolean) {
 // A booked ride has already paid for the lift. Only the station can hold up delivery.
 export function freightDay(ix:Index,t:TownState) {
   const station=t.foothold;
-  if(!station||(!station.shipment&&!station.construction)||!footholdStatus(ix,t).active)return;
+  if(!station||(!station.delivery&&!station.shipment&&!station.construction)||!footholdStatus(ix,t).active)return;
   if(station.construction&&--station.construction.daysLeft<=0){
     const {facility}=station.construction;
     delete station.construction;
@@ -146,13 +154,52 @@ export function freightDay(ix:Index,t:TownState) {
     }
   }
   const job=station.shipment;
-  if(!job||--job.daysLeft>0)return;
+  if(!job){continueDelivery(ix,t);return;}
+  if(--job.daysLeft>0)return;
   if(job.direction==="up")addMaterials(t,job.cargo);
   else {
     const stock=station.stock??={};
     for(const [id,n] of Object.entries(job.cargo))stock[id]=(stock[id]??0)+n;
   }
   delete station.shipment;
+  continueDelivery(ix,t);
   message(t,(job.direction==="up"?"Town":"Floor 5")+" received "+materialWords(ix,job.cargo)+".");
   news(t,(job.direction==="up"?"Town":"Floor 5")+" received "+materialWords(ix,job.cargo)+".","good");
+}
+
+
+export function nextLoad(ix:Index,t:TownState,route:FreightRoute,remaining:MaterialCost){
+  const {free}=storeStatus(ix,t);
+  const {limit}=freightQuote(ix,t,"down",route,{});
+  let left=Math.min(limit,free);
+  const cargo:Record<string,number>={};
+  const reserve=townReserve(ix,t);
+  for(const id of freightGoods){
+    const n=Math.min(left,remaining[id]??0,(t.materials[id]??0)-(reserve[id]??0));
+    if(n>0){cargo[id]=n;left-=n}
+  }
+  return cargo;
+}
+
+function continueDelivery(ix:Index,t:TownState){
+  const order=t.foothold?.delivery;
+  if(!order||t.foothold?.shipment)return;
+  const load=nextLoad(ix,t,order.route,order.remaining);
+  const q=freightQuote(ix,t,"down",order.route,load);
+  // Wait for a full batch to avoid paying a separate fare for every new plank.
+  if(q.blocked||q.count<Math.min(q.limit,units(order.remaining)))return;
+  dispatchLoad(ix,t,"down",order.route,load,q.days);
+  for(const [id,n] of Object.entries(load))order.remaining[id]!-=n;
+  if(!units(order.remaining))delete t.foothold!.delivery;
+}
+
+export function scheduleParts(ix:Index,town:TownState,route:FreightRoute,project?:ProjectId){
+  const {missing,next,free,paused}=storeStatus(ix,town,project);
+  if(!next||paused||town.foothold?.delivery||town.foothold?.shipment||town.foothold?.construction||
+     !units(missing)||units(missing)>free||!["hand","cage"].includes(route))throw new TownError("Cannot schedule this delivery.");
+  const t=edit(town);
+  t.foothold!.delivery={route,remaining:missing};
+  t.foothold!.projectReserve={...next.materials};
+  continueDelivery(ix,t);
+  return t;
 }

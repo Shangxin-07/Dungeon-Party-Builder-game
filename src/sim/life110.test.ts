@@ -2,7 +2,7 @@ import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
 import {indexLibrary} from "./library";
 import {autoStart,launchAndWait,newTown} from "./town";
-import {retire} from "./town/settlement";
+import {retire,retireAt} from "./town/settlement";
 import {opinion} from "./town/loyalty";
 import {grant} from "./town/leave";
 import {exportSave,importSave} from "./save";
@@ -14,7 +14,7 @@ function guild(){
   t.buildings["guild-hall"]=1;
   t.party=t.roster.slice(0,3).map(x=>x.id);
   const h=t.roster[0]!,x=t.roster[1]!;
-  t.records[h.id]!.trips=25;
+  t.records[h.id]!.trips=retireAt(t,h);
   investigateReturn(t,h,new Set([1]));
   return {t,h,x};
 }

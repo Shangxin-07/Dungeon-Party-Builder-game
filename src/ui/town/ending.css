@@ -35,3 +35,10 @@
 .closing-book summary {min-height:44px;color:#ffda95}
 .closing-book blockquote {margin:.6rem 0;font:italic 1.05rem/1.5 Georgia,serif}
 .closing-book section {border-top:1px solid #536374;padding-top:.7rem}
+#after-stone {overflow-wrap:anywhere}
+#after-stone .btn {max-width:100%;white-space:normal;min-height:44px}
+#after-stone summary {min-height:44px;cursor:pointer}
+@media(max-width:480px){
+  .final-page>footer:has(button:nth-child(3)){flex-wrap:wrap}
+  .final-page>footer:has(button:nth-child(3)) button:nth-child(2){order:3;flex-basis:100%}
+}

@@ -1,3 +1,7 @@
+import {Reserves} from "./Reserves";
+import {townReserve} from "../../sim/town/reserves";
+import {scheduleParts,nextLoad} from "../../sim/town/freight";
+import {servicePrice,setCage} from "../../sim/town/cage";
 import {spendingNote} from "../../sim/town/services";
 import {StationDuties} from "./StationDuties";
 import {availableSupply} from "../../sim/town/stationDuties";
@@ -12,9 +16,9 @@ import {askConfirm} from "../Confirm";
 import type {Act} from "./shared";
 import "./freight.css";
 
-export function Freight({town,act}:{town:TownState;act:Act}) {
+export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
   const [direction,choose]=useState<Direction>("down");
-  const [route,via]=useState<FreightRoute>("hand");
+  const [route,via]=useState<FreightRoute>(town.foothold?.route??"hand");
   const [cargo,pack]=useState<Record<string,number>>({});
   const station=town.foothold!;
   const [selected,select]=useState<ProjectId|"store">("store");
@@ -26,16 +30,22 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
   const {store,used,incoming,stock,free,next,buildBlock,missing,paused}=storeStatus(ix,town,facility);
   const q=freightQuote(ix,town,direction,route,cargo);
   const job=station.shipment;
+  const plan=station.delivery;
+  const held=townReserve(ix,town);
+  const usesReserve=direction==="down"&&Object.entries(cargo).some(([id,n])=>n>0&&(town.materials[id]??0)-n<(held[id]??0));
+  const logistics=page==="Construction"||page==="Logistics";
+  const total=Object.values(missing).reduce((s,n)=>s+n,0);
   const down=direction==="down";
   const count=(n:number)=>n+(n===1?" day":" days");
   const due=(n:number)=>paused?"Paused · "+count(n)+" left":"Due day "+(town.day+n)+" · "+count(n);
   const destination=down?"floor 5":"town";
   const noParts=!free?"Send excess stock back to town to make room.":
-    !Object.keys(missing).some(id=>town.materials[id])?"No missing parts in town.":undefined;
+    !Object.keys(missing).some(id=>town.materials[id])?"No missing parts in town.":
+    !Object.keys(nextLoad(ix,town,route,missing)).length?"All available parts are protected. Review supply reserves or load manually.":undefined;
   async function dispatch(){
     if(q.blocked)return;
     if(await askConfirm({message:"Send "+materialWords(ix,cargo)+" to "+destination+"?",
-      notes:[route==="hand"?"Hand delivery · free":`Mine Cage · ${q.gold} gold · ${town.gold-q.gold} left · one winch trip`,
+      notes:[...(usesReserve?["Warning · this shipment spends protected town supplies."]:[]),route==="hand"?"Hand delivery · free":`Mine Cage · ${q.gold} gold · ${town.gold-q.gold} left · one winch trip`,
         ...(q.gold?[spendingNote(ix,town,q.gold)]:[]),
         due(q.days)+". Goods leave now. The load waits if the foothold closes."],ok:"Dispatch"})){
       act(t=>t===town?sendFreight(ix,t,direction,route,cargo):t);
@@ -50,9 +60,15 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
         due(next.days)+". Construction pauses while closed. No refunds."],ok:"Start building"}))
       act(t=>t===town?buildStore(ix,t,facility):t);
   }
+  if(!logistics&&page!=="Services"&&page!=="Residents")return null;
   return <section className="freight" aria-label="Floor 5 supplies">
+    {logistics&&<>
     <h4>{store.name} · {used}/{store.capacity}</h4>
     <p>{free} free below{incoming?" · "+incoming+" reserved for delivery":""}</p>
+    {plan&&<p role="status">Scheduled · {materialWords(ix,plan.remaining)} · {plan.route==="hand"?"on foot":"by cage"}.
+      {!job&&" Waiting for spare supplies, space or transport."}
+      <button className="btn" onClick={()=>act(t=>({...t,foothold:{...t.foothold!,delivery:undefined,projectReserve:undefined}}))}>Cancel future loads</button></p>}
+    {!plan&&station.projectReserve&&<button className="btn" onClick={()=>act(t=>({...t,foothold:{...t.foothold!,projectReserve:undefined}}))}>Release project reserves · {materialWords(ix,station.projectReserve)}</button>}
     <table className="freight-goods" aria-label="Supplies in town and below">
       <thead><tr><th scope="col">Supplies</th><th scope="col">Town</th><th scope="col">Below</th>{!job&&<th scope="col">Load</th>}</tr></thead>
       <tbody>
@@ -73,20 +89,26 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
         <select aria-label="Freight direction" value={direction} onChange={e=>{choose(e.target.value as Direction);pack({});}}>
           <option value="down">Town → Floor 5</option><option value="up">Floor 5 → Town</option>
         </select>
-        <select aria-label="Freight route" value={route} onChange={e=>via(e.target.value as FreightRoute)}>
+        <select aria-label="Freight route" value={route} onChange={e=>{const r=e.target.value as FreightRoute;via(r);act(t=>({...t,foothold:{...t.foothold!,route:r}}))}}>
           <option value="hand">On foot · Free</option><option value="cage">Mine Cage</option>
         </select>
       </div>
       <p>{q.count}/{q.limit} loaded · {q.gold} gold · {count(q.days)}
         {route==="cage"&&" · Uses one winch trip. The shaft is in use tonight."}</p>
-      <button className="btn" disabled={!!q.blocked} onClick={dispatch}>Send to {destination}</button>
+      {usesReserve&&<p className="warn">Uses protected supplies. Check reserves before sending.</p>}
+      {q.blocked==="Winch needs service"&&<button className="btn" disabled={town.gold<servicePrice(town)} onClick={()=>act(t=>setCage(t,"service"))}>Service winch · {servicePrice(town)} gold</button>}
+      <button className="btn" disabled={!!q.blocked||!!plan} onClick={dispatch}>Send to {destination}</button>
       {q.blocked&&<p className="small" role="status">{q.blocked}</p>}
     </>}
+    <Reserves town={town} act={act}/>
+    </>}
+    {page==="Services"&&<>
     <label><input type="checkbox" checked={!!station.lamps} disabled={!!town.closed}
       onChange={e=>{const on=e.target.checked;act(t=>setLamps(t,on));}}/> Light the return path</label>
     <p className="small">Spend one glowcap per returning crew for up to {footholdRules.lampBonus} extra fatigue relief. Only used when it helps.
-      {station.lamps&&!availableSupply(town,"glowcap")&&" No spare glowcaps below. Normal rest continues."}</p>
-    <StationDuties town={town} act={act}/>
+      {station.lamps&&<> {availableSupply(town,"glowcap")} spare below for lamps and treatment. Town reserve · {held.glowcap??0} glowcaps.
+        {!availableSupply(town,"glowcap")&&" Normal rest continues."}</>}</p>
+
     <h4>Return services</h4>
     <p className="small">{expanded?"Switch on the services you want for arrivals from floor 6 or deeper.":"Build the dry store to unlock barracks, an infirmary and a workshop."} Before staffing, each facility can help {serviceLimit(town)===1?"one crew":"two crews"} a day. Lamps use glowcaps first.</p>
     {facilities.map(id=>{
@@ -105,7 +127,9 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
         </details>
       </div>;
     })}
-    {next&&<div>
+    </>}
+    {page==="Residents"&&<StationDuties town={town} act={act}/>}
+    {page==="Construction"&&next&&<div>
       {expanded&&!station.construction&&<label>Build
         <select aria-label="Floor 5 project" value={facility??"store"} onChange={e=>select(e.target.value as ProjectId|"store")}>
           {canExpand&&<option value="store">Vaulted store</option>}
@@ -117,16 +141,18 @@ export function Freight({town,act}:{town:TownState;act:Act}) {
       {station.construction?<p>{due(station.construction.daysLeft)}</p>:<>
         <p>{next.gold} gold · {count(next.days)} · {materialWords(ix,next.materials)} from below</p>
         {buildBlock&&<p className="small">{buildBlock}</p>}
-        {!job&&Object.keys(missing).length>0&&(noParts?<p className="small">{noParts}</p>:<button className="btn" onClick={()=>{
-          let left=Math.min(q.limit,free);
-          const load:Record<string,number>={};
-          for(const [id,n] of Object.entries(missing)){
-            load[id]=Math.min(n,town.materials[id]??0,left);
-            left-=load[id]!;
-          }
+        {!job&&!plan&&Object.keys(missing).length>0&&(noParts?<p className="small">{noParts}</p>:<button className="btn" onClick={()=>{
+          const load=nextLoad(ix,town,route,missing);
           choose("down");pack(load);
         }}>Load missing parts</button>)}
-        <button className="btn" disabled={!!buildBlock} onClick={build}>Build {next.name.toLowerCase()}</button>
+        {!job&&!plan&&total>0&&total<=free&&<button className="btn" disabled={!!paused} onClick={async()=>{
+          const trips=Math.ceil(total/q.limit);
+          if(await askConfirm({message:"Schedule parts for "+next.name+"?",notes:[materialWords(ix,missing),
+            trips+" loads · "+q.gold+" gold per load. Each load waits for a full batch or the final balance.",
+            "Uses spare stock only. Construction still needs your approval."],ok:"Schedule deliveries"}))
+            act(t=>t===town?scheduleParts(ix,t,route,facility):t);
+        }}>Deliver all required components</button>}
+        <button className="btn" disabled={!!buildBlock||!!plan} onClick={build}>Build {next.name.toLowerCase()}</button>
       </>}
     </div>}
   </section>;

@@ -80,6 +80,8 @@ function MajorEncounters({result}: {result: TripReport["result"]}) {
       <summary>Floor {f.floor} · {name(f.monster)} · {f.won ? "Victory" :
         f.slain ? "Slain, but the group held" : "Withstood the crew"}</summary>
       <div>{f.rounds} {f.rounds===1?"round":"rounds"} · {f.deaths} fallen in this fight</div>
+      {f.moves.map(m=><div key={m.round}>Round {m.round} · {m.name} · {!m.targets?"Empty row":
+        (m.countered?"Half damage":"Full damage")+" · "+m.targets+" × "+m.perTarget+" before resistance"}</div>)}
       <div>Escort · {group(f.escort)||"None"}</div>
       {!!f.summons.length && <div>Summoned · {group(f.summons)}</div>}
     </details>)}

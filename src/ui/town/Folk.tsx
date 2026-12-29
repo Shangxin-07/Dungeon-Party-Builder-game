@@ -94,7 +94,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
               {settlers.map(r=><ResidentCard key={r.hero.id} town={town} act={act} r={r} locals={settlers} working={working} jobs={jobs} room={room}/>)}
             </div>
           </details>
-          {town.foothold&&<button className="btn" onClick={()=>showFold("hearthstone","foothold")}>Floor 5 duties · {settlers.filter(r=>r.job?.startsWith("station:")).length} visiting · {Object.keys(town.foothold.homes??{}).length} permanent</button>}
+          {town.foothold&&<button className="btn" onClick={()=>showFold("station","foothold")}>Floor 5 duties · {settlers.filter(r=>r.job?.startsWith("station:")).length} visiting · {Object.keys(town.foothold.homes??{}).length} permanent</button>}
           <ul className="small folk-jobs">
             {jobs.map((job) => {
               const n = folkAt(town, job);

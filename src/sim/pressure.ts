@@ -38,10 +38,10 @@ export function bandPower(d:DungeonState,m:Muster){
   const quiet=neglect(d,m.floor-1);
   // Anchor the strength band to the announced attack date.
   const day=m.due+1;
-  const stage=day<=30?0:day<=60?1:day<=90?2:3;
+  const stage=day<=30?0:day<=60?1:day<=90?2:day<=160?3:day<=260?4:day<=380?5:6;
   const [low,high]=(m.siege
-    ? [[14,18],[18,26],[26,38],[35,48]]
-    : [[6,12],[10,18],[15,25],[20,32]])[stage]!;
+    ? [[14,18],[18,26],[26,38],[35,48],[39,54],[43,62],[47,70]]
+    : [[6,12],[10,18],[15,25],[20,32],[22,37],[25,42],[28,47]])[stage]!;
   const strength=low!+Math.round((high!-low!)*
     (.5*Math.min(1,quiet/16)+.25*Math.min(1,f.population/24)+.25*Math.min(1,(m.floor-1)/4)));
   // Ordinary coordinated attacks can threaten a completed wall. A siege
@@ -49,7 +49,7 @@ export function bandPower(d:DungeonState,m:Muster){
   const cutOff=m.cutOff || (m.allies && !allies);
   const cap=f.population*(1+stage*.35);
   let power=Math.min(cap,strength);
-  if(!m.siege && allies)power+=4;
+  if(!m.siege && allies)power+=4+Math.max(0,stage-3);
   if(m.siege && !allies){
     // Late siege plans depend on their relief column. Losing a committed
     // column disrupts the march more than setting out alone.

@@ -49,7 +49,7 @@ export function Cage({town,act}:{town:TownState;act:Act}){
         <button className="btn" disabled={locked||!!serviceBlock} onClick={()=>act(t=>setCage(t,"service"))}>
           Service winch · {s.service} gold{serviceBlock && " · "+serviceBlock}
         </button>
-        {town.foothold&&s.depth===5&&<button className="btn" onClick={()=>showFold("hearthstone","foothold")}>
+        {town.foothold&&s.depth===5&&<button className="btn" onClick={()=>showFold("station","foothold")}>
           Second Mine Cage · {town.foothold.lowerCage?
             town.foothold.lowerCage.trips>=serviceInterval?"Service due":town.foothold.lowerCage.enabled?"Enabled":"Off"
             :"Review construction"} →

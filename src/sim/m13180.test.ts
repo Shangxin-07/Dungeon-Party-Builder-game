@@ -1,16 +1,19 @@
+import {opinionOfMaster,recordService} from "./town/loyalty";
+import {bandPower} from "./pressure";
+import {townReserve} from "./town/reserves";
 import {fieldReturn,decideFind,sites,treatments,type Treatment} from "./town/archaeology";
-import {stationNight,stationPlan,stationOrder} from "./town/stationRaid";
+import {hireRelief,stationNight,stationPlan,stationOrder} from "./town/stationRaid";
 import {applyKills} from "./dungeon";
-import {breach,recoverCivilian} from "./town/breach";
+import {ransom,breach,recoverCivilian} from "./town/breach";
 import {households} from "./town/safety";
 import {contactPlan,reachHome,stationLifeDay,surfaceTie} from "./town/stationLife";
 import {homeLimit,settleBelow} from "./town/stationHomes";
 import {residentDay} from "./town/residents";
-import {shift} from "./town/stationDuties";
+import {availableSupply,shift} from "./town/stationDuties";
 import {dispatchJourney,journeyPlan,rescueArrival,setLowerCage} from "./town/cage";
 import {checkSignals,sendRelief} from "./town/stationLinks";
 import {returnWindow} from "./town/career";
-import {nightfall} from "./town/days";
+import {quitters,nightfall} from "./town/days";
 import {defenceParts} from "./town/read";
 import {dailyLimit,keepSupplies} from "./town/stationServices";
 import {settleResidents} from "./town/residents";
@@ -20,7 +23,7 @@ import {buyCare,recoveryQuote} from "./town/recovery";
 import {availability,facilities,projects,setStationService,stationCare,surfaceAlternative,type Facility} from "./town/stationServices";
 import {gearId,stateFor} from "./equipment";
 import {healingNights} from "./town/read";
-import {buildStore,freightDay,freightQuote,sendFreight,setLamps,storeStatus} from "./town/freight";
+import {nextLoad,scheduleParts,buildStore,freightDay,freightQuote,sendFreight,setLamps,storeStatus} from "./town/freight";
 import {setCage,shaftRisk} from "./town/cage";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
@@ -885,4 +888,80 @@ it("keeps all six accounts distinct across alignments and choices",()=>{
     }
   }
   expect(lines.size).toBe(90);
+});
+
+it("keeps the final seal and heart supplies out of automatic freight",()=>{
+  const t=changeFoothold(ix,held(),"found");
+  t.dungeon.hearts.coalstone={reached:1,shut:{day:1,by:"A"}};
+  addNewFloors(ix,t.dungeon);
+  const keep=townReserve(ix,t).glowcap!;
+  expect(keep).toBeGreaterThanOrEqual(18);
+  t.materials.glowcap=keep+1;
+  expect(nextLoad(ix,t,"hand",{glowcap:4})).toEqual({glowcap:1});
+  t.supplyPolicy={mode:"free",town:{},below:{}};
+  expect(nextLoad(ix,t,"hand",{glowcap:4})).toEqual({glowcap:4});
+});
+
+it("resumes a scheduled project across saves and protects delivered parts from services",()=>{
+  const t=changeFoothold(ix,held(),"found");
+  t.materials["iron-bands"]=100;
+  t.materials.planks=15;
+  const plan=scheduleParts(ix,t,"hand");
+  expect(plan.foothold?.shipment?.cargo.planks).toBe(4);
+  const v=load(plan);
+  for(let i=0;i<6;i++)freightDay(ix,v);
+  expect(v.foothold?.delivery).toBeUndefined();
+  expect(v.foothold?.stock?.planks).toBe(5);
+  expect(availableSupply(v,"planks")).toBe(0);
+  expect(v.materials.planks).toBe(10);
+});
+
+it("buys a time-limited landing watch without stacking contracts",()=>{
+  const t=changeFoothold(ix,held(),"found");
+  t.foothold!.storeLevel=1;
+  const v=hireRelief(ix,t);
+  expect(stationPlan(ix,v).defence).toBe(stationPlan(ix,t).defence+3);
+  expect(()=>hireRelief(ix,v)).toThrow();
+  v.day+=14;
+  expect(stationPlan(ix,v).relief).toBe(0);
+});
+
+it("grows late sieges without invalidating an announced date or a successful patrol",()=>{
+  const d=fresh().dungeon;
+  d.days=150;
+  const f=d.floors[0]!;
+  f.population=40;
+  const siege=(due:number)=>bandPower(d,{floor:1,due,siege:true});
+  const early=siege(151),late=siege(400);
+  expect(late).toBeGreaterThan(early);
+  d.days=399;
+  expect(siege(400)).toBe(late);
+  f.lastCull=399;
+  expect(siege(400)).toBeLessThan(late);
+});
+
+it("gives a hero on notice time to rebuild trust before quitting",()=>{
+  const t=fresh(),h=t.roster[0]!;
+  const m=opinionOfMaster(t,h.id);
+  m.score=-15;
+  quitters(ix,t);
+  expect(m.leavingOn).toBe(t.day+14);
+  recordService(t,h.id,true,2);
+  expect(m.leavingOn).toBeUndefined();
+  t.day+=14;
+  expect(quitters(ix,t)).not.toContain(h.name);
+});
+
+it("can bring the same missing relative home by ransom only once after a month",()=>{
+  const t=settled(),p=surfaceTie(t,watchHome(t)).person!;
+  t.homes![p.life!.home]!.local=true;
+  const group=households(t).find(g=>g.home===p.life!.home)!;
+  breach(t,{day:t.day,gap:12,reached:[group],exposed:1,protectedCount:0},"overrun");
+  t.gold=1200;
+  expect(ransom(t)).toBe(t);
+  t.day+=30;
+  const v=ransom(t);
+  expect(v.gold).toBe(600);
+  expect(surfaceTie(v,watchHome(v)).status).not.toBe("missing");
+  expect(ransom(v)).toBe(v);
 });

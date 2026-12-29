@@ -1,3 +1,4 @@
+import {legacies} from "./town/heartLegacy";
 import {startStationLife} from "./town/stationLife";
 import {validateApprenticeships} from "./town/professions";
 import { choicesFor } from "./town/specialisations";
@@ -421,10 +422,13 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   let town = raw as Raw;
   if (typeof town.version !== "number" || !Array.isArray(town.roster)) return undefined;
+  // Migrations own one working copy. Recopying every replay at every step
+  // made imports proportional to both save size and the number of upgrades.
+  if (town.version < TOWN_VERSION) town = structuredClone(town);
   while (town.version < TOWN_VERSION) {
     const step = MIGRATIONS[town.version];
     if (!step) return undefined;
-    town = step(ix, structuredClone(town));
+    town = step(ix, town);
   }
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
@@ -603,6 +607,20 @@ export function missingContent(ix: Index, town: TownState): string[] {
   check("lair", ix.lair, town.orders.lair);
   Object.keys(town.buildings).forEach(building);
   town.damaged.forEach(building);
+  // Older campaigns can end without ever beginning the optional chapter.
+  const c=town.afterStone;
+  if(c!==undefined){
+    const ending=town.dungeon.hearts.emberstone?.way?.id;
+    if(!c||!["mended","bound"].includes(c.way)||(ending&&ending!==c.way)||
+      !Number.isInteger(c.start)||c.start>town.day||
+      !Number.isInteger(c.secure)||c.secure<0||c.secure>42||
+      !Array.isArray(c.entries)||!c.entries.length||c.entries.some(e=>!e||typeof e.text!=="string"||!Number.isInteger(e.day))||
+      !Array.isArray(c.visits)||c.visits.some(v=>!v||typeof v.person!=="string"||typeof v.hero!=="string"||
+        (v.memory!==undefined&&typeof v.memory!=="string"))||
+      !Array.isArray(c.watches)||!Array.isArray(c.pensions)||
+      (c.legacy!==undefined&&!legacies(c).some(l=>l.id===c.legacy)))
+      throw new Error("The Emberstone chapter is damaged. Try an earlier recovery point.");
+  }
   validateApprenticeships(town.folk.residents??[]);
   function validateBranch(id:string, key:unknown) {
     if ((town.buildings[id]??0)<2 || !choicesFor(id).some(k=>k===key))

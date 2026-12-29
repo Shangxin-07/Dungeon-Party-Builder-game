@@ -1,3 +1,4 @@
+import {Reserves} from "./Reserves";
 import {coverWords} from "../../sim/town/benchCover";
 import {SpendingForecast} from "./SpendingForecast";
 import {stockRecipes,type Production} from "../../sim/town/production";
@@ -33,6 +34,7 @@ export function delegationStatus(t:TownState){
 export function Delegation({town,act,edits,change}:Props){
   const saved=ordersFor(town);
   return <Fold id="delegation" title="Delegation" summary={edits?"Unsaved changes · "+delegationStatus(town):delegationStatus(town)}>
+    <Reserves town={town} act={act}/>
     <Desk edits={edits} change={change} town={town} act={act} saved={saved}/>
   </Fold>;
 }

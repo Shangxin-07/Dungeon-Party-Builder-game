@@ -1,6 +1,6 @@
 import type {TownState} from "../../sim/town";
 import {address,details} from "../../sim/town/civilians";
-import {contactPlan,reachHome,visitCost} from "../../sim/town/stationLife";
+import {letterGain,contactPlan,reachHome,visitCost} from "../../sim/town/stationLife";
 import {dutyMorale,shift,stairWatch,type Duty} from "../../sim/town/stationDuties";
 import {askConfirm} from "../Confirm";
 import {ix} from "../game";
@@ -23,6 +23,8 @@ export function StationFamily({town,act,id}:{town:TownState;act:Act;id:Duty}){
       act(t=>t===town?reachHome(ix,t,id,"visit"):t);
   }
   return <div className="small">
+    <h4>{hero.name} · {hero.alignment}</h4>
+    <p>Joined town on day {home.resident.joined} · {life.letters} replies · {life.visits??0} visits</p>
     <p>Permanent home since day {home.day} · <strong className={off?"warn":""}>Morale {hero.morale}</strong></p>
     {p&&<p><b>{p.name}</b> · {p.role} · {plan.status}
       {place?.home&&<><br/>{place.work} · {address(place.home)}</>}</p>}
@@ -30,11 +32,11 @@ export function StationFamily({town,act,id}:{town:TownState;act:Act;id:Duty}){
       {!!life.isolated&&" · "+life.isolated+" nights cut off"}</p>}
     {life.memories[0]&&<p>{life.memories[0].text}</p>}
     <details><summary>Morale and recent memories</summary>
-      <p>After 14 days apart, morale falls weekly. A closed route costs morale every third night instead. Neighbours soften both losses. Below {dutyMorale}, residents rest until morale recovers.</p>
+      <p>After 14 days apart, morale falls weekly. A closed route costs morale every third night instead. Neighbours soften both losses. After 28 nights without a visit, letters help less and homesickness costs morale every fortnight. A day in town restores the full letter bonus. Below {dutyMorale}, residents rest until morale recovers.</p>
       {life.memories.map((m,i)=><p key={i}>Day {m.day} · {m.change>0?"+":""}{m.change} morale · {m.text}</p>)}
     </details>
     <button className="btn" disabled={!!plan.letter} onClick={()=>act(t=>reachHome(ix,t,id,"letter"))}>
-      Write to {p?.name??"home"} · free · +8 morale on reply
+      Write to {p?.name??"home"} · free · +{letterGain(town,home)} morale if received today
     </button>
     {life.replyIn?<p>{plan.open?"Reply in ":"Letter paused · "}{life.replyIn} open {life.replyIn===1?"night":"nights"}{!plan.open&&" left"}</p>:
       plan.letter&&<p>{plan.letter}</p>}

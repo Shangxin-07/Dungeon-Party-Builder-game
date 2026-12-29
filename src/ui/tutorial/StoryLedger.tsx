@@ -1,3 +1,4 @@
+import {campaignMilestones} from "../town/earnedEndings";
 import { sealHistory } from "../../sim/town/story";
 import { floorWay } from "../../sim/town/renown";
 import type { TownState } from "../../sim/town";
@@ -10,6 +11,8 @@ import { showFold } from "../Fold";
 /** Use recorded words, including earlier generations, rather than rolling new scenes on read. */
 export function StoryLedger({town,close}:{town:TownState;close:()=>void}) {
   const step=storyStep(ix,town);
+  const milestones=campaignMilestones(town);
+  const final=town.dungeon.hearts.emberstone;
   const board=shiftBoard(town);
   const readers=Object.values(town.evenings?.readings??{}).sort((a,b)=>b.day-a.day);
   const owners=new Set([...Object.keys(town.personal?.requests??{}),...Object.keys(town.visitArchive?.byHero??{})]);
@@ -19,11 +22,15 @@ export function StoryLedger({town,close}:{town:TownState;close:()=>void}) {
       <button onClick={()=>{
         close();
         const fold=town.camp?"camp":"hearthstone";
-        showFold(fold,fold+"-heading");
+        showFold(fold,final?.way?"after-stone":final?.shut?"final-way":fold+"-heading");
       }}>
-        {town.camp?"See the camp":"Review the Hearthstone"}
+        {town.camp?"See the camp":final?.way?"Review the epilogue":final?.shut?"Compare endings":"Review the Hearthstone"}
       </button>
     </section>
+    {milestones.length>0 && <details>
+      <summary>Hearts and legacies · {milestones.length}</summary>
+      {milestones.map((e,i)=><p key={i}>Day {e.day} · {e.text}</p>)}
+    </details>}
     {!town.camp && <button className="btn" onClick={()=>{
       close();
       showFold("memorial","memorial-heading");

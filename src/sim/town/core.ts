@@ -1,3 +1,4 @@
+import {chosenLegacy} from "./heartLegacy";
 /**
  * The pit's hearts (M8.22, DESIGN.md §20-21): the Hearthstone's ends Act One,
  * the Coalstone's Act Two (M8.38). Once every floor above a heart is held by
@@ -197,7 +198,13 @@ export function chooseWay(ix: Index, town: TownState, heart: CoreRules, wayId: s
   const d = structuredClone(t.dungeon);
   d.hearts[heart.id] = { ...heartState(d, heart.id), way: { id: way.id, day: t.day } };
   // Mended, every floor is safe: what's down there now lies still for good.
-  if (way.safe) for (const f of d.floors) f.population = 0;
+  if (way.safe) {
+    for (const f of d.floors) f.population = 0;
+    for (const gate of Object.values(d.stones)) gate.strain=0;
+    d.spawnCarry=0;
+    delete d.pressure;
+    if(t.foothold)delete t.foothold.raid;
+  }
   t.dungeon = d;
   (t.endings??={})[heart.id+"/"+way.id]={
     renown:t.renown,sealed:sealHistory(t).length,roll:lastWatch(t,way),
@@ -209,8 +216,12 @@ export function chooseWay(ix: Index, town: TownState, heart: CoreRules, wayId: s
 }
 
 /** The blessings of the hearts' chosen ways, for the town's effects. */
-export const wayEffects = (ix: Index, town: TownState): BuildingEffect[] =>
-  ix.lib.hearts.flatMap((h) => heartWay(town, h)?.blessing.effects ?? []);
+export const wayEffects = (ix: Index, town: TownState): BuildingEffect[] => {
+  const effects=ix.lib.hearts.flatMap((h) => heartWay(town, h)?.blessing.effects ?? []);
+  const legacy=chosenLegacy(town.afterStone);
+  if(legacy)effects.push(legacy.effect);
+  return effects;
+};
 
 /** Stones mended and bound, for everyone's morale at home (facts heartMended, heartBound). */
 export function wayFacts(ix: Index, town: TownState): { heartMended: number; heartBound: number } {

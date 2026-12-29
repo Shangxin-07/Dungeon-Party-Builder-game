@@ -53,7 +53,7 @@ export function bearerTrails(ix:Index, t:TownState, floor:number) {
 
 export function huntHint(tracks:number,stand:number,name:string) {
   const intro=trailStages[tracks]+" ("+tracks+"/3). ";
-  return intro+(tracks>=3 ? "More orders → Hunt → Challenge "+name+". " :
+  return intro+(tracks>=3 ? "Orders → Hunt → Challenge "+name+". " :
     "Scout or thin it out by at least 50% to advance one step on return. Try 75% for an earlier encounter. ")+
     "It takes "+stand+" combined levels of conscious heroes to face the bearer. Longer hunts risk exhaustion.";
 }
@@ -82,7 +82,7 @@ function trackHunt(ix:Index,t:TownState,r:ExpeditionResult) {
     const tracks=trail.tracks+1;
     t.shards[trail.id]={...t.shards[trail.id],tracks};
     news(t,"Floor "+o.targetFloor+" · "+trailStages[tracks]+" ("+tracks+"/3). "+
-      (tracks===3?"Challenge "+trail.name+" under More orders → Hunt.":"Scout again or hunt 50% or more to follow the trail."),"story");
+      (tracks===3?"Challenge "+trail.name+" under Orders → Hunt.":"Scout again or hunt 50% or more to follow the trail."),"story");
   }
 }
 

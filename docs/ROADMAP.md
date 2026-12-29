@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.225 · The cost of going deeper** · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md) · **Next up · M13.226–230 · The three hearts and the Long Peace**
+**M13.250 · [Final campaign review](M13.250.md)** · [Release checks](M13.245.md) · [What veteran crews cost](M13.240.md) · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md)
 
 ## M13 · A Guild That Endures
 
@@ -589,19 +589,100 @@ Archaeology is optional. Finds occupy no pack slots and carry no sale value. Com
 | 224 | Compare completed orders, deep travel time, shards and cash above a quiet week’s expenses. |
 | 225 | Test seven nights of payroll cover in six fresh openings. Show the shortfall before signing recruits, building and investing underground. |
 
-[Results and reproduction commands](M13.225.md). The second cage bought more completed orders but left less cash in all six pairs. Keep the surface route viable. Review advances and injuries per trip with rotating crews in M13.236–240 before changing prices or combat.
+[Results and reproduction commands](M13.225.md). The second cage bought more completed orders but left less cash in all six pairs. Keep the surface route viable. See the [rotating crew comparison](M13.240.md) before changing prices or combat.
 
-### Planned work
+### M13.225a–225z · Life at the landing
 
-Each row is a five-milestone batch. Treat examples as candidates to test. Preserve existing saves, autonomous combat, distinct voices and the ability to finish from the surface.
+The day-501 campaign exposed a conflict between lighting the way home and finishing the story. Keep those choices visible, keep the surface route viable and make a mature station worth revisiting.
 
-| M13 | Endings and release |
+| M13.225 | Change |
 |---|---|
-| 226–230 | Review the Hearthstone on 5, Coalstone on 7 and Emberstone on 10 as distinct campaign goals. Explore an optional 30–60 day Long Peace after mending with family and pension outcomes, and a separate path for binding. |
-| 231–235 | Develop advanced boss encounters, decisions and consequences after each ending. Test floors 6–8 and tactical counters for large crews alongside six-hero survival. |
-| 236–240 | Run combined simulations across combat, command, settlements, wealth and personal lives. |
-| 241–245 | Check accessibility, performance, compatibility with older campaigns and narrative continuity. |
-| 246–250 | Play natural campaigns to floor 10, review release risks and update player guidance and records. |
+| a | Give the foothold its own Pit destination and update shortcuts. |
+| b | Separate Overview, Construction, Logistics, Residents, Services, Defence and Discoveries. |
+| c | Show the map beside the selected work on wide displays. Keep freight headings intact and controls touch-sized on narrow ones. |
+| d | Calculate outstanding seal costs, excluding completed, stored and queued stones. |
+| e | Protect the larger quantity per material across available ending choices until a decision is made. |
+| f | Offer progression protection, custom minimums in town and below, or unrestricted use. |
+| g | Apply the same town minimums to delegated production and its forecast. |
+| h | Keep the selected freight route when loading missing parts and warn before shipping protected stock manually. |
+| i | Schedule multiple loads for one project. Wait for space, supplies and transport. Allow cancellation of future loads. |
+| j | Protect delivered components from services until construction starts or the player releases them. |
+| k | Omit empty cargo and use singular units for single supplies. |
+| l | Explain the lower shaft’s floor 7 limit and make winch service easier to find. |
+| m | Let a staffed infirmary treat up to three patients and save up to two nights per patient. |
+| n | Let a staffed workshop catch wear sooner. |
+| o | Reduce the comfort of letters after four and eight weeks apart. Visits restore their value. |
+| p | Give residents their own requests for contact and preserve the grace period when upgrading old homes. |
+| q | Add three late bands of surface pressure while retaining suppression and the announced attack date. |
+| r | Increase mature landing pressure and distinguish an optional patrol from a necessary one. |
+| s | Offer a renewable fourteen-night relief watch with a visible price and expiry. |
+| t | Clear incompatible one-trip orders when planning rescues and use the actual search floor. |
+| u | Report failed civilian searches and offer a paid return after thirty days. |
+| v | Warn about departing Library workers even when their desks have no topic. |
+| w | Keep recent heart attempts in the active reports ahead of routine returns and surface recorded turnaround reasons. |
+| x | Group routine operational and deadline notices separately from stories and preserve replies. |
+| y | Spread out retirement ambitions, cap the trust surcharge on advances and give deeply disaffected heroes a fortnight to reconsider. |
+| z | Check old saves, freight, staffing, screen sizes and matched routes through day 600. |
+
+**Balance checkpoint.** Run `node --import tsx scripts/outpostReview.ts 3 299` from the synthetic day-301 fork. The three surface crews completed 14, 21 and 20 orders. With a charter they completed 31, 19 and 29. With the second cage they completed 54, 22 and 52. All nine runs ended with 0–13 gold and no memorial entries. The two underground routes suffered 8–14 cuts per run. These are spending-heavy stress cases with repeated advances. The independent campaign peaked at 42,628 gold and held all five landing attacks. Neither result establishes a typical player's budget.
+
+**Carry forward.** Compare Mend and Bind and revisit post-ending gate strain in 226–230. The [investment review](M13.240.md) samples rotating crews and paid watch cover. Recheck late surpluses and repeat spending in the natural campaigns. Keep the long Workshops page on the release review list.
+
+### M13.226–230 · The three hearts and the Long Peace
+
+| M13 | Delivered |
+|---|---|
+| 226 | Show the route from the Hearthstone on 5 to the optional foothold, the Coalstone on 7 and the final three seals before the Emberstone on 10. |
+| 227 | Compare gate consequences before committing. Mend clears pressure and residual strain. Bind keeps the Kiln breeding and its gates under load. |
+| 228 | Offer 42 nights of Long Peace after Mend. Choose one local visit per fortnight with an available hero. Each person can be visited once. |
+| 229 | Fund one optional 250-gold pension per retiree. After Bind, hold gate 9 shut or trickling, intact and below 70% strain for at least 35 of 42 nights. A 300-gold relief crew removes up to 50 percentage points once per fortnight. |
+| 230 | Preserve the chapter in Journal → Endings, including named visits, payments and the final outcome. Exercise both routes across save and reload. |
+
+Both chapters start on request, including in existing campaigns. The ending stands even if the player skips the chapter or misses the watch target. The guild can continue afterwards. Recheck the 35-night target and pension costs during the campaign comparisons.
+
+### M13.231–235 · Deep bosses and guild legacies
+
+| M13 | Delivered |
+|---|---|
+| 231 | Give eight named shard bearers on floors 6–8 and the Banked Fire individual, announced attacks. Keep ordinary encounters and earlier floors unchanged. |
+| 232 | Check standing rows on rounds two and five. Hold the line needs two in front. Loose ranks needs both rows occupied. Show the counter in the send preview, replay and expedition review. |
+| 233 | Let the Long Peace establish housing or a school. Visits add beds and pensions add candidates. |
+| 234 | Offer Kiln iron for the wall or drills for expedition XP. At least 35 secure nights double the reward. Record one permanent choice in the chapter. |
+| 235 | [Compare matched six- and eleven-hero expeditions](M13.235.md) by formation, including deaths on successful runs. |
+
+### M13.236–240 · Earned power and campaign investment
+
+| M13 | Delivered |
+|---|---|
+| 236 | Track actual departures, veteran milestones and time away from home in fresh campaigns. |
+| 237 | Compare crew targets, command training, the Hall and investment in equipment. Count gold, materials, time and missed opportunities. |
+| 238 | Test six specialists, eight equipped heroes and twelve adventurers at all three hearts. Compare successful orders with intact returns and isolate each specialist branch at the Coalstone. |
+| 239 | Check shallow farming, shared XP, masterwork costs, leadership prerequisites and rotating crews at the foothold. |
+| 240 | [Record the evidence and reproducible scenarios](M13.240.md). Keep earned advantages and fixed enemy strength. |
+
+**Reviewed in [246–250](M13.250.md).** Both captains could lead twelve. Diggings farming gave earlier levels but delayed the story. The Coalstone replay warrants further specialist comparisons before any balance changes.
+
+### M13.241–245 · Release checks
+
+| M13 | Delivered |
+|---|---|
+| 241 | Describe household visits and legacy effects to keyboard and assistive technology users. Move focus to the new entry after a choice. |
+| 242 | Check cancellation, confirmation, reload and ending archives across six screen sizes. |
+| 243 | Copy older towns once per migration chain. Benchmark the original and resaved day-100 campaign. |
+| 244 | Compare 53 previous save versions and a real M11 campaign across reload and next-day simulation. Reject damaged chapter records with recovery guidance. |
+| 245 | Remember a household visit in the Long Peace ending, preserve the previous ending for older visits and document [release checks and limits](M13.245.md). |
+
+### M13.246–250 · Final campaign review
+
+| M13 | Delivered |
+|---|---|
+| 246 | Resume exported campaigns and follow two fresh guilds through all 54 shards and the three hearts. |
+| 247 | Compare a hundred days of catch-up after Diggings farming, inspect a Coalstone replay and check twelve-person drafts on floor 10. Preserve earned veteran power. |
+| 248 | Show workshop costs before the last descent, explain how to replenish silk and dust and point players to Orders. |
+| 249 | Keep dated heart victories, the final decision and chapter entries in Story so far and town history. Explain when the watch bonus is settled. |
+| 250 | Verify both legacies, continued play, reload and six Chromium layouts. Publish the [campaign evidence and release risks](M13.250.md). |
+
+**Carry forward.** Review optional spending for wealthy guilds, long waits for hidden shards, specialist opening moves and long workshop lists. Recheck physical phones, screen readers and other browser engines before claiming wider coverage.
 
 ### Review checkpoints
 
@@ -615,7 +696,7 @@ Match seeds, duration and spending policies while varying one factor at a time. 
 | 150 | Review 500 days of stories, repetition, retirement and succession. |
 | 175 | Compare 300–400 days of spending, raids and town management. |
 | 225 | Run matched 500–750 day campaigns with and without an outpost. |
-| 250 | Reach the final ending through ordinary play and verify continued play and reload. |
+| 250 | Complete · [Mend through day 977 and Bind through day 791](M13.250.md), including both outcomes of the Kiln watch. |
 
 **Possible M14 work** · Rival guilds, regional politics, trade wars, a world map, playable generations, floors beyond ten, alternative starts and mod tools.
 

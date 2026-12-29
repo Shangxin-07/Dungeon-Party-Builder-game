@@ -1,3 +1,5 @@
+import {opinion} from "../../sim/town/loyalty";
+import {Foothold} from "./Foothold";
 import { branches } from "../../sim/town/specialisations";
 import {captive} from "../../sim/town/breach";
 import {warning} from "../../sim/town/safety";
@@ -555,6 +557,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           {town.camp ? null : <PostsPanel town={town} act={act} />}
           {town.camp ? null : <ForemansPagesPanel town={town} />}
           {town.camp ? null : <HearthstonePanel town={town} act={act} />}
+          {!town.camp&&town.dungeon.hearts.hearthstone?.shut&&<Foothold town={town} act={act}/>}
           {town.camp ? null : <DigSitesPanel town={town} act={act} />}
           <LostPanel town={town} act={act} />
           <FallenPanel town={town} act={act} />
@@ -688,7 +691,11 @@ export function TownPlay({ initial }: { initial: Game }) {
         />
         {!town.camp&&!crisis&&<Morning onWatch={onWatchRaid} key={slot} town={town} act={act}/>}
         <Watch town={town} act={act}/>
-        {(town.foothold?.raid||town.foothold?.cut)&&<button className="btn warn" onClick={()=>showFold("hearthstone","foothold")}>Old Delve · {town.foothold.raid?"Raid on night "+town.foothold.raid.due:town.foothold.stranded?.length?"Rescue needed":"Supply line cut"} · Review foothold</button>}
+        {town.roster.map(h=>{
+          const notice=opinion(town,h.id).leavingOn;
+          return notice?<button key={h.id} className="btn warn" onClick={()=>showFold("roster","roster-heading")}>{h.name} will leave on day {notice} if home with trust −15 or lower. Safe returns from floor 2 or deeper earn +3.</button>:null;
+        })}
+        {(town.foothold?.raid||town.foothold?.cut)&&<button className="btn warn" onClick={()=>showFold("station","foothold")}>Old Delve · {town.foothold.raid?"Raid on night "+town.foothold.raid.due:town.foothold.stranded?.length?"Rescue needed":"Supply line cut"} · Review foothold</button>}
         {(!compact||urgentSafety)&&<Safety town={town} act={act} forecast={safetyWarning}/>}
         {compact&&needs.filter(n=>n.key==="lost").map(n=>
           <button key={n.key} className="btn warn" onClick={()=>showFold(n.fold,n.target)}>{n.text} · Review rescue</button>)}
@@ -759,7 +766,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           <button onClick={()=>showFold("posts","posts-heading")}>Posts</button>
           <button onClick={()=>showFold("research","research-heading")}>Research</button>
           <button onClick={()=>showFold("hearthstone","hearthstone-heading")}>Hearthstone &amp; seals</button>
-          {town.dungeon.hearts.hearthstone?.shut&&<button onClick={()=>showFold("hearthstone","foothold")}>Foothold</button>}
+          {town.dungeon.hearts.hearthstone?.shut&&<button onClick={()=>showFold("station","foothold")}>Foothold</button>}
           <button onClick={()=>pickTab("debrief")}>Expedition reports</button>
         </>:<>
           <button onClick={()=>showFold("townmap","townmap-heading")}>Map</button>

@@ -7,6 +7,7 @@ import { voice } from "./voice";
 
 export type Offence="leave"|"promise"|"orders"|"resurrection"|"loss";
 export type Opinion = {
+  leavingOn?:number;
   minimum?:number;
   maximum?:number;
   lastBetrayal?:Partial<Record<Offence,{day:number;reason:string;reconciled?:boolean}>>;
@@ -50,6 +51,7 @@ export function rememberMaster(t:TownState,id:string,amount:number,reason:string
   const m=opinionOfMaster(t,id);
   const before=m.score,peak=peakTrust(m);
   m.score=Math.max(-30,Math.min(10,before+amount));
+  if(m.score>-15)delete m.leavingOn;
   m.maximum=Math.max(peak,m.score);
   m.minimum=Math.min(m.minimum??0,before,m.score);
   if(m.score!==before)note(t,id,"Trust "+(m.score>before?"+":"")+(m.score-before)+" · "+reason,false);
@@ -173,6 +175,7 @@ export function recordService(t:TownState,id:string,safe:boolean,depth:number){
   m.homeOn=t.day;
   m.overlooked=0;
   if(!safe || depth<2)return;
+  if(m.leavingOn&&m.score<=-15)rememberMaster(t,id,3,"Came back safely together after giving notice");
   m.safeReturns=Math.min(5,(m.safeReturns??0)+1);
   if(m.safeReturns===5 && t.day-(m.lastCredit??-20)>=20){
     m.safeReturns=0;
@@ -199,7 +202,7 @@ export function advancePrice(t:TownState,id:string){
   const rate=h?.motivation==="gold"?20:h?.motivation==="comrades"?40:30;
   const m=opinion(t,id);
   if(m.advance && m.paidDepth!==undefined)return Math.max(0,t.orders.targetFloor-m.paidDepth)*25;
-  return 25+Math.max(0,-m.score-3)*rate+Math.max(0,t.orders.targetFloor-3)*25;
+  return 25+Math.min(8,Math.max(0,-m.score-3))*rate+Math.max(0,t.orders.targetFloor-3)*25;
 }
 export function negotiate(town:TownState,id:string){
   const price=advancePrice(town,id);

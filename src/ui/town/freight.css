@@ -11,3 +11,18 @@
 .freight label select { min-width:0; max-width:100%; min-height:44px; }
 .station-duty { padding:.65rem 0; border-bottom:1px solid #ffffff30; }
 .station-duty select, .station-duty button { width:100%; min-width:0; min-height:44px; }
+.station-page nav {display:flex;flex-wrap:wrap;gap:.45rem}
+.station-page nav [aria-pressed=true] {color:#ffda90;border-color:#edb352;box-shadow:inset 0 -3px #edb352}
+.station-page :is(button.btn,select,summary),.parts-policy :is(select,input),#workshops-body button.btn {min-height:44px;max-width:100%;white-space:normal}
+.station-page button.btn {margin:.2rem 0}
+.station-layout>* {min-width:0;overflow-wrap:anywhere}
+.station-layout .freight{max-width:none}
+.freight-goods th:not(:first-child){white-space:nowrap}
+.parts-policy{margin:.7rem 0}
+.parts-policy>div{padding:.5rem 0;border-bottom:1px solid #ffffff25}
+.parts-policy input{width:5rem}
+@media(min-width:1000px){
+.station-layout:has(figure){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2rem;align-items:start}
+.station-layout figure{margin:0;position:sticky;top:4rem}
+}
+@media(max-width:420px){.freight-goods{font-size:.82rem}.freight-goods input{width:2.7rem}.freight-goods :is(td,th){padding:.1rem}}

@@ -1,3 +1,4 @@
+import {bossMoves,moveHint} from "../combat/bossMoves";
 import { bruteSpecial } from "../ai";
 import { encounterGroups } from "../encounter";
 import { heartOn } from "../dungeon";
@@ -38,6 +39,13 @@ export function majorThreat(ix:Index,t:TownState) {
     notes.push(levels+"/"+bearer.stand+" conscious levels · checked again at the den. "+
       (margin<0?"Short by "+(-margin)+".":exposed.length===crew.length?"Losing any one hero stops the challenge.":
       exposed.length?"Keep "+exposed.map(h=>h.name).join(", ")+" standing.":margin+" levels to spare."));
+  }
+  const move=bossMoves[foe];
+  if(move){
+    notes.push(moveHint(move));
+    const front=crew.filter(h=>h.row==="front"&&h.hp>0).length;
+    const ready=move.counter==="line"?front>=2:front>0&&crew.some(h=>h.row==="back"&&h.hp>0);
+    notes.push(o.formation!==move.counter?"Counter formation not selected.":ready?"Counter ready if the ranks hold.":"Counter selected but the rows cannot support it.");
   }
   const here=t.dungeon.floors[o.targetFloor-1];
   const level=here?.level ?? o.targetFloor;

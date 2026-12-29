@@ -85,8 +85,14 @@ describe("Living history",()=>{
     const t=launch(ix,guild(),heroNames),o=t.outings[0]!;
     t.day=o.expected+1;
     t.orders.retreat={kind:"never"};
-    for(const mission of ["recover","rescue"] as const)
-      expect(planRescue(ix,t,o.id,mission).orders.retreat).toEqual({kind:"hero-hp-below",percent:30});
+    t.orders.targetFloor=3;
+    t.orders.clearPercent=100;
+    for(const mission of ["recover","rescue"] as const){
+      const orders=planRescue(ix,t,o.id,mission).orders;
+      expect(orders.retreat).toEqual({kind:"hero-hp-below",percent:30});
+      expect(orders.targetFloor).toBe(o.result.orders.targetFloor);
+      expect(orders.clearPercent).toBeUndefined();
+    }
     expect(t.orders.retreat.kind).toBe("never");
   });
   it("gives every background a unique story and sends one letter",()=>{

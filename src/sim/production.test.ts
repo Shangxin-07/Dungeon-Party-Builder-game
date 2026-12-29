@@ -13,7 +13,7 @@ function guild(){
   const t=autoStart(ix,newTown(ix,heroNames,4));
   t.gold=500;
   t.stash=[];
-  t.materials={"iron-ore":10,"spider-silk":4,timber:5};
+  t.materials={"iron-ore":10,"spider-silk":8,timber:5};
   for(const [i,id] of ["blacksmith","sawmill","apothecary"].entries()){
     t.buildings[id]=1;
     t.workshops[id]={workers:[t.roster[i]!.id],queue:[]};

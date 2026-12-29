@@ -102,7 +102,7 @@ export function Inbox({town,initial,letter,floor,act,read,close}:{
         </div>}
         {shelf==="Archive"?<>
           <p className="muted small">Recent correspondence and conversations · read only</p>
-          {past.some(noticeGroup)&&<label><input type="checkbox" checked={routine} onChange={e=>showRoutine(e.target.checked)}/> Include routine offers and training reminders ({past.filter(noticeGroup).length})</label>}
+          {past.some(noticeGroup)&&<label><input type="checkbox" checked={routine} onChange={e=>showRoutine(e.target.checked)}/> Include routine reminders ({past.filter(noticeGroup).length})</label>}
           {past.filter(l=>routine||search.trim()||!!l.reply||!noticeGroup(l)).map((l,i)=><ArchivedLetter key={l.id+l.day+i} line={l}/>)}
         </>:visible.map(({m,label})=>
           <button className="mail-row" key={m.id} data-id={m.id} onClick={()=>{

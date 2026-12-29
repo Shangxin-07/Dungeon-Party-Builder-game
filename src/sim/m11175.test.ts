@@ -9,7 +9,7 @@ import { hire, hirePorter } from "./town/roster";
 import { candidates, growingUp, inheritBrooch, inviteAdult } from "./town/generations";
 import { freshRecruits } from "./town/start";
 import { newBody,resurrect } from "./town/bodies";
-import { retire } from "./town/settlement";
+import { retire, retireAt } from "./town/settlement";
 import { inheritTrail } from "./town/investigations";
 import { residents } from "./town/civilians";
 import { households } from "./town/safety";
@@ -92,7 +92,7 @@ it("blocks missing applicants, pending visits and stale hires including porters"
 it("passes a retired sponsor’s unfinished trail without replacing the recruit’s own",()=>{
   const {t,id,owner}=joined();
   const r=t.records[owner]!;
-  r.trips=26;
+  r.trips=retireAt(t,t.roster.find(h=>h.id===owner)!);
   r.unfinishedTrail={stage:1,name:t.roster[0]!.name,backstory:"hunter"};
   const retired=retire(t,owner,"Advisor");
   const h=retired.roster.find(x=>x.id===id)!;

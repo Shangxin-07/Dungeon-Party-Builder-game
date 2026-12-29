@@ -5,7 +5,7 @@ import type { NightWatch, PersonAtRisk } from "./safety";
 import type { RaidReport } from "../raid";
 import { hashText } from "../rng";
 import type { Reaction } from "./aftermath";
-import { news } from "./internal";
+import { book,edit,news } from "./internal";
 import { closeRequest } from "./visitHistory";
 
 export type Loss = {
@@ -19,6 +19,14 @@ export type Loss = {
 };
 
 export const captive = (t: TownState) => t.civilianLosses?.find(l => l.fate === "taken" && !l.rescued);
+export const ransomCost=(loss:Loss,t:TownState)=>Math.min(1200,300+10*(t.day-loss.day));
+export function ransom(town:TownState){
+  const t=edit(town),loss=captive(t);
+  if(!loss||t.closed||t.day-loss.day<30||t.gold<ransomCost(loss,t))return town;
+  book(t,"passage",-ransomCost(loss,t));
+  bringBack(t,loss,"The ransom escort",[]);
+  return t;
+}
 export const rescueOrder = "Send a new expedition targeting floor 1. Defeat at least one monster there and return without retreating. One captive per trip, oldest case first.";
 
 function status(t: TownState, id: string, state: "alive" | "missing" | "deceased") {
@@ -96,7 +104,11 @@ export function recoverCivilian(t: TownState, trip: Return, crew: string[] = [])
     news(t, trip.name + " could not reach " + person.name + ". " + rescueOrder, "story");
     return;
   }
-  loss.rescued = {day:t.day, by:trip.name, crew};
+  return bringBack(t,loss,trip.name,crew);
+}
+function bringBack(t:TownState,loss:Loss,by:string,crew:string[]){
+  const {person}=loss;
+  loss.rescued = {day:t.day,by,crew};
   status(t, person.id, "alive");
   if (loss.visitor && t.evenings) {
     const v = loss.visitor;
@@ -108,7 +120,7 @@ export function recoverCivilian(t: TownState, trip: Return, crew: string[] = [])
     }
     delete loss.visitor;
   }
-  news(t, trip.name + " brought " + person.name + " back alive from the Diggings.", "good");
+  news(t, by + " brought " + person.name + " back alive from the Diggings.", "good");
   return person;
 
 }

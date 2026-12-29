@@ -1,3 +1,4 @@
+import {chapterMorning} from "./afterStone";
 import {stationNight} from "./stationRaid";
 import {stationLifeDay} from "./stationLife";
 import {checkSignals} from "./stationLinks";
@@ -21,7 +22,7 @@ import {personalDay} from "./stories";
 import { draw } from "./episodes";
 import { eveningDay } from "./evenings";
 import { leaveGuild, tidyWork } from "./leaving";
-import { farewell } from "./loyalty";
+import { farewell,opinion,opinionOfMaster } from "./loyalty";
 import { checkPromises, reconcile } from "./companions";
 /**
  * A day passing in town: the pit at night, morale, quitting, pay (pay.ts) and raises.
@@ -318,12 +319,19 @@ export function quit(ix: Index, t: TownState, h: Hero): void {
   );
 }
 
-/** Anyone at 0 morale walks out. Returns their names. */
+/** Zero morale causes an immediate departure. Low trust allows a fortnight to recover. Returns their names. */
 export function quitters(ix: Index, t: TownState): string[] {
   const out: string[] = [];
   const away = awaySet(t);
   for (const h of [...t.roster]) {
-    if (h.morale > 0 || away.has(h.id)) continue;
+    if(away.has(h.id))continue;
+    const mood=opinion(t,h.id);
+    if(mood.score<=-15&&!mood.leavingOn){
+      opinionOfMaster(t,h.id).leavingOn=t.day+14;
+      news(t,h.name+" has given notice. Restore trust above −15 in the next fortnight.","bad");
+    }
+    if(mood.score>-15&&mood.leavingOn)delete mood.leavingOn;
+    if(h.morale>0&&(!mood.leavingOn||mood.leavingOn>t.day))continue;
     quit(ix, t, h);
     out.push(h.name);
   }
@@ -639,6 +647,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[]): Town
   settlementDay(ix,t,town);
   calendarMorning(t);
   growingUp(t);
+  chapterMorning(ix,t);
   releaseCover(ix,t);
   maintain(ix,t);
   refill(ix,t);

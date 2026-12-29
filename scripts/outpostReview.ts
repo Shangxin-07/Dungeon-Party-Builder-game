@@ -15,13 +15,14 @@ import {repair,repairCost,underConstruction,newTown,newRecord,launch,rest,choose
 import {changeFoothold,footholdStatus} from "../src/sim/town/foothold";
 import {journeyPlan,setCage,setLowerCage,serviceInterval,servicePrice} from "../src/sim/town/cage";
 import {buildStore,storeStatus,freightQuote,sendFreight,setLamps} from "../src/sim/town/freight";
-import {stationPlan,stationOrder} from "../src/sim/town/stationRaid";
+import {hireRelief,reliefPrice,stationPlan,stationOrder} from "../src/sim/town/stationRaid";
 import {placeTrade,tradeOffer,quietWeek} from "../src/sim/town/services";
 import {frontierCrew} from "./frontierCrew";
 import {negotiateCrew,serviceWornKit} from "./finance";
 
 const ix=indexLibrary(library);
-const routes=["surface","charter","transfer"] as const;
+const rotating=process.argv[4]==="rotate";
+const routes=rotating?["charter","guard"] as const:["surface","charter","transfer"] as const;
 type Route=typeof routes[number];
 function start(seed:number){
   const t=newTown(ix,heroNames,seed);
@@ -42,7 +43,12 @@ function start(seed:number){
   t.gold=18000;
   t.materials={planks:80,"iron-bands":50,glowcap:40,"deep-silver":20,"iron-ore":50,timber:100};
   t.roster=frontierCrew(ix,createRng(seed),8,15,"new",9);
-  t.party=t.roster.map(h=>h.id);
+  if(rotating){
+    const second=frontierCrew(ix,createRng(seed+100),8,15,"new",9);
+    for(const h of second)h.id="reserve-"+h.id;
+    t.roster.push(...second);
+  }
+  t.party=t.roster.slice(0,8).map(h=>h.id);
   t.folk={count:1,food:20,jobs:{}};
   settleResidents(ix,t);
   t.records={};
@@ -52,6 +58,14 @@ function start(seed:number){
     t.records[h.id]=newRecord(100);
   }
   t.leader=t.roster.reduce((a,b)=>leadershipOf(ix,a)>leadershipOf(ix,b)?a:b).id;
+  if(rotating){
+    // Both routes inherit the same completed site. Only the guard policy changes.
+    const town=changeFoothold(ix,t,"found");
+    town.ledger=[]; // Opening cash already excludes the charter.
+    Object.assign(town.foothold!,{storeLevel:1,stock:{planks:30,glowcap:30},
+      facilities:{infirmary:{enabled:true,uses:0}}});
+    return town;
+  }
   return t;
 }
 
@@ -95,6 +109,8 @@ function play(initial:TownState,route:Route,nights:number){
   let t=structuredClone(initial);
   const stats={patrols:0,refusals:0,departures:0,deep:0,orders:0,retreats:0,injuries:0,daysAway:0,relief:0,
     rides:0,links:0,closed:0,attacks:0,cuts:0,freight:0,station:0,shopping:0,unpaid:0,minGold:t.gold};
+  const crews=[t.roster.slice(0,8),t.roster.slice(8)].map(group=>group.map(h=>h.id));
+  let contracts=0;
   const lines=new Map<string,TownState["ledger"][number]>();
   let target=8;
   for(let i=0;i<nights&&!t.closed;i++){
@@ -104,6 +120,11 @@ function play(initial:TownState,route:Route,nights:number){
     if(t.cage?.trips===serviceInterval&&t.gold>=quietWeek(ix,t).total+servicePrice(t)&&!t.damaged.includes("mine-cage"))t=setCage(t,"service");
     for(const floor of [5,6,7]){
       if(t.dungeon.stones[floor]!.damaged&&!cantMendGateway(ix,t,floor))t=mendGateway(ix,t,floor);
+    }
+    if(route==="guard"&&footholdStatus(ix,t).active&&(t.foothold?.reliefUntil??0)<t.day&&
+      t.gold>=quietWeek(ix,t).total+reliefPrice){
+      t=hireRelief(ix,t);
+      contracts++;
     }
     const before=t;
     const proposal=build(t,route);
@@ -131,7 +152,12 @@ function play(initial:TownState,route:Route,nights:number){
           h=t.roster.find(h=>h.id===id)!;
         }
       }
-      if(t.roster.every(h=>!fatigueTier(ix,h)&&!h.injuries.length)){
+      if(rotating){
+        t.party=crews[stats.departures%2]!.filter(id=>t.roster.some(h=>h.id===id));
+        delete t.leader;
+      }
+      const ready=rotating?t.roster.filter(h=>t.party.includes(h.id)):t.roster;
+      if(ready.length>=6&&ready.every(h=>!fatigueTier(ix,h)&&!h.injuries.length)){
         const s=footholdStatus(ix,t);
         const hunt=(s.population??0)>s.limit;
         const floor=hunt?5:target;
@@ -175,7 +201,7 @@ function play(initial:TownState,route:Route,nights:number){
   const total=(...keys:string[])=>ledger.filter(l=>keys.includes(l.kind)).reduce((a,l)=>a+l.amount,0);
   assert.equal(initial.gold+total(...new Set(ledger.map(l=>l.kind))),t.gold);
   assert.equal(-total("trade"),stats.shopping);
-  return {route,...stats,losses:t.memorial.length,shards:Object.values(t.shards).filter(s=>(s.found??0)>=301).length,
+  return {route,...stats,...(rotating?{contracts,treatments:t.foothold?.facilities?.infirmary?.uses??0}:{}),losses:t.memorial.length,shards:Object.values(t.shards).filter(s=>(s.found??0)>=301).length,
     advances:-total("advances"),proceeds:total("haul","sold","shares"),passage:-total("passage"),gold:t.gold,net:t.gold-initial.gold,
     surplus:t.gold-quietWeek(ix,t).total};
 }

@@ -1,8 +1,9 @@
+import {commandCourse,trainCommand} from "../src/sim/town/commandTraining";
 import {withinCommand,negotiateCrew,financeDay,serviceWornKit} from "./finance";
 import {counts, record, risk} from "./commandTrials";
 import {careers} from "../src/content/classes/careers";
 import {checkpoint} from "./campaignCheckpoint";
-import {writeFileSync} from "node:fs";
+import {readFileSync,writeFileSync} from "node:fs";
 import {setCore,cantReachCore} from "../src/sim/town/core";
 import { fieldCases, investigateReports } from "../src/sim/town/research";
 import { maintenance, reinforce } from "../src/sim/town/gateways";
@@ -291,7 +292,7 @@ function answerOffers(t: TownState): TownState {
       tally.visitors++;
     } else if (def.kind === "caravan") {
       for (const id of ["spider-silk", "bone-dust"]) {
-        const spare = (t.materials[id] ?? 0) - 6;
+        const spare = (t.materials[id] ?? 0) - (arg("ending")?14:6);
         if (spare > 0 && def.buys[id]) t = sellToCaravan(ix, t, o.id, id, spare);
       }
     }
@@ -630,6 +631,8 @@ function step(t: TownState): TownState {
       }else if(g.setting==="shut"&&g.percent>=60)t=setGateway(ix,t,g.floor,"trickle");
     }
   }
+  if(arg("ending")==="bound"&&(t.materials["iron-bands"]??0)<16&&!t.workshops.blacksmith?.queue.length&&
+    !cantQueue(ix,t,"blacksmith","iron-bands"))t=queueJob(ix,t,"blacksmith","iron-bands");
   if (flag("first-stone") && (flag("maintain")||!Object.keys(t.dungeon.stones).length) && !t.camp) {
     const goal=storyStep(ix,t);
     const set=flag("maintain")?ix.lib.shards.find(s=>s.floor<=(flag("expansion")?t.dungeon.floors.length-1:2)&&!t.dungeon.stones[s.floor]&&(t.materials[s.item]??0)>=s.shards.length):ix.lib.shards.find(s=>s.floor===goal.floor);
@@ -673,8 +676,15 @@ function step(t: TownState): TownState {
     const levels=t.party.reduce((sum,id)=>sum+(findHero(t,id)?.level??0),0);
     const bearer=sources.find(s=>s.kind==="bearer"&&levels>=s.stand);
     if(lead)destination=lead.floor;
-    else if(!flag("no-hunts")&&bearer&&(t.career?.launched??0)%3===2){
+    else if(!flag("no-hunts")&&bearer&&(arg("ending")||(t.career?.launched??0)%3===2)){
       destination=bearer.floor;
+      hunt=100;
+    }
+  }
+  if(arg("ending")&&!t.orders.rescue&&(t.career?.launched??0)%4===0){
+    const mend=arg("ending")==="mended";
+    if((t.materials[mend?"spider-silk":"bone-dust"]??0)<10){
+      destination=mend?2:3;
       hunt=100;
     }
   }
@@ -818,7 +828,13 @@ const goldAt: Record<number, number[]> = {};
 
 function play(seed: number, print: boolean) {
   let t = newTown(ix, heroNames, seed, { camp });
-  let smithGold = 0;
+  let smithGold = 0,courseGold=0;
+  const inputs:Record<string,number>={};
+  const milestones:Record<string,number>={};
+  const investment=flag("investment");
+  let lastDay=0,steps=0,lowTrustDays=0,awayMornings=0;
+  const launches:Record<number,number>={};
+  const fieldXp:Record<string,number>={};
   const initialOver=tally.overCommand,initialDeserted=tally.deserted;
   const audit={midGold:0,idle:0,choices:0,repeats:0,raised:tally.resurrected,rescued:tally.rescued};
   const scenes=new Set<string>();
@@ -831,7 +847,11 @@ function play(seed: number, print: boolean) {
   // --care tracks mornings before any service purchase. --buy-care spends
   // only on shorter rest, with seven full payrolls and arrears protected.
   const care={tavernDays:0,templeDays:0,tavernBuys:0,templeBuys:0,gold:0,heroNights:0};
-  if (!gateOpening) t = autoStart(ix,t);
+  const resume=arg("resume");
+  if(resume){
+    if(runs!==1)throw new Error("Resume one campaign at a time.");
+    t=importSave(ix,readFileSync(resume,"utf8"));
+  }else if (!gateOpening) t = autoStart(ix,t);
   const trips:object[]=[];
   const checkpoints:object[]=[];
   const nights=new Map<number,TownState["pit"][number]>();
@@ -854,6 +874,28 @@ function play(seed: number, print: boolean) {
   }
   const mornings:ReturnType<typeof financeDay>[]=[];
   while (t.day <= days) {
+    if(investment){
+      if(lastDay!==t.day){
+        lastDay=t.day;
+        steps=0;
+        if(t.roster.some(h=>(t.companions.master?.[h.id]?.score??0)<=-3))lowTrustDays++;
+        awayMornings+=t.outings.reduce((n,o)=>n+o.party.length,0);
+        if(t.day%50===0)console.error("Review",seed,size,policy,t.day);
+      }
+      if(++steps>100)throw new Error("No day advance at "+t.day);
+      if(flag("courses"))for(const h of t.roster){
+        if(!h.lead)continue;
+        const {course,blocked}=commandCourse(ix,t,h.id);
+        if(course&&!blocked&&t.gold>=course.price+7*retainerBill(ix,{...t,outings:[]})){
+          t=trainCommand(ix,t,h.id,course.name);
+          courseGold+=course.price;
+        }
+      }
+      const trained=t.roster.filter(h=>!h.untrained&&!h.porter);
+      for(const level of [11,14])for(const n of [1,6,8,12]){
+        if(trained.filter(h=>h.level>=level).length>=n)milestones[n+"x"+level]??=t.day;
+      }
+    }
     if(flag("finance")&&mornings.at(-1)?.day!==t.day){
       mornings.push(financeDay(ix,t));
     }
@@ -882,10 +924,11 @@ function play(seed: number, print: boolean) {
       for (const ref of atForge(ix,t)) {
         if (!ref.heroId) continue;
         const work = smithOffers(ix,t,ref).find(d => !d.blocked &&
-          (d.action==="Repair" ? (ix.item(ref.item).gear?.wear??0)>=6 : d.action==="Reforge to Fine"));
+          (d.action==="Repair" ? (ix.item(ref.item).gear?.wear??0)>=6 : (d.action==="Reforge to Fine" || (flag("masterworks")&&d.action==="Commission a masterwork"))));
         if (!work || t.gold-work.gold < Math.max(200,retainerBill(ix,t)*4)) continue;
         t = forge(ix,t,ref,work.action);
         smithGold += work.gold;
+        if(investment)for(const [k,n] of Object.entries(work.cost))inputs[k]=(inputs[k]??0)+n;
       }
     }
     if(flag("care")&&!t.camp&&!t.closed){
@@ -956,6 +999,12 @@ function play(seed: number, print: boolean) {
     const start=t.day;
     const idle=flag("review")&&!t.camp&&!t.outings.length;
     t = step(t);
+    if(investment)for(const o of t.outings)if(!launched.has(o.id)){
+      const n=o.party.length;
+      launches[n]=(launches[n]??0)+1;
+      milestones["sent"+n]??=o.left;
+      if(o.party.every(h=>h.level>=11))milestones["veterans"+n]??=o.left;
+    }
     if(idle&&t.day>start&&!t.outings.length&&!t.trips.some(r=>r.day===start))audit.idle++;
     if(flag("metrics"))for(const n of t.pit)nights.set(n.day,n);
     const store = { ...t.materials };
@@ -965,6 +1014,12 @@ function play(seed: number, print: boolean) {
         tally.salvaged[id] = (tally.salvaged[id] ?? 0) + n - (store[id] ?? 0);
     if(stressDir && t.day!==start && (start%100===0 || start===days || start===480))
       t=checkpoint(ix,t,stressDir);
+    if(flag("release")&&t.day!==start){
+      if(start%25===0 || t.dungeon.hearts.emberstone?.shut){
+        const step=storyStep(ix,t);
+        console.error("Morning",t.day,t.gold,Object.values(t.shards).filter(s=>s.found!==undefined).length,step.goal,step.text);
+      }
+    }
     if (wasCamp && !t.camp) {
       tally.campHeld.push(t.day);
       tally.campRaids += t.pit.filter((n) => n.outcome !== "held").length;
@@ -980,6 +1035,7 @@ function play(seed: number, print: boolean) {
     for (const trip of t.trips.filter((x) => !heard.has(key(x)))) {
       // A deserter's account (M7.05): the trip itself is counted when it's heard of.
       if (trip.account) continue;
+      if(investment)for(const [id,xp] of Object.entries(trip.xp??{}))fieldXp[id]=(fieldXp[id]??0)+xp;
       if(flag("metrics")||flag("finance"))trips.push({
         day:trip.day,back:trip.back,target:trip.result.orders.targetFloor,depth:trip.result.deepestFloor,
         outcome:trip.result.outcome,kills:trip.result.floorKills,coins:trip.coins,sales:trip.receipts?.sales,
@@ -1016,6 +1072,7 @@ function play(seed: number, print: boolean) {
         (goldAt[c] ??= []).push(t.gold);
         if (t.roster.filter(h=>!h.porter).length >= 8) eightAt[c] = (eightAt[c] ?? 0) + 1;
       }
+    if(flag("release") && t.dungeon.hearts.emberstone?.shut)break;
     if (!print) continue;
     for (const n of t.pit.slice(printed - t.pit.length || t.pit.length)) {
       const floors = t.dungeon.floors
@@ -1036,6 +1093,12 @@ function play(seed: number, print: boolean) {
       gold:t.gold,wall:t.wallRecord,losses:t.memorial.length,leads:leads.length,closed:leads.filter(q=>q.outcome).length,
       outcomes:leads.map(q=>q.outcome??"open"),chapters:Object.keys(t.story).length}));
   }
+  if(investment)console.log("Investment",JSON.stringify({seed,size,policy,day:t.day,milestones,smithGold,courseGold,inputs,launches,lowTrustDays,awayMornings,
+    veterans:t.roster.filter(h=>h.level>=11).map(h=>({xp:h.xp,field:fieldXp[h.id]??0})),
+    maxLevel:Math.max(0,...t.roster.map(h=>h.level)),roster:t.roster.length,
+    gold:t.gold,losses:t.memorial.length,unpaid:unpaidDays.size,choices:audit.choices,
+    hall:t.buildings["guild-hall"],hearts:t.dungeon.hearts,over:tally.overCommand-initialOver,
+    spent:[...books.values()].reduce((n,l)=>n+Math.max(0,-l.amount),0)}));
   if(flag("finance"))console.log("Finance",JSON.stringify({seed,size,limited:flag("command-limit"),advances:flag("pay-advances"),gear:flag("maintain-gear"),
     mornings,final:financeDay(ix,t),ledger:[...books.values()],unpaid:[...unpaidDays],trips}));
   if(flag("review"))console.log("Review",JSON.stringify({seed,policy,unpaid:unpaidDays.size,...audit,repeatTitles,raised:tally.resurrected-audit.raised,

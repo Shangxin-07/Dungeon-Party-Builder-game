@@ -296,7 +296,7 @@ export function dreams(t:TownState){
 export const workplace=(role:Role)=>role==="Blacksmith"?"blacksmith":role==="Innkeeper"?"tavern":"guild-hall";
 export const inviteAt=(h:Hero)=>5+hashText(h.name+h.id)%4;
 export function retirementPlan(t:TownState,h:Hero){
-  const base=15+hashText(h.id+"/"+h.name)%6;
+  const base=20+hashText(h.id+"/"+h.name)%20;
   const r=t.records[h.id];
   const factors:{reason:string;change:number}[]=[];
   const add=(reason:string,change:number)=>factors.push({reason,change});
@@ -310,7 +310,7 @@ export function retirementPlan(t:TownState,h:Hero){
   const settled=(v:Pick<import("./people").Visit,"plan"|"returned"|"outcome">)=>v.plan?.step===2&&(v.returned||v.outcome==="missed");
   if(t.personal?.requests?.[h.id]?.some(settled)||t.visitArchive?.byHero[h.id]?.some(settled))
     add("A new chapter at home",-1);
-  const target=Math.max(12,Math.min(25,base+factors.reduce((sum,f)=>sum+f.change,0)));
+  const target=Math.max(12,Math.min(48,base+factors.reduce((sum,f)=>sum+f.change,0)));
   return {base,factors,target};
 }
 export const retireAt=(t:TownState,h:Hero)=>retirementPlan(t,h).target;

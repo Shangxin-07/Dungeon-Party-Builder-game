@@ -169,7 +169,9 @@ function PlannedNote({ town, act }: { town: TownState; act: Act }) {
 /** Bodies brought home (DESIGN.md §10): bring them back at the Temple, or bury them. */
 export function FallenDecisions({town}:{town:TownState}){
   const burial=burialCost(ix,town);
-  return <>{town.bodies.map(b=>{
+  const old=town.bodies.filter(b=>town.day-b.died>7);
+  return <>{!!old.length&&<button className="btn" onClick={()=>showFold("fallen","fallen-heading")}>{old.length} fallen awaiting your decision · Review</button>}
+  {town.bodies.filter(b=>!old.includes(b)).map(b=>{
     const {terms,why}=resurrectQuote(ix,town,b.id);
     return <details className="fallen-decision" key={b.id}>
       <summary><strong>{b.hero.name} · Day {b.died} · {b.risen?"Awaiting burial":"Raise or bury"}</strong></summary>

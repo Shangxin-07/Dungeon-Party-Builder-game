@@ -97,6 +97,7 @@ export interface CombatEvent {
   targetRow?: Row;
   /** Intended recipients at cast time, before any individual effect resolves. */
   groupTargets?: string[];
+  bossMove?:{name:string;countered:boolean;perTarget:number};
   /** Optional replay data. Earlier saves keep their original narrative. */
   cast?: {id:string; mana:number};
   condition?: {id:string; turns:number; beneficial:boolean; refreshed?:boolean};

@@ -226,7 +226,10 @@ export function pickParty(ix: Index, town: TownState, slot: number): TownState {
   const { rescue, mission } = t.orders;
   t.orders = rescue ? { ...ordinaryOrders(p.orders), objective:undefined, rescue, mission } : { ...p.orders };
   const floor = searchFloor(t);
-  if (floor) t.orders.targetFloor = Math.max(t.orders.targetFloor, floor);
+  if (floor) {
+    t.orders.targetFloor = floor;
+    delete t.orders.core; delete t.orders.stone; delete t.orders.seal; delete t.orders.lair; delete t.orders.clearPercent;
+  }
   return t;
 }
 
@@ -253,7 +256,8 @@ export function planRescue(
   // A desperate last stand should not silently become the rescue crew’s orders.
   if(t.orders.retreat.kind==="never")t.orders.retreat={kind:"hero-hp-below",percent:30};
   const floor = searchFloor(t) ?? 1;
-  t.orders.targetFloor = Math.max(t.orders.targetFloor, floor);
+  t.orders.targetFloor = floor;
+  delete t.orders.core; delete t.orders.stone; delete t.orders.seal; delete t.orders.lair; delete t.orders.clearPercent;
   return t;
 }
 

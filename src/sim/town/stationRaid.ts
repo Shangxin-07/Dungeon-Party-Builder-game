@@ -1,7 +1,7 @@
 import {patrolNeeded,spawnRate} from "../dungeon";
 import {neglect} from "../pressure";
 import type {Index} from "../library";
-import {edit,news,useMaterials} from "./internal";
+import {book,edit,news,useMaterials} from "./internal";
 import {availableSupply,shift,stationRoute} from "./stationDuties";
 import {message} from "./stationLinks";
 import {TownError,type TownState} from "./state";
@@ -15,7 +15,8 @@ function strength(ix:Index,t:TownState,floor:number){
   const d=t.dungeon,gate=d.stones[5],f=d.floors[floor-1];
   if(!f||!spawnRate(ix,d)||f.population<4||neglect(d,floor-1)<8)return 0;
   if(floor===6&&(d.seals?.[5]||(gate&&!gate.damaged&&gate.setting!=="open")))return 0;
-  return Math.min(8,3+Math.floor(f.population/4)+(floor===6?1:0));
+  const late=Math.min(4,Math.max(0,Math.floor((t.day-300)/50)));
+  return Math.min(8+late*2,3+Math.floor(f.population/4)+(floor===6?1:0)+late);
 }
 
 export function stationPlan(ix:Index,t:TownState){
@@ -24,7 +25,8 @@ export function stationPlan(ix:Index,t:TownState){
   const guard=shift(t,"watch",raid?.due??t.day);
   // Local guard duty requires no surface connection or extra plank.
   const watch=guard.onDuty&&!f?.paused?(guard.expert?3:2):0;
-  const defence=2+(f?.storeLevel??0)+watch+(raid?.braced?3:0);
+  const relief=(f?.reliefUntil??0)>=(raid?.due??t.day)?3:0;
+  const defence=2+relief+(f?.storeLevel??0)+watch+(raid?.braced?3:0);
   const attack=raid?Math.min(raid.strength,strength(ix,t,raid.floor)):0;
   const residents=Object.values(f?.homes??{}).filter(h=>f?.stranded
     ?f.stranded.includes(h.resident.hero.id):!f?.evacuated&&h.life?.visitDay!==t.day);
@@ -37,7 +39,7 @@ export function stationPlan(ix:Index,t:TownState){
       (t.materials.planks??0)<2||!(t.materials["iron-bands"])?"Needs two planks and one set of iron bands in town.":undefined,
     return:!f?.evacuated?"Already below.":raid?"Wait for the raid to pass.":f.cut?"Repair the line first.":route.routeBlock
   };
-  return {raid,watch,defence,attack,names,residents,blocked,needed:raid?patrolNeeded(t.dungeon,raid.floor):0};
+  return {raid,watch,relief,defence,attack,names,residents,blocked,needed:raid?patrolNeeded(t.dungeon,raid.floor):0};
 }
 
 function report(t:TownState,text:string,bad=false){
@@ -56,6 +58,17 @@ function evacuate(t:TownState){
     h.life.lastContact=t.day;
     delete h.life.replyIn;
   }
+}
+
+export const reliefPrice=650;
+export function hireRelief(ix:Index,town:TownState){
+  if(town.closed||town.camp||!stationRoute(ix,town).active||!town.foothold?.storeLevel||town.gold<reliefPrice||
+    (town.foothold.reliefUntil??0)>=town.day)throw new TownError("Requires an open dry store and an unfilled guard contract.");
+  const t=edit(town);
+  book(t,"passage",-reliefPrice);
+  t.foothold!.reliefUntil=t.day+13;
+  message(t,"Relief watch hired through night "+t.foothold!.reliefUntil+".");
+  return t;
 }
 
 export function stationOrder(ix:Index,town:TownState,order:StationOrder){

@@ -1,6 +1,7 @@
+import {ChapterRecord} from "./AfterStone";
+import {chapterTitle} from "../../sim/town/afterStone";
 import {beyondStone} from "../../sim/town/progression";
 import {useState} from "react";
-import type {CoreRules,HeartWay} from "../../content/types";
 import {desertionLine,reportedCrew,returnCount} from "../../sim/town/rollCall";
 import {endingPage,shiftBoard} from "../../sim/town/story";
 import {heartWay,renownRank,type TownState} from "../../sim/town";
@@ -12,21 +13,8 @@ import {Portrait} from "../art/Portrait";
 import type {Act} from "./shared";
 import "./ending.css";
 
-type Chapter={id:string;heart:CoreRules;way?:HeartWay;title:string;day:number;by:string};
-
-export function earnedEndings(t:TownState){
-  const chapters:Chapter[]=[];
-  for(const heart of ix.lib.hearts){
-    const state=t.dungeon.hearts[heart.id];
-    if(!state?.shut)continue;
-    const {day,by}=state.shut;
-    const title=heart.id==="hearthstone"?"The heart is still":heart.ways?"The Tender falls":"The Coalstone sleeps";
-    chapters.push({id:heart.id,heart,title,day,by});
-    const way=heartWay(t,heart);
-    if(way&&state.way)chapters.push({id:heart.id+"/"+way.id,heart,way,title:way.ending.title,day:state.way.day,by});
-  }
-  return chapters;
-}
+import {earnedEndings,type Chapter} from "./earnedEndings";
+export {earnedEndings} from "./earnedEndings";
 
 // Only new reports prompt the player. Older saves can reread earned pages
 // without resurrecting browser-specific dismissals or guessing past speakers.
@@ -97,6 +85,7 @@ function FinalPage({town:t,chapter,close,fresh=false}:{
           <h3>{page.title}</h3>
           {page.page.split(/\n\s*\n/).map((line,i)=><p key={i}>{line}</p>)}
         </section>}
+        {way&&<ChapterRecord town={t}/>}
         {boardEnd&&<p>{boardEnd}</p>}
         {!!board.length&&<details><summary>The first shift · Watch board today</summary>
           {board.map((line,i)=><p key={i}>{line}</p>)}
@@ -105,6 +94,7 @@ function FinalPage({town:t,chapter,close,fresh=false}:{
       </div>
       <footer>
         <button className="btn btn-main" onClick={close}>{fresh?"Keep playing":"Close"}</button>
+        {way&&!t.closed&&!t.afterStone?.legacy&&<button className="btn" onClick={()=>{close();showFold("hearthstone","after-stone")}}>{t.afterStone?.finish?"Choose a legacy":"Review "+chapterTitle(way.id)}</button>}
         {!t.closed&&<button className="btn" onClick={()=>{
           close();
           if(pending)showFold("hearthstone","final-way");

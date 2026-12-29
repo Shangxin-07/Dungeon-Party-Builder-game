@@ -1,3 +1,4 @@
+import {townReserve} from "./reserves";
 import type {Index} from "../library";
 import type {TownState} from "./state";
 import {awaySet} from "./read";
@@ -29,6 +30,7 @@ export function incoming(ix:Index,t:TownState,item:string){
 // inputs on a scratch copy. Queued goods are never usable as ingredients.
 export function productionPlan(ix:Index,t:TownState,orders:Production,left:number,stop?:string){
   const stock={...t,materials:{...t.materials}};
+  const reserve=townReserve(ix,t);
   const away=awaySet(t);
   return workshopIds(ix).flatMap(id=>{
     const o=orders[id];
@@ -40,7 +42,7 @@ export function productionPlan(ix:Index,t:TownState,orders:Production,left:numbe
     const price=r.gold??0;
     const reason=have>=o.target?"Target met":have+queued>=o.target?"Covered by queued work":
       stop??(t.workshops[id]?.queue.length?"Waiting for the queue to clear":undefined)??
-      cantQueue(ix,stock,id,r.id)??(!hands(ix,t,id,away).length?"Needs a worker":
+      cantQueue(ix,stock,id,r.id)??(Object.entries(r.materials??{}).some(([k,n])=>(stock.materials[k]??0)-n<(reserve[k]??0))?"Protected supplies":undefined)??(!hands(ix,t,id,away).length?"Needs a worker":
       price>left?"Outside the remaining budget":undefined);
     if(!reason){
       useMaterials(stock,r.materials);

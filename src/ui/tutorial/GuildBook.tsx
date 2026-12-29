@@ -32,8 +32,8 @@ export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requ
   const [tab,select]=useState<typeof tabs[number]>(requests?"Outstanding":"All");
   const list=town.companions.requests.filter(q=>!q.answered).sort((a,b)=>(a.deadline??Infinity)-(b.deadline??Infinity));
   const entries=ledgerFor(town).journal;
-  const journal=entries.filter(l=>tab==="All"?!noticeGroup(l):l.id.startsWith("crew-"));
-  const notices=entries.filter(noticeGroup);
+  const journal=entries.filter(l=>tab==="All"?!!l.reply||!noticeGroup(l):l.id.startsWith("crew-"));
+  const notices=entries.filter(l=>!l.reply&&noticeGroup(l));
 
   const decisions=town.companions.decisions??[];
   return <>
@@ -86,7 +86,7 @@ export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requ
     </details>)}
     {tab==="All"&&!!notices.length&&<details>
       <summary>Routine reminders · {notices.length}</summary>
-      {(["Training","Offers"] as const).map(group=>{
+      {(["Training","Offers","Operations","Deadlines"] as const).map(group=>{
         const rows=notices.filter(l=>noticeGroup(l)===group);
         return rows.length?<details key={group}><summary>{group} · {rows.length}</summary>
           {rows.slice().reverse().map((l,i)=><p key={i}>Day {l.day} · {l.text}</p>)}
