@@ -1,5 +1,127 @@
 # Dungeon Party Builder · Living roadmap
 
+**M14 · Proposed** · [Project handover](../PROJECT_HANDOVER.md) · [Last campaign review](M13.255.md) · [Changelog](../CHANGELOG.md)
+
+## M14 · A Living World
+
+What happens when the adventurers have saved the world and still have to live in it?
+
+Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
+
+**Start with M14.1–5.** All ranges below are proposals. Record delivery and evidence here as batches land. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+
+### M14.1–25 · Time and continuity
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 1–5 | Audit M13 carryovers, campaign baselines and save compatibility. Inventory calendar, family, retirement and economy code. | Load old, active, Mend and Bind saves. Record time per day, save size, finances and outstanding decisions before changing rules. |
+| 6–10 | Show a consistent date alongside the day count. Reconcile birthdays, ages and anniversaries with the existing 365-day year. | A birthday on the year boundary fires once across reloads. |
+| 11–15 | Extend the festival calendar with seasons, weather and annual events. | Explain an effect on travel or supplies before a player commits. |
+| 16–20 | Offer a week, next return or next decision, then a season or year in established peace. Let the player interrupt. | Stop in time to act on danger, family emergencies and deadlines. Summarise routine work. |
+| 21–25 | Compare ordinary days with accelerated time over 1,000 days. | Check equivalent outcomes with matching decisions, responsiveness, history, recovery and save size. |
+
+### M14.26–50 · A peaceful economy
+
+The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the idle guild had 45, the floor-eight branch 1,375 and the floor-ten branch 9,494. These were branches of one save. Measure both surplus and insolvency before adjusting payouts.
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 26–30 | Trace production, consumption, wages, maintenance and transfers among the treasury, town businesses and personal savings. | Reconcile a week's accounts without counting transfers as new wealth. |
+| 31–35 | Give households businesses and paid work. Offer guarding, surveying, enchanting, teaching and healing to adventurers. | A peaceful guild can meet ordinary expenses with a sensible mix of jobs. |
+| 36–40 | Introduce local demand, shortages and changing prices. | Explain price movements and test for unlimited resale profit. |
+| 41–45 | Fund enterprises, commercial contracts and investments with visible costs, risks and returns. | A failed investment leaves a recovery route. Successful deep trips remain attractive. |
+| 46–50 | Compare five years of active, idle, peaceful and struggling guilds. | Record wage cover, savings, shortages and worthwhile purchases at each stage. |
+
+### M14.51–75 · From camp to city
+
+Try camp at 0–24 residents, hamlet at 25–74, village at 75–199, town at 200–499, large town at 500–999 and city at 1,000+. Count the wider population in groups while preserving individual relatives, specialists and named residents.
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 51–55 | Prototype settlement ranks, land and expansion requirements. | Explain the next threshold and test a population decline. |
+| 56–60 | Add residential districts, housing quality and neighbourhoods. | A household can move without losing its history. |
+| 61–65 | Develop commercial and industrial districts, granaries and caravan stops. | Labour and supplies constrain expansion alongside gold. |
+| 66–70 | Offer civic choices such as a school, hospital, theatre, aqueduct, baths, orphanage, university, courthouse, arena, museum or memorial garden. | Demonstrate a lasting effect on residents or play for each funded project. |
+| 71–75 | Grow the town artwork and district navigation with the settlement. | Review mature trading, fortified and scholarly towns across all six layouts. |
+
+### M14.76–100 · Personal lives
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 76–80 | Extend ambitions to homes, debts, education, businesses, scholarship and leaving adventuring behind. | Circumstances can change a goal without erasing past progress. |
+| 81–85 | Extend friendships, rivalries and social circles across crews and civilian life. | Friends remember shared experiences and time apart. |
+| 86–90 | Add adult courtship, partnerships, marriage and separation. | Participants make their own choices. History and family records agree. |
+| 91–95 | Extend childhood, adoption, guardianship and wider family ties. | Letters use the right carer, relationship and current circumstances after loss or resurrection. |
+| 96–100 | Test ten years of recurring stories and repeated dialogue across households. | Follow one child from a pageant through setbacks, a scholarship and graduation. Compare granted, deferred and refused leave. |
+
+### M14.101–125 · Generations and inheritance
+
+Build on [existing succession rules](M11.175.md). Retain adult recruitment from 18 and the current apprenticeship history. Explore gradual differences between early adulthood, established careers and later life. Leave retirement voluntary.
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 101–105 | Introduce gradual ageing, changing capabilities, mentorship and visible signs of age. | Preserve individual variation and the value of veteran expertise. |
+| 106–110 | Expand schooling, apprenticeships and childhood influences. | Training and interests affect future opportunities, including civilian careers. |
+| 111–115 | Add family trees, inherited traits and composite portrait resemblance. | Keep faces recognisable over time and represent adoptive ties accurately. |
+| 116–120 | Extend wills, heirlooms, named equipment and succession. | Trace ownership through retirement, death and resurrection without duplicating an item. |
+| 121–125 | Run twenty years and play a second generation. | Follow a named child into adulthood, verify family memory and reload the resulting save. |
+
+### M14.126–150 · The region
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 126–130 | Generate a regional map with villages, forests, mountains, rivers and ruins. | Reload the same geography and place names. |
+| 131–135 | Connect roads and passes with travel times and seasonal access. | Show likely arrival and route risks before departure. |
+| 136–140 | Give settlements resources, needs and identities. | Distinguish a fishing village from a mountain stronghold in play. |
+| 141–145 | Reuse the crew builder for escorts, surveys, medicine runs and other overland orders. | Keep autonomous journeys, meaningful preparation and clear return reports. |
+| 146–150 | Play a regional exploration campaign. | Check discoveries, route changes and continued access to the original dungeon. |
+
+### M14.151–175 · Neighbours and rival guilds
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 151–155 | Create independent guilds with leaders, histories and priorities, from rescue to profit or research. | Recognise a guild by its actions. |
+| 156–160 | Let reputation influence recruitment and rival adventurers. | A former member can return under another banner with memories intact. |
+| 161–165 | Offer competing contracts and shared opportunities. | Explain lost bids and ensure essential progression remains possible. |
+| 166–170 | Develop friendships, rivalries, joint expeditions and mutual rescue. | Credit the people who actually helped. |
+| 171–175 | Simulate independent guild careers and settlement changes. | Compare an engaged guild with one that avoids regional affairs. |
+
+### M14.176–200 · Politics, trade and consequences
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 176–180 | Track local relationships, reputation and influence. | Show who remembers a decision and why. |
+| 181–185 | Add trade agreements, caravans, shortages and disputes. | Trace a disrupted shipment through prices and employment. |
+| 186–190 | Introduce councils, local laws and competing interests. | Explain costs, affected people and the option to decline. |
+| 191–195 | Offer responses to famine, refugees, conflict and requests for aid. | Let Good, Neutral and Evil heroes disagree in their own voices. |
+| 196–200 | Test alliances, trade disputes and long-term regional stability. | Check recovery from crises and respect the outcome of Mend. |
+
+### M14.201–225 · Adventures and alternative campaigns
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 201–205 | Introduce regional sites with distinct objectives. | Offer useful work beyond killing monsters. |
+| 206–210 | Explore secondary dungeons and abandoned settlements. | Preserve the significance of floor ten and the Emberstone. |
+| 211–215 | Offer optional legendary expeditions and unique discoveries. | Reward preparation and let veterans overwhelm familiar threats. |
+| 216–220 | Prototype alternative starts alongside the original tutorial. | Compare an inherited guild in debt, exiles, a wealthy novice, a ruined guild, peace, the watch and a family succession. |
+| 221–225 | Review continued play after Mend and Bind. | Both paths support optional goals and a clear place to stop. |
+
+### M14.226–250 · Legacies and release
+
+| M14 | Proposed work | Check |
+|---|---|---|
+| 226–230 | Build a guild chronicle, museum and family records from recorded deeds. | Trace every quoted event, owner and name back to the campaign. |
+| 231–235 | Offer retirement of the guild master, succession and optional endings. | Preview lasting choices and preserve the completed history. |
+| 236–240 | Compare economic, regional and generational outcomes across multiple seeds. | Separate repeatable exploits from the advantages of long preparation. |
+| 241–245 | Review accessibility, performance, older saves and mobile layouts. | Test keyboard, touch, recovery and large family histories. |
+| 246–250 | Play complete multigenerational campaigns and document release results. | Recheck both endings, outstanding risks and compatibility before closing M14. |
+
+### Playtest plan and scope
+
+At each 25-milestone checkpoint, run the review in its last row and record results, limits and follow-ups. Rotate pragmatic, benevolent, ruthless, merchant, military, family and isolationist guilds. Compare twenty years of Long Peace with twenty years of Kiln watch. Use the [handover](../PROJECT_HANDOVER.md) for screen sizes and evidence standards.
+
+Leave multiplayer, direct tactical control, national warfare, exhaustive settlement simulation, endless floors, modding tools, a replacement graphics engine, maritime simulation and founding a kingdom for a later design review. Revisit those ideas after the core campaign works across generations.
+
 **M13 closed · [M13.255 campaign review](M13.255.md)** · **M13.250z · [Campaign follow-up and Tender trials](M13.250z.md)** · **M13.250 · [Final campaign review](M13.250.md)** · [Release checks](M13.245.md) · [What veteran crews cost](M13.240.md) · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md)
 
 ## M13 · A Guild That Endures

@@ -1,0 +1,78 @@
+# Dungeon Party Builder · Project handover
+
+**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14 · A Living World](docs/ROADMAP.md) is proposed. No M14 gameplay ships with this plan.
+
+[Play the game](https://shangxin-07.github.io/Dungeon-Party-Builder-game/) · [Repository](https://github.com/Shangxin-07/Dungeon-Party-Builder-game) · [Running locally](README.md) · [Changelog](CHANGELOG.md) · [Design background](docs/DESIGN.md)
+
+## Start a new conversation here
+
+Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
+
+**Next proposed batch · M14.1–5.** Establish a baseline before changing time progression.
+
+1. **Carryover audit.** Map peaceful development, household finances, personal ambitions, recurring stories and succession to existing features, tests and missing behaviour.
+2. **Time audit.** Trace a normal day through dawn, expeditions, pay, deadlines, raids, letters and birthdays. List which events must interrupt fast-forward and when the player can still act.
+3. **Save compatibility.** Load representative older, active, Mend and Bind campaigns. Check export, restore, reload, pending choices and family identity. Record missing fixtures explicitly.
+4. **Measurements.** Record seed, build, day, roster size, save size, elapsed time per simulated day and 100-day cash flow. Compare active and idle branches from a shared save. Keep hands-on UI observations separate.
+5. **Review.** Publish reproducible findings, unresolved risks and regression cases in the milestone notes. Update the roadmap and player-facing changelog as appropriate. Agree on the calendar work before changing the length of a year or the meaning of existing dates.
+
+Suggested opening request for the next chat
+
+> Read PROJECT_HANDOVER.md and docs/ROADMAP.md, confirm the current merged version and start M14.1–5. Preserve existing saves and both endings. Document the baseline, what you tested and what remains uncertain.
+
+## What the player is managing
+
+The player builds a guild from a mining camp. They recruit, train and equip heroes, appoint leaders, organise crews and choose orders. Heroes make their own decisions below ground. Preparation, trust, alignment, command, terrain and retreat rules should explain outcomes. Keep rescue possible and respect losses.
+
+The original campaign covers ten floors, 54 shards and nine seals. The Hearthstone, Coalstone and Emberstone are on floors 5, 7 and 10. The Old Delve foothold is optional. The last decision leads to Mend and the Long Peace or Bind and the Kiln watch. Each optional chapter lasts 42 nights. A player may stop, choose a legacy or keep playing. Read the [campaign instructions](README.md) before testing an ending.
+
+## Decisions worth preserving
+
+- Let hard-earned veteran crews be powerful. Investigate shortcuts and compare matched crews before changing difficulty. A single boss victory says little about win rates.
+- Keep peace after Mend. Give wealthy guilds useful choices and peaceful work. Measure payroll, repairs, materials and net expedition income before cutting rewards.
+- A personal event can matter solely to a hero. Preserve named people across childhood, letters, leave, rescue, bereavement, resurrection and later careers. Never invent a shared history the save cannot support.
+- Keep distinct Good, Neutral and Evil voices, including established swearing. Show an emblem and word alongside colour. Explain the actual effect of changing a crew.
+- Preserve composite faces and their saved identity. Keep important decisions, costs, confirmation and consequences visible on phones. Offer deeper detail in character sheets. Avoid adding another wall of text to Morning orders.
+- Keep original campaigns playable. A regional or generational feature should be optional. Protect an existing player's ending, heirlooms, relationships and unresolved decisions.
+
+## Where to look
+
+| Concern | Starting points |
+|---|---|
+| Content and rules | [Content](src/content), [library index](src/sim/library.ts), [RNG](src/sim/rng.ts), [simulation](src/sim). Reuse the simulation's calculations in previews. |
+| Time and persistent town state | [Town state](src/sim/town/state.ts), [daily processing](src/sim/town/days.ts), [365-day year](src/sim/town/year.ts), [calendar](src/sim/town/calendar.ts). Day one begins year one. |
+| People | [Generations](src/sim/town/generations.ts), [life plans](src/sim/town/lifePlans.ts), [succession](src/sim/town/succession.ts), [chronicle](src/sim/chronicle.ts), [portraits](src/sim/portrait.ts). [M11.175](docs/M11.175.md) already supports apprenticeships from 13 and eligible adult applicants from 18. |
+| Expeditions and defence | [Expeditions](src/sim/expedition), [combat](src/sim/combat), [pressure](src/sim/pressure.ts), [raids](src/sim/raid.ts). Compare the forecast, dispatched orders and actual report. |
+| Town and endings | [Settlement](src/sim/town/settlement.ts), [freight](src/sim/town/freight.ts), [freight planning](src/sim/town/freightPlan.ts), [post-heart chapters](src/sim/town/afterStone.ts). |
+| React UI | [Entry](src/ui/main.tsx), [town navigation](src/ui/town/TownGame.tsx), [overview](src/ui/town/Overview.tsx), [tutorial](src/ui/tutorial), [responsive styles](src/ui/responsive.css). |
+| Persistence | [Save format](src/sim/save.ts), [save controls](src/ui/saves.ts), [browser database](src/ui/campaignDB.ts), [replay archive](src/sim/replayArchive.ts). Check defaults and migration before adding persistent fields. |
+
+## Development and delivery
+
+Use Node 22 from [.nvmrc](.nvmrc) and npm. From the repository root, install with `npm ci` and start development with `npm run dev`. See [package scripts](package.json) and [CI](.github/workflows/ci.yml) for current commands.
+
+```sh
+npm run typecheck
+npm test
+npm run build
+npm run test:layout
+```
+
+The layout checks serve the built `dist` and use Chrome. Set `CHROME_PATH` to a local Chromium executable if necessary. Use `npm run test:campaign` for longer campaign checks. Use the relevant balance scripts for controlled comparisons, for example `npm run balance:bosses` or `npm run balance:outpost`. Record any altered test flags and avoid claiming the whole suite passed after a subset.
+
+Work in small milestone batches. Keep code, tests, roadmap and release notes together. For a gameplay release, update `src/version.ts` and prepend a second-level milestone heading and player-facing bullets to `CHANGELOG.md`. The game reads those bullets directly. Keep planning-only changes separate from shipped features.
+
+When asked to publish, push the requested batches to a feature branch and open a PR against `main`. Include test evidence and limitations. Verify the head and CI status, and put follow-up fixes on the same PR. Mike normally merges. Check the deployed version before attributing browser results to a particular build.
+
+## Playtesting and evidence
+
+- For a fresh UI campaign, start in an unused slot with the tutorial on. Use the visible controls. Record scripted clicks, direct simulation and imported saves separately. Preserve an untouched save before branching. Avoid committing personal saves.
+- Check 320×640, 390×844, 768×1024, 1366×768, 1920×1080 and 3840×2160. Inspect early camp and mature towns. Check focus, keyboard return, readable labels, touch targets, scroll position, sticky navigation and simultaneous debriefs. Emulation covers layout only.
+- Record day, crew strength, equipment, deaths, desertions, gold, recurring expenses, breached gates, damage, rescues, stalled freight and story callbacks. Report both good and bad with reproduction steps. State what was skipped.
+- For long runs compare like-for-like saves. Test both endings, including a quiet guild and an active one. Confirm important decisions survive reloads and time advancement. Use several seeds before drawing balance conclusions.
+
+## Evidence from M13
+
+The [closing review](docs/M13.255.md) distinguishes a command-driven campaign from targeted Chromium checks. The surface and foothold branches reached the Emberstone on days 635 and 622 with 25,685 and 4,950 gold respectively. Their losses and spending differed. In a separate post-Mend comparison, 100 idle nights reduced 10,027 gold to 45. Twenty-one floor-ten trips left 9,494. Check both extremes before assuming a universal surplus.
+
+The final patch passed 1,776 tests in 181 files and targeted checks at six widths. Treat these as historical results. For further context see [Tender trials](docs/M13.250z.md), [both endings](docs/M13.250.md), [release checks](docs/M13.245.md) and [save recovery](docs/M13.25.md).
