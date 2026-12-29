@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.20** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.25** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,9 +8,9 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.21–25.** Compare 1,000 days of ordinary and accelerated play with identical choices. Check autosave, recovery, responsiveness, history and save size. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.26–30.** Trace a week of wages, production, consumption, maintenance and transfers. Reconcile the treasury, businesses and personal savings before changing payouts. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
-### M14.1–25 · Time and continuity
+### M14.1–25 · Time and continuity · Complete
 
 | M14 | Work | Check |
 |---|---|---|
@@ -18,7 +18,9 @@ Give the guild a future in the town it saved. A founder might pay for a child's 
 | 6–10 | **Complete** · [Campaign dates, birthdays and anniversaries](M14.10.md). Town and saves pair the absolute day with its date. Journal → Calendar shows the next 30 days of personal dates. | Day 366 is 1 Jan of Year 2. A birthday appears once across reloads. Graduation leave precedes application. Last-known ages stay anchored. |
 | 11–15 | **Complete** · [Four seasons, a seven-day forecast and annual trade days](M14.15.md). Check Market prices, hand freight times and Winch Day fares before committing. | Quotes match dispatch and ledger entries. Loads keep their original travel times across weather changes and reloads. Later loads use their own departure dates. |
 | 16–20 | **Complete** · [Advance time](M14.20.md) by a week or until a return or decision. After the Long Peace and a legacy choice, add the next season and a year. | Check before nightfall and each morning. Stop or press Escape to keep completed days and review work, returns and deadlines. |
-| 21–25 | Compare ordinary days with accelerated time over 1,000 days. | Check equivalent outcomes with matching decisions, responsiveness, history, recovery and save size. |
+| 21–25 | **Complete** · [1,000-day comparisons and recovery](M14.25.md) for Mend and Bind. The stop report shows autosave status. | Compare full exports at 100-day intervals, verify archived trips and measure interruptions, browser recovery and save growth. |
+
+**Follow-up from M14.25.** All 40 paired checkpoints matched. Only one of 2,024 requested weeks finished under the scripted decisions. Measure repeat interruptions by cause with outstanding business resolved before changing which notices stop time.
 
 ### M14.26–50 · A peaceful economy
 

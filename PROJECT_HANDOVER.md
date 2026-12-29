@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Project handover
 
-**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14.1–5](docs/M14.5.md) records the baseline for [A Living World](docs/ROADMAP.md). [M14.6–10](docs/M14.10.md) adds dates and birthdays. [M14.11–15](docs/M14.15.md) adds weather and annual trade days. [M14.16–20](docs/M14.20.md) adds interruptible time controls. Saves still use format 54.
+**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14.1–5](docs/M14.5.md) records the baseline for [A Living World](docs/ROADMAP.md). [M14.6–10](docs/M14.10.md) adds dates and birthdays. [M14.11–15](docs/M14.15.md) adds weather and annual trade days. [M14.16–20](docs/M14.20.md) adds interruptible time controls. [M14.21–25](docs/M14.25.md) closes the time and continuity checks. Saves still use format 54.
 
 [Play the game](https://shangxin-07.github.io/Dungeon-Party-Builder-game/) · [Repository](https://github.com/Shangxin-07/Dungeon-Party-Builder-game) · [Running locally](README.md) · [Changelog](CHANGELOG.md) · [Design background](docs/DESIGN.md)
 
@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.21–25.** Compare 1,000 days using ordinary Next day and [Advance time](src/ui/town/advance.ts) with matching decisions. Compare fixed-time exports, including archived mail and history. Measure browser responsiveness, interruption, recovery, autosave and save size separately for both endings. Record how often stops shorten longer runs.
+**Next proposed batch · M14.26–30.** Trace one week of production, consumption, pay, maintenance and transfers across the guild, businesses and households. Start with the [baseline cash flows](docs/M14.5.md) and reconcile the books before changing balance. Use unmodified campaign funds for economy tests. The [1,000-day comparison](docs/M14.25.md) adds a test reserve to keep the guild solvent.
 
 ## What the player is managing
 
