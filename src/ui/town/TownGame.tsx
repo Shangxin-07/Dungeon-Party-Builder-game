@@ -372,6 +372,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     window.scrollTo({ top: 0 });
   };
 
+  const [savingAdvance,setSavingAdvance]=useState(false);
   const [saveIssue,setSaveIssue]=useState<string>();
   const [missedPoint,setMissedPoint]=useState(skipped.has(slot));
   const [resumeFailed,setResumeFailed]=useState(false);
@@ -380,6 +381,7 @@ export function TownPlay({ initial }: { initial: Game }) {
     const task=Promise.resolve(saveSlot(slot,town)).then(issue=>{
       const message=issue && storageMessage(issue);
       if(latestSave.current===task){
+        setSavingAdvance(false);
         setSaveIssue(message);
         setMissedPoint(skipped.has(slot));
         setResumeFailed(!issue && !setActiveSlot(slot));
@@ -685,7 +687,11 @@ export function TownPlay({ initial }: { initial: Game }) {
           town={town}
           act={act}
           idle={idle}
-          advance={!town.camp&&!crisis&&<AdvanceTime town={town} finish={(end,report)=>{
+          advance={!town.camp&&!crisis&&<AdvanceTime town={town}
+            saveStatus={savingAdvance?"Saving…":saveIssue?"Autosave failed. Close this report to download your guild or retry.":
+              missedPoint?"Saved without a new recovery point.":"Saved in slot "+slot+"."}
+            finish={(end,report)=>{
+            setSavingAdvance(true);
             setGame(g=>({...g,town:end}));
             setMorning(report);
             setError(undefined);

@@ -1,3 +1,4 @@
+import {timeBrowser} from "./timeBrowser";
 import {footholdChecks} from "./footholdChecks";
 import {managementChecks} from "./managementChecks";
 import {folkChecks} from "./folkChecks";
@@ -60,11 +61,13 @@ async function checkLayout(){
   page.on("pageerror",e=>errors.push(e.message));
   // Route only the compiled app. No server, external services or live saves required.
   const root=resolve("dist");
-  await page.route("**/*",route=>{
+  const serve=(route:import("playwright-core").Route)=>{
     const url=new URL(route.request().url());
     const path=resolve(root,"."+(url.pathname==="/" ? "/index.html":url.pathname));
     return url.host==="game.test" && path.startsWith(root+sep) ? route.fulfill({path}) : route.abort();
-  });
+  };
+  await page.route("**/*",serve);
+  await timeBrowser(browser,serve);
   await recoveryChecks(page,save);
   await indexedChecks(page,save);
   // Remaining fixtures inject local slots and exercise the no-IndexedDB fallback.

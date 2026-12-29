@@ -5,17 +5,17 @@ import {datedDay} from "../../sim/town/year";
 import {Modal} from "../Controls";
 import {options,pause,step,summary} from "./advance";
 
-type Props={town:TownState;finish:(end:TownState,report:string)=>void};
-type Run={current:TownState;until:number;reason?:string};
+type Props={town:TownState;saveStatus:string;finish:(end:TownState,report:string)=>void};
+type Run={current:TownState;until:number;reason?:string;advanced?:boolean};
 
-export function AdvanceTime({town,finish}:Props){
+export function AdvanceTime({town,finish,saveStatus}:Props){
   const [open,setOpen]=useState(false);
   const [run,setRun]=useState<Run>();
   const choices=options(town);
   const blocked=open&&!run?pause(town):undefined;
   function stop(current:TownState,until:number,reason:string){
     const report=current===town?reason:reason+" · "+summary(town,current);
-    setRun({current,until,reason:report});
+    setRun({current,until,reason:report,advanced:current!==town});
     if(current!==town)finish(current,report);
   }
   useLayoutEffect(()=>{
@@ -33,6 +33,13 @@ export function AdvanceTime({town,finish}:Props){
     },60);
     return ()=>clearTimeout(timer);
   },[run]);
+  const running=!!run&&!run.reason;
+  useLayoutEffect(()=>{
+    if(!running)return;
+    const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=true;};
+    window.addEventListener("beforeunload",warn);
+    return ()=>window.removeEventListener("beforeunload",warn);
+  },[running]);
   function close(){
     if(run&&!run.reason)stop(run.current,run.until,"Stopped by you.");
     else {setRun(undefined);setOpen(false);}
@@ -51,6 +58,9 @@ export function AdvanceTime({town,finish}:Props){
             {!town.outings.length&&<p>No crews away.</p>}
             {choices.length===3&&<p>Season and year unlock after the Long Peace and a legacy choice.</p>}
           </>}
+        {running&&<p>Stop before leaving to save completed days.</p>}
+        {run?.advanced&&
+          <p role="status">{saveStatus}</p>}
         <button key={run?"progress":"cancel"} autoFocus={!!run} className="btn" onClick={close}>{run&&!run.reason?"Stop":"Close"}</button>
       </div>
     </Modal>,document.body)}
