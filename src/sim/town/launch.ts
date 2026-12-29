@@ -171,7 +171,7 @@ export function launch(
       : lairOf(orders)
         ? `${isSneaking(orders) ? "to sneak into" : "to take on what lives in"} ${ix.lair(lairOf(orders)!).name.replace(/^The /, "the ")}`
         : `for floor ${orders.targetFloor}`+(job?" · "+objectives[job].name:"");
-  news(t, `${called} set off ${goal}.${ride.lift?" Cage booked for "+ride.cost+" gold.":""} Expected back on day ${expected}.`);
+  news(t, `${called} set off ${goal}.${ride.lift?" Cage booked for "+ride.cost+" gold."+(ride.cageNote?" "+ride.cageNote+".":""):""} Expected back on day ${expected}.`);
   delete t.editedFor;
   delete t.restoreCrew;
   t.party = [];

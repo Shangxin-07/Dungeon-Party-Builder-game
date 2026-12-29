@@ -1041,3 +1041,37 @@ it("starts an old schedule's clock on load progress and resets it between loads"
   t.day++;freightDay(ix,t);
   expect(waitingDays(t)).toBe(1);
 });
+
+it("keeps hand freight on its quoted clock and checks weather again for the next scheduled load",()=>{
+  const t=charter();
+  t.day=6;
+  t.supplyPolicy={mode:"free",town:{},below:{}};
+  const cargo={planks:4};
+  expect(freightQuote(ix,t,"down","hand",cargo)).toMatchObject({days:2,gold:0});
+  const u=load(scheduleParts(ix,t,"hand"));
+  expect(u.foothold!.shipment!.daysLeft).toBe(2);
+  u.day++;
+  expect(freightQuote(ix,u,"down","hand",cargo).days).toBe(4);
+  freightDay(ix,u);
+  expect(u.foothold!.shipment!.daysLeft).toBe(1);
+  u.day++;
+  freightDay(ix,u);
+  expect(u.foothold!.stock!.planks).toBe(4);
+  expect(u.foothold!.shipment!.daysLeft).toBe(4);
+  expect(u.news.some(n=>n.text.includes("Blizzard")&&n.text.includes("Due day 12"))).toBe(true);
+});
+
+it("quotes and charges one discounted cage freight booking and honours the Lantern Relay",()=>{
+  const t=charter();
+  t.buildings["mine-cage"]=5;
+  t.day=152;
+  const cargo={planks:1};
+  expect(freightQuote(ix,t,"down","cage",cargo)).toMatchObject({days:1,gold:30});
+  const u=sendFreight(ix,t,"down","cage",cargo);
+  expect(u.gold).toBe(t.gold-30);
+  expect(u.cage?.trips).toBe(1);
+  t.day=335;
+  const q=freightQuote(ix,t,"down","hand",cargo);
+  expect(q.note).toContain("Lantern Relay");
+  expect(sendFreight(ix,t,"down","hand",cargo).foothold!.shipment!.daysLeft).toBe(2);
+});

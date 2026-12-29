@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Project handover
 
-**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14.1–5](docs/M14.5.md) records the baseline for [A Living World](docs/ROADMAP.md). [M14.6–10](docs/M14.10.md) adds dates and birthdays. Saves still use format 54.
+**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14.1–5](docs/M14.5.md) records the baseline for [A Living World](docs/ROADMAP.md). [M14.6–10](docs/M14.10.md) adds dates and birthdays. [M14.11–15](docs/M14.15.md) adds weather and annual trade days. Saves still use format 54.
 
 [Play the game](https://shangxin-07.github.io/Dungeon-Party-Builder-game/) · [Repository](https://github.com/Shangxin-07/Dungeon-Party-Builder-game) · [Running locally](README.md) · [Changelog](CHANGELOG.md) · [Design background](docs/DESIGN.md)
 
@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.11–15.** Add seasons, weather and annual events. Use the fixed calendar in [year.ts](src/sim/town/year.ts) and preserve the [day order](docs/M14.5.md). Explain travel or supply effects before departure and verify them against the actual report. Preserve birthdays, annual festivals, delayed service recognition and both endings. Leave accelerated time for M14.16–20.
+**Next proposed batch · M14.16–20.** Start with the [day order and interruption cases](docs/M14.5.md). Advance in ordinary single-day steps, with a stop before the player loses a decision. Keep the time controls interruptible, summarise routine work and check both endings. Scheduled deliveries must still use [conditions](src/sim/town/weather.ts) on their actual departure day.
 
 ## What the player is managing
 

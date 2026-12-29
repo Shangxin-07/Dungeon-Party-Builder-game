@@ -266,3 +266,10 @@
 }
 #after-stone :is(button,input),.service-board input[type=search]{min-height:44px;max-width:100%}
 #after-stone details[open] label {display:block;margin:.5rem 0}
+
+.season-forecast { padding:.7rem; background:#192633; border:1px solid #415365; border-radius:.6rem; }
+.season-forecast > strong { color:var(--gold); }
+.season-forecast summary { padding-top:.6rem; }
+.season-forecast ol { display:grid; gap:.4rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); list-style:none; padding:0; }
+.season-forecast li { padding:.55rem; background:#233545; border-radius:.4rem; }
+.season-forecast li:first-child { border-left:3px solid var(--gold); }

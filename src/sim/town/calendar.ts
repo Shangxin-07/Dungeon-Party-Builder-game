@@ -1,3 +1,4 @@
+import {conditions} from "./weather";
 import {note} from "../chronicle";
 import {fragment} from "./episodes";
 import {edit,news} from "./internal";
@@ -78,6 +79,8 @@ export function calendarMorning(t:TownState){
   const c=t.calendar??={entries:[]};
   c.checked=t.day;
   const day=t.day;
+  const {fair}=conditions(day);
+  if(fair)news(t,fair.title+" · "+fair.story+" Today only · "+fair.benefit+".","story");
   // Keep a week of birthdays separately from the 24 guild events. They
   // must never evict a delayed feast, change its speaker or interrupt travel.
   const recent=c.entries.filter(e=>e.title==="Birthdays"&&day-e.day<7);

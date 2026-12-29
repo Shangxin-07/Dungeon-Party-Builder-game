@@ -216,6 +216,7 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
       ". Search from day "+(window.due+1)+" if overdue."+
       (reserve.length?" Fit reserve now · "+reserve.map(h=>h.name).join(", ")+".":""));
   }
+  if(ride.lift&&ride.cageNote)reasons.push(ride.cageNote+" · included below.");
   if(ride.transfer)reasons.push("Change at floor 5 · second cage past floor "+ride.lift+" · "+transferFare+" gold included.");
   if(ride.reason)reasons.push("No transfer · "+ride.reason);
   if(walk&&floor===1&&ride.depth)reasons.push("Walking · no fare or winch wear.");

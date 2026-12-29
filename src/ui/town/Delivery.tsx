@@ -1,4 +1,5 @@
 import { materialWords,type TownState } from "../../sim/town";
+import { conditions } from "../../sim/town/weather";
 import { deliveryWait } from "../../sim/town/freight";
 import { freightBatches,nextDeparture,stalledDays,waitingDays } from "../../sim/town/freightPlan";
 import { serviceInterval,servicePrice,setCage } from "../../sim/town/cage";
@@ -20,7 +21,9 @@ export function Delivery({town,act}:{town:TownState;act:Act}){
       <div role="status">
         {days>=stalledDays&&<strong className="warn">No dispatch for {days} days. </strong>}
         {deliveryWait(ix,town)}
-        {departure&&<div>Next departure around day {departure} with current staff and supplies.</div>}
+        {departure&&<div>Next departure around day {departure} with current staff and supplies.
+          {plan.route==="hand"&&<> {conditions(departure).handNote} · due around day {departure+conditions(departure).handDays} if open.</>}
+        </div>}
       </div>
       {winch&&(town.damaged.includes("mine-cage")?
         <button className="btn" onClick={()=>showFold("buildings","building-mine-cage")}>Review Mine Cage repairs</button>:

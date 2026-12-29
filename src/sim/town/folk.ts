@@ -1,3 +1,4 @@
+import {conditions} from "./weather";
 import {dutyFor,duties,stationRoute} from "./stationDuties";
 import {qualified} from "./professions";
 import { residentDay, settleResidents, removeResident } from "./residents";
@@ -43,19 +44,21 @@ export function supplies(ix:Index,t:TownState){
 export function foodOrder(ix:Index,t:TownState){
   const rules=ix.lib.townsfolk;
   const amount=Math.min(t.folk.count*rules.eats*3,Math.max(0,rules.foodStore-t.folk.food));
-  const price=amount*rules.provisionPrice;
+  const {foodPercent,foodNote}=conditions(t.day);
+  const base=amount*rules.provisionPrice;
+  const price=Math.round(base*(100+foodPercent)/100);
   const block=t.camp||t.closed?"Guild unavailable":!standing(t,"market")?"Build or repair the Market":
     !amount?"No food needed":t.gold<price?"Need "+(price-t.gold)+" more gold":undefined;
-  return {amount,price,block};
+  return {amount,price,base,foodNote,block};
 }
 
 export function buyFood(ix:Index,town:TownState){
-  const {amount,price,block}=foodOrder(ix,town);
+  const {amount,price,base,foodNote,block}=foodOrder(ix,town);
   if(block)throw new TownError(block);
   const t=edit(town);
   book(t,"bought",-price);
   t.folk.food+=amount;
-  news(t,"The Market delivered "+amount+" food to the Cottages for "+price+" gold.","good");
+  news(t,"The Market delivered "+amount+" food to the Cottages for "+price+" gold."+(price!==base?" "+foodNote+".":""),"good");
   return t;
 }
 
