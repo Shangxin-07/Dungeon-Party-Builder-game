@@ -91,7 +91,7 @@ export function chapterAction(ix:Index,town:TownState,choice:ChapterAction){
   }else if(choice.kind==="pension"){
     const veteran=t.settlement?.retired.find(r=>r.hero.id===choice.id);
     if(c.way!=="mended"||!veteran||c.pensions.includes(choice.id)||t.gold<pension)throw new TownError("Pension unavailable.");
-    book(t,"settlements",-pension);
+    book(t,"settlements",-pension,"personal");
     credit(t,veteran.hero,pension);
     c.pensions.push(choice.id);
     const words={

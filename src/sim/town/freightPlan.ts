@@ -43,7 +43,7 @@ export function nextDeparture(ix:Index,t:TownState) {
   const quote=freightQuote(ix,t,"down",route,remaining);
   const target=Math.min(quote.limit,Object.values(remaining).reduce((s,n)=>s+n,0));
   if(storeStatus(ix,t).free<target)return;
-  const preview={...t,workshops:structuredClone(t.workshops),materials:{...t.materials},stash:[...t.stash]};
+  const preview={...t,economy:undefined,workshops:structuredClone(t.workshops),materials:{...t.materials},stash:[...t.stash]};
   const away=awaySet(t);
   for(let nights=0;nights<=365;nights++){
     const load=nextLoad(ix,preview,route,remaining);

@@ -104,7 +104,7 @@ export function bargain(ix:Index,t:TownState){
 export function sendOff(ix:Index,t:TownState){
   const r=objection(ix,t);
   if(r?.agreed){
-    book(t,"bought",-r.price);
+    book(t,"bought",-r.price,"personal");
     credit(t,r.h,r.price);
     news(t,r.h.name+" received "+r.price+" gold in danger pay.","story");
   }

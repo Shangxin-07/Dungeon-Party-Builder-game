@@ -13,7 +13,7 @@ export function buy(ix: Index, town: TownState, itemId: string): TownState {
   const price = buyPrice(ix.item(itemId));
   if (town.gold < price) throw new TownError("Not enough gold.");
   const t = edit(town);
-  book(t, "bought", -price);
+  book(t, "bought", -price,"trade");
   t.stash.push(itemId);
   return t;
 }
@@ -23,7 +23,7 @@ export function sell(ix: Index, town: TownState, itemId: string): TownState {
   takeFromStash(t, itemId);
   const history=recordItem(ix,t,ix.item(itemId),"From the store room");
   if(history)history.end={day:t.day,action:"Sold"};
-  book(t, "sold", sellPrice(ix, ix.item(itemId), haggler(ix, t).bonus));
+  book(t, "sold", sellPrice(ix, ix.item(itemId), haggler(ix, t).bonus),"trade");
   return t;
 }
 
@@ -84,7 +84,7 @@ export function restock(ix: Index, town: TownState, lines: readonly RestockLine[
     if (h.pack.length >= heroSheet(ix, h).derived.carrySlots)
       throw new TownError(`${h.name}'s pack is full.`);
     if (l.from === "store") takeFromStash(t, l.item);
-    else book(t, "bought", -buyPrice(ix.item(l.item)));
+    else book(t, "bought", -buyPrice(ix.item(l.item)),"trade");
     h.pack.push(l.item);
   }
   return t;

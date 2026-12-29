@@ -1,3 +1,4 @@
+import {economyDay} from "./economy";
 import {conditions} from "./weather";
 import {dutyFor,duties,stationRoute} from "./stationDuties";
 import {qualified} from "./professions";
@@ -56,7 +57,8 @@ export function buyFood(ix:Index,town:TownState){
   const {amount,price,base,foodNote,block}=foodOrder(ix,town);
   if(block)throw new TownError(block);
   const t=edit(town);
-  book(t,"bought",-price);
+  book(t,"bought",-price,"trade");
+  economyDay(t).bought+=amount;
   t.folk.food+=amount;
   news(t,"The Market delivered "+amount+" food to the Cottages for "+price+" gold."+(price!==base?" "+foodNote+".":""),"good");
   return t;
@@ -205,6 +207,11 @@ export function folkDay(ix: Index, t: TownState): void {
     news(t,"Emergency shelter opened. Restore the Cottages before the end of day "+leave+" to keep everyone.","bad");
   }
   const food=folk.food+grown-eaten;
+  const row=economyDay(t);
+  row.grown+=grown;
+  row.short+=Math.max(0,-food);
+  row.eaten+=Math.min(eaten,folk.food+grown);
+  row.overflow+=Math.max(0,food-rules.foodStore);
   folk.food=Math.min(rules.foodStore,Math.max(0,food));
   // Hunger and failed housing together cost at most one departure per night.
   if(folk.count&&(food<0||(leave!==undefined&&t.day>=leave))){
