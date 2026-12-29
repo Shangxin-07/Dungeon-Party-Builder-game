@@ -26,7 +26,7 @@ export async function folkChecks(page:Page,loadTown:(raw:string)=>Promise<void>)
     await panel.getByText(/7 grown · 7 eaten daily/).waitFor();
     await panel.getByRole("button",{name:"Buy 21 food · 42 gold"}).tap();
     await panel.getByText(/23\/40 food/).waitFor();
-    await panel.getByText(/Meet the settlers/).tap();
+    await panel.locator("summary").filter({hasText:/^Meet the settlers/}).tap();
     await panel.getByRole("button",{name:"Assign "+teacher.hero.name+" · Lookout"}).tap();
     await panel.getByLabel("Apprentice for "+teacher.hero.name).selectOption({index:1});
     await panel.getByRole("button",{name:/Teach .*watch captain/}).tap();
