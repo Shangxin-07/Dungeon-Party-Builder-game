@@ -21,6 +21,12 @@ export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>)
   assert(await shop.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
   await shop.getByText("End assignment").tap();
   await page.locator("#accounts-body").getByText(/Expected household fees/).waitFor({state:"detached"});
+  const enterprise=page.locator("#accounts-body details").filter({has:page.locator("summary").filter({hasText:"Local enterprises"})}).last();
+  await enterprise.locator("summary").first().tap();
+  await enterprise.getByRole("button",{name:"Fund for 180 gold"}).tap();
+  await enterprise.getByText(/Committed 180 gold/).waitFor();
+  await page.locator("#accounts-body").getByText(/Guaranteed contract receipts/).first().waitFor();
+  assert(await enterprise.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
   const roll=ix.item("bandages");
   retail(peaceful,roll,5);
   marketMorning(peaceful);
