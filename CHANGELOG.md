@@ -2,6 +2,11 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.1–5 · A Living World begins
+
+- We checked older campaigns, crews still underground and both endings across saves and reloads. Your year still lasts 365 days and your existing dates stay put.
+- We followed active and idle guilds for 100 days after each chapter. Wages, expedition rewards and the choice of legacy are unchanged.
+
 ## M13.251–255 · Closing the last watch
 
 - Queue planks and iron bands directly from scheduled freight. The quote protects town reserves and counts work already in line.
