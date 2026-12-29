@@ -134,6 +134,7 @@ export function setLamps(town:TownState,on:boolean) {
 // A booked ride has already paid for the lift. Only the station can hold up delivery.
 export function freightDay(ix:Index,t:TownState) {
   const station=t.foothold;
+  if(station?.delivery&&!station.shipment)station.delivery.waitingSince??=t.day-1;
   if(!station||(!station.delivery&&!station.shipment&&!station.construction)||!footholdStatus(ix,t).active)return;
   if(station.construction&&--station.construction.daysLeft<=0){
     const {facility}=station.construction;
@@ -162,6 +163,7 @@ export function freightDay(ix:Index,t:TownState) {
     for(const [id,n] of Object.entries(job.cargo))stock[id]=(stock[id]??0)+n;
   }
   delete station.shipment;
+  if(station.delivery)station.delivery.waitingSince=t.day;
   continueDelivery(ix,t);
   message(t,(job.direction==="up"?"Town":"Floor 5")+" received "+materialWords(ix,job.cargo)+".");
   news(t,(job.direction==="up"?"Town":"Floor 5")+" received "+materialWords(ix,job.cargo)+".","good");
@@ -216,7 +218,7 @@ export function scheduleParts(ix:Index,town:TownState,route:FreightRoute,project
   if(!next||paused||town.foothold?.delivery||town.foothold?.shipment||town.foothold?.construction||
      !units(missing)||units(missing)>free||!["hand","cage"].includes(route))throw new TownError("Cannot schedule this delivery.");
   const t=edit(town);
-  t.foothold!.delivery={route,remaining:missing};
+  t.foothold!.delivery={route,remaining:missing,waitingSince:t.day};
   t.foothold!.projectReserve={...next.materials};
   continueDelivery(ix,t);
   return t;

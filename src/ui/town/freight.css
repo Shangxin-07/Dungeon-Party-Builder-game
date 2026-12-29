@@ -37,3 +37,7 @@
 @media(min-width:2200px){
   .station-layout:has(figure){grid-template-columns:minmax(0,42rem) minmax(0,1fr);font-size:1.08em}
 }
+.scheduled-load {display:grid;gap:.65rem;padding:.8rem;border:1px solid #92784f;border-radius:.55rem;margin-block:.8rem}
+.scheduled-load > * {min-width:0;overflow-wrap:anywhere}
+.scheduled-load button {display:block;margin:.3rem 0}
+.scheduled-load > button:last-child {border-color:#b57365;color:#ffc3b4;margin-top:.55rem}

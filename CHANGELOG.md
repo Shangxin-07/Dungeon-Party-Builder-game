@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M13.251–255 · Closing the last watch
+
+- Queue planks and iron bands directly from scheduled freight. The quote protects town reserves and counts work already in line.
+- Service a worn winch from the delivery, see the next departure when predictable and get a reminder after seven days without dispatch.
+- Morning orders now show suspended footholds, cut supply lines and the landing’s attack and defence before a raid.
+- Find your permanent legacy above the Town status bar. Delivery controls have more space and the clerk now says “cracked ribs have healed”.
+- M13 closes with a review of both endings and 100 days beyond the epilogue. Veteran strength, raid values and expedition income stay unchanged.
+
 ## M13.250a–250z · Veterans, the foothold and life after the Emberstone
 
 - Veterans who stay on have personal goals beyond their first retirement target. Find them by name, hear different farewells and get fewer repeat favours.

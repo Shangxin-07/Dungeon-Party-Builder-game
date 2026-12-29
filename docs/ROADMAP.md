@@ -1,10 +1,20 @@
 # Dungeon Party Builder · Living roadmap
 
-**M13.250z · [Campaign follow-up and Tender trials](M13.250z.md)** · **M13.250 · [Final campaign review](M13.250.md)** · [Release checks](M13.245.md) · [What veteran crews cost](M13.240.md) · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md)
+**M13 closed · [M13.255 campaign review](M13.255.md)** · **M13.250z · [Campaign follow-up and Tender trials](M13.250z.md)** · **M13.250 · [Final campaign review](M13.250.md)** · [Release checks](M13.245.md) · [What veteran crews cost](M13.240.md) · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md)
 
 ## M13 · A Guild That Endures
 
 A guild should outlive its founders. Give veterans distinct careers, let the depths change how the guild operates and carry the consequences of decisions across generations of adventurers. A thousand days of play should still leave a responsive game and a recoverable history.
+
+### M13.251–255 · Complete · Closing review
+
+| M13 | Delivered |
+|---|---|
+| 251 | Manufacture the shortfall for scheduled freight, accounting for protected stock, existing orders, available inputs and queue space. |
+| 252 | Service the winch from scheduled freight. Forecast the next load at current staffing and flag seven days without a dispatch. |
+| 253 | Show suspension causes, landing danger and supply cuts in Morning orders with links to the relevant foothold section. |
+| 254 | Raise the legacy choice above the Town status bar, separate freight actions and correct injury grammar. |
+| 255 | Record the final campaign branches, both permanent choices and continued play. Close M13 without further combat or income adjustments. |
 
 ### M13.250a–250z · Campaign follow-up
 
@@ -732,6 +742,9 @@ Match seeds, duration and spending policies while varying one factor at a time. 
 | 175 | Compare 300–400 days of spending, raids and town management. |
 | 225 | Run matched 500–750 day campaigns with and without an outpost. |
 | 250 | Complete · [Mend through day 977 and Bind through day 791](M13.250.md), including both outcomes of the Kiln watch. |
+| 255 | Complete · [Final follow-up through day 785](M13.255.md). |
+
+**Carry into M14** · Peaceful town development, the economy of active and idle guilds, longer personal ambitions, recurring stories and generational play. Keep the peace after Mend and retain the rewards of training veteran crews.
 
 **Possible M14 work** · Rival guilds, regional politics, trade wars, a world map, playable generations, floors beyond ten, alternative starts and mod tools.
 

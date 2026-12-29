@@ -1,4 +1,5 @@
 import {opinion} from "../../sim/town/loyalty";
+import {LegacyNotice} from "./AfterStone";
 import {Foothold} from "./Foothold";
 import { branches } from "../../sim/town/specialisations";
 import {captive} from "../../sim/town/breach";
@@ -676,6 +677,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       <SheetAccess.Provider value={{ids:new Set(town.roster.map(h=>h.id)),open:id=>openSheet({id})}}>
       {saveWarning}
       <div className="town-top" hidden={!!watching}>
+        {home&&<LegacyNotice town={town}/>}
         <TownBar
           town={town}
           act={act}
@@ -695,7 +697,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           const notice=opinion(town,h.id).leavingOn;
           return notice?<button key={h.id} className="btn warn" onClick={()=>showFold("roster","roster-heading")}>{h.name} will leave on day {notice} if home with trust −15 or lower. Safe returns from floor 2 or deeper earn +3.</button>:null;
         })}
-        {(town.foothold?.raid||town.foothold?.cut)&&<button className="btn warn" onClick={()=>showFold("station","foothold")}>Old Delve · {town.foothold.raid?"Raid on night "+town.foothold.raid.due:town.foothold.stranded?.length?"Rescue needed":"Supply line cut"} · Review foothold</button>}
+        {!home&&(town.foothold?.raid||town.foothold?.cut)&&<button className="btn warn" onClick={()=>showFold("station","foothold")}>Old Delve · {town.foothold.raid?"Raid on night "+town.foothold.raid.due:town.foothold.stranded?.length?"Rescue needed":"Supply line cut"} · Review foothold</button>}
         {(!compact||urgentSafety)&&<Safety town={town} act={act} forecast={safetyWarning}/>}
         {compact&&needs.filter(n=>n.key==="lost").map(n=>
           <button key={n.key} className="btn warn" onClick={()=>showFold(n.fold,n.target)}>{n.text} · Review rescue</button>)}

@@ -1,6 +1,7 @@
+import {Delivery} from "./Delivery";
 import {Reserves} from "./Reserves";
 import {townReserve} from "../../sim/town/reserves";
-import {scheduleParts,nextLoad,deliveryWait} from "../../sim/town/freight";
+import {scheduleParts,nextLoad} from "../../sim/town/freight";
 import {servicePrice,setCage} from "../../sim/town/cage";
 import {spendingNote} from "../../sim/town/services";
 import {StationDuties} from "./StationDuties";
@@ -65,12 +66,7 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
     {logistics&&<>
     <h4>{store.name} · {used}/{store.capacity}</h4>
     <p>{free} free below{incoming?" · "+incoming+" reserved for delivery":""}</p>
-    {plan&&<p role="status">Scheduled · {materialWords(ix,plan.remaining)} · {plan.route==="hand"?"on foot":"by cage"}.
-      {!job&&<> {deliveryWait(ix,town)} <button className="link" onClick={()=>{
-        const panel=document.querySelector<HTMLDetailsElement>("#foothold .parts-policy");
-        if(panel){panel.open=true;panel.querySelector("summary")?.focus();panel.scrollIntoView({block:"center"});}
-      }}>Review supply reserves</button></>}
-      <button className="btn" onClick={()=>act(t=>({...t,foothold:{...t.foothold!,delivery:undefined,projectReserve:undefined}}))}>Cancel future loads</button></p>}
+    {plan&&<Delivery town={town} act={act}/>}
     {!plan&&station.projectReserve&&<button className="btn" onClick={()=>act(t=>({...t,foothold:{...t.foothold!,projectReserve:undefined}}))}>Release project reserves · {materialWords(ix,station.projectReserve)}</button>}
     <table className="freight-goods" aria-label="Supplies in town and below">
       <thead><tr><th scope="col">Supplies</th><th scope="col">Town</th><th scope="col">Below</th>{!job&&<th scope="col">Load</th>}</tr></thead>
@@ -99,9 +95,9 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
       <p>{q.count}/{q.limit} loaded · {q.gold} gold · {count(q.days)}
         {route==="cage"&&" · Uses one winch trip. The shaft is in use tonight."}</p>
       {usesReserve&&<p className="warn">Uses protected supplies. Check reserves before sending.</p>}
-      {q.blocked==="Winch needs service"&&<button className="btn" disabled={town.gold<servicePrice(town)} onClick={()=>act(t=>setCage(t,"service"))}>Service winch · {servicePrice(town)} gold</button>}
+      {!plan&&q.blocked==="Winch needs service"&&<button className="btn" disabled={town.gold<servicePrice(town)} onClick={()=>act(t=>setCage(t,"service"))}>Service winch · {servicePrice(town)} gold</button>}
       <button className="btn" disabled={!!q.blocked||!!plan} onClick={dispatch}>Send to {destination}</button>
-      {q.blocked&&<p className="small" role="status">{q.blocked}</p>}
+      {!plan&&q.blocked&&<p className="small" role="status">{q.blocked}</p>}
     </>}
     <Reserves town={town} act={act}/>
     </>}
