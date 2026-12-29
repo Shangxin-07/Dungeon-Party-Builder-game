@@ -18,6 +18,25 @@ export async function calendarChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   };
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const){
     await page.setViewportSize({width,height});
+    const early=autoStart(ix,newTown(ix,heroNames,4));
+    await loadTown(exportSave(early,new Date(0)));
+    const advance=page.getByRole("button",{name:"Advance time",exact:true});
+    await advance.tap();
+    const dialog=page.getByRole("alertdialog",{name:"Advance time"});
+    assert(await dialog.getByText("Next return",{exact:true}).isDisabled());
+    assert(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    if(width===768){
+      await dialog.getByText("Next decision",{exact:true}).tap();
+      await dialog.getByText("Stop",{exact:true}).dispatchEvent("click");
+      await dialog.getByText(/Stopped by you/).waitFor();
+    }
+    if(width===390){
+      await dialog.getByText("One week",{exact:true}).tap();
+      await dialog.getByText(/Review household safety/).waitFor();
+      assert.match(await dialog.innerText(),/Days 1–6/);
+    }
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({state:"hidden"});
     await loadTown(save);
     assert.match(await page.locator(".town-resources .campaign-date").innerText(),/31 Dec · Year 1/);
     await page.locator(".town-resources").getByRole("button",{name:/Winter ·/}).tap();
