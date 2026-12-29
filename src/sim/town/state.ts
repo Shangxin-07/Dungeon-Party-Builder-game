@@ -419,6 +419,7 @@ export interface TownState {
   news: News[];
   /** The last few weeks of gold in and out, by day and kind. */
   ledger: LedgerLine[];
+  demand?:import("./demand").Demand;
   businesses?: import("./localWork").Business[];
   economy?: import("./economy").EconomyDay[];
   /** Recruits the guild can still sign for nothing (the starting heroes). */

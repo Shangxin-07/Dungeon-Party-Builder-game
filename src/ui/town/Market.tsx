@@ -1,3 +1,4 @@
+import {sector,sectors,priceChange} from "../../sim/town/demand";
 import {StoredHistory} from "./ItemHistory";
 import {historyKey} from "../../sim/town/itemHistory";
 import {askConfirm} from "../Confirm";
@@ -26,6 +27,22 @@ import {
 import { ix } from "../game";
 import { describeItem, tally, type Act } from "./shared";
 
+function MarketReport({town}:{town:TownState}){
+  return <details className="guild-plan">
+    <summary>Local demand · day {town.day}</summary>
+    <p>Prices hold until morning. Each purchase adds one unit of demand and each store-room sale supplies one. A completed household shift adds two. One unit of yesterday’s imbalance clears each night.</p>
+    <p>Each remaining unit moves the base price 5%, from 10% below to 25% above. Prices round to whole gold. Even with haggling, resale cannot beat the lowest shop price. Pit loot and food use separate rates.</p>
+    {sectors.map(key=>{
+      const row=town.demand?.[key];
+      const change=(row?.pressure??0)*5;
+      return <p key={key}><strong>{key} · {change>0?"Shortage +"+change+"%":change<0?"Surplus "+change+"%":"Balanced"}</strong>
+        {row&&<><br/>At opening · carried {row.carry}, bought {row.bought}, work {row.work}, supplied {row.sold}
+          <br/>Today · bought {row.today.bought}, supplied {row.today.sold}</>}
+      </p>;
+    })}
+  </details>;
+}
+
 export function Market({ town, act }: { town: TownState; act: Act }) {
   const lastTrade = useRef<HTMLButtonElement | null>(null);
   const balance = useRef<HTMLParagraphElement>(null);
@@ -42,7 +59,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
   return (
     <Fold id="market" title="Market" summary={`${town.stash.length} in the store room`}>
       <p className="small">
-        The Market pays{" "}
+        {town.afterStone?.finish?"Base rates · ":"The Market pays "}
         <strong>
           {Math.round(marketRate(ix, ix.lib.town.haulRate + fenced / 100, haggle.bonus) * 100)}%
         </strong>{" "}
@@ -64,6 +81,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
       </p>
       {!town.camp && !!town.buildings.blacksmith && !town.damaged.includes("blacksmith") &&
         <button className="link" onClick={() => showFold("workshops", "reforge")}>Reforge, repair or enchant at the Blacksmith</button>}
+      {town.afterStone?.finish&&<MarketReport town={town}/>}
       <p ref={balance} role="status" aria-atomic="true" tabIndex={-1}>
         Market · {town.gold} gold remaining · {town.stash.length} {town.stash.length === 1 ? "item" : "items"} in store
       </p>
@@ -76,12 +94,14 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
             <tbody>
               {stock.map((id) => {
                 const item = ix.item(id);
-                const price = buyPrice(item);
+                const price = buyPrice(item,town);
+                const change=priceChange(town,item);
                 return (
                   <tr key={id}>
                     <td>
                       <ItemIcon id={id} size={24} />
                       {item.name}
+                      {!!change&&<div className="small">{sector(item)} · {change>0?"+":""}{change}% · base {item.value} gold</div>}
                       <div className="muted small">{describeItem(item)}</div>
                     </td>
                     <td className="num">{price}</td>
@@ -120,6 +140,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                         <ItemIcon id={id} size={24} />
                         {item.name}
                         {n > 1 ? ` ×${n}` : ""}
+                        {town.afterStone?.finish&&sector(item)&&<div className="small">{sector(item)} · {priceChange(town,item)>0?"+":""}{priceChange(town,item)}% · base {item.value} gold</div>}
                         <StoredHistory town={town} id={id}/>
                         <div className="muted small">{describeItem(item)}</div>
                       </td>
@@ -127,10 +148,10 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                         <button
                           type="button"
                           className="btn"
-                          aria-label={`Sell for ${sellPrice(ix, item, haggle.bonus)} gold · ${item.name}`}
+                          aria-label={`Sell for ${sellPrice(ix, item, haggle.bonus,town)} gold · ${item.name}`}
                           onClick={()=>dispose("Sell")}
                         >
-                          Sell for {sellPrice(ix, item, haggle.bonus)}
+                          Sell for {sellPrice(ix, item, haggle.bonus,town)}
                         </button>
                         {salvage ? (
                           <>

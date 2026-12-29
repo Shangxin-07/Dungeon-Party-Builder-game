@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.36–40 · Local Market prices
+
+- After either chapter, open Local demand in the Market to see why prices moved for supplies, arms, armour and charms. Purchases and household work raise demand. Selling from the store room helps relieve shortages.
+- Prices hold for the day. Tomorrow’s quotes can range from 10% below to 25% above list price. A shortage raises the price but keeps the item available.
+- Crew equipment, automatic orders and personal purchases use the same daily prices. The Market caps resale offers so buying low and immediately selling back, or waiting for a shortage, cannot turn a profit.
+
 ## M14.31–35 · Work close to home
 
 - After the Long Peace or the Kiln watch, open The books → Household businesses. Choose guarding, surveying, enchanting, teaching or healing and assign a qualified hero to a local household.

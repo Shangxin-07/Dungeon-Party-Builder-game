@@ -1,3 +1,4 @@
+import {priceChange} from "./demand";
 import {stairWatch} from "./stationDuties";
 import {qualified} from "./professions";
 import { active as specialised } from "./specialisations";
@@ -311,7 +312,10 @@ export function shopStock(ix: Index, town: TownState): string[] {
   });
 }
 
-export const buyPrice = (item: ItemDef) => item.value;
+export function buyPrice(item:ItemDef,t?:TownState){
+  const change=priceChange(t,item);
+  return change?Math.max(1,Math.round(item.value*(100+change)/100)):item.value;
+}
 
 /**
  * The guild's best haggler (M6): whoever in town gets the Market to pay most,
@@ -362,8 +366,13 @@ export const haulPrice = (ix: Index, itemId: string, value: number, bonus = 0, f
     ? value
     : Math.max(1, Math.floor(value * marketRate(ix, ix.lib.town.haulRate + fenced / 100, bonus)));
 
-export const sellPrice = (ix: Index, item: ItemDef, bonus = 0) =>
-  Math.max(1, Math.floor(item.value * marketRate(ix, ix.lib.town.sellRate, bonus)));
+export function sellPrice(ix:Index,item:ItemDef,bonus=0,t?:TownState){
+  const rate=marketRate(ix,ix.lib.town.sellRate,bonus);
+  // Even a master haggler cannot beat the cheapest possible retail quote.
+  const change=priceChange(t,item);
+  const value=change?Math.min(item.value*0.9,item.value*rate*(100+change)/100):item.value*rate;
+  return Math.max(1,Math.floor(value));
+}
 
 const listAnd = (xs: readonly string[]) =>
   xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : (xs[0] ?? "");

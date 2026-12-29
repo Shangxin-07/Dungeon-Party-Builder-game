@@ -44,7 +44,7 @@ export function insolvency(ix: Index, t: TownState) {
   if (t.closed || t.outings.length || t.freeHires || t.haul.length ||
       t.roster.some(h => !h.porter) || t.gold >= ix.lib.town.hireCost) return;
   const bonus = haggler(ix, t).bonus;
-  const stores = t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus), 0);
+  const stores = t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus,t), 0);
   const short = ix.lib.town.hireCost - stores - t.gold;
   if (short <= 0) return;
   return { stores, short, available: t.volunteersDay === undefined && rosterSize(ix,t) - t.roster.length >= 2 };

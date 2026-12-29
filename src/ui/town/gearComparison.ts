@@ -32,7 +32,7 @@ export function gearOptions(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
   if(!t.camp)for(const id of shopStock(ix,t)){
     const item=ix.item(id);
     if(item.slot!==slot||id===old||spare.includes(id))continue;
-    const gold=buyPrice(item);
+    const gold=buyPrice(item,t);
     choices.push({itemId:id,label:"Buy & equip · "+item.name,gold,
       blocked:gold>t.gold?"Short of "+(gold-t.gold)+" gold":undefined,
       apply:town=>buyAndEquip(ix,town,h.id,id)});
@@ -142,7 +142,7 @@ export function weaponChoices(ix:Index,t:TownState,h:Hero) {
     b.gain-a.gain||b.other-a.other||b.accuracy-a.accuracy||a.gold-b.gold;
   const stash=new Set(t.stash);
   const stored=[...stash].flatMap(id=>compare(id,0)).sort(rank)[0];
-  const market=shopStock(ix,t).flatMap(id=>stash.has(id)?[]:compare(id,buyPrice(ix.item(id))))
+  const market=shopStock(ix,t).flatMap(id=>stash.has(id)?[]:compare(id,buyPrice(ix.item(id),t)))
     .filter(o=>!stored||rank(o,stored)<0).sort(rank);
   const offer=market.find(o=>o.gold<=t.gold)??market.sort((a,b)=>a.gold-b.gold)[0];
   return [stored,offer].flatMap(o=>{

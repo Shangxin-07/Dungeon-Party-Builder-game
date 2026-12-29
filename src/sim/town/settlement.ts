@@ -1,3 +1,4 @@
+import {retail} from "./demand";
 import {economyDay} from "./economy";
 import {formerMail,type Pupil} from "./succession";
 import {milestone,togetherAgain} from "./bondHistory";
@@ -158,12 +159,13 @@ export function spend(ix:Index,t:TownState,h:Hero){
   for(const id of ix.cls(h.classId).startingKit){
     const item=ix.item(id),slot=EQUIP_SLOTS.find(k=>k===item.slot);
     if(!slot||h.equipment[slot]||!stock.includes(id)||slot==="offhand"||
-       (slot==="weapon"&&h.equipment.offhand)||!buyPrice(item)||buyPrice(item)>gold)continue;
-    economyDay(t).kit+=buyPrice(item);
-    credit(t,h,-buyPrice(item));
+       (slot==="weapon"&&h.equipment.offhand)||!buyPrice(item,t)||buyPrice(item,t)>gold)continue;
+    retail(t,item);
+    economyDay(t).kit+=buyPrice(item,t);
+    credit(t,h,-buyPrice(item,t));
     h.equipment[slot]=id;
     if(slot==="weapon")positionScout(ix,h);
-    memory(t,h,"My own kit","I spent "+buyPrice(item)+" of my own gold on "+item.name+".");
+    memory(t,h,"My own kit","I spent "+buyPrice(item,t)+" of my own gold on "+item.name+".");
     return;
   }
   if(gold<8)return;

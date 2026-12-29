@@ -22,7 +22,7 @@ function Shop({town,act,row}:Props&{row:ReturnType<typeof businesses>[number]}){
       <label>Work <select className="btn" value={job} onChange={e=>setJob(Number(e.target.value))}>
         {jobs.map((j,i)=><option key={j.name} value={i}>{j.name} · {j.stat} 10+</option>)}
       </select></label>
-      <p>{jobs[job]!.client} · {jobs[job]!.task}</p>
+      <p>{jobs[job]!.client} · {jobs[job]!.task} · +2 {jobs[job]!.demand} demand tomorrow per shift</p>
       <label>Daily worker <select style={{maxWidth:"100%"}} className="btn" value={order?.job===job&&ready?worker.id:""}
         onChange={e=>act(t=>localOrder(t,home,e.target.value,job))}>
         <option value="" disabled>{eligible.length?"Choose a hero":"Nobody available"}</option>

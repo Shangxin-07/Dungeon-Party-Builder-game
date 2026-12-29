@@ -1,3 +1,4 @@
+import {retail} from "./demand";
 import {carryItem,historyKey} from "./itemHistory";
 /**
  * Kitting heroes out: equipping, packing and formation rows.
@@ -70,8 +71,9 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, only?: "
     if (!wearable && h.pack.length >= heroSheet(ix, h).derived.carrySlots) continue;
     if (!t.stash.includes(id)) {
       // Nothing is bought at the mining camp: its gold is for the build.
-      if (!buy || t.camp || !stock.includes(id) || t.gold - kitReserve(ix,t) < buyPrice(item)) continue;
-      book(t, "bought", -buyPrice(item),"trade");
+      if (!buy || t.camp || !stock.includes(id) || t.gold - kitReserve(ix,t) < buyPrice(item,t)) continue;
+      book(t, "bought", -buyPrice(item,t),"trade");
+      retail(t,item);
       t.stash.push(id);
     }
     if (wearable) equipFromStash(ix, t, h, id, slot);
@@ -191,9 +193,10 @@ export function shopUpgrade(ix: Index, town: TownState, heroId: string, slot: Eq
 export function buyAndEquip(ix: Index, town: TownState, heroId: string, itemId: string): TownState {
   const item = ix.item(itemId);
   if (!shopStock(ix, town).includes(itemId)) throw new TownError("The Market doesn't sell that.");
-  if (town.gold < buyPrice(item)) throw new TownError("Not enough gold.");
+  if (town.gold < buyPrice(item,town)) throw new TownError("Not enough gold.");
   const t = edit(town);
-  book(t, "bought", -buyPrice(item),"trade");
+  book(t, "bought", -buyPrice(item,t),"trade");
+  retail(t,item);
   t.stash.push(itemId);
   return equipFromStash(ix, t, hero(t, heroId), itemId, item.slot as EquipSlot);
 }
