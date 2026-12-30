@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.95** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.100** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.96–100.** Review ten years of recurring stories across households. Follow a child from the pageant through a setback, scholarship and graduation. Compare granted, deferred and refused leave and check for repeated dialogue. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.101–105.** Introduce gradual ageing, changing capabilities and mentorship. Give veterans individual signs of age and keep retirement voluntary. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -49,15 +49,15 @@ The prototype uses camp at 0–24 residents, hamlet at 25–74, village at 75–
 | 66–70 | **Complete** · [Civic projects](M14.70.md) give each grant a permanent choice of trade school, hospital, theatre, aqueduct or public baths. | Teaching, injury recovery, morale, garden yields and bath prices change while housing and work sites remain intact. |
 | 71–75 | **Complete** · [District streets](M14.75.md) show growing neighbourhoods with direct links to land, housing, jobs and civic projects. | Exercise trading, fortified and scholarly cities at six sizes, including keyboard and touch navigation. |
 
-### M14.76–100 · Personal lives
+### M14.76–100 · Personal lives · Complete
 
-| M14 | Proposed work | Check |
+| M14 | Work | Check |
 |---|---|---|
 | 76–80 | **Complete** · [Personal ambitions](M14.80.md) cover a room, back pay, classes, shop work, scholarship and leaving adventuring. | Interrupted goals keep their progress through new priorities, reloads and optional retirement. |
 | 81–85 | **Complete** · [Social circles](M14.85.md) connect crews through shared friends, visits and household work. | Remember shared evenings and time apart. Preserve real expedition counts and existing truce rules. |
 | 86–90 | **Complete** · [Adult relationships](M14.90.md) can lead to partnership, marriage or separation. | Both adults choose independently and share one dated history through absence, loss and reload. |
 | 91–95 | **Complete** · [Family and childhood](M14.95.md) tracks school memories, guardianship, adoption and extended family. | Letters reflect the current carer at delivery. Preserve earlier letters and parent identities through rescue and resurrection. |
-| 96–100 | Test ten years of recurring stories and repeated dialogue across households. | Follow one child from a pageant through setbacks, a scholarship and graduation. Compare granted, deferred and refused leave. |
+| 96–100 | **Complete** · [Ten years of family stories](M14.100.md) compares granted, deferred and missed leave across four households after each ending. | Follow a child from the pageant to graduation. Keep invitations after early hiring and reduce repeated dialogue across households. |
 
 ### M14.101–125 · Generations and inheritance
 

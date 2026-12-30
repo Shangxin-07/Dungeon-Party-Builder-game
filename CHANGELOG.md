@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.96–100 · A seat at graduation
+
+- A grown child who joins the guild before the graduation invitation can still ask their sponsor to attend. The visit to hang the certificate can follow them into guild life too.
+- Graduates remember waiting for leave, seeing a familiar face or looking out at an empty seat. A scholarship letter can turn up inside the graduation programme.
+- Nine new pastimes include working the waves at a puppet show, racing for a pie and telling a ghost story at the inn. A child’s first pageant keeps its place in the rotation.
+- Friends remember earlier invitations, even years later. Once you’ve sat for someone’s first portrait, they might ask to paint your hands.
+
 ## M14.91–95 · Both names in the book
 
 - Open **Relationships → Family** or the town directory to see who cares for a child and read their family history.

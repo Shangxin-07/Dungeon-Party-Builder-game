@@ -1,3 +1,4 @@
+import {rememberGraduation} from "./generations";
 import {child,childLetter,updateCare} from "./childCare";
 import {seeCivilian} from "./social";
 import {availableContact,planTitle,recordPlan} from "./lifePlans";
@@ -87,9 +88,15 @@ export function needWords(h:Hero,q:Need,t?:TownState) {
     (days<trips[q.kind].days||q.plan&&days===1?" In town · one day off.":" Away "+days+(days===1?" day.":" days."));
 }
 export function blocked(t:TownState,h:Hero,kind:Purpose){
-  if(t.camp||h.untrained||!readyAtHome(h,awaySet(t)))return "Needs to be fit and home";
+  const away=awaySet(t);
+  if(t.camp||h.untrained||!readyAtHome(h,away))return "Needs to be fit and home";
   const q=pendingLeave(t).find(x=>x.id===h.id);
-  if(q?.id===h.id)return q.kind===kind?undefined:"Answer the current request first";
+  if(q){
+    if(q.kind!==kind)return "Answer the current request first";
+    const person=q.personId?t.people?.[q.personId]:undefined;
+    if(person?.joined&&child(person)&&away.has(person.id))return "Waiting for "+person.name+" to come home.";
+    return;
+  }
   if(kind==="exam"&&fullyQualified(t,h))return "All qualifications earned";
   const last=t.personal?.visits[h.id]?.[kind];
   const wait=kind==="family"?60:24;
@@ -143,9 +150,17 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
   const record=t.records[h.id];
   const quiet=r.kind==="family"&&!r.relative;
   if(r.recovery)finishRecovery(t,h.id,r.recovery,true);
-  const words=r.recovery?.home ?? (quiet?"For three mornings I woke up to the smell of bread instead of lamp oil.":line(r,1,t));
+  let words=r.recovery?.home ?? (quiet?"For three mornings I woke up to the smell of bread instead of lamp oil.":line(r,1,t));
   const entry=r.requestDay!==undefined?p.requests?.[h.id]?.find(v=>v.day===r.requestDay):r.asked?active(p,h.id):undefined;
-  if(entry){entry.returned=t.day;entry.report=words;}
+  if(entry){
+    if(entry.deferred&&entry.storyId==="pageant-tree"){
+      if(entry.follow?.event==="graduation")words+=" They kept a seat for me while I waited for leave.";
+      else if(!entry.encore&&!entry.follow)words+=" The ticket was soft at the folds by the time you said yes.";
+    }
+    entry.returned=t.day;
+    entry.report=words;
+    rememberGraduation(t,entry);
+  }
   if(record&&!quiet&&!r.recovery){
     if(r.kind==="exam"&&!record.qualifications?.includes(r.scene??0))
       (record.qualifications??=[]).push(r.scene??0);
@@ -199,6 +214,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
     "You piece of shit. I even asked nicely. My "+q.relative+" died while you kept me here. I didn’t get to say goodbye."):
     line(q,2,t);
   if(entry)entry.report=words;
+  rememberGraduation(t,entry);
   nudgeMorale(ix,h,death?-10:-4,reason,t.day);
   wordSpreads(t,h.id,death?-2:-1,h.name+" · "+reason);
   speak(t,h,death?"A letter edged in black":"Too late",words+" Trust in you "+m.score+".",true);
@@ -264,6 +280,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
       if(entry?.plan&&entry.personId&&!availableContact(t,entry.personId))continue;
       const person=entry?.personId?t.people?.[entry.personId]:undefined;
       if(person&&child(person)){
+        if(person.joined&&!t.roster.some(x=>x.id===person.id))continue;
         updateCare(t,person);
         const words=childLetter(t,person,letter.words);
         if(!words)continue;
@@ -276,12 +293,13 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   for(const q of pendingLeave(t)){
     const h=t.roster.find(x=>x.id===q.id);
     const person=q.personId?t.people?.[q.personId]:undefined;
-    if(!h||(person?.absence&&child(person))||(q.plan&&q.personId&&!availableContact(t,q.personId))){
+    const unavailable=person&&child(person)&&(person.absence||(person.joined&&!t.roster.some(x=>x.id===person.id)));
+    if(!h||unavailable||(q.plan&&q.personId&&!availableContact(t,q.personId))){
       closeRequest(p,q.id,"cancelled");
       if(q.relative)markKin(t,q.id,q.relative,"unconfirmed");
       clearNeed(t,p,q,true);
     }
-    else if(h.injuries.length||h.condition!=="ok")q.due++;
+    else if(h.injuries.length||h.condition!=="ok"||(person?.joined&&child(person)&&away.has(person.id)))q.due++;
     else if(t.day>q.due)miss(ix,t,h,q);
     else if(q.due===t.day)news(t,h.name+" · Last day for leave. "+needWords(h,q,t),"bad");
   }

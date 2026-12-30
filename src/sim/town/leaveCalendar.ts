@@ -31,10 +31,13 @@ export function nextScene(t: TownState, h: Hero, kind: Purpose) {
       counts["origin-day/" + at] = 1;
       return at;
     }
-    const shared = origins.length + draw(t, "leave-pastime", size - origins.length);
-    if (shared === pageant && sawPageant(t, h.id))
-      return origins.length + ((shared - origins.length + 1) % (size - origins.length));
-    return shared;
+    // Preserve the original four-card draw for the pageant. Already seen
+    // pageants now draw from the common pool instead of always sending
+    // somebody skating. Extra pastimes cannot crowd out the child's debut.
+    if (origins.length + draw(t, "leave-pastime", 4) === pageant && !sawPageant(t, h.id))
+      return pageant;
+    const shared = origins.length + draw(t, "shared-pastime", size - origins.length - 1);
+    return shared < pageant ? shared : shared + 1;
   }
   const index = draw(t, "leave-" + kind, size);
   if (kind === "friend") {

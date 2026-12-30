@@ -59,7 +59,12 @@ export function line(
     "I heard the little bell come in late. I knew exactly where I’d have been standing.",
     "They’ve sent me the ribbon from the little bell. I tied it round my wrist."
   ][i]!;
-  if(q.follow)return followWords(q.follow,name??"My friend",i);
+  if(q.follow){
+    const words=followWords(q.follow,name??"My friend",i);
+    if(i===0&&q.follow.event==="graduation"&&person?.care?.some(e=>e.kind==="scholarship"))
+      return words+" They’ve tucked the scholarship letter inside the programme.";
+    return words;
+  }
   const parent = person?.parent ? t?.people?.[person.parent]?.name : undefined;
   if (q.encore && name)
     return [
