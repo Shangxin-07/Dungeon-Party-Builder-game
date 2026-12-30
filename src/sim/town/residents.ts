@@ -1,3 +1,4 @@
+import {teachingRate} from "./civic";
 import {receiveFood} from "./districts";
 import {dutyFor,duties} from "./stationDuties";
 import {canTeach, lessonsNeeded, qualified, serviceInterval, trades} from "./professions";
@@ -56,7 +57,7 @@ export function residentDay(ix:Index,t:TownState) {
     const teacher=locals.find(x=>x.hero.id===mentor);
     if(!teacher || teacher.job!==job || !working.has(mentor) || !qualified(teacher,job))continue;
     const lessons=pupil.lessons??={};
-    lessons[job]=Math.min(lessonsNeeded,(lessons[job]??0)+1);
+    lessons[job]=Math.min(lessonsNeeded,(lessons[job]??0)+teachingRate(t));
     if(lessons[job]>=lessonsNeeded){
       delete pupil.training;
       news(t,teacher.hero.name+" signed off "+pupil.hero.name+"’s apprenticeship · "+ambition(job)+". Available for work.","good");

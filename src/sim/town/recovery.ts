@@ -1,3 +1,4 @@
+import {hasCivic} from "./civic";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { awaySet, healingNights, maxHp, standing } from "./read";
@@ -46,7 +47,8 @@ function treated(ix: Index, h: Hero, kind: Care, level: number) {
 // an unavailable patient or let two options bypass the daily building limit.
 export function recoveryQuote(ix: Index, t: TownState, kind: Care, id = "") {
   const rule = treatments[kind];
-  const { slot, price, building } = rule;
+  const { slot, building } = rule;
+  const price=rule.price-(kind==="bath"&&hasCivic(t,"baths")?10:0);
   const level = t.buildings[building] ?? 0;
   const home = atHome(t);
   const changes = home
@@ -89,6 +91,7 @@ export function recoveryQuote(ix: Index, t: TownState, kind: Care, id = "") {
   });
   return {
     ...rule,
+    price,
     kind,
     id,
     changes,

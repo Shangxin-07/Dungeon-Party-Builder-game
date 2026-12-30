@@ -41,7 +41,7 @@ export async function folkChecks(page:Page,loadTown:(raw:string)=>Promise<void>)
   }
   const peace=timeFixture("mended");
   Object.assign(peace.buildings,{cottages:1,farm:1});
-  Object.assign(peace.materials,{planks:4,timber:4});
+  Object.assign(peace.materials,{planks:10,timber:8});
   peace.folk={count:1,food:10,jobs:{}};
   settleResidents(ix,peace);
   delete peace.economy;
@@ -56,6 +56,11 @@ export async function folkChecks(page:Page,loadTown:(raw:string)=>Promise<void>)
   await panel.getByRole("button",{name:"Build Granary · 180 gold"}).tap();
   await panel.getByText("Granary · Mill Lane",{exact:true}).waitFor();
   await panel.getByText(/10\/80 food/).waitFor();
+  await panel.getByText("Civic projects · 0/1 funded").tap();
+  await panel.getByRole("button",{name:"Review Trade school"}).tap();
+  await panel.getByRole("button",{name:"Fund Trade school · 350 gold"}).tap();
+  await panel.getByText("Trade school · Mill Lane",{exact:true}).waitFor();
+  assert(await panel.getByRole("button",{name:"Review Hospital"}).isDisabled());
   await panel.getByText(/Neighbourhoods · 1 open/).tap();
   await panel.getByRole("button",{name:/Upgrade Mill Lane · 120 gold/}).tap();
   await panel.getByText("Mill Lane · Comfortable",{exact:true}).waitFor();
