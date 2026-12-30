@@ -11,18 +11,25 @@ const ranks=[
 ] as const;
 
 // Capacity is cumulative. Cottage settlers and named families already have homes.
-const grants=[
+export const grants=[
   {name:"Mill Lane",capacity:25,level:1,cost:100},
   {name:"River Bank",capacity:75,level:1,cost:250},
   {name:"East Fields",capacity:200,level:2,cost:600},
   {name:"High Road",capacity:500,level:2,cost:1200},
   {name:"Outer Ward",capacity:1000,level:3,cost:2400}
 ] as const;
-export type Land={grants:number;population:number};
+export const housingTiers=[
+  {name:"Basic",doors:2,cost:0},
+  {name:"Comfortable",doors:4,cost:120},
+  {name:"Spacious",doors:6,cost:240}
+] as const;
+export type Land={grants:number;population:number;quality?:number[]};
 
 export function validLand(t:TownState){
   const land=t.land;
   if(land===undefined)return true;
+  if(land?.quality!==undefined&&(!Array.isArray(land.quality)||land.quality.length>land.grants||
+    !land.quality.every(q=>Number.isInteger(q)&&q>=0&&q<housingTiers.length)))return false;
   return !!land&&!!t.afterStone?.finish&&Number.isInteger(land.grants)&&
     land.grants>=1&&land.grants<=grants.length&&Number.isInteger(land.population)&&
     land.population>=0&&land.population<=grants[land.grants-1]!.capacity;
@@ -33,16 +40,20 @@ export function rankFor(total:number){
   return {rank:ranks[i<0?ranks.length-1:i-1]!,next:i<0?undefined:ranks[i]};
 }
 
-export function census(t:TownState){
+export function localPeople(t:TownState){
   const excluded=new Set(t.roster.map(h=>h.id));
   for(const r of t.folk.residents??[])excluded.add(r.hero.id);
-  const locals=new Set<string>();
-  for(const {id,life,status} of residents(t)){
+  const locals=new Map<string,{name:string;home:string}>();
+  for(const {id,name,life,status} of residents(t)){
     const p=t.people?.[id];
     if((status==="alive"||status==="dying")&&t.homes?.[life.home]?.local&&
-      !excluded.has(id)&&!p?.absence&&!p?.joined)locals.add(id);
+      !excluded.has(id)&&!p?.absence&&!p?.joined)locals.set(id,{name,home:life.home});
   }
-  const named=locals.size,settlers=t.folk.count,outer=t.land?.population??0;
+  return locals;
+}
+
+export function census(t:TownState){
+  const named=localPeople(t).size,settlers=t.folk.count,outer=t.land?.population??0;
   const total=named+settlers+outer;
   return {named,settlers,outer,total,...rankFor(total)};
 }
@@ -68,7 +79,8 @@ export function landPlan(ix:Index,t:TownState){
     if(population<threshold)needs.push((threshold-population)+" more outer residents to reach "+threshold);
     if(t.gold<offer.cost)needs.push((offer.cost-t.gold)+" more gold");
   }
-  const change=trouble?-Math.min(population,n):Math.min(capacity-population,n);
+  const arrivals=n+(t.land?.quality??[]).reduce((sum,q)=>sum+q,0);
+  const change=trouble?-Math.min(population,n):Math.min(capacity-population,arrivals);
   return {capacity,offer,needs,change,trouble};
 }
 

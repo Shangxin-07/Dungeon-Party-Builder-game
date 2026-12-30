@@ -4,7 +4,8 @@ import type { TownState } from "./state";
 import type { Household } from "./origins";
 import type { Person } from "./people";
 
-export type Home = { address: string; local: boolean };
+export type Move={day:number;from:string;to:string;district:number};
+export type Home = { address: string; local: boolean; moves?:Move[] };
 export type Life = { home: string; born: number; trade: string; interest?:{title:string;day:number;chapter:number;attended:boolean} };
 
 const streets = ["Lamp Row", "Foundry Lane", "The Steps", "Copper Court", "Market Hill"];
@@ -33,6 +34,7 @@ function settle(t: TownState, id: string, role: string, home: string, guest = fa
     const places = local ? streets : villages;
     const street = places[roll(home + "/street", places.length)]!;
     const used = new Set(Object.values(homes).map((h) => h.address));
+    for(const h of Object.values(homes))if(h.moves?.length)used.add(h.moves[0]!.from);
     let n = 1 + roll(home + "/number", 36);
     while (used.has(n + " " + street)) n++;
     homes[home] = { local, address: n + " " + street };
