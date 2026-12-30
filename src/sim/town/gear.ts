@@ -1,4 +1,4 @@
-import {retail} from "./demand";
+import {purchase} from "./market";
 import {carryItem,historyKey} from "./itemHistory";
 /**
  * Kitting heroes out: equipping, packing and formation rows.
@@ -7,8 +7,8 @@ import type { Row } from "../../content/types";
 import { cantOffhand, EQUIP_SLOTS, heroSheet, type EquipSlot, type Hero } from "../hero";
 import type { Index } from "../library";
 import { type TownState, TownError } from "./state";
-import { awaySet, retainerBill, owedTotal, shopStock, buyPrice } from "./read";
-import { book, edit, hero, takeFromStash } from "./internal";
+import { awaySet, payReserve, shopStock, buyPrice } from "./read";
+import { edit, hero, takeFromStash } from "./internal";
 
 /** Supply eligible heroes once each, without buying or changing equipment. */
 export function packFromStores(ix:Index,town:TownState,ids:readonly string[]){
@@ -45,7 +45,7 @@ export function packSupplies(ix: Index, town: TownState): TownState {
 
 // Calculate this against the same party state for previews and purchases.
 export const kitReserve = (ix: Index, t: TownState) =>
-  t.reserveDays ? t.reserveDays*retainerBill(ix,t)+owedTotal(t) : 0;
+  t.reserveDays ? payReserve(ix,t,t.reserveDays) : 0;
 
 /** The send dialog offers equipment and supplies independently. */
 export function equipParty(ix: Index, town: TownState): TownState {
@@ -72,8 +72,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, only?: "
     if (!t.stash.includes(id)) {
       // Nothing is bought at the mining camp: its gold is for the build.
       if (!buy || t.camp || !stock.includes(id) || t.gold - kitReserve(ix,t) < buyPrice(item,t)) continue;
-      book(t, "bought", -buyPrice(item,t),"trade");
-      retail(t,item);
+      purchase(t,item);
       t.stash.push(id);
     }
     if (wearable) equipFromStash(ix, t, h, id, slot);
@@ -193,10 +192,8 @@ export function shopUpgrade(ix: Index, town: TownState, heroId: string, slot: Eq
 export function buyAndEquip(ix: Index, town: TownState, heroId: string, itemId: string): TownState {
   const item = ix.item(itemId);
   if (!shopStock(ix, town).includes(itemId)) throw new TownError("The Market doesn't sell that.");
-  if (town.gold < buyPrice(item,town)) throw new TownError("Not enough gold.");
   const t = edit(town);
-  book(t, "bought", -buyPrice(item,t),"trade");
-  retail(t,item);
+  purchase(t,item);
   t.stash.push(itemId);
   return equipFromStash(ix, t, hero(t, heroId), itemId, item.slot as EquipSlot);
 }

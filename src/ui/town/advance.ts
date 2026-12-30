@@ -1,7 +1,9 @@
 import {warning} from "../../sim/town/safety";
 import {campaignNames} from "../../content/names";
 import {outingStatus,rest,type TownState} from "../../sim/town";
-import {accounts} from "../../sim/town/accounts";
+import {eveningPay} from "../../sim/town/days";
+import {edit} from "../../sim/town/internal";
+import {payReserve} from "../../sim/town/read";
 import {period} from "../../sim/town/afterStone";
 import {supplies} from "../../sim/town/folk";
 import {opinion} from "../../sim/town/loyalty";
@@ -49,7 +51,7 @@ export function pause(t:TownState,previous?:TownState):string|undefined{
   if(due)return "Due today · "+due.m.title;
   if(t.reservation&&t.reservation.until<=t.day)return "Collect reserved gear today.";
   if(t.offers.some(o=>o.taken&&o.until<=t.day))return "Contract delivery due today.";
-  if(accounts(ix,t,7).short)return "Short of gold for pay.";
+  if(t.gold<payReserve(ix,t)&&eveningPay(ix,edit(t),true).short)return "Short of gold for pay.";
   const food=supplies(ix,t);
   if(Math.min(food.shortage??Infinity,food.leave??Infinity)<=t.day)return "Check food and shelter before nightfall.";
   const leaving=t.roster.find(h=>opinion(t,h.id).leavingOn);

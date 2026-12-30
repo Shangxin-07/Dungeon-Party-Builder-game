@@ -1,3 +1,4 @@
+import type {ItemDef} from "../../content/types";
 import {retail} from "./demand";
 import {recordItem} from "./itemHistory";
 /**
@@ -9,13 +10,19 @@ import { type TownState, TownError } from "./state";
 import { shopStock, buyPrice, haggler, sellPrice, findHero, awaySet } from "./read";
 import { book, edit, hero, takeFromStash } from "./internal";
 
+// The caller chooses the destination (pack or stash) and checks stock.
+export function purchase(t:TownState,item:ItemDef,count=1){
+  const cost=buyPrice(item,t)*count;
+  if(!Number.isSafeInteger(count)||count<1||cost>t.gold)throw new TownError("Not enough gold.");
+  book(t,"bought",-cost,"trade");
+  retail(t,item,count);
+  return cost;
+}
+
 export function buy(ix: Index, town: TownState, itemId: string): TownState {
   if (!shopStock(ix, town).includes(itemId)) throw new TownError("The Market doesn't sell that.");
-  const price = buyPrice(ix.item(itemId),town);
-  if (town.gold < price) throw new TownError("Not enough gold.");
   const t = edit(town);
-  book(t, "bought", -price,"trade");
-  retail(t,ix.item(itemId));
+  purchase(t,ix.item(itemId));
   t.stash.push(itemId);
   return t;
 }
@@ -79,8 +86,9 @@ export function restockPlan(ix: Index, town: TownState): RestockLine[] {
 
 /** Put used supplies back in packs, buying what the store room doesn't have. */
 export function restock(ix: Index, town: TownState, lines: readonly RestockLine[]): TownState {
+  const stock=shopStock(ix,town);
   for(const l of lines){
-    if(l.from==="store"?l.cost!==0:l.from!=="market"||!shopStock(ix,town).includes(l.item)||l.cost!==buyPrice(ix.item(l.item),town))
+    if(l.from==="store"?l.cost!==0:l.from!=="market"||!stock.includes(l.item)||l.cost!==buyPrice(ix.item(l.item),town))
       throw new TownError("Market quote changed. Review the restock plan.");
   }
   const cost = lines.reduce((s, l) => s + l.cost, 0);
@@ -91,7 +99,7 @@ export function restock(ix: Index, town: TownState, lines: readonly RestockLine[
     if (h.pack.length >= heroSheet(ix, h).derived.carrySlots)
       throw new TownError(`${h.name}'s pack is full.`);
     if (l.from === "store") takeFromStash(t, l.item);
-    else {book(t,"bought",-l.cost,"trade");retail(t,ix.item(l.item));}
+    else purchase(t,ix.item(l.item));
     h.pack.push(l.item);
   }
   return t;

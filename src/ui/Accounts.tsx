@@ -2,7 +2,7 @@ import {Ventures} from "./town/Ventures";
 import {LocalWork} from "./town/LocalWork";
 import type {Act} from "./town/shared";
 import {weeklyEconomy} from "../sim/town/economy";
-import {useState} from "react";
+import {useMemo,useState} from "react";
 import {accounts} from "../sim/town/accounts";
 import {SpendingForecast} from "./town/SpendingForecast";
 import {ordersFor} from "../sim/town/delegation";
@@ -46,6 +46,7 @@ const signed=(n:number)=>n>0?"+"+n:String(n);
 
 export function Accounts({ town,act }: { town: TownState;act?:Act }) {
   const [days,setDays]=useState<7|typeof LEDGER_DAYS>(7);
+  const orders=useMemo(()=>ordersFor(town),[town]);
   const {first,totals:byKind,net,trips,running,other,bill,owed,full,short,nights,weekGap}=accounts(ix,town,days);
   const rows = (Object.keys(KINDS) as LedgerKind[]).filter((k) => byKind.get(k));
   const week=weeklyEconomy(town);
@@ -106,7 +107,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
             </>}
           </details>
           {!town.closed&&<>
-            <SpendingForecast town={town} orders={ordersFor(town)}/>
+            <SpendingForecast town={town} orders={orders}/>
             <button className="btn" onClick={()=>showFold("delegation","delegation-heading")}>Review spending limits →</button>
           </>}
           <p className="muted">

@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.50a–50j · Payroll and household maintenance
+
+- Heroes who reach zero morale from missed pay now leave before the Tavern or a peaceful morning can restore their morale.
+- Advance Time counts available household fees and guaranteed contract payments due tonight. The spending forecast excludes workers who leave before their shift.
+- Household work and Market purchases now share more of their calculations across screens. Prices, wages and contract terms are unchanged.
+
 ## M14.46–50 · Five years of guild accounts
 
 - Compared active, idle, peaceful and cash-strapped guilds for five years. The annual results track gold, payroll cover, hero savings, household funds, shortages and contract returns.
