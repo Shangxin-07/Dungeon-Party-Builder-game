@@ -248,6 +248,20 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await sheet.locator(".history-back").tap();
     assert.match(await sheet.locator("header").innerText(),new RegExp(survivor.name));
     await page.keyboard.press("Escape");
+    const couple=structuredClone(t);
+    couple.day=140;
+    couple.relationships=[{ids:[host!.id,guest!.id],names:[host!.name,guest!.name],events:[
+      {day:35,stage:"courting",text:"We walked to the river."},
+      {day:63,stage:"partners",text:"We exchanged keys."},
+      {day:119,stage:"married",text:"We signed the register."}
+    ]}];
+    await load(exportSave(couple,new Date(0)));
+    await face.tap();
+    await tab("Relationships").tap();
+    await sheet.locator(".relationship-history summary").tap();
+    await sheet.getByText(/We walked to the river/).waitFor();
+    await check();
+    await page.keyboard.press("Escape");
     console.log("Character sheet, legacy, relationships and gear passed",width);
   }
   await load(exportSave(launch(ix,t,heroNames,"Party A"),new Date(0)));

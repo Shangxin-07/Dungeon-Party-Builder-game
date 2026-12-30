@@ -1,3 +1,4 @@
+import {recordRelationshipLosses} from "./relationships";
 import { active as specialised } from "./specialisations";
 import { refill } from "./lineup";
 import { resolveLoss } from "./lossReport";
@@ -125,6 +126,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   t.roster.push(h);
   refill(ix,t);
   t.bodies = t.bodies.filter((x) => x !== b);
+  recordRelationshipLosses(t);
   t.memorial = t.memorial.filter((m) => m.heroId !== h.id);
   for(const v of t.stories?.tributes??[])if(v.fallen===h.id&&!v.ending){
     v.ending=h.name+" came back. We can ask them ourselves.";
@@ -186,6 +188,7 @@ export function bury(ix: Index, town: TownState, bodyId: string, farewell?: Memo
     t.memorial.push(m);
   }
   m.fate="dead";
+  recordRelationshipLosses(t);
   m.buried=t.day;
   m.alignment??=h.alignment;
   m.surname??=h.surname;

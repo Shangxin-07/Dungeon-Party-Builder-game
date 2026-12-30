@@ -1,3 +1,4 @@
+import {RelationshipHistory} from "./RelationshipHistory";
 import { HomeLine } from "./Homes";
 import type { TownState } from "../../sim/town/state";
 import type { Hero } from "../../sim/hero";
@@ -12,6 +13,7 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
   return (
     <>
       {" "}
+      <RelationshipHistory town={town} id={h.id}/>
       {family && (
         <details>
           <summary>Family · {family.home} · Friends and connections</summary>

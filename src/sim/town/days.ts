@@ -1,3 +1,4 @@
+import {relationshipDay} from "./relationships";
 import {hasCivic} from "./civic";
 import {landNight,rankNews} from "./expansion";
 import {settleVenture} from "./ventures";
@@ -675,6 +676,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[], obser
   eveningDay(ix,t,names);
   townVisits(ix,t);
   friendsApart(t);
+  relationshipDay(ix,t);
   settlementDay(ix,t,town);
   calendarMorning(t);
   growingUp(t);

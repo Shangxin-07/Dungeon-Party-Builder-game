@@ -1,0 +1,220 @@
+import {note} from "../chronicle";
+import type {Hero} from "../hero";
+import type {Index} from "../library";
+import {hashText} from "../rng";
+import {tieBetween} from "../ties";
+import {news} from "./internal";
+import {preoccupied} from "./mood";
+import {awaySet,readyAtHome} from "./read";
+import {localHost} from "./social";
+import type {TownState} from "./state";
+import {yearsSince} from "./year";
+
+export const stages={
+  courting:"Courting",partners:"Partners",married:"Married",separated:"Separated",loss:"Ended after a death"
+};
+type Stage=keyof typeof stages;
+type Event={day:number;stage:Stage;text:string};
+export type Relationship={
+  ids:[string,string]; names:[string,string]; events:Event[];
+  strained?:number;
+};
+export const latest=(r:Relationship)=>r.events[r.events.length-1]!;
+export const ongoing=(r:Relationship)=>!["loss","separated"].includes(latest(r).stage);
+export const relationshipsOf=(t:TownState,id:string)=>t.relationships?.filter(r=>r.ids.includes(id))??[];
+
+// A trained guild hire signs as an adult. A recorded birth always takes
+// precedence. A civilian or next-generation applicant needs a real date.
+function adult(t:TownState,h:Hero){
+  if(h.untrained||h.porter||!t.records[h.id])return false;
+  const p=t.people?.[h.id];
+  if(!h.civilian&&!p&&!h.roots)return true;
+  const dates=[h.civilian,p?.life].filter(l=>l!==undefined);
+  return dates.length>0&&dates.every(l=>Number.isSafeInteger(l.born)&&yearsSince(l.born,t.day)>=18);
+}
+
+function families(t:TownState,heroes:Map<string,Hero>){
+  // Link relatives across households without treating a friend or employer
+  // as kin. Keep parent and sponsor links after someone changes address.
+  const parent=new Map<string,string>();
+  function root(id:string){
+    while(parent.has(id))id=parent.get(id)!;
+    return id;
+  }
+  function link(a:string,b?:string){
+    if(b&&root(a)!==root(b))parent.set(root(a),root(b));
+  }
+  for(const f of t.families??[]){
+    for(const id of f.members)link(id,f.members[0]);
+    for(const k of Object.values(f.kin))if(f.members[0])link(f.members[0],k.personId);
+  }
+  for(const p of Object.values(t.people??{})){
+    link(p.id,p.parent);
+    if(p.role==="daughter")link(p.id,p.owner);
+  }
+  for(const h of heroes.values()){
+    for(const [id,relation] of Object.entries(h.contacts??{}))if(relation==="cousin")link(h.id,id);
+  }
+  // A godchild belongs to two circles. Their sponsor and their parent
+  // don't become blood relatives when the pageant introduces the child.
+  function circles(id:string){
+    const p=t.people?.[id];
+    const sponsor=heroes.get(id)?.roots?.sponsor??(p?.role==="friend’s child"?p.owner:undefined);
+    return sponsor?[root(id),root(sponsor)]:[root(id)];
+  }
+  return (a:string,b:string)=>circles(a).some(id=>circles(b).includes(id));
+}
+
+// Each person has an independent, stable preference about the other.
+// 0 stays friends, 1 tries courtship, 2 prefers partnership, 3 welcomes marriage.
+export function preference(t:TownState,id:string,other:string){
+  const roll=hashText(JSON.stringify([t.advisor?.seed??0,"future",id,other]))%100;
+  return roll<30?0:roll<42?1:roll<58?2:3;
+}
+
+function record(t:TownState,r:Relationship,stage:Stage,text:string){
+  r.events.push({day:t.day,stage,text});
+  delete r.strained;
+  const line=r.names.join(" and ")+" · "+stages[stage]+" · "+text;
+  for(const id of r.ids)note(t,id,line);
+  news(t,line,"story");
+}
+
+function lost(t:TownState,id:string){
+  return t.memorial.some(m=>m.heroId===id&&m.fate==="dead")||t.people?.[id]?.absence?.state==="deceased"||
+    t.families?.some(f=>Object.values(f.kin).some(k=>k.personId===id&&k.state==="deceased"));
+}
+
+export function recordRelationshipLosses(t:TownState){
+  for(const r of t.relationships??[])if(ongoing(r)){
+    const names=r.ids.flatMap((id,i)=>lost(t,id)?[r.names[i]]:[]);
+    if(names.length)record(t,r,"loss",names.join(" and ")+(names.length===1?" has":" have")+" died. The family kept the letters.");
+  }
+}
+
+export function relationshipDay(ix:Index,t:TownState){
+  recordRelationshipLosses(t);
+  if(t.camp||t.closed||t.day<35||t.day%7!==0)return;
+  const heroes=new Map(t.roster.map(h=>[h.id,h]));
+  for(const r of t.settlement?.retired??[])heroes.set(r.hero.id,r.hero);
+  const away=awaySet(t);
+  const kin=families(t,heroes);
+  const free=(h:Hero)=>adult(t,h)&&!lost(t,h.id)&&readyAtHome(h,away)&&!preoccupied(t,h);
+  const bond=(a:string,b:string)=>t.companions.bonds[a]?.find(x=>x.id===b);
+  const known=(a:string,b:string)=>t.records[a]?.contacts?.find(c=>c.id===b);
+  function ready(a:string,b:string){
+    const h=heroes.get(a),x=heroes.get(b);
+    if(!h||!free(h)||kin(a,b))return false;
+    if(x){
+      const tie=tieBetween(ix,h,x)?.tie.id;
+      return free(x)&&tie!=="siblings"&&tie!=="family"&&
+        !t.companions.requests.some(q=>!q.answered&&[a,b].includes(q.who)&&[a,b].includes(q.friend));
+    }
+    const p=t.people?.[b];
+    // The second friend slot has its own wedding story.
+    return p&&Number.isSafeInteger(p.life?.born)&&["friend","brother","sister"].includes(p.role)&&!b.endsWith("/friend-2")&&localHost(t,b);
+  }
+  const busy=new Set<string>();
+  for(const r of t.relationships??[]){
+    const {day,stage}=latest(r);
+    if(ongoing(r)||t.day-day<90)for(const id of r.ids)busy.add(id);
+    const [a,b]=r.ids;
+    if(!ongoing(r)||day===t.day||!ready(a,b))continue;
+    const strained=heroes.has(b)&&[bond(a,b),bond(b,a)].some(x=>x?.abandoned||x?.relationship==="estranged"||x?.relationship==="rivals");
+    if(strained){
+      r.strained=(r.strained??0)+1;
+      if(r.strained>=4)record(t,r,"separated",r.names[hashText(a+b)%2]+" asked to part. “We keep coming home ready for the next argument.”");
+      continue;
+    }
+    delete r.strained;
+    const first=preference(t,a,b),second=preference(t,b,a);
+    const choice=Math.min(first,second);
+    const variant=hashText(a+"/"+b+"/"+stage)%3;
+    if(stage==="courting"&&t.day-day>=28){
+      if(choice<2)record(t,r,"separated",r.names[first<=second?0:1]+" spoke first. “I’m glad we tried. I’d like to leave it here.”");
+      else record(t,r,"partners",[
+        "They left two keys on the same hook. Neither could remember who put the hook there.",
+        "“Tell them we’re together,” they agreed. The cook had already set two places.",
+        "They took the long way back from market and introduced each other as partners at every stall."
+      ][variant]!);
+    }else if(stage==="partners"&&choice===3&&t.day-day>=56){
+      record(t,r,"married",[
+        "They signed the register before breakfast. There was jam on the second signature.",
+        "They exchanged vows in the rain. The witnesses held a coat above the register.",
+        "They asked for a quiet wedding. Half the street came to whisper congratulations."
+      ][variant]!);
+    }
+  }
+
+  // One new story per week. Use IDs for ordering so changing crews can't
+  // reroll a decision or give the first roster slot permanent priority.
+  if(t.relationships?.some(r=>r.events[0]?.day===t.day))return;
+  const candidates:{h:Hero;other:string;name:string;score:number}[]=[];
+  for(const h of t.roster){
+    const a=h.id;
+    if(busy.has(a)||!free(h)||t.day-t.records[a]!.joined<28)continue;
+    function consider(b:string,name:string){
+      if(busy.has(b)||!ready(a,b)||!preference(t,a,b)||!preference(t,b,a))return;
+      if(t.relationships?.some(r=>r.ids.includes(a)&&r.ids.includes(b)))return;
+      candidates.push({h,other:b,name,score:hashText(a+"/"+b+"/"+t.day)});
+    }
+    for(const x of t.companions.bonds[a]??[]){
+      const other=heroes.get(x.id),reverse=bond(x.id,a);
+      if(!other||!t.roster.includes(other)||x.id<=a||!reverse||t.day-(t.records[x.id]?.joined??t.day)<28)continue;
+      if([x,reverse].some(b=>b.relationship!=="friends"||b.abandoned||b.returns<4&&(b.social?.tables??0)<2))continue;
+      if(h.grudges?.includes(x.id)||other.grudges?.includes(a))continue;
+      consider(x.id,other.name);
+    }
+    for(const c of t.records[a]!.contacts??[]){
+      if(heroes.has(c.id)||c.days<3||t.day-c.first<28||t.day-c.last>35)continue;
+      consider(c.id,t.people?.[c.id]?.name??c.name);
+    }
+  }
+  const pick=candidates.sort((a,b)=>a.score-b.score)[0];
+  if(!pick)return;
+  const {h,other,name}=pick;
+  const r:Relationship={ids:[h.id,other],names:[h.name,name],events:[]};
+  (t.relationships??=[]).push(r);
+  const contact=known(h.id,other);
+  const words=contact?"They got talking about "+contact.firstEvent+". This time they made plans for just the two of them.":
+    bond(h.id,other)?.social?.tables?"They stayed behind after supper. This time they asked each other out.":
+    "They met at the gate on their day off. “Where are we going?” “Anywhere above ground.”";
+  record(t,r,"courting",words);
+}
+
+const next:Record<Stage,Stage[]>={
+  courting:["partners","separated","loss"],partners:["married","separated","loss"],
+  married:["separated","loss"],separated:[],loss:[]
+};
+
+// Rows are appended when courtship starts. Check both people's timelines,
+// including ended relationships, before letting a save back into play.
+export function validRelationships(t:TownState){
+  if(t.relationships===undefined)return true;
+  if(!Array.isArray(t.relationships))return false;
+  const until=new Map<string,number>(),pairs=new Set<string>();
+  const pair=(v:unknown)=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==="string"&&x.trim());
+  const heroes=new Map(t.roster.map(h=>[h.id,h]));
+  for(const r of t.relationships){
+    if(!r||!pair(r.ids)||!pair(r.names)||!Array.isArray(r.events)||r.events[0]?.stage!=="courting")return false;
+    const [a,b]=r.ids,key=JSON.stringify([...r.ids].sort());
+    if(a===b||pairs.has(key)||!Object.hasOwn(t.records,a))return false;
+    pairs.add(key);
+    let prev:Event|undefined;
+    for(const e of r.events){
+      if(!e||!Number.isSafeInteger(e.day)||e.day<1||e.day>t.day||typeof e.text!=="string"||!e.text.trim())return false;
+      if(prev&&(prev.day>e.day||!next[prev.stage].includes(e.stage)))return false;
+      prev=e;
+    }
+    if(r.strained!==undefined&&(!Number.isInteger(r.strained)||r.strained<1||r.strained>3||!ongoing(r)))return false;
+    const start=r.events[0].day;
+    for(const id of r.ids){
+      if(!Object.hasOwn(t.records,id)&&!Object.hasOwn(t.people??{},id))return false;
+      if(start<=(until.get(id)??0))return false;
+      for(const life of [heroes.get(id)?.civilian,t.people?.[id]?.life])
+        if(life&&(!Number.isSafeInteger(life.born)||yearsSince(life.born,start)<18))return false;
+      until.set(id,ongoing(r)?Infinity:latest(r).day);
+    }
+  }
+  return true;
+}

@@ -1,3 +1,4 @@
+import {latest,ongoing,relationshipsOf,stages} from "../../sim/town/relationships";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
 import {outcomes,invitations,inviteNeighbour,localHost,shareTable,supperBlock} from "../../sim/town/social";
@@ -19,7 +20,8 @@ export function SocialCircle({town,h,act}:{town:TownState;h:Hero;act?:Act}){
       const person=town.people?.[c.id];
       const local=localHost(town,c.id);
       const relation=Object.entries(kin??{}).find(([,k])=>k.personId===c.id)?.[0];
-      const state=!availableContact(town,c.id)?"Past contact":relation??
+      const couple=relationshipsOf(town,h.id).find(r=>ongoing(r)&&r.ids.includes(c.id));
+      const state=couple?stages[latest(couple).stage]:!availableContact(town,c.id)?"Past contact":relation??
         (person?.parent===h.id?"Family":c.days>=3||person?.role==="friend"?"Friend":"Acquaintance");
       return <details key={c.id}>
         <summary>{c.name} · {state} · {town.day===c.last?"Seen today":(town.day-c.last)+" days since meeting"}</summary>
