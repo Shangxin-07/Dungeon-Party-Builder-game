@@ -1,3 +1,5 @@
+import {courses,study,subjects} from "./town/education";
+import {bookLesson,lessonOptions} from "./town/generations";
 import {hire} from "./town/roster";
 import {preference,relationshipDay} from "./town/relationships";
 import {it,expect} from "vitest";
@@ -168,4 +170,65 @@ it("keeps a former guardian out of courtship after the child joins the guild",()
   delete u.people![p.id]!.care;
   relationshipDay(ix,u);
   expect(u.relationships).toHaveLength(1);
+});
+
+function birthday(t:TownState,p:{life?:{born:number}},age:number){
+  t.day=p.life!.born+age*365;
+  growingUp(t);
+  growingUp(t);
+}
+
+it.each(subjects)("follows the pageant into %s and carries practice through signing",subject=>{
+  const {t,p,v}=show();
+  v.path=subjects.indexOf(subject);
+  for(const age of [11,13,15,16,18])birthday(t,p,age);
+  const c=courses[subject];
+  expect(p.life!.trade).toBe(c.trade);
+  expect(p.school?.interest).toBe(subject);
+  t.buildings["guild-hall"]=2;
+  const u=inviteAdult(ix,reload(t),p.id);
+  expect(inviteAdult(ix,u,p.id)).toBe(u);
+  expect(u.recruits[0]?.roots?.memory).toContain(c.memory);
+  expect(lessonOptions(u,u.people![p.id]!)).toBeUndefined();
+  const signed=reload(hire(ix,u,p.id));
+  expect(signed.roster.find(h=>h.id===p.id)?.practice).toEqual({[c.skill]:10});
+  expect(lessonOptions(signed,signed.people![p.id]!)).toBeUndefined();
+});
+
+it("keeps a scholarship interest across a change of trade and limits civilian tuition",()=>{
+  const {t,p}=show();
+  birthday(t,p,11);
+  const u=reload(study(t,p.id,"rivers"));
+  expect(p.school?.subject).toBe("herbs");
+  for(const age of [13,15,16,18])birthday(u,p,age);
+  expect(study(u,p.id,"stars")).toBe(u);
+  expect(inviteAdult(ix,u,p.id).recruits[0]?.practice).toEqual({scouting:5,medicine:5});
+  const h=lessonOptions(u,u.people![p.id]!)!.pupils[0]!;
+  h.practice={scouting:23};
+  const lesson=(town:TownState)=>bookLesson(town,p.id,h.id);
+  const after=reload(lesson(u));
+  expect(after.gold).toBe(u.gold-40);
+  expect(h.practice.scouting).toBe(23);
+  expect(after.roster.find(x=>x.id===h.id)?.practice?.scouting).toBe(28);
+  after.day+=29;
+  expect(lesson(after)).toBe(after);
+  after.day++;
+  expect(lesson({...after,gold:39}).gold).toBe(39);
+  const full=lesson(after);
+  expect(full.roster.find(x=>x.id===h.id)?.practice?.scouting).toBe(30);
+  full.day+=30;
+  expect(lesson(full)).toBe(full);
+  expect(full.people![p.id]!.joined).toBeUndefined();
+});
+
+it("preserves established trades and rejects impossible school dates",()=>{
+  const {t,p}=show();
+  const trade=p.life!.trade;
+  birthday(t,p,14);
+  expect(p.life!.trade).toBe(trade);
+  expect(p.school).toBeUndefined();
+  const other=show();
+  birthday(other.t,other.p,11);
+  other.p.school!.qualified=other.t.day;
+  expect(()=>reload(other.t)).toThrow(/school history/);
 });

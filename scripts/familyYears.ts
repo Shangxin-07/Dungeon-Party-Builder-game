@@ -124,6 +124,8 @@ function run(way:typeof ways[number],policy:Policy,{raw,id,kid}:ReturnType<typeo
   const p=t.people![kid]!;
   const arc=visits(t,id).filter(v=>v.personId===kid&&storyKey(v)==="pageant-tree");
   const events=arc.map(v=>({day:v.day,key:v.follow?.event??(v.encore?"encore":"pageant"),result:v.outcome,delay:v.deferred,back:v.returned,letter:v.letterDay}));
+  assert.equal(p.school?.qualified,born+18*DAYS_PER_YEAR);
+  assert.equal(Object.values(inviteAdult(ix,t,kid).recruits.find(h=>h.id===kid)?.practice??{})[0],10);
   const memory=inviteAdult(ix,t,kid).recruits.find(h=>h.id===kid)?.roots?.memory;
   assert.deepEqual(events.map(e=>e.key),["pageant","encore","wrist","heart","graduation","frame"]);
   assert.equal(p.owner,id);
