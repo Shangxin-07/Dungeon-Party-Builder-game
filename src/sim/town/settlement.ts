@@ -1,3 +1,4 @@
+import {aims,pursue,finishAim} from "./ambitions";
 import {retail} from "./demand";
 import {economyDay} from "./economy";
 import {formerMail,type Pupil} from "./succession";
@@ -22,8 +23,9 @@ import {involved,reconcile} from "./companions";
 import {edit,news} from "./internal";
 import {leaveGuild,tidyWork} from "./leaving";
 import {memory} from "./legacy";
-import {opinion} from "./loyalty";
-import {rosterSize,awaySet,buyPrice,shopStock,standing} from "./read";
+import {hasCivic} from "./civic";
+import {opinion,onTownDuty} from "./loyalty";
+import {rosterSize,readyAtHome,awaySet,buyPrice,shopStock,standing} from "./read";
 import {learnMonster} from "./research";
 import {TownError,type TownState} from "./state";
 import {voice} from "./voice";
@@ -512,6 +514,9 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
     Blacksmith:"a brass stamp for signing finished work"
   }[role];
   const guest=friend&&bond?{id:friend.id,name:friend.name,returns:bond.returns}:undefined;
+  const goal=pursue(t,h,"retirement","I’ve accepted a town post.");
+  goal.amount=trips(t,h);
+  finishAim(t,h,"retirement","I’ve taken the "+role+" post after "+goal.amount+" trips.");
   life(t).retired.push({hero:h,role,day:t.day,farewell,reply:guest?goodbye:undefined,gift,guest});
   if(friend&&guest)memory(t,friend,"A toast to "+h.name,"I gave "+h.name+" "+gift+". "+goodbye);
   if(t.trainingPlans)delete t.trainingPlans[id];
@@ -520,6 +525,49 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
   let result=t;
   if(heir)for(const q of unfinished(t,id))result=passOn(result,q.who,heir);
   return result;
+}
+
+// Keep the hero's own priorities separate from guild orders and civilian visits.
+export function personalEvening(t:TownState,h:Hero,away:ReadonlySet<string>){
+  const r=t.records[h.id];
+  if(!r||t.camp||t.closed||h.untrained||h.owed||!readyAtHome(h,away)||preoccupied(t,h))return;
+  const goals=r.ambitions?.goals;
+  if(goals?.business?.last===t.day||goals?.scholarship?.last===t.day||
+    goals?.education?.last===t.day||goals?.home?.last===t.day)return;
+  // A veteran can put the decision aside and finish other plans between trips.
+  if(r.trips>=retireAt(t,h)-3&&r.trips!==goals?.retirement?.amount&&!goals?.retirement?.done){
+    const goal=pursue(t,h,"retirement","I’m close enough to count the trips left.");
+    goal.amount=r.trips;
+    goal.last=t.day;
+    return;
+  }
+  if(onTownDuty(t,h)||t.businesses?.some(b=>b.order?.hero===h.id))return;
+  const school=hasCivic(t,"school");
+  const study=!goals?.education?.done&&(school||standing(t,"training-yard"));
+  const room=t.land&&!goals?.home?.done;
+  const save=room&&savings(t,h)>=25;
+  const booksFirst=h.motivation==="knowledge"||h.backstory==="scholar";
+  if(study&&(!save||booksFirst)){
+    const subject=h.motivation==="knowledge"?"map scales":h.motivation==="gold"?"compound interest":
+      h.motivation==="comrades"?"reading contracts":"writing dispatches";
+    const goal=pursue(t,h,"education",school?"I signed up for "+subject+" at the Trade school.":
+      "There’s a spare slate at the Training Yard. Tonight we’re practising "+subject+".");
+    goal.amount=Math.min(aims.education.target,goal.amount+(school?2:1));
+    goal.last=t.day;
+    if(goal.amount===aims.education.target)finishAim(t,h,"education",voice(h,
+      "I can read the contracts aloud for anyone who asks.","I found a mistake in the sums. The tutor let me keep the chalk.",
+      "I read every damn clause this time. We’ll see who signs first."));
+  }else if(room){
+    const goal=pursue(t,h,"home","There’s a room to let beyond the old streets.");
+    if(!save)return;
+    economyDay(t).housing+=5;
+    credit(t,h,-5);
+    goal.amount+=5;
+    goal.last=t.day;
+    if(goal.amount===aims.home.target)finishAim(t,h,"home",voice(h,
+      "I’ve got the key. I’m saving a place by the fire for visitors.","My own front door. I went outside twice just to try the key.",
+      "The lock works. I checked. Nobody touches my stuff again."));
+  }else if(r.ambitions&&r.ambitions.current!=="retirement")delete r.ambitions.current;
 }
 
 export function settlementDay(ix:Index,t:TownState,previous?:TownState){

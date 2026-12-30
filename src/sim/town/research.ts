@@ -1,3 +1,4 @@
+import {workingAim} from "./ambitions";
 import { active as specialised } from "./specialisations";
 import { shardSetOpen } from "../shards";
 /**
@@ -352,6 +353,7 @@ export function studyDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
           identify(ix, t, piece, h.name);
       }
     }
+    workingAim(t,h,"scholarship","I started a set of Library notes on "+topic.name+".");
     applyMorale(ix, h, { studied: 1 }, t.day);
     if (rules.xpPerDay) {
       const levels = roll(t, (rng) => gainXp(ix, h, rules.xpPerDay, rng, built(t)));

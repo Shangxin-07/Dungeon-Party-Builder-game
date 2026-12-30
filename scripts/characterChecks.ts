@@ -1,3 +1,4 @@
+import {personalEvening} from "../src/sim/town/settlement";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
@@ -10,6 +11,8 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
   const start=autoStart(ix,newTown(ix,heroNames,5));
   start.party=start.roster.slice(0,3).map(h=>h.id);
   start.buildings.blacksmith=2;
+  start.buildings["training-yard"]=1;
+  for(const h of start.roster)personalEvening(start,h,new Set());
   start.gold=500;
   start.materials["iron-ore"]=5;
   start.materials["deep-silver"]=1;
@@ -51,7 +54,12 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
         await sheet.locator("summary").filter({hasText:"100 base XP"}).tap();
         assert.match(await sheet.innerText(),/point of monster power/);
       }
-      if(name==="Personality")await sheet.getByText("Preferences",{exact:true}).waitFor();
+      if(name==="Personality"){
+        await sheet.getByText("Preferences",{exact:true}).waitFor();
+        await sheet.getByText("Night classes · Current",{exact:true}).waitFor();
+        await sheet.locator("summary").filter({hasText:"Ambition history"}).tap();
+        await sheet.getByText(/spare slate/).waitFor();
+      }
       if(name==="History"){
         const dismiss=sheet.locator("button.danger");
         assert.equal(await dismiss.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(128, 43, 52)");

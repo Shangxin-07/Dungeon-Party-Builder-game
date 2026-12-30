@@ -22,7 +22,7 @@ import { maintain } from "./delegation";
 import {homeLife} from "./lives";
 import {note} from "../chronicle";
 import {leaveDay} from "./leave";
-import {settlementDay} from "./settlement";
+import {personalEvening,settlementDay} from "./settlement";
 import {tributeDay,townVisits} from "./legacy";
 import {personalDay} from "./stories";
 import { draw } from "./episodes";
@@ -604,6 +604,7 @@ type PayObserver=(pay:ReturnType<typeof eveningPay>)=>void;
 export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>, observe?:PayObserver): void {
   const payroll=eveningPay(ix,t);
   observe?.(payroll);
+  for(const h of t.roster)personalEvening(t,h,away);
   operations(ix,t);
   landNight(ix,t);
   folkDay(ix, t);

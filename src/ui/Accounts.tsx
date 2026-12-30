@@ -93,7 +93,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
               <p>Treasury · {week.opening.gold} → {town.gold} ({signed(week.treasury)})</p>
               <div>Paid to heroes · {week.wages} retainers, {week.shares} shares, {week.otherPay} other pay</div>
               <div>Hero savings · {week.opening.savings} → {week.opening.savings+week.savings} ({signed(week.savings)})</div>
-              <div>Personal spending · {week.kit} kit, {week.gifts} gifts</div>
+              <div>Personal spending · {week.kit} kit, {week.gifts} gifts, {week.housing} housing</div>
               <p>Local trade · {signed(week.trade)} gold. Traders received {week.purchases} from the guild and {week.personal} from heroes, and paid {week.sales} for goods.</p>
               <small>Trade tracks receipts and payouts only. Market receipts are separate from household commissions.</small>
               {!!week.orders&&<p>Outside orders {week.orders} · guild fees {week.fees} · hero tips {week.tips} · household savings and tills {signed(week.businesses)}</p>}
