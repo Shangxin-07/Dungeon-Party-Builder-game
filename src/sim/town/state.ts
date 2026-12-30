@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 55;
+export const TOWN_VERSION = 56;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -473,6 +473,7 @@ export interface TownState {
   workshops: Record<string, Workshop>;
   /** Townsfolk (M7.15): how many, the food in store, and how many work each job. */
   folk: Folk;
+  land?: import("./expansion").Land;
   /** Town news (M7.17): offers waiting for an answer. */
   offers: Offer[];
   /** The offers' own random stream (M7.17), so they don't change the town's other dice. */

@@ -1,3 +1,4 @@
+import {SettlementRank} from "./SettlementRank";
 import {activeHands,buyFood,foodOrder,productiveSlots,supplies} from "../../sim/town/folk";
 import {residents} from "../../sim/town/residents";
 import {qualified,trades,lessonsNeeded} from "../../sim/town/professions";
@@ -49,6 +50,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
           : "build Cottages and a Farm"
       }
     >
+      {town.afterStone?.finish&&<SettlementRank town={town} act={act}/>}
       <div className="folk-overview">
         <section>
           <h3>Cottages</h3>
