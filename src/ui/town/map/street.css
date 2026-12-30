@@ -1,0 +1,26 @@
+.district-street {
+  clear:both;
+  padding-block:.5rem;
+  margin-block:.5rem;
+  border-block:1px solid #88714d;
+  container-type:inline-size;
+}
+.district-street .btn {
+  margin:0;
+  min-width:0;
+  min-height:44px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  padding:.4rem;
+}
+.district-street .street-census { width:100%; color:#f3d59d; }
+.street-places { display:flex; flex-wrap:wrap; gap:.25rem; margin:.3rem 0; }
+.street-places .btn { flex:1 1 6rem; }
+.street-places [aria-pressed=true] { border-color:#efc578; background:#513d27; text-decoration:underline; text-underline-offset:.25em; }
+.district-art { display:block; width:100%; margin:auto; max-width:48rem; image-rendering:pixelated; }
+.street-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; margin-top:.3rem; }
+.street-links strong { display:block; color:#f3d59d; }
+@container (max-width:27rem) {
+  .street-links { grid-template-columns:1fr; }
+  .street-links strong { display:inline; margin-right:.4em; }
+}

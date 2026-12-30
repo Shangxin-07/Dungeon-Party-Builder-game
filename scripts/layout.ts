@@ -1,3 +1,4 @@
+import {districtChecks} from "./districtChecks";
 import {timeBrowser} from "./timeBrowser";
 import {footholdChecks} from "./footholdChecks";
 import {managementChecks} from "./managementChecks";
@@ -208,6 +209,7 @@ async function checkLayout(){
   await serviceChecks(page,loadTown);
   await calendarChecks(page,loadTown);
   await folkChecks(page,loadTown);
+  await districtChecks(page,loadTown,fits);
   await managementChecks(page,loadTown);
   await footholdChecks(page,loadTown);
   await discoveryChecks(page,loadTown);
