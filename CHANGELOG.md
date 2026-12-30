@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.101–105 · The long years
+
+- Heroes now have birthdays in the guild calendar. Open Readiness on a character sheet for age, next birthday and individual recovery. Hair and beards gradually silver, and heroes write about changes they notice.
+- Later in life a full night restores up to four fewer points of fatigue. Each hero changes at their own pace. Their combat stats stay intact and retirement remains your choice.
+- Take a veteran with 20 trips alongside a newcomer. Check Party → Readiness for teaching pairs and XP bonuses. Both must return. Read the first lesson in the debrief and their diaries.
+- Experienced adventurers can teach across classes through an existing mentor bond. A retired teacher’s XP lesson takes priority.
+
 ## M14.100a–100j · Six ways to tell a story
 
 - Each of 59 recurring leave stories now has six paths shared across the whole guild. A path stays locked until all six have appeared in that campaign. Loading a save or asking a hero to wait keeps their choice.

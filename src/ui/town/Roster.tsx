@@ -1,3 +1,5 @@
+import {ageing,coaching,recoveryRate,veteranTrips} from "../../sim/town/ageing";
+import {datedDay,nextBirthday} from "../../sim/town/year";
 import {useEffect,useMemo} from "react";
 import {onShowTarget} from "../Fold";
 import {clearRoster,matchingHeroes} from "./management";
@@ -392,6 +394,7 @@ export function HeroCard({
   const sheet = heroSheet(ix,h);
   const access=useContext(SheetAccess);
   const toggle=()=>access?.open(h.id);
+  const life=ageing(town,h);
   const miner = inCampClass(ix, h);
   const tier = fatigueTier(ix, h);
   const low = h.morale < ix.lib.morale.low;
@@ -414,7 +417,7 @@ export function HeroCard({
         <span className="hero-heading">
           <h3>{h.name} <Badge hero={h}/></h3>
           <span className="muted small">
-            {h.porter ? "Porter" : heroTitle(ix, h)}
+            {h.porter ? "Porter" : heroTitle(ix, h)}{life&&!town.camp?" · age "+life.age:""}
             {town.camp ? "" : `, ${retainer(ix, h)}g/day at home`}
             {h.owed ? `, owed ${h.owed}g` : ""}
           </span>
@@ -423,7 +426,7 @@ export function HeroCard({
           {leads ? <span className="badge">Leader</span> : null}
         </span>
       </button>
-      <SlimBars hero={h} more />
+      <SlimBars hero={h} more town={town} />
       {low || tier || h.injuries.length ? (
         <p className="small quiet warn">
           {[
@@ -722,6 +725,19 @@ export function KitStrip({
 
 const sections=["Readiness","Gear","Stats","Growth","Personality","Relationships","History"] as const;
 
+export function CareerYears({town,h}:{town:TownState;h:Hero}){
+  const life=ageing(town,h);
+  if(!life)return null;
+  const points=coaching(town,h);
+  return <details>
+    <summary>Age {life.age} · recover {recoveryRate(ix,h,town)} fatigue per full night{points?" · Field coach":""}</summary>
+    <p>Next birthday · {datedDay(nextBirthday(life.born,town.day+1))}</p>
+    {life.sign&&<blockquote>“{life.sign}”</blockquote>}
+    <p>From age {life.paceAt}, full rest removes one less fatigue every six years, up to four less. Combat stats stay intact. Retirement is voluntary.</p>
+    {!h.porter&&!h.untrained&&<p>{points?"Can teach in the field · +"+points+" percentage points to the pupil’s XP rate.":"Field coaching starts after "+veteranTrips+" trips."} Travel with a pupil under {veteranTrips} trips and at least ten trips behind. Share their class or be their mentor. Only one XP lesson applies per pupil.</p>}
+  </details>;
+}
+
 export function CharacterSheet({town,hero:root,act,close,read,error,initialTab="Readiness"}:{
   initialTab?:typeof sections[number];
   town:TownState;hero:Hero;act:Act;close:()=>void;read:(id:string)=>void;error?:string;
@@ -769,7 +785,8 @@ export function CharacterSheet({town,hero:root,act,close,read,error,initialTab="
         {error&&<p role="alert">{error}</p>}
         {locked&&<p className="warn">Read only · {out?"last known condition at departure":duty}</p>}
         {tab==="Readiness"&&<div className="sheet-columns">
-          <section><h3>Condition</h3><SlimBars hero={h} more/>
+          <section><h3>Condition</h3><SlimBars hero={h} more town={town}/>
+            <CareerYears town={town} h={h}/>
             <p>{fatigueTier(ix,h)?.name??"Rested"} · {h.row} row{crews.length?" · "+crews.join(", "):""}</p>
             {h.injuries.map(i=><p key={i.id} className="warn">{ix.injury(i.id).name} · {healingNights(ix,town,i.days)} {healingNights(ix,town,i.days)===1?"night":"nights"} to heal. {ix.injury(i.id).description}</p>)}
             <MoraleLog hero={h}/>

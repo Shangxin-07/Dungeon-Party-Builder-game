@@ -275,7 +275,7 @@ function Debrief({
           {" − "}{balance.shares} shares due{balance.pending ? " · " + balance.pending + (balance.pending === 1 ? " item unsettled" : " items unsettled") : ""}
         </div>
         {trip.stationCare?.map(line=><div className={line.includes(" unavailable · ")?"warn":"good"} key={line}>{line}</div>)}
-        {r.activity&&<div>Trip fatigue +{exertion.total-(trip.footholdRelief??0)} · travel {exertion.travel} · exploration {exertion.exploration} · combat {exertion.combat}{trip.footholdRelief && <strong className="good"> · Floor 5 foothold −{trip.footholdRelief}{trip.footholdRelief>footholdRules.relief?" · used 1 glowcap":""}</strong>} · recover {ix.lib.wear.restPerDay}/night</div>}
+        {r.activity&&<div>Trip fatigue +{exertion.total-(trip.footholdRelief??0)} · travel {exertion.travel} · exploration {exertion.exploration} · combat {exertion.combat}{trip.footholdRelief && <strong className="good"> · Floor 5 foothold −{trip.footholdRelief}{trip.footholdRelief>footholdRules.relief?" · used 1 glowcap":""}</strong>} · base recovery {ix.lib.wear.restPerDay}/night before age adjustments</div>}
         {runeHits(r.log).map(([label,s])=><div key={label}>{label} · {s.matches}/{s.hits} hits against matching foes · {s.extra} extra HP damage · {s.finishes} decisive blows</div>)}
         {runeTotals(r.log).map(([label,value])=><div key={label}>{label} · {value} HP</div>)}
         <div className="muted">Excludes town pay, equipment and restocking.</div>

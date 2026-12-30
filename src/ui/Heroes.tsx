@@ -179,13 +179,14 @@ function CombatPlan({hero}: {hero:Hero}) {
 
 function ExperienceExample({town,hero}:{town:TownState;hero:Hero}) {
   const floor=town.orders.targetFloor;
-  const {base,rate,mentor}=expeditionRate(town,hero,floor);
+  const {base,rate,mentor,coach}=expeditionRate(town,hero,floor);
   const bonus=xpBonus(ix,town);
   const example=Math.round(100*(1+bonus/100)*rate/100);
   return <details>
     <summary>Floor {floor} · 100 base XP → {example} XP</summary>
     <p>If floor {floor} is the deepest reached, each survivor gets {floor*ix.lib.levels.xpPerFloor} XP plus a share of {ix.lib.levels.xpPerPower} XP per point of monster power defeated.</p>
     <p>Town bonus {signed(bonus)}% · Depth rate {base}%</p>
+    {coach&&<p>{coach.teacher.name} adds {coach.points} percentage points if both return with this crew.</p>}
     {mentor&&<p>{mentor.name} adds 10 percentage points · {3-(town.records[hero.id]?.lessons??0)} lessons left</p>}
     <small>Going deeper adds 10 percentage points per floor above hero level, up to 20. Outlevelling a floor by more than two levels costs 5 points per extra level, up to 25.</small>
   </details>;

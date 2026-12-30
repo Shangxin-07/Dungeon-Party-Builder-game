@@ -1,3 +1,5 @@
+import {recoveryRate} from "../../sim/town/ageing";
+import type {TownState} from "../../sim/town/state";
 /**
  * HP, mana (for casters) and morale as slim bars with the numbers at the end
  * (M9.02): the party card at a glance. With `more` (the roster card, M9.16),
@@ -18,7 +20,7 @@ type SlimBar = {
   title?: string;
 };
 
-export function SlimBars({ hero: h, more = false }: { hero: Hero; more?: boolean }) {
+export function SlimBars({ hero: h, more = false, town }: { hero: Hero; more?: boolean; town?:TownState }) {
   const d = heroSheet(ix, h).derived;
   const bars: SlimBar[] = [
     { kind: "hp", label: "HP", now: h.hp, max: d.maxHp, text: `${h.hp}/${d.maxHp}` },
@@ -47,7 +49,7 @@ export function SlimBars({ hero: h, more = false }: { hero: Hero; more?: boolean
       now: h.fatigue,
       max: 100,
       text: `${h.fatigue}`,
-      title: `Fatigue ${h.fatigue}/100, ${tier?.name ?? "rested"}. Each day in town takes ${ix.lib.wear.restPerDay} off.`,
+      title: `Fatigue ${h.fatigue}/100, ${tier?.name ?? "rested"}. A full night removes ${recoveryRate(ix,h,town)} fatigue.`,
     });
     if (!h.porter && !h.untrained) {
       const p = xpProgress(ix, h);

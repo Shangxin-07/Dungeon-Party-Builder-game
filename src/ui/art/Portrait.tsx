@@ -137,6 +137,15 @@ function Part({ layer, cell, head, filter, shoulders }: {
 
 export const BorrowedHair=createContext<Record<string,{id:string;name:string}>|undefined>(undefined);
 
+// Only living roster and retired objects receive a tint. Replay and memorial
+// snapshots with the same ID keep their recorded appearance.
+export const PortraitYears=createContext<ReadonlyMap<Sitter,number>|undefined>(undefined);
+export function silverTint(colour:Face["colour"],silver:number){
+  if(!silver||colour==="grey")return HAIR[colour];
+  const original=colour==="brown"?"":HAIR[colour]+" ";
+  return original+"grayscale("+silver+") contrast("+(1-silver*.45)+") brightness("+(1+silver*.4)+")";
+}
+
 export const SheetAccess=createContext<{ids:Set<string>;open:(id:string)=>void}|null>(null);
 
 export function Portrait({
@@ -160,7 +169,8 @@ export function Portrait({
     f.hair=borrowed.hair;
     delete f.hat;
   }
-  const tint = HAIR[f.colour];
+  const silver=useContext(PortraitYears)?.get(hero)??0;
+  const tint=silverTint(f.colour,f.risen?0:silver);
   const frame = hero.alignment ? ix.lib.alignments.find((a) => a.id === hero.alignment) : undefined;
   return (
     <span

@@ -1,3 +1,4 @@
+import {expeditionRate} from "../../sim/town/homecoming";
 import { FootholdPreview } from "./Foothold";
 import { fieldJob, jobs, objectives, type Objective } from "../../sim/expedition/objectives";
 import { majorThreat } from "../../sim/town/majorThreat";
@@ -333,6 +334,10 @@ export function PartyPanel({
   const refusing=party.filter(h=>refuses(town,h.id));
   const align = party.length ? partyAlignment(ix, party) : undefined;
   const outline = partyOutline(party);
+  const lessons=party.flatMap(h=>{
+    const {coach}=expeditionRate(town,h,floor,party);
+    return coach?[coach.teacher.name+" → "+h.name+" (+"+coach.points+" points)"]:[];
+  });
   const daysOff = Math.max(0,...party.map(h=>restDays(ix,h,town)));
   const visited = !!town.sightings[floor] || town.trips.some(t=>!t.account && t.result.deepestFloor===floor) ||
     Object.values(town.records).some(r=>r.deepest===floor);
@@ -808,6 +813,7 @@ export function PartyPanel({
         {!peaceful && !visited && <div>First visit guide · {frontier(floor).size} adventurers · level {floor} · {kitGrades[frontier(floor).quality]} gear · bring healing and a front line</div>}
         <div>After departure · {prep.walls} defence · {prep.guard} on guard</div>
         {prep.issues.length > 0 && <div className="warn">{prep.issues.join(" · ")}</div>}
+        {!!lessons.length&&<div>Field coaching · XP rate if both return · {lessons.join(" · ")}</div>}
         {daysOff > 0 && <div>Fatigue and injuries · rest {daysOff}d or{" "}
           <button className="link" onClick={()=>showFold("parties-on-file","parties-on-file-heading")}>Rotate crew</button></div>}
         {ride.lift>0&&ride.cageNote&&<div className="good">{ride.cageNote} · included in the fare</div>}
@@ -1040,7 +1046,7 @@ export function PartiesOnFile({
         <strong>Two parties of up to {crewCapacity(ix,town)}</strong> · {Math.min(crewCapacity(ix,town),Math.floor(count/2))} trained per crew
         <div>Clerics {clerics} · Scouts {scouts} · {count} trained</div>
         <RotationPanel town={town} act={act}/>
-        <div>Send the rested crew first. The other can defend while recovering {ix.lib.wear.restPerDay} fatigue per night. {clerics<2 ? "Pack extra healing for a crew without a cleric." : "Try one cleric per crew."}</div>
+        <div>Send the rested crew first. The other can defend while recovering. Check individual rest rates on the character sheet. {clerics<2 ? "Pack extra healing for a crew without a cleric." : "Try one cleric per crew."}</div>
         {count<8 ? <button className="link" onClick={()=>showFold("recruits","recruits-heading")}>
           {count}/8 trained · Check recruits</button> :
           <button className="link" onClick={()=>setSuggest(!suggest)}>{suggest?"Close suggestions":"Suggest two parties"}</button>}
