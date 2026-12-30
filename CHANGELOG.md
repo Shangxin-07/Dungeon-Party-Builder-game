@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.86–90 · The long way home
+
+- Longstanding friends can ask each other out after shared delves, suppers or visits in town. Both adults decide for themselves.
+- A courtship can end amicably, grow into a partnership or lead to a wedding. Some couples are happy to stay partners.
+- Time away pauses decisions. Repeated arguments can lead to separation, but making peace gives the couple a chance to stay together.
+- Open **Relationships** on a hero’s sheet or find a civilian in the town directory to read both sides of the same story. Old saves start without invented romances.
+
 ## M14.81–85 · A place at the table
 
 - Open a hero’s Relationships tab to see the people they’ve visited or worked with. Their social circle remembers the first meeting, recent contact and long gaps.

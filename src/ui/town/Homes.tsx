@@ -1,3 +1,4 @@
+import {RelationshipHistory} from "./RelationshipHistory";
 import {datedDay,nextBirthday} from "../../sim/town/year";
 import {former as lastKnown} from "../../sim/town/safety";
 import { useState } from "react";
@@ -97,6 +98,7 @@ function Directory({ town }: { town: TownState }) {
                 {p.life.home !== shown[n - 1]?.life.home && <strong>{p.home?.address}</strong>}
                 <div>
                   {p.name} · {p.age} · {p.work} · {p.relation}
+                  <RelationshipHistory town={town} id={p.id}/>
                   {!lastKnown(p.status)&&<div>{birthday(p.life,town.day)}</div>}
                   {p.life.interest&&<div>{p.life.interest.title} · {p.life.interest.chapter}/3 · day {p.life.interest.day}</div>}
                   {p.status==="alive" && town.people?.[p.id]?.application && " · Looking for work → Next generation"}

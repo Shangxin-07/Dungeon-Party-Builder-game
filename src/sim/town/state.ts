@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 61;
+export const TOWN_VERSION = 62;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -343,6 +343,7 @@ export interface TownState {
   leadership?: import("./leadership").Leadership;
   stories?: import("./stories").Stories;
   evenings?: import("./evenings").Evenings;
+  relationships?:import("./relationships").Relationship[];
   companions: import("./companions").Companions;
   /** Absent on older saves. The replay and raid buffers only cover recent days. */
   career?: { launched: number; raids: number; repelled: number; firstRaid?: number };

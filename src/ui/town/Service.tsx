@@ -1,3 +1,4 @@
+import {RelationshipHistory} from "./RelationshipHistory";
 import {AmbitionHistory} from "./AmbitionHistory";
 import {awaySet,readyAtHome} from "../../sim/town/read";
 import {retirementPlan,retirementLimits,veteranGoal} from "../../sim/town/settlement";
@@ -142,6 +143,7 @@ export function Service({town:t,act}:Props){
         <summary>{r.hero.name} · {r.role} since day {r.day}</summary>
         <Toast town={t} r={r}/>
         <AmbitionHistory town={t} h={r.hero}/>
+        <RelationshipHistory town={t} id={r.hero.id}/>
         <Training town={t} act={act} r={r}/>
         {t.stories?.threads.filter(q=>q.who===r.hero.id&&(q.ending||q.finale)).map(q=><p key={q.who}>{tales[q.key].title} · {q.ending} {q.finale}</p>)}
         {unfinished(t,r.hero.id).map(q=><div key={q.who}>{tales[q.key].title}
