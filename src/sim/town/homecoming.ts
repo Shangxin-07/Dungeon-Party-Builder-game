@@ -1,3 +1,5 @@
+import {draw} from "./episodes";
+import {fieldCoach} from "./ageing";
 import {fieldReturn} from "./archaeology";
 import {stationCare} from "./stationServices";
 import {escortHome} from "./stationRaid";
@@ -238,7 +240,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   recordSightings(ix, t, o);
   lairNews(ix, t, o);
 
-  const { xp, levels, xpEach } = tripXp(ix, t, result);
+  const { xp, levels, xpEach, discoveries } = tripXp(ix, t, result);
 
   // Records, and anyone who died on the way: the party brings them home.
   let fallen = 0;
@@ -528,11 +530,10 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   // A night's sleep in their own beds.
   for (const h of t.roster) {
     if (!home.has(h.id)) continue;
-    restHero(ix, h, 1);
+    restHero(ix, h, 1, t);
     dayInTown(ix, t, h);
   }
   const quit = quitters(ix, t);
-  const discoveries:NonNullable<TripReport["discoveries"]>=[];
   rememberCrew(ix,t,o,discoveries);
   // With nobody picked for the next trip, the party that just came home is.
   if (!t.party.length) {
@@ -687,11 +688,29 @@ export function expeditionMentor(t: TownState,h: Hero) {
 }
 
 /** At departure the target is an example. On return use the actual depth. */
-export function expeditionRate(t: TownState, h: Hero, floor: number) {
+export function expeditionRate(t: TownState, h: Hero, floor: number, crew?:readonly Hero[]) {
   const mentor = expeditionMentor(t,h);
   const base = experienceRate(h.level,floor);
-  return { mentor, base, rate: base + (mentor ? 10 : 0) };
+  const party=crew??(t.party.includes(h.id)?t.roster.filter(x=>t.party.includes(x.id)):[]);
+  const coach=mentor?undefined:fieldCoach(t,h,party);
+  return { mentor, coach, base, rate: base + (mentor ? 10 : coach?.points??0) };
 }
+
+// A single draw picks both sides of a pupil’s first lesson.
+const fieldLessons=[
+  ["showed me how to read a passage by the way the lamp bends. I called the next turning.",
+    "called the bend before I could point to the flame."],
+  ["made me stop and look back at every fork. The way home looks different.",
+    "kept turning round to check the forks. I let them bring us home."],
+  ["taught me the hand signs one at a time. I got the last one right in the dark.",
+    "gave me the all-clear without a word. I had to smile."],
+  ["shifted one strap on my pack. I could draw a whole breath again.",
+    "was carrying half the pack on one shoulder. One buckle made all the difference."],
+  ["showed me where to put my heel on loose stone. I stopped sounding like a cart.",
+    "got so quiet on the scree I had to look back."],
+  ["drew a map in the dust, wiped it away and asked me to draw it back. I even got the steps.",
+    "drew the whole route from memory. I’d forgotten the steps myself."]
+] as const;
 
 /** Experience: kills shared by everyone still alive, plus a little per floor. */
 export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
@@ -705,10 +724,24 @@ export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
     : 0;
   const xp: Record<string, number> = {};
   const levels: Record<string, number> = {};
-  for (const h of living) {
-    const {mentor, rate} = expeditionRate(t,h,result.deepestFloor);
+  const discoveries:NonNullable<TripReport["discoveries"]>=[];
+  const home=result.outcome==="returned"||result.outcome==="retreated"?living:[];
+  const rates=living.map(h=>expeditionRate(t,h,result.deepestFloor,home));
+  for (const [i,h] of living.entries()) {
+    const {mentor, coach, rate} = rates[i]!;
     const earned = Math.round(xpEach*rate/100);
     xp[h.id] = earned;
+    if(coach&&earned>0){
+      const seen=t.sceneCounts??={},key="first-field-lesson/"+h.id;
+      if(!seen[key]){
+        seen[key]=t.day;
+        const [student,teacher]=fieldLessons[draw(t,"field-lessons",fieldLessons.length)]!;
+        const words=coach.teacher.name+" "+student;
+        note(t,h.id,words);
+        note(t,coach.teacher.id,h.name+" "+teacher);
+        discoveries.push({who:h.id,title:"First field lesson · +"+coach.points+" points to XP rate",words});
+      }
+    }
     if(mentor && earned>0 && t.records[h.id]){
       const record=t.records[h.id]!;
       record.lessons=(record.lessons??0)+1;
@@ -716,7 +749,7 @@ export function tripXp(ix: Index, t: TownState, result: ExpeditionResult) {
     }
     levels[h.id] = roll(t, (rng) => gainXp(ix, h, earned, rng, built(t)));
   }
-  return { xp, levels, xpEach };
+  return { xp, levels, xpEach, discoveries };
 }
 
 /** Wear and tear: the trip tires everyone out, and a hero knocked down may bring home an injury. */

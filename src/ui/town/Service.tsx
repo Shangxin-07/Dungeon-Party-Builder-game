@@ -1,3 +1,4 @@
+import {ageing} from "../../sim/town/ageing";
 import {RelationshipHistory} from "./RelationshipHistory";
 import {AmbitionHistory} from "./AmbitionHistory";
 import {awaySet,readyAtHome} from "../../sim/town/read";
@@ -26,11 +27,11 @@ function benefit(t:TownState,h:Hero,role:Role){
 }
 
 function Career({town:t,h}:{town:TownState;h:Hero}){
-  const rec=t.records[h.id];
+  const rec=t.records[h.id],life=ageing(t,h);
   return <div className="service-career">
     <Portrait hero={h} size={66}/>
     <div><strong>{h.name} · {ix.cls(h.classId).name} {h.level}</strong> <Badge hero={h}/>
-      <div>{rec&&"Joined day "+rec.joined+" · "}{trips(t,h)} trips · {rec?.kills??0} kills</div>
+      <div>{life&&"Age "+life.age+" · "}{rec&&"Joined day "+rec.joined+" · "}{trips(t,h)} trips · {rec?.kills??0} kills</div>
       <div>Deepest floor {rec?.deepest??0} · {savings(t,h)} gold saved</div>
     </div>
   </div>;

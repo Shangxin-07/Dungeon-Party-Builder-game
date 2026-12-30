@@ -632,7 +632,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>, obs
   freightDay(ix,t);
   for (const h of t.roster) {
     if (away.has(h.id)) continue;
-    restHero(ix, h, worked.has(h.id) ? ix.lib.workshops.rest : 1);
+    restHero(ix, h, worked.has(h.id) ? ix.lib.workshops.rest : 1, t);
     dayInTown(ix, t, h);
   }
   sitesNight(ix, t);

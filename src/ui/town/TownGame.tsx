@@ -1,3 +1,4 @@
+import {ageing} from "../../sim/town/ageing";
 import {AdvanceTime} from "./AdvanceTime";
 import {conditions} from "../../sim/town/weather";
 import {dateLabel} from "../../sim/town/year";
@@ -19,7 +20,7 @@ import {confirmDeparture} from "./departure";
 import {Watch} from "./Council";
 import { GuildDesk } from "./GuildDesk";
 import { Briefing } from "./Briefing";
-import { BorrowedHair, SheetAccess } from "../art/Portrait";
+import { BorrowedHair, PortraitYears, SheetAccess } from "../art/Portrait";
 /**
  * The town game: load or start a save, then lay out the town's panels.
  */
@@ -676,6 +677,8 @@ export function TownPlay({ initial }: { initial: Game }) {
         <button aria-current={!home&&(tab==="pit"||tab==="debrief")?"page":undefined} onClick={()=>showFold("pit","pit-heading")}>Pit</button>
         <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>destination("journal")}>Journal</button>
       </nav>}
+      <PortraitYears.Provider value={new Map([...town.roster,...(town.settlement?.retired??[]).map(r=>r.hero)]
+        .map(h=>[h,ageing(town,h)?.silver??0] as const))}>
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
       {selected&&<CharacterSheet initialTab={sheet?.gear?"Gear":"Readiness"} key={selected.id} town={town} hero={selected} act={act}
         close={()=>openSheet(undefined)} error={error} read={id=>{openSheet(undefined);read(id)}}/>}
@@ -868,6 +871,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       </div>
       </SheetAccess.Provider>
       </BorrowedHair.Provider>
+      </PortraitYears.Provider>
     </section>
   );
 }

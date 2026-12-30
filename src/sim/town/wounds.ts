@@ -1,3 +1,4 @@
+import {recoveryRate} from "./ageing";
 /**
  * Resting, healing and injuries after a trip.
  */
@@ -9,14 +10,14 @@ import { roll } from "./internal";
 import { pickWeighted } from "../rng";
 
 /** One day's rest in town: wounds mend, mana comes back, downed heroes get up. */
-export function restHero(ix: Index, h: Hero, days: number): void {
+export function restHero(ix: Index, h: Hero, days: number, t?:TownState): void {
   if (days <= 0 || h.condition === "dead") return;
   const d = heroSheet(ix, h).derived;
   const per = Math.ceil((d.maxHp * ix.lib.town.restPercent) / 100);
   h.hp = Math.min(d.maxHp, Math.max(h.hp, 0) + per * days);
   h.mana = d.mana;
   h.condition = "ok";
-  h.fatigue = Math.max(0, h.fatigue - ix.lib.wear.restPerDay * days);
+  h.fatigue = Math.max(0, h.fatigue - Math.floor(recoveryRate(ix,h,t) * days));
 }
 
 /**

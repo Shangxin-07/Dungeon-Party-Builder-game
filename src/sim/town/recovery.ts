@@ -1,3 +1,4 @@
+import {recoveryRate} from "./ageing";
 import {hasCivic} from "./civic";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
@@ -8,7 +9,12 @@ import { book, edit, news } from "./internal";
 // Assumes full rest at home. Bench work and future raids can change this estimate.
 export function restDays(ix: Index, h: Hero, t?: TownState) {
   const threshold = ix.lib.wear.tiers[0]!.at;
-  const fatigue = Math.floor((h.fatigue - threshold) / ix.lib.wear.restPerDay) + 1;
+  // The morning of a birthday may have a different recovery rate.
+  let fatigue=0, remaining=Math.min(100,h.fatigue);
+  while(remaining>=threshold){
+    fatigue++;
+    remaining-=recoveryRate(ix,h,t,t?t.day+fatigue:undefined);
+  }
   return Math.max(0, fatigue, ...h.injuries.map((i) => t?healingNights(ix,t,i.days):Math.ceil(i.days)));
 }
 

@@ -1,3 +1,4 @@
+import {ageing,birthDay} from "./ageing";
 import {conditions} from "./weather";
 import {note} from "../chronicle";
 import {fragment} from "./episodes";
@@ -57,7 +58,10 @@ export function birthdays(t:TownState,from:number,through:number){
     if(p.status!=="alive"||t.people?.[p.id]?.absence||t.people?.[p.id]?.joined)continue;
     add(p.id,p.name,p.life.born);
   }
-  for(const h of t.roster)if(h.civilian)add(h.id,h.name,h.civilian.born);
+  for(const h of [...t.roster,...(t.settlement?.retired??[]).map(r=>r.hero)]){
+    const born=birthDay(t,h);
+    if(born!==undefined&&h.condition!=="dead")add(h.id,h.name,born);
+  }
   return [...dates.values()].sort((a,b)=>a.day-b.day);
 }
 
@@ -87,6 +91,11 @@ export function calendarMorning(t:TownState){
   const today=birthdays(t,day,day);
   if(today.length)recent.unshift({day,due:day,title:"Birthdays",
     text:today.map(b=>b.name+" turned "+b.age).join(" · ")});
+  if(today.length)for(const h of t.roster){
+    const a=ageing(t,h);
+    if(a?.sign&&h.condition!=="dead"&&nextBirthday(a.born,day)===day&&
+       (a.age===a.paceAt||a.age===a.paceAt+6))note(t,h.id,a.sign);
+  }
   const guild=c.entries.filter(e=>e.title!=="Birthdays");
   c.entries=[...recent,...guild].sort((a,b)=>b.day-a.day);
   const away=awaySet(t);

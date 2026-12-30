@@ -84,7 +84,9 @@ it("runs a thousand calendar days without rerolls, duplicated festivals or gold 
   expect(t.gold).toBe(gold);
   expect(t.seed).toBe(seed);
   for(let day=1001;day<2000;day++)morning(t,day);
-  expect(t.calendar!.entries).toHaveLength(24);
+  // The 24 guild events have their own allowance alongside recent birthdays.
+  expect(t.calendar!.entries.filter(e=>e.title!=="Birthdays")).toHaveLength(24);
+  expect(t.calendar!.entries.filter(e=>e.title==="Birthdays").every(e=>t.day-e.day<7)).toBe(true);
 });
 
 it("lights the window for a named expedition even when every adventurer is away",()=>{
