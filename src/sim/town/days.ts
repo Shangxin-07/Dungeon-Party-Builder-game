@@ -82,7 +82,7 @@ import { releaseCover, folkDay, folkScared } from "./folk";
 import { workshopDay } from "./workshops";
 import { arrivals, landKills, launch } from "./launch";
 import {shaftRisk} from "./cage";
-import {recentBreaches} from "./read";
+import {recentBreaches,owedTotal,retainerBill} from "./read";
 import { hearOfLoss } from "./lost";
 import { remember, returnHero } from "./homecoming";
 
@@ -581,13 +581,27 @@ export function answerRaise(ix: Index, town: TownState, heroId: string, agree: b
   return t;
 }
 
-/** The end of a day in town: pay, builders, rest, morale, the lost, and anyone who's had enough. */
-export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): void {
-  // Anyone already at the end of their tether goes before the day starts.
-  quitters(ix, t);
+// Live nights and forecasts use the same order. Project only guaranteed receipts.
+export function eveningPay(ix:Index,t:TownState,forecast=false){
+  quitters(ix,t);
+  const start=t.gold;
   workDay(t);
-  settleVenture(t);
-  payDay(ix, t);
+  const income=t.gold-start;
+  const receipt=settleVenture(t,forecast);
+  const wages=retainerBill(ix,t),owed=owedTotal(t);
+  const missed=payDay(ix,t);
+  const paid=start+income+receipt-t.gold;
+  const arrears=owed-owedTotal(t);
+  // Resolve zero morale before rest, Tavern and chapter bonuses can erase it.
+  if(missed)quitters(ix,t);
+  return {income,receipt,wages,paid,arrears,short:owed+wages-paid,missed};
+}
+
+type PayObserver=(pay:ReturnType<typeof eveningPay>)=>void;
+
+export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>, observe?:PayObserver): void {
+  const payroll=eveningPay(ix,t);
+  observe?.(payroll);
   operations(ix,t);
   folkDay(ix, t);
   raiseTalk(ix, t, away);
@@ -624,14 +638,14 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
  * (their kills thin the dungeon tonight), night falls at the pit, and in the
  * morning anyone whose trip is over is home, and new recruits turn up.
  */
-export function rest(ix: Index, town: TownState, names: readonly string[]): TownState {
+export function rest(ix: Index, town: TownState, names: readonly string[], observe?:PayObserver): TownState {
   if (town.closed) throw new TownError("This guild has closed.");
   const t = edit(town);
   economyDay(t);
   landKills(ix, t);
   const away = awaySet(t);
   const raid=nightfall(ix, t, away);
-  endOfDay(ix, t, away);
+  endOfDay(ix, t, away, observe);
   if (raid?.wave?.fatigue) {
     const {fatigue}=raid.wave;
     for (const h of t.roster) {

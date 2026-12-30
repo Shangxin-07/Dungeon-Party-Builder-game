@@ -1,3 +1,4 @@
+import {useMemo} from "react";
 import {Reserves} from "./Reserves";
 import {coverWords} from "../../sim/town/benchCover";
 import {SpendingForecast} from "./SpendingForecast";
@@ -32,7 +33,7 @@ export function delegationStatus(t:TownState){
 }
 
 export function Delegation({town,act,edits,change}:Props){
-  const saved=ordersFor(town);
+  const saved=useMemo(()=>ordersFor(town),[town]);
   return <Fold id="delegation" title="Delegation" summary={edits?"Unsaved changes · "+delegationStatus(town):delegationStatus(town)}>
     <Reserves town={town} act={act}/>
     <Desk edits={edits} change={change} town={town} act={act} saved={saved}/>
@@ -49,8 +50,8 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
   const {production,wear,reserve,limit,weekly,protectWeek,holdDebt,holdSiege,counts}=fields;
   const patch=(value:Partial<DelegationDraft>)=>change({...fields,...value});
   const targets=Object.fromEntries(supplies(ix).map(i=>[i.id,number(counts[i.id]??String(saved?.targets[i.id]??0))]));
-  const draft:Orders={...saved,coverQueues:fields.coverQueues,production,wear,protectWeek,holdDebt,holdSiege,
-    weekLimit:weekly===""?undefined:number(weekly),reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)};
+  const draft=useMemo<Orders>(()=>({...saved,coverQueues:fields.coverQueues,production,wear,protectWeek,holdDebt,holdSiege,
+    weekLimit:weekly===""?undefined:number(weekly),reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)}),[saved,edits]);
   const valid=validOrders(ix,draft);
   const configured=!!draft.coverQueues||Object.keys(production).length>0||!!wear||Object.values(targets).some(n=>n>0);
   const changed=!saved||!!saved.coverQueues!==!!draft.coverQueues||saved.wear!==wear||saved.reserve!==draft.reserve||saved.limit!==draft.limit||

@@ -1,11 +1,9 @@
-import {settleVenture} from "./ventures";
+import {eveningPay} from "./days";
 import {marketMorning} from "./demand";
-import {workDay} from "./localWork";
 import type {Index} from "../library";
 import type {TownState} from "./state";
 import {edit} from "./internal";
-import {awaySet,owedTotal,retainerBill} from "./read";
-import {payDay} from "./pay";
+import {awaySet} from "./read";
 import {operations,upkeep} from "./services";
 import {workshopDay} from "./workshops";
 import {maintain,validOrders,type Orders} from "./delegation";
@@ -20,18 +18,11 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
   for(let n=0;n<7;n++){
     const day=t.day;
     const start=t.gold;
-    workDay(t);
-    const income=t.gold-start;
-    const receipt=settleVenture(t,true);
-    const wages=retainerBill(ix,t);
-    const owed=owedTotal(t);
-    payDay(ix,t);
-    const paid=start+income+receipt-t.gold;
-    const arrears=owed-owedTotal(t);
-    const short=owed+wages-paid;
+    const {income,receipt,wages,arrears,short}=eveningPay(ix,t,true);
+    const afterPay=t.gold;
     const due=day%7===0?7*upkeep(t):0;
     operations(ix,t);
-    const fees=start+income+receipt-paid-t.gold;
+    const fees=afterPay-t.gold;
     marketMorning(t);
     t.day++;
     workshopDay(ix,t,awaySet(t));

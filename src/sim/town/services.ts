@@ -4,7 +4,7 @@ import type {Index} from "../library";
 import {gearId,stateFor} from "../equipment";
 import {repairPlan} from "./forge";
 import {book,addMaterials,edit,news,useMaterials} from "./internal";
-import {standing,retainerBill,owedTotal} from "./read";
+import {standing,payReserve,owedTotal,fullRetainers} from "./read";
 import {fieldHistory,learnMonster,researchTopics} from "./research";
 import {TownError,type TownState} from "./state";
 
@@ -19,7 +19,7 @@ export function operations(ix:Index,t:TownState){
   if(t.camp||t.closed||t.day%7!==0)return;
   const due=upkeep(t)*7;
   if(!due)return;
-  const reserve=owedTotal(t)+7*retainerBill(ix,{...t,outings:[]});
+  const reserve=payrollReserve(ix,t);
   const paid=Math.min(due,Math.max(0,t.gold-reserve));
   book(t,"operations",-paid);
   news(t,"Weekly upkeep · "+paid+" gold."+(paid<due?" The guild waived "+(due-paid)+" to protect a week of wages.":""),"story");
@@ -73,12 +73,12 @@ function stockFor(ix:Index,week:number,rotate=true){
 }
 
 export function payrollReserve(ix:Index,t:TownState){
-  return 7*retainerBill(ix,{...t,outings:[]})+owedTotal(t);
+  return payReserve(ix,t,7,true);
 }
 
 // A quiet week assumes every hero is home, no income and one round of repairs.
 export function quietWeek(ix:Index,t:TownState){
-  const wages=7*retainerBill(ix,{...t,outings:[]});
+  const wages=7*fullRetainers(ix,t);
   const arrears=owedTotal(t), maintenance=7*upkeep(t), repairs=repairPlan(ix,t).cost;
   return {wages,arrears,maintenance,repairs,total:wages+arrears+maintenance+repairs};
 }

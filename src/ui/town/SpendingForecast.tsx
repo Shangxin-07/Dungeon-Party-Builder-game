@@ -1,3 +1,4 @@
+import {useMemo} from "react";
 import {spendingForecast} from "../../sim/town/spending";
 import type {Orders} from "../../sim/town/delegation";
 import type {TownState} from "../../sim/town";
@@ -5,7 +6,7 @@ import {ix} from "../game";
 import "./delegation.css";
 
 export function SpendingForecast({town,orders,draft=false}:{town:TownState;orders?:Orders;draft?:boolean}){
-  const nights=spendingForecast(ix,town,orders);
+  const nights=useMemo(()=>spendingForecast(ix,town,orders),[town,orders]);
   const sum=(key:"receipt"|"income"|"wages"|"arrears"|"fees"|"repairs"|"workshops"|"supplies")=>nights.reduce((s,n)=>s+n[key],0);
   const missed=nights.find(n=>n.short);
   return <section className="spending-forecast" aria-label="Seven-night forecast">

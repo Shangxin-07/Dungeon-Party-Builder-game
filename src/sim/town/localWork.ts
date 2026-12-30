@@ -22,18 +22,24 @@ export type Business={
   last?:{day:number;worker:string;job:number;fee:number};
 };
 
-export function businesses(t:TownState){
+export function businesses(t:TownState,assignedOnly=false){
   if(!t.afterStone?.finish||t.camp||t.closed)return [];
   const rows=residents(t);
   const shops:Business[]=[...t.businesses??[]];
+  const owners=new Map<string,typeof rows[number]>();
+  const homes=new Set(shops.map(s=>s.home));
   for(const p of rows){
+    if(!owners.has(p.id))owners.set(p.id,p);
+    if(assignedOnly)continue;
     const home=p.life.home;
     if(t.homes?.[home]?.local&&p.status==="alive"&&!t.people?.[p.id]?.joined&&
-      yearsSince(p.life.born,t.day)>=18&&!shops.some(s=>s.home===home))
+      yearsSince(p.life.born,t.day)>=18&&!homes.has(home)){
+      homes.add(home);
       shops.push({home,owner:p.id,till:0,savings:0,shifts:0});
+    }
   }
   return shops.map(shop=>{
-    const owner=rows.find(p=>p.id===shop.owner);
+    const owner=owners.get(shop.owner);
     const active=owner?.status==="alive"&&owner.life.home===shop.home&&
       t.homes?.[shop.home]?.local&&!t.people?.[shop.owner]?.joined;
     return {shop,owner,active};
@@ -45,8 +51,21 @@ export function fee(h:Hero,job:number){
   return 2+h.level+Math.floor(skill/5);
 }
 export function available(t:TownState,h:Hero,home:string,job:number){
-  return !!jobs[job]&&h.stats[jobs[job]!.stat]>=10&&readyAtHome(h,awaySet(t))&&
-    !onTownDuty(t,h)&&!t.businesses?.some(b=>b.home!==home&&b.order?.hero===h.id);
+  return workerIndex(t).eligible(h,home,job);
+}
+
+// Scope the index to one render or shift. Assignments can change between actions.
+export function workerIndex(t:TownState){
+  const away=awaySet(t);
+  const assigned=new Map<string,string>();
+  for(const b of t.businesses??[])if(b.order)assigned.set(b.order.hero,b.home);
+  const ready=new Map(t.roster.filter(h=>readyAtHome(h,away)&&!onTownDuty(t,h)).map(h=>[h.id,h]));
+  function eligible(h:Hero,home:string,job:number){
+    const current=assigned.get(h.id);
+    return !!jobs[job]&&h.stats[jobs[job]!.stat]>=10&&ready.has(h.id)&&
+      (current===undefined||current===home);
+  }
+  return {eligible,ready};
 }
 
 export function localOrder(town:TownState,home:string,hero?:string,job=0){
@@ -66,12 +85,13 @@ export function localOrder(town:TownState,home:string,hero?:string,job=0){
 // Resolve after departures, before retainers. An outside customer funds
 // each completed order. No advance, debt or back pay for missed shifts.
 export function workDay(t:TownState){
-  if(!t.businesses?.length)return;
-  for(const {shop,active} of businesses(t)){
+  if(!t.businesses?.some(b=>b.order))return;
+  const {ready,eligible}=workerIndex(t);
+  for(const {shop,active} of businesses(t,true)){
     if(!active||!shop.order||shop.last?.day===t.day)continue;
     const {hero,job}=shop.order;
-    const h=t.roster.find(h=>h.id===hero);
-    if(!h||!available(t,h,shop.home,job))continue;
+    const h=ready.get(hero);
+    if(!h||!eligible(h,shop.home,job))continue;
     const amount=fee(h,job);
     const row=economyDay(t);
     const invoice=amount+4;

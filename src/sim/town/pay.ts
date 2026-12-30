@@ -69,10 +69,10 @@ export function payShares(
  * who goes short takes it badly ("unpaid"). Heroes away below draw no
  * retainer: they're paid by their share when they're back.
  */
-export function payDay(ix: Index, t: TownState): void {
+export function payDay(ix: Index, t: TownState): number {
   // At the mining camp (DESIGN.md §8) everyone works for their keep: pay
   // starts when the camp is held and the guild proper opens its books.
-  if (t.camp) return;
+  if (t.camp) return 0;
   const away = awaySet(t);
   for(const r of t.personal?.away??[])away.delete(r.id);
   const short = new Set<Hero>();
@@ -91,7 +91,8 @@ export function payDay(ix: Index, t: TownState): void {
     if (t.gold >= r) { book(t, "wages", -r); credit(t,h,r); }
     else short.add(h);
   }
-  if (!short.size) return;
+  if (!short.size) return 0;
   for (const h of short) applyMorale(ix, h, { unpaid: 1 }, t.day);
   news(t, `The guild couldn't pay ${listWords([...short].map((h) => h.name))} today.`, "bad");
+  return short.size;
 }

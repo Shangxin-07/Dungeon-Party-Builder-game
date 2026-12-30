@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.50** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.50j** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -33,6 +33,7 @@ The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the 
 | 36–40 | **Complete** · [Local demand](M14.40.md) changes daily prices for supplies, arms, armour and charms after either chapter. | Market explains price movements. Check maximum haggling against the lowest purchase price and repeat trades without profit. |
 | 41–45 | **Complete** · [Local enterprises](M14.45.md) show stakes, risks and returns before funding. | A free recovery contract follows a loss. Compare returns with the historical deep expedition trials. |
 | 46–50 | **Complete** · [Five-year comparison](M14.50.md) of active, idle, peaceful and struggling guilds. | [Annual accounts](M14.50.csv) track payroll cover, savings, shortages and spending. Carry roster size into settlement tests. |
+| 50a–50j | **Complete** · [Payroll and household review](M14.50j.md) resolves departures before recovery, aligns forecasts and time controls, and consolidates purchase and staffing checks. | [Five-year repeat](M14.50j.csv) and household lookup benchmarks through 1,000 homes. |
 
 **Follow-up from M14.50.** Six households could not keep a 30-hero guild paid. Two supported the four-hero Mend fixture. Test payroll against staffed households at each rank before changing fees. The same draft stopped launching after year three, so compare crew rotation as well.
 

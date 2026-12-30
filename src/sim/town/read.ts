@@ -224,6 +224,12 @@ export const retainerBill = (ix: Index, town: TownState) => {
 };
 
 /** Gold the guild owes its heroes for shares it couldn't pay yet. */
+export const fullRetainers=(ix:Index,t:TownState)=>retainerBill(ix,{...t,outings:[]});
+
+export function payReserve(ix:Index,t:TownState,nights=1,allHome=false){
+  return owedTotal(t)+nights*(allHome?fullRetainers(ix,t):retainerBill(ix,t));
+}
+
 export const owedTotal = (town: TownState) => town.roster.reduce((s, h) => s + (h.owed ?? 0), 0);
 
 /** Whether a building is up and working (built and not damaged). */

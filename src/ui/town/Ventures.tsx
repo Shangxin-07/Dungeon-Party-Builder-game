@@ -1,12 +1,12 @@
 import type {TownState} from "../../sim/town";
 import {fund,offers,type Deal} from "../../sim/town/ventures";
-import {owedTotal,retainerBill} from "../../sim/town/read";
+import {payReserve} from "../../sim/town/read";
 import {ix} from "../game";
 import type {Act} from "./shared";
 
 export function Ventures({town,act}:{town:TownState;act:Act}){
   const {active,last}=town.ventures??{};
-  const reserve=owedTotal(town)+retainerBill(ix,town);
+  const reserve=payReserve(ix,town);
   const prior=last&&offers[last.id];
   const ids:Deal[]=active?[active.id]:["school","ferry","glass"];
   if(!active&&last?.failed)ids.unshift("salvage");

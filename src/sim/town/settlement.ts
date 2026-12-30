@@ -158,14 +158,15 @@ export function spend(ix:Index,t:TownState,h:Hero){
   const stock=shopStock(ix,t);
   for(const id of ix.cls(h.classId).startingKit){
     const item=ix.item(id),slot=EQUIP_SLOTS.find(k=>k===item.slot);
+    const price=buyPrice(item,t);
     if(!slot||h.equipment[slot]||!stock.includes(id)||slot==="offhand"||
-       (slot==="weapon"&&h.equipment.offhand)||!buyPrice(item,t)||buyPrice(item,t)>gold)continue;
+       (slot==="weapon"&&h.equipment.offhand)||!price||price>gold)continue;
     retail(t,item);
-    economyDay(t).kit+=buyPrice(item,t);
-    credit(t,h,-buyPrice(item,t));
+    economyDay(t).kit+=price;
+    credit(t,h,-price);
     h.equipment[slot]=id;
     if(slot==="weapon")positionScout(ix,h);
-    memory(t,h,"My own kit","I spent "+buyPrice(item,t)+" of my own gold on "+item.name+".");
+    memory(t,h,"My own kit","I spent "+price+" of my own gold on "+item.name+".");
     return;
   }
   if(gold<8)return;

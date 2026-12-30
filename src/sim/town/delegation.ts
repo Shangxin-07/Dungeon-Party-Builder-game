@@ -1,12 +1,12 @@
-import {retail} from "./demand";
+import {purchase} from "./market";
 import {incoming,productionPlan,validProduction,type Production} from "./production";
 import {upkeep} from "./services";
 import {assignCover,coverPlan,coverWords} from "./benchCover";
 import {startJob,releaseQueueCover} from "./workshops";
 import type {Index} from "../library";
 import {TownError,type TownState} from "./state";
-import {book,edit} from "./internal";
-import {buyPrice,owedTotal,retainerBill,shopStock,standing} from "./read";
+import {edit} from "./internal";
+import {buyPrice,owedTotal,payReserve,shopStock,standing} from "./read";
 import {repairPlan,serviceRepairs} from "./forge";
 
 export type Orders={
@@ -58,8 +58,8 @@ export function orderHold(t:TownState,o:Orders){
 }
 
 export function orderBudget(ix:Index,t:TownState,o:Orders){
-  const payroll=retainerBill(ix,t)*Math.max(1,t.reserveDays??0)+owedTotal(t);
-  const weekReserve=7*(retainerBill(ix,{...t,outings:[]})+upkeep(t))+owedTotal(t);
+  const payroll=payReserve(ix,t,Math.max(1,t.reserveDays??0));
+  const weekReserve=payReserve(ix,t,7,true)+7*upkeep(t);
   const reserve=Math.max(payroll,o.reserve,o.protectWeek?weekReserve:0);
   // Seven active days of gross receipts cover every charge inside the window.
   let used=0,weekUsed=0;
@@ -144,11 +144,9 @@ export function maintain(ix:Index,t:TownState,once=false){
     (row.recipes??=[]).push(r.id);
     row.workshopGold=(row.workshopGold??0)+price;
   }
-  for(const {item,count,price} of plan.lines){
+  for(const {item,count} of plan.lines){
     if(!count)continue;
-    book(t,"bought",-count*price,"trade");
-    retail(t,item,count);
-    row.bought+=count*price;
+    row.bought+=purchase(t,item,count);
     row.items[item.id]=(row.items[item.id]??0)+count;
     for(let i=0;i<count;i++)t.stash.push(item.id);
   }

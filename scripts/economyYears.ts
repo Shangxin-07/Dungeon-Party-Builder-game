@@ -10,7 +10,7 @@ import {weeklyEconomy} from "../src/sim/town/economy";
 import {buyFood,foodOrder,supplies} from "../src/sim/town/folk";
 import {repairBatch,repairPlan} from "../src/sim/town/forge";
 import {grant,pendingLeave} from "../src/sim/town/leave";
-import {available,businesses,jobs,localOrder} from "../src/sim/town/localWork";
+import {workerIndex,businesses,jobs,localOrder} from "../src/sim/town/localWork";
 import {standing} from "../src/sim/town/read";
 import {fund,offers,type Deal} from "../src/sim/town/ventures";
 import {toolBlock,toolCost} from "../src/sim/town/workshops";
@@ -74,8 +74,9 @@ for(let year=1;year<=5;year++){
     if(policy==="peaceful"||policy==="struggling"){
       if(n%7===0){
         for(const {shop} of businesses(t).filter(r=>r.active).slice(0,6)){
-          const h=t.roster.find(h=>jobs.some((_,i)=>available(t,h,shop.home,i)));
-          if(h&&h.id!==shop.order?.hero)t=localOrder(t,shop.home,h.id,jobs.findIndex((_,i)=>available(t,h,shop.home,i)));
+          const {eligible}=workerIndex(t);
+          const h=t.roster.find(h=>jobs.some((_,i)=>eligible(h,shop.home,i)));
+          if(h&&h.id!==shop.order?.hero)t=localOrder(t,shop.home,h.id,jobs.findIndex((_,i)=>eligible(h,shop.home,i)));
         }
       }
       if(!t.ventures?.active){
@@ -88,9 +89,8 @@ for(let year=1;year<=5;year++){
       }
     }
     const pending=t.ventures?.active;
-    t=rest(ix,t,campaignNames);
+    t=rest(ix,t,campaignNames,({missed})=>{if(missed)m.unpaid++;});
     if(pending&&!t.ventures?.active&&t.ventures?.last?.failed)m.losses++;
-    if(t.news.some(r=>r.day===day&&r.text.startsWith("The guild couldn't pay")))m.unpaid++;
     m.food+=t.economy!.find(r=>r.day===day)!.short;
     for(const l of t.ledger)if(l.day===day){
       if(l.kind==="localWork")m.fees+=l.amount;
