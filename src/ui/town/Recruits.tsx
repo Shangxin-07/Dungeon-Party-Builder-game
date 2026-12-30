@@ -1,3 +1,4 @@
+import {resemblanceLine} from "../../sim/town/familyTree";
 import {Graduate,School} from "./School";
 import {PayrollWarning} from "./PayrollWarning";
 import { Badge } from "../town/Alignment";
@@ -140,6 +141,7 @@ export function RecruitCard({
     <li className="hero-card recruit">
       {h.roots && <div className="guild-plan small">
         <strong>Next generation · {h.roots.relation} of {h.roots.name}</strong>
+        {h.roots.resemblance&&<div>{resemblanceLine(h.roots.resemblance)}</div>}
         <HomeLine town={town} life={h.civilian}/>
         <p>“{h.roots.memory}”</p>
       </div>}

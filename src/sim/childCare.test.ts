@@ -1,3 +1,4 @@
+import {familyTree} from "./town/familyTree";
 import {courses,study,subjects} from "./town/education";
 import {bookLesson,lessonOptions} from "./town/generations";
 import {hire} from "./town/roster";
@@ -74,6 +75,12 @@ it("requires agreement and 90 days of confirmed loss before adoption, then remem
   const u=reload(t),kid=u.people![p.id]!;
   expect(adopted(kid)).toBe(true);
   expect(kid.parent).toBe(parent.id);
+  const tree=familyTree(u,kid.id);
+  expect(tree.focus.resemblance?.parent).toBe(parent.id);
+  expect(tree.links.find(r=>r.id===parent.id)).toMatchObject({role:"birth parent",status:"deceased"});
+  expect(tree.links.filter(r=>r.id===h.id)).toHaveLength(1);
+  expect(tree.links.find(r=>r.id===h.id)?.role).toContain("adoptive parent");
+  expect(familyTree(u,h.id).links.find(r=>r.id===kid.id)?.role).toContain("adopted child");
   expect(carer(u,kid)?.role).toBe("adoptive parent");
   expect(relatives(u,kid)).toEqual(expect.arrayContaining([
     expect.objectContaining({id:parent.id,status:"deceased"}),
@@ -107,11 +114,14 @@ it("lets a surviving spouse step in until the Temple restores a parent",()=>{
   t.materials["bone-dust"]=50;
   growingUp(t);
   expect(carer(t,p)?.id).toBe(spouse.id);
+  expect(familyTree(t,p.id).links.find(r=>r.id===spouse.id)?.role).toContain("stepparent");
+  expect(p.resemblance?.parent).toBe(h.id);
   t.day++;
   const u=reload(resurrect(ix,t,body.id));
   const kid=u.people![p.id]!;
   expect(kid.care?.map(e=>e.kind)).toEqual(["guardian","returned"]);
   expect(carer(u,kid)?.id).toBe(h.id);
+  expect(familyTree(u,kid.id).links.find(r=>r.id===h.id)?.status).toBeUndefined();
   leaveDay(ix,u,()=>{});
   expect(u.personal!.requests![h.id]![0]!.letter).toContain("In the care of "+h.name);
 });

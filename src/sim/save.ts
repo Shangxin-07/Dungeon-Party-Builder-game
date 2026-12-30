@@ -1,3 +1,4 @@
+import {validFeatures} from "./town/familyTree";
 import {validSchool} from "./town/education";
 import {validCare} from "./town/childCare";
 import {validRelationships} from "./town/relationships";
@@ -327,6 +328,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  64: (_ix, old) => ({...old,version:65}), // Preserve faces on existing applications and signed heroes.
   63: (_ix, old) => ({...old,version:64}), // Existing apprentices keep their trade.
   61: (_ix, old) => ({...old,version:62}), // No inferred relationships.
   60: (_ix, old) => {
@@ -476,6 +478,14 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if(!validLand(t))throw new Error("Damaged settlement land. Try an earlier recovery point.");
   if(!validCare(t))throw new Error("Damaged childhood history. Try an earlier recovery point.");
+  if(!Object.values(t.people??{}).every(validFeatures))throw new Error("Damaged family resemblance.");
+  for(const h of [...t.roster,...t.recruits]){
+    const r=h.roots?.resemblance;
+    if(r===undefined)continue;
+    const source=t.people?.[h.id]?.resemblance;
+    if(!r||!source||r.parent!==source.parent||r.name!==source.name||r.trait!==source.trait||
+      r.variant!==source.variant||r.variant!==h.portraitVariant)throw new Error("Damaged family resemblance.");
+  }
   if(!Object.values(t.people??{}).every(p=>validSchool(t,p)))throw new Error("Damaged school history. Try an earlier recovery point.");
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
   if(!validSocial(t))throw new Error("Damaged social history. Try an earlier recovery point.");

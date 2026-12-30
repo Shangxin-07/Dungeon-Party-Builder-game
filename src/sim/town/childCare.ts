@@ -13,11 +13,11 @@ export const adopted=(p:Person)=>!!p.care?.some(e=>e.kind==="adopted");
 export const relation=(p:Person)=>adopted(p)?"adopted child":p.role==="daughter"?"daughter":"godchild";
 const adult=(t:TownState,p:Person)=>!!p.life&&yearsSince(p.life.born,t.day)>=18;
 const parent=(p:Person)=>adopted(p)?p.owner:p.parent;
-const name=(t:TownState,id:string)=>t.people?.[id]?.name??t.roster.find(h=>h.id===id)?.name??
+export const relativeName=(t:TownState,id:string)=>t.people?.[id]?.name??t.roster.find(h=>h.id===id)?.name??
   t.settlement?.retired.find(r=>r.hero.id===id)?.hero.name??t.families?.find(f=>f.members.includes(id))?.names?.[id]??
   t.memorial.find(m=>m.heroId===id)?.name??"a relative";
 
-function absence(t:TownState,id:string){
+export function absence(t:TownState,id:string){
   const m=t.memorial.find(m=>m.heroId===id);
   if(m?.fate==="dead")return "deceased";
   if(stillMissing(t,id))return "missing";
@@ -58,14 +58,14 @@ export function relatives(t:TownState,p:Person){
       if(role[key])rows.set(k.personId,role[key]!);
     }
   }
-  return [...rows].map(([id,role])=>({id,role,name:name(t,id),status:absence(t,id)}));
+  return [...rows].map(([id,role])=>({id,role,name:relativeName(t,id),status:absence(t,id)}));
 }
 
 export function carer(t:TownState,p:Person){
   if(!child(p)||!p.life||p.absence||adult(t,p))return;
   const primary=parent(p);
   if(primary&&primary!==p.id&&oldEnough(t,primary)&&!absence(t,primary))
-    return {id:primary,name:name(t,primary),role:adopted(p)?"adoptive parent":"parent"};
+    return {id:primary,name:relativeName(t,primary),role:adopted(p)?"adoptive parent":"parent"};
   const options=relatives(t,p).filter(r=>r.id!==p.id&&!r.status&&oldEnough(t,r.id));
   const previous=p.care?.slice().reverse().find(e=>e.kind==="guardian"||e.kind==="returned");
   return options.find(r=>r.id===previous?.carer)??options[0];

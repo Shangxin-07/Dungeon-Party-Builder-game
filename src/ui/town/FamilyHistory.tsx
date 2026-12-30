@@ -1,3 +1,4 @@
+import {FamilyTree} from "./FamilyTree";
 import {child,relation,relatives} from "../../sim/town/childCare";
 import {ChildHistory} from "./ChildHistory";
 import {RelationshipHistory} from "./RelationshipHistory";
@@ -16,6 +17,7 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
     <>
       {" "}
       <RelationshipHistory town={town} id={h.id}/>
+      <FamilyTree key={h.id} town={town} id={h.id}/>
       <ChildHistory town={town} p={town.people?.[h.id]}/>
       {family && (
         <details>

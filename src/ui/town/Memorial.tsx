@@ -1,3 +1,4 @@
+import {FamilyTree} from "./FamilyTree";
 import { Fold, showFold } from "../Fold";
 import type { Memorial as Entry, TownState } from "../../sim/town/state";
 import { awaySet } from "../../sim/town";
@@ -35,6 +36,7 @@ export function NameCard({town:t,m,away,visit,current}:{town:TownState;m:Entry;a
       </span>
     </summary>
     <div className="name-story">
+      {m.heroId&&<FamilyTree key={m.heroId} town={t} id={m.heroId}/>}
       {body && !visit && <button className="btn" onClick={()=>showFold("fallen","body-"+body.id)}>Review {m.name}’s remains →</button>}
       {missing && <p>The guild has no confirmed account of what happened.</p>}
       <p>{first && "First shift · "}Joined day {record.joined} · {record.trips} {record.trips===1?"trip":"trips"} · {record.kills} kills

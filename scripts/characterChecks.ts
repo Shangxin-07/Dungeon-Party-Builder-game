@@ -262,6 +262,14 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
     await tab("Relationships").tap();
     await sheet.locator(".relationship-history summary").tap();
     await sheet.getByText(/We walked to the river/).waitFor();
+    const tree=sheet.locator(".family-tree").first();
+    await tree.locator("summary").tap();
+    await tree.getByRole("button",{name:guest!.name,exact:true}).tap();
+    await tree.locator(".family-focus strong").filter({hasText:guest!.name}).waitFor();
+    await check();
+    await tree.getByRole("button",{name:"Back to start"}).tap();
+    assert.equal(await tree.locator(".family-focus strong").innerText(),host!.name);
+    await tree.locator("summary").tap();
     const family=sheet.locator("details").filter({has:page.locator(".child-history")}).first();
     if(!await family.evaluate(el=>el.hasAttribute("open")))await family.locator("summary").first().tap();
     await sheet.locator(".child-history summary").first().tap();

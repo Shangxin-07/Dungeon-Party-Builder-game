@@ -4077,3 +4077,22 @@ sup.down {
 }
 .gate-summary button, .roster-jump select, .btn.field-investigate { min-height: 44px; max-width: 100%; }
 .roster-jump { display: block; margin-block: .6rem; }
+
+.family-tree { overflow-wrap: anywhere; }
+.family-tree .family-focus, .family-tree li {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .4rem;
+}
+.family-tree .family-focus { flex-wrap: wrap; background: #ffffff08; }
+.family-tree .family-focus > div { flex: 1 1 10rem; }
+.family-tree ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  margin: .25rem 0 .65rem .5rem;
+  padding: 0;
+  border-left: 1px solid currentColor;
+}
+.family-tree li::before { content: ""; width: .7rem; border-top: 1px solid; margin-left: -.4rem; }
+.family-tree .link { white-space: normal; text-align: left; }
