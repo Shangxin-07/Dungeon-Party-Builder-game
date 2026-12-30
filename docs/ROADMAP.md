@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.45** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.50** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.46–50.** Compare five years of active, idle, peaceful and struggling guilds. Track wage cover, savings, shortages and purchases. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.51–55.** Prototype settlement ranks, land and expansion requirements. Explain the next threshold and test population decline. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -22,7 +22,7 @@ Give the guild a future in the town it saved. A founder might pay for a child's 
 
 **Follow-up from M14.25.** All 40 paired checkpoints matched. Only one of 2,024 requested weeks finished under the scripted decisions. Measure repeat interruptions by cause with outstanding business resolved before changing which notices stop time.
 
-### M14.26–50 · A peaceful economy
+### M14.26–50 · A peaceful economy · Complete
 
 The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the idle guild had 45, the floor-eight branch 1,375 and the floor-ten branch 9,494. These were branches of one save. Measure both surplus and insolvency before adjusting payouts.
 
@@ -32,7 +32,9 @@ The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the 
 | 31–35 | **Complete** · [Household businesses](M14.35.md) offer guarding, surveying, enchanting, teaching and healing after either chapter. | Two assignments cover retainers and upkeep in the small seven-night fixtures. Forecasts and weekly accounts include fees. |
 | 36–40 | **Complete** · [Local demand](M14.40.md) changes daily prices for supplies, arms, armour and charms after either chapter. | Market explains price movements. Check maximum haggling against the lowest purchase price and repeat trades without profit. |
 | 41–45 | **Complete** · [Local enterprises](M14.45.md) show stakes, risks and returns before funding. | A free recovery contract follows a loss. Compare returns with the historical deep expedition trials. |
-| 46–50 | Compare five years of active, idle, peaceful and struggling guilds. | Record wage cover, savings, shortages and worthwhile purchases at each stage. |
+| 46–50 | **Complete** · [Five-year comparison](M14.50.md) of active, idle, peaceful and struggling guilds. | [Annual accounts](M14.50.csv) track payroll cover, savings, shortages and spending. Carry roster size into settlement tests. |
+
+**Follow-up from M14.50.** Six households could not keep a 30-hero guild paid. Two supported the four-hero Mend fixture. Test payroll against staffed households at each rank before changing fees. The same draft stopped launching after year three, so compare crew rotation as well.
 
 ### M14.51–75 · From camp to city
 
