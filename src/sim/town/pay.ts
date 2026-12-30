@@ -1,3 +1,4 @@
+import {backPay} from "./ambitions";
 import {credit} from "./settlement";
 /**
  * Paying the guild (M7.12, DESIGN.md §18.2): adventurers are paid like
@@ -58,7 +59,10 @@ export function payShares(
     const paid = Math.min(due, Math.max(0, t.gold));
     book(t, "shares", -paid);
     credit(t,h,paid);
-    if (paid < due) h.owed = (h.owed ?? 0) + due - paid;
+    if (paid < due) {
+      h.owed = (h.owed ?? 0) + due - paid;
+      backPay(t,h,0);
+    }
   }
   return shares;
 }
@@ -84,6 +88,7 @@ export function payDay(ix: Index, t: TownState): number {
     h.owed -= paid;
     if (!h.owed) h.owed = undefined;
     else if (!away.has(h.id)) short.add(h);
+    backPay(t,h,paid);
   }
   for (const h of t.roster) {
     if (away.has(h.id)) continue;

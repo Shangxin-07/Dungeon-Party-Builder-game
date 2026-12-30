@@ -1,3 +1,4 @@
+import {AmbitionHistory} from "./AmbitionHistory";
 import {planTitle,availableContact} from "../../sim/town/lifePlans";
 import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
@@ -55,6 +56,7 @@ function Ambitions({town,h}:Props) {
   return <section>
     <h3>Ambitions · {motive.name}</h3>
     <p>{motive.blurb}</p>
+    <AmbitionHistory town={town} h={h}/>
     {latest?.plan&&contact&&<details className="guild-plan small">
       <summary>{planTitle(latest.plan)} · {contact.name} · {latest.plan.step+1}/3</summary>
       {!availableContact(town,contact.id)&&<p>Last recorded with {contact.name}</p>}

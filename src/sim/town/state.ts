@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 59;
+export const TOWN_VERSION = 60;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -23,6 +23,7 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  ambitions?:import("./ambitions").Ambitions;
   serviceYear?:number;
   retirementPrompt?:{phase:"soon"|"ready"; day:number};
   retirementSeen?:"soon"|"ready";

@@ -5,7 +5,7 @@ const holdings=(t:TownState)=>t.businesses?.reduce((sum,b)=>sum+b.till+b.savings
 const flows=()=>({
   orders:0,tips:0,fees:0,
   wages:0,shares:0,otherPay:0,upkeep:0,repairs:0,tax:0,
-  purchases:0,sales:0,kit:0,gifts:0,otherCash:0,
+  purchases:0,sales:0,kit:0,gifts:0,housing:0,otherCash:0,
   made:0,used:0,grown:0,bought:0,donated:0,eaten:0,short:0,overflow:0
 });
 export type EconomyDay=ReturnType<typeof flows>&{
@@ -42,7 +42,7 @@ export function weeklyEconomy(t:TownState){
   const treasury=t.gold-opening.gold;
   const savings=wallets(t)-opening.savings;
   const pay=f.wages+f.shares+f.otherPay;
-  const personal=f.kit+f.gifts;
+  const personal=f.kit+f.gifts+f.housing;
   const trade=f.purchases+personal-f.sales;
   const businesses=holdings(t)-opening.businessFunds;
   const outside=f.orders+f.tax+f.otherCash-f.upkeep-f.repairs;

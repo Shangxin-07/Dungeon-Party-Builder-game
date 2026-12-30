@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.76–80 · Plans beyond the next delve
+
+- Open a hero’s Personality tab to follow current ambitions, earlier priorities and completed goals. A change of plans keeps the work already done.
+- Once land opens, heroes can pay for a room in 5-gold instalments from their own savings. Each keeps at least 20 gold after a payment. Check housing payments in the weekly accounts.
+- Unpaid expedition shares take priority. Heroes remember partial payments and can return to earlier plans when the guild settles up.
+- Free evenings at the Training Yard or Trade school can lead to finishing night classes. Real shop orders and Library research count towards learning a business and publishing field notes.
+- Veterans can start thinking about a last descent and keep adventuring. Their ambition history follows them into a town post.
+
 ## M14.71–75 · A street for every district
 
 - After either chapter, open Town to check the settlement rank and population. Review Mill Lane from the map and choose any district you own.
