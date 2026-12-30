@@ -6,6 +6,8 @@ import {addParty,cantLaunch,launch,rest,settleByRule,type TownState} from "../sr
 import {answerRaise} from "../src/sim/town/days";
 import {repair} from "../src/sim/town/buildings";
 import {buyFood,foodOrder,supplies} from "../src/sim/town/folk";
+import {familyTree} from "../src/sim/town/familyTree";
+import {portraitPicker} from "../src/sim/portrait";
 import {inviteAdult} from "../src/sim/town/generations";
 import {defer,grant,pendingLeave,type Need} from "../src/sim/town/leave";
 import {pageant,storyKey} from "../src/sim/town/leaveStories";
@@ -125,8 +127,14 @@ function run(way:typeof ways[number],policy:Policy,{raw,id,kid}:ReturnType<typeo
   const arc=visits(t,id).filter(v=>v.personId===kid&&storyKey(v)==="pageant-tree");
   const events=arc.map(v=>({day:v.day,key:v.follow?.event??(v.encore?"encore":"pageant"),result:v.outcome,delay:v.deferred,back:v.returned,letter:v.letterDay}));
   assert.equal(p.school?.qualified,born+18*DAYS_PER_YEAR);
-  assert.equal(Object.values(inviteAdult(ix,t,kid).recruits.find(h=>h.id===kid)?.practice??{})[0],10);
-  const memory=inviteAdult(ix,t,kid).recruits.find(h=>h.id===kid)?.roots?.memory;
+  const applicant=inviteAdult(ix,t,kid).recruits.find(h=>h.id===kid)!;
+  assert.equal(Object.values(applicant.practice??{})[0],10);
+  const memory=applicant.roots?.memory;
+  assert(p.parent&&p.resemblance&&p.parent===p.resemblance.parent);
+  assert.equal(applicant.portraitVariant,p.resemblance.variant);
+  const origin=familyTree(t,kid).links.find(row=>row.id===p.parent)!;
+  assert.equal(origin.branch,"Parents");
+  assert.equal(portraitPicker(origin.portrait)("head",8),portraitPicker(applicant)("head",8));
   assert.deepEqual(events.map(e=>e.key),["pageant","encore","wrist","heart","graduation","frame"]);
   assert.equal(p.owner,id);
   assert.equal(p.apprentice,born+13*DAYS_PER_YEAR);

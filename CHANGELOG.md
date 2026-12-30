@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.111–115 · The family likeness
+
+- Open Family tree under Life at home or on a memorial card. Choose a name to trace another generation, then use Back to start to return.
+- Adoption keeps both the birth parent and adoptive parent in the tree. Stepparents, godparents and earlier guardians have their own labels.
+- A child can share a parent’s face shape and sometimes their temperament. Look for the resemblance on the application. Their training, alignment and equipment remain their own.
+- Existing heroes and earlier applicants keep their portraits and personalities.
+
 ## M14.106–110 · What they learnt at school
 
 - The child who played the sea might grow up to pilot the ferry. At ages 10–12, open Looking for work → School to choose from six subjects or leave the choice to them.

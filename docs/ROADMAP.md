@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.110** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.115** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.111–115.** Add family trees, inherited traits and composite portrait resemblance. Keep adoptive ties accurate and faces recognisable over time. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.116–120.** Extend wills, heirlooms, named equipment and succession. Trace ownership through retirement, death and resurrection without duplicating an item. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -68,7 +68,7 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 |---|---|---|
 | 101–105 | **Complete** · [The long years](M14.105.md) adds individual birthdays, silvering portraits, gradual changes to rest and field coaching. | Recovery previews cross birthdays. Teacher and pupil keep paired accounts. Three fresh campaigns reached both endings. |
 | 106–110 | **Complete** · [What they learnt at school](M14.110.md) connects six interests to apprenticeships, civilian lessons and guild practice. | Graduates retain their training through signing. Scholarships preserve the first interest after a change of subject. |
-| 111–115 | Add family trees, inherited traits and composite portrait resemblance. | Keep faces recognisable over time and represent adoptive ties accurately. |
+| 111–115 | **Complete** · [The family likeness](M14.115.md) links family trees, inherited temperament and composite portraits. | Trace birth and adoptive parents independently. Check resemblance through signing, reload, resurrection and memorials. |
 | 116–120 | Extend wills, heirlooms, named equipment and succession. | Trace ownership through retirement, death and resurrection without duplicating an item. |
 | 121–125 | Run twenty years and play a second generation. | Follow a named child into adulthood, verify family memory and reload the resulting save. |
 

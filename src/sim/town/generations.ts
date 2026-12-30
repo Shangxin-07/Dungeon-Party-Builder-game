@@ -1,3 +1,4 @@
+import {familyFeatures,type Resemblance} from "./familyTree";
 import {courses,schoolDay,training} from "./education";
 import {onTownDuty} from "./loyalty";
 import {pageantMemory} from "./pageant";
@@ -15,6 +16,7 @@ import { storyKey } from "./leaveStories";
 import { awaySet, readyAtHome, stillMissing } from "./read";
 
 export type Roots = {
+  resemblance?:Resemblance;
   sponsor: string;
   name: string;
   relation: string;
@@ -39,6 +41,7 @@ export function growingUp(t: TownState) {
   if (t.camp || t.closed) return;
   for (const p of Object.values(t.people ?? {})) {
     if (!child(p) || !p.life || !p.owner || p.joined || p.absence) continue;
+    if(!p.application&&!t.records[p.id]&&!p.resemblance)p.resemblance=familyFeatures(t,p);
     updateCare(t,p);
     schoolDay(t,p);
     const {age,work} = details(t,p.life);
@@ -105,6 +108,12 @@ export function inviteAdult(ix: Index, town: TownState, id: string) {
   const t = edit(town);
   const h = rollRecruit(ix,{id,name:p.name},createRng(hashText("grown/"+id+"/"+p.life!.born)));
   h.roots = roots(t,p);
+  const features=p.resemblance??(!p.application?familyFeatures(t,p):undefined);
+  if(features){
+    t.people![id]!.resemblance={...features};
+    h.roots.resemblance={...features};
+    h.portraitVariant=features.variant;
+  }
   const practice=training(p);
   if(practice)h.practice=practice;
   h.civilian = {...p.life!};
