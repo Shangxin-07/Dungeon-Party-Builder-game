@@ -95,6 +95,23 @@ export function cantMendGateway(ix: Index, town: TownState, floor: number): stri
 export const mendCost = (ix: Index, s: StoneSeal) =>
   ix.lib.sealing.gateway.levels[s.level - 1]!.repair;
 
+/** Keep the binding cost separate from the reserve for one repair. */
+export function ninthGateReserve(ix:Index,t:TownState,choice?:{gold:number;materials?:Record<string,number>}){
+  const gate=t.dungeon.stones[9];
+  if(!gate)return "Gate 9 has no Seal Stone.";
+  const repair=mendCost(ix,gate);
+  const gold=Math.max(0,repair.gold+(choice?.gold??0)-t.gold);
+  const missing:Record<string,number>={};
+  for(const [id,n] of Object.entries(repair.materials??{})){
+    const gap=n+(choice?.materials?.[id]??0)-(t.materials[id]??0);
+    if(gap>0)missing[id]=gap;
+  }
+  const short=[gold?gold+" gold":"",Object.keys(missing).length?materialWords(ix,missing):""].filter(Boolean);
+  return (gate.damaged?"Gate 9 is breached. ":"Gate 9 repair reserve. ")+
+    (short.length?"Short of "+short.join(" and ")+(choice?" after binding":"")+". Stock up before the watch.":
+      "Enough for one repair"+(choice?" after binding":"")+".");
+}
+
 export function gatewayParts(ix:Index,t:TownState,floor:number) {
   const s=t.dungeon.stones[floor];
   const cost=s && (s.damaged ? mendCost(ix,s) : nextGatewayLevel(ix,t,floor));

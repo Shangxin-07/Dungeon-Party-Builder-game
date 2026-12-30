@@ -18,6 +18,7 @@ import { ix } from "./game";
 
 const KINDS: Record<LedgerKind, string> = {
   stakes:"Enterprise funding", receipts:"Enterprise receipts",
+  charter: "Town contract",
   localWork: "Household commissions",
   haul: "Haul coins and sales",
   sold: "Sold at the Market",

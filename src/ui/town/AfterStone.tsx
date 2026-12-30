@@ -1,7 +1,11 @@
+import {charterQuote,setCharter} from "../../sim/town/charter";
+import {accounts} from "../../sim/town/accounts";
+import {upkeep} from "../../sim/town/services";
 import {watchProgress} from "../../sim/town/progression";
 import {useState,useRef,type Ref} from "react";
 import {legacies,type HeartLegacy} from "../../sim/town/heartLegacy";
 import {chooseLegacy,beginChapter,chapterAction,chapterDays,chapterTitle,homeCalls,pension,period,greenStages,fundGreen,watchRelief,watchCost,type ChapterAction} from "../../sim/town/afterStone";
+import {ninthGateReserve} from "../../sim/town/gateways";
 import {gatewayLimit} from "../../sim/dungeon";
 import type {TownState} from "../../sim/town";
 import {ix} from "../game";
@@ -21,6 +25,19 @@ export function ChapterRecord({town,latest}:{town:TownState;latest?:Ref<HTMLPara
   return <section className="guild-plan">
     <h3>{chapterTitle(c.way)} · {c.finish?"Completed day "+c.finish:(town.day-c.start)+" / "+chapterDays+" nights"}</h3>
     {c.entries.map((e,i)=><p key={i} ref={i===c.entries.length-1?latest:undefined} tabIndex={-1}><strong>Day {e.day}</strong> · {e.text}</p>)}
+  </section>;
+}
+
+function CivicDuty({town,act}:{town:TownState;act:Act}){
+  const quote=charterQuote(ix,town), enabled=town.afterStone?.charter===true;
+  const week=accounts(ix,town,7);
+  return <section>
+    <h3>Town contract · {enabled?"On duty":"Available"}</h3>
+    <p>Teach apprentices and keep the town ready for emergencies. Each trained, fit hero at home covers up to 12 gold of their own nightly pay and 2 gold of daily upkeep (40 total for upkeep). Porters and heroes on leave do not count.</p>
+    <p>{quote.staff} eligible now · {quote.wages} of {week.bill} gold in pay and {quote.facilities} of {upkeep(town)} in upkeep per day. The town pays before wages. Away crews still earn shares.</p>
+    <p>Last seven days · {week.net>0?"+":""}{week.net} gold net · {week.totals.get("charter")??0} from civic duty · {week.owed} still owed.</p>
+    <button className="btn" onClick={()=>act(t=>setCharter(t,!enabled))}>{enabled?"End civic duty":"Take town contract"}</button>
+    <button className="btn" onClick={()=>showFold("roster","retirement")}>Review voluntary retirement and open posts →</button>
   </section>;
 }
 
@@ -59,6 +76,7 @@ export function AfterStone({town,act}:{town:TownState;act:Act}){
   return <section className="guild-plan" id="after-stone" aria-label={chapterTitle(way)}>
     <ChapterRecord town={town} latest={focusEntry}/>
     {c?.finish&&c.legacy&&!town.closed&&<section>
+      <CivicDuty town={town} act={act}/>
       <h3>Town green · {c.green??0}/{greenStages.length}</h3>
       {stage?<>
         <p>Turn the old muster ground into a meeting place. Three optional contributions totalling 5,000 gold provide two guest beds on completion.</p>
@@ -77,6 +95,7 @@ export function AfterStone({town,act}:{town:TownState;act:Act}){
     {!c?.finish&&<p className="small">{way==="mended"?
       "When the chapter ends, choose housing improved by visits or recruitment improved by pensions.":
       "When the watch ends, choose town defence or expedition XP. Hold for 35 nights to double the bonus."}</p>}
+    {way==="bound"&&!c?.finish&&<p>{ninthGateReserve(ix,town)}</p>}
     {!c&&<><h3>{chapterTitle(way)} · Optional chapter</h3>
       <p>{way==="mended"?"Make time for three home visits and pay pensions to retired heroes. The gates are quiet.":
         "Keep gate 9 secure for 35 of 42 nights. The Kiln still breeds. Raise the gate or use Trickle before starting. Patrol floor 10, reinforce or hire relief as strain rises."}</p>

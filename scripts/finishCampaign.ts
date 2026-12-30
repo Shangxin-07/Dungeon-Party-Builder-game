@@ -10,7 +10,7 @@ import {commandCost,commandOf} from "../src/sim/leadership";
 import {awaySet,toggleParty,setLeader,nextCommand,cantLaunch,launchAndWait,setOrders,settleByRule,rest,chooseWay} from "../src/sim/town";
 import {beginChapter,chapterAction,chapterDays,chooseLegacy,homeCalls,period,watchCost} from "../src/sim/town/afterStone";
 import {gatewayLimit} from "../src/sim/dungeon";
-import {cantMendGateway,cantRaiseGateway,maintenance,mendGateway,raiseGateway,reinforce,setGateway} from "../src/sim/town/gateways";
+import {mendCost,cantMendGateway,cantRaiseGateway,maintenance,mendGateway,raiseGateway,reinforce,setGateway} from "../src/sim/town/gateways";
 import {assignBench,canWork,queueJob} from "../src/sim/town/workshops";
 import {DEFAULT_ORDERS} from "../src/sim/expedition";
 
@@ -61,7 +61,9 @@ while((t.materials[item]??0)<10){
 const heart=ix.lib.hearts.at(-1)!;
 if(!mend && process.argv.includes("--forge-bands")){
   const required=heart.ways!.find(w=>w.id===way)!.materials!["iron-bands"]!;
-  while((t.materials["iron-bands"]??0)<required){
+  const gate=t.dungeon.stones[9];
+  const reserve=gate && process.argv.includes("--maintain") ? mendCost(ix,gate).materials?.["iron-bands"]??0 : 0;
+  while((t.materials["iron-bands"]??0)<required+reserve){
     assert(t.day-start<150,"Could not forge enough bands");
     if(!t.workshops.blacksmith?.queue.length)t=queueJob(ix,t,"blacksmith","iron-bands");
     if(!t.workshops.blacksmith?.workers.length){

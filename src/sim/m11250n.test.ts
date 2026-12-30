@@ -83,7 +83,7 @@ it("remembers the resurrection when the same hero dies again",()=>{
   expect(v.stories?.tributes?.at(-1)?.words).toContain(h.name+" came back to us on day "+u.day);
 });
 
-it("deals both dye exams across campaigns and preserves the letter after reload",()=>{
+it("deals all six dye exams across campaigns and preserves the letter after reload",()=>{
   const letters=new Set<string>();
   for(let seed=1;seed<=12;seed++){
     const t=autoStart(ix,newTown(ix,heroNames,seed));
@@ -94,7 +94,7 @@ it("deals both dye exams across campaigns and preserves the letter after reload"
     expect(line(u.personal!.requests![id]![0]!,3,u)).toEqual(line(q,3,t));
     letters.add(line(q,3,t));
   }
-  expect(letters.size).toBe(2);
+  expect(letters.size).toBe(6);
 });
 
 it("distinguishes a field report from a sighting",()=>{

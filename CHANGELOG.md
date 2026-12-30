@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.100a–100j · Six ways to tell a story
+
+- Each of 59 recurring leave stories now has six paths shared across the whole guild. A path stays locked until all six have appeared in that campaign. Loading a save or asking a hero to wait keeps their choice.
+- A child might play a dragon, the sea, a baker, the moon, a clock or a tree. The next performance, letters and memories follow that child’s part. Exams now have six different practical challenges per subject.
+- After choosing a legacy, take an optional town contract to help pay trained heroes at home and cover part of the upkeep. Check the seven-night forecast or review voluntary retirement from the same panel.
+- Before binding the Emberstone, see whether you’ll still have enough gold and materials to repair gate 9. Check again before starting the Kiln watch.
+
 ## M14.96–100 · A seat at graduation
 
 - A grown child who joins the guild before the graduation invitation can still ask their sponsor to attend. The visit to hang the certificate can follow them into guild life too.

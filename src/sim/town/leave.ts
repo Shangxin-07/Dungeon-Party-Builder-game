@@ -107,7 +107,7 @@ function depart(t:TownState,p:Personal,h:Hero,kind:Purpose,q?:Need,chance?:numbe
   const id=h.id;
   const back=t.day+(q?leaveDays(t,q):trips[kind].days);
   const scene=q?q.scene??0:nextScene(t,h,kind);
-  const visit:Leave={id,kind,back,plan:q?.plan,recovery:q?.recovery,asked:!!q,alternate:q?.alternate,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
+  const visit:Leave={id,kind,back,plan:q?.plan,recovery:q?.recovery,asked:!!q,path:q?.path,reprise:q?.reprise,alternate:q?.alternate,relative:q?.relative,scene,storyId:q?.storyId,personId:q?.personId,encore:q?.encore,follow:q?.follow};
   if(!q)openVisit(t,p,visit,true);
   if(chance!==undefined){
     visit.chance=chance;

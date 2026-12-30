@@ -67,7 +67,9 @@ it("links offered leave, homecoming and delayed letters to the same child exactl
   expect(records).toHaveLength(25);
   expect(shows).toHaveLength(2);
   expect(shows[0]?.personId).toBe(shows[1]?.personId);
-  expect(shows[0]?.letter).toContain("pressed leaf");
+  expect(shows[0]?.letter).toContain("silver crescent");
+  expect(shows[1]?.path).toBe(shows[0]?.path);
+  expect(shows[1]?.report).toContain("crescent with my hands");
   expect(shows[1]?.encore).toBe("attended");
   expect(records.every((v) => v.offered && v.report && v.letter && v.outcome === "granted")).toBe(true);
 });

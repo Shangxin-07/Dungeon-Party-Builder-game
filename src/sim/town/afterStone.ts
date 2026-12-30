@@ -28,6 +28,7 @@ export type AfterStone={
   finish?:number;
   legacy?:LegacyId;
   green?:number;
+  charter?:boolean;
 };
 
 export const chapterTitle=(way:string)=>way==="bound"?"The Kiln watch":"The Long Peace";

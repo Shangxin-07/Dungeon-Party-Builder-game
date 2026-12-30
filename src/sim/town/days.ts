@@ -3,6 +3,7 @@ import {hasCivic} from "./civic";
 import {landNight,rankNews} from "./expansion";
 import {settleVenture} from "./ventures";
 import {marketMorning} from "./demand";
+import {charterQuote} from "./charter";
 import {workDay} from "./localWork";
 import {economyDay} from "./economy";
 import {chapterMorning} from "./afterStone";
@@ -590,14 +591,17 @@ export function eveningPay(ix:Index,t:TownState,forecast=false){
   const start=t.gold;
   workDay(t);
   const income=t.gold-start;
+  const charter=t.afterStone?.charter===true && t.afterStone.finish && t.afterStone.legacy && !t.closed
+    ? charterQuote(ix,t).total : 0;
+  if(charter)book(t,"charter",charter);
   const receipt=settleVenture(t,forecast);
   const wages=retainerBill(ix,t),owed=owedTotal(t);
   const missed=payDay(ix,t);
-  const paid=start+income+receipt-t.gold;
+  const paid=start+income+charter+receipt-t.gold;
   const arrears=owed-owedTotal(t);
   // Resolve zero morale before rest, Tavern and chapter bonuses can erase it.
   if(missed)quitters(ix,t);
-  return {income,receipt,wages,paid,arrears,short:owed+wages-paid,missed};
+  return {income,charter,receipt,wages,paid,arrears,short:owed+wages-paid,missed};
 }
 
 type PayObserver=(pay:ReturnType<typeof eveningPay>)=>void;

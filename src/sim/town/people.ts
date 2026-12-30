@@ -22,6 +22,8 @@ export type Person = {
 };
 export type Connection = {
   plan?:import("./lifePlans").Plan;
+  path?:number;
+  reprise?:boolean;
   alternate?:boolean;
   recovery?: import("./aftermath").RecoveryVisit;
   follow?: import("./followUps").FollowUp;
@@ -196,6 +198,7 @@ export function revisit(
   )
     return;
   return {
+    path: first.path??0,
     personId: first.personId,
     encore: first.outcome === "granted" ? "attended" : "missed",
   };
