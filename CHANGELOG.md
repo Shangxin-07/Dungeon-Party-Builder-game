@@ -2,6 +2,15 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.66–70 · A civic plot for every neighbourhood
+
+- Choose Townsfolk → Settlement → Civic projects after opening Mill Lane. Each grant has a permanent civic plot beside its homes and work site. Check the cost and gold left before confirming.
+- Fund the Trade school to let apprentices qualify in two working shifts with a specialist. Lessons pause while the teacher is away from the job.
+- Open a Hospital to heal an extra half day from each injury every night at home. Recovery estimates include the extra care.
+- Build a Theatre for 3 morale every seventh evening for heroes at home. Check the next performance date in Civic projects.
+- Supply the kitchen gardens with an Aqueduct for 1 extra food per working gardener each day.
+- Open Public baths to cut the Tavern’s hot bath price from 20 gold to 10. The daily limit still applies.
+
 ## M14.61–65 · Work beside the homes
 
 - Open Townsfolk → Settlement → Work sites after buying land. Each grant has room for one project beside its homes. The quote shows which supplies, buildings, gold and free Cottage settler you need.

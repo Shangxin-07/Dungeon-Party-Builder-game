@@ -1,3 +1,4 @@
+import {hasCivic} from "./civic";
 import {foodCapacity,operating,project} from "./districts";
 import {economyDay} from "./economy";
 import {conditions} from "./weather";
@@ -68,9 +69,11 @@ export function buyFood(ix:Index,town:TownState){
 /** Room for settlers (Cottages). */
 export const housing = (ix: Index, town: TownState) => total(ix, town, "housing");
 
+export const gardenYield=(ix:Index,t:TownState)=>ix.lib.townsfolk.gardenYield+(hasCivic(t,"aqueduct")?1:0);
+
 /** Food grown a day (the Farm). */
 export const foodGrown = (ix: Index, town: TownState) =>
-  total(ix, town, "food")+(operating(town,"district:grain")?2:0)+Math.min(gardenBeds(town),folkAt(town,garden))*ix.lib.townsfolk.gardenYield+
+  total(ix, town, "food")+(operating(town,"district:grain")?2:0)+Math.min(gardenBeds(town),folkAt(town,garden))*gardenYield(ix,town)+
   (town.folk.residents??[]).filter(r=>r.job===garden).slice(0,Math.min(gardenBeds(town),folkAt(town,garden)))
     .filter(r=>qualified(r,garden)).length;
 

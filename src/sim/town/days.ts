@@ -1,3 +1,4 @@
+import {hasCivic} from "./civic";
 import {landNight,rankNews} from "./expansion";
 import {settleVenture} from "./ventures";
 import {marketMorning} from "./demand";
@@ -38,7 +39,7 @@ import { EQUIP_SLOTS, type Hero } from "../hero";
 import { gainXp } from "../levels";
 import type { Index } from "../library";
 import type { HaulItem } from "../loot";
-import { applyMorale, type Facts } from "../morale";
+import { applyMorale, nudgeMorale, type Facts } from "../morale";
 import { resolveRaid, type RaidReport } from "../raid";
 import {
   PIT_HISTORY,
@@ -606,6 +607,10 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>, obs
   operations(ix,t);
   landNight(ix,t);
   folkDay(ix, t);
+  if(t.day%7===0&&hasCivic(t,"theatre")){
+    for(const h of t.roster)if(!away.has(h.id)&&h.condition!=="dead")
+      nudgeMorale(ix,h,3,"An evening at the theatre",t.day);
+  }
   raiseTalk(ix, t, away);
   marketMorning(t);
   t.day += 1;

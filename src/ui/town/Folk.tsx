@@ -1,6 +1,7 @@
 import {foodCapacity} from "../../sim/town/districts";
 import {SettlementRank} from "./SettlementRank";
-import {activeHands,buyFood,foodOrder,productiveSlots,supplies} from "../../sim/town/folk";
+import {teachingRate} from "../../sim/town/civic";
+import {gardenYield,activeHands,buyFood,foodOrder,productiveSlots,supplies} from "../../sim/town/folk";
 import {residents} from "../../sim/town/residents";
 import {qualified,trades,lessonsNeeded} from "../../sim/town/professions";
 import {ResidentCard} from "./ResidentCard";
@@ -79,7 +80,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
           {!!available.length&&<p className="warn">Qualified and unassigned · {available.join(" / ")} · Assign under Meet the settlers.</p>}
           <strong>{working.size} working · {folk.count-idle-working.size-learners} waiting · {learners} learning · {idle} unassigned</strong>
           <p>Tax tonight · {plan.tax*folk.count} gold if everyone stays.</p>
-          <p>One garden plot per Farm level. Each worker grows {rules.gardenYield} extra food daily.</p>
+          <p>One garden plot per Farm level. Each worker grows {gardenYield(ix,town)} extra food daily.</p>
         </section>
       </div>
       <details className="small">
@@ -93,7 +94,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
           <details className="small">
             <summary>Meet the settlers · {specialists} qualified · {learners} learning · work and recruitment</summary>
             <p>Work five shifts in a preferred trade to qualify. Other trades take eight shifts alone, earning half a lesson each shift. Services then apply automatically while working in that trade.</p>
-            <p>A specialist can teach one unassigned neighbour a different trade in {lessonsNeeded} working shifts. Apprentices still need food and a bed. They shadow the teacher without taking a bench or producing goods. Assign them after graduation.</p>
+            <p>A specialist can teach one unassigned neighbour a different trade in {Math.ceil(lessonsNeeded/teachingRate(town))} working shifts. Apprentices still need food and a bed. They shadow the teacher without taking a bench or producing goods. Assign them after graduation.</p>
             <div className="resident-cards">
               {settlers.map(r=><ResidentCard key={r.hero.id} town={town} act={act} r={r} locals={settlers} working={working} jobs={jobs} room={room}/>)}
             </div>

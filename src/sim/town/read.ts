@@ -1,3 +1,4 @@
+import {hasCivic} from "./civic";
 import {priceChange} from "./demand";
 import {stairWatch} from "./stationDuties";
 import {qualified} from "./professions";
@@ -192,7 +193,7 @@ export const trainingXp = (ix: Index, town: TownState) => total(ix, town, "train
 export const xpBonus = (ix: Index, town: TownState) => total(ix, town, "xpPercent") + (specialised(town,"academy") ? 10 : 0);
 
 /** Extra days every injury mends for each day in town (the Apothecary). */
-export const healingBonus = (ix: Index, town: TownState) => total(ix, town, "healing") + (specialised(town,"infirmary") ? 0.5 : 0);
+export const healingBonus = (ix: Index, town: TownState) => total(ix, town, "healing") + (specialised(town,"infirmary") ? 0.5 : 0) + (hasCivic(town,"hospital") ? 0.5 : 0);
 
 /** Floors the parties ride the cage down past (the Mine Cage). */
 export const liftFloors = (ix: Index, town: TownState) =>
