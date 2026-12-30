@@ -33,7 +33,7 @@ function adult(t:TownState,h:Hero){
   return dates.length>0&&dates.every(l=>Number.isSafeInteger(l.born)&&yearsSince(l.born,t.day)>=18);
 }
 
-function families(t:TownState,heroes:Map<string,Hero>){
+export function families(t:TownState,heroes:Map<string,Hero>){
   // Link relatives across households without treating a friend or employer
   // as kin. Keep parent and sponsor links after someone changes address.
   const parent=new Map<string,string>();
@@ -49,8 +49,8 @@ function families(t:TownState,heroes:Map<string,Hero>){
     for(const k of Object.values(f.kin))if(f.members[0])link(f.members[0],k.personId);
   }
   for(const p of Object.values(t.people??{})){
-    link(p.id,p.parent);
-    if(p.role==="daughter")link(p.id,p.owner);
+    if(!p.parents)link(p.id,p.parent);
+    if(!p.parents&&p.role==="daughter")link(p.id,p.owner);
   }
   for(const h of heroes.values()){
     for(const [id,relation] of Object.entries(h.contacts??{}))if(relation==="cousin")link(h.id,id);
@@ -61,11 +61,19 @@ function families(t:TownState,heroes:Map<string,Hero>){
     const p=t.people?.[id];
     const sponsor=heroes.get(id)?.roots?.sponsor??(p?.role==="friend’s child"?p.owner:undefined);
     const result=[root(id)];
+    const pending=[...(p?.parents??[])],seen=new Set<string>();
+    while(pending.length){
+      const ancestor=pending.pop()!;
+      if(seen.has(ancestor))continue;
+      seen.add(ancestor);
+      result.push(root(ancestor));
+      pending.push(...(t.people?.[ancestor]?.parents??[]));
+    }
     if(sponsor)result.push(root(sponsor));
     // Include the child's former carers without making the adults related.
     for(const e of p?.care??[])if(e.kind==="guardian"&&e.carer)result.push(root(e.carer));
     if(p?.parent){
-      const parents=p.care?.some(e=>e.kind==="adopted")?[p.parent,p.owner]:[p.parent];
+      const parents=p.parents??(p.care?.some(e=>e.kind==="adopted")?[p.parent,p.owner]:[p.parent]);
       for(const r of t.relationships??[]){
         if(r.events.some(e=>e.stage==="married")&&r.ids.some(x=>parents.includes(x)))
           for(const x of r.ids)result.push(root(x));

@@ -1,3 +1,5 @@
+import {ageing as portraitLife} from "./ageing";
+import {familyMorning} from "./births";
 import {relationshipDay} from "./relationships";
 import {hasCivic} from "./civic";
 import {landNight,rankNews} from "./expansion";
@@ -234,7 +236,7 @@ export function nightfall(
       t.bodies.push(newBody(t, after, t.day, 0));
       t.memorial.push({
         surname: after.surname, alignment: after.alignment,
-        heroId: after.id, portraitVariant:after.portraitVariant,
+        heroId: after.id, portraitAge:portraitLife(t,after)?.age,identity:after.identity,portraitVariant:after.portraitVariant,
         name: after.name,
         classId: after.classId,
         day: t.day,
@@ -683,6 +685,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[], obser
   relationshipDay(ix,t);
   settlementDay(ix,t,town);
   calendarMorning(t);
+  familyMorning(t);
   growingUp(t);
   chapterMorning(ix,t);
   releaseCover(ix,t);

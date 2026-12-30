@@ -678,7 +678,7 @@ export function TownPlay({ initial }: { initial: Game }) {
         <button aria-current={!home&&(tab==="books"||tab==="news")?"page":undefined} onClick={()=>destination("journal")}>Journal</button>
       </nav>}
       <PortraitYears.Provider value={new Map([...town.roster,...(town.settlement?.retired??[]).map(r=>r.hero)]
-        .map(h=>[h,ageing(town,h)?.silver??0] as const))}>
+        .map(h=>[h,ageing(town,h)] as const))}>
       <BorrowedHair.Provider value={town.evenings?.wigs?.donors}>
       {selected&&<CharacterSheet initialTab={sheet?.gear?"Gear":"Readiness"} key={selected.id} town={town} hero={selected} act={act}
         close={()=>openSheet(undefined)} error={error} read={id=>{openSheet(undefined);read(id)}}/>}

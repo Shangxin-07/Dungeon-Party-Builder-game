@@ -1,3 +1,4 @@
+import {FamilyPlans} from "./FamilyPlans";
 import {SocialCircle} from "./SocialCircle";
 import {AmbitionHistory} from "./AmbitionHistory";
 import {planTitle,availableContact} from "../../sim/town/lifePlans";
@@ -153,6 +154,7 @@ export function RelationshipsPanel({town,h,act,visit}:Props & {visit?:(id:string
       <h3>Life at home</h3>
       {!household(town,h.id)&&!history.length&&<p>No family or leave records yet.</p>}
       <FamilyHistory town={town} h={h}/>
+      <FamilyPlans town={town} id={h.id} act={act}/>
     </section>
   </div>;
 }

@@ -1,4 +1,6 @@
-import {createContext,useContext} from "react";
+import {Head,Fringe} from "./Lineage";
+import {fitHead} from "../../sim/identity";
+import {createContext,useContext,Fragment} from "react";
 /**
  * Hero portraits (M8.06, DESIGN.md §19.5): a face stacked from Mike's layers
  * (head, hair, beard, a scar or two, class headgear, injuries), every choice
@@ -37,6 +39,13 @@ export const HAIR = {
   blond: "sepia(0.5) saturate(1.6) brightness(1.45)",
   red: "hue-rotate(-18deg) saturate(1.9) brightness(1.05)",
   grey: "grayscale(1) brightness(1.35)",
+  chestnut:"hue-rotate(-10deg) saturate(1.4) brightness(.83)",
+  flax:"sepia(.8) saturate(.9) brightness(1.8)",
+  sienna:"saturate(1.8) brightness(.74)",
+  ash:"grayscale(.72) brightness(1.25)",
+  copper:"saturate(2.1) brightness(1.25)",
+  umber:"brightness(.62) saturate(.8)",
+  raven:"brightness(.35) hue-rotate(205deg)",
 } as const;
 
 export interface Face {
@@ -52,14 +61,14 @@ export interface Face {
 
 /** Who a portrait is of: a hero, or what the memorial remembers of one. */
 export type Sitter = Pick<Hero, "id" | "name" | "classId"> &
-  Partial<Pick<Hero, "portraitVariant" | "classes" | "porter" | "injuries" | "alignment">>;
+  Partial<Pick<Hero, "identity" | "portraitVariant" | "classes" | "porter" | "injuries" | "alignment">>;
 
 /** Everything about a hero's face, worked out from who they are. Pure. */
 export function faceOf(hero: Sitter, risen = false): Face {
   // Risen heroes are named "Bram, Risen": hash the name they were born with.
   const pick = portraitPicker(hero);
   const head = pick("head", 8);
-  const colours = Object.keys(HAIR) as (keyof typeof HAIR)[];
+  const colours = Object.keys(HAIR).slice(0,5) as (keyof typeof HAIR)[];
   // Older-looking heads (2) go grey more often.
   const colour = head === 2 && pick("grey", 2) ? "grey" : colours[pick("colour", colours.length)]!;
   const bald = pick("bald", 9) === 0;
@@ -76,6 +85,20 @@ export function faceOf(hero: Sitter, risen = false): Face {
   else if (cls?.hats?.length) face.hat = cls.hats[pick("hat", cls.hats.length)];
   if (hero.injuries?.length) face.injury = pick(`hurt:${hero.injuries[0]!.id}`, 8);
   return face;
+}
+
+// Older saves and historical study sitters keep the original eight heads.
+export function portraitAt(hero:Sitter,age:number,risen=false){
+  const f=faceOf(hero,risen);
+  const p=hero.identity;
+  if(!p||p.legacy)return f;
+  f.head=fitHead(p.face);
+  f.colour=(Object.keys(HAIR) as Face["colour"][])[p.dye]!;
+  f.hair=p.hair%8;
+  if(age<18||p.sex==="female")delete f.beard;
+  if(age<15){delete f.extra;delete f.hat;}
+  if(age<2)delete f.hair;
+  return f;
 }
 
 /** A guild clerk keeps the same face when the camp becomes a guild. */
@@ -139,7 +162,7 @@ export const BorrowedHair=createContext<Record<string,{id:string;name:string}>|u
 
 // Only living roster and retired objects receive a tint. Replay and memorial
 // snapshots with the same ID keep their recorded appearance.
-export const PortraitYears=createContext<ReadonlyMap<Sitter,number>|undefined>(undefined);
+export const PortraitYears=createContext<ReadonlyMap<Sitter,{age:number;silver:number}|undefined>|undefined>(undefined);
 export function silverTint(colour:Face["colour"],silver:number){
   if(!silver||colour==="grey")return HAIR[colour];
   const original=colour==="brown"?"":HAIR[colour]+" ";
@@ -150,26 +173,31 @@ export const SheetAccess=createContext<{ids:Set<string>;open:(id:string)=>void}|
 
 export function Portrait({
   hero,
+  age,
   size = 48,
   risen = false,
   className = "",
 }: {
   hero: Sitter;
+  age?:number;
   size?: number;
   risen?: boolean;
   className?: string;
 }) {
-  const f = faceOf(hero, risen || /, Risen$/.test(hero.name));
+  const life=useContext(PortraitYears)?.get(hero);
+  const years=age??life?.age??25;
+  const person=hero.identity?.legacy?undefined:hero.identity;
+  const f = portraitAt(hero,years, risen || /, Risen$/.test(hero.name));
   const access=useContext(SheetAccess);
   const link=access?.ids.has(hero.id)?access:undefined;
   const donors=useContext(BorrowedHair);
   const donor=!f.risen && donors?.[hero.id];
-  const borrowed=donor?faceOf({...donor,classId:hero.classId}):undefined;
+  const borrowed=donor?portraitAt({...donor,classId:hero.classId},25):undefined;
   if(borrowed){
     f.hair=borrowed.hair;
     delete f.hat;
   }
-  const silver=useContext(PortraitYears)?.get(hero)??0;
+  const silver=life?.silver??(person?Math.min(1,Math.max(0,(years+person.ageing-38)/20)):0);
   const tint=silverTint(f.colour,f.risen?0:silver);
   const frame = hero.alignment ? ix.lib.alignments.find((a) => a.id === hero.alignment) : undefined;
   return (
@@ -184,9 +212,13 @@ export function Portrait({
       aria-label={`${hero.name}'s portrait${frame ? `, ${frame.name}` : ""}`}
       title={donor ? hero.name+" has "+donor.name+"’s hair" : frame ? `${hero.name} (${frame.name})` : undefined}
     >
-      {portraitLayers(f).map(({ layer, cell, shoulders }) => (
+      {portraitLayers(f).map(({ layer, cell, shoulders }) => person&&layer==="heads"
+        ? <Head key={layer} person={person} age={years}/> : (
+        <Fragment key={shoulders?"shoulders":layer}>
         <Part key={shoulders ? "shoulders" : layer} shoulders={shoulders} layer={layer} cell={cell} head={f.head}
           filter={layer==="hair" && borrowed ? HAIR[borrowed.colour] : layer === "hair" || layer === "beards" ? tint : undefined} />
+        {layer==="hair"&&!borrowed&&person&&person.hair>=8&&<Fringe style={person.hair} tint={tint}/>}
+        </Fragment>
       ))}
     </span>
   );

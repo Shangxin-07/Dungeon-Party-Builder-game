@@ -1,3 +1,4 @@
+import {inherit} from "../identity";
 import {familyFeatures,type Resemblance} from "./familyTree";
 import {courses,schoolDay,training} from "./education";
 import {onTownDuty} from "./loyalty";
@@ -41,7 +42,12 @@ export function growingUp(t: TownState) {
   if (t.camp || t.closed) return;
   for (const p of Object.values(t.people ?? {})) {
     if (!child(p) || !p.life || !p.owner || p.joined || p.absence) continue;
-    if(!p.application&&!t.records[p.id]&&!p.resemblance)p.resemblance=familyFeatures(t,p);
+    if(!p.application&&!t.records[p.id]&&!p.resemblance&&p.placement!=="adoption"){
+      p.resemblance=familyFeatures(t,p);
+      const source=t.people?.[p.parent!]?.identity??t.roster.find(h=>h.id===p.parent)?.identity;
+      if(!p.parents&&p.resemblance&&p.identity&&!p.identity.legacy&&source)
+        p.identity=inherit(p.identity,source);
+    }
     updateCare(t,p);
     schoolDay(t,p);
     const {age,work} = details(t,p.life);
@@ -84,7 +90,8 @@ function roots(t: TownState, p: Person): Roots {
   if (graduation?.outcome==="missed") lines.push("I saved "+name+" a seat at graduation. Work got in the way.");
   if (frame?.returned) lines.push(name+" helped me hang the certificate."+(frame.path?"":" We still blame the house for the angle."));
   if (frame?.outcome==="missed") lines.push("I hung it myself in the end. I had to borrow a hammer.");
-  if(adopted(p))lines.push(name+" adopted me. We put both names in the book.");
+  if(p.placement==="adoption")lines.push("We all signed the adoption book. I still have the pen.");
+  else if(adopted(p))lines.push(name+" adopted me. We put both names in the book.");
   if (rescue) lines.push(rescue.by+" brought me home from the Diggings. I still remember the way out.");
   return { sponsor, name, relation,
     origin:p.name+", "+relation+" of "+name+", trained as a "+work+" at "+home?.address+".",
@@ -108,6 +115,7 @@ export function inviteAdult(ix: Index, town: TownState, id: string) {
   const t = edit(town);
   const h = rollRecruit(ix,{id,name:p.name},createRng(hashText("grown/"+id+"/"+p.life!.born)));
   h.roots = roots(t,p);
+  if(p.identity)h.identity={...p.identity};
   const features=p.resemblance??(!p.application?familyFeatures(t,p):undefined);
   if(features){
     t.people![id]!.resemblance={...features};
@@ -118,7 +126,7 @@ export function inviteAdult(ix: Index, town: TownState, id: string) {
   if(practice)h.practice=practice;
   h.civilian = {...p.life!};
   const family = t.families?.find(f=>f.members.includes(p.owner!));
-  if (p.role==="daughter" && family) h.surname = family.home;
+  if ((p.role==="daughter"||p.role==="son") && family) h.surname = family.home;
   h.backstory = ["gardener","dairy hand","beekeeper"].includes(p.life!.trade) ? "hunter" :
     p.life!.trade==="carter" ? "pilgrim" : "scholar";
   t.recruits.unshift(h);

@@ -26,7 +26,7 @@ export function NameCard({town:t,m,away,visit,current}:{town:TownState;m:Entry;a
   return <details className="name-card" id={!visit&&m.heroId?"memory-"+m.heroId:undefined}>
     <summary>
       <span className="name-face">
-        <Portrait hero={body?.hero??{id:m.heroId??m.name,portraitVariant:m.portraitVariant,name:m.name,classId:m.classId,alignment}}
+        <Portrait age={m.portraitAge} hero={body?.hero??{id:m.heroId??m.name,identity:m.identity,portraitVariant:m.portraitVariant,name:m.name,classId:m.classId,alignment}}
           size={56} risen={!missing && !!m.risen && !m.buried && !body}/>
         <span>
           <strong>{m.name} {surname}</strong> {alignment && <Badge hero={{alignment}} mini/>}

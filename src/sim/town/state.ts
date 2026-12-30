@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 65;
+export const TOWN_VERSION = 66;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -125,7 +125,9 @@ export interface Departure {
 
 /** Someone the guild has lost. */
 export interface Memorial {
+  portraitAge?:number;
   portraitVariant?:number;
+  identity?:import("../identity").Identity;
   /** The words chosen at burial, independent of later diary or tribute changes. */
   funeral?: { inscription?: string; reading?: {source:string; day:number; words:string} };
   /** Recorded at the loss. Older rolls may only have a given name. */
@@ -344,6 +346,7 @@ export interface TownState {
   stories?: import("./stories").Stories;
   evenings?: import("./evenings").Evenings;
   relationships?:import("./relationships").Relationship[];
+  familyPlans?:import("./births").FamilyPlan[];
   companions: import("./companions").Companions;
   /** Absent on older saves. The replay and raid buffers only cover recent days. */
   career?: { launched: number; raids: number; repelled: number; firstRaid?: number };

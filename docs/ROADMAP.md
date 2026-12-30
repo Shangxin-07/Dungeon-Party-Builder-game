@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.115** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.115at** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -69,6 +69,15 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 101–105 | **Complete** · [The long years](M14.105.md) adds individual birthdays, silvering portraits, gradual changes to rest and field coaching. | Recovery previews cross birthdays. Teacher and pupil keep paired accounts. Three fresh campaigns reached both endings. |
 | 106–110 | **Complete** · [What they learnt at school](M14.110.md) connects six interests to apprenticeships, civilian lessons and guild practice. | Graduates retain their training through signing. Scholarships preserve the first interest after a change of subject. |
 | 111–115 | **Complete** · [The family likeness](M14.115.md) links family trees, inherited temperament and composite portraits. | Trace birth and adoptive parents independently. Check resemblance through signing, reload, resurrection and memorials. |
+| 115a–115e | **Complete** · [Character identity](M14.115at.md) records sex, name pools and save v66. | Preserve older art and family links. |
+| 115f–115j | **Complete** · Family plans, pregnancy, adoption, siblings and twins. | Check age, close relatives, both parents and the arrival date. |
+| 115k–115o | **Complete** · Three equipment fits and a shared 96px portrait grid. | Reuse the original class kit and injury anchors. |
+| 115p–115t | **Complete** · Skin, eyes, hair and tint choices. | Change one palette without recolouring the rest. |
+| 115u–115z | **Complete** · Inherited features and household learning. | Keep biological sources separate from adoptive influence. |
+| 115aa–115ae | **Complete** · Infant, child, adolescent and youth faces. | Show children in the tree through to recruitment. |
+| 115af–115aj | **Complete** · Individual ageing and memorial snapshots. | Follow creases, cheeks and silvering through the decades. |
+| 115ak–115ao | **Complete** · 96 composite faces and a read-only portrait workshop. | Exercise all kit cells on each frame. |
+| 115ap–115at | **Complete** · Multi-generation tests, visual checks and portrait rendering improvements. | Follow a grandchild across saves and check each age band. |
 | 116–120 | Extend wills, heirlooms, named equipment and succession. | Trace ownership through retirement, death and resurrection without duplicating an item. |
 | 121–125 | Run twenty years and play a second generation. | Follow a named child into adulthood, verify family memory and reload the resulting save. |
 

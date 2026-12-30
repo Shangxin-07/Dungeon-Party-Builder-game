@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.115a–115at · Faces through the years
+
+- Look under Relationships → Life at home for family plans. After 90 days of marriage, eligible couples can apply to adopt. A couple who can have a biological child can also choose pregnancy. These plans are optional.
+- A pregnancy takes 280 days and can bring twins. Adoption takes at least 90 days. Follow both parents, siblings and later generations in the family tree.
+- Children can pick up a trade at home, including from adoptive parents. Biological children draw facial structure and colours from their birth family.
+- New characters have 96 base faces, 12 skin palettes, eight eye colours, 24 hair combinations and 12 hair colours. Look for round childhood cheeks, changing jawlines, crow’s feet and silver hair as the years pass.
+- Check sex in Readiness and the family tree. Older saves keep their names, relationships and original portrait art.
+
 ## M14.111–115 · The family likeness
 
 - Open Family tree under Life at home or on a memorial card. Choose a name to trace another generation, then use Back to start to return.

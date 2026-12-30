@@ -53,7 +53,9 @@ export function schoolDay(t:TownState,p:Person){
   }
   if(!p.school&&canStudy(t,p)){
     const play=visits(t,p.owner!).find(v=>v.personId===p.id&&storyKey(v)==="pageant-tree"&&!v.follow&&!v.encore);
-    const interest=subjects[play?(play.path??0):hashText(p.id)%subjects.length]??"herbs";
+    // A parent can pass on a trade by teaching it, including after adoption.
+    const teacher=p.parents?.map(id=>t.people?.[id]?.school).find(s=>s?.qualified);
+    const interest=(!play&&teacher?.subject)||subjects[play?(play.path??0):hashText(p.id)%subjects.length]||"herbs";
     p.school={started:t.day,interest,subject:interest};
     tell(courses[interest].start);
     news(t,"Choose "+p.name+"’s studies before age 13 under Looking for work. Left to decide, they’ll study "+interest+".","story");

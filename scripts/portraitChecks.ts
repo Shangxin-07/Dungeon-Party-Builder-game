@@ -53,6 +53,19 @@ export async function portraitChecks(page:Page,save:string){
     const dialogue=width<1200||scale===200?64:height<=820?76:96;
     assert.deepEqual(widths,[small,small,small,small,dialogue,dialogue]);
   }
+  const gallery=book.locator(".face-gallery");
+  await gallery.locator("summary").click();
+  const heads=gallery.locator("[data-face]");
+  await heads.first().waitFor();
+  assert.equal(await heads.count(),96);
+  await gallery.getByRole("slider").fill("1");
+  await gallery.locator('[data-age="0"]').first().waitFor();
+  assert.equal(await gallery.locator('[data-layer="beards"]').count(),0);
+  await gallery.getByRole("slider").fill("90");
+  await gallery.locator('[data-age="10"]').first().waitFor();
+  await gallery.getByRole("combobox",{name:"Kit",exact:true}).selectOption("fighter");
+  await gallery.locator('[data-layer="hats"]').first().waitFor();
+  await gallery.locator("summary").click();
   assert.equal(await storage(),before);
   console.log("Portrait layers, alignment, equipment, scale and read-only slots passed");
 }

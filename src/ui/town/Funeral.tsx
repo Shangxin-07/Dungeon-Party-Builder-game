@@ -54,7 +54,7 @@ export function Funeral({town,heroId,body,act,close}:{
       <header>{title} · Day {body?town.day:m!.buried}</header>
       <div className="funeral-scroll">
         <div className="funeral-face">
-          <Portrait hero={hero??{id:heroId,name,classId,alignment,portraitVariant:m?.portraitVariant}} size={80}/>
+          <Portrait age={m?.portraitAge} hero={hero??{id:heroId,name,classId,alignment,identity:m?.identity,portraitVariant:m?.portraitVariant}} size={80}/>
           <div><h2>{name} {hero?.surname??info?.surname}</h2>
             {alignment&&<Badge hero={{alignment}}/>} {ix.cls(classId).name}
           </div>

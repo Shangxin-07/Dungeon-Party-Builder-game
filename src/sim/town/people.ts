@@ -1,3 +1,4 @@
+import {identity,type Identity} from "../identity";
 import {DAYS_PER_YEAR} from "./year";
 import { housePerson, populateHomes } from "./civilians";
 import { hashText } from "../rng";
@@ -8,6 +9,9 @@ import type { Purpose } from "./leave";
 import { reservedNames } from "./names";
 
 export type Person = {
+  identity?:Identity;
+  parents?:[string,string];
+  placement?:"birth"|"adoption";
   care?: import("./childCare").CareEntry[];
   resemblance?: import("./familyTree").Resemblance;
   school?: import("./education").School;
@@ -56,7 +60,7 @@ const men =
     " ",
   );
 // Keep names stable without consuming the expedition random stream.
-function newPerson(
+export function newPerson(
   t: TownState,
   id: string,
   role: string,
@@ -64,7 +68,7 @@ function newPerson(
   owner?: string,
   parent?: string,
 ): Person {
-  const pool = ["father", "brother"].includes(role)
+  const pool = ["father", "brother", "son"].includes(role)
     ? men
     : ["mother", "sister", "daughter"].includes(role)
       ? women
@@ -83,7 +87,8 @@ function newPerson(
     const name = pool[(start + i) % pool.length]! + suffix;
     if (!used.has(name)) {
       used.add(name);
-      return ((t.people ??= {})[id] = { id, name, role, owner, parent });
+      const sex=women.includes(pool[(start+i)%pool.length]!)?"female":"male";
+      return ((t.people ??= {})[id] = { id, name, role, owner, parent, identity:identity(id,name,sex) });
     }
   }
 }
@@ -122,7 +127,9 @@ export function connect(t: TownState, id: string, q: Request, legacy = false) {
   } else if (key === "tutor") q.personId = link("tutor", "old tutor");
   else if (key === "father-tally") q.personId = f.kin.father?.personId;
   else if (key === "pageant-tree") {
-    const own = !legacy && !people[id + "/godchild"] && hashText(id + f.home) % 3 === 0;
+    const born=people[id]?.life?.born;
+    const oldEnough=born===undefined||t.day-born>=28*DAYS_PER_YEAR;
+    const own = oldEnough && !legacy && !people[id + "/godchild"] && hashText(id + f.home) % 3 === 0;
     q.personId = own
       ? link("daughter", "daughter", id)
       : link("godchild", "friend’s child", link("friend-0", "friend"));

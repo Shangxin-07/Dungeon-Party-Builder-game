@@ -1,3 +1,4 @@
+import {ageing as portraitLife} from "./ageing";
 import {draw} from "./episodes";
 import {fieldCoach} from "./ageing";
 import {fieldReturn} from "./archaeology";
@@ -256,7 +257,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     t.roster = t.roster.filter((h) => h.id !== after.id);
     remember(t, {
       surname: after.surname, alignment: after.alignment, party: o.name,
-      heroId: after.id, portraitVariant:after.portraitVariant,
+      heroId: after.id, portraitAge:portraitLife(t,after)?.age,identity:after.identity,portraitVariant:after.portraitVariant,
       name: after.name,
       classId: after.classId,
       day: t.day,
@@ -347,7 +348,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     t.roster = t.roster.filter((h) => h.id !== d.id);
     remember(t, {
       surname: d.hero.surname, alignment: d.hero.alignment, party: o.name,
-      heroId: d.id, portraitVariant:d.hero.portraitVariant,
+      heroId: d.id, portraitAge:portraitLife(t,d.hero)?.age,identity:d.hero.identity,portraitVariant:d.hero.portraitVariant,
       name: d.name,
       classId: d.hero.classId,
       day: o.left,

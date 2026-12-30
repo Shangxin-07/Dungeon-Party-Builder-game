@@ -40,7 +40,7 @@ function settle(t: TownState, id: string, role: string, home: string, guest = fa
     while (used.has(n + " " + street)) n++;
     homes[home] = { local, address: n + " " + street };
   }
-  const child = role === "daughter" || role === "friend’s child";
+  const child = role === "daughter" || role === "son" || role === "friend’s child";
   const elder = ["mother", "father", "temple guardian", "foster parent", "old tutor"].includes(
     role,
   );
@@ -100,7 +100,7 @@ export function populateHomes(t: TownState) {
 
 export function details(t: TownState, life: Life, day = t.day) {
   const age = yearsSince(life.born,day);
-  const work = age < 13 ? "schoolchild" : age < 18 ? "apprentice " + life.trade : life.trade;
+  const work = age < 5 ? "young child" : age < 13 ? "schoolchild" : age < 18 ? "apprentice " + life.trade : life.trade;
   return { age, work, home: t.homes?.[life.home] };
 }
 export function address(home: Home) {
@@ -147,7 +147,8 @@ export function residents(t: TownState) {
           id: p.id,
           name: p.name,
           life: p.life,
-          relation: adopted(p) ? "adopted child of "+owner+" · child of "+parent?.name
+          relation: p.parents ? (adopted(p)?"adopted child":p.role)+" of "+owner+" and "+
+            (t.people?.[p.parents[1]]?.name??t.families?.find(f=>f.members.includes(p.parents![1]))?.names?.[p.parents[1]]??"their partner") : adopted(p) ? "adopted child of "+owner+" · child of "+parent?.name
             : parent
             ? "child of " + parent.name + " · godchild of " + owner
             : p.role + " of " + owner,
