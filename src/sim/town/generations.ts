@@ -1,10 +1,12 @@
+import {courses,schoolDay,training} from "./education";
+import {onTownDuty} from "./loyalty";
 import {pageantMemory} from "./pageant";
 import {adopted,child,relation as childRelation,updateCare} from "./childCare";
 import type { Index } from "../library";
 import { rollRecruit, type Hero } from "../hero";
 import { createRng, hashText } from "../rng";
 import { note, type Legacy } from "../chronicle";
-import { edit, news } from "./internal";
+import { book, edit, news } from "./internal";
 import type { TownState } from "./state";
 import type { Person, Visit } from "./people";
 import { details } from "./civilians";
@@ -38,6 +40,7 @@ export function growingUp(t: TownState) {
   for (const p of Object.values(t.people ?? {})) {
     if (!child(p) || !p.life || !p.owner || p.joined || p.absence) continue;
     updateCare(t,p);
+    schoolDay(t,p);
     const {age,work} = details(t,p.life);
     if (age >= 13 && !p.apprentice) {
       p.apprentice = t.day;
@@ -68,6 +71,7 @@ function roots(t: TownState, p: Person): Roots {
   const graduation = history.find(v=>v.follow?.event==="graduation");
   const rescue = t.civilianLosses?.find(l=>l.person.id===p.id && l.rescued)?.rescued;
   const lines = [];
+  if(p.school?.qualified)lines.push(courses[p.school.subject].memory);
   if(pageant?.outcome==="missed"||pageant?.returned)
     lines.push(pageantMemory(pageant.path??0,name,pageant.outcome==="missed",!!pageant.deferred));
   if(p.care?.some(e=>e.kind==="scholarship"))lines.push("The scholarship paid for my books.");
@@ -101,6 +105,8 @@ export function inviteAdult(ix: Index, town: TownState, id: string) {
   const t = edit(town);
   const h = rollRecruit(ix,{id,name:p.name},createRng(hashText("grown/"+id+"/"+p.life!.born)));
   h.roots = roots(t,p);
+  const practice=training(p);
+  if(practice)h.practice=practice;
   h.civilian = {...p.life!};
   const family = t.families?.find(f=>f.members.includes(p.owner!));
   if (p.role==="daughter" && family) h.surname = family.home;
@@ -147,5 +153,35 @@ export function inheritBrooch(town: TownState, id: string) {
   note(t,id,"I fastened "+heir.roots.name+"’s brooch to my coat. "+relic.name+".");
   note(t,source,h.name+" inherited "+relic.name+".");
   news(t,h.name+" inherited "+relic.name+".","story");
+  return t;
+}
+
+export const lessonPrice=40;
+export function lessonOptions(t:TownState,p:Person){
+  const s=p.school;
+  if(!s?.qualified||!eligible(t,p)||t.recruits.some(h=>h.id===p.id))return;
+  const {skill}=courses[s.subject];
+  const next=s.lesson?s.lesson.day+30:t.day;
+  const away=awaySet(t);
+  const pupils=t.roster.filter(h=>!h.untrained&&readyAtHome(h,away)&&!onTownDuty(t,h)&&(h.practice?.[skill]??0)<30);
+  return {skill,next,pupils};
+}
+
+export function bookLesson(town:TownState,id:string,pupil:string){
+  const p=town.people?.[id];
+  const offer=p&&lessonOptions(town,p);
+  if(!offer||offer.next>town.day||town.gold<lessonPrice||!offer.pupils.some(h=>h.id===pupil))return town;
+  const t=edit(town);
+  const teacher=t.people![id]!;
+  const h=t.roster.find(h=>h.id===pupil)!;
+  const log=h.practice??={};
+  const {skill}=offer;
+  log[skill]=Math.min(30,(log[skill]??0)+5);
+  teacher.school!.lesson={day:t.day,pupil:h.name};
+  book(t,"services",-lessonPrice);
+  const line=teacher.name+" taught "+h.name+" a lesson in "+skill+" (+1).";
+  note(t,h.id,line,false);
+  if(teacher.owner!==h.id)note(t,teacher.owner!,line,false);
+  news(t,line,"story");
   return t;
 }

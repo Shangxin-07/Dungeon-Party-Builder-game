@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.106–110 · What they learnt at school
+
+- The child who played the sea might grow up to pilot the ferry. At ages 10–12, open Looking for work → School to choose from six subjects or leave the choice to them.
+- At 13 they start an apprenticeship. Follow their first mistakes and the tricks they learn under Family and childhood. Existing apprentices keep their trades.
+- At 18 a qualified civilian can give a guild member a lesson for 40 gold every 30 days. Look under Next generation before inviting them to apply.
+- Graduates who join bring +1 in their trade’s skill. A scholarship adds +1 for their childhood interest, even if they changed subjects.
+
 ## M14.101–105 · The long years
 
 - Heroes now have birthdays in the guild calendar. Open Readiness on a character sheet for age, next birthday and individual recovery. Hair and beards gradually silver, and heroes write about changes they notice.

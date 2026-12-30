@@ -1,3 +1,4 @@
+import {Graduate,School} from "./School";
 import {PayrollWarning} from "./PayrollWarning";
 import { Badge } from "../town/Alignment";
 import {candidates,inviteAdult} from "../../sim/town/generations";
@@ -82,12 +83,14 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
         {full ? "Check untrained miners and roster space first." :
           "Aim for a front line and healing in each crew. A cleric can do both."}
       </div>}
+      <School town={town} act={act}/>
       {!!grown.length && <section className="guild-plan small">
         <strong>Next generation</strong>
         <p>Invite someone to apply today. Training and signing cost the usual rates. You can invite them again later.</p>
         {grown.map(p=><div key={p.id}>
           <button className="btn small" onClick={()=>act(t=>inviteAdult(ix,t,p.id))}>Invite {p.name} to apply</button>
           <HomeLine town={town} life={p.life}/>
+          <Graduate town={town} p={p} act={act}/>
         </div>)}
       </section>}
       <ul className="hero-cards">

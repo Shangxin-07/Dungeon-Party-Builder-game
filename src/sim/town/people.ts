@@ -9,6 +9,7 @@ import { reservedNames } from "./names";
 
 export type Person = {
   care?: import("./childCare").CareEntry[];
+  school?: import("./education").School;
   apprentice?: number;
   application?: number;
   joined?: number;
