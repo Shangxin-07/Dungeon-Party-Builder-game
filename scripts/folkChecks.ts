@@ -1,3 +1,4 @@
+import {timeFixture} from "./timeFixture";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
@@ -38,4 +39,14 @@ export async function folkChecks(page:Page,loadTown:(raw:string)=>Promise<void>)
     await page.locator("#building-farm").waitFor();
     console.log("Townsfolk passed",width);
   }
+  const peace=timeFixture("mended");
+  Object.assign(peace.buildings,{cottages:1,farm:1});
+  await page.setViewportSize({width:320,height:640});
+  await loadTown(exportSave(peace,new Date(0)));
+  await page.getByRole("button",{name:"Townsfolk",exact:true}).last().tap();
+  await panel.locator("summary").filter({hasText:/^Settlement ·/}).tap();
+  await panel.getByRole("button",{name:/Open Mill Lane/}).tap();
+  await panel.getByText("Outer land · 0/25 places filled",{exact:true}).waitFor();
+  assert(await panel.getByRole("button",{name:/Open River Bank/}).isDisabled());
+  assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
 }

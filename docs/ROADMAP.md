@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.50j** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.55** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.51–55.** Prototype settlement ranks, land and expansion requirements. Explain the next threshold and test population decline. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.56–60.** Add residential districts, housing quality and neighbourhoods. Preserve household history when people move. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -39,11 +39,11 @@ The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the 
 
 ### M14.51–75 · From camp to city
 
-Try camp at 0–24 residents, hamlet at 25–74, village at 75–199, town at 200–499, large town at 500–999 and city at 1,000+. Count the wider population in groups while preserving individual relatives, specialists and named residents.
+The prototype uses camp at 0–24 residents, hamlet at 25–74, village at 75–199, town at 200–499, large town at 500–999 and city at 1,000+. Count the wider population in groups while preserving individual relatives, specialists and named residents.
 
 | M14 | Proposed work | Check |
 |---|---|---|
-| 51–55 | Prototype settlement ranks, land and expansion requirements. | Explain the next threshold and test a population decline. |
+| 51–55 | **Complete** · [Settlement ranks and land](M14.55.md) show the census, next threshold and five land grants after either chapter. | A decline can lower rank while preserving land and named households. Compare payroll cover at each rank. |
 | 56–60 | Add residential districts, housing quality and neighbourhoods. | A household can move without losing its history. |
 | 61–65 | Develop commercial and industrial districts, granaries and caravan stops. | Labour and supplies constrain expansion alongside gold. |
 | 66–70 | Offer civic choices such as a school, hospital, theatre, aqueduct, baths, orphanage, university, courthouse, arena, museum or memorial garden. | Demonstrate a lasting effect on residents or play for each funded project. |

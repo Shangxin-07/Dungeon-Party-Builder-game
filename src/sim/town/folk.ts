@@ -166,7 +166,7 @@ function departSettler(ix:Index,t:TownState){
 }
 
 /** The day the last raid got through, if any. */
-const lastBreach = (t: TownState) =>
+export const lastBreach = (t: TownState) =>
   [...t.raids].reverse().find((r) => r.outcome === "overrun" || r.outcome === "unopposed")?.day;
 
 /** Why no settlers are coming, or undefined if they may. */

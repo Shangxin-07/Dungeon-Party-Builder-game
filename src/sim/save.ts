@@ -1,3 +1,4 @@
+import {validLand} from "./town/expansion";
 import {validVentures} from "./town/ventures";
 import {validDemand} from "./town/demand";
 import {validBusinesses} from "./town/localWork";
@@ -314,6 +315,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   43: (_ix, old) => ({...old,version:44}),
   53: (_ix, old) => ({...old,version:54}), // The wire format now shares the latest report.
   54: (_ix, old) => ({...old,version:55}),
+  55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   52: (_ix, old) => ({...old,version:53}), // Additional spending controls are opt-in.
   51: (_ix, old) => ({...old,version:52}), // Desks keep their existing assignments.
   50: (_ix, old) => ({...old,version:51}), // Workshop targets start off.
@@ -445,6 +447,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
       Object.assign(row,{businessFunds:0,orders:0,tips:0,fees:0});
     }
   }
+  if(!validLand(t))throw new Error("Damaged settlement land. Try an earlier recovery point.");
   if(!validVentures(t))throw new Error("Damaged investment records. Try an earlier recovery point.");
   if(!validDemand(t.demand))throw new Error("Damaged Market prices. Try an earlier recovery point.");
   if(!validBusinesses(t)||!validEconomy(t))throw new Error("The weekly accounts are damaged. Try an earlier recovery point.");

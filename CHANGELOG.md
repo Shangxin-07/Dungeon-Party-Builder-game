@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.51–55 · From camp to city
+
+- After the Long Peace or Kiln watch, open Townsfolk → Settlement to see how many people live locally, your current rank and how many more residents you need for the next one.
+- Open up to five areas from Mill Lane to the Outer Ward. Check the price, payroll warning, buildings, food, safety and occupancy before buying.
+- Outer families provide their own homes and food. They bring no extra taxes or workers. A breach, damaged Farm or Cottages, or a food shortage can drive families away. A lower rank keeps your land, and growth resumes when conditions improve.
+
 ## M14.50a–50j · Payroll and household maintenance
 
 - Heroes who reach zero morale from missed pay now leave before the Tavern or a peaceful morning can restore their morale.

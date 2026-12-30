@@ -1,3 +1,4 @@
+import {landNight,rankNews} from "./expansion";
 import {settleVenture} from "./ventures";
 import {marketMorning} from "./demand";
 import {workDay} from "./localWork";
@@ -603,6 +604,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>, obs
   const payroll=eveningPay(ix,t);
   observe?.(payroll);
   operations(ix,t);
+  landNight(ix,t);
   folkDay(ix, t);
   raiseTalk(ix, t, away);
   marketMorning(t);
@@ -674,6 +676,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[], obser
   releaseCover(ix,t);
   maintain(ix,t);
   refill(ix,t);
+  rankNews(town,t);
   if (t.foothold && !t.foothold.paused && !t.closed) {
     const now = footholdStatus(ix,t);
     if (now.active !== footholdStatus(ix,town).active)
