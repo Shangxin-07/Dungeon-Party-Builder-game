@@ -2,6 +2,11 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.46–50 · Five years of guild accounts
+
+- Compared active, idle, peaceful and cash-strapped guilds for five years. The annual results track gold, payroll cover, hero savings, household funds, shortages and contract returns.
+- A guild can have gold left after losing its entire roster. The comparison shows hero counts alongside balances. Prices, wages, rewards and existing saves are unchanged.
+
 ## M14.41–45 · Local enterprises
 
 - After either chapter, open Accounts to supply school books, refit a river ferry or invest in deep glass. Compare the upfront cost, possible profit or loss, payday and money left for wages before committing.
