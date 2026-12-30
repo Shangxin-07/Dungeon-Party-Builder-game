@@ -1,3 +1,4 @@
+import {Neighbourhoods} from "./Neighbourhoods";
 import type {TownState} from "../../sim/town";
 import {census,grantLand,landPlan} from "../../sim/town/expansion";
 import {businesses,workerIndex} from "../../sim/town/localWork";
@@ -20,8 +21,9 @@ export function SettlementRank({town,act}:{town:TownState;act:Act}){
     <p>{settlers} Cottage settlers · {named} local relatives and friends · {outer} outer residents</p>
     <p>Guild members are counted separately. Rank follows population in both directions. A lower rank keeps all purchased land.</p>
     <p>{staffed} staffed households · {town.roster.length} guild members · {nights===undefined?"No payroll":nights+" nights of full pay after arrears"}</p>
+    {town.land?<Neighbourhoods town={town} act={act} reserve={7*full+owed}/>:<p>Open Mill Lane to manage neighbourhoods and move named households.</p>}
     <h3>Outer land · {outer}/{capacity} places filled</h3>
-    <p>These families house and feed themselves. They pay no guild taxes and take no settler jobs. Each grant brings one resident a night until full. During shortages, damage to the Farm or Cottages, or the quiet period after a breach, one per grant leaves each night.</p>
+    <p>These families house and feed themselves. They pay no guild taxes and take no settler jobs. Each grant brings at least one resident a safe night until full. During shortages, damage to the Farm or Cottages, or the quiet period after a breach, one per grant leaves each night.</p>
     {capacity>0&&<p>{trouble&&trouble+" · "}{change>0?"+"+change:change} outer residents tonight if conditions hold.</p>}
     {offer?<>
       <strong>{offer.name} · {offer.cost} gold · {offer.capacity-capacity} new places</strong>

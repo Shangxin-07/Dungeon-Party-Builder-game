@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.56–60 · A place in the neighbourhood
+
+- Open Townsfolk → Settlement → Neighbourhoods to see who lives on each land grant. Improve Basic homes to Comfortable or Spacious for more family doors and faster arrivals on safe nights.
+- Move a local household for 10 gold or take it back to its original address. The family keeps its shop, savings, assignments and safety bookings. Address history records every move.
+- Check the door number before moving. Homes closer to the pit can be reached first during a breach. Older saves keep their addresses and start with Basic housing.
+
 ## M14.51–55 · From camp to city
 
 - After the Long Peace or Kiln watch, open Townsfolk → Settlement to see how many people live locally, your current rank and how many more residents you need for the next one.

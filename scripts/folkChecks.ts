@@ -48,5 +48,13 @@ export async function folkChecks(page:Page,loadTown:(raw:string)=>Promise<void>)
   await panel.getByRole("button",{name:/Open Mill Lane/}).tap();
   await panel.getByText("Outer land · 0/25 places filled",{exact:true}).waitFor();
   assert(await panel.getByRole("button",{name:/Open River Bank/}).isDisabled());
+  await panel.getByText(/Neighbourhoods · 1 open/).tap();
+  await panel.getByRole("button",{name:/Upgrade Mill Lane · 120 gold/}).tap();
+  await panel.getByText("Mill Lane · Comfortable",{exact:true}).waitFor();
+  await panel.getByRole("button",{name:/Move to 1 Mill Lane/}).tap();
+  await panel.getByText("Address history",{exact:true}).tap();
+  await panel.getByText(/→ 1 Mill Lane/).waitFor();
+  await panel.getByRole("button",{name:/Return to .* · 10 gold/}).tap();
+  await panel.getByText(/1 Mill Lane →/).waitFor();
   assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
 }
