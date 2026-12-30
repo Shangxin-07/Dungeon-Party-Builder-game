@@ -1,7 +1,6 @@
 import {useState} from "react";
 import {branches,familyTree,resemblanceLine} from "../../sim/town/familyTree";
 import type {TownState} from "../../sim/town/state";
-import {yearsSince} from "../../sim/town/year";
 import {Portrait} from "../art/Portrait";
 
 export function FamilyTree({town,id}:{town:TownState;id:string}){
@@ -18,14 +17,15 @@ function Branches({town,id,selected,select}:{
 }){
   const {focus,links}=familyTree(town,selected);
   function face(row:typeof focus){
-    const life=town.people?.[row.id]?.life;
-    if(life&&yearsSince(life.born,town.day)<18)return null;
-    return <Portrait hero={row.portrait} size={40}/>;
+    const {age}=row;
+    if(age!==undefined&&age<18&&(!row.portrait.identity||row.portrait.identity.legacy))return null;
+    return <Portrait hero={row.portrait} age={age} size={40}/>;
   }
   return <>
     <div className="family-focus">
       {face(focus)}
-      <div><strong>{focus.name}</strong>{focus.status&&" · "+focus.status}
+      <div><strong>{focus.name}</strong>{focus.portrait.identity&&" · "+focus.portrait.identity.sex}
+        {focus.age!==undefined&&" · age "+focus.age}{focus.status&&" · "+focus.status}
         {focus.resemblance&&<div>{resemblanceLine(focus.resemblance)}</div>}
       </div>
       {selected!==id&&<button className="btn small" onClick={()=>select(id)}>Back to start</button>}

@@ -100,7 +100,7 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
             .filter(x=>child(x)&&x.owner!==h.id&&relatives(town,x).some(r=>r.id===h.id))
             .map((x) => (
               <div key={x.id}>
-                {x.name} · {x.role==="daughter"&&family.members.includes(x.owner!)?"niece · ":""}
+                {x.name} · {family.members.includes(x.owner!)?(x.role==="daughter"?"niece · ":x.role==="son"?"nephew · ":""):""}
                 {relation(x)} of {town.families?.find(f=>f.members.includes(x.owner!))?.names?.[x.owner!]??"my relative"}
                 <ChildHistory town={town} p={x}/>
                 {x.joined && " · signed on day "+x.joined}

@@ -1,3 +1,4 @@
+import {Gallery} from "./Gallery";
 import {useState} from "react";
 import {heroTitle, type Hero} from "../../sim/hero";
 import {BorrowedHair, Portrait} from "../art/Portrait";
@@ -20,7 +21,7 @@ function sources(){
   const sitters=[["study7","Esme"],["study15","Ronan"],["study14","Sela"],["study11","Garth"]] as const;
   const roster=sampleTown().roster.slice(0,sitters.length).map((h,i)=>{
     const [id,name]=sitters[i]!;
-    return {...h,id,name};
+    return {...h,id,name,identity:undefined};
   });
   return [...saved,{slot:0,roster,donors:undefined,label:"Sample · Dawn patrol"}];
 }
@@ -120,6 +121,7 @@ export default function PortraitStudy(){
         )}</div>
       </div>
       <p>Can you recognise the same hero in all three views? Try greyscale and check which alignment you can still identify.</p>
+      <Gallery/>
     </main>
   </BorrowedHair.Provider>;
 }

@@ -1,3 +1,4 @@
+import {identity,type Identity} from "./identity";
 import {fittings} from "./fittings";
 import {distinctions, type Distinction} from "./distinctions";
 /**
@@ -35,6 +36,7 @@ export type EquipSlot = Extract<ItemSlot, "weapon" | "offhand" | "armor" | "acce
 export const EQUIP_SLOTS: readonly EquipSlot[] = ["weapon", "offhand", "armor", "accessory"];
 
 export interface Hero {
+  identity?:Identity;
   portraitVariant?:number;
   roots?: import("./town/generations").Roots;
   inherited?: import("./town/generations").Brooch;
@@ -444,6 +446,7 @@ export function createHero(
     stats[s] = Math.max(1, Math.min(20, (cls.baseStats?.[s] ?? 10) + rng.int(-2, 2)));
   const hero: Hero = {
     id: opts.id,
+    identity:identity(opts.id,opts.name),
     name: opts.name,
     classId: cls.id,
     level: 1,
@@ -572,6 +575,7 @@ export function rollRecruit(
   const classId = bestClass(ix, stats);
   return {
     id: opts.id,
+    identity:identity(opts.id,opts.name),
     name: opts.name,
     classId,
     level: 1,

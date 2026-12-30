@@ -8,9 +8,9 @@ import {stillMissing} from "./read";
 
 const kinds=["guardian","returned","adopted","setback","scholarship"] as const;
 export type CareEntry={day:number;kind:typeof kinds[number];carer?:string;text:string};
-export const child=(p:Person)=>p.role==="daughter"||p.role==="friend’s child";
-export const adopted=(p:Person)=>!!p.care?.some(e=>e.kind==="adopted");
-export const relation=(p:Person)=>adopted(p)?"adopted child":p.role==="daughter"?"daughter":"godchild";
+export const child=(p:Person)=>p.role==="daughter"||p.role==="son"||p.role==="friend’s child";
+export const adopted=(p:Person)=>p.placement==="adoption"||!!p.care?.some(e=>e.kind==="adopted");
+export const relation=(p:Person)=>adopted(p)?"adopted child":p.role==="daughter"?"daughter":p.role==="son"?"son":"godchild";
 const adult=(t:TownState,p:Person)=>!!p.life&&yearsSince(p.life.born,t.day)>=18;
 const parent=(p:Person)=>adopted(p)?p.owner:p.parent;
 export const relativeName=(t:TownState,id:string)=>t.people?.[id]?.name??t.roster.find(h=>h.id===id)?.name??
@@ -43,12 +43,14 @@ export function relatives(t:TownState,p:Person){
   const rows=new Map<string,string>();
   if(p.parent)rows.set(p.parent,"parent");
   if(p.owner&&p.owner!==p.parent)rows.set(p.owner,adopted(p)?"adoptive parent":"godparent");
-  if(family&&(p.role==="daughter"||adopted(p))){
+  if(p.parents)for(const id of p.parents)rows.set(id,adopted(p)?"adoptive parent":"parent");
+  if(family&&(p.role==="daughter"||p.role==="son"||adopted(p))){
     for(const r of t.relationships??[]){
       if(!r.ids.includes(p.owner!))continue;
       const last=r.events.at(-1)!;
-      if(last.stage==="married"||(last.stage==="loss"&&r.events.at(-2)?.stage==="married"))
-        rows.set(r.ids.find(id=>id!==p.owner)!,"stepparent");
+      const spouse=r.ids.find(id=>id!==p.owner)!;
+      if(!p.parents?.includes(spouse)&&(last.stage==="married"||
+        (last.stage==="loss"&&r.events.at(-2)?.stage==="married")))rows.set(spouse,"stepparent");
     }
     for(const id of family.members)if(id!==p.owner)rows.set(id,"parent’s sibling");
     for(const [key,k] of Object.entries(family.kin)){
@@ -63,7 +65,7 @@ export function relatives(t:TownState,p:Person){
 
 export function carer(t:TownState,p:Person){
   if(!child(p)||!p.life||p.absence||adult(t,p))return;
-  const primary=parent(p);
+  const primary=p.parents?.find(id=>!absence(t,id)&&oldEnough(t,id))??parent(p);
   if(primary&&primary!==p.id&&oldEnough(t,primary)&&!absence(t,primary))
     return {id:primary,name:relativeName(t,primary),role:adopted(p)?"adoptive parent":"parent"};
   const options=relatives(t,p).filter(r=>r.id!==p.id&&!r.status&&oldEnough(t,r.id));
@@ -75,7 +77,7 @@ export function careLine(t:TownState,p:Person){
   if(!child(p)||!p.life||p.absence||adult(t,p))return "";
   const c=carer(t,p);
   if(!c)return "The town school is arranging care.";
-  return (c.id===parent(p)?"In the care of ":"Guardian · ")+c.name+" ("+c.role+").";
+  return (c.id===parent(p)||p.parents?.includes(c.id)?"In the care of ":"Guardian · ")+c.name+" ("+c.role+").";
 }
 
 export function childLetter(t:TownState,p:Person,words:string){
@@ -94,11 +96,11 @@ export function updateCare(t:TownState,p:Person){
   if(!child(p)||!p.life||!p.owner||!p.parent||p.absence||adult(t,p))return;
   const c=carer(t,p);
   const last=p.care?.slice().reverse().find(e=>e.kind==="guardian"||e.kind==="returned"||e.kind==="adopted");
-  if(c&&c.id===parent(p)){
+  if(c&&(c.id===parent(p)||p.parents?.includes(c.id))){
     if(last?.kind==="guardian")remember(t,p,"returned",c.name+" is caring for "+p.name+" again.",c.id);
   }else if(last?.kind!=="guardian"||last.carer!==c?.id){
     remember(t,p,"guardian",p.name+" · "+careLine(t,p),c?.id);
-  }else if(c&&c.id===p.owner&&!adopted(p)){
+  }else if(c&&c.id===p.owner&&p.role==="friend’s child"&&!adopted(p)){
     // A missing parent can return. Only a confirmed civilian death starts
     // the waiting period, even after a long disappearance.
     const loss=t.people?.[p.parent]?.absence;
@@ -136,13 +138,13 @@ export function validCare(t:TownState){
       if(e.carer!==undefined&&(typeof e.carer!=="string"||e.carer===p.id||
         (!Object.hasOwn(t.records,e.carer)&&!Object.hasOwn(t.people??{},e.carer))))return false;
       if(e.kind==="guardian"){
-        if(e.carer===(seen.has("adopted")?p.owner:p.parent))return false;
+        if(e.carer===(seen.has("adopted")?p.owner:p.parent)||(e.carer&&p.parents?.includes(e.carer)))return false;
         const life=e.carer?t.people?.[e.carer]?.life:undefined;
         if(life&&yearsSince(life.born,day)<18)return false;
         guardian=e;
       }
       else if(e.kind==="returned"){
-        if(!guardian||e.carer!==(seen.has("adopted")?p.owner:p.parent))return false;
+        if(!guardian||!e.carer||(!p.parents?.includes(e.carer)&&e.carer!==(seen.has("adopted")?p.owner:p.parent)))return false;
         guardian=undefined;
       }else{
         if(seen.has(e.kind))return false;

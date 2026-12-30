@@ -731,6 +731,7 @@ export function CareerYears({town,h}:{town:TownState;h:Hero}){
   const points=coaching(town,h);
   return <details>
     <summary>Age {life.age} · recover {recoveryRate(ix,h,town)} fatigue per full night{points?" · Field coach":""}</summary>
+    {h.identity&&<p>Sex · {h.identity.sex}</p>}
     <p>Next birthday · {datedDay(nextBirthday(life.born,town.day+1))}</p>
     {life.sign&&<blockquote>“{life.sign}”</blockquote>}
     <p>From age {life.paceAt}, full rest removes one less fatigue every six years, up to four less. Combat stats stay intact. Retirement is voluntary.</p>

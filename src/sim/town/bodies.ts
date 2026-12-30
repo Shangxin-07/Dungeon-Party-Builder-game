@@ -1,3 +1,4 @@
+import {ageing as portraitLife} from "./ageing";
 import {updateCare} from "./childCare";
 import {recordRelationshipLosses} from "./relationships";
 import { active as specialised } from "./specialisations";
@@ -185,7 +186,7 @@ export function bury(ix: Index, town: TownState, bodyId: string, farewell?: Memo
   let m=t.memorial.find(entry=>entry.heroId===h.id);
   // Some early saves have a body but no identified roll entry.
   if(!m){
-    m={heroId:h.id,portraitVariant:h.portraitVariant,name:h.name,classId:h.classId,day:b.died,floor:b.floor,
+    m={heroId:h.id,portraitAge:portraitLife(t,h,b.died)?.age,identity:h.identity,portraitVariant:h.portraitVariant,name:h.name,classId:h.classId,day:b.died,floor:b.floor,
       fate:"dead",record:t.records[h.id]??newRecord(b.died)};
     t.memorial.push(m);
   }

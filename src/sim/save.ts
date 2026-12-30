@@ -1,3 +1,5 @@
+import {identity,validIdentity} from "./identity";
+import {validPlans} from "./town/births";
 import {validFeatures} from "./town/familyTree";
 import {validSchool} from "./town/education";
 import {validCare} from "./town/childCare";
@@ -328,6 +330,17 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  65: (_ix, old) => {
+    const t=old as unknown as TownState;
+    // Keep all old layers and name rolls. Only new people use the new art.
+    for(const p of Object.values(t.people??{})){
+      const sex=["mother","daughter","sister"].includes(p.role)?"female":
+        ["father","brother","son"].includes(p.role)?"male":undefined;
+      p.identity??={...identity(p.id,p.name,sex),legacy:true};
+    }
+    forEachHero(t,h=>{h.identity??=t.people?.[h.id]?.identity??{...identity(h.id,h.name),legacy:true};});
+    return {...old,version:66};
+  },
   64: (_ix, old) => ({...old,version:65}), // Preserve faces on existing applications and signed heroes.
   63: (_ix, old) => ({...old,version:64}), // Existing apprentices keep their trade.
   61: (_ix, old) => ({...old,version:62}), // No inferred relationships.
@@ -488,6 +501,9 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if(!Object.values(t.people??{}).every(p=>validSchool(t,p)))throw new Error("Damaged school history. Try an earlier recovery point.");
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
+  if(!validPlans(t)||!Object.values(t.people??{}).every(p=>validIdentity(p.identity))||
+    ![...t.roster,...t.recruits,...t.memorial].every(h=>validIdentity(h.identity)))
+    throw new Error("Damaged family or identity record.");
   if(!validSocial(t))throw new Error("Damaged social history. Try an earlier recovery point.");
   if(!validAmbitions(t))throw new Error("Damaged hero ambitions. Try an earlier recovery point.");
   if(!validCivic(t))throw new Error("Damaged civic projects. Try an earlier recovery point.");

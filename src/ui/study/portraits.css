@@ -1,3 +1,8 @@
+.face-gallery { padding:1rem; background:#152435; border:1px solid #665b47; border-radius:.5rem; }
+.face-gallery summary { padding:.6rem; color:#ffe2a8; cursor:pointer; }
+.face-gallery label { display:inline-flex; align-items:center; gap:.5rem; margin:.4rem; flex-wrap:wrap; }
+.face-gallery select { max-width:100%; min-height:44px; }
+.face-gallery section { margin-block:1rem; }
 .page-town.portrait-book {
   width:min(100%,78rem);margin:auto;height:auto;display:block;
   padding:clamp(.6rem,2vw,2rem);line-height:1.4;

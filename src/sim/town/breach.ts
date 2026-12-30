@@ -111,7 +111,7 @@ function bringBack(t:TownState,loss:Loss,by:string,crew:string[]){
   const {person}=loss;
   loss.rescued = {day:t.day,by,crew};
   status(t, person.id, "alive");
-  for(const p of Object.values(t.people??{}))if(p.parent===person.id||p.id===person.id)updateCare(t,p);
+  for(const p of Object.values(t.people??{}))if(p.parent===person.id||p.parents?.includes(person.id)||p.id===person.id)updateCare(t,p);
   if (loss.visitor && t.evenings) {
     const v = loss.visitor;
     v.until = t.day + 4;
