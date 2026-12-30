@@ -16,7 +16,7 @@ export type FollowUp = {
 };
 
 // Only resolved, first-hand records can start another episode.
-function next(t: TownState, history: readonly Visit[]) {
+function next(t: TownState, history: readonly Visit[], away: ReadonlySet<string>) {
   const seen = new Set(history.map((v) => v.follow?.event));
   const candidates: { source: Visit; event: FollowUp["event"] | "encore"; due: number }[] = [];
   const show = revisit(history, t.day, t);
@@ -37,7 +37,14 @@ function next(t: TownState, history: readonly Visit[]) {
       lastChild.set(v.personId, v);
   }
   for (const v of history) {
-    if (v.personId && (!t.people?.[v.personId] || t.people[v.personId]!.absence || t.people[v.personId]!.joined)) continue;
+    if (v.personId) {
+      const person=t.people?.[v.personId];
+      if (!person || person.absence) continue;
+      // A busy birthday can push graduation past recruitment. A graduate
+      // still on the roster can invite their sponsor once they're home.
+      if (person.joined && (storyKey(v)!=="pageant-tree" || away.has(person.id) ||
+          !t.roster.some(h=>h.id===person.id&&h.condition==="ok"))) continue;
+    }
     if (v.follow?.event==="graduation" && v.personId && t.people?.[v.personId]?.life &&
         (v.outcome==="missed" || (v.outcome==="granted" && v.returned!==undefined))) {
       const due=(v.returned??v.day)+30;
@@ -92,7 +99,7 @@ export function followRequest(t: TownState, p: Personal, away: ReturnType<typeof
       return [];
     const history = visits(t, h.id);
     if (!history.length || t.day - history.at(-1)!.day < 12) return [];
-    const due = next(t, history);
+    const due = next(t, history, away);
     return due ? [{ h, ...due }] : [];
   });
   const pick = candidates.sort((a, b) => a.due - b.due)[0];

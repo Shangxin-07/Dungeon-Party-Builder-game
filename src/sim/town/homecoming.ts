@@ -83,9 +83,10 @@ export function returnHero(t: TownState, h: Hero): void {
   const i = t.roster.findIndex((x) => x.id === h.id);
   if (i >= 0) {
     // The expedition snapshot predates any news of friends lost or raised in town.
-    const memories=t.roster[i]!.memories;
+    const {memories,roots}=t.roster[i]!;
     t.roster[i] = structuredClone(h);
     if(memories)t.roster[i]!.memories=memories;
+    if(roots)t.roster[i]!.roots=roots;
   }
   else t.roster.push(structuredClone(h));
   t.memorial = t.memorial.filter((m) => !(m.heroId === h.id && m.fate === "lost"));

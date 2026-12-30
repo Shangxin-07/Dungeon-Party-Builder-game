@@ -33,6 +33,15 @@ export const legacy = {
     "pageant-tree",
     "skating",
     "portrait",
+    "clock",
+    "print-shop",
+    "echo",
+    "seed-swap",
+    "puppets",
+    "night-sky",
+    "mending-day",
+    "footrace",
+    "story-stool",
   ],
 } as const;
 export type Scene = keyof typeof legacy;
@@ -339,6 +348,60 @@ export const stories: Record<StoryId, Episode> = {
     "They painted the empty chair instead. I’d promised I’d be there.",
     "They’ve hung my portrait in the window. People keep telling me I look well rested.",
   ],
+  "night-sky": [
+    "The stars are meant to fall like rain tonight. I’ve found a field with no lamps in sight.",
+    "I counted fourteen. The shepherd beside me counted seventeen and a bat.",
+    "I saw one through the high window. It was gone before I could get my boots off.",
+    "The shepherd sent a tally stick. There’s a little pair of wings beside the last notch.",
+  ],
+  "mending-day": [
+    "The tailor lets anyone use the long table on mending day. I’ve got a coat that needs both elbows.",
+    "One patch is a shade darker. The tailor says I can only lean on that side till they match.",
+    "I missed the table. Tried to sew it on my knee and caught my trousers in the seam.",
+    "There was enough cloth left for a pocket. They put a penny in it for luck.",
+  ],
+  footrace: [
+    "It’s the hill race. They give the last runner a whole pie, on account of the wait.",
+    "I came second last. The winner lent me a fork and we went looking for the slowest runner.",
+    "I was still on watch when they came back down the hill. You could smell the onions from here.",
+    "A pie dish came back with my name scratched on it. Apparently I’m on washing up.",
+  ],
+  "story-stool": [
+    "There’s a stool by the fire at the inn. Anyone who sits there owes the room a ghost story.",
+    "I got as far as the hand on the latch. Then the door opened and I went straight off the stool.",
+    "They left the stool empty for me. By midnight that was the story.",
+    "The landlord sent a bill for a broken stool. There’s a second copy for the ghost.",
+  ],
+  clock: [
+    "The clockmaker leaves the back of the clock open when they wind it. I’d like to watch.",
+    "There’s a tiny brass man in there. He spends the whole hour getting ready to hit the bell.",
+    "I heard the hour strike. All that work inside and I missed it.",
+    "The clockmaker sent a sketch of the little man. He has my nose.",
+  ],
+  "print-shop": [
+    "There’s a tray of worn letters going spare at the print shop. I want to set my name.",
+    "I printed it backwards. Looks splendid in a mirror.",
+    "They melted the type down this morning. I’d saved a good piece of paper for it.",
+    "They’ve printed me a whole stack of cards. Half each way round.",
+  ],
+  echo: [
+    "There’s a spot above the quarry where you can sing a round with yourself.",
+    "I came in too early. First time I’ve ever had to apologise to myself.",
+    "The carts are back on the quarry road. You can’t hear a thing over those wheels.",
+    "Someone chalked a line on the path. ‘Stand here and wait your turn.’",
+  ],
+  "seed-swap": [
+    "It’s seed day in the square. I’ve got a pocket full of beans and I’m after sweet peas.",
+    "Traded the beans for peas, then half the peas for a story about a very tall bean.",
+    "I put the beans in a pot. I’ll try my luck at the next swap.",
+    "A packet came marked ‘In case the story was true.’ More beans.",
+  ],
+  puppets: [
+    "The puppet show needs a volunteer to work the sea. I’ve always wanted to sink a ship.",
+    "The ship stayed afloat. I managed to drown the king in his own garden instead.",
+    "They used a length of blue cloth and a stiff breeze. Apparently the sea was very calm.",
+    "They’ve offered me the part of the flood.",
+  ],
 };
 export function storyKey(q: { kind: Scene; scene?: number; storyId?: StoryId }): StoryId {
   return q.storyId ?? legacy[q.kind][q.scene ?? 0] ?? legacy[q.kind][0];
@@ -347,6 +410,156 @@ export const pageant = legacy.pastime.indexOf("pageant-tree");
 
 // A second telling stays attached to the request, even across a reload.
 export const alternatives:Partial<Record<StoryId,Episode>>={
+  "night-sky":[
+    "Someone’s set up a long glass on the roof of the mill. For a penny you can see the pits in the moon.",
+    "There’s a bright ridge right across the middle. I stood in the queue twice.",
+    "Clouds rolled in before I got there. I’ve still got the penny.",
+    "The miller drew the ridge on the back of a flour sack. It runs right through the price of oats."
+  ],
+  "mending-day":[
+    "The menders are swapping buttons in the square. I need one with a ship on it.",
+    "Found the exact ship. I had to give up two anchors and a little glass plum.",
+    "The stall was packed away. I’ll keep doing the coat up with string.",
+    "Someone sent the plum back. It’s purple glass, and it’s chipped, and I’m bloody glad to have it."
+  ],
+  footrace:[
+    "They need someone with a loud voice to call the runners home. I’ve been practising the surnames.",
+    "Two came in together. I gave them half a name each and the crowd did the rest.",
+    "I could hear the crowd calling the names all the way up here.",
+    "The runners sent a list of corrections. One of them has drawn me a diagram."
+  ],
+  "story-stool":[
+    "It’s a tall tale contest. I’ve got a story about a well so deep the bucket came up next spring.",
+    "I lost to a woman whose grandfather planted the mountains. I asked her for a cutting.",
+    "They awarded the prize before I got there. I’m keeping the bucket for next year.",
+    "A little stone came in a flowerpot. The instructions say to water it once a century."
+  ],
+  cart:[
+    "My friend{who} needs me to steer a borrowed cart down the steep lane. The brake’s a length of rope.",
+    "We got down safely. Took us longer to get my fingers off the rope.",
+    "They hired a mule with a better sense of the slope than either of us.",
+    "A pair of thick gloves came today. They’ve borrowed the cart again."
+  ],
+  dog:[
+    "My friend{who} is taking the dog to the fair. They need someone to mind the pies.",
+    "I kept the dog out of the pies. Nobody thought to warn me about the geese.",
+    "They took the pies in a tin. The dog came home with the lid.",
+    "I’ve been sent a little pie. Somebody’s pressed a paw into the crust."
+  ],
+  mill:[
+    "My friend{who} wants to clear the mill race. They’ve found a whole staircase under the weeds.",
+    "Seven steps down to a flat stone. We sat there eating our lunch with our feet in the water.",
+    "They cleared it without me. I’ve asked where the steps go.",
+    "A rubbing of two sets of initials. Someone else used to sit there too."
+  ],
+  sheep:[
+    "My friend{who} needs help sorting fleece. I can tell which bit came off the sheep’s backside.",
+    "We found a lost thimble in the wool. I’d have liked to know what that sheep was sewing.",
+    "The wool buyers got there before I did. All the good gossip went with them.",
+    "A hank of yarn came tied up with a needle. Apparently the sheep needs a scarf."
+  ],
+  kites:[
+    "My friend{who} needs a hand getting a kite down from the bell tower.",
+    "We had to wait for the hour. The bell swung out and handed it straight to me.",
+    "It blew away before I got there. We’ll have to find another excuse to climb the tower.",
+    "There’s a little brass bell on the new kite. You can hear it change direction."
+  ],
+  orchard:[
+    "My friend{who} is pressing cider. I’ve been promised the first cloudy cup.",
+    "It was sharp enough to make my ears hurt. I had another cup to be sure.",
+    "They bottled my share. I wanted to turn the press with them.",
+    "The cork came out in the post. The whole bag smells of apples."
+  ],
+  lanterns:[
+    "My friend{who} needs help punching holes in tin lanterns. I’m doing the constellations.",
+    "I put the Bear in backwards. It looks right if you sit inside the tent.",
+    "They made do with plain circles. I’d already drawn the stars on my cuffs.",
+    "They sent a lantern with one star missing. I get to finish it."
+  ],
+  quilt:[
+    "My friend{who} is teaching a sewing circle. I’m going along to demonstrate what can go wrong.",
+    "I made a perfect seam. We both stared at it till somebody started laughing.",
+    "They used a tangled ball of thread in my place. It got the point across.",
+    "My seam’s been put on display. There’s a small crowd of people who knew me when."
+  ],
+  whistle:[
+    "There’s a whistler at the fair who can do a whole farmyard. I want to learn the gate.",
+    "I’ve got the squeak. The latch is a bugger.",
+    "I got as far as the fairground gate. Stood there opening and shutting it for a bit.",
+    "The whistler sent a little bottle of oil. Very funny."
+  ],
+  portrait:[
+    "{artist} wants to paint my hands. I’ve been asked to leave the dirt under my nails.",
+    "I held a mug for two hours. In the picture I’m holding a dove.",
+    "They painted their own hands in the end. I’d washed mine out of habit anyway.",
+    "There’s a copy here for me. You can see the little chip on my thumbnail."
+  ],
+  clock:[
+    "They’re teaching people to mend clocks. I’ve got one that runs five minutes slow.",
+    "I got the five minutes back and a few more besides.",
+    "The lesson’s over. My clock says I could still make it.",
+    "The clockmaker wants to know what I did with the spare spring."
+  ],
+  "print-shop":[
+    "The printer lets you try a woodcut if you bring your own block. I’ve carved a hare.",
+    "I’d cut the ears too deep. We printed a fine rabbit with two long white socks.",
+    "The ink’s been put away for the day. The hare’s still in my pocket.",
+    "The printer’s used my rabbit on a stocking advert. I get a pair."
+  ],
+  echo:[
+    "I want to walk the old cutting before the wagons start. Even your footsteps come back to you.",
+    "I skipped a bit. Sounded like a whole troop of us dancing.",
+    "I heard the wagons start up. Even from here they sound twice as many.",
+    "The carters have been trying my step. One of them wants to teach me a better one."
+  ],
+  "seed-swap":[
+    "Someone’s bringing black sunflower seeds to the square. I promised to trade for a handful.",
+    "I came away with three seeds and very strict instructions about snails.",
+    "All gone. I’d even found a pot with no cracks in it.",
+    "A small boy’s offered to guard my pot for a share of the seeds."
+  ],
+  puppets:[
+    "The puppet players are teaching children how to make a dragon. They need someone to be eaten.",
+    "I got down on my knees to make it easy. They went for my boots.",
+    "They fed the dragon a stuffed sack. I could have given them a much better scream.",
+    "The children sent me a little paper tooth. I’ve put it with my trophies."
+  ],
+  pottery:[
+    "My friend{who} has a shelf of plain cups waiting for glaze. I’ve got an idea involving a fern.",
+    "We pressed the leaves into the clay. I’ve still got the pattern on my palms.",
+    "They used the edge of a comb instead. I brought the fern back for the windowsill.",
+    "My cup arrived this morning. There’s a little green thumbprint inside."
+  ],
+  letters:[
+    "My friend{who} is writing to the council. I said I’d help choose the polite words.",
+    "We crossed out nearly everything. Only the greeting survived.",
+    "They sent the whole thing as it stood. I hope the clerk has a sense of humour.",
+    "The council wrote back. ‘Dear friends.’ We’ve been promoted."
+  ],
+  flute:[
+    "My friend{who} has a pupil learning the flute. They need an audience of exactly one.",
+    "I sat through six false starts. On the seventh I forgot I was supposed to be encouraging.",
+    "They played to a row of cushions. There was one with my hat on it.",
+    "The pupil sent me a ticket for a proper concert. Front row."
+  ],
+  bridge:[
+    "My friend{who} wants to paint the view from the footbridge. I said I’d hold the box.",
+    "I dropped the blue in the river. We waited till sunset and painted it red.",
+    "They painted the view from the bank. There’s an empty space where I should have stood.",
+    "The picture’s dry. There’s a little blue streak going downstream."
+  ],
+  swim:[
+    "My friend{who} wants company down by the river. We’re going to see how far a rush boat will go.",
+    "It beat us to the bend. We had to run the whole way back for another go.",
+    "I plaited a boat on watch. It’s a poor substitute for a day on the bank.",
+    "A child found our boat downstream. They’ve put a mast on it."
+  ],
+  moving:[
+    "My friend{who} needs a second pair of hands to put up some shelves.",
+    "We used a marble to check the slope. It went straight under the bed.",
+    "They stacked the books on the floor. I’m told it makes a good table.",
+    "A marble arrived in the post. They finally moved the bed."
+  ],
   "last-voice":[
     "My {kin} is dying. {keeps} asking for the story about the goose.",
     "I barely got to the gate falling off before my {kin} started laughing.",
@@ -402,7 +615,7 @@ export const alternatives:Partial<Record<StoryId,Episode>>={
     "They sent me a paper twist of seeds. I’ll plant outside the gate this time."
   ],
   honey:[
-    "My friend{who} needs someone steady to carry the first comb down the hill.",
+    "My friend{who} needs someone steady to carry the comb down the hill.",
     "We walked sideways the whole way. Didn’t lose a drop.",
     "They carried it alone. There’s a sticky trail halfway down the lane.",
     "{sender} made me a candle from the wax. It smells of clover."

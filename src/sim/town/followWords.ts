@@ -47,7 +47,7 @@ export function followWords(f: FollowUp, n: string, i: 0 | 1 | 2 | 3) {
           ? "I couldn’t be there last time. "
           : "Remember the little tree from the pageant? ") +
         n +
-        " finishes training this week. I want to hear them call that last name.",
+        " gets a certificate this week. I want to hear them call that last name.",
       "When they called " + n + " I stood up. Nobody else did. Then the whole row stood with me.",
       "I’ve asked " + n + " to read the certificate out to me when I next get home.",
       n + " sent the ribbon from the certificate. I’ve tied it round my wrist.",

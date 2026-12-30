@@ -5,7 +5,7 @@ import { createRng, hashText } from "../rng";
 import { note, type Legacy } from "../chronicle";
 import { edit, news } from "./internal";
 import type { TownState } from "./state";
-import type { Person } from "./people";
+import type { Person, Visit } from "./people";
 import { details } from "./civilians";
 import { visits } from "./visitHistory";
 import { storyKey } from "./leaveStories";
@@ -68,17 +68,31 @@ function roots(t: TownState, p: Person): Roots {
   const rescue = t.civilianLosses?.find(l=>l.person.id===p.id && l.rescued)?.rescued;
   const lines = [];
   if (pageant?.outcome === "missed") lines.push("I was a tree in the pageant. I could see the empty seat from the stage.");
-  else if (pageant?.returned) lines.push("I was a tree in the pageant. "+name+" waved and I nearly dropped my leaves.");
-  if (graduation?.returned) lines.push(name+" was there when I got my certificate.");
+  else if (pageant?.returned) lines.push(pageant.deferred
+    ? "I was a tree in the pageant. I kept asking whether I should save a seat. "+name+" made it and waved from the audience."
+    : "I was a tree in the pageant. "+name+" waved and I nearly dropped my leaves.");
+  if(p.care?.some(e=>e.kind==="scholarship"))lines.push("The scholarship paid for my books.");
+  if (graduation?.returned) lines.push(graduation.deferred
+    ? "I kept a seat free until "+name+" got leave. We walked home with my certificate."
+    : name+" was there when I got my certificate.");
   if (graduation?.outcome==="missed") lines.push("I saved "+name+" a seat at graduation. Work got in the way.");
   if (frame?.returned) lines.push(name+" helped me hang the certificate. We still blame the house for the angle.");
   if (frame?.outcome==="missed") lines.push("I hung it myself in the end. I had to borrow a hammer.");
   if(adopted(p))lines.push(name+" adopted me. We put both names in the book.");
-  if(p.care?.some(e=>e.kind==="scholarship"))lines.push("The scholarship paid for my books.");
   if (rescue) lines.push(rescue.by+" brought me home from the Diggings. I still remember the way out.");
   return { sponsor, name, relation,
     origin:p.name+", "+relation+" of "+name+", trained as a "+work+" at "+home?.address+".",
     memory:lines.join(" ") || "I know the sound of the shift bell. I want a place on the next watch." };
+}
+
+// Update the current account after a late ceremony or visit. The diary
+// entry made at signing remains a snapshot of what they knew then.
+export function rememberGraduation(t:TownState,visit?:Visit){
+  if(!visit?.personId||!(visit.follow?.event==="graduation"||visit.follow?.event==="frame"))return;
+  const p=t.people?.[visit.personId];
+  if(!p?.joined)return;
+  const graduate=t.roster.find(h=>h.id===p.id);
+  if(graduate?.roots&&graduate.roots.sponsor===p.owner)graduate.roots.memory=roots(t,p).memory;
 }
 
 // A permanent invitation, with a stable application even after the daily refresh.

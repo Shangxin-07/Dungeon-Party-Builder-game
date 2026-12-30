@@ -2,7 +2,11 @@ import type { TownState } from "./state";
 import type { Need, Leave, Personal } from "./leave";
 import { connect, pageant, revisit, type Visit } from "./people";
 import { draw, line } from "./episodes";
-import { alternatives, legacy, storyKey } from "./leaveStories";
+import { alternatives, legacy, storyKey, type StoryId } from "./leaveStories";
+
+// Once a friend has signed their name, crossed the bridge or played their
+// debut, keep the next invitation distinct even after a missed visit.
+const firsts = new Set<StoryId>(["dog", "pottery", "letters", "flute", "portrait", "bridge", "swim", "moving", "honey"]);
 
 // Older entries share verbatim lines. Replacing the archive root on append lets
 // ordinary town edits reuse it without mutating earlier saves or undo states.
@@ -79,7 +83,13 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
   }
   const { kind, scene, relative, storyId, personId, encore } = q;
   if(q.follow?.event==="bells") q.alternate=!!draw(t,"telling/wedding",2);
-  else if(!q.follow && storyId && alternatives[storyId]) q.alternate=!!draw(t,"telling/"+storyId,2);
+  else if(!q.follow && storyId && alternatives[storyId]){
+    if(firsts.has(storyId)){
+      const known = (v: Pick<Visit,"kind"|"scene"|"storyId"|"personId">) =>
+        storyKey(v) === storyId && v.personId === personId;
+      q.alternate = !!(p.requests?.[id]?.some(known) || t.visitArchive?.byHero[id]?.some(known));
+    }else q.alternate=!!draw(t,"telling/"+storyId,2);
+  }
   const v: Visit = {
     day: t.day,
     alternate:q.alternate,
