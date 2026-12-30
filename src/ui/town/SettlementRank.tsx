@@ -26,7 +26,7 @@ export function SettlementRank({town,act}:{town:TownState;act:Act}){
     {town.land?<Neighbourhoods town={town} act={act} reserve={7*full+owed}/>:<p>Open Mill Lane to manage neighbourhoods and move named households.</p>}
     {town.land&&<WorkSites town={town} act={act} reserve={7*full+owed}/>}
     {town.land&&<CivicPlots town={town} act={act} reserve={7*full+owed}/>}
-    <h3>Outer land · {outer}/{capacity} places filled</h3>
+    <h3 id="district-land">Outer land · {outer}/{capacity} places filled</h3>
     <p>These families house and feed themselves. They pay no guild taxes and take no settler jobs. Each grant brings at least one resident a safe night until full. During shortages, damage to the Farm or Cottages, or the quiet period after a breach, one per grant leaves each night.</p>
     {capacity>0&&<p>{trouble&&trouble+" · "}{change>0?"+"+change:change} outer residents tonight if conditions hold.</p>}
     {offer?<>

@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import type {Page} from "playwright-core";
+import {timeFixture} from "./timeFixture";
+import {ix} from "../src/ui/game";
+import {exportSave} from "../src/sim/save";
+import {settleResidents} from "../src/sim/town/residents";
+import {buildSite} from "../src/sim/town/districtBuild";
+import {fundCivic} from "../src/sim/town/civicBuild";
+import {grants} from "../src/sim/town/expansion";
+
+export const profiles=[
+  {name:"trading",buildings:{market:1},job:"district:market",project:"theatre",link:1,target:"work"},
+  {name:"fortified",buildings:{palisade:5,watchtower:5,gate:4,blacksmith:3},job:"district:industry",project:"hospital",link:0,target:"homes"},
+  {name:"scholarly",buildings:{library:2},job:"district:grain",project:"school",link:2,target:"civic"}
+] as const;
+
+export function matureDistrict(profile:typeof profiles[number]){
+  let t=timeFixture(profile.name==="fortified"?"bound":"mended");
+  Object.assign(t.buildings,{farm:3,cottages:3},profile.buildings);
+  Object.assign(t.materials,{timber:80,planks:80,"iron-bands":30});
+  t.damaged=[];
+  t.folk={count:6,food:35,jobs:{}};
+  settleResidents(ix,t);
+  t.land={grants:5,population:1000,quality:[0,1,2,1,2]};
+  delete t.economy;
+  t=buildSite(ix,t,profile.job,0);
+  t=fundCivic(ix,t,profile.project,grants[0]!.name);
+  return t;
+}
+
+export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,fits:(label:string)=>Promise<void>){
+  const street=page.locator(".live-map .district-street");
+  const nav=page.locator(".destinations").getByText("Town",{exact:true});
+  const toggle=page.locator(".town-scene .scene-toggle");
+  for(const profile of profiles){
+    await load(exportSave(matureDistrict(profile),new Date(0)));
+    await nav.press("Enter");
+    await street.waitFor();
+    if(await toggle.getAttribute("aria-expanded")==="false")await toggle.press("Enter");
+    for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const){
+      await page.setViewportSize({width,height});
+      const label=profile.name+" "+width;
+      await street.locator(".district-art").waitFor();
+      await street.getByRole("button",{name:"Outer Ward",exact:true}).press("Enter");
+      await street.getByText("Outer Ward homes",{exact:true}).waitFor();
+      assert.match(await street.innerText(),/Spacious/);
+      await street.getByRole("button",{name:"Mill Lane",exact:true}).press("Enter");
+      await street.getByText("Mill Lane homes",{exact:true}).waitFor();
+      await fits(label);
+      assert(await street.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&
+        [...e.querySelectorAll("button")].every(b=>b.offsetHeight>=44&&b.scrollWidth<=b.clientWidth+1)),label);
+      const link=street.locator(".street-links button").nth(profile.link);
+      if(width===320)await link.tap();
+      else await link.press("Enter");
+      await page.locator("#district-"+profile.target+"-0:focus").waitFor();
+      await fits(label+" destination");
+      await nav.press("Enter");
+      await street.waitFor();
+      console.log("District passed",label);
+    }
+    await toggle.press("Enter");
+    await street.locator(".district-art").waitFor({state:"detached"});
+    await street.getByRole("button",{name:"River Bank",exact:true}).press("Enter");
+    await street.locator(".street-links button").first().press("Enter");
+    await page.locator("#district-homes-1:focus").waitFor();
+    await nav.press("Enter");
+    await toggle.press("Enter");
+  }
+  await page.setViewportSize({width:320,height:640});
+}

@@ -11,12 +11,12 @@ export function CivicPlots({town,act,reserve}:{town:TownState;act:Act;reserve:nu
   const [review,setReview]=useState<{id:CivicId;place:string}>();
   const funded=town.land?.civic??[];
   const next=funded.length<(town.land?.grants??0)?grants[funded.length]?.name:undefined;
-  return <details className="guild-plan">
+  return <details className="guild-plan" id="district-civic">
     <summary>Civic projects · {funded.length}/{town.land!.grants} funded</summary>
     <p>Each grant adds one permanent civic plot alongside homes and work sites. Projects serve the whole town and take no Cottage workers.</p>
     {funded.map((id,i)=>{
       const p=civicProjects.find(c=>c.id===id)!;
-      return <section key={id}>
+      return <section key={id} id={"district-civic-"+i}>
         <h4>{p.name} · {grants[i]!.name}</h4>
         <p>{p.effect}</p>
         {id==="theatre"&&<p>Next performance · Day {town.day+(7-town.day%7)%7}</p>}

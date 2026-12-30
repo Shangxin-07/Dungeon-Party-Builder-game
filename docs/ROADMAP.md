@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.70** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.75** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.71–75.** Grow the town artwork and district navigation with the settlement. Review mature trading, fortified and scholarly towns across all six layouts. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.76–80.** Extend ambitions to homes, debts, education, businesses, scholarship and leaving adventuring behind. Keep earlier progress when circumstances change a goal. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -37,7 +37,7 @@ The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the 
 
 **Follow-up from M14.50.** Six households could not keep a 30-hero guild paid. Two supported the four-hero Mend fixture. Test payroll against staffed households at each rank before changing fees. The same draft stopped launching after year three, so compare crew rotation as well.
 
-### M14.51–75 · From camp to city
+### M14.51–75 · From camp to city · Complete
 
 The prototype uses camp at 0–24 residents, hamlet at 25–74, village at 75–199, town at 200–499, large town at 500–999 and city at 1,000+. Count the wider population in groups while preserving individual relatives, specialists and named residents.
 
@@ -47,7 +47,7 @@ The prototype uses camp at 0–24 residents, hamlet at 25–74, village at 75–
 | 56–60 | **Complete** · [Residential districts](M14.60.md) give each grant three housing tiers, a neighbour list and household moves. | Move and return after either chapter while keeping business savings, assignments, safety bookings and address history. |
 | 61–65 | **Complete** · [Work sites](M14.65.md) add commercial and industrial districts, granaries and caravan stops. | Each project costs gold and materials, occupies one grant’s work site and employs a Cottage settler. |
 | 66–70 | **Complete** · [Civic projects](M14.70.md) give each grant a permanent choice of trade school, hospital, theatre, aqueduct or public baths. | Teaching, injury recovery, morale, garden yields and bath prices change while housing and work sites remain intact. |
-| 71–75 | Grow the town artwork and district navigation with the settlement. | Review mature trading, fortified and scholarly towns across all six layouts. |
+| 71–75 | **Complete** · [District streets](M14.75.md) show growing neighbourhoods with direct links to land, housing, jobs and civic projects. | Exercise trading, fortified and scholarly cities at six sizes, including keyboard and touch navigation. |
 
 ### M14.76–100 · Personal lives
 

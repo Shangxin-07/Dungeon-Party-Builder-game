@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.71–75 · A street for every district
+
+- After either chapter, open Town to check the settlement rank and population. Review Mill Lane from the map and choose any district you own.
+- Look for the mill, river, fields, high road and outer wall. More rooftops appear as the outer population grows. Upgrading homes changes the cottages on that street.
+- Check occupied doors, see who works at a site and spot vacancies or repairs. Select a home, work site or civic project to open its controls in Townsfolk.
+- Hide the map to keep the same district links in a text directory. Return to Town to pick up where you left off.
+
 ## M14.66–70 · A civic plot for every neighbourhood
 
 - Choose Townsfolk → Settlement → Civic projects after opening Mill Lane. Each grant has a permanent civic plot beside its homes and work site. Check the cost and gold left before confirming.

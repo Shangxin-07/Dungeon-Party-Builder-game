@@ -9,7 +9,7 @@ import type {Act} from "./shared";
 
 export function WorkSites({town,act,reserve}:{town:TownState;act:Act;reserve:number}){
   const sites=town.land?.sites??[];
-  return <details className="guild-plan">
+  return <details className="guild-plan" id="district-work">
     <summary>Work sites · {sites.length}/{town.land!.grants} built</summary>
     <p>Each grant has one work site beside its homes. Building takes the next free site and assigns one idle Cottage settler. Each project can be built once. Housing and named households stay in place.</p>
     <p>{folkIdle(town)} settlers free · {town.gold} gold available</p>
@@ -17,7 +17,7 @@ export function WorkSites({town,act,reserve}:{town:TownState;act:Act;reserve:num
       const index=sites.indexOf(p.job);
       const worker=town.folk.residents?.find(r=>r.job===p.job);
       const {needs,slot,place}=sitePlan(ix,town,p.job);
-      return <section key={p.job}>
+      return <section key={p.job} id={index>=0?"district-work-"+index:undefined}>
         <h4>{p.name} · {index>=0?grants[index]!.name:place??"No free site"}</h4>
         <p>{p.effect}</p>
         {index>=0?<><p>{worker?.hero.name??"Vacant"} · {operating(town,p.job)?"Working":

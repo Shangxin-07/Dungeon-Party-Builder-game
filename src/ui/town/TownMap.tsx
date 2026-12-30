@@ -1,3 +1,4 @@
+import {DistrictStreet} from "./map/DistrictStreet";
 import { CageLink } from "./Cage";
 import type { CageStatus } from "./cageStatus";
 import { ActivitySign, ServiceList } from "./map/Services";
@@ -208,6 +209,7 @@ export function TownMap({ town, inline=false, hideDrawing=false }: { town: TownS
       </details>
     </>);
   const summary=sceneSummary(scene);
+  const street=<DistrictStreet town={town} hideArt={hideDrawing}/>;
   const directory=!scene.camp ? <ServiceList buildings={scene.buildings}/> : <details className="map-directory">
     <summary>All buildings and levels</summary>
     {scene.buildings.map(b=><button className="btn" key={b.def.id} onClick={openBuilding(b)}>
@@ -216,14 +218,14 @@ export function TownMap({ town, inline=false, hideDrawing=false }: { town: TownS
     <button className="btn" onClick={()=>showFold("buildings","buildings-heading")}>All building plans →</button>
   </details>;
   if (!inline) return <Fold id="townmap" title={scene.camp?"Camp map":"Town map"} summary={summary} defaultOpen>
-    {drawing}{directory}
+    {drawing}{street}{directory}
   </Fold>;
   return <section className="live-map" aria-label={hideDrawing?"Town directory":"Live town map"}>
     <h2>{ix.building("guild-hall").name} · Level {town.buildings["guild-hall"]??0}</h2>
     <span>{summary}{scene.openingDay?" · The road is open":""}</span>
     <div id="town-drawing" hidden={hideDrawing}>{!hideDrawing && drawing}</div>
     {hideDrawing && landing && <CageLink status={landing}/>}
-    {directory}
+    {street}{directory}
   </section>;
 }
 

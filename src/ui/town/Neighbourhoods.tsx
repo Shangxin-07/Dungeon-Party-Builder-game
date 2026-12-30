@@ -16,7 +16,7 @@ export function Neighbourhoods({town,act,reserve}:{town:TownState;act:Act;reserv
   return <details className="guild-plan">
     <summary>Neighbourhoods · {districts.length} open</summary>
     <p>Each door holds one named household. Outer families have separate places. Improving homes adds two doors and brings one more outer resident each safe night until the land fills.</p>
-    {districts.map(d=><section key={d.id}>
+    {districts.map(d=><section key={d.id} id={"district-homes-"+d.id}>
       <h4>{d.name} · {d.tier.name}</h4>
       <p>{d.neighbours.length}/{d.tier.doors} doors occupied · +{1+d.level} outer arrivals per safe night</p>
       {d.neighbours.map(line=><div key={line}>{line}</div>)}

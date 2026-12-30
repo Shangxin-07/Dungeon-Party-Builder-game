@@ -82,6 +82,12 @@ export function showFold(fold: string, target: string) {
     if (request !== jump) return;
     const el = document.getElementById(target);
     const closed = document.getElementById(fold + "-heading")?.querySelector('[aria-expanded="false"]');
+    // A map destination can sit inside several collapsed settlement lists.
+    if(el&&!closed){
+      for(let parent=el.parentElement;parent;parent=parent.parentElement){
+        if(parent instanceof HTMLDetailsElement)parent.open=true;
+      }
+    }
     if (closed || !el?.getClientRects().length) {
       if (++tries === 1 || tries === 4) revealFold(fold, target);
       if (tries < 20) requestAnimationFrame(find);
