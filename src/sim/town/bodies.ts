@@ -1,3 +1,4 @@
+import {updateCare} from "./childCare";
 import {recordRelationshipLosses} from "./relationships";
 import { active as specialised } from "./specialisations";
 import { refill } from "./lineup";
@@ -128,6 +129,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   t.bodies = t.bodies.filter((x) => x !== b);
   recordRelationshipLosses(t);
   t.memorial = t.memorial.filter((m) => m.heroId !== h.id);
+  for(const p of Object.values(t.people??{}))if(p.parent===h.id||p.owner===h.id)updateCare(t,p);
   for(const v of t.stories?.tributes??[])if(v.fallen===h.id&&!v.ending){
     v.ending=h.name+" came back. We can ask them ourselves.";
     v.done=t.day;

@@ -1,3 +1,4 @@
+import {connect,pageant} from "../src/sim/town/people";
 import {personalEvening} from "../src/sim/town/settlement";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
@@ -255,11 +256,16 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
       {day:63,stage:"partners",text:"We exchanged keys."},
       {day:119,stage:"married",text:"We signed the register."}
     ]}];
+    connect(couple,host!.id,{kind:"pastime",scene:pageant});
     await load(exportSave(couple,new Date(0)));
     await face.tap();
     await tab("Relationships").tap();
     await sheet.locator(".relationship-history summary").tap();
     await sheet.getByText(/We walked to the river/).waitFor();
+    const family=sheet.locator("details").filter({has:page.locator(".child-history")}).first();
+    if(!await family.evaluate(el=>el.hasAttribute("open")))await family.locator("summary").first().tap();
+    await sheet.locator(".child-history summary").first().tap();
+    await sheet.getByText(/In the care of/).first().waitFor();
     await check();
     await page.keyboard.press("Escape");
     console.log("Character sheet, legacy, relationships and gear passed",width);

@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.91–95 · Both names in the book
+
+- Open **Relationships → Family** or the town directory to see who cares for a child and read their family history.
+- A school setback at eleven can turn up again in a scholarship letter at sixteen. A grown recruit remembers who paid for the books.
+- A godparent, stepparent or relative can step in when a parent goes missing or dies. A rescue or Temple revival can bring the parent back into the role.
+- A godchild and their guardian can agree to adoption after a confirmed death. Both parents stay in the family record.
+- Follow-up letters now name the child and their current carer when the letter arrives. Earlier correspondence stays as written.
+
 ## M14.86–90 · The long way home
 
 - Longstanding friends can ask each other out after shared delves, suppers or visits in town. Both adults decide for themselves.

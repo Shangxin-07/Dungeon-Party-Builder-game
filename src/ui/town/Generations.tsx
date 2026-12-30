@@ -13,7 +13,7 @@ export function Inheritance({town,h,act}:{town:TownState;h:Hero;act:Act}) {
   const parent = town.roster.find(x=>x.id===roots.sponsor);
   const memorial = town.memorial.find(x=>x.heroId===roots.sponsor);
   return <section className="guild-plan small">
-    <strong>{roots.relation === "daughter" ? "Daughter" : "Godchild"} of {roots.name}</strong>
+    <strong>{roots.relation === "daughter" ? "Daughter" : roots.relation === "adopted child" ? "Adopted child" : "Godchild"} of {roots.name}</strong>
     {parent ? " · in the guild" : retired ? " · retired as "+retired.role :
       memorial ? " · "+(memorial.fate==="lost"?"missing":"deceased") : ""}
     <p>“{roots.memory}”</p>

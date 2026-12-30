@@ -1,3 +1,4 @@
+import {adopted} from "./childCare";
 import {DAYS_PER_YEAR,yearsSince} from "./year";
 import { hashText } from "../rng";
 import type { TownState } from "./state";
@@ -146,8 +147,9 @@ export function residents(t: TownState) {
           id: p.id,
           name: p.name,
           life: p.life,
-          relation: parent
-            ? "child of " + parent.name + " · friend of " + owner
+          relation: adopted(p) ? "adopted child of "+owner+" · child of "+parent?.name
+            : parent
+            ? "child of " + parent.name + " · godchild of " + owner
             : p.role + " of " + owner,
           status: p.absence?.state ?? "alive", day: p.absence?.day,
         });
