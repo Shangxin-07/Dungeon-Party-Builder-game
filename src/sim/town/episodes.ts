@@ -6,7 +6,9 @@ import { createRng, hashText } from "../rng";
 import type { TownState } from "./state";
 import { voice } from "./voice";
 
-import { alternatives, legacy, stories, storyKey } from "./leaveStories";
+import { paths, returning } from "./storyPaths";
+import { encoreLine } from "./pageant";
+import { legacy, stories, storyKey } from "./leaveStories";
 import type { Scene } from "./leaveStories";
 export type { Scene } from "./leaveStories";
 export const origins = [
@@ -60,24 +62,13 @@ export function line(
     "They’ve sent me the ribbon from the little bell. I tied it round my wrist."
   ][i]!;
   if(q.follow){
-    const words=followWords(q.follow,name??"My friend",i);
+    const words=followWords(q.follow,name??"My friend",i,q.path??0);
     if(i===0&&q.follow.event==="graduation"&&person?.care?.some(e=>e.kind==="scholarship"))
       return words+" They’ve tucked the scholarship letter inside the programme.";
     return words;
   }
   const parent = person?.parent ? t?.people?.[person.parent]?.name : undefined;
-  if (q.encore && name)
-    return [
-      q.encore === "attended"
-        ? name +
-          " has a speaking part this time. I’ve been asked to sit in the same seat, so the tree knows where to look."
-        : "I missed " +
-          name +
-          "’s pageant. I’ve been sent another ticket. There’s a seat circled twice in pencil.",
-      name + " forgot the line. I rustled the programme like leaves and it all came back.",
-      "I sent my ticket back to " + name + ". I couldn’t bear to leave the seat empty.",
-      name + " sent me a copy of the programme. Under ‘prompt’ it says my name.",
-    ][i]!;
+  if(q.encore && name)return encoreLine(q.path??0,name,q.encore==="missed",i);
   const female=q.relative==="mother" || q.relative==="sister";
   const male=q.relative==="father" || q.relative==="brother";
   const subject=female?"She":male?"He":"They";
@@ -104,7 +95,8 @@ export function line(
     from: name ? " from " + name : "",
   };
   const key=storyKey(q);
-  return ((q.alternate&&alternatives[key])||stories[key])[i].replace(/\{(\w+)\}/g, (_, key: string) => vars[key]!);
+  const episode=(q.reprise?returning[key]:paths(key)[q.path??(q.alternate?1:0)])??stories[key];
+  return episode[i].replace(/\{(\w+)\}/g, (_, key: string) => vars[key]!);
 }
 /** Reconstruct a shuffled deck from a stable seed and a saved cursor.
  * Keep the last card stable within a cycle so the next shuffle can check it. */

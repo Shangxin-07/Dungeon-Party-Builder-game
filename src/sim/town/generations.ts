@@ -1,3 +1,4 @@
+import {pageantMemory} from "./pageant";
 import {adopted,child,relation as childRelation,updateCare} from "./childCare";
 import type { Index } from "../library";
 import { rollRecruit, type Hero } from "../hero";
@@ -67,16 +68,14 @@ function roots(t: TownState, p: Person): Roots {
   const graduation = history.find(v=>v.follow?.event==="graduation");
   const rescue = t.civilianLosses?.find(l=>l.person.id===p.id && l.rescued)?.rescued;
   const lines = [];
-  if (pageant?.outcome === "missed") lines.push("I was a tree in the pageant. I could see the empty seat from the stage.");
-  else if (pageant?.returned) lines.push(pageant.deferred
-    ? "I was a tree in the pageant. I kept asking whether I should save a seat. "+name+" made it and waved from the audience."
-    : "I was a tree in the pageant. "+name+" waved and I nearly dropped my leaves.");
+  if(pageant?.outcome==="missed"||pageant?.returned)
+    lines.push(pageantMemory(pageant.path??0,name,pageant.outcome==="missed",!!pageant.deferred));
   if(p.care?.some(e=>e.kind==="scholarship"))lines.push("The scholarship paid for my books.");
   if (graduation?.returned) lines.push(graduation.deferred
     ? "I kept a seat free until "+name+" got leave. We walked home with my certificate."
     : name+" was there when I got my certificate.");
   if (graduation?.outcome==="missed") lines.push("I saved "+name+" a seat at graduation. Work got in the way.");
-  if (frame?.returned) lines.push(name+" helped me hang the certificate. We still blame the house for the angle.");
+  if (frame?.returned) lines.push(name+" helped me hang the certificate."+(frame.path?"":" We still blame the house for the angle."));
   if (frame?.outcome==="missed") lines.push("I hung it myself in the end. I had to borrow a hammer.");
   if(adopted(p))lines.push(name+" adopted me. We put both names in the book.");
   if (rescue) lines.push(rescue.by+" brought me home from the Diggings. I still remember the way out.");

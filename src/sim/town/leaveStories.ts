@@ -46,7 +46,7 @@ export const legacy = {
 } as const;
 export type Scene = keyof typeof legacy;
 export type StoryId = (typeof legacy)[Scene][number];
-type Episode = readonly [request: string, home: string, missed: string, after: string];
+export type Episode = readonly [request: string, home: string, missed: string, after: string];
 export const stories: Record<StoryId, Episode> = {
   "last-voice": [
     "My {kin} is dying. I need to sit with {patient}.",

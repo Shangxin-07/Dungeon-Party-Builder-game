@@ -109,6 +109,7 @@ export function followRequest(t: TownState, p: Personal, away: ReturnType<typeof
     id: h.id,
     kind: source.kind === "friend" ? "friend" : "pastime",
     storyId: storyKey(source),
+    path: source.path??(source.alternate?1:0),
     personId: source.personId,
     scene: event === "encore" ? pageant : undefined,
     follow:

@@ -2,11 +2,32 @@ import type { TownState } from "./state";
 import type { Need, Leave, Personal } from "./leave";
 import { connect, pageant, revisit, type Visit } from "./people";
 import { draw, line } from "./episodes";
-import { alternatives, legacy, storyKey, type StoryId } from "./leaveStories";
+import { returning } from "./storyPaths";
+import { legacy, storyKey, type StoryId } from "./leaveStories";
 
-// Once a friend has signed their name, crossed the bridge or played their
-// debut, keep the next invitation distinct even after a missed visit.
-const firsts = new Set<StoryId>(["dog", "pottery", "letters", "flute", "portrait", "bridge", "swim", "moving", "honey"]);
+// One six-bit mask per story, shared by all households. Lazy reconstruction
+// also honours the original and alternate tellings from older campaigns.
+function reservePath(t:TownState,key:StoryId){
+  const counts=t.sceneCounts??={};
+  const lock="paths/"+key;
+  let used=counts[lock];
+  if(used===undefined){
+    used=0;
+    for(const rows of [t.personal?.requests,t.visitArchive?.byHero]){
+      for(const history of Object.values(rows??{}))for(const v of history){
+        if(!v.encore&&!v.follow&&!v.plan&&!v.recovery&&storyKey(v)===key)
+          used|=1<<(v.path??(v.alternate?1:0));
+      }
+    }
+  }
+  const last=counts[lock+"/last"];
+  if(used===63)used=0;
+  const pool=[0,1,2,3,4,5].filter(i=>!(used&(1<<i)) && (used!==0||i!==last));
+  const path=pool[draw(t,"telling6/"+key,pool.length)]!;
+  counts[lock]=used|(1<<path);
+  counts[lock+"/last"]=path;
+  return path;
+}
 
 // Older entries share verbatim lines. Replacing the archive root on append lets
 // ordinary town edits reuse it without mutating earlier saves or undo states.
@@ -82,16 +103,17 @@ export function openVisit(t: TownState, p: Personal, q: Need | Leave, offered = 
     }
   }
   const { kind, scene, relative, storyId, personId, encore } = q;
-  if(q.follow?.event==="bells") q.alternate=!!draw(t,"telling/wedding",2);
-  else if(!q.follow && storyId && alternatives[storyId]){
-    if(firsts.has(storyId)){
-      const known = (v: Pick<Visit,"kind"|"scene"|"storyId"|"personId">) =>
-        storyKey(v) === storyId && v.personId === personId;
-      q.alternate = !!(p.requests?.[id]?.some(known) || t.visitArchive?.byHero[id]?.some(known));
-    }else q.alternate=!!draw(t,"telling/"+storyId,2);
+  if(storyId && !q.follow && !q.encore && !q.plan && !q.recovery &&
+      !(offered && kind==="family" && !relative)){
+    q.path=reservePath(t,storyId);
+    q.alternate=q.path===1;
+    if(q.path===0 && returning[storyId] && visits(t,id).some(v=>storyKey(v)===storyId && v.personId===personId))
+      q.reprise=true;
   }
   const v: Visit = {
     day: t.day,
+    path:q.path,
+    reprise:q.reprise,
     alternate:q.alternate,
     plan:q.plan,
     recovery: q.recovery,

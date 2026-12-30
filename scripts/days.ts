@@ -60,7 +60,7 @@ import {cantQueue,canWork,chainQuote,queueChain,benchOf} from "../src/sim/town/w
 import { atForge, offers as smithOffers, forge } from "../src/sim/town/forge";
 import {available,needsHeir,preferred,respond,openTrails,inheritTrail} from "../src/sim/town/investigations";
 import {exportSave,importSave} from "../src/sim/save";
-import {grant} from "../src/sim/town/leave";
+import {grant,pendingLeave} from "../src/sim/town/leave";
 import {campaignNames} from "../src/content/names";
 import { heroNames as scenarioNames, library } from "../src/content";
 import { STATS } from "../src/content/types";
@@ -347,8 +347,7 @@ function properKit(t: TownState): TownState {
 
 // --investigate grants requests and follows each investigator's preferred outcome.
 function answerInvestigations(t:TownState){
-  const need=t.personal?.need;
-  if(need)t=grant(t,need.id,need.kind);
+  for(const need of pendingLeave(t))t=grant(t,need.id,need.kind);
   for(const q of t.investigations??[]){
     if(q.outcome)continue;
     if(needsHeir(t,q)){

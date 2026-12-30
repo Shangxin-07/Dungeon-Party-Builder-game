@@ -3,7 +3,7 @@ import {queuedStone,orderForecast} from "../../sim/town/workshops";
 import { shardSummary } from "../../sim/town/shards";
 import { fieldCases } from "../../sim/town/research";
 import { useEffect, useMemo, useState } from "react";
-import { compareSettings, maintenance, reinforce, gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
+import { ninthGateReserve, compareSettings, maintenance, reinforce, gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
 import { huntHint } from "../../sim/town/shards";
 /**
  * The Hearthstone's shards (DESIGN.md §20): for each floor that can be sealed,
@@ -216,6 +216,7 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
         the stone. Whichever it chooses is for good.
       </p>
       <div className="way-options">{heart.ways!.map(way=>{
+        const reserve=way.id==="bound"?ninthGateReserve(ix,town,way):undefined;
         const why=cantChooseWay(ix,town,heart,way.id);
         const cost=gatewayCostWords(ix,way);
         const workshop=ix.building(way.workshop).name;
@@ -225,6 +226,7 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
           <h3>{way.name} · {workshop}</h3>
           <p>{way.blurb}</p>
           <p>{way.safe?"All gate strain clears. Optional Long Peace · 42 nights of home visits and pensions.":"Gate strain remains. Optional Kiln watch · keep gate 9 intact, Shut or on Trickle and below 70% for 35 of 42 nights."}</p>
+          {reserve&&<p><strong>{reserve}</strong></p>}
           <strong>{way.blessing.name}</strong>
           <p>{way.blessing.text}</p>
           <p>Base daily morale at home · {feelings}</p>
@@ -241,7 +243,7 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
           <button className="btn btn-main" disabled={!!why} onClick={async()=>{
             if(await askConfirm({
               message:way.name+"? This decision is permanent.",
-              detail:<><p>{way.blessing.text}</p><p>{cost}</p>
+              detail:<><p>{way.blessing.text}</p><p>{cost}</p>{reserve&&<p>{reserve}</p>}
                 <p>{town.gold-way.gold} gold left. You can keep playing after the ending.</p></>,
               ok:way.name,cancel:"Keep deciding",danger:true,
             }))act(t=>chooseWay(ix,t,heart,way.id));

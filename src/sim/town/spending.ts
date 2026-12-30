@@ -18,7 +18,7 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
   for(let n=0;n<7;n++){
     const day=t.day;
     const start=t.gold;
-    const {income,receipt,wages,arrears,short}=eveningPay(ix,t,true);
+    const {income,charter,receipt,wages,arrears,short}=eveningPay(ix,t,true);
     const afterPay=t.gold;
     const due=day%7===0?7*upkeep(t):0;
     operations(ix,t);
@@ -36,7 +36,7 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
     const workshops=plan?.workshopGold??0;
     const supplies=(plan?.cost??0)-repairs-workshops;
     const reason=orders?.paused?"Paused":orders?.skipDay===t.day?"Skipped":plan?.hold??plan?.reason;
-    rows.push({day,start,income,receipt,wages,arrears,short,due,fees,repairs,workshops,supplies,reason,balance:t.gold});
+    rows.push({day,start,income,charter,receipt,wages,arrears,short,due,fees,repairs,workshops,supplies,reason,balance:t.gold});
   }
   return rows;
 }

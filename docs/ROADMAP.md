@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.100** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.100j** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -58,6 +58,7 @@ The prototype uses camp at 0–24 residents, hamlet at 25–74, village at 75–
 | 86–90 | **Complete** · [Adult relationships](M14.90.md) can lead to partnership, marriage or separation. | Both adults choose independently and share one dated history through absence, loss and reload. |
 | 91–95 | **Complete** · [Family and childhood](M14.95.md) tracks school memories, guardianship, adoption and extended family. | Letters reflect the current carer at delivery. Preserve earlier letters and parent identities through rescue and resurrection. |
 | 96–100 | **Complete** · [Ten years of family stories](M14.100.md) compares granted, deferred and missed leave across four households after each ending. | Follow a child from the pageant to graduation. Keep invitations after early hiring and reduce repeated dialogue across households. |
+| 100a–100j | **Complete** · [Six ways to tell a story](M14.100j.md) adds six campaign-wide paths to each recurring leave story, optional civic duty and a gate 9 repair warning. | Three campaigns, both endings, 36 matched post-game trials and six ten-year family runs. Compare proactive gate upgrades before changing shard pacing. |
 
 ### M14.101–125 · Generations and inheritance
 

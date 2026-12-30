@@ -659,6 +659,7 @@ export interface SavedParty {
 /** What the guild's gold went on, or came from. */
 export type LedgerKind =
   | "stakes" | "receipts"
+  | "charter"
   | "localWork"
   | "haul"
   | "sold"
