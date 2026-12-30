@@ -1,3 +1,4 @@
+import {foodCapacity,operating,project} from "./districts";
 import {economyDay} from "./economy";
 import {conditions} from "./weather";
 import {dutyFor,duties,stationRoute} from "./stationDuties";
@@ -36,15 +37,15 @@ export function supplies(ix:Index,t:TownState){
   const grown=foodGrown(ix,t),eaten=count*rules.eats,net=grown-eaten;
   const shortage=net<0?t.day+Math.floor(food/-net):undefined;
   const leave=displaced?(t.folk.displacedSince??t.day)+rules.shelterNights:undefined;
-  const extra=standing(t,"market")&&rules.marketEvery&&t.day%rules.marketEvery===0?rules.marketDay:0;
+  const extra=standing(t,"market")&&rules.marketEvery&&t.day%rules.marketEvery===0?rules.marketDay+(operating(t,"district:market")?1:0):0;
   const sustainable=Math.min(beds,Math.floor(grown/rules.eats));
   return {beds,displaced,leave,grown,eaten,net,shortage,sustainable,tax:rules.tax+extra,
-    week:Math.max(0,Math.min(rules.foodStore,food+7*net))};
+    week:Math.max(0,Math.min(foodCapacity(ix,t),food+7*net))};
 }
 
 export function foodOrder(ix:Index,t:TownState){
   const rules=ix.lib.townsfolk;
-  const amount=Math.min(t.folk.count*rules.eats*3,Math.max(0,rules.foodStore-t.folk.food));
+  const amount=Math.min(t.folk.count*rules.eats*3,Math.max(0,foodCapacity(ix,t)-t.folk.food));
   const {foodPercent,foodNote}=conditions(t.day);
   const base=amount*rules.provisionPrice;
   const price=Math.round(base*(100+foodPercent)/100);
@@ -69,7 +70,7 @@ export const housing = (ix: Index, town: TownState) => total(ix, town, "housing"
 
 /** Food grown a day (the Farm). */
 export const foodGrown = (ix: Index, town: TownState) =>
-  total(ix, town, "food")+Math.min(gardenBeds(town),folkAt(town,garden))*ix.lib.townsfolk.gardenYield+
+  total(ix, town, "food")+(operating(town,"district:grain")?2:0)+Math.min(gardenBeds(town),folkAt(town,garden))*ix.lib.townsfolk.gardenYield+
   (town.folk.residents??[]).filter(r=>r.job===garden).slice(0,Math.min(gardenBeds(town),folkAt(town,garden)))
     .filter(r=>qualified(r,garden)).length;
 
@@ -95,7 +96,7 @@ export function folkJobs(ix: Index, town: TownState): string[] {
   const shops = ix.lib.buildings
     .filter((b) => benches(ix, town, b.id) > 0)
     .map((b) => `workshop:${b.id}`);
-  return [...posts, ...shops, ...(gardenBeds(town)?[garden]:[])];
+  return [...posts, ...shops, ...town.land?.sites??[], ...(gardenBeds(town)?[garden]:[])];
 }
 
 /** Count vacant posts and only benches with a queue for the idle hands notice. */
@@ -109,6 +110,8 @@ export const folkOpenings = (ix: Index, town: TownState): number =>
 export function jobName(ix: Index, job: string): string {
   const [kind, id] = job.split(":") as [string, string];
   if(job===garden)return "Kitchen garden";
+  const site=project(job);
+  if(site)return site.name;
   const duty=dutyFor(job);
   if(duty)return "Floor 5 · "+duties[duty].name;
   return kind === "post" ? ix.post(id).name : ix.building(id).name;
@@ -211,8 +214,8 @@ export function folkDay(ix: Index, t: TownState): void {
   row.grown+=grown;
   row.short+=Math.max(0,-food);
   row.eaten+=Math.min(eaten,folk.food+grown);
-  row.overflow+=Math.max(0,food-rules.foodStore);
-  folk.food=Math.min(rules.foodStore,Math.max(0,food));
+  row.overflow+=Math.max(0,food-foodCapacity(ix,t));
+  folk.food=Math.min(foodCapacity(ix,t),Math.max(0,food));
   // Hunger and failed housing together cost at most one departure per night.
   if(folk.count&&(food<0||(leave!==undefined&&t.day>=leave))){
     const name=departSettler(ix,t);

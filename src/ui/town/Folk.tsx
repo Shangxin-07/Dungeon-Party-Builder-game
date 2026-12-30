@@ -1,3 +1,4 @@
+import {foodCapacity} from "../../sim/town/districts";
 import {SettlementRank} from "./SettlementRank";
 import {activeHands,buyFood,foodOrder,productiveSlots,supplies} from "../../sim/town/folk";
 import {residents} from "../../sim/town/residents";
@@ -62,7 +63,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
         </section>
         <section>
           <h3>Food stores</h3>
-          <strong>{folk.food}/{rules.foodStore} food · {grown} grown · {eaten} eaten daily</strong>
+          <strong>{folk.food}/{foodCapacity(ix,town)} food · {grown} grown · {eaten} eaten daily</strong>
           {plan.shortage!==undefined&&plan.shortage<town.day+7?
             <p className="warn">{plan.shortage===town.day?"Short tonight":"First shortage on day "+plan.shortage}. One settler leaves each hungry night.</p>:
             <p>In seven nights · {plan.week} food at this rate.</p>}
@@ -83,7 +84,7 @@ export function FolkPanel({ town, act }: { town: TownState; act: Act }) {
       </div>
       <details className="small">
         <summary>How the settlement works</summary>
-        <p>Settlers need a bed, food and {rules.safeDays} quiet days after a breach. Each eats {rules.eats} food a day and pays {rules.tax} gold, plus {rules.marketDay} every {rules.marketEvery} days with an open Market. Guild members and visiting families have separate arrangements.</p>
+        <p>Settlers need a bed, food and {rules.safeDays} quiet days after a breach. Each eats {rules.eats} food a day and pays {rules.tax} gold, plus {rules.marketDay} every {rules.marketEvery} days with an open Market. A staffed Commercial district adds 1 gold per settler on market days. Guild members and visiting families have separate arrangements.</p>
         <p>A breach drives away {Math.round(rules.fleeOnRaid*100)}% of settlers. Emergency shelter buys {rules.shelterNights} nights to repair damaged Cottages. Restoring housing stops departures.</p>
         <p>Heroes have first call on posts and benches. A settler waiting on materials or an order keeps the assignment. Only working shifts count towards training.</p>
       </details>

@@ -23,7 +23,7 @@ export const housingTiers=[
   {name:"Comfortable",doors:4,cost:120},
   {name:"Spacious",doors:6,cost:240}
 ] as const;
-export type Land={grants:number;population:number;quality?:number[]};
+export type Land={grants:number;population:number;quality?:number[];sites?:import("./districts").DistrictJob[]};
 
 export function validLand(t:TownState){
   const land=t.land;

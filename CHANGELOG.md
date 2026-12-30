@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.61–65 · Work beside the homes
+
+- Open Townsfolk → Settlement → Work sites after buying land. Each grant has room for one project beside its homes. The quote shows which supplies, buildings, gold and free Cottage settler you need.
+- Choose a Commercial district for 1 extra gold per settler on market days or an Industrial district for 25% more work at staffed benches.
+- A Granary doubles food storage from 40 to 80 and adds 2 food a day while staffed. Your stores stay safe if you move the worker.
+- A Caravan stop gives new caravans one extra day in town. Traders already in town keep their promised departure dates.
+- Release or replace workers as needed. Vacancies and damage to the supporting building pause production bonuses.
+
 ## M14.56–60 · A place in the neighbourhood
 
 - Open Townsfolk → Settlement → Neighbourhoods to see who lives on each land grant. Improve Basic homes to Comfortable or Spacious for more family doors and faster arrivals on safe nights.

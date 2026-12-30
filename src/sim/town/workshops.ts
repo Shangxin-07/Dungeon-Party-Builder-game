@@ -1,3 +1,4 @@
+import {operating} from "./districts";
 import {economyDay} from "./economy";
 import { active as specialised } from "./specialisations";
 import { onTownDuty } from "./loyalty";
@@ -276,7 +277,7 @@ export function hands(
   const folk = Array.from({ length: benchFolk(ix, town, shopId, away) }, () => ({
     rate: () => ix.lib.workshops.settler,
   }));
-  const multiplier=toolRate(town,shopId);
+  const multiplier=toolRate(town,shopId)*(operating(town,"district:industry")?1.25:1);
   return [...heroes, ...folk].map(h=>({...h,rate:(r:RecipeDef)=>multiplier*h.rate(r)}));
 }
 
