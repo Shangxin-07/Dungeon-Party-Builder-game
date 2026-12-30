@@ -44,6 +44,7 @@ it("keeps a named civilian's ambition alive through leave, missed visits, archiv
   t=reload(grant(t,id,q.kind));
   tick(t,71);
   expect(opinion(t,id).score).toBe(1);
+  expect(t.records[id]!.contacts).toMatchObject([{id:pid,days:1,first:71}]);
   tick(t,77);
   expect(visits(t,id)[0]!.letter).toBe(planLine(q.plan!,person.name,3));
   expect(nextPlan(t,t.roster[0]!,visits(t,id))).toBeUndefined();
@@ -62,6 +63,7 @@ it("keeps a named civilian's ambition alive through leave, missed visits, archiv
   expect(visits(t,id).at(-1)?.title).toContain("couldn’t get away");
   t=grant(t,id,third.kind);
   tick(t,158);
+  expect(t.records[id]!.contacts).toMatchObject([{id:pid,days:2,reunion:expect.stringContaining("87 days")}]);
   expect(t.people![pid]!.life!.interest).toMatchObject({chapter:3,attended:true});
   t.day=300;
   expect(nextPlan(t,t.roster[0]!,visits(t,id))).toBeUndefined();

@@ -1,3 +1,4 @@
+import {sharedEvening} from "./social";
 import {teach,lessonSkill} from "./succession";
 import {atOdds,oldFriends,milestone,togetherAgain,truceNeeded} from "./bondHistory";
 import {fragment,draw} from "./episodes";
@@ -326,6 +327,9 @@ export function townVisits(ix:Index,t:TownState){
   s.lastHost=h.id;
   s.nextVisit=t.day+5+roll%4;
   if(venueVisit(ix,t,h,x,hashText("venue/"+t.seed+"/"+t.day)))return;
+  const a=t.companions.bonds[h.id]?.find(b=>b.id===x.id);
+  const b=t.companions.bonds[x.id]?.find(b=>b.id===h.id);
+  if(a&&b)sharedEvening(t,a,b,"a quiet evening together");
   const trait=temperament(h).name;
   const name=x.name;
   let text:string;

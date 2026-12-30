@@ -1,3 +1,4 @@
+import {SocialCircle} from "./SocialCircle";
 import {AmbitionHistory} from "./AmbitionHistory";
 import {planTitle,availableContact} from "../../sim/town/lifePlans";
 import type {Hero} from "../../sim/hero";
@@ -119,6 +120,7 @@ export function RelationshipsPanel({town,h,act,visit}:Props & {visit?:(id:string
         {recent.map((item,i)=><p key={i}><strong>Day {item.day} · {item.title}</strong><br/>{item.text}</p>)}
       </details>}
     </section>
+    <SocialCircle town={town} h={h} act={act}/>
     <section>
       <h3>Trust in you · {signed(m.score)}</h3>
       {m.score>=3&&<p className="good">+2 morale when leaving on a delve to floor 3 or deeper.</p>}

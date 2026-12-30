@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.81–85 · A place at the table
+
+- Open a hero’s Relationships tab to see the people they’ve visited or worked with. Their social circle remembers the first meeting, recent contact and long gaps.
+- Arrange one free supper for the guild every seven days. Invite a local adult contact, catch up with a friend or meet someone from another crew through a mutual friend or neighbour.
+- A second supper can turn an acquaintance into a friend or rival. Review the likely outcome before inviting them. Rivals can demand a rematch while their truce still depends on safe delves.
+- Friends remember what they did together when they meet again after 30 days. Time together in town helps old friends stay close even on different crews.
+
 ## M14.76–80 · Plans beyond the next delve
 
 - Open a hero’s Personality tab to follow current ambitions, earlier priorities and completed goals. A change of plans keeps the work already done.

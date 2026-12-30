@@ -8,6 +8,7 @@ import {awaySet,readyAtHome} from "./read";
 import {TownError,type TownState} from "./state";
 import {voice} from "./voice";
 
+export const lastTogether=(b:Bond)=>Math.max(b.last,b.social?.last??0);
 export const atOdds=(b:Bond)=>b.relationship==="rivals"||b.relationship==="estranged";
 export const truceNeeded=(b:Bond)=>b.abandoned?4:2;
 
@@ -67,11 +68,11 @@ export function friendsApart(t:TownState){
   const away=awaySet(t);
   const fit=new Map(t.roster.filter(h=>readyAtHome(h,away)&&!preoccupied(t,h)).map(h=>[h.id,h]));
   for(const h of fit.values())for(const b of t.companions.bonds[h.id]??[]){
-    if(!b.close||b.drifted||b.relationship!=="friends"||(b.apart??0)<5||t.day-b.last<45)continue;
+    if(!b.close||b.drifted||b.relationship!=="friends"||(b.apart??0)<5||t.day-lastTogether(b)<45)continue;
     const x=fit.get(b.id);
     if(!x)continue;
     const other=t.companions.bonds[x.id]?.find(y=>y.id===h.id);
-    if(!other||other.relationship!=="friends"||(other.apart??0)<5||t.day-other.last<45)continue;
+    if(!other||other.relationship!=="friends"||(other.apart??0)<5||t.day-lastTogether(other)<45)continue;
     const pending=t.evenings?.pending;
     if(pending&&[h.id,x.id].includes(pending.who)&&pending.other&&[h.id,x.id].includes(pending.other))continue;
     if(t.companions.requests.some(q=>!q.answered&&[h.id,x.id].includes(q.who)&&[h.id,x.id].includes(q.friend)))continue;
@@ -79,7 +80,7 @@ export function friendsApart(t:TownState){
       link.drifted=t.day;
       link.relationship="estranged";
       link.truce=0;
-      milestone(t,link,"Grew apart after "+(t.day-b.last)+" days on different crews");
+      milestone(t,link,"Grew apart after "+(t.day-lastTogether(b))+" days on different crews");
     }
     (t.sceneCounts??={}).driftDay=t.day;
     tell(t,h,x,x.name+fragment(t,"drift",[

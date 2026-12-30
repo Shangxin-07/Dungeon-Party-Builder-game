@@ -1,3 +1,5 @@
+import {visits} from "./town/visitHistory";
+import {validSocial,seeCivilian} from "./town/social";
 import {validAmbitions} from "./town/ambitions";
 import {validCivic} from "./town/civic";
 import {validSites} from "./town/districts";
@@ -321,6 +323,14 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   54: (_ix, old) => ({...old,version:55}),
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
+  60: (_ix, old) => {
+    const t=old as unknown as TownState;
+    for(const h of t.roster)for(const v of visits(t,h.id)){
+      if(v.returned&&v.personId&&(v.plan||v.kind==="friend"))
+        seeCivilian(t,h,v.personId,v.plan?"a personal visit":"helping a friend",v.returned);
+    }
+    return {...old,version:61};
+  },
   59: (_ix, old) => {
     if(Array.isArray(old.economy))for(const row of old.economy)if(row&&typeof row==="object")row.housing=0;
     return {...old,version:60};
@@ -459,6 +469,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
     }
   }
   if(!validLand(t))throw new Error("Damaged settlement land. Try an earlier recovery point.");
+  if(!validSocial(t))throw new Error("Damaged social history. Try an earlier recovery point.");
   if(!validAmbitions(t))throw new Error("Damaged hero ambitions. Try an earlier recovery point.");
   if(!validCivic(t))throw new Error("Damaged civic projects. Try an earlier recovery point.");
   if(!validSites(t))throw new Error("Damaged district assignments. Try an earlier recovery point.");

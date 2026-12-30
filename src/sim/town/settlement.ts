@@ -1,3 +1,4 @@
+import {sharedEvening} from "./social";
 import {aims,pursue,finishAim} from "./ambitions";
 import {retail} from "./demand";
 import {economyDay} from "./economy";
@@ -68,9 +69,10 @@ export function venueVisit(ix:Index,t:TownState,h:Hero,x:Hero,roll:number){
   const b=t.companions.bonds[x.id]?.find(b=>b.id===h.id);
   if(!sites.length||!a||!b||a.abandoned||b.abandoned)return false;
   if(a.relationship==="estranged"||b.relationship==="estranged")return false;
-  delete a.apart;delete b.apart;
+
   const s=life(t);
   const site=sites[s.visits++%sites.length];
+  sharedEvening(t,a,b,"an evening at the "+ix.building(site!).name);
   const both=(n:number,title:string)=>[h,x].forEach(p=>nudgeMorale(ix,p,n,title,t.day));
   const free=!a.relationship&&!b.relationship;
   const rival=()=>{a.relationship=b.relationship="rivals";a.truce=b.truce=0;for(const link of [a,b])milestone(t,link,"Rivalry at the "+ix.building(site!).name);};

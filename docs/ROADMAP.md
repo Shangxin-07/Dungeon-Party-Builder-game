@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.80** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.85** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.81–85.** Extend friendships, rivalries and social circles across crews and civilian life. Let friends remember shared experiences and time apart. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.86–90.** Add adult courtship, partnerships, marriage and separation. Let participants make their own choices and keep family records consistent with their history. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -54,7 +54,7 @@ The prototype uses camp at 0–24 residents, hamlet at 25–74, village at 75–
 | M14 | Proposed work | Check |
 |---|---|---|
 | 76–80 | **Complete** · [Personal ambitions](M14.80.md) cover a room, back pay, classes, shop work, scholarship and leaving adventuring. | Interrupted goals keep their progress through new priorities, reloads and optional retirement. |
-| 81–85 | Extend friendships, rivalries and social circles across crews and civilian life. | Friends remember shared experiences and time apart. |
+| 81–85 | **Complete** · [Social circles](M14.85.md) connect crews through shared friends, visits and household work. | Remember shared evenings and time apart. Preserve real expedition counts and existing truce rules. |
 | 86–90 | Add adult courtship, partnerships, marriage and separation. | Participants make their own choices. History and family records agree. |
 | 91–95 | Extend childhood, adoption, guardianship and wider family ties. | Letters use the right carer, relationship and current circumstances after loss or resurrection. |
 | 96–100 | Test ten years of recurring stories and repeated dialogue across households. | Follow one child from a pageant through setbacks, a scholarship and graduation. Compare granted, deferred and refused leave. |

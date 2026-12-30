@@ -202,7 +202,7 @@ export function Bonds({town,h,act,rows=companionsFor(town,h),visit}:MemoryProps 
     const estranged=b?.relationship==="estranged";
     const canTalk=estranged&&peer&&!b.truce&&!!act;
     const reason=canTalk?talkBlock(town,h,peer):undefined;
-    const label=[tie?.tie.name,b?.close&&b.relationship==="friends"?"Old friends":b?.relationship].filter(Boolean).join(" · ")||"Crewmate";
+    const label=[tie?.tie.name,b?.close&&b.relationship==="friends"?"Old friends":b?.relationship].filter(Boolean).join(" · ")||(b?.social&&!b.returns?"Acquaintance":"Crewmate");
     const effects=peer?together(town,h,peer,tie):[];
     return <details className="bond-entry" key={id}>
       <summary>
@@ -230,6 +230,12 @@ export function Bonds({town,h,act,rows=companionsFor(town,h),visit}:MemoryProps 
           {" "}The whole crew must return. Surveys and retreats don’t count.</p>}
         {canTalk&&<button className="btn" disabled={!!reason} onClick={()=>act(t=>makeTime(t,h.id,id))}>
           Make time to talk · {reason??"Free · counts as the first step"}</button>}
+        {b.social&&<>
+          <p>Day {b.social.first} · {b.social.firstEvent}</p>
+          {b.social.last!==b.social.first&&<p>Day {b.social.last} · {b.social.latest}</p>}
+          <p>{town.day-Math.max(b.last,b.social.last)} days since last together · {b.social.tables} shared suppers</p>
+          {b.social.reunion&&!b.history?.some(e=>b.social?.reunion==="Day "+e.day+" · "+e.text)&&<p>{b.social.reunion}</p>}
+        </>}
         {b.history?.map((e,i)=><p key={i}>Day {e.day} · {e.text}</p>)}
         {b.support&&<p>Day {b.support.day} · {b.support.reason}</p>}
         {b.connection&&<p>Introduced at the Tavern · {b.connection}</p>}

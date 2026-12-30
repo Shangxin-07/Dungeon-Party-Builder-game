@@ -21,6 +21,9 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
   start.roster[0]!.equipment.weapon="sword~1~plain~precision~6";
   start.stash=["staff","ring-focus"];
   const t=addParty(ix,start);
+  const [host,guest]=t.roster;
+  for(const [a,b] of [[host!,guest!],[guest!,host!]] as const)
+    t.companions.bonds[a.id]=[{id:b.id,name:b.name,relationship:"friends",last:t.day,returns:3,rescues:0,floor:1}];
   const face=page.locator(".filed-crews .portrait").first();
   const sheet=page.locator(".character");
   const tab=(name:string)=>sheet.locator("nav").getByText(name,{exact:true});
@@ -59,6 +62,11 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
         await sheet.getByText("Night classes · Current",{exact:true}).waitFor();
         await sheet.locator("summary").filter({hasText:"Ambition history"}).tap();
         await sheet.getByText(/spare slate/).waitFor();
+      }
+      if(name==="Relationships"){
+        await sheet.locator("summary").filter({hasText:"Share a table"}).tap();
+        await sheet.getByRole("button",{name:"Meet "+guest!.name+" for supper"}).tap();
+        await sheet.getByText("Next table on day "+(t.day+7),{exact:true}).waitFor();
       }
       if(name==="History"){
         const dismiss=sheet.locator("button.danger");
