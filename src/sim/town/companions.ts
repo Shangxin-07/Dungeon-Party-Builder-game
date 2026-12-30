@@ -1,3 +1,4 @@
+import {rememberReturn} from "./social";
 import {atOdds,separateShifts,togetherAgain} from "./bondHistory";
 import {draw} from "./episodes";
 import {jointReturn} from "./lives";
@@ -13,6 +14,7 @@ import { awaySet } from "./read";
 import type { Outing, TownState } from "./state";
 
 export type Bond = {
+  social?:import("./social").Social;
   support?: {day:number;reason:string};
   id: string; name: string; returns: number; rescues: number;
   last: number; floor: number; lost?: number; savedOn?: number; askedOn?: number;
@@ -34,6 +36,7 @@ export type Request = {
   agreed?: boolean; outing?: string; answered?: number;
 };
 export type Companions = {
+  tableDay?:number;
   bonds: Record<string, Bond[]>;
   requests: Request[];
   heard: string[];
@@ -220,6 +223,7 @@ function bond(t: TownState, h: Hero, other: Hero, floor: number) {
     b={id:other.id,name:other.name,returns:0,rescues:0,last:t.day,floor};
     list.push(b);
   }
+  if(other.condition!=="dead")rememberReturn(t,b,floor);
   delete b.apart;
   b.last=t.day;
   b.floor=floor;

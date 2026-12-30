@@ -1,3 +1,4 @@
+import {seeCivilian} from "./social";
 import {workingAim} from "./ambitions";
 import {jobDemand} from "./demand";
 import type {Hero} from "../hero";
@@ -105,6 +106,7 @@ export function workDay(t:TownState){
     credit(t,h,1);
     row.tips++;
     jobDemand(t,jobs[job]!.demand);
+    seeCivilian(t,h,shop.owner,jobs[job]!.name+" at "+t.homes![shop.home]!.address);
     workingAim(t,h,"business","I took a commission at "+t.homes![shop.home]!.address+" for the "+jobs[job]!.client.toLowerCase()+".");
     shop.shifts++;
     shop.last={day:t.day,worker:h.name,job,fee:amount};

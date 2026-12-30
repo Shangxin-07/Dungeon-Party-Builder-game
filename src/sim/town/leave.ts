@@ -1,3 +1,4 @@
+import {seeCivilian} from "./social";
 import {availableContact,planTitle,recordPlan} from "./lifePlans";
 import { rememberLineup } from "./lineup";
 import {aftermath,finishRecovery} from "./aftermath";
@@ -149,6 +150,8 @@ function returnFromLeave(ix:Index,t:TownState,h:Hero,r:Leave){
       (record.qualifications??=[]).push(r.scene??0);
     (record.letters??=[]).push({due:t.day+6,words:line(r,3,t),requestDay:entry?.day});
   }
+  if(r.personId&&(r.plan||r.kind==="friend")&&availableContact(t,r.personId))
+    seeCivilian(t,h,r.personId,r.plan?planTitle(r.plan):"helping a friend");
   if(r.plan&&r.personId){
     const person=t.people![r.personId]!;
     recordPlan(person,r.plan,t.day,true);
