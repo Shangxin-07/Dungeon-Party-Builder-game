@@ -1,3 +1,4 @@
+import {child,childLetter,updateCare} from "./childCare";
 import {seeCivilian} from "./social";
 import {availableContact,planTitle,recordPlan} from "./lifePlans";
 import { rememberLineup } from "./lineup";
@@ -261,13 +262,21 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
       const letter=letters.shift()!;
       const entry=p.requests?.[h.id]?.find(v=>v.day===letter.requestDay);
       if(entry?.plan&&entry.personId&&!availableContact(t,entry.personId))continue;
+      const person=entry?.personId?t.people?.[entry.personId]:undefined;
+      if(person&&child(person)){
+        updateCare(t,person);
+        const words=childLetter(t,person,letter.words);
+        if(!words)continue;
+        letter.words=words;
+      }
       if(entry){entry.letter=letter.words;entry.letterDay=t.day;}
       speak(t,h,"A few days later",letter.words);
     }
   }
   for(const q of pendingLeave(t)){
     const h=t.roster.find(x=>x.id===q.id);
-    if(!h||(q.plan&&q.personId&&!availableContact(t,q.personId))){
+    const person=q.personId?t.people?.[q.personId]:undefined;
+    if(!h||(person?.absence&&child(person))||(q.plan&&q.personId&&!availableContact(t,q.personId))){
       closeRequest(p,q.id,"cancelled");
       if(q.relative)markKin(t,q.id,q.relative,"unconfirmed");
       clearNeed(t,p,q,true);

@@ -60,7 +60,18 @@ function families(t:TownState,heroes:Map<string,Hero>){
   function circles(id:string){
     const p=t.people?.[id];
     const sponsor=heroes.get(id)?.roots?.sponsor??(p?.role==="friend’s child"?p.owner:undefined);
-    return sponsor?[root(id),root(sponsor)]:[root(id)];
+    const result=[root(id)];
+    if(sponsor)result.push(root(sponsor));
+    // Include the child's former carers without making the adults related.
+    for(const e of p?.care??[])if(e.kind==="guardian"&&e.carer)result.push(root(e.carer));
+    if(p?.parent){
+      const parents=p.care?.some(e=>e.kind==="adopted")?[p.parent,p.owner]:[p.parent];
+      for(const r of t.relationships??[]){
+        if(r.events.some(e=>e.stage==="married")&&r.ids.some(x=>parents.includes(x)))
+          for(const x of r.ids)result.push(root(x));
+      }
+    }
+    return result;
   }
   return (a:string,b:string)=>circles(a).some(id=>circles(b).includes(id));
 }

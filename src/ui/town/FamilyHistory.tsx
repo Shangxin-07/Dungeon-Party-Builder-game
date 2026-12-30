@@ -1,3 +1,5 @@
+import {child,relation,relatives} from "../../sim/town/childCare";
+import {ChildHistory} from "./ChildHistory";
 import {RelationshipHistory} from "./RelationshipHistory";
 import { HomeLine } from "./Homes";
 import type { TownState } from "../../sim/town/state";
@@ -14,6 +16,7 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
     <>
       {" "}
       <RelationshipHistory town={town} id={h.id}/>
+      <ChildHistory town={town} p={town.people?.[h.id]}/>
       {family && (
         <details>
           <summary>Family · {family.home} · Friends and connections</summary>
@@ -81,9 +84,10 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
             .map((x) => (
               <div key={x.id}>
                 {x.name} ·{" "}
-                {x.parent && town.people?.[x.parent]
+                {child(x) ? relation(x) : x.parent && town.people?.[x.parent]
                   ? "child of " + town.people[x.parent]!.name
                   : x.role}
+                <ChildHistory town={town} p={x}/>
                 {x.joined && " · signed on day "+x.joined}
                 {x.application && !x.joined && !x.absence && " · eligible to apply"}
                 {x.absence && " · "+x.absence.state}
@@ -91,16 +95,12 @@ export function FamilyHistory({ town, h }: { town: TownState; h: Hero }) {
               </div>
             ))}
           {people
-            .filter(
-              (x) =>
-                x.role === "daughter" &&
-                x.owner &&
-                family.members.includes(x.owner) &&
-                x.owner !== h.id,
-            )
+            .filter(x=>child(x)&&x.owner!==h.id&&relatives(town,x).some(r=>r.id===h.id))
             .map((x) => (
               <div key={x.id}>
-                {x.name} · niece · daughter of {family.names?.[x.parent!] ?? "my sibling"}
+                {x.name} · {x.role==="daughter"&&family.members.includes(x.owner!)?"niece · ":""}
+                {relation(x)} of {town.families?.find(f=>f.members.includes(x.owner!))?.names?.[x.owner!]??"my relative"}
+                <ChildHistory town={town} p={x}/>
                 {x.joined && " · signed on day "+x.joined}
                 {x.application && !x.joined && !x.absence && " · eligible to apply"}
                 {x.absence && " · "+x.absence.state}

@@ -8,6 +8,7 @@ import type { Purpose } from "./leave";
 import { reservedNames } from "./names";
 
 export type Person = {
+  care?: import("./childCare").CareEntry[];
   apprentice?: number;
   application?: number;
   joined?: number;

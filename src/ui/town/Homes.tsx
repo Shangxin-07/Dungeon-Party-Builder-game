@@ -1,3 +1,4 @@
+import {ChildHistory} from "./ChildHistory";
 import {RelationshipHistory} from "./RelationshipHistory";
 import {datedDay,nextBirthday} from "../../sim/town/year";
 import {former as lastKnown} from "../../sim/town/safety";
@@ -99,6 +100,7 @@ function Directory({ town }: { town: TownState }) {
                 <div>
                   {p.name} · {p.age} · {p.work} · {p.relation}
                   <RelationshipHistory town={town} id={p.id}/>
+                  <ChildHistory town={town} p={town.people?.[p.id]}/>
                   {!lastKnown(p.status)&&<div>{birthday(p.life,town.day)}</div>}
                   {p.life.interest&&<div>{p.life.interest.title} · {p.life.interest.chapter}/3 · day {p.life.interest.day}</div>}
                   {p.status==="alive" && town.people?.[p.id]?.application && " · Looking for work → Next generation"}

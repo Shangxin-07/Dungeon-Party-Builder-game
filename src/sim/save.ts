@@ -1,3 +1,4 @@
+import {validCare} from "./town/childCare";
 import {validRelationships} from "./town/relationships";
 import {visits} from "./town/visitHistory";
 import {validSocial,seeCivilian} from "./town/social";
@@ -324,6 +325,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   54: (_ix, old) => ({...old,version:55}),
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
+  62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
   61: (_ix, old) => ({...old,version:62}), // No inferred relationships.
   60: (_ix, old) => {
     const t=old as unknown as TownState;
@@ -471,6 +473,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
     }
   }
   if(!validLand(t))throw new Error("Damaged settlement land. Try an earlier recovery point.");
+  if(!validCare(t))throw new Error("Damaged childhood history. Try an earlier recovery point.");
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
   if(!validSocial(t))throw new Error("Damaged social history. Try an earlier recovery point.");
   if(!validAmbitions(t))throw new Error("Damaged hero ambitions. Try an earlier recovery point.");

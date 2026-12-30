@@ -1,3 +1,4 @@
+import {adopted} from "./childCare";
 import {planLine} from "./lifePlans";
 import {followWords} from "./followWords";
 import type { Hero } from "../hero";
@@ -89,6 +90,9 @@ export function line(
     patient: name ?? "them",
     child: !name
       ? "My friend’s little one"
+      : person?.role==="daughter" ? "My daughter "+name
+      : person&&adopted(person) ? "My adopted child "+name
+      : person?.parent&&t?.people?.[person.parent]?.absence ? "My godchild "+name
       : parent
         ? "My friend " + parent + "’s little one, " + name + ","
         : "My daughter " + name,

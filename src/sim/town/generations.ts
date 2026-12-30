@@ -1,3 +1,4 @@
+import {adopted,child,relation as childRelation,updateCare} from "./childCare";
 import type { Index } from "../library";
 import { rollRecruit, type Hero } from "../hero";
 import { createRng, hashText } from "../rng";
@@ -20,10 +21,6 @@ export type Roots = {
 export type Brooch = NonNullable<Legacy["relic"]>;
 export type Bequest = { relic: Brooch; heir?: string; heirName?: string; day?: number };
 
-function child(p: Person) {
-  return p.role === "daughter" || p.role === "friend’s child";
-}
-
 export function eligible(t: TownState, p: Person) {
   return !t.closed && !t.camp && !t.freeHires && child(p) && p.owner && p.life &&
     !p.absence && !p.joined && !t.records[p.id] && details(t,p.life).age >= 18 &&
@@ -39,6 +36,7 @@ export function growingUp(t: TownState) {
   if (t.camp || t.closed) return;
   for (const p of Object.values(t.people ?? {})) {
     if (!child(p) || !p.life || !p.owner || p.joined || p.absence) continue;
+    updateCare(t,p);
     const {age,work} = details(t,p.life);
     if (age >= 13 && !p.apprentice) {
       p.apprentice = t.day;
@@ -61,7 +59,7 @@ function roots(t: TownState, p: Person): Roots {
   const sponsor = p.owner!;
   const family = t.families?.find(f => f.members.includes(sponsor));
   const name = family?.names?.[sponsor] ?? t.roster.find(h=>h.id===sponsor)?.name ?? "my sponsor";
-  const relation = p.role === "daughter" ? "daughter" : "godchild";
+  const relation = childRelation(p);
   const {work,home} = details(t,p.life!);
   const history = visits(t,sponsor).filter(v=>v.personId===p.id);
   const pageant = history.find(v => storyKey(v)==="pageant-tree" && !v.encore && !v.follow);
@@ -75,6 +73,8 @@ function roots(t: TownState, p: Person): Roots {
   if (graduation?.outcome==="missed") lines.push("I saved "+name+" a seat at graduation. Work got in the way.");
   if (frame?.returned) lines.push(name+" helped me hang the certificate. We still blame the house for the angle.");
   if (frame?.outcome==="missed") lines.push("I hung it myself in the end. I had to borrow a hammer.");
+  if(adopted(p))lines.push(name+" adopted me. We put both names in the book.");
+  if(p.care?.some(e=>e.kind==="scholarship"))lines.push("The scholarship paid for my books.");
   if (rescue) lines.push(rescue.by+" brought me home from the Diggings. I still remember the way out.");
   return { sponsor, name, relation,
     origin:p.name+", "+relation+" of "+name+", trained as a "+work+" at "+home?.address+".",

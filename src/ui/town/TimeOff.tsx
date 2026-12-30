@@ -1,3 +1,4 @@
+import {careLine,child,relation} from "../../sim/town/childCare";
 import {former} from "../../sim/town/safety";
 import {HomeLine} from "./Homes";
 import type {Hero} from "../../sim/hero";
@@ -15,7 +16,7 @@ export function LeaveChoice({town,h,q,act}:Props&{h:Hero;q:Need}){
   const kin=person?town.families?.flatMap(f=>Object.values(f.kin)).find(k=>k.personId===person.id):undefined;
   const absent=!!person?.absence||!!kin&&former(kin.state);
   return <>
-    {person&&<div className="small">{person.name} · {person.role}{kin&&kin.state!=="alive"?" · "+kin.state:""}<HomeLine town={town} life={person.life} former={absent} day={absent?kin?.day??person?.absence?.day:undefined}/></div>}
+    {person&&<div className="small">{person.name} · {child(person)?relation(person)+" · "+careLine(town,person):person.role}{kin&&kin.state!=="alive"?" · "+kin.state:""}<HomeLine town={town} life={person.life} former={absent} day={absent?kin?.day??person?.absence?.day:undefined}/></div>}
     {q.plan&&<small>Personal ambition · +1 trust on return or −1 if missed. No guild reward.</small>}
     {q.recovery&&<small>Time after the raid · +1 trust on return or −1 if missed.</small>}
     <div className="row-buttons">
