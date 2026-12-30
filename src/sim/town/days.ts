@@ -1,3 +1,4 @@
+import {settleVenture} from "./ventures";
 import {marketMorning} from "./demand";
 import {workDay} from "./localWork";
 import {economyDay} from "./economy";
@@ -585,6 +586,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>): vo
   // Anyone already at the end of their tether goes before the day starts.
   quitters(ix, t);
   workDay(t);
+  settleVenture(t);
   payDay(ix, t);
   operations(ix,t);
   folkDay(ix, t);

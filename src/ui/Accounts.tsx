@@ -1,3 +1,4 @@
+import {Ventures} from "./town/Ventures";
 import {LocalWork} from "./town/LocalWork";
 import type {Act} from "./town/shared";
 import {weeklyEconomy} from "../sim/town/economy";
@@ -16,6 +17,7 @@ import { LEDGER_DAYS, awaySet, retainer, shareUnits } from "../sim/town";
 import { ix } from "./game";
 
 const KINDS: Record<LedgerKind, string> = {
+  stakes:"Enterprise funding", receipts:"Enterprise receipts",
   localWork: "Household commissions",
   haul: "Haul coins and sales",
   sold: "Sold at the Market",
@@ -81,6 +83,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
             <p>Retainers, repairs and upkeep · {signed(running)}</p>
             <div>All other transactions · {signed(other)}</div>
           </section>
+          {act&&!town.closed&&town.afterStone?.finish&&<Ventures town={town} act={act}/>}
           {act&&!town.closed&&<LocalWork town={town} act={act}/>}
           <details className="guild-plan">
             <summary>Town economy · weekly reconciliation</summary>

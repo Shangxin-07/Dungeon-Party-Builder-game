@@ -1,3 +1,4 @@
+import {settleVenture} from "./ventures";
 import {marketMorning} from "./demand";
 import {workDay} from "./localWork";
 import type {Index} from "../library";
@@ -21,15 +22,16 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
     const start=t.gold;
     workDay(t);
     const income=t.gold-start;
+    const receipt=settleVenture(t,true);
     const wages=retainerBill(ix,t);
     const owed=owedTotal(t);
     payDay(ix,t);
-    const paid=start+income-t.gold;
+    const paid=start+income+receipt-t.gold;
     const arrears=owed-owedTotal(t);
     const short=owed+wages-paid;
     const due=day%7===0?7*upkeep(t):0;
     operations(ix,t);
-    const fees=start+income-paid-t.gold;
+    const fees=start+income+receipt-paid-t.gold;
     marketMorning(t);
     t.day++;
     workshopDay(ix,t,awaySet(t));
@@ -43,7 +45,7 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
     const workshops=plan?.workshopGold??0;
     const supplies=(plan?.cost??0)-repairs-workshops;
     const reason=orders?.paused?"Paused":orders?.skipDay===t.day?"Skipped":plan?.hold??plan?.reason;
-    rows.push({day,start,income,wages,arrears,short,due,fees,repairs,workshops,supplies,reason,balance:t.gold});
+    rows.push({day,start,income,receipt,wages,arrears,short,due,fees,repairs,workshops,supplies,reason,balance:t.gold});
   }
   return rows;
 }

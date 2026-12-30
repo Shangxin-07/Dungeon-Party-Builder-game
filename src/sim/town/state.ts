@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 54;
+export const TOWN_VERSION = 55;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -419,6 +419,7 @@ export interface TownState {
   news: News[];
   /** The last few weeks of gold in and out, by day and kind. */
   ledger: LedgerLine[];
+  ventures?:import("./ventures").Ventures;
   demand?:import("./demand").Demand;
   businesses?: import("./localWork").Business[];
   economy?: import("./economy").EconomyDay[];
@@ -653,6 +654,7 @@ export interface SavedParty {
 
 /** What the guild's gold went on, or came from. */
 export type LedgerKind =
+  | "stakes" | "receipts"
   | "localWork"
   | "haul"
   | "sold"

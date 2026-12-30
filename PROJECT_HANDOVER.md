@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Project handover
 
-**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14.1–5](docs/M14.5.md) records the baseline for [A Living World](docs/ROADMAP.md). [M14.6–10](docs/M14.10.md) adds dates and birthdays. [M14.11–15](docs/M14.15.md) adds weather and annual trade days. [M14.16–20](docs/M14.20.md) adds interruptible time controls. [M14.21–25](docs/M14.25.md) closes the time and continuity checks. [M14.26–30](docs/M14.30.md) adds weekly town accounts. [M14.31–35](docs/M14.35.md) adds household businesses. [M14.36–40](docs/M14.40.md) adds daily Market pricing. Saves still use format 54.
+**Baseline** · [M13.255 merged in PR #226](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/226). M13 is closed. [M14.1–5](docs/M14.5.md) records the baseline for [A Living World](docs/ROADMAP.md). [M14.6–10](docs/M14.10.md) adds dates and birthdays. [M14.11–15](docs/M14.15.md) adds weather and annual trade days. [M14.16–20](docs/M14.20.md) adds interruptible time controls. [M14.21–25](docs/M14.25.md) closes the time and continuity checks. [M14.26–30](docs/M14.30.md) adds weekly town accounts. [M14.31–35](docs/M14.35.md) adds household businesses. [M14.36–40](docs/M14.40.md) adds daily Market pricing. [M14.41–45](docs/M14.45.md) adds local enterprises and recovery contracts. Format 55 migrates older saves without active deals.
 
 [Play the game](https://shangxin-07.github.io/Dungeon-Party-Builder-game/) · [Repository](https://github.com/Shangxin-07/Dungeon-Party-Builder-game) · [Running locally](README.md) · [Changelog](CHANGELOG.md) · [Design background](docs/DESIGN.md)
 
@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.41–45.** Fund enterprises, commercial contracts and investments. Show costs, risks and returns before committing. Preserve the [weekly reconciliation](docs/M14.30.md), test a recovery path after failure and compare returns with deep expeditions.
+**Next proposed batch · M14.46–50.** Compare five years of active, idle, peaceful and struggling guilds. Record wage cover, savings, shortages and worthwhile purchases. Include enterprise outcomes and keep checking weekly reconciliation.
 
 ## What the player is managing
 

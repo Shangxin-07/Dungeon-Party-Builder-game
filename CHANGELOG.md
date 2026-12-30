@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.41–45 · Local enterprises
+
+- After either chapter, open Accounts to supply school books, refit a river ferry or invest in deep glass. Compare the upfront cost, possible profit or loss, payday and money left for wages before committing.
+- Fund one deal at a time while crews keep exploring. The seven-night forecast counts only guaranteed receipts. Accounts keeps the latest result.
+- After a loss, take a recovery job for 60 gold with no upfront cost. Older saves start with no commitments.
+
 ## M14.36–40 · Local Market prices
 
 - After either chapter, open Local demand in the Market to see why prices moved for supplies, arms, armour and charms. Purchases and household work raise demand. Selling from the store room helps relieve shortages.

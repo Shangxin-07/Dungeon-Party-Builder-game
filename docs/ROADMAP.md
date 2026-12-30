@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.40** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.45** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.41–45.** Fund local enterprises and commercial contracts. Show costs, risks and returns before commitment and leave a recovery route after failure. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.46–50.** Compare five years of active, idle, peaceful and struggling guilds. Track wage cover, savings, shortages and purchases. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -31,7 +31,7 @@ The [closing comparison](M13.255.md) began at 10,027 gold. After 100 nights the 
 | 26–30 | **Complete** · [Weekly town accounts](M14.30.md) trace food, workshop inputs and outputs, pay, maintenance and local trade. | A seven-night check balanced the treasury, hero savings and trader receipts. |
 | 31–35 | **Complete** · [Household businesses](M14.35.md) offer guarding, surveying, enchanting, teaching and healing after either chapter. | Two assignments cover retainers and upkeep in the small seven-night fixtures. Forecasts and weekly accounts include fees. |
 | 36–40 | **Complete** · [Local demand](M14.40.md) changes daily prices for supplies, arms, armour and charms after either chapter. | Market explains price movements. Check maximum haggling against the lowest purchase price and repeat trades without profit. |
-| 41–45 | Fund enterprises, commercial contracts and investments with visible costs, risks and returns. | A failed investment leaves a recovery route. Successful deep trips remain attractive. |
+| 41–45 | **Complete** · [Local enterprises](M14.45.md) show stakes, risks and returns before funding. | A free recovery contract follows a loss. Compare returns with the historical deep expedition trials. |
 | 46–50 | Compare five years of active, idle, peaceful and struggling guilds. | Record wage cover, savings, shortages and worthwhile purchases at each stage. |
 
 ### M14.51–75 · From camp to city
