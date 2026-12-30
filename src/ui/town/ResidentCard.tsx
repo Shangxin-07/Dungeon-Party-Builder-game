@@ -16,7 +16,7 @@ export function ResidentCard({town,act,r,locals,working,jobs,room}:{
   const [post,pick]=useState("");
   const {hero:h,bed,preferred,job,training,shifts=0}=r;
   const nameOf=(id:string)=>locals.find(x=>x.hero.id===id)?.hero.name;
-  const openings=jobs.filter(id=>id!==preferred && !qualified(r,id) && folkRoom(ix,town,id)>folkAt(town,id));
+  const openings=jobs.filter(id=>!!trades[id]&&id!==preferred && !qualified(r,id) && folkRoom(ix,town,id)>folkAt(town,id));
   const price=hirePrice(ix,town,h);
   const role=ix.cls(h.classId).name;
   const want=h.alignment==="good"?"I’d like to help at":h.alignment==="evil"?"Put me in charge of":"I know my way around";

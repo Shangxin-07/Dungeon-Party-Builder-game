@@ -1,3 +1,4 @@
+import {operating,receiveFood} from "./districts";
 import {settleResidents} from "./residents";
 import {diversify,syncFamilies} from "./origins";
 /**
@@ -121,7 +122,7 @@ export function offersDay(ix: Index, t: TownState, names: readonly string[]): vo
     id: `x${t.nextThingId++}`,
     def: def.id,
     day: t.day,
-    until: t.day + def.days - 1,
+    until: t.day + def.days - 1 + (def.kind==="caravan"&&operating(t,"district:road")?1:0),
     ...(hero ? { hero } : {}),
   };
   t.offers = [...keep, o];
@@ -295,8 +296,7 @@ export function grantPetition(ix: Index, town: TownState, offerId: string): Town
     t.folk = { ...folk, count: folk.count + n };
     settleResidents(ix,t);
   } else if (e.type === "food") {
-    const folk = t.folk;
-    t.folk = { ...folk, food: Math.min(ix.lib.townsfolk.foodStore, folk.food + e.amount) };
+    receiveFood(ix,t,e.amount);
   } else if (e.type === "morale") {
     const away = awaySet(t);
     for (const h of t.roster)

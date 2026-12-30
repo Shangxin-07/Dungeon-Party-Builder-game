@@ -1,4 +1,4 @@
-import {economyDay} from "./economy";
+import {receiveFood} from "./districts";
 import {dutyFor,duties} from "./stationDuties";
 import {canTeach, lessonsNeeded, qualified, serviceInterval, trades} from "./professions";
 import {activeHands} from "./settlerJobs";
@@ -95,10 +95,7 @@ export function residentDay(ix:Index,t:TownState) {
     const bonus=r.job==="post:salvage";
     if(bonus)t.materials.timber=(t.materials.timber??0)+2;
     else {
-      const row=economyDay(t);
-      row.donated+=2;
-      row.overflow+=Math.max(0,t.folk.food+2-ix.lib.townsfolk.foodStore);
-      t.folk.food=Math.min(ix.lib.townsfolk.foodStore,t.folk.food+2);
+      receiveFood(ix,t,2);
     }
     news(t,r.hero.name+" "+tale+". "+(bonus?"Recovered 2 timber.":"Neighbours brought 2 food to celebrate."),"story");
   }
