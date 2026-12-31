@@ -28,3 +28,15 @@
 .village-report strong {color:#f3d59d}
 .village-goods {display:flex;flex-wrap:wrap;gap:.25rem 1rem}
 .village-goods b:first-child {color:#9fe6cb}
+.other-guilds {margin:.7rem 0;line-height:1.4}
+.other-guilds strong,.guild-banner b {color:#f3d59d}
+.guild-banner {display:grid;grid-template-columns:1.8rem 1fr auto;align-items:center;gap:.55rem;
+  min-height:44px;padding:.55rem;margin:.3rem 0;width:100%;background:#142335;color:var(--ivory);
+  font:inherit;text-align:left;border:1px solid #88714d;border-radius:.35rem;cursor:pointer}
+.guild-banner[aria-expanded=true] {border-color:#efc578;background:#28394b}
+.guild-banner svg {width:100%}
+.guild-record {display:grid;gap:.45rem;padding:.6rem;background:#142335}
+.guild-record ul {margin:0;padding-left:1.25rem}
+.guild-record li+li {margin-top:.45rem}
+.guild-links {display:flex;flex-wrap:wrap;gap:.35rem}
+.guild-links .btn {flex:auto;margin:0;min-height:44px;white-space:normal}

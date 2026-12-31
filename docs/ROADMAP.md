@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.150** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.155** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.151–155.** Create independent guilds with leaders, histories and priorities. Make each guild recognisable by its actions. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.156–160.** Let reputation influence recruitment and rival adventurers. A former member can return under another banner with memories intact. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -91,11 +91,11 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 141–145 | **Complete** · [Beyond the gate](M14.145.md) adds escorts, surveys, medicine runs and supply deliveries to the expedition draft. | Compare both routes, provisions and remaining defence. Reload en route and check cargo, shares and the return report. |
 | 146–150 | **Complete** · [Back on the map](M14.150.md) records visits and surveyed exits, and flags costly waits. | Six exploration runs reached all 14 destinations alongside dungeon work. Compare repeat escorts with competing contracts in 161–165. |
 
-### M14.151–175 · Neighbours and rival guilds
+### M14.151–175 · Neighbours and rival guilds · In progress
 
-| M14 | Proposed work | Check |
+| M14 | Work | Check |
 |---|---|---|
-| 151–155 | Create independent guilds with leaders, histories and priorities, from rescue to profit or research. | Recognise a guild by its actions. |
+| 151–155 | **Complete** · [Three guilds beyond the gate](M14.155.md) gives each guild a hall, leader, history and independent orders. | Compare rescue, profit and research decisions, declined offers and dated returns across seasons and reloads. |
 | 156–160 | Let reputation influence recruitment and rival adventurers. | A former member can return under another banner with memories intact. |
 | 161–165 | Offer competing contracts and shared opportunities. | Explain lost bids and ensure essential progression remains possible. |
 | 166–170 | Develop friendships, rivalries, joint expeditions and mutual rescue. | Credit the people who actually helped. |
