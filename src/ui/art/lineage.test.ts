@@ -87,3 +87,14 @@ it("keeps one tinted childhood crop before growing into the saved cut",()=>{
   expect(render(9,0)).not.toEqual(render(9,23));
   expect(render(3,23,0,true)).not.toContain('data-cut=');
 });
+
+it("fills the open temples of the waved cut only where the skull leaves a gap",()=>{
+  const roots=(face:number,age:number,hair=7)=>renderToStaticMarkup(createElement(Portrait,{
+    hero:{...sitter,identity:{...base,face,hair}},age
+  })).includes('data-layer="roots"');
+  expect(roots(7,27)).toBe(true);
+  expect(roots(15,27)).toBe(false);
+  expect(roots(47,19,23)).toBe(true);
+  expect(roots(7,8)).toBe(false);
+  expect(roots(7,19,6)).toBe(false);
+});

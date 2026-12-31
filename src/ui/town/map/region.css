@@ -1,0 +1,12 @@
+.region-map {clear:both;margin:.5rem 0;border-block:1px solid #88714d;overflow-wrap:anywhere}
+.region-map summary {cursor:pointer;color:#f3d59d;padding:.7rem .2rem;min-height:44px}
+.region-map select {display:block;width:100%;min-width:0;min-height:44px;margin:.25rem 0;font:inherit}
+.region-map p {margin:.5rem 0}
+.region-chart {display:block;width:100%;max-width:52rem;margin:0 auto .5rem;border-radius:.35rem}
+.region-chart [aria-hidden] {cursor:pointer}
+.region-chart g[aria-hidden]:hover rect {stroke:#91351d}
+.region-scroll {overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}
+.region-scroll .region-chart {min-width:37.5rem}
+.region-rivers {display:flex;flex-wrap:wrap;gap:.3rem;margin-block:.4rem}
+.region-rivers .btn {flex:1 1 9rem;min-height:44px;margin:0;color:#a4def1}
+.region-rivers [aria-pressed=true] {border-color:#efc578;text-decoration:underline}

@@ -125,3 +125,17 @@ export function ChildHair({face,age,tint}:{face:number;age:number;tint:string}){
     </g>
   </svg>;
 }
+
+// The waved sprite is open behind both temples. Fill beneath the locks
+// on the smaller juvenile skull and the narrow adult frame only.
+export function Hairline({face,age,tint}:{face:number;age:number;tint:string}){
+  const w=faceWidth(face);
+  const y=age<20?2:0;
+  return <svg className="face-part" data-layer="roots" aria-hidden="true" viewBox="0 0 96 96"
+    width="100%" height="100%" style={{filter:tint}} shapeRendering="crispEdges">
+    <g transform={`translate(48 ${y}) scale(${1+w/48} 1) translate(-48 0)`}>
+      <path fill="#54301e" d="M22 37L23 17L31 6L43 5L48 9L57 5L67 8L74 21L74 38L69 39L67 24Q62 13 51 14H42Q29 14 27 27L26 39Z"/>
+      <path fill="#784326" d="M24 23L28 13L36 9L44 12L35 13L30 16ZM55 11L63 9L70 17L72 27L67 18Z"/>
+    </g>
+  </svg>;
+}

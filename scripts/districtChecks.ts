@@ -40,6 +40,19 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
     for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const){
       await page.setViewportSize({width,height});
       const label=profile.name+" "+width;
+      if(profile.name==="trading"){
+        const region=page.locator(".live-map .region-map");
+        await region.locator("summary").press("Enter");
+        const selector=region.getByRole("combobox");
+        await selector.selectOption("village-1");
+        assert.match(await region.locator("p").innerText(),/Village/);
+        await region.locator(".region-rivers button").last().press("Enter");
+        assert.equal(await selector.inputValue(),"river-2");
+        await region.locator(".region-chart").getByText("Guild town",{exact:true}).tap();
+        assert.equal(await selector.inputValue(),"home");
+        await fits("Regional map "+label);
+        await region.locator("summary").press("Enter");
+      }
       await street.locator(".district-art").waitFor();
       await street.getByRole("button",{name:"Outer Ward",exact:true}).press("Enter");
       await street.getByText("Outer Ward homes",{exact:true}).waitFor();

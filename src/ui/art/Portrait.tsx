@@ -1,4 +1,4 @@
-import {Head,Fringe,ChildHair} from "./Lineage";
+import {Head,Fringe,ChildHair,Hairline} from "./Lineage";
 import {fitHead} from "../../sim/identity";
 import {createContext,useContext,Fragment} from "react";
 /**
@@ -218,6 +218,8 @@ export function Portrait({
         ? <Head key={layer} person={person} age={years}/> : person&&layer==="hair"&&!borrowed&&f.childCut
         ? <ChildHair key={layer} face={person.face} age={years} tint={tint}/> : (
         <Fragment key={shoulders?"shoulders":layer}>
+        {layer==="hair"&&cell===7&&person&&(years<20||person.face<8)&&
+          <Hairline face={person.face} age={years} tint={borrowed?HAIR[borrowed.colour]:tint}/>}
         <Part key={shoulders ? "shoulders" : layer} shoulders={shoulders} layer={layer} cell={cell} head={f.head}
           filter={layer==="hair" && borrowed ? HAIR[borrowed.colour] : layer === "hair" || layer === "beards" ? tint : undefined} />
         {layer==="hair"&&!borrowed&&person&&person.hair>=8&&<Fringe style={person.hair} tint={tint}/>}

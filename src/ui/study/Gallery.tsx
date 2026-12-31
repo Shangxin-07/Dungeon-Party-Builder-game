@@ -5,10 +5,16 @@ import {ix} from "../game";
 
 export function Gallery(){
   const [open,set]=useState(false),[age,years]=useState(27),[skin,tone]=useState(-1),[gear,equip]=useState("");
-  return <details onToggle={e=>set(e.currentTarget.open)} className="face-gallery">
+  const [backdrop,setBackdrop]=useState("normal");
+  return <details onToggle={e=>set(e.currentTarget.open)} className="face-gallery" data-backdrop={backdrop}>
     <summary>Family portrait workshop · 96 faces</summary>
     {open&&<>
       <label>Age {age} <input type="range" min={0} max={90} value={age} onChange={e=>years(+e.target.value)}/></label>{" "}
+      <label>Background <select value={backdrop} onChange={e=>setBackdrop(e.target.value)}>
+        <option value="normal">Normal</option>
+        <option value="lime">Light lime</option>
+        <option value="pink">Hypercolour pink</option>
+      </select></label>{" "}
       <label>Skin <select value={skin} onChange={e=>tone(+e.target.value)}>
         <option value={-1}>Natural range</option>
         {Array.from({length:12},(_,i)=><option key={i} value={i}>{i+1}</option>)}

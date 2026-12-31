@@ -58,6 +58,15 @@ export async function portraitChecks(page:Page,save:string){
   const heads=gallery.locator("[data-face]");
   await heads.first().waitFor();
   assert.equal(await heads.count(),96);
+  const background=gallery.getByRole("combobox",{name:"Background",exact:true});
+  const colours=()=>gallery.locator(".portrait").evaluateAll(nodes=>[...new Set(nodes.map(n=>getComputedStyle(n).backgroundColor))]);
+  const normal=await colours();
+  for(const [value,colour] of [["lime","rgb(192, 255, 0)"],["pink","rgb(255, 0, 183)"]] as const){
+    await background.selectOption(value);
+    assert.deepEqual(await colours(),[colour]);
+  }
+  await background.selectOption("normal");
+  assert.deepEqual(await colours(),normal);
   await gallery.getByRole("slider").fill("1");
   await gallery.locator('[data-age="0"]').first().waitFor();
   assert.equal(await gallery.locator('[data-layer="beards"]').count(),0);
@@ -70,6 +79,7 @@ export async function portraitChecks(page:Page,save:string){
   }
   await gallery.getByRole("slider").fill("9");
   await gallery.locator('[data-layer="fringe"]').first().waitFor();
+  assert.equal(await gallery.locator('[data-layer="roots"]').count(),12);
   assert.equal(await gallery.locator("[data-cut]").count(),0);
   await gallery.getByRole("slider").fill("90");
   await gallery.locator('[data-age="10"]').first().waitFor();

@@ -1,3 +1,4 @@
+import {RegionMap} from "./map/RegionMap";
 import {DistrictStreet} from "./map/DistrictStreet";
 import { CageLink } from "./Cage";
 import type { CageStatus } from "./cageStatus";
@@ -209,7 +210,10 @@ export function TownMap({ town, inline=false, hideDrawing=false }: { town: TownS
       </details>
     </>);
   const summary=sceneSummary(scene);
-  const street=<DistrictStreet town={town} hideArt={hideDrawing}/>;
+  const street=<>
+    {!scene.camp&&<RegionMap seed={town.regionSeed} hideArt={hideDrawing}/>}
+    <DistrictStreet town={town} hideArt={hideDrawing}/>
+  </>;
   const directory=!scene.camp ? <ServiceList buildings={scene.buildings}/> : <details className="map-directory">
     <summary>All buildings and levels</summary>
     {scene.buildings.map(b=><button className="btn" key={b.def.id} onClick={openBuilding(b)}>
