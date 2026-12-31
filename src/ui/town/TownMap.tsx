@@ -211,7 +211,7 @@ export function TownMap({ town, inline=false, hideDrawing=false }: { town: TownS
     </>);
   const summary=sceneSummary(scene);
   const street=<>
-    {!scene.camp&&<RegionMap day={town.day} seed={town.regionSeed} hideArt={hideDrawing}/>}
+    {!scene.camp&&<RegionMap town={town} hideArt={hideDrawing}/>}
     <DistrictStreet town={town} hideArt={hideDrawing}/>
   </>;
   const directory=!scene.camp ? <ServiceList buildings={scene.buildings}/> : <details className="map-directory">

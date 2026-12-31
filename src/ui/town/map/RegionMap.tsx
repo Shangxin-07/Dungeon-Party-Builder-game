@@ -1,3 +1,5 @@
+import {VillageArt,VillageList,VillageReport} from "./Villages";
+import {villages,livelihoods,type Village,type GuildStock} from "../../../sim/town/villages";
 import {Roads,Travel,useTravel} from "./Travel";
 import {roadNetwork} from "../../../sim/town/roads";
 import type {ReactNode} from "react";
@@ -32,12 +34,7 @@ function SymbolArt({kind}:{kind:Landmark["kind"]}){
     <path fill="#4d352a" d="M-6 17V8Q0-2 6 8V17ZM-19-3H-14V5H-19ZM14-3H19V5H14Z"/>
     <path fill="#a13923" d="M0-4V-30L17-25L0-19"/>
   </g>;
-  return <>{[[-13,-2],[14,-5],[1,9]].map(([x,y],i)=>
-    <g key={i} transform={`translate(${x} ${y})`}>
-      <path fill="#f8d994" d="M-13-5H13V11H-13Z"/>
-      <path fill="#9d4228" d="M-17-4L-6-16H7L17-4Z"/>
-      <path fill="#60452e" d="M-5 11V2H0V11ZM5 1H9V5H5Z"/>
-    </g>)}</>;
+  return null;
 }
 
 function direction({x,y}:Point){
@@ -46,7 +43,7 @@ function direction({x,y}:Point){
   return ns+ew||"centre";
 }
 
-export function Chart({sites,rivers,selected,pick,children}:ReturnType<typeof regionV1>&{children?:ReactNode;selected:string;pick:(id:string)=>void}){
+export function Chart({sites,rivers,selected,pick,children,places}:ReturnType<typeof regionV1>&{places:Map<string,Village>;children?:ReactNode;selected:string;pick:(id:string)=>void}){
   return <svg className="region-chart" viewBox="0 0 600 336" role="group" aria-label="Regional map, north at the top">
     <rect width="600" height="336" fill="#d9bd84"/>
     <g fill="#948f52" opacity=".32">
@@ -69,7 +66,7 @@ export function Chart({sites,rivers,selected,pick,children}:ReturnType<typeof re
       <rect x="-54" y="-43" width="108" height="88" rx="10" fill="transparent" stroke="none"/>
       <ellipse cy="16" rx="32" ry="6" fill="#685031" opacity=".37" stroke="none"/>
       <circle r="29" cy="-3" fill={selected===s.id?"#ffebaa":"#c7b17a"} stroke={selected===s.id?"#91351d":"none"} strokeWidth="3"/>
-      <SymbolArt kind={s.kind}/>
+      {s.kind==="Village"?<VillageArt kind={places.get(s.id)!.kind}/>:<SymbolArt kind={s.kind}/>}
       <text x="-35" y="-33" fontSize="11" textAnchor="middle" fill="#674525" stroke="none">
         {"ABCDE"[Math.floor(s.x/120)]}{1+Math.floor(s.y/112)}
       </text>
@@ -93,12 +90,16 @@ function describe(place:Landmark|River,main:string){
   return "Sector "+column+(1+Math.floor(place.y/112))+", "+direction(place)+" of the guild.";
 }
 
-type AtlasProps={seed:number;hideArt:boolean;day:number};
-function Atlas({seed,hideArt,day}:AtlasProps){
+type AtlasProps={hideArt:boolean;town:GuildStock & {day:number;regionSeed:number}};
+function Atlas({town,hideArt}:AtlasProps){
+  const {day,regionSeed:seed}=town;
   const {sites,rivers}=useMemo(()=>regionV1(seed),[seed]);
   const [selected,pick]=useState("home");
   const all=[...sites,...rivers];
   const place=all.find(s=>s.id===selected)!;
+  const neighbours=useMemo(()=>villages({sites,rivers}),[sites,rivers]);
+  const places=new Map(neighbours.map(v=>[v.site.id,v]));
+  const village=places.get(selected);
   const roads=useMemo(()=>roadNetwork({sites,rivers}),[sites,rivers]);
   const plan=useTravel(roads,place.kind==="River"?"home":selected,day);
   const viewport=useRef<HTMLDivElement>(null);
@@ -110,7 +111,7 @@ function Atlas({seed,hideArt,day}:AtlasProps){
   },[place,hideArt]);
   return <>
     {!hideArt&&<div ref={viewport} className="region-scroll">
-      <Chart sites={sites} rivers={rivers} selected={selected} pick={pick}>
+      <Chart places={places} sites={sites} rivers={rivers} selected={selected} pick={pick}>
         <Roads roads={roads} departure={plan.departure} journey={plan.journey}/>
       </Chart>
     </div>}
@@ -119,20 +120,23 @@ function Atlas({seed,hideArt,day}:AtlasProps){
       <button type="button" className="btn small" key={r.id} aria-pressed={r.id===selected}
         onClick={()=>pick(r.id)}>{r.name} · River</button>)}</div>
     <label>Find a place <select value={selected} onChange={e=>pick(e.target.value)}>
-      {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind}</option>)}
+      {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind==="Village"?livelihoods[places.get(s.id)!.kind].title:s.kind}</option>)}
     </select></label>
     <p aria-live="polite"><strong>{place.name} · {place.kind}</strong> · {describe(place,rivers[0]!.name)}</p>
-    {place.kind==="Guild"?<p>Choose a destination to preview travel. Winter closes passes and spring floods close fords.</p>:
+    {place.kind!=="Guild"&&<button className="btn small" onClick={()=>pick("home")}>Compare villages</button>}
+    {village&&plan.journey&&<VillageReport v={village} stock={town} day={day} arrival={plan.journey.arrival}/>}
+    {place.kind==="Guild"?<><p>Choose a destination to preview travel. Winter closes passes and spring floods close fords.</p>
+      <VillageList places={neighbours} day={day} stock={town} pick={pick}/></>:
       place.kind==="River"?<ul>{roads.filter(r=>r.crossing?.river.id===selected).map(r=>
         <li key={r.id}>{r.a.name} ↔ {r.b.name} · {r.crossing!.kind==="Bridge"?"Bridge":"Ford · Closed in spring"}</li>)}</ul>:
       <Travel plan={plan} day={day}/>}
   </>;
 }
 
-export function RegionMap({seed,hideArt,day}:AtlasProps){
+export function RegionMap(props:AtlasProps){
   const [open,setOpen]=useState(false);
   return <details className="region-map" onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary>Regional map · Beyond the guild</summary>
-    {open&&<Atlas day={day} key={seed} seed={seed} hideArt={hideArt}/>}
+    {open&&<Atlas key={props.town.regionSeed} {...props}/>}
   </details>;
 }

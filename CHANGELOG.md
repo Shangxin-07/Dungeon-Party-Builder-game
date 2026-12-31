@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.136–140 · Five neighbours
+
+- Open Town → Regional map and select Guild town to compare all five villages. Look for the sailboat, stronghold, logging camp, hospice and windmill.
+- Pick a village to meet its local contact and see what it produces, what it needs and why. Supplies and requests change with the seasons.
+- Try different departure dates or avoid fords. The village report uses your expected arrival date and shows any shortfall against the guild’s current stores. Planning keeps all supplies in place.
+
 ## M14.131–135 · Roads and mountain passes
 
 - Choose a landmark on the regional map to trace a journey from Guild town. The itinerary lists each stop, travel days, waits and the expected arrival date.

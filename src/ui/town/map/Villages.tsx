@@ -1,0 +1,77 @@
+import {livelihoods,villageReport,type GuildStock,type Village,type VillageKind} from "../../../sim/town/villages";
+import {datedDay} from "../../../sim/town/year";
+import {ix} from "../../game";
+
+function goods(id:string,n:number){
+  return n+" "+(id==="food"?"food":ix.item(id).name.toLowerCase());
+}
+
+export function VillageList({places,day,stock,pick}:{
+  places:Village[];day:number;stock:GuildStock;pick:(id:string)=>void;
+}){
+  return <section className="village-list" aria-label="Compare villages">
+    <strong>Village reports today · {datedDay(day)}</strong>
+    {places.map(v=>{
+      const r=villageReport(v,day,stock);
+      return <button key={v.site.id} className="btn" onClick={()=>pick(v.site.id)}>
+        <b>{v.site.name} · {livelihoods[v.kind].title}</b>
+        <span>Surplus · {goods(r.goods,r.surplus)}</span>
+        <span>Needs · {goods(r.need,r.amount)}</span>
+      </button>;
+    })}
+  </section>;
+}
+
+export function VillageReport({v,day,arrival,stock}:{v:Village;day:number;arrival:number;stock:GuildStock}){
+  const work=livelihoods[v.kind];
+  const now=villageReport(v,day,stock),r=villageReport(v,arrival,stock);
+  return <section className="village-report" aria-label="Village report" aria-live="polite">
+    <strong>{work.title} · {v.near?"Local landmark · "+v.near:"Grain fields and mill"}</strong>
+    <div>On arrival · {r.season} · {datedDay(arrival)}</div>
+    {now.season!==r.season&&<div>Today · {now.season} · Surplus {goods(now.goods,now.surplus)} · Needs {goods(now.need,now.amount)}</div>}
+    <div className="village-goods">
+      <b>Surplus · {goods(r.goods,r.surplus)}</b>
+      <b>Needs · {goods(r.need,r.amount)}</b>
+    </div>
+    <div>“{r.reason}” — {v.contact}, {work.keeper.toLowerCase()}</div>
+    <div>Guild stores today · {goods(r.need,r.held)} · {r.short?<span className="warn">Short by {r.short}</span>:"Enough in store"}</div>
+    <small>Seasonal estimate only. No goods are reserved or exchanged.</small>
+  </section>;
+}
+
+export function VillageArt({kind}:{kind:VillageKind}){
+  if(kind==="fishing")return <g>
+    <path fill="#4e899a" d="M-33 10Q-20 4-5 10T32 9L25 18H-25Z"/>
+    <path fill="#ad693f" d="M-28 5H24L16 13H-19Z"/>
+    <path strokeWidth="2.5" d="M-5 6V-28"/>
+    <path fill="#fff0bd" d="M-2-25L21 1H-2ZM-9-18V1H-24Z"/>
+    <path fill="#ba422b" d="M-5-29L9-26L-5-22Z"/>
+  </g>;
+  if(kind==="stronghold")return <g fill="#887b70">
+    <path fill="#64564b" d="M-31 18L-13-9L0-25L31 18Z"/>
+    <path d="M-24 15V-17H-19V-12H-14V-17H-9V-5H9V-17H14V-12H19V-17H24V15Z"/>
+    <path fill="#332d29" d="M-6 15V7A6 6 0 0 1 6 7V15ZM-19-7H-15V2H-19ZM15-7H19V2H15Z"/>
+    <path stroke="#d3c5a3" d="M-22 7H-12M12 7H22"/>
+  </g>;
+  if(kind==="logging")return <g>
+    {[-14,4,18].map(x=><path key={x} transform={`translate(${x} 0)`} fill="#39644c" d="M0-24L-10-6H-6L-14 6H14L6-6H10Z"/>)}
+    {[0,10].map(y=><g key={y} transform={`translate(${y-6} ${y+2})`}>
+      <rect x="-17" y="-5" width="34" height="10" fill="#90522e"/>
+      <circle cx="17" r="5" fill="#ffd19a"/>
+    </g>)}
+  </g>;
+  if(kind==="hospice")return <g>
+    <path fill="#f4dfb3" d="M-23-2H23V16H-23Z"/>
+    <path fill="#477575" d="M-28-1L-16-14H16L28-1Z"/>
+    <path fill="#f4dfb3" d="M-10 16V-12L0-24L10-12V16Z"/>
+    <path fill="#764732" d="M-4 16V9Q0 1 4 9V16Z"/>
+    <path stroke="#497054" strokeWidth="4" d="M0-13V0M-6-7H6"/>
+  </g>;
+  return <g>
+    <path fill="#dba449" d="M-34 9L-10-2H25L35 10L7 20Z"/>
+    <path d="M-20 12L2 1M-6 16L14 4M8 18L27 7"/>
+    <path fill="#fae3b0" d="M-15 12L-10-12H10L15 12Z"/>
+    <path fill="#9d4228" d="M-15-10L0-23L15-10Z"/>
+    {[0,90,180,270].map(a=><path key={a} transform={`translate(0 -7) rotate(${a+30})`} fill="#fff0c4" d="M0 0V-21H6V-7Z"/>)}
+  </g>;
+}
