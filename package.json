@@ -23,7 +23,8 @@
     "days": "tsx scripts/days.ts",
     "test:families": "node --import tsx scripts/familyYears.ts",
     "test:campaign": "npm run build && node --import tsx scripts/longCampaign.ts",
-    "test:layout": "node --import tsx scripts/layout.ts"
+    "test:layout": "node --import tsx scripts/layout.ts",
+    "test:generations": "node --import tsx scripts/familyYears.ts --generations"
   },
   "dependencies": {
     "fflate": "^0.8.4",

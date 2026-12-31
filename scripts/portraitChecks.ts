@@ -61,6 +61,16 @@ export async function portraitChecks(page:Page,save:string){
   await gallery.getByRole("slider").fill("1");
   await gallery.locator('[data-age="0"]').first().waitFor();
   assert.equal(await gallery.locator('[data-layer="beards"]').count(),0);
+  for(const [age,cut] of [["3","crop"],["6","crop"],["8","growing"]] as const){
+    await gallery.getByRole("slider").fill(age);
+    const hair=gallery.locator('[data-cut="'+cut+'"]');
+    await hair.first().waitFor();
+    assert.equal(await hair.count(),96);
+    assert.equal(await gallery.locator('[data-layer="fringe"]').count(),0);
+  }
+  await gallery.getByRole("slider").fill("9");
+  await gallery.locator('[data-layer="fringe"]').first().waitFor();
+  assert.equal(await gallery.locator("[data-cut]").count(),0);
   await gallery.getByRole("slider").fill("90");
   await gallery.locator('[data-age="10"]').first().waitFor();
   await gallery.getByRole("combobox",{name:"Kit",exact:true}).selectOption("fighter");

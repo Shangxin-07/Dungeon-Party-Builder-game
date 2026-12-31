@@ -1,4 +1,4 @@
-import {Head,Fringe} from "./Lineage";
+import {Head,Fringe,ChildHair} from "./Lineage";
 import {fitHead} from "../../sim/identity";
 import {createContext,useContext,Fragment} from "react";
 /**
@@ -51,6 +51,7 @@ export const HAIR = {
 export interface Face {
   head: number;
   hair?: number;
+  childCut?: boolean;
   beard?: number;
   extra?: number;
   hat?: number;
@@ -95,6 +96,7 @@ export function portraitAt(hero:Sitter,age:number,risen=false){
   f.head=fitHead(p.face);
   f.colour=(Object.keys(HAIR) as Face["colour"][])[p.dye]!;
   f.hair=p.hair%8;
+  if(age>=2&&age<9)f.childCut=true;
   if(age<18||p.sex==="female")delete f.beard;
   if(age<15){delete f.extra;delete f.hat;}
   if(age<2)delete f.hair;
@@ -213,7 +215,8 @@ export function Portrait({
       title={donor ? hero.name+" has "+donor.name+"’s hair" : frame ? `${hero.name} (${frame.name})` : undefined}
     >
       {portraitLayers(f).map(({ layer, cell, shoulders }) => person&&layer==="heads"
-        ? <Head key={layer} person={person} age={years}/> : (
+        ? <Head key={layer} person={person} age={years}/> : person&&layer==="hair"&&!borrowed&&f.childCut
+        ? <ChildHair key={layer} face={person.face} age={years} tint={tint}/> : (
         <Fragment key={shoulders?"shoulders":layer}>
         <Part key={shoulders ? "shoulders" : layer} shoulders={shoulders} layer={layer} cell={cell} head={f.head}
           filter={layer==="hair" && borrowed ? HAIR[borrowed.colour] : layer === "hair" || layer === "beards" ? tint : undefined} />

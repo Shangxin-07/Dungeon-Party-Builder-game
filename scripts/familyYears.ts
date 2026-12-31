@@ -1,4 +1,9 @@
-/** Ten years per policy. npm run test:families [-- mended|bound [grant|defer|miss]] */
+/** test:families runs ten years per policy. test:generations follows the same
+ * child for twenty years, granting leave by default. Both accept an ending
+ * (mended or bound) followed by an optional policy (grant, defer or miss). */
+import {hire} from "../src/sim/town/roster";
+import {toggleParty} from "../src/sim/town/parties";
+import {writeWill} from "../src/sim/town/wills";
 import assert from "node:assert/strict";
 import {campaignNames} from "../src/content/names";
 import {exportSave,importSave} from "../src/sim/save";
@@ -8,6 +13,7 @@ import {repair} from "../src/sim/town/buildings";
 import {buyFood,foodOrder,supplies} from "../src/sim/town/folk";
 import {familyTree} from "../src/sim/town/familyTree";
 import {portraitPicker} from "../src/sim/portrait";
+import {pageantMemory} from "../src/sim/town/pageant";
 import {inviteAdult} from "../src/sim/town/generations";
 import {defer,grant,pendingLeave,type Need} from "../src/sim/town/leave";
 import {pageant,storyKey} from "../src/sim/town/leaveStories";
@@ -17,6 +23,7 @@ import {DAYS_PER_YEAR} from "../src/sim/town/year";
 import {ix} from "../src/ui/game";
 import {timeFixture} from "./timeFixture";
 
+const generations=process.argv[2]==="--generations";
 const save=(t:TownState)=>exportSave(t,new Date(0));
 const ways=["mended","bound"] as const;
 const policies=["grant","defer","miss"] as const;
@@ -26,7 +33,7 @@ type Policy=typeof policies[number];
 // Leave ages, names, all subsequent scheduling and the clock to the game.
 function opening(way:typeof ways[number]){
   const t=addParty(ix,timeFixture(way));
-  t.gold=500000;
+  t.gold=generations?2_000_000:500_000;
   Object.assign(t.buildings,{"guild-hall":2,tavern:2,palisade:5,watchtower:5});
   for(const h of t.roster){
     t.records[h.id]!.trips=6;
@@ -80,7 +87,9 @@ function run(way:typeof ways[number],policy:Policy,{raw,id,kid}:ReturnType<typeo
   let trips=0,unpaid=0,expenses=0,wages=0,repairs=0;
   const decisions=[];
   const recorded=new Set<number>();
-  for(let i=0;i<10*DAYS_PER_YEAR;i++){
+  const years=generations?20:10;
+  let signed="",firstTrip=0;
+  for(let i=0;i<years*DAYS_PER_YEAR;i++){
     assert(!t.closed,"Guild closed on day "+t.day);
     t=settleByRule(ix,t,"sell");
     for(const h of t.roster)if(h.raiseAsk&&!h.raiseAsk.deferred)t=answerRaise(ix,t,h.id,true);
@@ -98,7 +107,27 @@ function run(way:typeof ways[number],policy:Policy,{raw,id,kid}:ReturnType<typeo
       t=grant(t,q.id,q.kind);
     }
     if(!foodOrder(ix,t).block&&(supplies(ix,t).shortage??Infinity)<=t.day+1)t=buyFood(ix,t);
-    if(way==="bound"&&i%28===0&&t.party.length===4&&!pendingLeave(t).length&&!cantLaunch(ix,t)){
+    if(generations&&i===10*DAYS_PER_YEAR){
+      t=hire(ix,inviteAdult(ix,t,kid),kid);
+      const recruit=t.roster.find(h=>h.id===kid)!;
+      signed=recruit.roots!.memory;
+      assert.deepEqual(recruit.identity,t.people![kid]!.identity);
+      assert.equal(Object.values(recruit.practice??{})[0],10);
+      assert.equal(t.people![kid]!.joined,t.day);
+      t=importSave(ix,save(t));
+    }
+    if(signed&&!t.records[id]!.will)t=writeWill(t,id,kid);
+    const send=way==="bound"?i%28===0:!!signed&&!firstTrip;
+    // Leave removes heroes from the selected party. Reassemble the crew
+    // when everyone is back, including the new hire, before checking launch.
+    if(send&&signed&&!t.outings.length&&!t.personal?.away.length){
+      for(const h of t.roster)if(!t.party.includes(h.id))t=toggleParty(ix,t,h.id);
+    }
+    if(send&&t.party.length===(signed?5:4)&&!pendingLeave(t).length&&!cantLaunch(ix,t)){
+      if(signed&&!firstTrip){
+        assert(t.party.includes(id)&&t.party.includes(kid));
+        firstTrip=t.day;
+      }
       t=launch(ix,t,campaignNames);
       trips++;
     }
@@ -120,6 +149,12 @@ function run(way:typeof ways[number],policy:Policy,{raw,id,kid}:ReturnType<typeo
       assert.equal(t.day,first+i+1);
       assert.equal(t.people![kid]!.name,name);
       assert.equal(t.people![kid]!.life!.born,born);
+      if(signed){
+        const hero=t.roster.find(h=>h.id===kid)!;
+        assert.equal(hero.roots?.memory,signed);
+        assert.deepEqual(hero.identity,t.people![kid]!.identity);
+        assert.equal(t.records[id]!.will?.primary.id,kid);
+      }
       assert.equal(save(t)===before,true,"Yearly round trip on day "+t.day);
     }
   }
@@ -127,8 +162,8 @@ function run(way:typeof ways[number],policy:Policy,{raw,id,kid}:ReturnType<typeo
   const arc=visits(t,id).filter(v=>v.personId===kid&&storyKey(v)==="pageant-tree");
   const events=arc.map(v=>({day:v.day,key:v.follow?.event??(v.encore?"encore":"pageant"),result:v.outcome,delay:v.deferred,back:v.returned,letter:v.letterDay}));
   assert.equal(p.school?.qualified,born+18*DAYS_PER_YEAR);
-  const applicant=inviteAdult(ix,t,kid).recruits.find(h=>h.id===kid)!;
-  assert.equal(Object.values(applicant.practice??{})[0],10);
+  const applicant=generations?t.roster.find(h=>h.id===kid)!:inviteAdult(ix,t,kid).recruits.find(h=>h.id===kid)!;
+  if(!generations)assert.equal(Object.values(applicant.practice??{})[0],10);
   const memory=applicant.roots?.memory;
   assert(p.parent&&p.resemblance&&p.parent===p.resemblance.parent);
   assert.equal(applicant.portraitVariant,p.resemblance.variant);
@@ -156,18 +191,30 @@ function run(way:typeof ways[number],policy:Policy,{raw,id,kid}:ReturnType<typeo
   assert(memory.includes("Work got in the way")===(policy==="miss"));
   assert.equal(unpaid,0);
   assert(t.visitArchive?.byHero[id]?.some(v=>v.personId===kid&&v.day===first));
-  assert(way==="mended"?trips===0:trips>0);
+  if(generations){
+    assert(firstTrip&&t.records[kid]!.trips>0);
+    assert.equal(t.records[id]!.will?.primary.id,kid);
+    assert.equal(signed,memory);
+    assert(memory.includes(pageantMemory(arc[0]!.path??0,applicant.roots!.name,policy==="miss",policy==="defer")));
+    assert.equal(t.roster.filter(h=>h.id===kid).length,1);
+    assert.equal(applicant.roots!.sponsor,id);
+    assert.equal(applicant.civilian!.born,born);
+    assert.deepEqual(applicant.identity,p.identity);
+    assert.equal(inviteAdult(ix,t,kid),t);
+  }else assert(way==="mended"?trips===0:trips>0);
   const stats=repetition(t);
-  assert.equal(stats.households,4);
-  console.log(JSON.stringify({way,policy,first,last:t.day,name,born,care:p.care,apprentice:p.apprentice,application:p.application,
+  if(!generations)assert.equal(stats.households,4);
+  console.log(JSON.stringify({way,policy,first,joined:p.joined,firstTrip,childTrips:t.records[kid]?.trips,will:t.records[id]?.will,last:t.day,name,born,care:p.care,apprentice:p.apprentice,application:p.application,
     events,decisions,memory,heroes:t.roster.length,dead:t.memorial.length,exits:t.companions.exits?.length??0,trips,unpaid,expenses,wages,repairs,gold:t.gold,
     overruns:(t.wallRecord?.Overrun??0)-openingOverruns,raids:(t.career?.raids??0)-openingRaids,damage:(t.wallRecord?.damaged??0)-openingDamage,losses:t.civilianLosses?.length??0,bytes:Buffer.byteLength(save(t)),...stats}));
 }
 
-assert(!process.argv[2]||ways.some(way=>way===process.argv[2]),"Choose mended or bound");
-assert(!process.argv[3]||policies.some(policy=>policy===process.argv[3]),"Choose grant, defer or miss");
+const [ending,choice]=process.argv.slice(generations?3:2);
+assert(!ending||ways.some(way=>way===ending),"Choose mended or bound");
+assert(!choice||policies.some(policy=>policy===choice),"Choose grant, defer or miss");
 for(const way of ways){
-  if(process.argv[2]&&process.argv[2]!==way)continue;
+  if(ending&&ending!==way)continue;
   const start=opening(way);
-  for(const policy of policies)if(!process.argv[3]||process.argv[3]===policy)run(way,policy,start);
+  const selected=choice??(generations?"grant":undefined);
+  for(const policy of policies)if(!selected||selected===policy)run(way,policy,start);
 }

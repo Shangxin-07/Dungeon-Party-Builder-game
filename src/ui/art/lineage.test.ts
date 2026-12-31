@@ -67,3 +67,23 @@ it("grows the jaw and chin gradually through the adult portrait switch",()=>{
     expect(shape(30)).toEqual(previous);
   }
 });
+
+it("keeps one tinted childhood crop before growing into the saved cut",()=>{
+  const render=(age:number,hair:number,dye=0,legacy=false)=>{
+    const hero={...sitter,identity:{...base,hair,dye,legacy}};
+    return renderToStaticMarkup(createElement(Portrait,{hero,age}));
+  };
+  expect(render(1,23)).not.toContain('data-layer="hair"');
+  for(const age of [2,3,6,7,8]){
+    const html=render(age,0);
+    expect(html).toContain(age<7?'data-cut="crop"':'data-cut="growing"');
+    expect(html).not.toContain('data-layer="fringe"');
+    expect(render(age,23)).toEqual(html);
+    expect(render(age,23,1)).not.toEqual(html);
+  }
+  expect(render(7,23)).not.toEqual(render(8,23));
+  expect(render(9,23)).not.toContain('data-cut=');
+  expect(render(9,23)).toContain('data-layer="fringe"');
+  expect(render(9,0)).not.toEqual(render(9,23));
+  expect(render(3,23,0,true)).not.toContain('data-cut=');
+});
