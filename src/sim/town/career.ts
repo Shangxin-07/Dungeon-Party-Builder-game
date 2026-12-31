@@ -23,6 +23,7 @@ import {startFloor,tripDays} from "../expedition/clock";
 import {forwardCamp} from "./digging";
 import { openPosts, postWorkers, postFolk, routeDays, usualDays, usualHours, awaySet, defence, fitForPost, forecast, forecastWords, haggler, maxHp, nextCommand, rosterSize, sellPrice } from "./read";
 import { makeHero } from "./start";
+import { hirePrice } from "./roster";
 import { newRecord, TownError, type TownState } from "./state";
 
 export function dutyChanges(ix:Index,t:TownState){
@@ -45,7 +46,8 @@ export function insolvency(ix: Index, t: TownState) {
       t.roster.some(h => !h.porter) || t.gold >= ix.lib.town.hireCost) return;
   const bonus = haggler(ix, t).bonus;
   const stores = t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus,t), 0);
-  const short = ix.lib.town.hireCost - stores - t.gold;
+  const fee = Math.min(ix.lib.town.hireCost, ...t.recruits.map(h => hirePrice(ix,t,h)));
+  const short = fee - stores - t.gold;
   if (short <= 0) return;
   return { stores, short, available: t.volunteersDay === undefined && rosterSize(ix,t) - t.roster.length >= 2 };
 }

@@ -23,6 +23,13 @@ export function Farewell({card}:{card:ExitCard}) {
     <div>{ix.cls(card.hero.classId).name} · Level {card.hero.level} · {card.trips} expeditions</div>
     {card.joined!=null && <div>Served from day {card.joined} to day {card.day}</div>}
     <div>Took {card.gear.map(id=>ix.item(id).name).join(", ")||"no equipment"}</div>
+    {card.banner&&<div>
+      Day {card.banner.joined} · Signed with {card.banner.name} under {card.banner.leader}.
+      {card.banner.report?<div>Day {card.banner.back} · {card.banner.report}</div>:
+        <div>First assignment · day {card.banner.left} to {card.banner.back}</div>}
+      {card.letter==="rejoined"?"Rejoined our guild.":card.letter==="closed"?"Stayed with the other guild.":
+        card.letter==="return"?"Return invitation in Decisions.":null}
+    </div>}
     {card.closest && <div>Closest companion · {card.closest}</div>}
     {!!card.affected.length && <div className="warn">−1 trust in you · {card.affected.join(", ")}</div>}
   </div>;
@@ -46,7 +53,10 @@ export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requ
       <p>Guild culture · <strong>{culture(town)}</strong></p>
       <p>Time for people and your reputation shape whether former members want to return.</p>
       <strong>Guild master reputation · {town.leadership?.score??0} / 10</strong>
-      <p>At +2 or −2, new members arrive with +1 or −1 trust. Close companions pass on news of your decisions.</p>
+      <p>At +2 or higher, adventurers start with +1 trust and take one gold off ordinary signing fees per reputation point.
+        At −2 or lower, they start with −1 trust and trained applicants ask for one extra gold per point below zero.</p>
+      <p>Former members may take another banner at reputation −2 or lower, trust −3 or lower, or under Orders above all.
+        After a first job they can rejoin at reputation 0 or higher. Keep promises or complete community projects to rebuild your reputation.</p>
       <p>Community projects · {town.leadership?.projects?.length??0} · +{Math.min(4,town.leadership?.projects?.length??0)} starting morale</p>
       {town.leadership?.history.map((x,i)=><section key={i}>Day {x.day} · {x.text} ({x.delta>0?"+":""}{x.delta})</section>)}
     </>:tab==="Personal goals" ? <>
@@ -82,7 +92,7 @@ export function GuildBook({town,requests,close,act}:{town:TownState;act:Act;requ
     tab==="Decisions" ? decisions.length ? [...decisions].reverse().map((d,i)=>
       <section key={i}><strong>Day {d.day} · {d.name}</strong><div>{d.text}</div></section>):<p>No decisions yet.</p>:
     <>
-    {[...(town.companions.exits??[])].reverse().map(c=><details key={c.hero.id}>
+    {[...(town.companions.exits??[])].reverse().map(c=><details key={c.hero.id+"-"+c.day}>
       <summary>Day {c.day} · {c.hero.name} resigned</summary>
       <Portrait hero={c.hero} size={96}/><p>{c.words}</p><Farewell card={c}/>
     </details>)}

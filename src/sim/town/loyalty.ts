@@ -27,7 +27,8 @@ export type Opinion = {
   history:{day:number; amount:number; reason:string}[];
 };
 export type ExitCard = {
-  letter?: "rival"|"return"|"rejoined"|"closed";
+  banner?:import("./rivalService").Banner;
+  letter?: "rival"|"filed"|"return"|"rejoined"|"closed";
   day:number; hero:Hero; reason:string; words:string; gear:string[];
   affected:string[]; closest?:string; joined?:number; trips:number;
 };
@@ -129,7 +130,9 @@ export function farewell(t:TownState,leaver:Hero,dismissed=false) {
       reason:broken?"Broken promise to travel with "+broken.name+(broken.target?" to floor "+broken.target+" or deeper":""):"Morale reached zero",
       gear:Object.values(leaver.equipment).filter((x):x is string=>!!x),affected,
       closest:voice && t.roster.find(h=>h.id===voice.who)?.name,joined:service?.joined,trips:service?.trips??0};
-    t.companions.exits=[...(t.companions.exits??[]),card].slice(-16);
+    // Never evict an unanswered invitation or a crew still due back.
+    const exits=[...(t.companions.exits??[]),card];
+    t.companions.exits=exits.filter((e,i)=>i>=exits.length-16||e.letter!=="closed"&&e.letter!=="rejoined");
   }
   if(voice) t.companions.farewells=[...notices,voice].slice(-16);
 }

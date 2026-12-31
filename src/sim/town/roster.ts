@@ -1,6 +1,6 @@
 import {eligible,signAdult} from "./generations";
 import {syncFamilies} from "./origins";
-import {firstImpression} from "./leadership";
+import {firstImpression,recruitTerms} from "./leadership";
 import { welcomeGuest } from "./evenings";
 import { leaveGuild, tidyWork } from "./leaving";
 import { farewell } from "./loyalty";
@@ -42,7 +42,8 @@ export function hirePrice(ix: Index, town: TownState, recruit: Hero): number {
     : [...EQUIP_SLOTS.map((s) => recruit.equipment[s]), ...recruit.pack]
         .filter((id): id is string => !!id)
         .reduce((s, id) => s + ix.item(id).value, 0);
-  return Math.max(0,ix.lib.town.hireCost + kit - (town.evenings?.visitor?.hero.id===recruit.id?20:0));
+  const {feeDelta}=recruitTerms(town,recruit);
+  return Math.max(0,ix.lib.town.hireCost + feeDelta - (town.evenings?.visitor?.hero.id===recruit.id?20:0)) + kit;
 }
 
 /**

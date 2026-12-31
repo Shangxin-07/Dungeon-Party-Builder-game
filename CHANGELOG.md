@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.156–160 · Under another banner
+
+- Check each applicant’s signing fee and starting trust. At +2 reputation or higher, ordinary adventurers give you a discount. At −2 or lower, trained applicants ask for extra gold. Beginners always remain available at the standard fee or less.
+- A week after resigning, a former member may write from a neighbouring guild. Look under its banner on the Regional map to see when they set out and when to expect them back.
+- File the first postcard without losing the next letter. After their first assignment, read what happened and decide whether to welcome them back. A rival veteran needs a free roster place and reputation of at least zero. You can leave the invitation open.
+- Returning heroes keep their equipment, pay, relationships and memories. If they still distrust you enough to resign, you have a fresh fortnight to make things right.
+
 ## M14.151–155 · Three guilds beyond the gate
 
 - Open Town → Regional map and look for three shields. Each marks another guild’s hall. Expand a banner to meet the leader and read how the guild began.

@@ -1,3 +1,4 @@
+import type {TownState} from "../../../sim/town/state";
 import {regionalGuilds,type RegionalGuild} from "../../../sim/town/regionalGuilds";
 import {Badge,Guilds} from "./Guilds";
 import {VillageArt,VillageList,VillageReport} from "./Villages";
@@ -95,7 +96,7 @@ function describe(place:Landmark|River,main:string){
   return "Sector "+column+(1+Math.floor(place.y/112))+", "+direction(place)+" of the guild.";
 }
 
-type AtlasProps={hideArt:boolean;town:GuildStock & {day:number;regionSeed:number;overland?:RoadBook}};
+type AtlasProps={hideArt:boolean;town:GuildStock & {day:number;regionSeed:number;overland?:RoadBook;companions?:TownState["companions"]}};
 function Atlas({town,hideArt}:AtlasProps){
   const {day,regionSeed:seed}=town;
   const {sites,rivers}=useMemo(()=>regionV1(seed),[seed]);
@@ -132,7 +133,7 @@ function Atlas({town,hideArt}:AtlasProps){
       {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind==="Village"?livelihoods[places.get(s.id)!.kind].title:s.kind}{visits.some(v=>v.destination===s.id)?" · Visited":""}</option>)}
     </select></label>
     <p aria-live="polite"><strong>{place.name} · {place.kind}</strong> · {describe(place,rivers[0]!.name)}</p>
-    <Guilds guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
+    <Guilds exits={town.companions?.exits} guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
     {visit&&<section aria-label="Guild visits">
       <strong>{assignments[visit.job].title} · Last return on day {visit.back}</strong>
       {visit.job==="survey"&&<>

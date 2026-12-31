@@ -19,7 +19,7 @@ import { Badge, Mix } from "./Alignment";
 import { filedReadiness } from "./advice";
 import { crewCapacity, crewLine, joining, trained } from "./rotation";
 import { fillVacancy, openings, recruitmentBlock, vacancies } from "./crewPlan";
-import { RecruitPersonality } from "./Recruits";
+import { ApplicantStanding, RecruitPersonality } from "./Recruits";
 import type { Act } from "./shared";
 
 type Props={town:TownState;act:Act};
@@ -193,6 +193,7 @@ function Signing({town:t,name,recruit:h,role,sign}:{town:TownState;name:string;r
     <p>{joining(ix,t,hero)?.text}</p>
     <OutlookPreview town={t} party={group} leader={t.leader}/>
     <RecruitPersonality town={t} hero={hero}/>
+    <ApplicantStanding town={t} hero={h}/>
     <p>Sign for {cost} gold · {retainer(ix,hero)} gold/day at home</p>
     <p>Separate kit estimate {kit} gold after stores · {ix.cls(job).startingKit.map(id=>ix.item(id).name).join(", ")}</p>
     {!reason&&<PayrollWarning town={t} cost={cost} joining={hero} kit={kit}/>}
