@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.146–150.** Play a regional exploration campaign. Check discoveries, route changes and continued access to the original dungeon.
+**Next proposed batch · M14.151–155.** Create independent guilds with leaders, histories and priorities. Make each guild recognisable by its actions.
 
 [M14.121–125](docs/M14.125.md) closes Generations and inheritance. Run `npm run test:generations` for the twenty-year comparison. Keep the shorter `test:families` trials for the original leave comparisons. Save format stays at v67. Childhood hair is derived from age. The larger testing treasury belongs only to the twenty-year fixture.
 
@@ -19,6 +19,8 @@ Check the current branch, working tree, latest merged PR, [version](src/version.
 [M14.136–140](docs/M14.140.md) assigns five livelihoods to existing villages. Use `villages` and `villageReport` in `src/sim/town/villages.ts` for arrival forecasts. Preserve the assignment order, campaign place IDs and named contacts. Reports compare current stores with seasonal needs without making reservations. No save change from v68.
 
 [M14.141–145](docs/M14.145.md) adds Guild → Prepare expedition → Overland. Save v69 tracks active journeys and the latest twelve returns. Use `awaySet` for availability and `roadMorning` for settlement. Check the cost of long waits and the income from repeating short escorts in the regional playtest.
+
+[M14.146–150](docs/M14.150.md) closes The region. Save v70 keeps the latest completed job per destination independently of the twelve reports. Run `npm run test:region` to compare the two endings on three maps. When adding contracts, revisit the unlimited availability of short escorts. Keep original dungeon access independent of regional progress.
 
 ## What the player is managing
 

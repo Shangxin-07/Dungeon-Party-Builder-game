@@ -1,4 +1,4 @@
-import {validOverland} from "./town/overland";
+import {recordVisit,validOverland} from "./town/overland";
 import {validWills} from "./town/wills";
 import {identity,validIdentity} from "./identity";
 import {validPlans} from "./town/births";
@@ -332,6 +332,14 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  69: (_ix,old)=>{
+    const log=(old as unknown as TownState).overland;
+    if(log){
+      log.visits=[];
+      if(Array.isArray(log.reports))for(const r of log.reports)if(r)recordVisit(log.visits,r);
+    }
+    return {...old,version:70};
+  },
   68: (_ix,old)=>({...old,version:69}),
   67: (_ix,old)=>{
     const t=old as unknown as TownState;

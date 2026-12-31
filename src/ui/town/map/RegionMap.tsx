@@ -1,7 +1,8 @@
 import {VillageArt,VillageList,VillageReport} from "./Villages";
 import {villages,livelihoods,type Village,type GuildStock} from "../../../sim/town/villages";
 import {Roads,Travel,useTravel} from "./Travel";
-import {roadNetwork} from "../../../sim/town/roads";
+import {assignments,type RoadBook} from "../../../sim/town/overland";
+import {passage,roadNetwork} from "../../../sim/town/roads";
 import type {ReactNode} from "react";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {regionV1,type Landmark,type Point,type River} from "../../../sim/town/region";
@@ -90,12 +91,14 @@ function describe(place:Landmark|River,main:string){
   return "Sector "+column+(1+Math.floor(place.y/112))+", "+direction(place)+" of the guild.";
 }
 
-type AtlasProps={hideArt:boolean;town:GuildStock & {day:number;regionSeed:number}};
+type AtlasProps={hideArt:boolean;town:GuildStock & {day:number;regionSeed:number;overland?:RoadBook}};
 function Atlas({town,hideArt}:AtlasProps){
   const {day,regionSeed:seed}=town;
   const {sites,rivers}=useMemo(()=>regionV1(seed),[seed]);
   const [selected,pick]=useState("home");
   const all=[...sites,...rivers];
+  const visits=town.overland?.visits??[];
+  const visit=visits.find(v=>v.destination===selected);
   const place=all.find(s=>s.id===selected)!;
   const neighbours=useMemo(()=>villages({sites,rivers}),[sites,rivers]);
   const places=new Map(neighbours.map(v=>[v.site.id,v]));
@@ -119,10 +122,27 @@ function Atlas({town,hideArt}:AtlasProps){
     <div className="region-rivers">{rivers.map(r=>
       <button type="button" className="btn small" key={r.id} aria-pressed={r.id===selected}
         onClick={()=>pick(r.id)}>{r.name} · River</button>)}</div>
+    <div>Visited {visits.length} of {sites.length-1} destinations</div>
     <label>Find a place <select value={selected} onChange={e=>pick(e.target.value)}>
-      {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind==="Village"?livelihoods[places.get(s.id)!.kind].title:s.kind}</option>)}
+      {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind==="Village"?livelihoods[places.get(s.id)!.kind].title:s.kind}{visits.some(v=>v.destination===s.id)?" · Visited":""}</option>)}
     </select></label>
     <p aria-live="polite"><strong>{place.name} · {place.kind}</strong> · {describe(place,rivers[0]!.name)}</p>
+    {visit&&<section aria-label="Guild visits">
+      <strong>{assignments[visit.job].title} · Last return on day {visit.back}</strong>
+      {visit.job==="survey"&&<>
+        <div>Surveyed exits · Leaving here on day {plan.departure}</div>
+        <ul>{roads.filter(r=>r.a.id===selected||r.b.id===selected).map(r=>{
+          const next=r.a.id===selected?r.b:r.a;
+          const leg=passage(r,plan.departure);
+          return <li key={r.id}>
+            <button className="btn small" onClick={()=>pick(next.id)}>{next.name}</button> · {r.kind}
+            {r.crossing&&" · "+r.crossing.kind+" over "+r.crossing.river.name}
+            {leg.wait>0&&" · "+leg.reasons.join(", ")+" until day "+leg.start}
+            {" · "+leg.days+(leg.days===1?" day":" days")+" travelling"}
+          </li>;
+        })}</ul>
+      </>}
+    </section>}
     {place.kind!=="Guild"&&<button className="btn small" onClick={()=>pick("home")}>Compare villages</button>}
     {village&&plan.journey&&<VillageReport v={village} stock={town} day={day} arrival={plan.journey.arrival}/>}
     {place.kind==="Guild"?<><p>Choose a destination to preview travel. Winter closes passes and spring floods close fords.</p>

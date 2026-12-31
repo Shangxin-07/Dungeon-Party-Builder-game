@@ -23,7 +23,15 @@ export type Dispatch=Order&{
   cargo:string;outward:string;inward:string;outcome:string;fatigue:number;
 };
 export type Report=Dispatch&{shares:number};
-export type RoadBook={active:Dispatch[];reports:Report[]};
+type Visit=Pick<Dispatch,"destination"|"job"|"back">;
+export type RoadBook={active:Dispatch[];reports:Report[];visits:Visit[]};
+
+// Keep the latest return per landmark independently of the twelve detailed reports.
+export function recordVisit(visits:Visit[],{destination,job,back}:Visit){
+  const known=visits.find(v=>v.destination===destination);
+  if(!known)visits.push({destination,job,back});
+  else if(back>known.back)Object.assign(known,{job,back});
+}
 
 export function accepts(job:Assignment,s:Landmark){
   return s.kind!=="Guild"&&(job==="survey"?s.kind!=="Village":s.kind==="Village");
@@ -73,7 +81,8 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
   const fatigue=Math.min(60,travelling*3+workDays*2);
   const expenses=size*(home.arrival-left);
   const fee=spec.fee+(rating>=60?8:0);
-  return {item,amount,held,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
+  const wait=legs.reduce((n,l)=>n+l.wait,0);
+  return {item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
     rating,fee,expenses,reimbursement,cargo,outward:itinerary(out),inward:itinerary(home),outcome,fatigue}};
 }
 
@@ -94,13 +103,13 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
   const best=crew.map(h=>({name:h.name,value:heroSheet(ix,h).skills[spec.skill]??0}))
     .sort((a,b)=>b.value-a.value)[0];
   const rating=best?.value??0;
-  const {item,amount,held,details}=terms(ix,t,order,t.day,rating,crew.length);
+  const {item,amount,held,wait,details}=terms(ix,t,order,t.day,rating,crew.length);
   if(held<amount)block??="Need "+details.cargo+" in stores. Have "+held+".";
   if(t.gold<details.expenses)block??="Not enough gold for provisions.";
   const shares=Object.values(splitShares(ix,crew,details.fee)).reduce((n,v)=>n+v,0);
   const trip:Dispatch={job,destination,avoidFords,crew:[...t.party],names:crew.map(h=>h.name),
     expert:best?.name??"",...details};
-  return {trip,item,amount,held,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
+  return {trip,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
 }
 
 export function dispatchOverland(ix:Index,town:TownState,order:Order){
@@ -111,7 +120,7 @@ export function dispatchOverland(ix:Index,town:TownState,order:Order){
   else if(item==="bandages")takeFromStash(t,item);
   else if(item)useMaterials(t,{[item]:amount});
   book(t,"roadCosts",-trip.expenses);
-  (t.overland??={active:[],reports:[]}).active.push(trip);
+  (t.overland??={active:[],reports:[],visits:[]}).active.push(trip);
   t.party=[];
   delete t.leader;delete t.deputy;delete t.editedFor;delete t.restoreCrew;
   news(t,assignments[trip.job].title+" · "+trip.names.join(", ")+" left for "+trip.place+". Back day "+trip.back+".","story");
@@ -136,6 +145,7 @@ export function roadMorning(ix:Index,t:TownState){
       h.fatigue=Math.min(100,h.fatigue+a.fatigue);
       note(t,h.id,assignments[a.job].title+" · "+a.place+". "+a.outcome,false);
     }
+    recordVisit(log.visits,a);
     log.reports.unshift({...a,shares});
     news(t,assignments[a.job].title+" back from "+a.place+" · "+a.names.join(", ")+". "+a.outcome+" Received "+(a.fee+a.reimbursement)+" gold, "+shares+" in crew shares.","good");
   }
@@ -152,6 +162,14 @@ export function validOverland(ix:Index,t:TownState){
   const busy=new Set([...t.outings.flatMap(o=>[...o.heroes,...o.porters]),...(t.personal?.away.map(r=>r.id)??[])]);
   const destinations=new Set<string>();
   const region=regionV1(t.regionSeed);
+  if(!Array.isArray(log.visits)||log.visits.length>=region.sites.length)return false;
+  const visited=new Set<string>();
+  for(const v of log.visits){
+    const site=region.sites.find(s=>s.id===v?.destination);
+    if(!site||visited.has(v.destination)||!Object.hasOwn(assignments,v.job)||!accepts(v.job,site)||
+      !Number.isSafeInteger(v.back)||v.back<1||v.back>t.day)return false;
+    visited.add(v.destination);
+  }
   function valid(a:Dispatch){
     const site=region.sites.find(s=>s.id===a?.destination);
     if(!site||!Object.hasOwn(assignments,a.job)||!accepts(a.job,site)||site.name!==a.place||
@@ -172,5 +190,6 @@ export function validOverland(ix:Index,t:TownState){
     const {details}=terms(ix,t,a,a.left,a.rating,a.crew.length);
     for(const key of Object.keys(details) as (keyof typeof details)[])if(details[key]!==a[key])return false;
   }
-  return log.reports.every(r=>valid(r)&&r.back<=t.day&&Number.isSafeInteger(r.shares)&&r.shares>=0);
+  return log.reports.every(r=>valid(r)&&r.back<=t.day&&
+    log.visits.some(v=>v.destination===r.destination&&v.back>=r.back)&&Number.isSafeInteger(r.shares)&&r.shares>=0);
 }

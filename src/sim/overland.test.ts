@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {expect,it} from "vitest";
 import {heroNames} from "../content";
 import {ix} from "../ui/game";
@@ -32,6 +33,7 @@ it.each(["escort","survey","medicine","delivery"] as const)("sends, reloads and 
   let u=dispatchOverland(ix,t,order);
   expect(exportSave(t,new Date(0))).toBe(before);
   expect(u.gold).toBe(t.gold-a.expenses);
+  expect(u.overland!.visits).toEqual([]);
   expect(u.stash.length).toBe(t.stash.length-Number(job==="medicine"));
   expect(u.materials.timber).toBe(job==="delivery"?14:20);
   expect(u.party).toEqual([]);
@@ -54,6 +56,7 @@ it.each(["escort","survey","medicine","delivery"] as const)("sends, reloads and 
   }
   expect(u.overland!.active).toEqual([]);
   expect(u.overland!.reports).toEqual([{...a,shares}]);
+  expect(u.overland!.visits).toEqual([{job,destination:a.destination,back:a.back}]);
   expect(u.ledger.find(l=>l.kind==="roadFees")?.amount).toBe(a.fee+a.reimbursement);
   expect(u.ledger.find(l=>l.kind==="shares"&&l.day===u.day)?.amount).toBe(-shares);
   for(const h of u.roster){
@@ -75,7 +78,8 @@ it("uses arrival-season cargo, checks homeward closures and charges waits",()=>{
   const winter=dispatchOverland(ix,guild(1),delivery);
   expect(winter.folk.food).toBe(14);
   const survey={job:"survey",destination:"mountains-2",avoidFords:true} as const;
-  const {trip}=previewOverland(ix,guild(332),survey);
+  const {trip,wait}=previewOverland(ix,guild(332),survey);
+  expect(wait).toBe(89);
   expect(trip.arrival).toBe(335);
   expect(trip.inward).toContain("Winter snow");
   expect(trip.back).toBe(428);
@@ -106,4 +110,34 @@ it("keeps disjoint dungeon and road parties independent and rejects corrupt save
     Object.assign(raw.town.overland.active[0],change);
     expect(()=>importSave(ix,JSON.stringify(raw))).toThrow(/overland/);
   }
+});
+
+it("restores survey notes from v69 and rejects duplicate, impossible or future visits",()=>{
+  const file=readFileSync(new URL("./fixtures/saves/v69.json",import.meta.url),"utf8");
+  const t=reload(importSave(ix,file));
+  const visit={job:"survey",destination:"forest-1",back:12};
+  expect(t.overland!.visits).toEqual([visit]);
+  for(const visits of [[],[visit,visit],[{...visit,job:"escort"}],[{...visit,back:13}]]){
+    const raw=JSON.parse(exportSave(t,new Date(0)));
+    raw.town.overland.visits=visits;
+    expect(()=>importSave(ix,JSON.stringify(raw))).toThrow(/overland/);
+  }
+});
+
+it("keeps a survey through report rollover and updates the latest repeat visit",()=>{
+  let t=guild();
+  const crew=[...t.party];
+  for(let i=0;i<13;i++){
+    t=dispatchOverland(ix,t,i?escort:{...escort,job:"survey",destination:"forest-1"});
+    while(t.overland!.active.length)t=rest(ix,t,heroNames);
+    for(const id of crew)t=toggleParty(ix,t,id);
+    if(i<12)t=rest(ix,t,heroNames);
+  }
+  const log=reload(t).overland!;
+  expect(log.reports).toHaveLength(12);
+  expect(log.reports.every(r=>r.job==="escort")).toBe(true);
+  expect(log.visits).toEqual([
+    expect.objectContaining({destination:"forest-1",job:"survey"}),
+    {destination:escort.destination,job:"escort",back:t.day}
+  ]);
 });

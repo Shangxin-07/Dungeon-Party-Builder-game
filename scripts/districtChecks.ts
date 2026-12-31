@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {timeFixture} from "./timeFixture";
@@ -105,4 +106,16 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
     await toggle.press("Enter");
   }
   await page.setViewportSize({width:320,height:640});
+  await load(readFileSync(new URL("../src/sim/fixtures/saves/v69.json",import.meta.url),"utf8"));
+  await nav.press("Enter");
+  const atlas=page.locator(".live-map .region-map");
+  await atlas.locator("summary").press("Enter");
+  await atlas.getByText("Visited 1 of 14 destinations").waitFor();
+  await atlas.getByRole("combobox").selectOption("forest-1");
+  const notes=atlas.getByRole("region",{name:"Guild visits"});
+  await notes.getByText("Survey · Last return on day 12").waitFor();
+  await fits("Survey exits");
+  await notes.getByRole("button",{name:"Alderwick"}).press("Enter");
+  await atlas.locator("p strong").filter({hasText:"Alderwick · Village"}).first().waitFor();
+  console.log("Restored regional survey passed");
 }

@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.146–150 · Back on the map
+
+- Town → Regional map now remembers which of the 14 destinations your crews have visited. Check the latest job and return date even after the full report has left Morning orders.
+- Select a surveyed landmark to see its exits. Change the date to check closures or choose a neighbouring place to plan another journey from the guild.
+- Overland orders flag visited destinations and warn about the cost of waiting, fees that fall short of expenses and zero defence from buildings and preparations.
+- Save v70 restores visits from the reports still in your old save. Crews already on the road add their destination when they return.
+
 ## M14.141–145 · Beyond the gate
 
 - Choose heroes in Guild → Prepare expedition, then open Overland. Escort a caravan, survey a landmark, take bandages to an infirmary or deliver what a village will need when you arrive.
