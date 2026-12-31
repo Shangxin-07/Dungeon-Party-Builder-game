@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 67;
+export const TOWN_VERSION = 68;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -374,6 +374,8 @@ export interface TownState {
   /** In-game day (DESIGN.md decision 2): advanced by trips and rest. */
   day: number;
   gold: number;
+  /** Versioned geography, independent of the advancing simulation dice. */
+  regionSeed: number;
   /** Seed for everything random in town. Each roll moves it on. */
   seed: number;
   /** Building id → level (0 = not built). */

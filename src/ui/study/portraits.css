@@ -64,3 +64,5 @@
 .portrait-book .kit-rail {border:1px solid #736247}
 .portrait-book .kit-rail > :first-child {margin-right:4px}
 .portrait-book > header a.btn {min-height:44px}
+.face-gallery[data-backdrop="lime"] .portrait {background-color:#c0ff00}
+.face-gallery[data-backdrop="pink"] .portrait {background-color:#ff00b7}

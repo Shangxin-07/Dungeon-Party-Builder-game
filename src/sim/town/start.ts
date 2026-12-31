@@ -97,6 +97,7 @@ export function newTown(
   const opening = opts.camp ? ix.lib.opening : undefined;
   const town: TownState = {
     version: TOWN_VERSION,
+    regionSeed: seed >>> 0,
     companions: emptyCompanions(),
     advisor: { seed, journal: [], dismissed: {} },
     career: { launched: 0, raids: 0, repelled: 0 },

@@ -331,6 +331,10 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  67: (_ix,old)=>{
+    const t=old as unknown as TownState;
+    return {...old,version:68,regionSeed:(t.advisor?.seed??t.seed)>>>0};
+  },
   66: (_ix,old)=>{
     const t=old as unknown as TownState;
     // Only reconstruct a handover if the old service record names its heir.
@@ -499,6 +503,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
+  if(!Number.isInteger(t.regionSeed)||t.regionSeed<0||t.regionSeed>0xffffffff)throw new Error("Damaged regional map seed.");
   for(const home of Object.values(t.foothold?.homes??{}))startStationLife(t,home);
   // M14.30 tracked Market flows before households could take commissions.
   if(Array.isArray(t.economy))for(const row of t.economy){

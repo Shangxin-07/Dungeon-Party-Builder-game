@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.126–130 · Beyond the guild
+
+- Open Town → Regional map after leaving camp. The guild sits at C2 among five villages, forests, mountain ranges, ruins and two connected rivers.
+- Tap a landmark or pick it under Find a place to see its sector and direction. Choose either river to trace its course. Place names and geography stay the same when you reload.
+- In the family portrait workshop, switch Background to Light lime or Hypercolour pink to spot gaps in the artwork. Normal restores the usual backdrop.
+- Fixed the gap beneath the wavy haircut on younger and narrow faces.
+
 ## M14.121–125 · A second generation
 
 - Children share a short haircut from two through six. It grows out at seven and eight. At nine their individual hairstyle appears, with the same hair colour throughout.
