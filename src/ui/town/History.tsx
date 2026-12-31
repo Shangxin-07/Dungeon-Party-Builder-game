@@ -8,7 +8,7 @@ import {awaySet} from "../../sim/town";
 import type {TownState,HeroRecord} from "../../sim/town/state";
 import type {Hero} from "../../sim/hero";
 import {ix} from "../game";
-import {Inheritance} from "./Generations";
+import {Inheritance,WillEditor} from "./Generations";
 import {NameCard} from "./Memorial";
 import type {Act} from "./shared";
 
@@ -19,7 +19,7 @@ export function relatedMemorials(t:TownState,h:Hero){
     const id=m.heroId;
     if(!id||id===h.id)return false;
     const r=t.records[id]??m.record;
-    return ids.has(id)||r.bequest?.heir===h.id||r.unfinishedTrail?.heir===h.id||
+    return ids.has(id)||r.received?.heir===h.id||r.will?.primary.id===h.id||r.will?.alternate?.id===h.id||r.bequest?.heir===h.id||r.unfinishedTrail?.heir===h.id||
       t.stories?.tributes?.some(v=>v.who===h.id&&v.fallen===id&&v.day>=m.day);
   }).sort((a,b)=>b.day-a.day);
 }
@@ -53,7 +53,7 @@ export function History({town,hero:h,act,locked,visit}:{town:TownState;hero:Hero
   if(!record)return <p>No service record available.</p>;
   const carried=Object.entries(town.itemHistories??{}).filter(([,r])=>r.bearers.some(b=>b.id===h.id));
   const links=town.roster.filter(p=>p.id!==h.id&&
-    [record.bequest?.heir,record.unfinishedTrail?.heir,h.roots?.sponsor].includes(p.id));
+    [record.received?.heir,record.bequest?.heir,record.unfinishedTrail?.heir,h.roots?.sponsor].includes(p.id));
   return <div className="sheet-groups personal-panels">
     <section><h3>Guild service · Joined day {record.joined}</h3>
       <p>{record.trips} {record.trips===1?"trip":"trips"} · {record.kills} {record.kills===1?"kill":"kills"} · {record.deepest?"Deepest floor "+record.deepest:"Yet to descend"}</p>
@@ -68,7 +68,8 @@ export function History({town,hero:h,act,locked,visit}:{town:TownState;hero:Hero
     {!!carried.length&&<section><h3>Weapons and artefacts</h3>
       {carried.map(([key,record])=><ItemRecord key={key} record={record}/>)}
     </section>}
-    {(h.roots||links.length>0)&&<section><h3>Legacy</h3>
+    {!town.camp&&<section><h3>Legacy</h3>
+      {!locked&&<WillEditor key={JSON.stringify([h.id,record.will])} town={town} h={h} act={act}/>}
       <fieldset disabled={locked}><Inheritance town={town} h={h} act={act}/></fieldset>
       {links.map(p=><button key={p.id} onClick={()=>visit(p.id)}>{p.name} · History →</button>)}
     </section>}

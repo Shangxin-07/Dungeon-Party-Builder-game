@@ -370,8 +370,14 @@ export function retireBlock(t:TownState,h:Hero,role:Role){
 }
 export function successors(t:TownState,id:string){
   const bond=(p:Hero)=>t.companions.bonds[id]?.find(b=>b.id===p.id);
-  const score=(p:Hero)=>{const b=bond(p);return (b?.relationship==="student"?150:0)+ (p.roots?.sponsor===id?200:0)+(b?.connection?100:0)+(b?trust(b):0);};
-  return t.roster.filter(p=>p.id!==id&&!p.porter&&!p.untrained&&!awaySet(t).has(p.id)&&p.condition==="ok").sort((a,b)=>score(b)-score(a));
+  const will=t.records[id]?.will,away=awaySet(t);
+  const score=(p:Hero)=>{
+    const b=bond(p);
+    const family=p.roots?.sponsor===id||t.people?.[p.id]?.parents?.includes(id);
+    const priority=will?.primary.id===p.id?2000:will?.alternate?.id===p.id?1000:0;
+    return priority+(b?.relationship==="student"?150:0)+(family?200:0)+(b?.connection?100:0)+(b?trust(b):0);
+  };
+  return t.roster.filter(p=>p.id!==id&&!p.porter&&!p.untrained&&!away.has(p.id)&&p.condition==="ok").sort((a,b)=>score(b)-score(a));
 }
 export function passOn(town:TownState,owner:string,to:string){
   const t=edit(town),q=t.stories?.threads.find(q=>q.who===owner);

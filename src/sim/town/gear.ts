@@ -1,5 +1,5 @@
 import {purchase} from "./market";
-import {carryItem,historyKey} from "./itemHistory";
+import {blockedByWill,carryItem,historyKey} from "./itemHistory";
 /**
  * Kitting heroes out: equipping, packing and formation rows.
  */
@@ -87,7 +87,7 @@ function fillKit(ix: Index, t: TownState, heroId: string, buy: boolean, only?: "
     if (h.equipment[slot]) continue;
     const spare = t.stash
       .map((id) => ix.item(id))
-      .filter((i) => i.slot === slot && i.tags.includes("makeshift"))
+      .filter((i) => i.slot === slot && !historyKey(i) && i.tags.includes("makeshift"))
       .sort(
         (a, b) =>
           Number(!!b.ranged === (h.row === "back")) - Number(!!a.ranged === (h.row === "back")),
@@ -179,7 +179,7 @@ export function shopUpgrade(ix: Index, town: TownState, heroId: string, slot: Eq
   const h = hero(town, heroId);
   const worn = h.equipment[slot];
   let score = worn ? (gearScore(ix, h, worn, slot) ?? 0) : -Infinity;
-  for (const id of town.stash) score = Math.max(score, gearScore(ix, h, id, slot) ?? -Infinity);
+  for (const id of town.stash) if(!blockedByWill(town,ix.item(id),heroId))score = Math.max(score, gearScore(ix, h, id, slot) ?? -Infinity);
   let best: string | undefined;
   for (const id of shopStock(ix, town)) {
     const s = gearScore(ix, h, id, slot);
@@ -236,6 +236,8 @@ export function positionScout(ix:Index,h:Hero){
 }
 
 function equipFromStash(ix: Index, t: TownState, h: Hero, itemId: string, slot: EquipSlot) {
+  const why=blockedByWill(t,ix.item(itemId),h.id);
+  if(why)throw new TownError(why);
   takeFromStash(t, itemId);
   const old = h.equipment[slot];
   if (old) {

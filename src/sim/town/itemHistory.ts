@@ -1,3 +1,4 @@
+import {beneficiary,estate,type Transfer} from "./wills";
 import type {ItemDef} from "../../content/types";
 import {note} from "../chronicle";
 import {forgeable,gearId,stateFor,validInscription} from "../equipment";
@@ -21,6 +22,7 @@ export interface ItemHistory {
   origin:string;
   // One entry per person, ordered by the most recent handover.
   bearers:Bearer[];
+  transfers?:(Transfer&{inherited:boolean})[];
   recovered?:number;
   victory?:{day:number;foe:string;crew:string};
   end?:{day:number;action:"Sold"|"Salvaged"};
@@ -44,11 +46,21 @@ export function recordItem(ix:Index,t:TownState,item:ItemDef,origin:string){
   return histories[key]??={base,name:item.gear?.inscription??ix.item(base).name,day:t.day,origin,bearers:[]};
 }
 
+export function reservedFor(t:TownState,item:ItemDef){
+  const record=historyOf(t,item);
+  const last=record?.bearers.at(-1);
+  if(!last||record?.end||!estate(t,last.id))return;
+  return beneficiary(t,last.id);
+}
+
+export function blockedByWill(t:TownState,item:ItemDef,to?:string){
+  const reserved=reservedFor(t,item);
+  if(reserved&&reserved.id!==to)return "Reserved by will for "+reserved.name+".";
+}
+
 export function inheritance(t:TownState,item:ItemDef,to:string){
   const previous=historyOf(t,item)?.bearers.at(-1);
-  if(previous && previous.id!==to &&
-    (t.memorial.some(m=>m.heroId===previous.id&&m.fate==="dead") ||
-      t.settlement?.retired.some(r=>r.hero.id===previous.id)))return previous;
+  if(previous&&previous.id!==to&&estate(t,previous.id)&&!blockedByWill(t,item,to))return previous;
 }
 
 export function carryItem(ix:Index,t:TownState,h:Hero,item:ItemDef){
@@ -61,6 +73,8 @@ export function carryItem(ix:Index,t:TownState,h:Hero,item:ItemDef){
   const bearer:Bearer=old??{id:h.id,name:h.name,first:t.day,trips:0,deepest:0};
   if(old)history.bearers.splice(history.bearers.indexOf(old),1);
   history.bearers.push(bearer);
+  if(previous)(history.transfers??=[]).push({day:t.day,from:{id:previous.id,name:previous.name},
+    to:{id:h.id,name:h.name},inherited:!!heir});
   if(heir){
     bearer.inheritedFrom=heir.name;
     const words=h.name+" inherited "+history.name+" from "+heir.name+".";

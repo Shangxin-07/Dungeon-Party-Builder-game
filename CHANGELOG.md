@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.116–120 · Who carries it next
+
+- Open History → Legacy → Will to name a first choice and an optional alternate. A fit hero at home can change or withdraw the will.
+- After retirement or confirmed death, reserved weapons and artefacts wait in the store room. Equip them under Gear. The Market shows who has first claim.
+- Pass a brooch on again without losing its previous bearers, trips or kills. Children can inherit from either recorded parent. Returning from the Temple leaves completed transfers intact.
+- Follow dated handovers in item histories, even when a weapon returns to an earlier bearer. Named heirs are marked when rebuilding a retired hero’s crew.
+
 ## M14.115a–115at · Faces through the years
 
 - Look under Relationships → Life at home for family plans. After 90 days of marriage, eligible couples can apply to adopt. A couple who can have a biological child can also choose pregnancy. These plans are optional.

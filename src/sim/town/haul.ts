@@ -1,4 +1,4 @@
-import {recordItem} from "./itemHistory";
+import {blockedByWill,recordItem} from "./itemHistory";
 /**
  * The haul in the debrief (M7.03, DESIGN.md §17.4). Coins go straight to the
  * purse and materials to the store, as before, but everything else a party
@@ -174,6 +174,8 @@ export function salvageStash(ix: Index, town: TownState, itemId: string): TownSt
         : "Salvage needs a working Blacksmith.",
     );
   const t = edit(town);
+  const why=blockedByWill(t,ix.item(itemId));
+  if(why)throw new TownError(why);
   takeFromStash(t, itemId);
   const history=recordItem(ix,t,ix.item(itemId),"From the store room");
   if(history)history.end={day:t.day,action:"Salvaged"};

@@ -3,6 +3,7 @@ import { fatigueTier, type Hero } from "../hero";
 import { readyHeroes } from "./career";
 import { maxHp, partySlots } from "./read";
 import { filedAway, planRescue } from "./parties";
+import {blockedByWill} from "./itemHistory";
 import { equip } from "./gear";
 import { edit } from "./internal";
 import { TownError, type TownState } from "./state";
@@ -61,7 +62,7 @@ export function fillLoss(ix:Index,town:TownState,slot:number,from:string,to:stri
     for (const slot of ["weapon","armor","offhand","accessory"] as const) {
       const item = gear[slot];
       const h = t.roster.find(x=>x.id===to)!;
-      if (item && t.stash.includes(item) && !h.equipment[slot] && ix.item(item).slot===slot)
+      if (item && !blockedByWill(t,ix.item(item),to) && t.stash.includes(item) && !h.equipment[slot] && ix.item(item).slot===slot)
         t = equip(ix,t,to,item);
     }
   }

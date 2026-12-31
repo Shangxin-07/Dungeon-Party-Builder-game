@@ -133,6 +133,7 @@ export function chronicle(ix:Index,t:TownState,h:Hero,result:ExpeditionResult,ki
   if(h.inherited){
     h.inherited.trips++;
     h.inherited.kills+=kills;
+    if(rec.received&&!rec.received.heir)rec.received.relic={...h.inherited};
   }
   if(life.relic){
     life.relic.trips++;

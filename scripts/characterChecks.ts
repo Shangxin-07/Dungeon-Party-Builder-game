@@ -70,6 +70,15 @@ export async function characterChecks(page:Page,load:(s:string)=>Promise<void>){
         await sheet.getByText("Next table on day "+(t.day+7),{exact:true}).waitFor();
       }
       if(name==="History"){
+        const will=sheet.locator("summary").filter({hasText:"Will ·"});
+        await will.tap();
+        await sheet.getByLabel("First choice").selectOption(guest!.id);
+        await sheet.getByRole("button",{name:"Save will",exact:true}).tap();
+        await sheet.locator("summary").filter({hasText:"First choice · "+guest!.name}).waitFor();
+        await will.tap();
+        await check();
+        await sheet.getByRole("button",{name:"Withdraw will",exact:true}).tap();
+        await sheet.locator("summary").filter({hasText:"Will · Choose an heir"}).waitFor();
         const dismiss=sheet.locator("button.danger");
         assert.equal(await dismiss.evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(128, 43, 52)");
         await dismiss.tap();

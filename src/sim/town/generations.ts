@@ -14,7 +14,8 @@ import type { Person, Visit } from "./people";
 import { details } from "./civilians";
 import { visits } from "./visitHistory";
 import { storyKey } from "./leaveStories";
-import { awaySet, readyAtHome, stillMissing } from "./read";
+import {claimBrooch,offer} from "./wills";
+import { awaySet, readyAtHome } from "./read";
 
 export type Roots = {
   resemblance?:Resemblance;
@@ -145,32 +146,13 @@ export function signAdult(t: TownState, h: Hero) {
   if (parent) note(t,h.id,"I can finally take a watch alongside "+name+".");
 }
 
-export function bequest(t: TownState,h: Hero) {
-  const id = h.roots?.sponsor;
-  if (!id || t.closed || t.camp || h.untrained || !readyAtHome(h,awaySet(t)) ||
-      stillMissing(t,id) || t.roster.some(x=>x.id===id)) return;
-  const retired = t.settlement?.retired.find(x=>x.hero.id===id);
-  if (!retired && !t.memorial.some(m=>m.heroId===id && m.fate==="dead")) return;
-  const record = t.records[id];
-  if (!record || record.bequest?.heir) return;
-  return retired?.hero.legacy?.relic ?? t.bodies.find(b=>b.hero.id===id)?.hero.legacy?.relic ??
-    record.bequest?.relic;
+// Existing callers use the sponsor’s own brooch by default.
+export function bequest(t:TownState,h:Hero){
+  return h.roots?offer(t,h,h.roots.sponsor,"bequest")?.relic:undefined;
 }
-
-export function inheritBrooch(town: TownState, id: string) {
-  const heir = town.roster.find(h=>h.id===id);
-  const relic = heir && bequest(town,heir);
-  if (!heir?.roots || !relic) return town;
-  const t = edit(town), source = heir.roots.sponsor;
-  const h = t.roster.find(x=>x.id===id)!;
-  h.inherited = {...relic};
-  t.records[source]!.bequest = {relic:{...relic},heir:id,heirName:h.name,day:t.day};
-  for (const x of [...t.bodies,...(t.settlement?.retired ?? [])])
-    if (x.hero.id===source && x.hero.legacy) delete x.hero.legacy.relic;
-  note(t,id,"I fastened "+heir.roots.name+"’s brooch to my coat. "+relic.name+".");
-  note(t,source,h.name+" inherited "+relic.name+".");
-  news(t,h.name+" inherited "+relic.name+".","story");
-  return t;
+export function inheritBrooch(t:TownState,id:string){
+  const source=t.roster.find(h=>h.id===id)?.roots?.sponsor;
+  return source?claimBrooch(t,id,source,"bequest"):t;
 }
 
 export const lessonPrice=40;
