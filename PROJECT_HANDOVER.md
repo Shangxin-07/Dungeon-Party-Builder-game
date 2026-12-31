@@ -8,11 +8,13 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.131–135.** Connect roads and passes with travel times and seasonal access. Show arrival estimates and route risks before departure.
+**Next proposed batch · M14.136–140.** Give settlements resources, needs and identities. Distinguish a fishing village from a mountain stronghold in play.
 
 [M14.121–125](docs/M14.125.md) closes Generations and inheritance. Run `npm run test:generations` for the twenty-year comparison. Keep the shorter `test:families` trials for the original leave comparisons. Save format stays at v67. Childhood hair is derived from age. The larger testing treasury belongs only to the twenty-year fixture.
 
 [M14.126–130](docs/M14.130.md) opens The region. Save v68 stores a fixed region seed. Keep the v1 chart and name lists stable. Key future routes by landmark ID and use separate random streams for travel. Portrait workshop backgrounds are local to the workshop.
+
+[M14.131–135](docs/M14.135.md) adds route previews in Town → Regional map. Use `roadNetwork`, `passage` and `planJourney` in `src/sim/town/roads.ts` for later travel orders. Save v68 is unchanged. The preview uses the guild calendar without advancing it. Crew dispatch is planned for M14.141–145.
 
 ## What the player is managing
 

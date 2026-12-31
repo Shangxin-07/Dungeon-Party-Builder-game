@@ -4,9 +4,20 @@
 .region-map p {margin:.5rem 0}
 .region-chart {display:block;width:100%;max-width:52rem;margin:0 auto .5rem;border-radius:.35rem}
 .region-chart [aria-hidden] {cursor:pointer}
-.region-chart g[aria-hidden]:hover rect {stroke:#91351d}
+.region-chart g[aria-hidden]:hover circle {stroke:#91351d}
 .region-scroll {overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}
 .region-scroll .region-chart {min-width:37.5rem}
 .region-rivers {display:flex;flex-wrap:wrap;gap:.3rem;margin-block:.4rem}
 .region-rivers .btn {flex:1 1 9rem;min-height:44px;margin:0;color:#a4def1}
 .region-rivers [aria-pressed=true] {border-color:#efc578;text-decoration:underline}
+.travel {border-top:1px solid #88714d;padding:.65rem 0;line-height:1.5}
+.travel label,.travel input {display:block;width:100%}
+.travel input {min-height:44px;accent-color:#ebbd70;margin:0}
+.travel-dates,.travel-choices {display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.5rem}
+.travel-choices {margin-top:.45rem}
+.travel .btn {flex:1 1 auto;margin:0;min-width:0;min-height:44px;white-space:normal}
+.travel-choices .btn {flex-basis:11rem}
+.travel-choices [aria-pressed=true] {border-color:#efc578;background:#513d27;text-decoration:underline}
+.travel strong {color:#f3d59d}
+.travel ol {padding-left:1.55rem;margin:.4rem 0}
+.travel li {padding:.4rem 0;border-top:1px solid #88714d66}

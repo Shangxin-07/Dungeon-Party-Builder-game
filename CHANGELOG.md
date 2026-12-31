@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.131–135 · Roads and mountain passes
+
+- Choose a landmark on the regional map to trace a journey from Guild town. The itinerary lists each stop, travel days, waits and the expected arrival date.
+- Compare the earliest arrival with a route that avoids fords. Select a river to find its bridges and fords.
+- Winter snow closes mountain passes. Spring floods close fords. The planner checks whether you can finish a crossing before it closes and shows where you would have to wait.
+- Try a departure up to a year ahead or jump to the next season. Previews leave the clock, crews and supplies alone.
+
 ## M14.126–130 · Beyond the guild
 
 - Open Town → Regional map after leaving camp. The guild sits at C2 among five villages, forests, mountain ranges, ruins and two connected rivers.

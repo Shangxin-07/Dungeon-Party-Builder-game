@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.130** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.135** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.131–135.** Connect roads and passes with travel times and seasonal access. Show arrival estimates and route risks before departure. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.136–140.** Give settlements resources, needs and identities. Distinguish a fishing village from a mountain stronghold in play. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -86,7 +86,7 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | M14 | Work | Check |
 |---|---|---|
 | 126–130 | **Complete** · [Beyond the guild](M14.130.md) adds a named regional map, two rivers and a place directory. | Save v68 keeps the same map across town rolls, upgrades and reloads. |
-| 131–135 | Connect roads and passes with travel times and seasonal access. | Show likely arrival and route risks before departure. |
+| 131–135 | **Complete** · [Roads and mountain passes](M14.135.md) adds bridges, fords, seasonal closures and one-way journey previews. | Compare arrival dates, detours and waits across changes of season. |
 | 136–140 | Give settlements resources, needs and identities. | Distinguish a fishing village from a mountain stronghold in play. |
 | 141–145 | Reuse the crew builder for escorts, surveys, medicine runs and other overland orders. | Keep autonomous journeys, meaningful preparation and clear return reports. |
 | 146–150 | Play a regional exploration campaign. | Check discoveries, route changes and continued access to the original dungeon. |
