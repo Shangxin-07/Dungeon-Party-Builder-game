@@ -1,3 +1,5 @@
+import {regionalGuilds,type RegionalGuild} from "../../../sim/town/regionalGuilds";
+import {Badge,Guilds} from "./Guilds";
 import {VillageArt,VillageList,VillageReport} from "./Villages";
 import {villages,livelihoods,type Village,type GuildStock} from "../../../sim/town/villages";
 import {Roads,Travel,useTravel} from "./Travel";
@@ -44,7 +46,7 @@ function direction({x,y}:Point){
   return ns+ew||"centre";
 }
 
-export function Chart({sites,rivers,selected,pick,children,places}:ReturnType<typeof regionV1>&{places:Map<string,Village>;children?:ReactNode;selected:string;pick:(id:string)=>void}){
+export function Chart({sites,rivers,selected,pick,children,places,guilds}:ReturnType<typeof regionV1>&{guilds:RegionalGuild[];places:Map<string,Village>;children?:ReactNode;selected:string;pick:(id:string)=>void}){
   return <svg className="region-chart" viewBox="0 0 600 336" role="group" aria-label="Regional map, north at the top">
     <rect width="600" height="336" fill="#d9bd84"/>
     <g fill="#948f52" opacity=".32">
@@ -75,6 +77,8 @@ export function Chart({sites,rivers,selected,pick,children,places}:ReturnType<ty
       <text y="38" textAnchor="middle" stroke="none" fill="#302419"
         fontFamily="Georgia,serif" fontWeight="bold" fontSize={s.name.length>11?12:14}>{s.name}</text>
     </g>)}
+    {guilds.map(g=><g key={g.id} aria-hidden="true" pointerEvents="none"
+      transform={`translate(${g.home.x+22} ${g.home.y-43})`}><Badge guild={g}/></g>)}
     {rivers.map(r=><polyline key={r.id} points={r.course.map(p=>p.x+","+p.y).join(" ")}
       fill="none" stroke="transparent" strokeWidth="22" onClick={()=>pick(r.id)} aria-hidden="true"/>)}
   </svg>;
@@ -101,6 +105,7 @@ function Atlas({town,hideArt}:AtlasProps){
   const visit=visits.find(v=>v.destination===selected);
   const place=all.find(s=>s.id===selected)!;
   const neighbours=useMemo(()=>villages({sites,rivers}),[sites,rivers]);
+  const guilds=useMemo(()=>regionalGuilds(seed,neighbours),[seed,neighbours]);
   const places=new Map(neighbours.map(v=>[v.site.id,v]));
   const village=places.get(selected);
   const roads=useMemo(()=>roadNetwork({sites,rivers}),[sites,rivers]);
@@ -114,7 +119,7 @@ function Atlas({town,hideArt}:AtlasProps){
   },[place,hideArt]);
   return <>
     {!hideArt&&<div ref={viewport} className="region-scroll">
-      <Chart places={places} sites={sites} rivers={rivers} selected={selected} pick={pick}>
+      <Chart guilds={guilds} places={places} sites={sites} rivers={rivers} selected={selected} pick={pick}>
         <Roads roads={roads} departure={plan.departure} journey={plan.journey}/>
       </Chart>
     </div>}
@@ -127,6 +132,7 @@ function Atlas({town,hideArt}:AtlasProps){
       {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind==="Village"?livelihoods[places.get(s.id)!.kind].title:s.kind}{visits.some(v=>v.destination===s.id)?" · Visited":""}</option>)}
     </select></label>
     <p aria-live="polite"><strong>{place.name} · {place.kind}</strong> · {describe(place,rivers[0]!.name)}</p>
+    <Guilds guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
     {visit&&<section aria-label="Guild visits">
       <strong>{assignments[visit.job].title} · Last return on day {visit.back}</strong>
       {visit.job==="survey"&&<>

@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.151–155.** Create independent guilds with leaders, histories and priorities. Make each guild recognisable by its actions.
+**Next proposed batch · M14.156–160.** Let reputation influence recruitment and rival adventurers. A former member can return under another banner with memories intact.
 
 [M14.121–125](docs/M14.125.md) closes Generations and inheritance. Run `npm run test:generations` for the twenty-year comparison. Keep the shorter `test:families` trials for the original leave comparisons. Save format stays at v67. Childhood hair is derived from age. The larger testing treasury belongs only to the twenty-year fixture.
 
@@ -21,6 +21,8 @@ Check the current branch, working tree, latest merged PR, [version](src/version.
 [M14.141–145](docs/M14.145.md) adds Guild → Prepare expedition → Overland. Save v69 tracks active journeys and the latest twelve returns. Use `awaySet` for availability and `roadMorning` for settlement. Check the cost of long waits and the income from repeating short escorts in the regional playtest.
 
 [M14.146–150](docs/M14.150.md) closes The region. Save v70 keeps the latest completed job per destination independently of the twelve reports. Run `npm run test:region` to compare the two endings on three maps. When adding contracts, revisit the unlimited availability of short escorts. Keep original dungeon access independent of regional progress.
+
+[M14.151–155](docs/M14.155.md) opens Neighbours and rival guilds. The regional guilds use the region seed and campaign day. Keep the v1 identities stable and refer to each guild by its charter ID within a campaign. Save v70 is unchanged. The next batch should preserve existing resignation letters, hero IDs, equipment and memories when connecting former members to these guilds.
 
 ## What the player is managing
 

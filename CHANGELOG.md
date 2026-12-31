@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.151–155 · Three guilds beyond the gate
+
+- Open Town → Regional map and look for three shields. Each marks another guild’s hall. Expand a banner to meet the leader and read how the guild began.
+- See who went out to rescue travellers, who took the best paying job and who spent gold on research. Compare the chosen job with the offer the guild turned down.
+- Jump to a hall or a job site, follow the crew home and read the last three returns. Guilds make their own plans as the days pass, even if you never open the map.
+- Your supplies, contracts and dungeon orders stay yours. Existing saves gain the same neighbours whenever you reload.
+
 ## M14.146–150 · Back on the map
 
 - Town → Regional map now remembers which of the 14 destinations your crews have visited. Check the latest job and return date even after the full report has left Morning orders.
