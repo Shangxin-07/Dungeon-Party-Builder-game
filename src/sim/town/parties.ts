@@ -90,6 +90,7 @@ export const filedCrew=(t:TownState)=>t.parties.find(p=>
 function protectAway(t:TownState,slot:number){
   if(!filedAway(t,slot))return;
   const p=t.parties[slot]!;
+  if(t.overland?.active.some(a=>a.crew.some(id=>p.heroes.includes(id))))throw new TownError("A member is away overland. Save the temporary crew as a new party.");
   const leave=t.personal?.away.find(r=>[...p.heroes,...p.porters].includes(r.id));
   throw new TownError((leave?"A member is on leave until day "+leave.back:"This party is away below")+
     ". Save the temporary crew as a new party.");

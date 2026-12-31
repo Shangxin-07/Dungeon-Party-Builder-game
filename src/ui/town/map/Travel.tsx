@@ -74,6 +74,6 @@ export function Travel({plan,day}:{plan:ReturnType<typeof useTravel>;day:number}
       {l.road.kind==="Pass"&&<div>Exposed climb · Closed in winter</div>}
       {l.slow&&<div>{l.slow} adds one day.</div>}
     </li>)}</ol>
-    <small>Preview only. Changing dates leaves the guild clock and crews untouched.</small>
+    <small>Preview only. To leave today, open Guild → Prepare expedition → Overland and select the destination.</small>
   </section>;
 }

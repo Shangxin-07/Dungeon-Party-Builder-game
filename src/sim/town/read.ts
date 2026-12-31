@@ -552,9 +552,11 @@ export function healingNights(ix:Index,t:TownState,days:number){
   return Math.ceil(Math.max(0,days)/(1+healingBonus(ix,t)));
 }
 
+export const roadDuty=(town:TownState,id:string)=>town.overland?.active.find(a=>a.crew.includes(id));
+
 /** Everyone unavailable for work or departure. */
 export const awaySet = (town: TownState): Set<string> =>
-  new Set([...town.outings.flatMap((o) => [...o.heroes, ...o.porters]),...(town.personal?.away.map(x=>x.id)??[])]);
+  new Set([...(town.overland?.active.flatMap(a=>a.crew)??[]),...town.outings.flatMap((o) => [...o.heroes, ...o.porters]),...(town.personal?.away.map(x=>x.id)??[])]);
 
 /**
  * How a party that's out looks from town (DESIGN.md §17.3): only the clock
@@ -703,6 +705,8 @@ export function cantLaunch(ix: Index, town: TownState): string | undefined {
     if (!h) return "Someone in the party has left the guild.";
     const leave=town.personal?.away.find(r=>r.id===id);
     if(leave)return h.name+" is on leave until day "+leave.back+".";
+    const road=roadDuty(town,id);
+    if(road)return h.name+" is away overland until day "+road.back+".";
     const out = outingOf(town, id);
     if (out) return `${h.name} is away with ${out.name}.`;
     if (h.condition !== "ok" || h.hp <= 0) return `${h.name} can't walk yet. Let them rest.`;

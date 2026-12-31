@@ -51,6 +51,26 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
   await checkCost();
   await page.keyboard.press("Escape");
   console.log("Shared kit and supply budget passed");
+
+  const expedition=autoStart(ix,newTown(ix,heroNames,4));
+  expedition.day=152;
+  await load(exportSave(expedition,new Date(0)));
+  await nav.getByText("Guild",{exact:true}).click();
+  await tools.getByText("Prepare expedition").click();
+  await steps.getByText("Overland",{exact:true}).click();
+  const road=draft.locator(".overland");
+  const assignment=road.getByRole("combobox",{name:"Assignment",exact:true});
+  await assignment.selectOption("survey");
+  await road.getByText(/Chart an approach/).waitFor();
+  await assignment.selectOption("escort");
+  await road.getByRole("combobox",{name:"Destination",exact:true}).selectOption("village-1");
+  await fits("Overland draft");
+  await road.getByRole("button",{name:"Review overland departure"}).click();
+  await box.getByRole("button",{name:"Send overland",exact:true}).click();
+  await page.getByText(/Overland · Briarmere · back day 155/).first().waitFor();
+  console.log("Overland departure passed");
+
+
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const)for(const count of [4,10]){
     await page.setViewportSize({width,height});
     town.party=town.roster.slice(0,count).map(h=>h.id);

@@ -1004,6 +1004,7 @@ export function TownBar({
       {town.construction.map(c=><span key={c.building+(c.repair?"-repair":"")}>{ix.building(c.building).name}{c.specialisation && " · "+branches[c.specialisation].name} · {c.daysLeft}d left</span>)}
       <StoreChips town={town} />
       </section>
+      {town.overland?.active.map(a=><span key={a.destination}>Overland · {a.place} · back day {a.back}</span>)}
       {town.outings.map((o) => {
         const line = awayLine(town, o);
         return (

@@ -1,3 +1,4 @@
+import {validOverland} from "./town/overland";
 import {validWills} from "./town/wills";
 import {identity,validIdentity} from "./identity";
 import {validPlans} from "./town/births";
@@ -331,6 +332,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  68: (_ix,old)=>({...old,version:69}),
   67: (_ix,old)=>{
     const t=old as unknown as TownState;
     return {...old,version:68,regionSeed:(t.advisor?.seed??t.seed)>>>0};
@@ -523,6 +525,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if(!Object.values(t.people??{}).every(p=>validSchool(t,p)))throw new Error("Damaged school history. Try an earlier recovery point.");
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
+  if(!validOverland(ix,t))throw new Error("Damaged overland assignment or report.");
   if(!validWills(t))throw new Error("Damaged will or heirloom history.");
   if(!validPlans(t)||!Object.values(t.people??{}).every(p=>validIdentity(p.identity))||
     ![...t.roster,...t.recruits,...t.memorial].every(h=>validIdentity(h.identity)))

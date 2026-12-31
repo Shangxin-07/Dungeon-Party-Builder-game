@@ -11,7 +11,7 @@ export function cashFlow(lines:readonly LedgerLine[]){
     net+=amount;
   }
   const sum=(...keys:LedgerKind[])=>keys.reduce((s,k)=>s+(totals.get(k)??0),0);
-  const trips=sum("haul","gifts","shares","passage","advances");
+  const trips=sum("haul","gifts","shares","passage","advances","roadCosts","roadFees");
   const running=sum("wages","gearRepairs","repairs","operations");
   return {totals,net,trips,running,other:net-trips-running};
 }
