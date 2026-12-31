@@ -4,7 +4,7 @@ import {Badge,Guilds} from "./Guilds";
 import {VillageArt,VillageList,VillageReport} from "./Villages";
 import {villages,livelihoods,type Village,type GuildStock} from "../../../sim/town/villages";
 import {Roads,Travel,useTravel} from "./Travel";
-import {assignments,type RoadBook} from "../../../sim/town/overland";
+import {jobTitle,type RoadBook} from "../../../sim/town/overland";
 import {passage,roadNetwork} from "../../../sim/town/roads";
 import type {ReactNode} from "react";
 import {useEffect,useMemo,useRef,useState} from "react";
@@ -96,7 +96,7 @@ function describe(place:Landmark|River,main:string){
   return "Sector "+column+(1+Math.floor(place.y/112))+", "+direction(place)+" of the guild.";
 }
 
-type AtlasProps={hideArt:boolean;town:GuildStock & {day:number;regionSeed:number;overland?:RoadBook;companions?:TownState["companions"]}};
+type AtlasProps={hideArt:boolean;town:GuildStock & {day:number;regionSeed:number;overland?:RoadBook;companions?:TownState["companions"];guildTies?:TownState["guildTies"]}};
 function Atlas({town,hideArt}:AtlasProps){
   const {day,regionSeed:seed}=town;
   const {sites,rivers}=useMemo(()=>regionV1(seed),[seed]);
@@ -133,9 +133,9 @@ function Atlas({town,hideArt}:AtlasProps){
       {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind==="Village"?livelihoods[places.get(s.id)!.kind].title:s.kind}{visits.some(v=>v.destination===s.id)?" · Visited":""}</option>)}
     </select></label>
     <p aria-live="polite"><strong>{place.name} · {place.kind}</strong> · {describe(place,rivers[0]!.name)}</p>
-    <Guilds exits={town.companions?.exits} guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
+    <Guilds ties={town.guildTies} seed={seed} exits={town.companions?.exits} guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
     {visit&&<section aria-label="Guild visits">
-      <strong>{assignments[visit.job].title} · Last return on day {visit.back}</strong>
+      <strong>{jobTitle(visit)} · Last return on day {visit.back}</strong>
       {visit.job==="survey"&&<>
         <div>Surveyed exits · Leaving here on day {plan.departure}</div>
         <ul>{roads.filter(r=>r.a.id===selected||r.b.id===selected).map(r=>{

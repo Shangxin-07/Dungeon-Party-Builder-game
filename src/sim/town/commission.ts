@@ -8,7 +8,7 @@ type Posting=ReturnType<typeof commission>;
 export type Proposal={week:number;mode:"bid"|"share";discount:0|10|20};
 export type Decision=Proposal&{
   day:number;rating:number;reputation:number;avoidFords:boolean;
-  result:"won"|"lost"|"shared";message:string;
+  rivalry?:true;result:"won"|"lost"|"shared";message:string;
 };
 
 function matches(p:Posting,c:Proposal){
@@ -22,7 +22,7 @@ export function postingFor(seed:number,day:number,order:Order){
   return matches(p,order.commission)&&p.job===order.job&&p.destination===order.destination?p:undefined;
 }
 
-export function decide(p:Posting,c:Proposal,day:number,rating:number,reputation:number,avoidFords:boolean,arrival:number):Decision{
+export function decide(p:Posting,c:Proposal,day:number,rating:number,reputation:number,avoidFords:boolean,arrival:number,rivalry=false):Decision{
   const {week,mode,discount}=c;
   const entry={week,mode,discount,day,rating,reputation,avoidFords};
   const label=p.title+" · "+p.place+" · ";
@@ -31,12 +31,12 @@ export function decide(p:Posting,c:Proposal,day:number,rating:number,reputation:
   const skill=Math.round(rating);
   const travel=2*(arrival-day),otherTravel=2*(p.rivalArrival-day);
   const score=skill+2*reputation+discount-travel;
-  const other=p.rivalSkill-otherTravel;
+  const other=p.rivalSkill+(rivalry?5:0)-otherTravel;
   const won=score>other;
   const message=label+(won?"You won at "+(p.fee-discount)+" gold. ":p.rival.name+" won"+(score===other?" on a tie":"")+". ")+
     "You scored "+score+" ("+skill+" skill "+(reputation<0?"− ":"+ ")+Math.abs(2*reputation)+" reputation + "+
-    discount+" discount − "+travel+" travel). "+p.rival.name+" scored "+other+" ("+p.rivalSkill+" skill − "+otherTravel+" travel).";
-  return {...entry,result:won?"won":"lost",message};
+    discount+" discount − "+travel+" travel). "+p.rival.name+" scored "+other+" ("+p.rivalSkill+" skill"+(rivalry?" + 5 rivalry":"")+" − "+otherTravel+" travel).";
+  return {...entry,...(rivalry?{rivalry:true as const}:{}),result:won?"won":"lost",message};
 }
 
 export function currentDecision(t:TownState){
@@ -69,9 +69,9 @@ export function validDecisions(t:TownState,log:RoadBook){
       typeof d.avoidFords!=="boolean"||newer&&(newer.day<d.day||
       newer.week===d.week&&!(newer.result==="shared"&&d.result==="lost")))return false;
     const p=commission(t.regionSeed,d.day);
-    if(!matches(p,d))return false;
+    if(!matches(p,d)||d.rivalry!==undefined&&(d.rivalry!==true||d.mode!=="bid"))return false;
     const route=planJourney(roads,"home",p.destination,d.day,d.avoidFords)!;
-    const check=decide(p,d,d.day,d.rating,d.reputation,d.avoidFords,route.arrival);
+    const check=decide(p,d,d.day,d.rating,d.reputation,d.avoidFords,route.arrival,d.rivalry);
     if(d.result!==check.result||typeof d.message!=="string"||!d.message)return false;
     newer=d;
   }

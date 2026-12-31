@@ -1,3 +1,4 @@
+import {guildRescuePlan} from "../../sim/town/guildRescue";
 import {conditions,tradeDates} from "../../sim/town/weather";
 import {customs,opening,personalDates,setCustom,upcoming} from "../../sim/town/calendar";
 import {calendarDate,dateLabel,datedDay,DAYS_PER_YEAR} from "../../sim/town/year";
@@ -198,11 +199,16 @@ export function GuildRecord({ town, act, onNew }: { town: TownState; act: Act; o
 
 export function LastCall({ town, act, onContinue }: { town: TownState; act: Act; onContinue: () => void }) {
   const crisis = insolvency(ix,town)!;
+  const help=town.sites.some(s=>{
+    const plan=guildRescuePlan(ix,town,s.id);
+    return plan&&!plan.block;
+  });
   return <div className="guild-end">
     <section className="panel guild-record">
       <h2>The guild can’t afford another hire</h2>
       <p>No adventurers remain. You have {town.gold} gold. Selling every spare item would raise
         {" "}{crisis.stores} more, leaving you {crisis.short} short.</p>
+      {help&&<p>A friendly medic can bring a survivor home today. Choose Keep trying, then Pit → Lost in the dungeon → Call in a rescue favour.</p>}
       {crisis.available ? <>
         <p>{town.camp ? "Two miners" : "A fighter and a cleric"} will join with their own equipment.
           No signing fee. {town.camp ? "Put them to work at the camp." : "Normal retainers and loot shares apply. Their orders start on floor 1."}

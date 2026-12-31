@@ -1,7 +1,9 @@
-import {useState} from "react";
+import {useMemo,useState} from "react";
 import {currentDecision,type Proposal} from "../../sim/town/commission";
 import {commission} from "../../sim/town/commissionBoard";
-import {accepts,assignments,dispatchOverland,previewOverland,roadStatus,type Assignment,type Dispatch} from "../../sim/town/overland";
+import {fieldPosting} from "../../sim/town/fieldBoard";
+import {relationship,standing,tie} from "../../sim/town/guildTies";
+import {accepts,assignments,dispatchOverland,jobTitle,previewOverland,roadStatus,type Assignment,type Dispatch} from "../../sim/town/overland";
 import {regionV1} from "../../sim/town/region";
 import type {TownState} from "../../sim/town";
 import {datedDay} from "../../sim/town/year";
@@ -10,9 +12,13 @@ import {ix} from "../game";
 import type {Act} from "./shared";
 
 function Itinerary({trip:a}:{trip:Dispatch}){
+  const team=a.team;
+  const wait=team?Math.max(0,team.partnerArrival-a.arrival):0;
   return <div className="road-plan">
     <p><b>Out · Day {a.left}</b> → {a.outward}</p>
-    <p>Arrive {datedDay(a.arrival)} · {a.returning-a.arrival===1?"1 day":"2 days"} on site</p>
+    <p>Arrive {datedDay(a.arrival)} · {wait>0&&"wait "+wait+"d · "}{a.returning-a.arrival-wait===1?"1 day":"2 days"} on site</p>
+    {team?.kind==="joint"&&<p>{team.scout} arrives day {team.partnerArrival}. Work together on day {a.returning-1}. Scout home day {team.partnerBack}.</p>}
+    {team?.kind==="rescue"&&<p>Bring {team.scout} back with your crew.</p>}
     <p><b>Return · Day {a.returning}</b> → {a.inward}</p>
     <p>Home {datedDay(a.back)} · +{a.fatigue} fatigue each</p>
   </div>;
@@ -28,7 +34,7 @@ export function RoadLog({town}:{town:TownState}){
   if(!log)return null;
   return <div className="road-log">
     {log.active.map(a=><details key={a.destination}>
-      <summary>{assignments[a.job].title} · {a.place} · {roadStatus(a,town.day)}</summary>
+      <summary>{jobTitle(a)} · {a.place} · {roadStatus(a,town.day)}</summary>
       <p>{a.names.join(", ")}{a.cargo&&" · "+a.cargo}</p>
       <Itinerary trip={a}/>
     </details>)}
@@ -42,7 +48,7 @@ export function RoadLog({town}:{town:TownState}){
     {log.reports.length>0&&<details>
       <summary>Overland reports · Latest from {log.reports[0]!.place} on day {log.reports[0]!.back}</summary>
       {log.reports.map(a=><article key={a.destination+"/"+a.left}>
-        <strong>Day {a.back} · {assignments[a.job].title} · {a.place}</strong>
+        <strong>Day {a.back} · {jobTitle(a)} · {a.place}</strong>
         <p>{a.names.join(", ")} · {a.expert} led the work ({assignments[a.job].skill} {a.rating}).</p>
         <p>{a.outcome}{a.cargo&&" Delivered "+a.cargo+"."}</p>
         <p>{payment(a,a.shares)}</p>
@@ -56,14 +62,22 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   const [job,choose]=useState<Assignment>("escort");
   const [target,pick]=useState("");
   const [avoidFords,avoid]=useState(false);
-  const [choice,setChoice]=useState<Proposal>();
+  const [choice,setChoice]=useState<Proposal|{mode:"field";week:number}>();
+  const f=useMemo(()=>fieldPosting(town.regionSeed,town.day,avoidFords),[town.regionSeed,town.day,avoidFords]);
+  const link=tie(town,f.guild.id);
+  const assigned=link.field?.week===f.week;
+  const field=!assigned&&choice?.mode==="field"&&choice.week===f.week;
+  const rescue=f.kind==="rescue";
+  const fieldTitle=rescue?"Scout rescue":"Joint expedition";
   const p=commission(town.regionSeed,town.day);
+  const rival=tie(town,p.rival.id);
   const last=currentDecision(town);
   const open=!last||last.result==="lost";
-  const proposal=open&&choice?.week===p.week&&(!last||choice.mode==="share")?choice:undefined;
+  const proposal=open&&choice?.week===p.week&&choice.mode!=="field"&&(!last||choice.mode==="share")?choice:undefined;
   const sites=regionV1(town.regionSeed).sites.filter(s=>accepts(job,s));
   const destination=sites.find(s=>s.id===target)?.id??sites[0]!.id;
-  const order=proposal?{job:p.job,destination:p.destination,avoidFords,commission:proposal}:{job,destination,avoidFords};
+  const order=field?{job:f.job,destination:f.destination,avoidFords,field:{week:f.week,guild:f.guild.id}}:
+    proposal?{job:p.job,destination:p.destination,avoidFords,commission:proposal}:{job,destination,avoidFords};
   const {trip:a,decision,shares,block,defence,held,wait}=previewOverland(ix,town,order);
   const spec=assignments[a.job];
   const losing=decision?.result==="lost";
@@ -71,6 +85,13 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   const loss="No one leaves and nothing is charged. You can still share the job through day "+p.until+".";
   const partnership=p.job==="escort"?"One hero can lead this escort.":p.job==="medicine"?
     "They provide the bandages. No cargo repayment.":"Your survey takes one day on site.";
+  const rescued=field&&!rescue&&link.history.find(h=>h.kind==="rescue");
+  const after=field?standing(link,f.kind):proposal&&!losing?standing(rival,sharing?"shared":"outbid"):undefined;
+  const effect=field?(rescue?"Bring the scout home for +2 standing and one rescue favour. Only one favour can be held per guild.":
+    "Finish together for +1 standing. Each guild feeds its own crew."):
+    sharing?"Sharing earns +1 standing on return.":proposal&&!losing?"Winning costs 1 standing on return.":"";
+  const result=after?"On return · "+relationship(after.score)+" ("+after.score+")"+
+    (after.aid?(after.score>=2?" · Favour ready":" · Favour held until +2"):""):"";
   const margin=a.fee-shares-a.expenses;
   const warning=[
     wait&&"Route closures add "+wait+(wait===1?" day":" days")+" and "+wait*a.crew.length+" gold in provisions.",
@@ -81,21 +102,31 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   return <section className="overland guild-plan" aria-label="Overland orders">
     <h3>Overland orders</h3>
     <div className="commission">
-      <strong>Week {p.week} · {p.title}</strong>
-      <p>{assignments[p.job].title} to {p.place} · {p.fee} gold · {open?"Open through day "+p.until:"Assigned"}</p>
+      <strong>Week {p.week} · Depart by day {p.until}</strong>
+      <p>{assignments[p.job].title} · {p.title} · {p.place} · {open?p.fee+" gold":"Assigned"}</p>
       {last&&<div role="status"><p>{last.message}</p>{last.result==="lost"&&<p>{loss}</p>}</div>}
-      {open&&<>
-        <p>{p.brief}</p>
-        <p>{p.rival.name} can {last?"still ":""}send local help for half the fee. {p.partnerWork} {partnership}</p>
-        <div className="commission-actions" role="group" aria-label="Choose work">
-          <button className="btn" aria-pressed={!proposal} onClick={()=>setChoice(undefined)}>Ordinary orders</button>
-          {!last&&<button className="btn" aria-pressed={proposal?.mode==="bid"} onClick={()=>setChoice({week:p.week,mode:"bid",discount:0})}>Bid</button>}
-          <button className="btn" aria-pressed={sharing} onClick={()=>setChoice({week:p.week,mode:"share",discount:0})}>Share · {p.fee/2} gold</button>
-        </div>
+      <p>{fieldTitle} · {f.guild.name} · {assigned?"Assigned":f.fee+" gold"}</p>
+      <div className="commission-actions" role="group" aria-label="Choose work">
+        <button className="btn" aria-pressed={!proposal&&!field} onClick={()=>setChoice(undefined)}>Ordinary orders</button>
+        {!last&&<button className="btn" aria-pressed={proposal?.mode==="bid"} onClick={()=>setChoice({week:p.week,mode:"bid",discount:0})}>Bid</button>}
+        {open&&<button className="btn" aria-pressed={sharing} onClick={()=>setChoice({week:p.week,mode:"share",discount:0})}>Share · {p.fee/2} gold</button>}
+        {!assigned&&<button className="btn" aria-pressed={field} onClick={()=>setChoice({week:f.week,mode:"field"})}>{fieldTitle}</button>}
+      </div>
+      {proposal&&<>
+        <p><strong>{assignments[p.job].title} to {p.place}</strong> · {p.brief}</p>
+        <p>{p.rival.name} · {relationship(rival.score)} ({rival.score})</p>
+        {sharing&&<p>Local help for half the fee. {p.partnerWork} {partnership}</p>}
       </>}
+      {field&&<>
+        <p><strong>{f.title} · {f.place}</strong> · {relationship(link.score)} ({link.score})</p>
+        {rescued&&<p>Day {rescued.day} · {rescued.text}</p>}
+        <p>{f.brief}</p>
+        {rescue&&<p>At +2 standing, call in a favour under Lost in the dungeon. A visiting medic can bring one trapped survivor home within the day.</p>}
+      </>}
+      {effect&&<><p>{effect}</p><strong>{result}</strong></>}
     </div>
     <p>{a.names.join(", ")||"Choose your party under Crew."}</p>
-    {!proposal&&<>
+    {!proposal&&!field&&<>
       <label>Assignment<select value={job} onChange={e=>choose(e.target.value as Assignment)}>
         {Object.entries(assignments).map(([id,s])=><option key={id} value={id}>{s.title}</option>)}
       </select></label>
@@ -112,7 +143,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
       <p>Best skill + twice your reputation ({decision!.reputation}) + one point per gold waived. Both sides lose two points per travel day.</p>
     </>}
     <label><input type="checkbox" checked={avoidFords} onChange={e=>avoid(e.target.checked)}/> Avoid fords both ways</label>
-    <p>{a.expert&&a.expert+" · "}{spec.skill} {a.rating}.{!(sharing&&p.job==="survey")&&
+    <p>{a.expert&&a.expert+" · "}{spec.skill} {a.rating}.{!field&&!(sharing&&p.job==="survey")&&
       (" At 60 or more, finish one day sooner"+(proposal?".":" and earn 8 extra gold."))}</p>
     {decision&&!sharing&&!block&&<p role="status"><strong>Bid forecast</strong> · {decision.message}</p>}
     <Itinerary trip={a}/>
@@ -124,12 +155,13 @@ export function Overland({town,act}:{town:TownState;act:Act}){
     </>}
     {block&&<p className="warn">{block}</p>}
     <button className="btn" disabled={!!block} onClick={async()=>{
-      const departure=spec.title+" to "+a.place+" with "+a.names.join(", ")+
+      const departure=jobTitle(a)+" to "+a.place+" with "+a.names.join(", ")+
         "? Spend "+cost+" now. Away until day "+a.back+". Defence tonight "+defence+". "+payment(a,shares)+". "+warning;
       if(await askConfirm({message:losing?"Submit this losing bid? "+loss:departure,
-        detail:decision&&<p>{decision.message}</p>,ok:losing?"Submit bid":sharing?"Share and send":proposal?"Bid and send":"Send overland"}))
+        detail:field?<p>{f.guild.name} · {f.brief} {result}</p>:decision&&<p>{decision.message} {result}</p>,
+        ok:field?(rescue?"Send rescuers":"Join expedition"):losing?"Submit bid":sharing?"Share and send":proposal?"Bid and send":"Send overland"}))
         act(t=>t===town?dispatchOverland(ix,t,order):t);
-    }}>{sharing?"Review shared departure":proposal?"Review bid":"Review overland departure"}</button>
+    }}>{field?(rescue?"Review scout rescue":"Review joint expedition"):sharing?"Review shared departure":proposal?"Review bid":"Review overland departure"}</button>
     <RoadLog town={town}/>
   </section>;
 }
