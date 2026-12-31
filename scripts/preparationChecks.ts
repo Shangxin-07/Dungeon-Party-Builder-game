@@ -70,6 +70,34 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
   await page.getByText(/Overland · Briarmere · back day 155/).first().waitFor();
   console.log("Overland departure passed");
 
+  const commission=autoStart(ix,newTown(ix,heroNames,4));
+  commission.day=8;
+  commission.leadership={score:-3,history:[]};
+  await load(exportSave(commission,new Date(0)));
+  await nav.getByText("Guild",{exact:true}).click();
+  await tools.getByText("Prepare expedition").click();
+  await steps.getByText("Overland",{exact:true}).click();
+  const bid=road.getByRole("button",{name:"Bid",exact:true});
+  await bid.click();
+  const fee=road.getByRole("combobox",{name:"Bid fee"});
+  await fee.selectOption("10");
+  await road.getByRole("status").filter({hasText:"You won at 46 gold"}).waitFor();
+  await fee.selectOption("0");
+  await road.getByRole("button",{name:"Review bid"}).click();
+  await box.getByText(/The Bell Ringers won/).waitFor();
+  await fits("Commission comparison");
+  await page.keyboard.press("Escape");
+  await road.getByRole("button",{name:"Review bid"}).click();
+  await box.getByRole("button",{name:"Submit bid"}).click();
+  await road.locator(".commission").getByText(/No one leaves/).waitFor();
+  assert.equal(await bid.count(),0);
+  await road.getByRole("button",{name:"Share · 28 gold"}).click();
+  await road.getByRole("button",{name:"Review shared departure"}).click();
+  await box.getByText(/Shared with The Bell Ringers/).waitFor();
+  await fits("Shared medicine run");
+  await box.getByRole("button",{name:"Share and send"}).click();
+  await page.getByText(/Overland · Briarmere · back day 13/).first().waitFor();
+  console.log("Commission preview, lost bid and shared departure passed");
 
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const)for(const count of [4,10]){
     await page.setViewportSize({width,height});

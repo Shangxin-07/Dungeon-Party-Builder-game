@@ -1,6 +1,7 @@
 import {note} from "../chronicle";
 import {fatigueTier,heroSheet,type Hero} from "../hero";
 import type {Index} from "../library";
+import {currentDecision,decide,postingFor,trimDecisions,validDecisions,type Decision,type Proposal} from "./commission";
 import {book,edit,news,takeFromStash,useMaterials} from "./internal";
 import {payShares,splitShares} from "./pay";
 import {awaySet,defence,readyAtHome} from "./read";
@@ -16,7 +17,7 @@ export const assignments={
   delivery:{title:"Supply delivery",skill:"appraisal",work:"Fill the village request for the arrival season",fee:22}
 } as const;
 export type Assignment=keyof typeof assignments;
-export type Order={job:Assignment;destination:string;avoidFords:boolean};
+export type Order={job:Assignment;destination:string;avoidFords:boolean;commission?:Proposal};
 export type Dispatch=Order&{
   crew:string[];names:string[];left:number;arrival:number;returning:number;back:number;
   place:string;expert:string;rating:number;fee:number;expenses:number;reimbursement:number;
@@ -24,7 +25,7 @@ export type Dispatch=Order&{
 };
 export type Report=Dispatch&{shares:number};
 type Visit=Pick<Dispatch,"destination"|"job"|"back">;
-export type RoadBook={active:Dispatch[];reports:Report[];visits:Visit[]};
+export type RoadBook={active:Dispatch[];reports:Report[];visits:Visit[];decisions?:Decision[]};
 
 // Keep the latest return per landmark independently of the twelve detailed reports.
 export function recordVisit(visits:Visit[],{destination,job,back}:Visit){
@@ -54,7 +55,10 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
   if(!site||!Object.hasOwn(assignments,job)||!accepts(job,site))throw new TownError("Choose a suitable destination.");
   const roads=roadNetwork(region);
   const out=planJourney(roads,"home",site.id,left,avoidFords)!;
-  const workDays=rating>=60?1:2;
+  const posting=postingFor(t.regionSeed,left,order);
+  if(order.commission!==undefined&&!posting)throw new TownError("Review this week’s commission.");
+  const shared=order.commission?.mode==="share";
+  const workDays=rating>=60||shared&&job==="survey"?1:2;
   const returning=out.arrival+workDays;
   const home=planJourney(roads,site.id,"home",returning,avoidFords)!;
   const village=villages(region).find(v=>v.site.id===site.id);
@@ -69,7 +73,7 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
     item=r.need;amount=r.amount;held=r.held;
     outcome=village.contact+" received the "+r.season.toLowerCase()+" shipment. "+r.reason;
   }
-  if(job==="medicine"){
+  if(job==="medicine"&&!shared){
     item="bandages";amount=1;held=t.stash.filter(id=>id===item).length;
   }
   if(item){
@@ -80,10 +84,15 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
   const travelling=legs.reduce((n,l)=>n+l.days,0);
   const fatigue=Math.min(60,travelling*3+workDays*2);
   const expenses=size*(home.arrival-left);
-  const fee=spec.fee+(rating>=60?8:0);
+  const fee=posting?(shared?posting.fee/2:posting.fee-order.commission!.discount):spec.fee+(rating>=60?8:0);
+  if(posting)outcome=posting.title+" · "+outcome+(shared?" Shared with "+posting.rival.name+". "+posting.partnerWork:"");
   const wait=legs.reduce((n,l)=>n+l.wait,0);
-  return {item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
+  return {posting,item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
     rating,fee,expenses,reimbursement,cargo,outward:itinerary(out),inward:itinerary(home),outcome,fatigue}};
+}
+
+function shortEscort(order:Order,size:number){
+  return order.job==="escort"&&order.commission?.mode!=="share"&&size<2;
 }
 
 export function previewOverland(ix:Index,t:TownState,order:Order){
@@ -99,28 +108,42 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
     t.porters.length?"Remove porters under Crew before travelling overland.":
     new Set(t.party).size!==t.party.length||t.party.length!==crew.length?"Review the selected crew.":
     unfit?unfit.name+" must be fit, rested and home.":
-    job==="escort"&&crew.length<2?"An escort needs at least two heroes.":undefined;
+    shortEscort(order,crew.length)?"An escort needs at least two heroes.":undefined;
   const best=crew.map(h=>({name:h.name,value:heroSheet(ix,h).skills[spec.skill]??0}))
     .sort((a,b)=>b.value-a.value)[0];
   const rating=best?.value??0;
-  const {item,amount,held,wait,details}=terms(ix,t,order,t.day,rating,crew.length);
+  const {posting,item,amount,held,wait,details}=terms(ix,t,order,t.day,rating,crew.length);
+  const c=order.commission;
+  const decision=c&&posting?decide(posting,c,t.day,rating,t.leadership?.score??0,avoidFords,details.arrival):undefined;
+  const last=currentDecision(t);
+  if(c&&last){
+    if(last.result!=="lost")block="This week’s commission is already assigned.";
+    else if(c.mode==="bid")block="You already bid. You can still share this job.";
+  }
   if(held<amount)block??="Need "+details.cargo+" in stores. Have "+held+".";
   if(t.gold<details.expenses)block??="Not enough gold for provisions.";
   const shares=Object.values(splitShares(ix,crew,details.fee)).reduce((n,v)=>n+v,0);
   const trip:Dispatch={job,destination,avoidFords,crew:[...t.party],names:crew.map(h=>h.name),
-    expert:best?.name??"",...details};
-  return {trip,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
+    expert:best?.name??"",...details,...(c?{commission:{week:c.week,mode:c.mode,discount:c.discount}}:{})};
+  return {trip,decision,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
 }
 
 export function dispatchOverland(ix:Index,town:TownState,order:Order){
-  const {trip,item,amount,block}=previewOverland(ix,town,order);
+  const {trip,decision,item,amount,block}=previewOverland(ix,town,order);
   if(block)throw new TownError(block);
   const t=edit(town);
+  const log:RoadBook=t.overland??={active:[],reports:[],visits:[]};
+  if(decision){
+    (log.decisions??=[]).unshift(decision);
+    trimDecisions(log);
+    news(t,decision.message,"story");
+    if(decision.result==="lost")return t;
+  }
   if(item==="food")t.folk.food-=amount;
   else if(item==="bandages")takeFromStash(t,item);
   else if(item)useMaterials(t,{[item]:amount});
   book(t,"roadCosts",-trip.expenses);
-  (t.overland??={active:[],reports:[],visits:[]}).active.push(trip);
+  log.active.push(trip);
   t.party=[];
   delete t.leader;delete t.deputy;delete t.editedFor;delete t.restoreCrew;
   news(t,assignments[trip.job].title+" · "+trip.names.join(", ")+" left for "+trip.place+". Back day "+trip.back+".","story");
@@ -150,6 +173,7 @@ export function roadMorning(ix:Index,t:TownState){
     news(t,assignments[a.job].title+" back from "+a.place+" · "+a.names.join(", ")+". "+a.outcome+" Received "+(a.fee+a.reimbursement)+" gold, "+shares+" in crew shares.","good");
   }
   log.active=log.active.filter(a=>a.back>t.day);
+  trimDecisions(log);
   log.reports.length=Math.min(log.reports.length,12);
 }
 
@@ -180,8 +204,9 @@ export function validOverland(ix:Index,t:TownState){
       !Number.isFinite(a.rating)||a.left<1||a.left>Number.MAX_SAFE_INTEGER-1000||a.left>t.day||a.left>=a.arrival||a.arrival>=a.returning||a.returning>=a.back)return false;
     return true;
   }
+  if(!log.active.every(valid)||!log.reports.every(valid)||!validDecisions(t,log))return false;
   for(const a of log.active){
-    if(!valid(a)||destinations.has(a.destination)||a.back<=t.day||a.job==="escort"&&a.crew.length<2)return false;
+    if(destinations.has(a.destination)||a.back<=t.day||shortEscort(a,a.crew.length))return false;
     destinations.add(a.destination);
     for(const id of a.crew){
       if(busy.has(id)||!t.roster.some(h=>h.id===id&&!h.porter&&!h.untrained))return false;
@@ -190,6 +215,6 @@ export function validOverland(ix:Index,t:TownState){
     const {details}=terms(ix,t,a,a.left,a.rating,a.crew.length);
     for(const key of Object.keys(details) as (keyof typeof details)[])if(details[key]!==a[key])return false;
   }
-  return log.reports.every(r=>valid(r)&&r.back<=t.day&&
+  return log.reports.every(r=>r.back<=t.day&&
     log.visits.some(v=>v.destination===r.destination&&v.back>=r.back)&&Number.isSafeInteger(r.shares)&&r.shares>=0);
 }

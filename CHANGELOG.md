@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.161–165 · Who gets the work?
+
+- Open Guild → Prepare expedition → Overland for a weekly commission. Escort a millwright’s cart, rush dressings to a brewer or chart a path wide enough for a litter. Ordinary orders stay available.
+- Compare your bid with a neighbouring guild’s. See how skill, reputation, travel time and a lower fee affect the result before you commit. You get one bid per posting.
+- Lose a bid and the crew stays home with its supplies. Read the decision and you can still share the work through the closing day.
+- Split the fee for local help. One hero can lead a shared escort, a partner supplies the bandages for a medicine run, and a shared survey takes one day on site.
+
 ## M14.156–160 · Under another banner
 
 - Check each applicant’s signing fee and starting trust. At +2 reputation or higher, ordinary adventurers give you a discount. At −2 or lower, trained applicants ask for extra gold. Beginners always remain available at the standard fee or less.
