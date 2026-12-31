@@ -27,10 +27,16 @@ const skies={
   Winter:["Blizzard","Dry cold","Flurries","Overcast","Frost","Low cloud"],
 };
 
-export function conditions(day:number){
+export function seasonAt(day:number){
   const {ordinal}=calendarDate(day);
   let season:keyof typeof skies="Winter";
   for(const f of fairs)if(f.first<=ordinal)season=f.season;
+  return season;
+}
+
+export function conditions(day:number){
+  const {ordinal}=calendarDate(day);
+  const season=seasonAt(day);
   const fair=fairs.find(f=>f.first===ordinal);
   const spell=Math.floor((day-1)/3);
   const roll=createRng(hashText("weather/"+spell)).int(0,5);

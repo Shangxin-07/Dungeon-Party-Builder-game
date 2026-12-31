@@ -46,6 +46,16 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         const selector=region.getByRole("combobox");
         await selector.selectOption("village-1");
         assert.match(await region.locator("p").innerText(),/Village/);
+        const travel=region.getByRole("region",{name:"Journey preview"});
+        await selector.selectOption("mountains-1");
+        await travel.getByRole("button",{name:"Winter",exact:true}).press("Enter");
+        await travel.getByText(/Winter snow closes the pass/).first().waitFor();
+        await travel.getByRole("button",{name:/Avoid fords/}).press("Enter");
+        assert.equal(await travel.getByRole("button",{name:/Avoid fords/}).getAttribute("aria-pressed"),"true");
+        await travel.getByRole("button",{name:"Summer",exact:true}).press("Enter");
+        await travel.getByText(/Expected arrival/).waitFor();
+        assert.ok(await region.locator("[data-route]").count());
+        await fits("Journey preview "+label);
         await region.locator(".region-rivers button").last().press("Enter");
         assert.equal(await selector.inputValue(),"river-2");
         await region.locator(".region-chart").getByText("Guild town",{exact:true}).tap();
