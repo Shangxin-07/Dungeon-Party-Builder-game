@@ -134,7 +134,7 @@ function replyTo(m:Speech,before:TownState,after:TownState) {
   if(m.letter){
     const card=after.companions.exits?.find(c=>c.day===m.letter!.day && c.hero.id===m.letter!.hero.id);
     if(card?.letter==="rejoined")return "Welcomed back";
-    if(card?.letter==="closed")return "Filed";
+    if(card?.letter==="closed"||card?.letter==="filed")return "Filed";
   }
 }
 

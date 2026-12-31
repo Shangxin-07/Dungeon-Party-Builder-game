@@ -161,7 +161,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const messages: Speech[] = [];
   function add(s: Speech) {
     const day = book.dismissed[s.id];
-    if (!s.leave && !s.investigation && !s.thread && !s.reflection && !s.payroll && !s.tribute && !s.trailId && day !== undefined && (s.priority === "story" || t.day - day <
+    if (!s.letter && !s.leave && !s.investigation && !s.thread && !s.reflection && !s.payroll && !s.tribute && !s.trailId && day !== undefined && (s.priority === "story" || t.day - day <
       (s.priority === "urgent" ? 1 : s.investigation || s.priority === "guide" ? 3 : 7))) return;
     // Retire read, informational memories on the next morning. Decisions stay live.
     if((s.id.startsWith("bond-")||s.id.startsWith("memory-")||s.id.startsWith("raised-"))&&s.priority==="story"&&
@@ -376,9 +376,11 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
       (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." + (t.haul.length?" Review the unsettled haul before advancing. Sell enough to cover the shortfall.":"") : " That leaves " + (t.gold-debt-bill) + " gold."),
     action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
   for(const exit of [...(t.companions.exits??[])].reverse()) {
-    if(exit.letter==="return"||exit.letter==="rival")add({
-      id:"postcard-"+exit.hero.id+"-"+exit.day,priority:"story",letter:exit,hero:exit.hero,
-      title:"A letter from "+exit.hero.name,text:letterWords(exit)});
+    if(exit.letter==="return"||exit.letter==="rival"){
+      const home=exit.banner?.report;
+      add({id:(home?"homecoming-":"postcard-")+exit.hero.id+"-"+exit.day,priority:"story",letter:exit,hero:exit.hero,
+        title:home?"Back from "+exit.banner!.name:"A letter from "+exit.hero.name,text:letterWords(exit)});
+    }
     if(t.day-exit.day<=3) add({major:true,id:"crew-exit-"+exit.hero.id+"-"+exit.day,priority:t.day===exit.day?"urgent":"story",hero:exit.hero,
       title:exit.hero.name+" left the guild",text:exit.words});
   }

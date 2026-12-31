@@ -5,7 +5,8 @@ import type {Hero} from "../../sim/hero";
 import type {TownState} from "../../sim/town";
 import {leaveDays,pendingLeave,answerLetter,blocked,defer,grant,needWords,trips,type Need,type Purpose} from "../../sim/town/leave";
 import type {ExitCard} from "../../sim/town/loyalty";
-import {rosterSize} from "../../sim/town/read";
+import {returnBlock} from "../../sim/town/rivalService";
+import {opinion} from "../../sim/town/loyalty";
 import {ix} from "../game";
 import type {Act} from "./shared";
 
@@ -44,10 +45,21 @@ export function TimeOff({town,h,act}:Props&{h:Hero}){
   </details>;
 }
 export function LetterChoice({town,act,card}:Props&{card:ExitCard}){
-  const full=town.roster.length>=rosterSize(ix,town);
+  const block=card.letter==="return"?returnBlock(ix,town,card):undefined;
+  const {score:trust,history}=opinion(town,card.hero.id);
+  const hurt=history.find(e=>e.day<=card.day&&e.amount<0);
+  const b=card.banner;
   const reply=(yes:boolean)=>act(t=>answerLetter(ix,t,card.hero.id,card.day,yes));
-  return <div className="row-buttons">
-    {card.letter==="return"&&<button className="btn small" disabled={full} onClick={()=>reply(true)}>{full?"Roster full":"Welcome back"}</button>}
-    <button className="link small" onClick={()=>reply(false)}>File the letter</button>
-  </div>;
+  return <>
+    {b&&!b.report&&<p>{b.name} · First orders day {b.left} · Back day {b.back}. Filing this letter keeps the return visit open.</p>}
+    {hurt&&<p>Day {hurt.day} · {hurt.reason} · {hurt.amount} trust</p>}
+    {card.letter==="return"&&<p>Trust {trust} · Keeps equipment, pay and memories. Needs one roster place.
+      {trust<=-15&&" Restore trust above −15 within 14 days or they will leave again."}
+      {b&&" Filing this letter declines the return."}</p>}
+    {block&&<p className="warn">{block}</p>}
+    <div className="row-buttons">
+      {card.letter==="return"&&<button className="btn small" disabled={!!block} onClick={()=>reply(true)}>{block==="Roster full"?block:"Welcome back"}</button>}
+      <button className="link small" onClick={()=>reply(false)}>File the letter</button>
+    </div>
+  </>;
 }

@@ -1,3 +1,5 @@
+import type {ExitCard} from "../../../sim/town/loyalty";
+import {openInbox} from "../../tutorial/Inbox";
 import {useMemo,useState} from "react";
 import {guildActivity,type RegionalGuild} from "../../../sim/town/regionalGuilds";
 import type {Landmark} from "../../../sim/town/region";
@@ -22,7 +24,8 @@ function terms(o:{net:number;people:number;evidence:number}){
   return (o.people?o.people+" in danger · ":o.evidence?o.evidence+" records sought · ":"")+money;
 }
 
-export function Guilds({guilds,day,roads,sites,selected,pick}:{
+export function Guilds({guilds,day,roads,sites,selected,pick,exits=[]}:{
+  exits?:ExitCard[];
   guilds:RegionalGuild[];day:number;roads:Road[];sites:Landmark[];selected:string;pick:(id:string)=>void;
 }){
   const [open,show]=useState<string>();
@@ -31,16 +34,29 @@ export function Guilds({guilds,day,roads,sites,selected,pick}:{
     <strong>Neighbouring guilds · Day {day}</strong>
     {rows.map(({g,a})=>{
       const expanded=g.id===open;
+      const members=exits.filter(c=>c.banner?.id===g.id&&c.letter!=="rejoined");
       const local=g.home.id===selected?"Guild hall here":a.target.id===selected?"Latest job here":"";
       return <article key={g.id}>
         <button className="guild-banner" aria-expanded={expanded} onClick={()=>show(expanded?undefined:g.id)}>
           <svg viewBox="-1 -1 24 26" aria-hidden="true"><Badge guild={g}/></svg>
           <span><b>{g.name} · {g.title}</b>{local&&" · "+local}<br/>
-            {a.task} · {a.target.name} · {a.status}</span>
+            {a.task} · {a.target.name} · {a.status}
+            {members.length>0&&<><br/>Former members · {members.map(c=>c.hero.name).join(", ")}</>}</span>
           <span aria-hidden="true">{expanded?"−":"+"}</span>
         </button>
         {expanded&&<div className="guild-record">
           <strong>Led by {g.leader}</strong>
+          {members.map(c=>{
+            const b=c.banner!;
+            return <div key={c.hero.id+"-"+c.day}>
+              <b>{c.hero.name} · Joined day {b.joined}</b>
+              <div>{b.report?"Day "+b.back+" · "+b.report:
+                day<b.left?"First orders on day "+b.left:"First job · Back day "+b.back}</div>
+              {c.letter==="return"||c.letter==="rival"?
+                <button className="btn small" onClick={()=>openInbox("Decisions")}>Letters in Decisions</button>:
+                c.letter==="closed"?"Stayed with "+g.name+".":null}
+            </div>;
+          })}
           <div>{g.history}</div>
           <div>{g.rule}</div>
           <div className="guild-links">

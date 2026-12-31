@@ -1,3 +1,4 @@
+import {finishService,returnBlock,rivalReason,rivalWords,signWithRival} from "./rivalService";
 import {rememberGraduation} from "./generations";
 import {child,childLetter,updateCare} from "./childCare";
 import {seeCivilian} from "./social";
@@ -18,7 +19,7 @@ import {nudgeMorale} from "../morale";
 import {temperament} from "../temperament";
 import {tidyWork} from "./leaving";
 import {edit,news,roll} from "./internal";
-import {awaySet,readyAtHome,rosterSize} from "./read";
+import {awaySet,readyAtHome} from "./read";
 import {betray,opinion,peakTrust,rememberMaster,type ExitCard} from "./loyalty";
 import type {TownState} from "./state";
 import {voice} from "./voice";
@@ -313,8 +314,14 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     if(h&&readyAtHome(h,away)&&opinion(t,h.id).score<=-5)leaveWithoutAsking(t,h,p.need);
   }
   for(const card of t.companions.exits??[]){
+    if(card.letter==="rival"||card.letter==="filed"){
+      finishService(t,card);
+      continue;
+    }
     if(card.letter||t.day-card.day<7||t.roster.some(x=>x.id===card.hero.id))continue;
-    card.letter=culture(t)==="Orders above all"?"rival":"return";
+    const reason=rivalReason(t,card,culture(t)==="Orders above all");
+    if(reason)signWithRival(t,card,reason);
+    else card.letter="return";
     news(t,"A letter from "+card.hero.name+" · "+letterWords(card),"story");
   }
   for(const h of t.roster){
@@ -339,6 +346,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
 }
 
 export function letterWords(card:ExitCard){
+  if(card.banner&&(card.banner.reason!=="legacy"||card.banner.report))return rivalWords(card,card.banner);
   return card.letter==="rival"?voice(card.hero,"The guild across the river gave me a bed. I hope the others are well.",
     "I signed on across the river. They keep their word here.","Your rivals just hired me. Thanks for the introduction."):
     voice(card.hero,"I miss the people at our table. Would you save me a seat?",
@@ -347,14 +355,21 @@ export function letterWords(card:ExitCard){
 export function answerLetter(ix:Index,town:TownState,id:string,day:number,invite:boolean){
   const t=edit(town),card=t.companions.exits?.find(x=>x.hero.id===id&&x.day===day);
   if(!card||card.letter!=="return"&&card.letter!=="rival")return town;
-  if(!invite){card.letter="closed";return t;}
-  if(card.letter!=="return"||t.roster.length>=rosterSize(ix,t)||t.roster.some(x=>x.id===id))return town;
+  if(!invite){
+    card.letter=card.letter==="rival"&&card.banner?"filed":"closed";
+    return t;
+  }
+  if(returnBlock(ix,t,card))return town;
   const h=structuredClone(card.hero);
   h.pack=[]; // These supplies went back to stores on resignation.
   h.morale=Math.max(40,h.morale);
   t.roster.push(h);
   card.letter="rejoined";
-  note(t,h.id,"I came back to the guild.");
+  // The old notice was served. A deeply unhappy veteran gets a fresh fortnight.
+  const mood=opinion(t,h.id);
+  if(mood.score<=-15)mood.leavingOn=t.day+14;
+  else delete mood.leavingOn;
+  note(t,h.id,card.banner?"I left "+card.banner.name+" and came back to the guild.":"I came back to the guild.");
   news(t,h.name+" returned to the guild. Their memories and trust remain.","story");
   return t;
 }

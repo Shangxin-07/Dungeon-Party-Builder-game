@@ -11,7 +11,7 @@ import {temperament} from "../../sim/temperament";
 import { joining, guildFit, rotationFit, coverage, roleOptions } from "./rotation";
 import { Fold } from "../Fold";
 import { useState } from "react";
-import { library } from "../../content";
+import { recruitTerms } from "../../sim/town/leadership";
 import { heroSheet, trainRecruit, type Hero } from "../../sim/hero";
 import { applySpend } from "../../sim/training";
 import {
@@ -42,6 +42,7 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
   const grown = candidates(town);
   const free = town.freeHires > 0;
   const trained = town.recruits.some((h) => !h.untrained);
+  const cheapest = Math.min(...town.recruits.map(h=>hirePrice(ix,town,h)));
   return (
     <Fold
       id="recruits"
@@ -52,7 +53,7 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
             (
             {free
               ? `${town.freeHires} will sign for nothing`
-              : town.evenings?.visitor ? `from ${hirePrice(ix,town,town.evenings.visitor.hero)} gold to sign` : `${library.town.hireCost} gold to sign`}
+              : town.recruits.length ? `from ${cheapest} gold to sign` : "no applicants today"}
             )
           </span>
         </>
@@ -73,7 +74,7 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
           New faces turn up every day, untrained and empty-handed: you pick their class and buy
           their gear.
           {trained
-            ? " Thanks to the Tavern, some arrive trained and kitted, for the price of their kit."
+            ? " Trained Tavern applicants include the cost of their kit in the price."
             : ""}
           {full ? " The roster is full: upgrade the Guild Hall or dismiss someone." : ""}
         </p>
@@ -101,6 +102,15 @@ export function Recruits({ town, act }: { town: TownState; act: Act }) {
       </ul>
     </Fold>
   );
+}
+
+export function ApplicantStanding({town,hero}:{town:TownState;hero:Hero}){
+  const {score,trust,feeDelta}=recruitTerms(town,hero);
+  if(!trust)return null;
+  return <div className="small">
+    Guild reputation {score>0?"+":""}{score} · Adventurer starts with {trust>0?"+1":"−1"} trust
+    {feeDelta<0?" · "+(-feeDelta)+" gold off the signing fee":feeDelta>0?" · "+feeDelta+" gold extra to sign":""}
+  </div>;
 }
 
 export function RecruitCard({
@@ -157,12 +167,11 @@ export function RecruitCard({
           </h3>
           <span className="muted small">
             {h.untrained ? (town.camp ? "untrained, signs as a miner" : "untrained") : cls.name}
-            {!town.camp && Math.abs(town.leadership?.score??0)>=2 &&
-              <div>Guild reputation · starts with {town.leadership!.score>0?"+1":"−1"} trust in you</div>}
             {" · "}morale {h.morale} {mood(ix, h)}
           </span>
         </span>
       </div>
+      <ApplicantStanding town={town} hero={h}/>
       {roles.length > 0 && <div className="small guild-plan">
         {training ? "Can train for the rotation" : "Fills a gap"} · {roles.map(id=>ix.cls(id).name).join(" or ")}
         {projection && <div className={projection.issue ? "warn" : "muted"}>{projection.text}</div>}

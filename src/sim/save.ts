@@ -1,3 +1,4 @@
+import {signWithRival,validBanners} from "./town/rivalService";
 import {recordVisit,validOverland} from "./town/overland";
 import {validWills} from "./town/wills";
 import {identity,validIdentity} from "./identity";
@@ -332,6 +333,14 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  70: (_ix,old)=>{
+    // Preserve the original postcard. Only outstanding rival letters start a tour.
+    const t=old as unknown as TownState;
+    for(const card of t.companions?.exits??[]){
+      if(card.letter==="rival")signWithRival(t,card,"legacy");
+    }
+    return {...old,version:71};
+  },
   69: (_ix,old)=>{
     const log=(old as unknown as TownState).overland;
     if(log){
@@ -533,6 +542,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if(!Object.values(t.people??{}).every(p=>validSchool(t,p)))throw new Error("Damaged school history. Try an earlier recovery point.");
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
+  if(!validBanners(t))throw new Error("Damaged rival guild service record.");
   if(!validOverland(ix,t))throw new Error("Damaged overland assignment or report.");
   if(!validWills(t))throw new Error("Damaged will or heirloom history.");
   if(!validPlans(t)||!Object.values(t.people??{}).every(p=>validIdentity(p.identity))||
@@ -693,6 +703,9 @@ export function missingContent(ix: Index, town: TownState): string[] {
     for (const i of h.injuries ?? []) check("injury", ix.injury, i.id);
   };
   [...town.roster, ...town.recruits].forEach(hero);
+  for(const card of town.companions.exits??[]){
+    if(card.letter!=="closed"&&card.letter!=="rejoined")hero(card.hero);
+  }
   for (const s of town.sites) {
     for (const x of s.trapped) hero(x.hero);
     for (const it of s.items) item(it.item);

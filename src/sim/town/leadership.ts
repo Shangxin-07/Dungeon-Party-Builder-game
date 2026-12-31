@@ -37,10 +37,21 @@ export function wordSpreads(t:TownState,id:string,delta:number,text:string,parti
   }
   s.history=[{day:t.day,text,delta:s.score-before},...s.history].slice(0,24);
 }
+// The same standing that colours first impressions also changes the signing
+// fee. Only trained recruits demand danger money. A guest keeps the family deal.
+export function recruitTerms(t:TownState,h:Hero){
+  const score=t.camp?0:t.leadership?.score??0;
+  const trust=Math.abs(score)>=2?Math.sign(score):0;
+  const fixed=t.freeHires>0||t.evenings?.visitor?.hero.id===h.id;
+  const feeDelta=!trust||fixed||(score<0&&h.untrained)?0:-score;
+  return {score,trust,feeDelta};
+}
+
 export function firstImpression(ix:Index,t:TownState,h:Hero){
   if(t.camp||!t.leadership)return;
   const s=t.leadership;
-  if(Math.abs(s.score)>=2)rememberMaster(t,h.id,Math.sign(s.score),"Your reputation preceded you");
+  const {trust}=recruitTerms(t,h);
+  if(trust)rememberMaster(t,h.id,trust,"Your reputation preceded you");
   if(s.projects?.length)nudgeMorale(ix,h,Math.min(4,s.projects.length),"Heard of the guild’s good works",t.day);
 }
 export function projectTerms(key:string){

@@ -3,6 +3,8 @@ import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
 import {addParty,autoStart,newTown} from "../src/sim/town";
+import {quit} from "../src/sim/town/days";
+import {leaveDay} from "../src/sim/town/leave";
 import {exportSave} from "../src/sim/save";
 
 export async function letterChecks(page:Page,load:(raw:string)=>Promise<void>){
@@ -68,4 +70,31 @@ export async function letterChecks(page:Page,load:(raw:string)=>Promise<void>){
     assert.equal(await box.count(),0);
     console.log("Personal letters, saved replies and companion planning passed",width);
   }
+
+  const rival=autoStart(ix,newTown(ix,heroNames,4));
+  const veteran=rival.roster[0]!;
+  veteran.motivation="knowledge";
+  rival.leadership={score:-2,history:[]};
+  quit(ix,rival,veteran);
+  rival.day+=7;
+  leaveDay(ix,rival,()=>{});
+  const exit=rival.companions.exits!.at(-1)!;
+  assert.equal(exit.letter,"rival");
+  assert.ok(exit.banner);
+  rival.leadership.score=0;
+  rival.day=exit.banner.back;
+  leaveDay(ix,rival,()=>{});
+  await page.setViewportSize({width:320,height:640});
+  await load(exportSave(rival,new Date(0)));
+  await page.locator(".orders-desk button").filter({hasText:"Decisions ("}).tap();
+  const invitation=box.locator(".mail-row").filter({hasText:"Back from The Ink Society"});
+  await invitation.waitFor();
+  await invitation.tap();
+  const welcome=article.getByRole("button",{name:"Welcome back",exact:true});
+  await welcome.waitFor();
+  await fits();
+  await welcome.tap();
+  await box.getByRole("status").filter({hasText:"Welcomed back"}).waitFor();
+  await fits();
+  console.log("Returning rival invitation and receipt passed at 320");
 }
