@@ -21,3 +21,10 @@
 .travel strong {color:#f3d59d}
 .travel ol {padding-left:1.55rem;margin:.4rem 0}
 .travel li {padding:.4rem 0;border-top:1px solid #88714d66}
+.village-list,.village-report {display:grid;gap:.4rem;margin-block:.6rem;line-height:1.45}
+.village-list .btn {display:flex;gap:.25rem .9rem;flex-wrap:wrap;white-space:normal;text-align:left;min-width:0;min-height:44px;margin:0;padding:.55rem}
+.village-list b {flex:1 1 100%;color:#f3d59d}
+.village-report {padding:.65rem;background:#142335;border-left:3px solid #bd9965}
+.village-report strong {color:#f3d59d}
+.village-goods {display:flex;flex-wrap:wrap;gap:.25rem 1rem}
+.village-goods b:first-child {color:#9fe6cb}
