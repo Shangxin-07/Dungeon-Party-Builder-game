@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.115at** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.120** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.116–120.** Extend wills, heirlooms, named equipment and succession. Trace ownership through retirement, death and resurrection without duplicating an item. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.121–125.** Run twenty years and play a second generation. Follow a named child into adulthood, verify family memory and reload the resulting save. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -78,7 +78,7 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 115af–115aj | **Complete** · Individual ageing and memorial snapshots. | Follow creases, cheeks and silvering through the decades. |
 | 115ak–115ao | **Complete** · 96 composite faces and a read-only portrait workshop. | Exercise all kit cells on each frame. |
 | 115ap–115at | **Complete** · Multi-generation tests, visual checks and portrait rendering improvements. | Follow a grandchild across saves and check each age band. |
-| 116–120 | Extend wills, heirlooms, named equipment and succession. | Trace ownership through retirement, death and resurrection without duplicating an item. |
+| 116–120 | **Complete** · [Who carries it next](M14.120.md) adds editable wills, alternate heirs, brooch succession and reserved kit. | Trace a blade back to a previous bearer and a brooch through burial and resurrection. |
 | 121–125 | Run twenty years and play a second generation. | Follow a named child into adulthood, verify family memory and reload the resulting save. |
 
 ### M14.126–150 · The region

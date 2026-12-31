@@ -1,3 +1,4 @@
+import {blockedByWill} from "../../sim/town/itemHistory";
 import {expeditionRate} from "../../sim/town/homecoming";
 import { FootholdPreview } from "./Foothold";
 import { fieldJob, jobs, objectives, type Objective } from "../../sim/expedition/objectives";
@@ -1072,6 +1073,7 @@ export function PartiesOnFile({
           const absent=town.personal?.away.filter(r=>[...p.heroes,...p.porters].includes(r.id))??[];
           const gap=p.former?.find(f=>!f.replacement);
           const filedCrewTerms = {...town, party:heroes.map(h=>h.id), orders:p.orders};
+          const will=gap&&town.records[gap.id]?.will;
           const candidates=successors(town,gap?.id??"").filter(h=>!p.heroes.includes(h.id))
             .sort((a,b)=>Number(b.classId===gap?.classId)-Number(a.classId===gap?.classId));
           const sameCrew =
@@ -1109,7 +1111,7 @@ export function PartiesOnFile({
                 <p>Leave the place open for a return, or replace them on file. ★ favours the same class and alignment.</p>
                 {replacements(ix,town,slot,m.classId).map((x,i)=><button key={x.id} className="btn small" onClick={async()=>{
                   const gear=town.bodies.find(b=>b.hero.id===m.heroId)?.gear;
-                  const items=Object.entries(gear??{}).flatMap(([k,id])=>id&&town.stash.includes(id)&&ix.item(id).slot===k&&!x.equipment[k as keyof typeof x.equipment]?[ix.item(id).name]:[]);
+                  const items=Object.entries(gear??{}).flatMap(([k,id])=>id&&town.stash.includes(id)&&!blockedByWill(town,ix.item(id),x.id)&&ix.item(id).slot===k&&!x.equipment[k as keyof typeof x.equipment]?[ix.item(id).name]:[]);
                   let inherit=false;
                   if(await askConfirm({message:"Replace "+m.name+" with "+x.name+" on "+p.name+"? A return won’t undo this.",
                     check:items.length?{label:"Inherit from stores · "+items.join(", "),onChange:v=>{inherit=v;}}:undefined,ok:"Replace"}))
@@ -1119,7 +1121,7 @@ export function PartiesOnFile({
               </details>)}
               {p.former?.map(f=><div key={f.id} className="small">{f.name} retired day {f.day} · {f.replacement?"succeeded by "+f.replacement:"vacant "+ix.cls(f.classId).name+" place"}</div>)}
               {gap&&!locked&&<div className="small"><div>Rebuild {p.name} · {p.heroes.length} remaining</div>
-                {candidates.map((x,i)=><button className="btn small" key={x.id} onClick={()=>act(t=>succession(t,slot,x.id))}>Add {x.name} · {ix.cls(x.classId).name}{!i?" ★":""} · {coverTerms(filedCrewTerms,x)}</button>)}
+                {candidates.map((x,i)=><button className="btn small" key={x.id} onClick={()=>act(t=>succession(t,slot,x.id))}>Add {x.name} · {ix.cls(x.classId).name}{!i?" ★":""}{will?.primary.id===x.id?" · Named heir":will?.alternate?.id===x.id?" · Alternate":""} · {coverTerms(filedCrewTerms,x)}</button>)}
                 {!candidates.length&&<button onClick={()=>showFold("recruits","recruits-heading")}>Check recruits</button>}
                 <button className="link" onClick={async()=>{if(await askConfirm({message:"Archive "+p.name+" and remove its quick send button? The crew history stays on file.",ok:"Archive"}))act(t=>succession(t,slot));}}>Archive {p.name}</button></div>}
               <CrewRequests town={town} act={act} crew={p.heroes}/>

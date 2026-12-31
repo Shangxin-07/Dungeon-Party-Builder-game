@@ -1,3 +1,4 @@
+import {WillLine} from "./Generations";
 import {FamilyTree} from "./FamilyTree";
 import { Fold, showFold } from "../Fold";
 import type { Memorial as Entry, TownState } from "../../sim/town/state";
@@ -18,7 +19,7 @@ export function NameCard({town:t,m,away,visit,current}:{town:TownState;m:Entry;a
   const diary=record.diary?.filter(d=>d.words!==reading?.words||d.day!==reading.day).slice(0,3)??[];
   const missing=m.fate==="lost";
   const heirs=m.heroId&&!missing?t.roster.filter(h=>h.id!==current && (
-    h.id===legacy?.heir || h.id===trail?.heir || h.roots?.sponsor===m.heroId
+    h.id===record.received?.heir || h.id===record.will?.primary.id || h.id===record.will?.alternate?.id || h.id===legacy?.heir || h.id===trail?.heir || h.roots?.sponsor===m.heroId
   )):[];
   const peers=close.filter(({hero})=>hero.id!==current&&!heirs.some(x=>x.id===hero.id));
   const follow=(id:string)=>visit?visit(id):showFold("roster",away.has(id)?"roster-heading":"hero-card-"+id);
@@ -59,10 +60,13 @@ export function NameCard({town:t,m,away,visit,current}:{town:TownState;m:Entry;a
           <span>{hero.name}{tie && " · "+tie}{returns>0 && " · "+returns+(returns===1?" return":" returns")+" together"}{away.has(hero.id) && " · Away"} →</span>
         </button>)}
       </div>}
+      <WillLine will={record.will}/>
+      {record.received&&<p>{record.received.relic.name} · from {record.received.chain.at(-1)?.from.name}
+        {record.received.heirName&&" · passed to "+record.received.heirName+" on day "+record.received.day}</p>}
       {legacy && <p>{legacy.relic.name}{legacy.heirName?" passed to "+legacy.heirName:" · Brooch"}{legacy.day!=null && " · Day "+legacy.day}</p>}
       {trail?.heirName && <p>{trail.heirName} took up {m.name}’s unfinished trail.</p>}
       {heirs.map(h=><button className="btn" key={h.id} onClick={()=>follow(h.id)}>
-        {h.name} · {h.id===legacy?.heir?"Brooch heir":h.id===trail?.heir?"Trail heir":h.roots?.relation} →
+        {h.name} · {h.id===legacy?.heir||h.id===record.received?.heir?"Brooch heir":h.id===trail?.heir?"Trail heir":h.id===record.will?.primary.id?"Named heir":h.id===record.will?.alternate?.id?"Alternate":h.roots?.relation} →
       </button>)}
       {report && <details><summary>Guild report · day {report.day}</summary><p>{report.account}</p></details>}
       {!!diary.length && <details><summary>From {m.name}’s diary</summary>

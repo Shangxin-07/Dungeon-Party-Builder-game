@@ -1,3 +1,4 @@
+import {WillLine} from "./Generations";
 import {ageing} from "../../sim/town/ageing";
 import {RelationshipHistory} from "./RelationshipHistory";
 import {AmbitionHistory} from "./AmbitionHistory";
@@ -143,6 +144,9 @@ export function Service({town:t,act}:Props){
       {veterans.map(r=><details key={r.hero.id}>
         <summary>{r.hero.name} · {r.role} since day {r.day}</summary>
         <Toast town={t} r={r}/>
+        <WillLine will={t.records[r.hero.id]?.will}/>
+        {[t.records[r.hero.id]?.bequest,t.records[r.hero.id]?.received].map((gift,i)=>gift&&
+          <p key={i}>{gift.relic.name} · {gift.heir?"passed to "+gift.heirName+" on day "+gift.day:"awaiting an heir"}</p>)}
         <AmbitionHistory town={t} h={r.hero}/>
         <RelationshipHistory town={t} id={r.hero.id}/>
         <Training town={t} act={act} r={r}/>

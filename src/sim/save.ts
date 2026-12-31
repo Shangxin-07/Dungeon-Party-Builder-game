@@ -1,3 +1,4 @@
+import {validWills} from "./town/wills";
 import {identity,validIdentity} from "./identity";
 import {validPlans} from "./town/births";
 import {validFeatures} from "./town/familyTree";
@@ -330,6 +331,22 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  66: (_ix,old)=>{
+    const t=old as unknown as TownState;
+    // Only reconstruct a handover if the old service record names its heir.
+    for(const [id,r] of Object.entries(t.records)){
+      const b=r.bequest;
+      if(!b?.heir||!b.day||!b.heirName||!t.records[b.heir])continue;
+      const owner=t.roster.find(h=>h.id===b.heir)??t.bodies.find(x=>x.hero.id===b.heir)?.hero??
+        t.settlement?.retired.find(x=>x.hero.id===b.heir)?.hero;
+      const name=owner?.roots?.name??t.memorial.find(m=>m.heroId===id)?.name??
+        t.settlement?.retired.find(x=>x.hero.id===id)?.hero.name??"a former bearer";
+      t.records[b.heir]!.received??={relic:{...owner?.inherited??b.relic},chain:[
+        {day:b.day,from:{id,name},to:{id:b.heir,name:b.heirName}}
+      ]};
+    }
+    return {...old,version:67};
+  },
   65: (_ix, old) => {
     const t=old as unknown as TownState;
     // Keep all old layers and name rolls. Only new people use the new art.
@@ -501,6 +518,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if(!Object.values(t.people??{}).every(p=>validSchool(t,p)))throw new Error("Damaged school history. Try an earlier recovery point.");
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
+  if(!validWills(t))throw new Error("Damaged will or heirloom history.");
   if(!validPlans(t)||!Object.values(t.people??{}).every(p=>validIdentity(p.identity))||
     ![...t.roster,...t.recruits,...t.memorial].every(h=>validIdentity(h.identity)))
     throw new Error("Damaged family or identity record.");
@@ -623,6 +641,11 @@ export function missingContent(ix: Index, town: TownState): string[] {
         !Array.isArray(record.bearers) || record.bearers.some(b =>
           !b || typeof b.id !== "string" || typeof b.name !== "string" ||
           ![b.first, b.trips, b.deepest].every(n => Number.isInteger(n) && n >= 0)) ||
+        (record.transfers!==undefined&&(!Array.isArray(record.transfers)||record.transfers.some((x,i)=>
+          !x||!Number.isSafeInteger(x.day)||x.day<record.day||x.day>town.day||typeof x.inherited!=="boolean"||
+          !x.from||!x.to||x.from.id===x.to.id||![x.from,x.to].every(p=>typeof p.name==="string"&&record.bearers.some(b=>b.id===p.id))||
+          i>0&&(record.transfers![i-1]!.day>x.day||record.transfers![i-1]!.to.id!==x.from.id))||
+          record.transfers.length>0&&record.transfers.at(-1)!.to.id!==record.bearers.at(-1)?.id))||
         new Set(record.bearers.map(b => b.id)).size !== record.bearers.length) {
       out.add("invalid item history " + key);
     } else item(record.base);

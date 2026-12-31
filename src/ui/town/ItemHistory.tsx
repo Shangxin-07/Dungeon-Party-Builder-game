@@ -17,6 +17,7 @@ export function ItemRecord({record:r}:{record:ItemHistory}){
       {b.inheritedFrom&&" · Inherited from "+b.inheritedFrom}
       <br/>{b.trips} {b.trips===1?"trip":"trips"}{b.deepest>0&&" · Deepest floor "+b.deepest}
     </p>)}
+    {r.transfers?.map((x,i)=><div key={i}>Day {x.day} · {x.from.name} → {x.to.name}{x.inherited?" · inherited":""}</div>)}
     {r.victory&&<p>Day {r.victory.day} · Carried when {r.victory.crew} defeated {r.victory.foe}.</p>}
     {r.recovered&&<p>Last recovered on day {r.recovered}</p>}
     {r.end&&<p>{r.end.action} on day {r.end.day}</p>}

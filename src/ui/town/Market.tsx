@@ -1,6 +1,6 @@
 import {sector,sectors,priceChange} from "../../sim/town/demand";
 import {StoredHistory} from "./ItemHistory";
-import {historyKey} from "../../sim/town/itemHistory";
+import {blockedByWill,historyKey} from "../../sim/town/itemHistory";
 import {askConfirm} from "../Confirm";
 import { useLayoutEffect, useRef } from "react";
 /**
@@ -129,6 +129,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
               <tbody>
                 {stash.map(([id, n]) => {
                   const item = ix.item(id);
+                  const reserved=blockedByWill(town,item);
                   const salvage = salvageOf(ix, town, id);
                   const dispose=async(action:"Sell"|"Salvage")=>{
                     if(historyKey(item)&&!await askConfirm({message:action+" "+item.name+"? Its history will remain, but the guild will lose the item permanently.",danger:true,ok:action}))return;
@@ -141,6 +142,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                         {item.name}
                         {n > 1 ? ` ×${n}` : ""}
                         {town.afterStone?.finish&&sector(item)&&<div className="small">{sector(item)} · {priceChange(town,item)>0?"+":""}{priceChange(town,item)}% · base {item.value} gold</div>}
+                        {reserved&&<div className="small">{reserved}</div>}
                         <StoredHistory town={town} id={id}/>
                         <div className="muted small">{describeItem(item)}</div>
                       </td>
@@ -149,7 +151,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                           type="button"
                           className="btn"
                           aria-label={`Sell for ${sellPrice(ix, item, haggle.bonus,town)} gold · ${item.name}`}
-                          onClick={()=>dispose("Sell")}
+                          disabled={!!reserved} onClick={()=>dispose("Sell")}
                         >
                           Sell for {sellPrice(ix, item, haggle.bonus,town)}
                         </button>
@@ -161,7 +163,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
                               className="btn"
                               aria-label={`Salvage ${item.name} for ${materialWords(ix, salvage)}`}
                               title="Break it down at the Blacksmith"
-                              onClick={()=>dispose("Salvage")}
+                              disabled={!!reserved} onClick={()=>dispose("Salvage")}
                             >
                               Salvage: {materialWords(ix, salvage)}
                             </button>

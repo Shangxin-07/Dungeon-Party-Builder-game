@@ -1,4 +1,4 @@
-import {inheritance} from "../../sim/town/itemHistory";
+import {blockedByWill,inheritance} from "../../sim/town/itemHistory";
 import {knownAbilities} from "../../sim/abilities";
 import {baseDerived,resistance} from "../../sim/stats";
 import {DERIVED,STATS} from "../../content/types";
@@ -24,6 +24,7 @@ export function gearOptions(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
   const spare=t.stash.filter(id=>ix.item(id).slot===slot);
   if(slot==="offhand")spare.push(...offhandChoices(ix,t,h));
   for(const id of new Set(spare))if(id!==old){
+    if(blockedByWill(t,ix.item(id),h.id))continue;
     const previous=inheritance(t,ix.item(id),h.id);
     choices.push({
     itemId:id,label:(previous?"Inherit from "+previous.name+" · ":"Equip · ")+ix.item(id).name+(ix.item(id).gear?.wear?" · "+ix.item(id).gear!.wear+" wear":""),gold:0,apply:town=>equip(ix,town,h.id,id,slot)
@@ -98,6 +99,7 @@ export function suggested(ix:Index,t:TownState,h:Hero,slot:EquipSlot){
   let best=old?gearScore(ix,h,old,slot)??0:0;
   let candidate:string|undefined;
   for(const id of t.stash){
+    if(blockedByWill(t,ix.item(id),h.id))continue;
     const score=gearScore(ix,h,id,slot);
     if(score!==undefined&&score>best){candidate=id;best=score;}
   }
@@ -130,7 +132,7 @@ export function weaponChoices(ix:Index,t:TownState,h:Hero) {
   const primary=caster?"spellPower":"attack";
   const secondary=caster?"attack":"spellPower";
   const compare=(id:string,gold:number)=>{
-    if(id===h.equipment.weapon||gearScore(ix,h,id,"weapon")===undefined)return [];
+    if(blockedByWill(t,ix.item(id),h.id)||id===h.equipment.weapon||gearScore(ix,h,id,"weapon")===undefined)return [];
     const after=withWeapon(ix,h,id);
     const stats=heroSheet(ix,after).derived;
     const gain=stats[primary]-before[primary];

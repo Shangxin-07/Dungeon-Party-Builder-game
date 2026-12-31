@@ -1,6 +1,6 @@
 import type {ItemDef} from "../../content/types";
 import {retail} from "./demand";
-import {recordItem} from "./itemHistory";
+import {blockedByWill,recordItem} from "./itemHistory";
 /**
  * Buying, selling and restocking at the Market.
  */
@@ -29,6 +29,8 @@ export function buy(ix: Index, town: TownState, itemId: string): TownState {
 
 export function sell(ix: Index, town: TownState, itemId: string): TownState {
   const t = edit(town);
+  const why=blockedByWill(t,ix.item(itemId));
+  if(why)throw new TownError(why);
   takeFromStash(t, itemId);
   const history=recordItem(ix,t,ix.item(itemId),"From the store room");
   if(history)history.end={day:t.day,action:"Sold"};
