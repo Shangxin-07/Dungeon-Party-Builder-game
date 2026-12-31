@@ -7,6 +7,8 @@ import {readyForRotation,toggleParty} from "../src/sim/town/parties";
 import {grant,pendingLeave} from "../src/sim/town/leave";
 import {answerRaise} from "../src/sim/town/days";
 import {dispatchOverland,previewOverland,type Order} from "../src/sim/town/overland";
+import {fieldPosting} from "../src/sim/town/fieldBoard";
+import {tie} from "../src/sim/town/guildTies";
 import {commission} from "../src/sim/town/commissionBoard";
 import {regionV1} from "../src/sim/town/region";
 import {planJourney,roadNetwork} from "../src/sim/town/roads";
@@ -40,18 +42,37 @@ function bestCommission(t:TownState,deadline:number,used:Set<number>){
   return best;
 }
 
-function run(raw:string,policy:"local"|"explore"|"escort"|"weeklyEscort"|"commission"|"pitOnly"|"roadOnly",days=DAYS_PER_YEAR){
+// Prefer whichever kind of co-operation we have completed least often.
+// Rotate ordinary village calls, escorting a caravan if stores fall short.
+type Calls={rescue:number;joint:number;shared:number;village:number};
+function neighbourOrders(t:TownState,villages:string[],calls:Calls){
+  const f=fieldPosting(t.regionSeed,t.day);
+  const c=commission(t.regionSeed,t.day);
+  const destination=villages[calls.village%villages.length]!;
+  const options:{count:number;order:Order}[]=[
+    {count:calls[f.kind],order:{job:f.job,destination:f.destination,avoidFords:false,field:{week:f.week,guild:f.guild.id}}},
+    {count:calls.shared,order:{job:c.job,destination:c.destination,avoidFords:false,commission:{week:c.week,mode:"share",discount:0}}},
+    {count:calls.village,order:{job:"delivery",destination,avoidFords:false}},
+    {count:calls.village,order:{job:"escort",destination,avoidFords:false}}
+  ];
+  return options.sort((a,b)=>a.count-b.count).map(o=>o.order);
+}
+
+function run(raw:string,policy:"involved"|"local"|"explore"|"escort"|"weeklyEscort"|"commission"|"pitOnly"|"roadOnly",days=DAYS_PER_YEAR){
   let t=importSave(ix,raw);
   const solo=policy==="pitOnly"||policy==="roadOnly";
   const start=t.day,ids=[...t.party];
   const region=regionV1(t.regionSeed),roads=roadNetwork(region);
   const sites=region.sites.slice(1);
-  const nearest=sites.filter(s=>s.kind==="Village").sort((a,b)=>
+  const villages=sites.filter(s=>s.kind==="Village");
+  const nearest=[...villages].sort((a,b)=>
     planJourney(roads,"home",a.id,152)!.arrival-planJourney(roads,"home",b.id,152)!.arrival)[0]!;
+  const villageIds=villages.map(v=>v.id);
   const visits=new Set<string>();
   // Count the capped escort or the accepted commission by departure week.
   // Ordinary escorts between commissions remain unrestricted.
   const departureWeeks=new Set<number>();
+  const calls:Calls={rescue:0,joint:0,shared:0,village:0};
   const contracts={won:0,shared:0,margin:0};
   let loot=0,delves=0,overlap=0,returns=0,margin=0,wages=0,missed=0,low=t.gold;
   const jobs={survey:0,medicine:0,delivery:0,escort:0};
@@ -64,7 +85,8 @@ function run(raw:string,policy:"local"|"explore"|"escort"|"weeklyEscort"|"commis
     const capped=policy==="weeklyEscort"&&departureWeeks.has(week);
     if(!capped&&policy!=="local"&&policy!=="pitOnly"&&!t.overland?.active.length&&!t.outings.length&&ready[2]&&ready[3]){
       t=pick(t,ids.slice(2));
-      const options:Order[]=policy!=="explore"?[{job:"escort",destination:nearest.id,avoidFords:false}]:
+      const options:Order[]=policy==="involved"?neighbourOrders(t,villageIds,calls):
+        policy!=="explore"?[{job:"escort",destination:nearest.id,avoidFords:false}]:
         sites.filter(s=>!visits.has(s.id)).flatMap(s=>
           (s.kind==="Village"?[s.id==="village-1"?"delivery":s.id==="village-2"?"medicine":"escort","escort"] as const:["survey"] as const)
             .map(job=>({job,destination:s.id,avoidFords:false})));
@@ -100,12 +122,15 @@ function run(raw:string,policy:"local"|"explore"|"escort"|"weeklyEscort"|"commis
       returns++;
       visits.add(r.destination);
       jobs[r.job]++;
+      if(compareNeighbours)calls[r.team?.kind??(r.commission?"shared":"village")]++;
       const net=r.fee-r.shares-r.expenses;
       margin+=net;
       if(r.commission)contracts.margin+=net;
     }
   }
+  const before=t.regionLife;
   t=importSave(ix,save(t));
+  assert.deepEqual(t.regionLife,before);
   assert.deepEqual(regionV1(t.regionSeed),region);
   assert(!t.overland?.active.length);
   if(policy==="roadOnly")assert(returns>0&&delves===0);
@@ -125,14 +150,59 @@ function run(raw:string,policy:"local"|"explore"|"escort"|"weeklyEscort"|"commis
     assert.equal(jobs.survey,9);
   }
   if(!solo&&policy!=="local")assert(overlap>0);
+  if(policy==="involved")assert(Object.values(calls).every(n=>n>0));
   console.log(JSON.stringify({seed:t.regionSeed,start,days,policy,village:compareEscorts?nearest.name:undefined,
+    neighbours:compareNeighbours?neighbourResults(t,calls,villages):undefined,
     contracts:policy==="commission"?contracts:undefined,delves,overlap,returns,jobs,visited:visits.size,
     reports:t.overland?.reports.length??0,margin,loot,wages,missed,low,gold:t.gold,roster:t.roster.length,
     dead:t.memorial.length,quit:t.departed.length,raids:t.career?.raids,held:t.career?.repelled,
     damaged:t.damaged,sites:t.sites.length}));
+  return t;
+}
+
+function neighbourResults(t:TownState,calls:Calls,villages:{id:string;name:string}[]){
+  const life=t.regionLife!;
+  assert.equal(life.through,t.day);
+  assert.equal(life.through-life.since+1,DAYS_PER_YEAR);
+  const ties=Object.fromEntries((["profit","research","rescue"] as const).map(id=>{
+    const {score,aid}=tie(t,id);
+    assert(life.halls[id].jobs>0);
+    return [id,{score,aid}];
+  }));
+  const works=Object.fromEntries(villages.map(({id,name})=>{
+    const v=life.villages[id]!;
+    return [id,{name,local:v.local,guilds:v.guilds,player:v.player,opened:v.built.map(b=>b.day)}];
+  }));
+  return {calls,ties,halls:life.halls,works};
+}
+
+function compare(quiet:TownState,involved:TownState){
+  const a=quiet.regionLife!,b=involved.regionLife!;
+  assert.deepEqual(a.halls,b.halls);
+  assert.equal(quiet.guildTies,undefined);
+  assert(Object.values(involved.guildTies??{}).some(r=>r.score>=2&&r.aid));
+  assert.equal(Object.keys(a.villages).length,5);
+  let earlier=0;
+  for(const [id,v] of Object.entries(a.villages)){
+    const w=b.villages[id]!;
+    assert.equal(v.local,Math.floor(DAYS_PER_YEAR/30));
+    assert(v.built.length>0);
+    assert.equal(w.local,v.local);
+    assert.deepEqual(w.guilds,v.guilds);
+    assert.equal(v.player,0);
+    assert(w.player>0);
+    assert(w.built.length>=v.built.length);
+    for(const [i,project] of v.built.entries()){
+      const opened=w.built[i]!.day;
+      assert(opened<=project.day);
+      if(opened<project.day)earlier++;
+    }
+  }
+  assert(earlier>0);
 }
 
 const seeds=[4,17,42];
+const compareNeighbours=process.argv.includes("--neighbours");
 const compareEscorts=process.argv.includes("--escorts");
 for(const seed of seeds){
   const region=regionV1(seed),roads=roadNetwork(region);
@@ -149,7 +219,7 @@ for(const seed of seeds){
   console.log("Seasonal route changes",seed,changes.map(s=>s.name));
 }
 
-if(!compareEscorts){
+if(!compareEscorts&&!compareNeighbours){
   console.log("Unfortified opening");
   const opening=save(autoStart(ix,newTown(ix,heroNames,4)));
   run(opening,"local",30);
@@ -159,12 +229,25 @@ if(!compareEscorts){
 for(const way of ["mended","bound"] as const){
   console.log(way);
   const base=timeFixture(way);
+  // The fixture ran its chapter on map 4. Start each region's records together.
+  delete base.regionLife;
   Object.assign(base.buildings,{palisade:5,watchtower:5,"guild-hall":2,tavern:2});
   for(const h of base.roster)base.buildings[h.favourite] ||= 1;
   Object.assign(base.materials,{planks:20,timber:20});
   base.folk.food+=32;
   for(const seed of seeds){
     const raw=save({...base,regionSeed:seed});
+    if(compareNeighbours){
+      const quiet=run(raw,"local");
+      const involved=run(raw,"involved");
+      compare(quiet,involved);
+      for(const t of [quiet,involved]){
+        assert.equal(t.afterStone?.way,way);
+        assert.equal(t.afterStone?.legacy,base.afterStone?.legacy);
+        if(way==="mended")assert.equal(t.career?.raids,base.career?.raids);
+      }
+      continue;
+    }
     if(compareEscorts){
       run(raw,"escort");
       run(raw,"weeklyEscort");

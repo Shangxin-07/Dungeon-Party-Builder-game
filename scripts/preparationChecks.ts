@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
+import {regionalMorning} from "../src/sim/town/regionLife";
 import {dispatchOverland} from "../src/sim/town/overland";
 import {fieldPosting} from "../src/sim/town/fieldBoard";
 import {autoStart,newTown,addParty,launchAndWait,rest} from "../src/sim/town";
@@ -55,7 +56,10 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
   console.log("Shared kit and supply budget passed");
 
   const expedition=autoStart(ix,newTown(ix,heroNames,4));
-  expedition.day=152;
+  for(let day=2;day<=152;day++){
+    expedition.day=day;
+    regionalMorning(expedition);
+  }
   await load(exportSave(expedition,new Date(0)));
   await nav.getByText("Guild",{exact:true}).click();
   await tools.getByText("Prepare expedition").click();
@@ -66,6 +70,7 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
   await road.getByText(/Chart an approach/).waitFor();
   await assignment.selectOption("escort");
   await road.getByRole("combobox",{name:"Destination",exact:true}).selectOption("village-1");
+  await road.getByText(/Briarmere gains 1 work on return. Village projects save 4 fatigue/).waitFor();
   await fits("Overland draft");
   await road.getByRole("button",{name:"Review overland departure"}).click();
   await box.getByRole("button",{name:"Send overland",exact:true}).click();

@@ -37,6 +37,7 @@ const charters={
 } as const;
 
 type Priority=keyof typeof charters;
+export const guildInterval=(id:Priority)=>charters[id].interval;
 export type RegionalGuild={
   id:Priority;name:string;leader:string;history:string;home:Landmark;
   title:string;rule:string;interval:number;seed:number;
@@ -91,7 +92,7 @@ export function valueOfOffer(id:Priority,o:Pick<Offer,"people"|"net"|"evidence">
   return id==="rescue"?o.people:id==="profit"?o.net:o.evidence;
 }
 
-function decision(g:RegionalGuild,roads:Road[],sites:Landmark[],round:number){
+export function guildDecision(g:RegionalGuild,roads:Road[],sites:Landmark[],round:number){
   const left=1+round*g.interval;
   const rng=createRng(hashText(g.seed+"/orders/"+round));
   const available=sites.filter(s=>s.kind!=="Guild"&&s.id!==g.home.id);
@@ -130,11 +131,11 @@ function decision(g:RegionalGuild,roads:Road[],sites:Landmark[],round:number){
 // No daily town rolls, save growth or future results in the public reports.
 export function guildActivity(g:RegionalGuild,roads:Road[],sites:Landmark[],day:number){
   const round=Math.floor((day-1)/g.interval);
-  const {left,order,declined}=decision(g,roads,sites,round);
+  const {left,order,declined}=guildDecision(g,roads,sites,round);
   const status=day<order.arrival?"Outbound":day===order.arrival?"On site":day<order.back?"Homeward":"Home";
   const reports=[];
   for(let i=round;i>=0&&reports.length<3;i--){
-    const o=i===round?order:decision(g,roads,sites,i).order;
+    const o=i===round?order:guildDecision(g,roads,sites,i).order;
     if(o.back>day)continue;
     const result=o.kind==="rescue"?o.people+" people brought home.":
       o.kind==="profit"?o.net+" gold after provisions.":o.evidence+" new records filed.";

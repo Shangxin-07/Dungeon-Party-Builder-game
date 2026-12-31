@@ -52,6 +52,16 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         if(width===320)await rescue.tap();
         else await rescue.press("Enter");
         await guilds.getByText("Led by Mara Flint").waitFor();
+        const career=guilds.locator(".hall-career");
+        await career.locator("summary").press("Enter");
+        await career.getByText(/20 people brought home/).waitFor();
+        await career.getByRole("button",{name:"Briarmere · 3 work",exact:true}).press("Enter");
+        const works=region.locator(".village-projects");
+        await works.getByText("Projects and contributors",{exact:true}).press("Enter");
+        await works.getByText(/Finished by The Ink Society/).waitFor();
+        await works.getByText(/Read the mason signs · White Crags/).waitFor();
+        assert.equal(await region.locator(".region-chart [data-projects='1']").count(),1);
+        await fits("Guild careers and projects "+label);
         await guilds.getByText(/Field scout · Oren Watt/).waitFor();
         await guilds.getByText(/Our history · No work together yet/).press("Enter");
         await guilds.getByText(/At .1 the scout will join/).waitFor();
@@ -81,7 +91,7 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         await report.getByText(/Needs · 6 timber/).waitFor();
         await fits("Village report "+label);
         await selector.selectOption("village-1");
-        assert.match(await region.locator("p").innerText(),/Village/);
+        assert.match(await region.locator("p[aria-live=polite]").innerText(),/Village/);
         const travel=region.getByRole("region",{name:"Journey preview"});
         await selector.selectOption("mountains-1");
         await travel.getByRole("button",{name:"Winter",exact:true}).press("Enter");

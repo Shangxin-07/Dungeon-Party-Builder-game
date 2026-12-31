@@ -8,6 +8,8 @@ import {book,edit,news,takeFromStash,useMaterials} from "./internal";
 import {payShares,splitShares} from "./pay";
 import {awaySet,defence,readyAtHome} from "./read";
 import {regionV1,type Landmark} from "./region";
+import {beneficiary,playerWork} from "./regionLife";
+import {reliefPerProject,worksLevel} from "./villageWorks";
 import {planJourney,roadNetwork,type Journey} from "./roads";
 import {TownError,type TownState} from "./state";
 import {villages,villageReport} from "./villages";
@@ -99,7 +101,10 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
   }
   const legs=[...out.legs,...home.legs];
   const travelling=legs.reduce((n,l)=>n+l.days,0);
-  const fatigue=Math.min(60,travelling*3+workDays*2);
+  const normal=Math.min(60,travelling*3+workDays*2);
+  const relief=Math.min(normal,reliefPerProject*worksLevel(t.regionLife?.villages[site.id],left));
+  const fatigue=normal-relief;
+  const support={village:beneficiary(region.sites,site).name,work:playerWork(order),relief};
   const expenses=size*(home.arrival-left);
   const fee=field?.fee??(posting?(shared?posting.fee/2:posting.fee-order.commission!.discount):spec.fee+(rating>=60?8:0));
   const team:Team|undefined=field&&{kind:field.kind,scout:field.scout,partnerArrival:field.partnerArrival,
@@ -107,7 +112,7 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
   if(field)outcome=field.title+" · "+field.guild.name+". "+field.outcome;
   if(posting)outcome=posting.title+" · "+outcome+(shared?" Shared with "+posting.rival.name+". "+posting.partnerWork:"");
   const wait=legs.reduce((n,l)=>n+l.wait,0);
-  return {posting,field,team,item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
+  return {posting,field,team,support,item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
     rating,fee,expenses,reimbursement,cargo,outward:itinerary(out),inward:itinerary(home),outcome,fatigue}};
 }
 
@@ -132,7 +137,7 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
   const best=crew.map(h=>({name:h.name,value:heroSheet(ix,h).skills[spec.skill]??0}))
     .sort((a,b)=>b.value-a.value)[0];
   const rating=best?.value??0;
-  const {posting,field,team,item,amount,held,wait,details}=terms(ix,t,order,t.day,rating,crew.length);
+  const {posting,field,team,support,item,amount,held,wait,details}=terms(ix,t,order,t.day,rating,crew.length);
   const c=order.commission;
   if(field)block=fieldBlock(t,field)??block;
   const decision=c&&posting?decide(posting,c,t.day,rating,t.leadership?.score??0,avoidFords,details.arrival,
@@ -148,7 +153,7 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
   const trip:Dispatch={job,destination,avoidFords,crew:[...t.party],names:crew.map(h=>h.name),
     expert:best?.name??"",...details,...(c?{commission:{week:c.week,mode:c.mode,discount:c.discount}}:{}),
     ...(field?{field:{week:field.week,guild:field.guild.id},team}:{})};
-  return {trip,decision,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
+  return {trip,decision,support,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
 }
 
 export function dispatchOverland(ix:Index,town:TownState,order:Order){

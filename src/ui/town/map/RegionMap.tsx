@@ -1,7 +1,7 @@
 import type {TownState} from "../../../sim/town/state";
 import {regionalGuilds,type RegionalGuild} from "../../../sim/town/regionalGuilds";
 import {Badge,Guilds} from "./Guilds";
-import {VillageArt,VillageList,VillageReport} from "./Villages";
+import {VillageArt,VillageList,VillageReport,WorkshopRoofs} from "./Villages";
 import {villages,livelihoods,type Village,type GuildStock} from "../../../sim/town/villages";
 import {Roads,Travel,useTravel} from "./Travel";
 import {jobTitle,type RoadBook} from "../../../sim/town/overland";
@@ -47,7 +47,7 @@ function direction({x,y}:Point){
   return ns+ew||"centre";
 }
 
-export function Chart({sites,rivers,selected,pick,children,places,guilds}:ReturnType<typeof regionV1>&{guilds:RegionalGuild[];places:Map<string,Village>;children?:ReactNode;selected:string;pick:(id:string)=>void}){
+export function Chart({sites,rivers,selected,pick,children,places,guilds,life}:ReturnType<typeof regionV1>&{life?:TownState["regionLife"];guilds:RegionalGuild[];places:Map<string,Village>;children?:ReactNode;selected:string;pick:(id:string)=>void}){
   return <svg className="region-chart" viewBox="0 0 600 336" role="group" aria-label="Regional map, north at the top">
     <rect width="600" height="336" fill="#d9bd84"/>
     <g fill="#948f52" opacity=".32">
@@ -71,6 +71,7 @@ export function Chart({sites,rivers,selected,pick,children,places,guilds}:Return
       <ellipse cy="16" rx="32" ry="6" fill="#685031" opacity=".37" stroke="none"/>
       <circle r="29" cy="-3" fill={selected===s.id?"#ffebaa":"#c7b17a"} stroke={selected===s.id?"#91351d":"none"} strokeWidth="3"/>
       {s.kind==="Village"?<VillageArt kind={places.get(s.id)!.kind}/>:<SymbolArt kind={s.kind}/>}
+      {s.kind==="Village"&&<WorkshopRoofs count={life?.villages[s.id]?.built.length??0}/>}
       <text x="-35" y="-33" fontSize="11" textAnchor="middle" fill="#674525" stroke="none">
         {"ABCDE"[Math.floor(s.x/120)]}{1+Math.floor(s.y/112)}
       </text>
@@ -120,11 +121,11 @@ function Atlas({town,hideArt}:AtlasProps){
   },[place,hideArt]);
   return <>
     {!hideArt&&<div ref={viewport} className="region-scroll">
-      <Chart guilds={guilds} places={places} sites={sites} rivers={rivers} selected={selected} pick={pick}>
+      <Chart life={town.regionLife} guilds={guilds} places={places} sites={sites} rivers={rivers} selected={selected} pick={pick}>
         <Roads roads={roads} departure={plan.departure} journey={plan.journey}/>
       </Chart>
     </div>}
-    {!hideArt&&<small>Solid road · Dashed track · Dotted pass · Red route · × Closed for departure on day {plan.departure}</small>}
+    {!hideArt&&<small>Solid road · Dashed track · Dotted pass · Red route · × Closed for departure on day {plan.departure} · One red roof per village project</small>}
     <div className="region-rivers">{rivers.map(r=>
       <button type="button" className="btn small" key={r.id} aria-pressed={r.id===selected}
         onClick={()=>pick(r.id)}>{r.name} · River</button>)}</div>
@@ -133,7 +134,7 @@ function Atlas({town,hideArt}:AtlasProps){
       {all.map(s=><option key={s.id} value={s.id}>{s.name} · {s.kind==="Village"?livelihoods[places.get(s.id)!.kind].title:s.kind}{visits.some(v=>v.destination===s.id)?" · Visited":""}</option>)}
     </select></label>
     <p aria-live="polite"><strong>{place.name} · {place.kind}</strong> · {describe(place,rivers[0]!.name)}</p>
-    <Guilds ties={town.guildTies} seed={seed} exits={town.companions?.exits} guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
+    <Guilds life={town.regionLife} ties={town.guildTies} seed={seed} exits={town.companions?.exits} guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
     {visit&&<section aria-label="Guild visits">
       <strong>{jobTitle(visit)} · Last return on day {visit.back}</strong>
       {visit.job==="survey"&&<>
@@ -151,7 +152,7 @@ function Atlas({town,hideArt}:AtlasProps){
       </>}
     </section>}
     {place.kind!=="Guild"&&<button className="btn small" onClick={()=>pick("home")}>Compare villages</button>}
-    {village&&plan.journey&&<VillageReport v={village} stock={town} day={day} arrival={plan.journey.arrival}/>}
+    {village&&plan.journey&&<VillageReport guilds={guilds} v={village} stock={town} day={day} arrival={plan.journey.arrival}/>}
     {place.kind==="Guild"?<><p>Choose a destination to preview travel. Winter closes passes and spring floods close fords.</p>
       <VillageList places={neighbours} day={day} stock={town} pick={pick}/></>:
       place.kind==="River"?<ul>{roads.filter(r=>r.crossing?.river.id===selected).map(r=>

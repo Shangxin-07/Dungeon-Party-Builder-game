@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.171–175.** Simulate independent guild careers and settlement changes. Compare an engaged guild with one that avoids regional affairs.
+**Next proposed batch · M14.176–180.** Track local relationships, reputation and influence. Show who remembers a decision and why.
 
 [M14.121–125](docs/M14.125.md) closes Generations and inheritance. Run `npm run test:generations` for the twenty-year comparison. Keep the shorter `test:families` trials for the original leave comparisons. Save format stays at v67. Childhood hair is derived from age. The larger testing treasury belongs only to the twenty-year fixture.
 
@@ -28,7 +28,9 @@ Check the current branch, working tree, latest merged PR, [version](src/version.
 
 [M14.161–165](docs/M14.165.md) adds optional commissions in Overland. Save v72 preserves bids and shared work by departure week. Use the charter ID from `commission` for the partner. Only local help is promised here. Keep named participants in future joint expeditions separate from these contracts and from scheduled rival service. Run `npm run test:region -- --escorts` for the 18 comparisons. Short escorts still pay best for the tested crew.
 
-[M14.166–170](docs/M14.170.md) adds standing, field expeditions and rescue favours. Save v73 keys guild history and scout bookings by charter. Keep the field scout, Pit medic, regular crew and local commission helpers separate. Use `creditTrip` on return and `callMedic` for a known survivor in range. Run `npm run test:guilds` for paired crews on three maps. The regional comparison scripts still skip scout jobs.
+[M14.166–170](docs/M14.170.md) adds standing, field expeditions and rescue favours. Save v73 keys guild history and scout bookings by charter. Keep the field scout, Pit medic, regular crew and local commission helpers separate. Use `creditTrip` on return and `callMedic` for a known survivor in range. Run `npm run test:guilds` for paired crews on three maps. The original comparison policies skip scout jobs.
+
+[M14.171–175](docs/M14.175.md) closes Neighbours and rival guilds. Save v74 starts the three career records and village projects on the next morning. Run `regionalMorning` before `roadMorning` so each returning crew gets credit once. Keep the hall’s own promotions separate from its standing with the player. Use the village ID and the opening date for travel benefits. Run `npm run test:region -- --neighbours` for six matched pairs after Mend and Bind.
 
 ## What the player is managing
 
