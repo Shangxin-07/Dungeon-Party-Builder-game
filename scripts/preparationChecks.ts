@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
-import {autoStart,newTown,addParty,launchAndWait} from "../src/sim/town";
+import {dispatchOverland} from "../src/sim/town/overland";
+import {fieldPosting} from "../src/sim/town/fieldBoard";
+import {autoStart,newTown,addParty,launchAndWait,rest} from "../src/sim/town";
 import {newRecord} from "../src/sim/town/state";
 import {makeHero} from "../src/sim/town/start";
 import {exportSave} from "../src/sim/save";
@@ -98,6 +100,53 @@ export async function preparationChecks(page:Page,load:(raw:string)=>Promise<voi
   await box.getByRole("button",{name:"Share and send"}).click();
   await page.getByText(/Overland · Briarmere · back day 13/).first().waitFor();
   console.log("Commission preview, lost bid and shared departure passed");
+
+  const guild=autoStart(ix,newTown(ix,heroNames,4));
+  guild.gold=1500;
+  Object.assign(guild.buildings,{gate:4,palisade:5});
+  const reserve=guild.party.splice(2);
+  await load(exportSave(guild,new Date(0)));
+  await nav.getByText("Guild",{exact:true}).click();
+  await tools.getByText("Prepare expedition").click();
+  await steps.getByText("Overland",{exact:true}).click();
+  await road.getByRole("button",{name:"Scout rescue",exact:true}).click();
+  await road.getByRole("button",{name:"Review scout rescue"}).click();
+  await box.getByText(/Nessa Clay/).waitFor();
+  await fits("Scout rescue");
+  await box.getByRole("button",{name:"Send rescuers"}).click();
+  await page.getByText(/Overland · Dun Keep · back day 8/).first().waitFor();
+
+  // Load the same crew's return with the reserve pair ready for a joint job.
+  const p=fieldPosting(guild.regionSeed,guild.day);
+  let friends=dispatchOverland(ix,guild,{job:p.job,destination:p.destination,avoidFords:false,field:{week:p.week,guild:p.guild.id}});
+  while(friends.day<8)friends=rest(ix,friends,heroNames);
+  friends.party=reserve;
+  await load(exportSave(friends,new Date(0)));
+  await nav.getByText("Guild",{exact:true}).click();
+  await tools.getByText("Prepare expedition").click();
+  await steps.getByText("Overland",{exact:true}).click();
+  await road.getByRole("button",{name:"Joint expedition",exact:true}).click();
+  await road.getByText(/Nessa Clay arrives day 11/).first().waitFor();
+  await road.getByRole("button",{name:"Review joint expedition"}).click();
+  await box.getByRole("button",{name:"Join expedition"}).click();
+  await page.getByText(/Overland · Fox Thicket · back day 19/).first().waitFor();
+
+  // A separate branch of that save stages a known floor-one casualty.
+  const trapped=friends.roster.shift()!;
+  trapped.hp=0;
+  trapped.condition="downed";
+  friends.sites.push({id:"s1",floor:1,room:2,day:8,heard:8,trapped:[{hero:trapped,until:8}],items:[],bodies:[]});
+  await load(exportSave(friends,new Date(0)));
+  await nav.getByText("Pit",{exact:true}).click();
+  const lost=page.locator("#lost-heading button").first();
+  if(await lost.getAttribute("aria-expanded")==="false")await lost.click();
+  await page.locator("#site-s1").getByText("Call in a rescue favour",{exact:true}).click();
+  await page.locator("#site-s1").getByRole("button",{name:/Ask Tobin Frost to rescue Garth/}).click();
+  await box.getByText(/Tobin Frost will bring Garth home/).waitFor();
+  await fits("Rescue favour");
+  await box.getByRole("button",{name:"Call in favour",exact:true}).click();
+  await page.locator("#site-s1").waitFor({state:"detached"});
+  console.log("Scout rescue, joint expedition and medic favour passed");
 
   for(const [width,height] of [[320,640],[390,844],[768,1024],[1366,768],[1920,1080],[3840,2160]] as const)for(const count of [4,10]){
     await page.setViewportSize({width,height});

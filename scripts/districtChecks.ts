@@ -43,7 +43,7 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
       const label=profile.name+" "+width;
       if(profile.name==="trading"){
         const region=page.locator(".live-map .region-map");
-        await region.locator("summary").press("Enter");
+        await region.locator(":scope > summary").press("Enter");
         const selector=region.getByRole("combobox");
         const guilds=region.getByRole("region",{name:"Neighbouring guilds"});
         const rescue=guilds.getByRole("button",{name:/The Bell Ringers/});
@@ -52,6 +52,9 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         if(width===320)await rescue.tap();
         else await rescue.press("Enter");
         await guilds.getByText("Led by Mara Flint").waitFor();
+        await guilds.getByText(/Field scout · Oren Watt/).waitFor();
+        await guilds.getByText(/Our history · No work together yet/).press("Enter");
+        await guilds.getByText(/At .1 the scout will join/).waitFor();
         await guilds.getByText("Recent returns").waitFor();
         await guilds.getByRole("button",{name:"Hall · Alderwick"}).press("Enter");
         await region.locator("p strong").filter({hasText:"Alderwick · Village"}).first().waitFor();
@@ -94,7 +97,7 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         await region.locator(".region-chart").getByText("Guild town",{exact:true}).tap();
         assert.equal(await selector.inputValue(),"home");
         await fits("Regional map "+label);
-        await region.locator("summary").press("Enter");
+        await region.locator(":scope > summary").press("Enter");
       }
       await street.locator(".district-art").waitFor();
       await street.getByRole("button",{name:"Outer Ward",exact:true}).press("Enter");

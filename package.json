@@ -21,6 +21,7 @@
     "balance:routes": "node --import tsx scripts/routeReview.ts",
     "expedition": "tsx scripts/expedition.ts",
     "days": "tsx scripts/days.ts",
+    "test:guilds": "node --import tsx scripts/guildCampaign.ts",
     "test:region": "node --import tsx scripts/regionCampaign.ts",
     "test:families": "node --import tsx scripts/familyYears.ts",
     "test:campaign": "npm run build && node --import tsx scripts/longCampaign.ts",

@@ -1,6 +1,7 @@
 import { departureSummary } from "./orderSummary";
 import {FloorScene} from "../art/FloorScene";
 import {journeyPlan,rescueArrival} from "../../sim/town/cage";
+import {callMedic,guildRescuePlan} from "../../sim/town/guildRescue";
 import { rescueCrew, prepareSearch } from "../../sim/town/relief";
 import { fatigueTier } from "../../sim/hero";
 /**
@@ -150,6 +151,8 @@ export function SearchButtons({
     : town.outings.find(o => o.id === id)?.result.orders.targetFloor;
   const arrival=floor?rescueArrival(ix,town,floor):town.day;
   const ride=floor?journeyPlan(ix,town,floor):undefined;
+  const aid=guildRescuePlan(ix,town,id);
+  const fare=aid?.lift?aid.cost+" gold for "+(aid.transfer?"both cages":"the cage"):"on foot at no cost";
   const button = (m: "rescue" | "recover", label: string, title: string) => (
     <button
       type="button"
@@ -170,7 +173,22 @@ export function SearchButtons({
           {x.hero.name} · supplies through day {x.until}{x.until<arrival?" · likely too late":""}
         </div>)}
       </div>}
-      {!fit.length && <div className="warn">Nobody can leave yet. Use Next day to wait for news.</div>}
+      {!fit.length && <div className="warn">No fit rescuers at home.{(!aid||aid.block)&&" Use Next day to wait for news."}</div>}
+      {aid&&<details>
+        <summary>Call in a rescue favour</summary>
+        {aid.block?<p className="warn">{aid.block}</p>:<>
+          <p>A friendly medic at the Pit can bring one survivor home today · {fare}. Bodies and loose gear stay below.</p>
+          {aid.providers.map(({guild,medic})=><div key={guild.id}>
+            <strong>{guild.name}</strong>
+            <div className="row-buttons">{aid.targets.map(h=><button key={h.id} type="button" className="btn small"
+              onClick={async()=>{
+                if(await askConfirm({message:"Spend your favour with "+guild.name+"? "+medic+" will bring "+
+                  h.name+" home from floor "+floor+" today · "+fare+". Bodies and loose gear stay below.",ok:"Call in favour"}))
+                  act(t=>t===town?callMedic(ix,t,id,h.id,guild.id):t);
+              }}>Ask {medic} to rescue {h.name}</button>)}</div>
+          </div>)}
+        </>}
+      </details>}
       {fit.length === 1 && <div className="warn">A lone rescuer can also go missing.</div>}
       {crew.length > 0 && <details>
         <summary>Suggested search party · {crew.map(h=>h.name).join(", ")}</summary>

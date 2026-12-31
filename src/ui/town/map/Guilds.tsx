@@ -1,3 +1,4 @@
+import {partners,relationship,tie,type GuildTies} from "../../../sim/town/guildTies";
 import type {ExitCard} from "../../../sim/town/loyalty";
 import {openInbox} from "../../tutorial/Inbox";
 import {useMemo,useState} from "react";
@@ -24,8 +25,8 @@ function terms(o:{net:number;people:number;evidence:number}){
   return (o.people?o.people+" in danger · ":o.evidence?o.evidence+" records sought · ":"")+money;
 }
 
-export function Guilds({guilds,day,roads,sites,selected,pick,exits=[]}:{
-  exits?:ExitCard[];
+export function Guilds({guilds,seed,ties,day,roads,sites,selected,pick,exits=[]}:{
+  exits?:ExitCard[];seed:number;ties?:GuildTies;
   guilds:RegionalGuild[];day:number;roads:Road[];sites:Landmark[];selected:string;pick:(id:string)=>void;
 }){
   const [open,show]=useState<string>();
@@ -34,18 +35,28 @@ export function Guilds({guilds,day,roads,sites,selected,pick,exits=[]}:{
     <strong>Neighbouring guilds · Day {day}</strong>
     {rows.map(({g,a})=>{
       const expanded=g.id===open;
+      const link=tie({guildTies:ties},g.id);
+      const crew=expanded?partners(seed,g.id):undefined;
       const members=exits.filter(c=>c.banner?.id===g.id&&c.letter!=="rejoined");
       const local=g.home.id===selected?"Guild hall here":a.target.id===selected?"Latest job here":"";
       return <article key={g.id}>
         <button className="guild-banner" aria-expanded={expanded} onClick={()=>show(expanded?undefined:g.id)}>
           <svg viewBox="-1 -1 24 26" aria-hidden="true"><Badge guild={g}/></svg>
-          <span><b>{g.name} · {g.title}</b>{local&&" · "+local}<br/>
+          <span><b>{g.name} · {g.title}</b> · {relationship(link.score)} ({link.score}){local&&" · "+local}<br/>
             {a.task} · {a.target.name} · {a.status}
             {members.length>0&&<><br/>Former members · {members.map(c=>c.hero.name).join(", ")}</>}</span>
           <span aria-hidden="true">{expanded?"−":"+"}</span>
         </button>
-        {expanded&&<div className="guild-record">
+        {crew&&<div className="guild-record">
           <strong>Led by {g.leader}</strong>
+          <div>Field scout · {crew.scout}{link.field&&link.field.back>day&&" · Committed until day "+link.field.back}</div>
+          <div>Pit medic · {crew.medic} · {link.aid?(link.score>=2?"Rescue favour ready":"Favour held until standing reaches +2"):"No rescue favour"}</div>
+          <details>
+            <summary>Our history · {link.history.length?link.history[0]!.text:"No work together yet"}</summary>
+            <p>Share a commission or finish a joint expedition for +1. Winning a commission against this guild costs 1 standing. Rivals at −2 or lower bid five points harder.</p>
+            <p>At +1 the scout will join you. Bring the scout home for +2 and one favour. At +2 or higher you can spend it in the search orders for a trapped adventurer.</p>
+            {!!link.history.length&&<ul>{link.history.map((h,i)=><li key={i}>Day {h.day} · {h.text} Standing {h.score}.</li>)}</ul>}
+          </details>
           {members.map(c=>{
             const b=c.banner!;
             return <div key={c.hero.id+"-"+c.day}>

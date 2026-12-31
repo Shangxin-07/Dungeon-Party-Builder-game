@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.165** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.170** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.166–170.** Develop friendships, rivalries, joint expeditions and mutual rescue. Credit the people who actually helped. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.171–175.** Simulate independent guild careers and settlement changes. Compare an engaged guild with one that avoids regional affairs. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -98,7 +98,7 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 151–155 | **Complete** · [Three guilds beyond the gate](M14.155.md) gives each guild a hall, leader, history and independent orders. | Compare rescue, profit and research decisions, declined offers and dated returns across seasons and reloads. |
 | 156–160 | **Complete** · [Under another banner](M14.160.md) ties hiring fees and rival service to reputation. | Follow a resignation through a rival expedition, two letters and a return with gear and memories intact. |
 | 161–165 | **Complete** · [Who gets the work?](M14.165.md) adds weekly bids, named rivals and shared commissions. | A loss leaves supplies and ordinary work available. In 18 trials repeat escorts earned more, while commission crews visited 12–13 destinations. |
-| 166–170 | Develop friendships, rivalries, joint expeditions and mutual rescue. | Credit the people who actually helped. |
+| 166–170 | **Complete** · [A favour returned](M14.170.md) adds friendships, rival bids, scout rescues, joint expeditions and visiting medics. | Three maps kept the two crews’ credit separate across reloads. A medic can save one reachable survivor even with nobody fit at home. |
 | 171–175 | Simulate independent guild careers and settlement changes. | Compare an engaged guild with one that avoids regional affairs. |
 
 ### M14.176–200 · Politics, trade and consequences

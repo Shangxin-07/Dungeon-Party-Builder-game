@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.166–170 · A favour returned
+
+- Open a guild’s banner on the Regional map to see who helped whom. Shared work builds trust. Repeatedly beating a guild to commissions can turn it into a rival and add five points to its bids.
+- In Guild → Prepare expedition → Overland, bring a stranded scout home for +2 standing and a rescue favour. The next week, meet that scout for a joint expedition if you have at least +1 standing. Check both crews’ arrival and return dates.
+- At +2 standing, spend a favour in Pit → Lost in the dungeon. A named medic can bring one known survivor home today if the route is short enough. Cage fares and wear apply. Bodies and loose gear stay below.
+- Each guild holds one favour for you. Your relationship history, reports and diaries name the people who did the work, even if you changed the selected party while they were away.
+
 ## M14.161–165 · Who gets the work?
 
 - Open Guild → Prepare expedition → Overland for a weekly commission. Escort a millwright’s cart, rush dressings to a brewer or chart a path wide enough for a litter. Ordinary orders stay available.
