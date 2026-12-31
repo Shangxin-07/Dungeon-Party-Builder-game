@@ -2,7 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {it,expect} from "vitest";
 import {identity,fitHead} from "../../sim/identity";
-import {Head,stage} from "./Lineage";
+import {Head,jawShape,stage} from "./Lineage";
 import {Portrait,portraitAt} from "./Portrait";
 import {portraitLayers,portraitFit} from "./portraitFit";
 
@@ -51,5 +51,19 @@ it("varies skin, irises, haircuts and tints independently",()=>{
       return renderToStaticMarkup(createElement(Portrait,{hero,age:24}));
     });
     expect(new Set(variations).size).toBe(n);
+  }
+});
+
+it("grows the jaw and chin gradually through the adult portrait switch",()=>{
+  for(const sex of ["female","male"] as const)for(let face=0;face<48;face++){
+    const shape=(age:number)=>jawShape({sex,face},age);
+    let previous=shape(10);
+    for(let age=11;age<=22;age++){
+      const next=shape(age);
+      expect(Math.abs(next.jaw-previous.jaw)).toBeLessThan(.5);
+      expect(Math.abs(next.chin-previous.chin)).toBeLessThan(.5);
+      previous=next;
+    }
+    expect(shape(30)).toEqual(previous);
   }
 });

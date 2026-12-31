@@ -15,14 +15,27 @@ const colours=skinTones.map(ramp);
 export const stage=(age:number,bias:number)=>age<5?0:age<10?1:age<15?2:age<20?3:
   Math.min(10,Math.max(4,Math.floor((age+bias)/10)+2));
 
+function faceWidth(face:number){return face<8?-2:face>=40?2:0;}
+
+export function jawShape(p:Pick<Identity,"face"|"sex">,age:number){
+  const width=faceWidth(p.face),soft=p.sex==="female";
+  const bone=p.face<8?1:p.face>=40?4:Math.floor((p.face-8)/8)+1;
+  // Ease out of the shared childhood shape before the adult features switch on.
+  // Keep a little cheek below the ears even on the narrowest heads.
+  const maturity=Math.min(1,Math.max(0,(age-10)/12));
+  const adultJaw=width<0?(soft?16:17):15+bone+width+(soft?0:2);
+  const adultChin=width<0?(soft?5:6):5+bone+(soft?-1:1);
+  const jaw=19+(adultJaw-19)*maturity;
+  const chin=age<5?3:age<10?4:5+(adultChin-5)*maturity;
+  return {jaw,chin};
+}
+
 export const Head=memo(function Head({person:p,age}:{person:Identity;age:number}){
   const [ink,deep,shade,mid,skin,light,shine]=colours[p.skin]!;
   const step=stage(age,p.ageing),young=step<4,soft=p.sex==="female";
-  const width=p.face<8?-2:p.face>=40?2:0;
+  const width=faceWidth(p.face);
   const type=p.face%8;
-  const bone=p.face<8?1:p.face>=40?4:Math.floor((p.face-8)/8)+1;
-  const chin=young?[3,4,5,6][step]!:4+bone+(soft?-1:1);
-  const jaw=young?19:14+bone+width+(soft?0:2);
+  const {jaw,chin}=jawShape(p,age);
   const bottom=young?[64,66,68,70][step]!:71+(step>=8?2:0);
   const brow=young?0:type%4-1,spread=10+(type%3),nose=young?3:4+type%3;
   const lip=soft?6+type%3:7+type%3;
@@ -49,9 +62,9 @@ export const Head=memo(function Head({person:p,age}:{person:Identity;age:number}
         <path fill={deep} d={`M${44-w} 40h3v8l-3 -4h2Z`}/>
       </g>)}
       <path stroke={ink} strokeWidth="2" fill={shade} d={`M48 6 Q${48+w} 5 ${48+w} 28 L${47+w} 48
-        ${step<2?"Q72 68 48 68Q24 68 "+(49-w)+" 48":`L${48+jaw} 59 L${48+chin} ${bottom}H${48-chin} L${48-jaw} 59 L${49-w} 48`} Q${44-w} 5 48 6Z`}/>
-      <path fill={skin} d={`M48 7 Q${45+w} 7 ${45+w} 28 L${44+w} 48 L${46+jaw} 58 L${46+chin} ${bottom-2}
-        H${49-chin} L${50-jaw} 58 L${50-w} 47 Q${46-w} 7 48 7Z`}/>
+        ${step<2?"Q72 68 48 68Q24 68 "+(49-w)+" 48":`L${48+jaw} 59 Q${50+chin} ${bottom} ${46+chin} ${bottom}H${50-chin} Q${46-chin} ${bottom} ${48-jaw} 59 L${49-w} 48`} Q${44-w} 5 48 6Z`}/>
+      <path fill={skin} d={`M48 7 Q${45+w} 7 ${45+w} 28 L${44+w} 48 L${46+jaw} 58 Q${48+chin} ${bottom-2} ${44+chin} ${bottom-2}
+        H${51-chin} Q${47-chin} ${bottom-2} ${50-jaw} 58 L${50-w} 47 Q${46-w} 7 48 7Z`}/>
       {step<2&&<path fill={skin} d="M27 42Q25 66 48 66Q69 66 68 42Z"/>}
       <path fill={light} d="M30 27L34 16L42 11H53L61 15L49 15L40 19L37 27ZM29 41L36 43L39 47L33 48ZM45 63H52L49 66H44Z"/>
       {step>=2&&<path fill={mid} d={`M${45+w} 24L${46+w} 46L${46+jaw} 57L55 65L61 51L57 47L66 42L63 34ZM30 48L37 52L39 58L33 55Z`}/>}
