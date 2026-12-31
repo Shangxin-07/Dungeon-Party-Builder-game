@@ -47,14 +47,17 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         const selector=region.getByRole("combobox");
         const guilds=region.getByRole("region",{name:"Neighbouring guilds"});
         const rescue=guilds.getByRole("button",{name:/The Bell Ringers/});
+        await rescue.waitFor();
         assert.equal(await guilds.locator(".guild-banner").count(),3);
         if(width===320)await rescue.tap();
         else await rescue.press("Enter");
         await guilds.getByText("Led by Mara Flint").waitFor();
         await guilds.getByText("Recent returns").waitFor();
         await guilds.getByRole("button",{name:"Hall · Alderwick"}).press("Enter");
+        await region.locator("p strong").filter({hasText:"Alderwick · Village"}).first().waitFor();
         assert.equal(await selector.inputValue(),"village-5");
         await guilds.getByRole("button",{name:"Job · Briarmere"}).press("Enter");
+        await region.locator("p strong").filter({hasText:"Briarmere · Village"}).first().waitFor();
         assert.equal(await selector.inputValue(),"village-1");
         await fits("Guild history "+label);
         await rescue.press("Enter");
