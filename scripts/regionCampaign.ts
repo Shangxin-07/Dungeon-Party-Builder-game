@@ -7,6 +7,7 @@ import {readyForRotation,toggleParty} from "../src/sim/town/parties";
 import {grant,pendingLeave} from "../src/sim/town/leave";
 import {answerRaise} from "../src/sim/town/days";
 import {dispatchOverland,previewOverland,type Order} from "../src/sim/town/overland";
+import {commission} from "../src/sim/town/commissionBoard";
 import {regionV1} from "../src/sim/town/region";
 import {planJourney,roadNetwork} from "../src/sim/town/roads";
 import {tradeDates} from "../src/sim/town/weather";
@@ -22,7 +23,24 @@ function pick(t:TownState,ids:string[]){
   return t;
 }
 
-function run(raw:string,policy:"local"|"explore"|"escort"|"pitOnly"|"roadOnly",days=DAYS_PER_YEAR){
+function bestCommission(t:TownState,deadline:number,used:Set<number>){
+  const {week,job,destination}=commission(t.regionSeed,t.day);
+  if(used.has(week))return;
+  let best:Order|undefined,margin=0;
+  for(const [mode,discount] of [["bid",0],["bid",10],["bid",20],["share",0]] as const){
+    const order={job,destination,avoidFords:false,commission:{week,mode,discount}};
+    const {trip,block,decision,shares}=previewOverland(ix,t,order);
+    if(block||trip.back>deadline||!decision||decision.result==="lost")continue;
+    const net=trip.fee-shares-trip.expenses;
+    if(net>margin){
+      best=order;
+      margin=net;
+    }
+  }
+  return best;
+}
+
+function run(raw:string,policy:"local"|"explore"|"escort"|"weeklyEscort"|"commission"|"pitOnly"|"roadOnly",days=DAYS_PER_YEAR){
   let t=importSave(ix,raw);
   const solo=policy==="pitOnly"||policy==="roadOnly";
   const start=t.day,ids=[...t.party];
@@ -31,6 +49,10 @@ function run(raw:string,policy:"local"|"explore"|"escort"|"pitOnly"|"roadOnly",d
   const nearest=sites.filter(s=>s.kind==="Village").sort((a,b)=>
     planJourney(roads,"home",a.id,152)!.arrival-planJourney(roads,"home",b.id,152)!.arrival)[0]!;
   const visits=new Set<string>();
+  // Count the capped escort or the accepted commission by departure week.
+  // Ordinary escorts between commissions remain unrestricted.
+  const departureWeeks=new Set<number>();
+  const contracts={won:0,shared:0,margin:0};
   let loot=0,delves=0,overlap=0,returns=0,margin=0,wages=0,missed=0,low=t.gold;
   const jobs={survey:0,medicine:0,delivery:0,escort:0};
   for(let i=0;i<days;i++){
@@ -38,17 +60,25 @@ function run(raw:string,policy:"local"|"explore"|"escort"|"pitOnly"|"roadOnly",d
     for(const h of t.roster)if(h.raiseAsk&&!h.raiseAsk.deferred)t=answerRaise(ix,t,h.id,true);
     for(const q of pendingLeave(t))t=grant(t,q.id,q.kind);
     const ready=ids.map(id=>t.roster.find(h=>h.id===id)).map(h=>h&&readyForRotation(ix,t,h));
-    if(policy!=="local"&&policy!=="pitOnly"&&!t.overland?.active.length&&!t.outings.length&&ready[2]&&ready[3]){
+    const week=Math.ceil(day/7);
+    const capped=policy==="weeklyEscort"&&departureWeeks.has(week);
+    if(!capped&&policy!=="local"&&policy!=="pitOnly"&&!t.overland?.active.length&&!t.outings.length&&ready[2]&&ready[3]){
       t=pick(t,ids.slice(2));
       const options:Order[]=policy!=="explore"?[{job:"escort",destination:nearest.id,avoidFords:false}]:
         sites.filter(s=>!visits.has(s.id)).flatMap(s=>
           (s.kind==="Village"?[s.id==="village-1"?"delivery":s.id==="village-2"?"medicine":"escort","escort"] as const:["survey"] as const)
             .map(job=>({job,destination:s.id,avoidFords:false})));
-      const order=options.find(o=>{
+      const deadline=Math.min(day+24,start+days);
+      const posting=policy==="commission"?bestCommission(t,deadline,departureWeeks):undefined;
+      const order=posting??options.find(o=>{
         const {block,trip}=previewOverland(ix,t,o);
-        return !block&&trip.back<=Math.min(day+24,start+days);
+        return !block&&trip.back<=deadline;
       });
-      if(order)t=dispatchOverland(ix,t,order);
+      if(order){
+        t=dispatchOverland(ix,t,order);
+        if(policy==="weeklyEscort"||order.commission)departureWeeks.add(week);
+        if(order.commission)contracts[order.commission.mode==="share"?"shared":"won"]++;
+      }
     }
     const delve=solo?policy==="pitOnly"&&ready[2]&&ready[3]:i%5===0&&ready[0]&&ready[1];
     if(delve&&!t.outings.length){
@@ -70,7 +100,9 @@ function run(raw:string,policy:"local"|"explore"|"escort"|"pitOnly"|"roadOnly",d
       returns++;
       visits.add(r.destination);
       jobs[r.job]++;
-      margin+=r.fee-r.shares-r.expenses;
+      const net=r.fee-r.shares-r.expenses;
+      margin+=net;
+      if(r.commission)contracts.margin+=net;
     }
   }
   t=importSave(ix,save(t));
@@ -79,19 +111,29 @@ function run(raw:string,policy:"local"|"explore"|"escort"|"pitOnly"|"roadOnly",d
   if(policy==="roadOnly")assert(returns>0&&delves===0);
   else assert(delves>0);
   assert.deepEqual(new Set(t.overland?.visits.map(v=>v.destination)),visits);
+  if(policy==="weeklyEscort"){
+    assert.equal(departureWeeks.size,jobs.escort);
+    assert.deepEqual(visits,new Set([nearest.id]));
+  }
+  if(policy==="commission"){
+    assert.equal(departureWeeks.size,contracts.won+contracts.shared);
+    assert(contracts.margin>0);
+  }
   if(policy==="explore"&&days===DAYS_PER_YEAR){
     assert.equal(visits.size,sites.length);
     assert.equal(t.overland?.reports.length,12);
     assert.equal(jobs.survey,9);
   }
   if(!solo&&policy!=="local")assert(overlap>0);
-  console.log(JSON.stringify({seed:t.regionSeed,start,days,policy,delves,overlap,returns,jobs,visited:visits.size,
+  console.log(JSON.stringify({seed:t.regionSeed,start,days,policy,village:compareEscorts?nearest.name:undefined,
+    contracts:policy==="commission"?contracts:undefined,delves,overlap,returns,jobs,visited:visits.size,
     reports:t.overland?.reports.length??0,margin,loot,wages,missed,low,gold:t.gold,roster:t.roster.length,
     dead:t.memorial.length,quit:t.departed.length,raids:t.career?.raids,held:t.career?.repelled,
     damaged:t.damaged,sites:t.sites.length}));
 }
 
 const seeds=[4,17,42];
+const compareEscorts=process.argv.includes("--escorts");
 for(const seed of seeds){
   const region=regionV1(seed),roads=roadNetwork(region);
   const changes=region.sites.slice(1).filter(site=>{
@@ -107,10 +149,12 @@ for(const seed of seeds){
   console.log("Seasonal route changes",seed,changes.map(s=>s.name));
 }
 
-console.log("Unfortified opening");
-const opening=save(autoStart(ix,newTown(ix,heroNames,4)));
-run(opening,"local",30);
-run(opening,"explore",30);
+if(!compareEscorts){
+  console.log("Unfortified opening");
+  const opening=save(autoStart(ix,newTown(ix,heroNames,4)));
+  run(opening,"local",30);
+  run(opening,"explore",30);
+}
 
 for(const way of ["mended","bound"] as const){
   console.log(way);
@@ -121,6 +165,12 @@ for(const way of ["mended","bound"] as const){
   base.folk.food+=32;
   for(const seed of seeds){
     const raw=save({...base,regionSeed:seed});
+    if(compareEscorts){
+      run(raw,"escort");
+      run(raw,"weeklyEscort");
+      run(raw,"commission");
+      continue;
+    }
     run(raw,"local");
     run(raw,"explore");
     run(raw,"escort");

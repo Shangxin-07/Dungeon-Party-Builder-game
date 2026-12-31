@@ -280,3 +280,9 @@
 .overland select {display:block;min-height:44px;width:100%;min-width:0;font:inherit}
 .road-plan,.road-log article {border-left:3px solid #a18558;padding-left:.65rem;margin:.5rem 0}
 .road-plan p,.road-log p {margin:.4rem 0}
+.overland .commission {padding:.75rem;background:#192633;border:1px solid #415365;border-radius:.6rem}
+.commission > strong {color:var(--gold)}
+.commission p {margin:.4rem 0}
+.commission-actions {display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
+.commission-actions .btn {min-height:44px;white-space:normal}
+.commission-actions [aria-pressed=true] {background:#f3d59d;color:#192633;border-color:#f3d59d}

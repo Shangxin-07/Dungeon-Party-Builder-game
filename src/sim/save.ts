@@ -333,6 +333,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  71: (_ix,old)=>({...old,version:72}), // Older journeys have no commission attached.
   70: (_ix,old)=>{
     // Preserve the original postcard. Only outstanding rival letters start a tour.
     const t=old as unknown as TownState;

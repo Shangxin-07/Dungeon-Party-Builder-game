@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.161–165.** Offer competing contracts and shared opportunities. Explain lost bids and keep essential progression open.
+**Next proposed batch · M14.166–170.** Develop friendships, rivalries, joint expeditions and mutual rescue. Credit the people who actually helped.
 
 [M14.121–125](docs/M14.125.md) closes Generations and inheritance. Run `npm run test:generations` for the twenty-year comparison. Keep the shorter `test:families` trials for the original leave comparisons. Save format stays at v67. Childhood hair is derived from age. The larger testing treasury belongs only to the twenty-year fixture.
 
@@ -25,6 +25,8 @@ Check the current branch, working tree, latest merged PR, [version](src/version.
 [M14.151–155](docs/M14.155.md) opens Neighbours and rival guilds. The regional guilds use the region seed and campaign day. Keep the v1 identities stable and refer to each guild by its charter ID within a campaign. Save v70 is unchanged.
 
 [M14.156–160](docs/M14.160.md) connects reputation to recruitment and former members. Save v71 records a rival assignment on the resignation card. Use `hirePrice` for quotes and `answerLetter` for returns. Preserve the rival guild’s scheduled first assignment when introducing competing contracts. Filing its postcard keeps the return visit open.
+
+[M14.161–165](docs/M14.165.md) adds optional commissions in Overland. Save v72 preserves bids and shared work by departure week. Use the charter ID from `commission` for the partner. Only local help is promised here. Keep named participants in future joint expeditions separate from these contracts and from scheduled rival service. Run `npm run test:region -- --escorts` for the 18 comparisons. Short escorts still pay best for the tested crew.
 
 ## What the player is managing
 

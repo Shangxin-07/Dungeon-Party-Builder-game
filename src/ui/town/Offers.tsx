@@ -47,6 +47,7 @@ export function OffersPanel({ town, act }: { town: TownState; act: Act }) {
         Caravans, contracts, petitions from the townsfolk, and the odd hero passing through turn up
         every few days. Each waits a day or two for an answer, then goes.
       </p>
+      {!town.camp&&<p className="small">For the optional weekly commission, go to Guild → Prepare expedition → Overland. Bids there leave town contracts open.</p>}
       {offers.length ? (
         <div id="offer-decisions" className="offers">
           {offers.map((o) => (
