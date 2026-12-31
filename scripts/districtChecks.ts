@@ -45,6 +45,7 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         await region.locator("summary").press("Enter");
         const selector=region.getByRole("combobox");
         const list=region.getByRole("region",{name:"Compare villages"});
+        await list.waitFor();
         assert.equal(await list.getByRole("button").count(),5);
         await list.getByRole("button",{name:/Fishing village/}).press("Enter");
         const report=region.getByRole("region",{name:"Village report"});
