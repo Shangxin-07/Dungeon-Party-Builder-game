@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.141–145 · Beyond the gate
+
+- Choose heroes in Guild → Prepare expedition, then open Overland. Escort a caravan, survey a landmark, take bandages to an infirmary or deliver what a village will need when you arrive.
+- Check the journey both ways before committing. A mountain pass can close while you work. Compare the cost of waiting with another route and check who will defend the town.
+- Crews travel on their own. Follow their progress in Morning orders and use Next return to catch them coming home. Each report shows the work done, fatigue, provisions, cargo repayment and crew shares.
+- Save v69 keeps journeys in progress. Older guilds start with no outstanding overland orders.
+
 ## M14.136–140 · Five neighbours
 
 - Open Town → Regional map and select Guild town to compare all five villages. Look for the sailboat, stronghold, logging camp, hospice and windmill.

@@ -72,7 +72,7 @@ import { SlimBars } from "./SlimBars";
 import {rebuildAdvice} from "../../sim/leadership";
 import {commandCourse, trainCommand} from "../../sim/town/commandTraining";
 import { commandOf, leadershipOf } from "../../sim/leadership";
-import { healingNights, outingOf } from "../../sim/town/read";
+import { healingNights, outingOf, roadDuty } from "../../sim/town/read";
 import { AbilityList, ClassList, LevelUpPicker, MoraleLog, PerkList } from "../Heroes";
 import { SLOT_NAMES, describeItem, tally, type Act } from "./shared";
 import { ROSTER_SORT_KEY } from "../settings";
@@ -211,6 +211,7 @@ export function Roster({
           </section>;
         })}</div>
       </details>}
+      {town.overland?.active.filter(a=>matches.some(h=>a.crew.includes(h.id))).map(a=><p key={a.destination}>{a.names.join(", ")} · Overland to {a.place} · back day {a.back}</p>)}
       {town.personal?.away.filter(r=>matches.some(h=>h.id===r.id)).map(r=><p key={r.id} className="small"><strong>{town.roster.find(h=>h.id===r.id)?.name}</strong> · {r.returns===undefined?trips[r.kind].name+" · back day "+r.back:"Left without notice · expect word day "+r.back+" · "+r.chance+"% chance of return"}</p>)}
       {away>0&&<div className="row-buttons">{matches.filter(h=>absent.has(h.id)).map(h=>
         <button key={h.id} className="btn" onClick={()=>access?.open(h.id)}>{h.name} · away ↗</button>)}</div>}
@@ -756,10 +757,11 @@ export function CharacterSheet({town,hero:root,act,close,read,error,initialTab="
   };
   const out=outingOf(town,h.id);
   const leave=town.personal?.away.find(a=>a.id===h.id);
-  const locked=!!(leave||out||town.closed);
+  const road=roadDuty(town,h.id);
+  const locked=!!(leave||out||road||town.closed);
   const post=Object.keys(town.posts).find(id=>town.posts[id]?.includes(h.id));
   const bench=Object.keys(town.workshops).find(id=>town.workshops[id]?.workers.includes(h.id));
-  const duty=out?out.name+" · "+awayLine(town,out).text:
+  const duty=road?"Overland · "+road.place+" · back day "+road.back:out?out.name+" · "+awayLine(town,out).text:
     leave?(leave.returns===undefined?"On leave · expected day ":"Absent · expect word day ")+leave.back:
     bench?"Assigned · "+ix.building(bench).name:post?"Assigned · "+ix.post(post).name:"At home";
   const rec=town.records[h.id];

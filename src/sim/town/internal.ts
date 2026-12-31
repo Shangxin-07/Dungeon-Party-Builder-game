@@ -8,7 +8,7 @@ import type { Index } from "../library";
 import type { HaulItem } from "../loot";
 import { createRng, type Rng } from "../rng";
 import { type TownState, type LedgerKind, LEDGER_DAYS, type News, TownError } from "./state";
-import { findHero, outingOf } from "./read";
+import { findHero, outingOf, roadDuty } from "./read";
 
 /** How many lines of news the town keeps. */
 export const NEWS_LENGTH = 32;
@@ -106,6 +106,7 @@ export function hero(town: TownState, id: string): Hero {
   const h = findHero(town, id);
   if (!h) throw new TownError("No such hero in the guild.");
   if(town.personal?.away.some(r=>r.id===id))throw new TownError(h.name+" is on leave.");
+  if(roadDuty(town,id))throw new TownError(h.name+" is away overland.");
   const out = outingOf(town, id);
   if (out) throw new TownError(`${h.name} is away with ${out.name}.`);
   return h;

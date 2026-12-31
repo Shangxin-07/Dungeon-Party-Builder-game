@@ -1,3 +1,4 @@
+import {roadMorning} from "./overland";
 import {ageing as portraitLife} from "./ageing";
 import {familyMorning} from "./births";
 import {relationshipDay} from "./relationships";
@@ -668,6 +669,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[], obser
     }
   }
   arrivals(ix, t);
+  roadMorning(ix,t);
   checkPromises(t,town,h=>quit(ix,t,h));
   reconcile(t);
   freshRecruits(ix, t, names);

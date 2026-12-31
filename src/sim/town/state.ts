@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 68;
+export const TOWN_VERSION = 69;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -311,6 +311,7 @@ export interface TripReport {
 }
 
 export interface TownState {
+  overland?:import("./overland").RoadBook;
   afterStone?:import("./afterStone").AfterStone;
   excavations?:Record<number,import('./archaeology').FieldFind>;
   itemHistories?: Record<string,import("./itemHistory").ItemHistory>;
@@ -668,6 +669,7 @@ export type LedgerKind =
   | "stakes" | "receipts"
   | "charter"
   | "localWork"
+  | "roadCosts" | "roadFees"
   | "haul"
   | "sold"
   | "bought"

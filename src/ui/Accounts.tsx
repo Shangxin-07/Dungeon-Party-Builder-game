@@ -20,6 +20,7 @@ const KINDS: Record<LedgerKind, string> = {
   stakes:"Enterprise funding", receipts:"Enterprise receipts",
   charter: "Town contract",
   localWork: "Household commissions",
+  roadCosts:"Overland provisions",roadFees:"Overland fees and cargo reimbursement",
   haul: "Haul coins and sales",
   sold: "Sold at the Market",
   bought: "Bought at the Market",
@@ -132,7 +133,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
             <span key={h.id}>
               {h.name}{" "}
               {away.has(h.id) ? (
-                <span className="muted">below</span>
+                <span className="muted">{town.overland?.active.some(a=>a.crew.includes(h.id))?"overland":"below"}</span>
               ) : (
                 <strong>{retainer(ix, h)}</strong>
               )}

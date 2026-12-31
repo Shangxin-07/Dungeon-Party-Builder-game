@@ -41,7 +41,7 @@ export function dutyChanges(ix:Index,t:TownState){
 /** A decision for the player, never an automatic end. A party that may
  * return, even after being written off, is still a reason to wait. */
 export function insolvency(ix: Index, t: TownState) {
-  if (t.closed || t.outings.length || t.freeHires || t.haul.length ||
+  if (t.closed || t.overland?.active.length || t.outings.length || t.freeHires || t.haul.length ||
       t.roster.some(h => !h.porter) || t.gold >= ix.lib.town.hireCost) return;
   const bonus = haggler(ix, t).bonus;
   const stores = t.stash.reduce((sum, id) => sum + sellPrice(ix, ix.item(id), bonus,t), 0);
@@ -73,7 +73,7 @@ export function acceptVolunteers(ix: Index, town: TownState, names: readonly str
 }
 
 export function closeGuild(ix: Index, t: TownState): TownState {
-  if (t.closed || t.outings.length) throw new TownError("Resolve outstanding expeditions before closing.");
+  if (t.closed || t.overland?.active.length || t.outings.length) throw new TownError("Resolve outstanding expeditions before closing.");
   return { ...t, closed: insolvency(ix,t) ? "defeat" : "retired" };
 }
 

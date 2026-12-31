@@ -1,3 +1,4 @@
+import {Overland} from "./Overland";
 import {blockedByWill} from "../../sim/town/itemHistory";
 import {expeditionRate} from "../../sim/town/homecoming";
 import { FootholdPreview } from "./Foothold";
@@ -211,7 +212,7 @@ function GearUpgrades({ town, act, warnings }: { town: TownState; act: Act; warn
   </div>;
 }
 
-const draftSteps=["Crew","Orders","Equipment","Readiness","Depart","Saved"] as const;
+const draftSteps=["Crew","Orders","Equipment","Readiness","Depart","Overland","Saved"] as const;
 type DraftStep=typeof draftSteps[number];
 
 function oneTrip(t:TownState){
@@ -357,7 +358,7 @@ export function PartyPanel({
       level={3}
       className={`party-box${outline ? " party-outlined" : ""}`}
       style={outline ? { borderColor: outline } : undefined}
-      actions={step!=="Depart"&&<SendButton town={town} onLaunch={onLaunch} />}
+      actions={step!=="Overland"&&step!=="Depart"&&<SendButton town={town} onLaunch={onLaunch} />}
       title={
         <>
           <span>Expedition draft · {party.length} {party.length === 1 ? "hero" : "heroes"}</span>
@@ -367,7 +368,7 @@ export function PartyPanel({
     >
       <div className="draft-summary">
         <strong>{town.restoreCrew?"Temporary crew":selected?.name??"Unsaved crew"}</strong>
-        <span>{departureSummary(town.orders)}</span>
+        <span>{step==="Overland"?"Overland assignment":departureSummary(town.orders)}</span>
       </div>
       {oneTrip(town)&&<p className="warn">{oneTrip(town)} · One trip only. Saving the crew omits this order.</p>}
       {step!=="Readiness"&&(refusing.length>0||protest&&!protest.agreed)&&<div className="warn">
@@ -378,7 +379,8 @@ export function PartyPanel({
         {draftSteps.map(label=><button key={label} type="button" aria-pressed={step===label}
           onClick={()=>setStep(label)}>{label}</button>)}
       </nav>
-      {target ? (
+      {step==="Overland"&&<Overland town={town} act={act}/>}
+      {step!=="Overland"&&target ? (
         <p className="mission">
           {town.orders.mission === "rescue" ? "Rescue party" : "Recovery party"}: down to floor{" "}
           {town.orders.targetFloor} to {missionGoal(town)}.{" "}
@@ -1070,6 +1072,7 @@ export function PartiesOnFile({
           const locked=filedAway(town,slot);
           const available=heroes.filter(h=>readyForRotation(ix,town,h));
           const partial=available.length>0&&(available.length<heroes.length||porters.some(h=>!readyForRotation(ix,town,h)));
+          const roads=town.overland?.active.filter(a=>a.crew.some(id=>p.heroes.includes(id)))??[];
           const absent=town.personal?.away.filter(r=>[...p.heroes,...p.porters].includes(r.id))??[];
           const gap=p.former?.find(f=>!f.replacement);
           const filedCrewTerms = {...town, party:heroes.map(h=>h.id), orders:p.orders};
@@ -1196,7 +1199,7 @@ export function PartiesOnFile({
                       }}>Use {h.name} · {ix.cls(h.classId).name} · {coverTerms({...town,party:available.map(m=>m.id),orders:town.orders.rescue?town.orders:p.orders},h)}</button>)}
                   </div>}
                 </div>}
-                {locked ? <span className="warn">{[...(out?["Away below with "+out.name]:[]),...absent.map(r=>town.roster.find(h=>h.id===r.id)?.name+" on leave until day "+r.back)].join(" · ")} · saved lineup protected</span> : drifted ? (
+                {locked ? <span className="warn">{[...roads.map(a=>"Overland to "+a.place+" until day "+a.back),...(out?["Away below with "+out.name]:[]),...absent.map(r=>town.roster.find(h=>h.id===r.id)?.name+" on leave until day "+r.back)].join(" · ")} · saved lineup protected</span> : drifted ? (
                   <span className="warn">
                     These heroes are picked with other {drift.join(", ")}. Pick restores the saved version. Update changes it.
                   </span>

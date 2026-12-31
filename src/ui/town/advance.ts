@@ -18,7 +18,7 @@ export function options(t:TownState){
   const peace=chapter?.way==="mended"&&chapter.finish&&chapter.legacy;
   return [
     {label:"One week",days:7},
-    {label:"Next return",days:t.outings.length?DAYS_PER_YEAR:0},
+    {label:"Next return",days:(t.outings.length||t.overland?.active.length)?DAYS_PER_YEAR:0},
     {label:"Next decision",days:DAYS_PER_YEAR},
     ...(peace?[
       {label:"Next season",days:tradeDates(t.day+1)[0]!.day-t.day},
@@ -57,6 +57,8 @@ export function pause(t:TownState,previous?:TownState):string|undefined{
   const leaving=t.roster.find(h=>opinion(t,h.id).leavingOn);
   if(leaving)return leaving.name+" has given notice.";
   if(previous){
+    const road=t.overland?.reports.find(a=>a.back===t.day);
+    if(road)return "Overland return · "+road.place;
     const back=previous.outings.filter(o=>!t.outings.some(a=>a.id===o.id));
     if(back.length)return "Expedition news · "+back.map(o=>o.name).join(", ");
     const old=new Set(mailbox(ix,previous).tasks.map(d=>d.key));

@@ -273,3 +273,10 @@
 .season-forecast ol { display:grid; gap:.4rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); list-style:none; padding:0; }
 .season-forecast li { padding:.55rem; background:#233545; border-radius:.4rem; }
 .season-forecast li:first-child { border-left:3px solid var(--gold); }
+
+.overland,.road-log {overflow-wrap:anywhere;min-width:0}
+.overland label,.road-log summary {display:block;min-height:44px;padding-block:.5rem}
+.road-log summary {display:list-item;cursor:pointer;color:#f3d59d}
+.overland select {display:block;min-height:44px;width:100%;min-width:0;font:inherit}
+.road-plan,.road-log article {border-left:3px solid #a18558;padding-left:.65rem;margin:.5rem 0}
+.road-plan p,.road-log p {margin:.4rem 0}

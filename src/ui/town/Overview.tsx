@@ -1,3 +1,4 @@
+import {RoadLog} from "./Overland";
 import {StationNotices} from "./Foothold";
 import {promptToday} from "../tutorial/mail";
 import {Moment} from "../art/Moment";
@@ -102,6 +103,7 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
     <section className="orders-desk">
       <h2>Morning orders</h2>
       <StationNotices town={town}/>
+      <RoadLog town={town}/>
       <nav className="town-jumps" aria-label="Jump within Town">
         <button onClick={()=>jump(".filed-crews button")}>Crews <span>{town.roster.length-absent} home · {absent} away</span></button>
         <button onClick={()=>jump(".map-directory summary")}>Directory</button>

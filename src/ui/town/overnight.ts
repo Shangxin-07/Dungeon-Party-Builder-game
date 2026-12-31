@@ -7,6 +7,7 @@ import type { TownState } from "../../sim/town";
  * morning must not change the numbers, and loading a save isn't a new day. */
 export function overnight(ix: Index, before: TownState, after: TownState): string {
   const parts = [after.day===before.day+1?"Day " + after.day:"Days "+before.day+"–"+after.day];
+  for(const a of after.overland?.reports??[])if(a.back>before.day)parts.push("Back from "+a.place);
   const night = after.pit.at(-1);
   if (night && night.day === before.day) {
     const result = night.result ?? (night.outcome === "held" ? "Held" :
