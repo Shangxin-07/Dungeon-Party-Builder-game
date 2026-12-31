@@ -108,3 +108,20 @@ export function Fringe({style,tint}:{style:number;tint:string}){
     <path stroke="#b37342" fill="none" strokeWidth="2" d={style<16?"M32 20L42 13L54 12M41 20L50 15":"M32 23L36 15M39 22L42 14M62 22L58 14"}/>
   </svg>;
 }
+
+// Follow the juvenile skull, keeping the adult cut and fringe in the saved identity.
+export function ChildHair({face,age,tint}:{face:number;age:number;tint:string}){
+  const grow=Math.max(0,age-6);
+  const scale=(24+faceWidth(face))/24;
+  return <svg className="face-part" data-layer="hair" data-cut={grow?"growing":"crop"}
+    aria-hidden="true" viewBox="0 0 96 96" width="100%" height="100%" style={{filter:tint}} shapeRendering="crispEdges">
+    <g transform={`translate(48 6) scale(${.94*scale} .94) translate(-48 0)`}>
+      <path fill="#55311f" stroke="#241414" strokeWidth="2" strokeLinejoin="round"
+        d={`M23 ${34+grow*3}L21 22L25 14L23 15L30 8L40 5L38 3L50 4L56 2L55 5L66 9L73 18L75 27L72 ${35+grow*3}
+            L68 31L65 22L62 25L54 18L55 23L48 20L37 ${24+grow*2}L39 20L30 25L27 31L26 ${37+grow*3}Z`}/>
+      <path fill="#864e2c" d={`M23 23L29 13L38 8L50 6L59 8L68 15L71 24L64 17L63 21L53 15L51 20L48 17L40 ${21+grow*2}L42 16L31 22L33 17L25 26Z`}/>
+      <path fill="#bd8049" d="M30 15L36 10L46 8L40 11L38 14L38 11ZM42 15L48 9L55 9L49 11L46 15ZM57 10L63 13L65 17L60 13Z"/>
+      <path fill="#392018" d="M24 30L28 23L26 32ZM65 19L70 24L71 31L68 25Z"/>
+    </g>
+  </svg>;
+}

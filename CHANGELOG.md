@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.121–125 · A second generation
+
+- Children share a short haircut from two through six. It grows out at seven and eight. At nine their individual hairstyle appears, with the same hair colour throughout.
+- The chin and jaw now change gradually from ten to twenty-two, including on thin faces.
+- Followed two pageant children through twenty years of schooling, family visits and guild service. Checked that the grown recruits remember their roles, their sponsors and who came to graduation after saving and reloading.
+
 ## M14.116–120 · Who carries it next
 
 - Open History → Legacy → Will to name a first choice and an optional alternate. A fit hero at home can change or withdraw the will.
