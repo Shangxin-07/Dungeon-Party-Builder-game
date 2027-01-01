@@ -1,4 +1,5 @@
 import {Ventures} from "./town/Ventures";
+import {TownCouncil} from "./town/TownCouncil";
 import {LocalWork} from "./town/LocalWork";
 import type {Act} from "./town/shared";
 import {weeklyEconomy} from "../sim/town/economy";
@@ -87,6 +88,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
             <div>All other transactions · {signed(other)}</div>
           </section>
           {act&&!town.closed&&town.afterStone?.finish&&<Ventures town={town} act={act}/>}
+          {act&&!town.closed&&town.afterStone?.finish&&<TownCouncil town={town} act={act}/>}
           {act&&!town.closed&&<LocalWork town={town} act={act}/>}
           <details className="guild-plan">
             <summary>Town economy · weekly reconciliation</summary>
@@ -98,7 +100,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
               <div>Personal spending · {week.kit} kit, {week.gifts} gifts, {week.housing} housing</div>
               <p>Local trade · {signed(week.trade)} gold. Traders received {week.purchases} from the guild and {week.personal} from heroes, and paid {week.sales} for goods.</p>
               <small>Trade tracks receipts and payouts only. Market receipts are separate from household commissions.</small>
-              {!!week.orders&&<p>Outside orders {week.orders} · guild fees {week.fees} · hero tips {week.tips} · household savings and tills {signed(week.businesses)}</p>}
+              {!!week.orders&&<p>Outside orders {week.orders} · guild fees {week.fees} · hero tips {week.tips}{week.supplies>0&&<> · shared supplies {week.supplies}</>} · household savings and tills {signed(week.businesses)}</p>}
               <p>Taxes {signed(week.tax)} · upkeep {signed(-week.upkeep)} · repairs {signed(-week.repairs)} · other treasury activity {signed(week.otherCash)}</p>
               <strong>Combined change · {signed(week.combined)} gold</strong>
               <p>Pay and local trade move gold between these accounts. Each transfer cancels out.</p>

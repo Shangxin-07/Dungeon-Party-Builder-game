@@ -1,0 +1,8 @@
+.council summary,.council .btn {min-height:44px;align-content:center}
+.council .btn {max-width:100%;white-space:normal}
+.council h4,.council p {margin:.35rem 0}
+.council-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.6rem}
+.council-options section {display:flex;flex-direction:column;align-items:start;padding:.65rem;border-left:3px solid #a4def1;background:#142335}
+.council-options section:last-child {border-left-color:var(--border)}
+.council-options .btn {margin-top:auto}
+.council-minutes {margin-top:.75rem;border-top:1px solid var(--border);padding-top:.4rem}

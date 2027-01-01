@@ -1,3 +1,4 @@
+import {validCouncil} from "./town/councilSave";
 import {validTrade} from "./town/tradeSave";
 import {validLocalTies} from "./town/localTies";
 import {validRegionLife} from "./town/regionLife";
@@ -337,6 +338,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  76: (_ix,old)=>({...old,version:77,council:undefined}), // Adopt no law on behalf of an older guild.
   75: (_ix,old)=>({...old,version:76,trade:undefined}), // No agreement or outstanding charge.
   74: (_ix,old)=>({...old,version:75,localTies:undefined}), // Record new returns only.
   73: (_ix,old)=>({...old,version:74,regionLife:undefined}), // Start regional accounts on the next morning.
@@ -569,6 +571,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   if(!validDemand(t.demand))throw new Error("Damaged Market prices. Try an earlier recovery point.");
   if(!validBusinesses(t)||!validEconomy(t))throw new Error("The weekly accounts are damaged. Try an earlier recovery point.");
   if(!validTrade(ix,t))throw new Error("Damaged caravan agreement or delivery record.");
+  if(!validCouncil(t))throw new Error("Damaged council minutes or household payments.");
   // Validate the visible index without opening every historical replay.
   const archive=t.replayArchive;
   if(archive!==undefined && (!Array.isArray(archive) || archive.length>ARCHIVE_LIMIT ||

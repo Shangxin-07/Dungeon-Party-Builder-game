@@ -1,3 +1,4 @@
+import {currentTerm,rates,titles} from "../../sim/town/bylaws";
 import {Caravans} from "./Caravans";
 import {sector,sectors,priceChange} from "../../sim/town/demand";
 import {StoredHistory} from "./ItemHistory";
@@ -29,9 +30,11 @@ import { ix } from "../game";
 import { describeItem, tally, type Act } from "./shared";
 
 function MarketReport({town}:{town:TownState}){
+  const term=currentTerm(town);
+  const {demand}=rates(term?.choice);
   return <details className="guild-plan">
     <summary>Local demand · day {town.day}</summary>
-    <p>Prices hold until morning. Each purchase adds one unit of demand and each store-room sale supplies one. A completed household shift adds two. One unit of yesterday’s imbalance clears each night.</p>
+    <p>Prices hold until morning. Each purchase adds one unit of demand and each store-room sale supplies one. A completed household shift adds {demand} {demand===1?"unit":"units"}{term?.choice==="market"&&" under "+titles.market+" through night "+(term.until-1)}. One unit of yesterday’s imbalance clears each night.</p>
     <p>Each remaining unit moves the base price 5%, from 10% below to 25% above. Prices round to whole gold. Even with haggling, resale cannot beat the lowest shop price. Pit loot and food use separate rates.</p>
     {sectors.map(key=>{
       const row=town.demand?.[key];

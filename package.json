@@ -21,6 +21,7 @@
     "balance:routes": "node --import tsx scripts/routeReview.ts",
     "expedition": "tsx scripts/expedition.ts",
     "days": "tsx scripts/days.ts",
+    "test:council": "node --import tsx scripts/councilCampaign.ts",
     "test:trade": "node --import tsx scripts/tradeCampaign.ts",
     "test:local": "node --import tsx scripts/localCampaign.ts",
     "test:guilds": "node --import tsx scripts/guildCampaign.ts",

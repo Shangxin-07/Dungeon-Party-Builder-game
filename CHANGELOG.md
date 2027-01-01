@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.186–190 · Who pays for the lamp oil?
+
+- After Mend or Bind, open Accounts → Town council. Hear a guild worker, a household and a visiting village representative argue their cases. Six hearings cover everything from wet cloaks to a nail in a boot.
+- Pass one law for seven nights. Move 1 gold from each guild fee into worker tips or household savings, or let households pool 1 gold per shift to ease pressure on Market prices.
+- Check tonight’s workers, households and expected fees before voting. Only completed shifts count. You can decline all proposals or leave the hearing open without penalty.
+- Read the last six sets of minutes to see who spoke, who worked and where the gold went. Ordinary rates return automatically when a law ends.
+
 ## M14.181–185 · The missing wagon
 
 - After Mend or Bind, open Market → Trade agreements. Choose a village and prepay for two wagons of food, iron ore, planks or glowcaps. Check the route, arrival dates and space in your food stores before signing.

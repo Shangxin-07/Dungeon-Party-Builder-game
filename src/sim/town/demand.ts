@@ -42,8 +42,8 @@ export function retail(t:TownState,item:ItemDef,count=1){
   if(key)record(t,key,count>0?"bought":"sold",Math.abs(count));
 }
 
-export function jobDemand(t:TownState,key:Sector){
-  record(t,key,"work",2);
+export function jobDemand(t:TownState,key:Sector,units=2){
+  record(t,key,"work",units);
 }
 
 // Reprice once, between the day's work and the next morning's orders.
