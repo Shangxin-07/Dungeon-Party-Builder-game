@@ -60,7 +60,7 @@ function LocalRelationships({v,stock}:{v:Village;stock:GuildStock}){
     </div>}
     <p>Deliveries and medicine build trust. Escorts build reputation. Under Guild → Prepare expedition → Overland, choose ordinary orders to {v.site.name}. Stay one extra day to help {keeper} or {neighbour}, or two to help both. Check provisions and fatigue before leaving.</p>
     {other.length>0&&<>
-      <strong>{lastChoice?"Other recent returns":"Recent returns"}</strong>
+      <strong>{lastChoice?"Other local memories":"Recent local memories"}</strong>
       <ul>{other.map((entry,i)=><li key={i}><Memory entry={entry}/></li>)}</ul>
     </>}
   </details>;
@@ -88,7 +88,7 @@ function Projects({v,w,guilds}:{v:Village;w?:VillageWorks;guilds:RegionalGuild[]
             <div>{p.detail}</div><div>{p.description}</div></>:p.goal+" work needed"}
         </li>;
       })}</ol>
-      <small>Residents add one work every {localInterval} days. Returning crews help the village closest to their destination. Each project adds one to seasonal surplus and saves {reliefPerProject} fatigue per traveller.</small>
+      <small>Residents add one work every {localInterval} days. Returning crews help the village closest to their destination. Relief adds work when the village reports back. Each project adds one to seasonal surplus and saves {reliefPerProject} fatigue per traveller.</small>
     </details>
   </div>;
 }

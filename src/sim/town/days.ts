@@ -1,3 +1,4 @@
+import {appealMorning} from "./appeals";
 import {regionalMorning} from "./regionLife";
 import {roadMorning} from "./overland";
 import {ageing as portraitLife} from "./ageing";
@@ -675,6 +676,7 @@ export function rest(ix: Index, town: TownState, names: readonly string[], obser
   }
   arrivals(ix, t);
   regionalMorning(t);
+  appealMorning(t);
   roadMorning(ix,t);
   checkPromises(t,town,h=>quit(ix,t,h));
   reconcile(t);

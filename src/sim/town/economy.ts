@@ -9,7 +9,7 @@ const flows=()=>({
   made:0,used:0,grown:0,bought:0,donated:0,eaten:0,short:0,overflow:0
 });
 export type EconomyDay=ReturnType<typeof flows>&{
-  supplies?:number;
+  supplies?:number;sent?:number;
   businessFunds:number;day:number;gold:number;savings:number;food:number;prior:number;
 };
 
@@ -18,6 +18,7 @@ export function validEconomy(t:TownState){
   const rows=t.economy;
   return rows===undefined||(Array.isArray(rows)&&rows.length<=8&&rows.every((r,i)=>
     r&&fields.every(k=>Number.isSafeInteger(r[k]))&&r.day>=1&&r.day<=t.day&&
+    (r.sent===undefined||Number.isSafeInteger(r.sent)&&r.sent>=0)&&
     (r.supplies===undefined||Number.isSafeInteger(r.supplies)&&r.supplies>=0)&&
     (i===0||r.day>rows[i-1]!.day)));
 }
@@ -50,7 +51,8 @@ export function weeklyEconomy(t:TownState){
   const supplies=rows.reduce((sum,r)=>sum+(r.supplies??0),0);
   const outside=f.orders-supplies+f.tax+f.otherCash-f.upkeep-f.repairs;
   const combined=treasury+savings+trade+businesses;
-  const food=opening.food+f.grown+f.bought+f.donated-f.eaten-f.overflow;
-  return {...f,supplies,businesses,opening,treasury,savings,pay,personal,trade,outside,combined,
+  const sent=rows.reduce((sum,r)=>sum+(r.sent??0),0);
+  const food=opening.food-sent+f.grown+f.bought+f.donated-f.eaten-f.overflow;
+  return {...f,sent,supplies,businesses,opening,treasury,savings,pay,personal,trade,outside,combined,
     reconciled:ledger===treasury&&pay+f.tips-personal===savings&&businesses===f.orders-f.fees-f.tips-supplies&&combined===outside&&food===t.folk.food};
 }

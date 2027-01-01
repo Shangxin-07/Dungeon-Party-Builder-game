@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.191–195 · The seed jar
+
+- After Mend or Bind, open Accounts → Village appeals. Every fortnight a village asks for help with hunger, displaced families, a local dispute or a medical emergency. Each subject has six different stories.
+- Hear what your heroes would do. Good, Neutral and Evil heroes can disagree, and their diaries remember your decision. A speaker whose advice you take gains 1 morale, up to 100.
+- Fund relief, send goods, decline or let the request pass. Check your remaining gold or supplies before committing. Your heroes stay home and there’s no penalty for saying no.
+- Watch for a letter from the village. Your answer can build a contact’s trust, improve your guild’s reputation or help a village finish a project sooner. Revisit the last eight decisions and the arguments behind them.
+
 ## M14.186–190 · Who pays for the lamp oil?
 
 - After Mend or Bind, open Accounts → Town council. Hear a guild worker, a household and a visiting village representative argue their cases. Six hearings cover everything from wet cloaks to a nail in a boot.

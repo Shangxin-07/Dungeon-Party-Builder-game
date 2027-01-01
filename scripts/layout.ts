@@ -20,6 +20,7 @@ import {decisionChecks} from "./decisionChecks";
 import {onboardingChecks} from "./onboardingChecks";
 import {endingChecks} from "./endingChecks";
 import {spendingChecks} from "./spendingChecks";
+import {appealChecks} from "./appealChecks";
 import {councilChecks} from "./councilChecks";
 import {rotationChecks,developmentChecks} from "./rotationChecks";
 import {studyQueueChecks} from "./studyQueueChecks";
@@ -214,6 +215,7 @@ async function checkLayout(){
   await managementChecks(page,loadTown);
   await footholdChecks(page,loadTown);
   await discoveryChecks(page,loadTown);
+  await appealChecks(page,loadTown);
   await councilChecks(page,loadTown);
   await spendingChecks(page,loadTown);
   await raidChecks(page,loadTown);
