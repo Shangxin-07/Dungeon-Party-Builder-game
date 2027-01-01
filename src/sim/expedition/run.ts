@@ -257,7 +257,11 @@ export class Expedition extends TripRescue {
         this.roomNo = i + 1;
         this.roomsVisited++;
         this.emit("room", `${room.name}. ${this.rng.pick(room.descriptions)}`);
-        getRoom(room.behaviour)(this.context(room.id));
+        // Surveyors can mark a safe path once the Emberstone sleeps.
+        // Preserve actual injuries, combat orders and occupied floors.
+        if(job&&this.extras.peaceful&&this.floors?.[depth-1]?.population===0&&room.behaviour==="trap")
+          this.emit("scout","The survey markers lead the crew around the disarmed trap.");
+        else getRoom(room.behaviour)(this.context(room.id));
         if (!this.wiped) this.moments({ kind: "room", room });
         this.noteRoom(room.id);
         // A rescue mission (M7.02) hurries through the rooms.
@@ -370,6 +374,8 @@ export class Expedition extends TripRescue {
 
   private fieldNote?:string;
   private packedFind=false;
+  private cacheSearches=new Set<string>();
+  private mappedCache=false;
 
   private completeJob(job:keyof typeof objectives,kills:string[]) {
     if(job==="escort") return "The cartographer inks the last turn on the map and packs it for the climb.";
@@ -391,6 +397,7 @@ export class Expedition extends TripRescue {
     this.searching=false;
     // Pair the research item with a local material, using ordinary haul capacity.
     if(job==="artefact"){
+      if(this.depth===3)this.collectLoot(["deep-silver"],"in the reliquary fittings",true);
       const extra=["iron-ore","spider-silk","bone-dust","eel-hide","deep-silver","ward-cog","black-coke","deep-silver","heart-coal","kiln-star"][this.depth-1];
       if(extra && this.ix.lib.items.some(i=>i.id===extra))this.collectLoot([extra],"beside the reliquary",true);
     }
@@ -896,6 +903,7 @@ export class Expedition extends TripRescue {
       ...(this.sealed ? { sealed: this.sealed } : {}),
       ...(this.stoneSet ? { stoneSet: this.stoneSet } : {}),
       ...(this.coreVisit ? { core: this.coreVisit } : {}),
+      ...(this.cacheSearches.size?{cacheSearches:[...this.cacheSearches]}:{}),
       ...(this.shardsFound.length ? { shards: [...this.shardsFound] } : {}),
     };
   }
@@ -927,13 +935,17 @@ export class Expedition extends TripRescue {
       if (this.shardsFound.includes(id)) continue;
       const { source } = shardPlace(this.ix, id);
       if (source.kind !== "cache" || source.floor !== this.depth) continue;
-      if (!this.shardRng.chance(source.chance)) continue;
       const scout = this.best("scouting");
+      const targeted = this.depth===this.orders.targetFloor && scout && scout.value>source.hidden;
+      if(targeted)this.cacheSearches.add(id);
+      const mapped=targeted && !this.mappedCache && (this.extras.cacheProgress?.[id]??0)>=2;
+      if (!mapped && !this.shardRng.chance(source.chance)) continue;
       const chance = Math.min(
         rules.maxChance,
         Math.max(0, ((scout?.value ?? 0) - source.hidden) / rules.spread),
       );
-      if (!scout || !this.shardRng.chance(chance)) continue;
+      if (!scout || (!mapped && !this.shardRng.chance(chance))) continue;
+      if(mapped)this.mappedCache=true;
       this.emit("shard", `${scout.hero.name} notices ${source.spotted}.`);
       this.pass(this.ix.lib.time.cache);
       this.takeShard(id);

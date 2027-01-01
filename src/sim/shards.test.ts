@@ -14,6 +14,7 @@ import { createStarterParty, heroSheet, type Hero } from "./hero";
 import { chooseClass, gainXp, spendLevelUp, xpForLevel } from "./levels";
 import { indexLibrary } from "./library";
 import { createRng } from "./rng";
+import {noteShards} from "./town/shards";
 import { shardsNeeded } from "./shards";
 import {
   assignDesk,
@@ -208,6 +209,40 @@ describe("shards hidden like caches", () => {
     ),
   };
   const eix = indexLibrary(easy);
+
+  it("maps a missed cache across targeted returns, even when the random discovery chance is zero",()=>{
+    const zero=indexLibrary({...easy,shards:easy.shards.map(set=>({...set,shards:set.shards.map(x=>
+      x.kind==="cache"?{...x,chance:0}:x)}))});
+    const t=fresh(),id="diggings-cache";
+    function trip(){
+      return runExpedition(zero,party(4,3),DEFAULT_ORDERS,3,thinned(0),{
+        shards:[id],cacheProgress:{[id]:t.shards[id]?.searches??0}
+      });
+    }
+    const first=trip();
+    expect(first.cacheSearches).toEqual([id]);
+    expect(first.shards).toBeUndefined();
+    noteShards(zero,t,first,false);
+    expect(t.shards[id]).toBeUndefined();
+    noteShards(zero,t,first,true);
+    expect(t.shards[id]?.searches).toBe(1);
+    noteShards(zero,t,trip(),true);
+    expect(shardProgress(zero,t)[0]!.shards.find(x=>x.id===id)?.text).toMatch(/Cache mapped/);
+    const last=trip();
+    expect(last.shards).toEqual([id]);
+    noteShards(zero,t,last,true);
+    expect(openShards(zero,t)).not.toContain(id);
+  });
+
+  it("marks traps on cleared peaceful cache routes while occupied floors retain their hazards",()=>{
+    const crew=party(4,7);
+    const orders={...DEFAULT_ORDERS,objective:"cache" as const};
+    const attempts=Array.from({length:12},(_,seed)=>runExpedition(ix,crew,orders,seed,thinned(0),{peaceful:true}));
+    expect(attempts.some(r=>r.log.some(e=>e.text.includes("disarmed trap")))).toBe(true);
+    expect(attempts.every(r=>r.fieldNote&&!r.log.some(e=>e.kind==="trap"))).toBe(true);
+    const occupied=runExpedition(ix,crew,orders,1,thinned(25),{peaceful:true});
+    expect(occupied.log.some(e=>e.text.includes("disarmed trap"))).toBe(false);
+  });
 
   it("are spotted by a scout and carried home", () => {
     const r = runExpedition(eix, party(1, 3), DEFAULT_ORDERS, 3, thinned(28), {

@@ -7,7 +7,7 @@ type Plan=NonNullable<TownState["trainingPlans"]>[string];
 
 export function planChoice(t:TownState,h:Hero,plan?:Plan){
   const up=h.levelUps[0];
-  if(!up||!plan||h.untrained||h.porter||awaySet(t).has(h.id))return;
+  if(!up||(plan!=="class"&&plan!=="preferred")||h.untrained||h.porter||awaySet(t).has(h.id))return;
   const cls=ix.cls(h.classId);
   if(!up.classId){
     if(badClass(ix,h,h.classId,built(t)))return;

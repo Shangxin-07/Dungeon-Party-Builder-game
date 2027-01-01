@@ -23,6 +23,10 @@ export function beneficiary(sites:Landmark[],target:Landmark){
   return sites.filter(s=>s.kind==="Village").reduce((best,s)=>distance(s)<distance(best)?s:best);
 }
 
+export function hallWork(c:HallCareer,since:number,day:number){
+  return day-since<50?1+c.ranks.length:1;
+}
+
 export function playerWork(a:Pick<Dispatch,"field"|"commission"|"job">){
   return a.field||a.commission?.mode==="share"||a.job==="delivery"||a.job==="medicine"?2:1;
 }
@@ -55,7 +59,9 @@ export function regionalMorning(t:TownState){
     const job=advanceCareer(g,roads,region.sites,day,c);
     if(!job)continue;
     const site=beneficiary(region.sites,job.target);
-    addWork(life.villages[site.id]!,day,g.id,1+c.ranks.length,job.task+" · "+job.target.name);
+    // Early sponsorship gives small villages a start. Later each trip
+    // contributes one shift, independent of the player's own deliveries.
+    addWork(life.villages[site.id]!,day,g.id,hallWork(c,life.since,day),job.task+" · "+job.target.name);
   }
   // Read the actual manifest before roadMorning settles it and removes the
   // crew. Projects opened this morning affect only subsequent departures.

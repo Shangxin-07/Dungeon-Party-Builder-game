@@ -1,3 +1,5 @@
+import {bestClass} from "../../sim/hero";
+import {owedTotal,retainerBill} from "../../sim/town/read";
 import {levelSteps} from "../levelSteps";
 import { healingNights } from "../../sim/town/read";
 import { recovery } from "../town/advice";
@@ -122,7 +124,7 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
     const count = t.roster.filter(h=>!h.porter).length;
     return {...step, title:"Your first heroes · "+count+" of 3",
       target:"#recruits-heading",
-      text:"Choose a class, then Hire and confirm. Try a fighter up front and a cleric to heal. Porters carry loot and use a free place.",
+      text:"Choose an available class, then Hire and confirm. Look for a front line and healing. Porters carry loot and use a free place.",
       todo:t.freeHires+" free signing"+(t.freeHires===1?"":"s")+" left. Pick for me fills the remaining places."};
   }
   if (step.id==="debrief") {
@@ -137,7 +139,7 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
   if(step.id==="camp-held"){
     const miner=t.roster.find(h=>!h.porter&&inCampClass(ix,h)&&!awaySet(t).has(h.id));
     if(miner)return {...step,target:"#hero-card-"+miner.id+" .train-box",
-      todo:"Train "+miner.name+" or another miner. Try a fighter and a cleric first."};
+      todo:miner.name+" qualifies for "+ix.cls(bestClass(ix,miner.stats)).name+". Choose the starred class or another available role. Aim for a front line and healing."};
   }
   if (step.id === "posts" && (t.posts.salvage?.length ?? 0) >= 3)
     return { ...step, target: "#post-seam", todo: "Put the fourth miner on Work the seam." };
@@ -191,9 +193,12 @@ export function guide(ix: Index, t: TownState, step: TutorialStep): TutorialStep
     return {...step,text:"Try a delve on floor 1 with the default retreat rule. Save as Party A keeps this lineup and its orders. You can also save when sending."};
   if (step.id === "gear" && fit.some(h => t.party.includes(h.id))) {
     const unarmed=fit.filter(h=>t.party.includes(h.id) && (!h.equipment.weapon || ix.item(h.equipment.weapon).tags.includes("makeshift")));
+    const departure={...t,roster:t.roster.filter(h=>!t.party.includes(h.id)&&!t.porters.includes(h.id))};
+    const due=owedTotal(t)+retainerBill(ix,departure);
+    const pay=" If this party leaves now, keep "+due+" gold for tonight’s home payroll and arrears.";
     const extra=t.freeHires ? "You still have "+t.freeHires+" free signing"+(t.freeHires===1?"":"s")+" in Recruits. " : missing&&t.party.length<partySlots(ix,t)?"Add more heroes in Roster or choose Review kit. ":"";
     return !unarmed.length ? { ...step, text: extra+"Everyone has a proper weapon. Check armour and healing supplies, then choose Next for orders." }
-      : {...step,text:extra+"Check weapons for "+unarmed.map(h=>h.name).join(", ")+". Kit out party uses stores first. Check the price and gold left for wages before buying. Choose Next for orders."};
+      : {...step,text:extra+"Check weapons for "+unarmed.map(h=>h.name).join(", ")+". Kit out party uses stores first. Check the cost before buying."+pay+" Choose Next for orders."};
   }
   if (fit.length < 2 && miner && !t.trips.length && !t.outings.length)
     return { ...step, fold: "roster", target: "#hero-card-"+miner.id+" .train-box", title: "Train another adventurer", text: "Choose a class for " + miner.name + " or use Pick for me.", todo: "Train a fit miner." };

@@ -263,10 +263,30 @@ export function folkScared(ix: Index, t: TownState, raid: RaidReport): void {
 
 export function releaseCover(ix: Index, town: TownState) {
   if(town.folk.displacedSince!==undefined&&town.folk.count<=housing(ix,town))delete town.folk.displacedSince;
+  // Permanent staff keep first refusal on their old bench. Temporary
+  // cover is released normally. Never displace a new hire or an apprentice.
+  for(const r of town.folk.residents??[]){
+    const shop=r.job?.startsWith("workshop:")?r.job.slice(9):undefined;
+    if(shop&&town.damaged.includes(shop)&&!r.queueCover)r.resumeShop=shop;
+    else if(r.job||r.training)delete r.resumeShop;
+  }
   for (const [job, n] of Object.entries(town.folk.jobs)) {
     const room = folkRoom(ix, town, job);
     if (!room) delete town.folk.jobs[job];
     else if (n > room) town.folk.jobs[job] = room;
   }
   settleResidents(ix,town);
+  const locals=town.folk.residents??[];
+  for(const r of locals){
+    const id=r.resumeShop;
+    if(!id||town.damaged.includes(id))continue;
+    delete r.resumeShop;
+    const job="workshop:"+id;
+    if(r.job||r.training||locals.some(p=>p.training?.mentor===r.hero.id)||!Object.hasOwn(town.workshops,id))continue;
+    const filled=town.folk.jobs[job]??0;
+    if(filled>=folkRoom(ix,town,job))continue;
+    r.job=job;
+    town.folk.jobs[job]=filled+1;
+    news(town,r.hero.name+" is back at the "+ix.building(id).name+" after repairs.","good");
+  }
 }

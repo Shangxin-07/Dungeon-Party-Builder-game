@@ -18,7 +18,7 @@ export function DelveMap({town,open}:{town:TownState;open:boolean}){
     const {worker,off}=shift(town,id);
     return worker?worker.hero.name+(f.homes?.[id]?" · "+(off??"resident"):" · visiting"):"No worker assigned";
   };
-  add("Forward camp","guild-hall",50,43,(f.signal?"Signal line installed":"No signal line")+" · "+f.visits+" crew stops",f.signal?1:0);
+  add("Forward camp","guild-hall",50,43,(f.signal?"Signal line installed":"No signal line")+" · "+f.visits+(f.visits===1?" crew stop":" crew stops"),f.signal?1:0);
   add(cache.store.name,"vault",23,44,cache.used+"/"+cache.store.capacity+" units below",f.storeLevel===2?1:0);
   if(f.lowerCage)add("Second Mine Cage","mine-cage",77,43,(f.lowerCage.enabled?"Enabled":"Off")+" · "+f.lowerCage.trips+" rides since service",1);
   for(const [id,art,x] of [["workshop","blacksmith",20],["barracks","tavern",40],["infirmary","apothecary",80]] as const)

@@ -26,7 +26,8 @@ export function stationPlan(ix:Index,t:TownState){
   // Local guard duty requires no surface connection or extra plank.
   const watch=guard.onDuty&&!f?.paused?(guard.expert?3:2):0;
   const relief=(f?.reliefUntil??0)>=(raid?.due??t.day)?3:0;
-  const defence=2+relief+(f?.storeLevel??0)+watch+(raid?.braced?3:0);
+  const militia=watch&&f?.facilities?.barracks?.enabled?2:0;
+  const defence=2+militia+relief+(f?.storeLevel??0)+watch+(raid?.braced?3:0);
   const attack=raid?Math.min(raid.strength,strength(ix,t,raid.floor)):0;
   const residents=Object.values(f?.homes??{}).filter(h=>f?.stranded
     ?f.stranded.includes(h.resident.hero.id):!f?.evacuated&&h.life?.visitDay!==t.day);
@@ -39,7 +40,7 @@ export function stationPlan(ix:Index,t:TownState){
       (t.materials.planks??0)<2||!(t.materials["iron-bands"])?"Needs two planks and one set of iron bands in town.":undefined,
     return:!f?.evacuated?"Already below.":raid?"Wait for the raid to pass.":f.cut?"Repair the line first.":route.routeBlock
   };
-  return {raid,watch,relief,defence,attack,names,residents,blocked,needed:raid?patrolNeeded(t.dungeon,raid.floor):0};
+  return {raid,watch,militia,relief,defence,attack,names,residents,blocked,needed:raid?patrolNeeded(t.dungeon,raid.floor):0};
 }
 
 function report(t:TownState,text:string,bad=false){
@@ -110,9 +111,9 @@ export function stationNight(ix:Index,t:TownState){
     report(t,"Floor "+f.raid.floor+" threatens the supply line on night "+f.raid.due+". Patrol, brace or evacuate in Pit → Foothold.",true);
     return;
   }
-  const {attack,defence,names,residents}=stationPlan(ix,t);
+  const {attack,defence,names,residents,watch}=stationPlan(ix,t);
   if(attack&&t.day<f.raid.due)return;
-  f.nextRaid=t.day+14;
+  f.nextRaid=t.day+(watch&&attack<=defence?28:14);
   delete f.raid;
   if(!attack)return report(t,"The raiders scattered. The supply line is safe.");
   const score=attack+" attack against "+defence+" defence. ";

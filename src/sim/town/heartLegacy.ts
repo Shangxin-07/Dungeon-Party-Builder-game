@@ -16,7 +16,7 @@ export function legacies(c?:AfterStone):HeartLegacy[]{
     const picks=1+c.pensions.length;
     return [
       {id:"cottages",name:"Lantern Row",text:"Turn the old guardrooms into homes. +"+beds+" beds, including one for each household visit.",effect:{type:"housing",amount:beds}},
-      {id:"school",name:"The veterans’ school",text:"Open the watch house to new hands. Compare "+picks+" extra candidate"+(picks===1?"":"s")+" per recruit, including one per pension.",effect:{type:"recruitPicks",amount:picks}},
+      {id:"school",name:"The veterans’ school",text:"Retired heroes can teach successive pupils in two safe returns and coach across classes. Compare "+picks+" extra candidate"+(picks===1?"":"s")+" per recruit, including one per pension.",effect:{type:"recruitPicks",amount:picks}},
     ];
   }
   const success=c.secure>=35;

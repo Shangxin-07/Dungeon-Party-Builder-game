@@ -1,3 +1,4 @@
+import {takeLine} from "./variation";
 import {sharedEvening} from "./social";
 import {teach,lessonSkill} from "./succession";
 import {atOdds,oldFriends,milestone,togetherAgain,truceNeeded} from "./bondHistory";
@@ -60,18 +61,35 @@ export function growTogether(ix:Index,t:TownState,home:Hero[],intact=true){
             friend.grudges=friend.grudges?.filter(id=>id!==h.id);
           }
           togetherAgain(t,b,other,need===4?"Forgiven after four safe delves":estranged?"Found their way back to each other":"Settled a rivalry");
-          note(t,friend.id,"I’m glad "+h.name+" and I can count on each other again.");
+          note(t,friend.id,h.name+takeLine(t,"truce-reply",[
+            " and I can count on each other again."," and I have agreed to start fresh.",
+            " and I talked on the climb back. I’m glad we did."," took the first step. I took the next.",
+            " has my back again. I’ll be there too."," shook my hand at the gate. That’s enough for me."
+          ]));
           if([h,friend].some(x=>counts["bondDay/"+x.id]===t.day)){
             note(t,h.id,"I can count on "+friend.name+" again.");
             continue;
           }
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
           if(estranged){
-            memory(t,h,"Back in step",friend.name+" waited for me at the last stair. "+voice(h,
-              "We walked the rest together. I’ve missed that.","We picked up a conversation we started months ago.","I missed the stubborn bastard."));
+            memory(t,h,"Back in step",friend.name+takeLine(t,"back-in-step",[
+              " waited for me at the last stair. We walked the rest together.",
+              " whistled our old signal. I answered without thinking.",
+              " dug out our old pack list. We still divide the weight the same way.",
+              " fell in beside me. We picked up a conversation we started months ago.",
+              " offered me the last apple. We took a bite each like we used to.",
+              " asked if I’d take the next watch with them. I said yes."
+            ])+voice(h," I’ve missed that."," It felt familiar."," I missed the stubborn bastard."));
             continue;
           }
-          memory(t,h,"A truce",need===4?"Four trips since the desertion. "+friend.name+" stayed beside me every time. I can forgive that.":friend.name+[
+          memory(t,h,"A truce",need===4?"Four trips since the desertion. "+friend.name+takeLine(t,"forgive",[
+            " stayed beside me every time. I can forgive that.",
+            " brought up the rear. I’ve stopped looking back to check.",
+            " came back for me at the fork. I’m ready to let it go.",
+            " held the light until the last of us came through. We’re square.",
+            " kept pace with the slowest. I’m done counting.",
+            " put a hand out at the last stair. This time I took it."
+          ]):friend.name+[
             " held the lantern for me all the way out. Twice now. I’m done keeping score.",
             " waited for me at the last turning. I’d have walked straight past it.",
             " offered me the last mouthful of water. We shared it.",
@@ -99,7 +117,7 @@ export function growTogether(ix:Index,t:TownState,home:Hero[],intact=true){
         }else if(b.returns>=6){
           togetherAgain(t,b,other,"Became friends on the way home");
           counts["bondDay/"+h.id]=counts["bondDay/"+friend.id]=t.day;
-          memory(t,h,"Old hands",friend.name+fragment(t,"friendship",[
+          memory(t,h,"Old hands",friend.name+takeLine(t,"friendship",[
             " left a place for me at the noisy end of the table."," took the long watch so I could finish a letter.",
             " carries a spare lace since the day my boot came apart."," spotted my bad hand and cut my bread without a word.",
             " saves the burnt bits for me."," has learnt my trick for getting burrs out of wool.",
@@ -118,10 +136,17 @@ export function growTogether(ix:Index,t:TownState,home:Hero[],intact=true){
             " knocked twice on my door. That’s our signal for a walk."," knows which boot gives me trouble.",
             " waits at the last step so we come out together."," taught me the tune we whistle at blind corners.",
             " has started signing us up for the same watch."," knows I hate the dark. Never mentions it."
-          ])+(b.rescues?" I trust them with my life.":voice(h,
-            fragment(t,"friends-good",[" I want to be that kind of friend too."," I’m glad we found each other."," I’ll take their next watch."]),
-            fragment(t,"friends-neutral",[" We’re friends."," We work well together."," I’ve got someone I can count on."]),
-            fragment(t,"friends-evil",[" Damn it. I’d go back for them."," Tell anyone we’re friends and I’ll deny it."," I’d even split the last coin. Almost."]))));
+          ])+(b.rescues?takeLine(t,"friends-rescued",[
+            " I trust them with my life."," I remember who came back for me."," I owe them a second chance at all this.",
+            " I wouldn’t be here without them."," That rescue still means the world to me."," I’d go back for them too."
+          ]):takeLine(t,"friends/"+h.alignment,voice(h,
+            [" I want to be that kind of friend too."," I’m glad we found each other."," I’ll take their next watch.",
+             " I hope they know how much that means."," I’ve saved them a place."," I’ll try to be there when it counts."],
+            [" We’re friends."," We work well together."," I’ve got someone I can count on.",
+             " I asked them round for tea."," I’m keeping them on my crew if I can."," We make a good pair."],
+            [" Damn it. I’d go back for them."," Tell anyone we’re friends and I’ll deny it."," I’d even split the last coin. Almost.",
+             " I think I like the bastard."," I’m telling them where I hide the good stuff."," I’ll break a nose for them. Just one."]
+          ))));
         }
       }
     }

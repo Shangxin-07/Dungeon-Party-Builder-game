@@ -54,7 +54,7 @@ export function estate(t:TownState,id:string){
 }
 
 export function offer(t:TownState,h:Hero,id:string,kind:Source){
-  if(t.closed||t.camp||h.inherited||!trained(h)||id===h.id||!readyAtHome(h,awaySet(t)))return;
+  if(t.closed||t.camp||h.inherited||!t.records[h.id]||!trained(h)||id===h.id||!readyAtHome(h,awaySet(t)))return;
   const record=t.records[id];
   if(!record||record[kind]?.heir)return;
   const source=estate(t,id);

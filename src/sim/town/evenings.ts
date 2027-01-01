@@ -1,3 +1,5 @@
+import {an} from "../combat/base";
+import {takeLine} from "./variation";
 import {milestone,togetherAgain} from "./bondHistory";
 import {fragment} from "./episodes";
 import { benefit, previousReading, shelf, type Reading } from "./books";
@@ -189,11 +191,11 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.choices=["Hear both sides · become friends","Take my side · rivals lose mutual cover, I gain 1 trust in you"];
     }else if(h.level!==x.level||e.roll>50){
       e.social="lesson"; e.title="A spare hour";
-      e.text=voice(h,"May I show ","I’ll teach ","Somebody has to teach ")+b.name+[" how to catch a blade on the guard"," how to brace a door"," the hand signs for danger"," how to splint a wrist"," how to judge a drop by ear"][draw(t,"lesson",5)]+(h.alignment==="good"?"?":".");
+      e.text=voice(h,"May I show ","I’ll teach ","Somebody has to teach ")+b.name+[" how to catch a blade on the guard"," how to brace a door"," the hand signs for danger"," how to splint a wrist"," how to judge a drop by ear"," how to loosen a wet knot"][draw(t,"lesson",6)]+(h.alignment==="good"?"?":".");
       e.choices=["Pair up · mentor and student, both +3 morale","Practise separately · both +1 morale"];
     }else{
       e.social="meal"; e.title="A place at the table";
-      e.text=b.name+[" saved half a loaf for me. "," kept my soup hot. "," split the last apple with me. "," remembered how I take my tea. "," brought a stool over for me. "][draw(t,"meal",5)]+voice(h,"Can we set another place?","I owe them dinner.","Don’t tell anyone I like them.");
+      e.text=b.name+[" saved half a loaf for me. "," kept my soup hot. "," split the last apple with me. "," remembered how I take my tea. "," brought a stool over for me. "," let me choose first from the tray. "][draw(t,"meal",6)]+voice(h,"Can we set another place?","I owe them dinner.","Don’t tell anyone I like them.");
       e.choices=["Share a table · become friends","Leave them be · both +1 morale"];
     }
   }else if(kind==="tavern"){
@@ -223,7 +225,9 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     }
     if(h.morale>=35&&b.rescues&&!b.drinks)e.text+=" "+fragment(t,"rescue-supper",[
       "I’ve owed them a drink since the rescue.","We never did get a proper supper after that rescue.",
-      "Last time we talked about that rescue we both cried. Let’s see if we can laugh this time."
+      "Last time we talked about that rescue we both cried. Let’s see if we can laugh this time.",
+      "I want to thank them for the rescue without a crowd listening.","I made a promise down there. First round after the rescue is mine.",
+      "I’ve told the rescue story a dozen times. Tonight I want to hear their side."
     ]);
     e.menu=rotate(t,"tavern-menu",suppers.length);
     const menu=suppers[e.menu]!;
@@ -243,7 +247,7 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     if(volume===1){
       e.title="Ink under the binding";
       e.text="There’s a letter sewn into the spine of this old drill book. "+
-        (e.monster?"Someone drew the tracks of a "+ix.monster(e.monster).name+" here. ":"")+
+        (e.monster?"Someone drew the tracks of "+an(ix.monster(e.monster).name)+" here. ":"")+
         "The seal is warm. Shall I break it?";
     }
     if(volume===2){
@@ -286,13 +290,13 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.guest=guest;
     e.title="Someone I know";
     const memories:Record<string,string[]>={
-      cousin:["I still owe them a birthday present.","We hid from the speeches at every wedding.","They taught me how to whistle through my fingers.","We used to steal the crusts off cooling pies."],
-      neighbour:["We used to pass supper over the fence.","We shared a key to the well house.","Their cat used to sleep on my windowsill.","I could tell the time by their kettle."],
-      "former companion":["They once walked ten miles carrying my pack.","I learnt to sleep on the road with them on watch.","We once crossed a river on a door.","They found me in a whiteout by the sound of my teeth."],
-      "old friend":["They taught me to cheat at cards.","We buried a tin of pennies together. Neither of us remembers where.","They gave me my first decent boots.","They can mend a lantern in the dark.","They still owe me a bowl of soup."]
+      cousin:["I still owe them a birthday present.","We hid from the speeches at every wedding.","They taught me how to whistle through my fingers.","We used to steal the crusts off cooling pies.","We painted each other’s faces at the fair.","We shared a pony one summer."],
+      neighbour:["We used to pass supper over the fence.","We shared a key to the well house.","Their cat used to sleep on my windowsill.","I could tell the time by their kettle.","We dug out the same ditch every spring.","We took a turn each feeding the hens."],
+      "former companion":["They once walked ten miles carrying my pack.","I learnt to sleep on the road with them on watch.","We once crossed a river on a door.","They found me in a whiteout by the sound of my teeth.","They once led us out by the smell of woodsmoke.","They taught me the signs the drovers use."],
+      "old friend":["They taught me to cheat at cards.","We buried a tin of pennies together. Neither of us remembers where.","They gave me my first decent boots.","They can mend a lantern in the dark.","They still owe me a bowl of soup.","We used to fish off the same bridge."]
     };
     const pool=memories[e.relation]??memories["old friend"]!;
-    const detail=pool[draw(t,"invitation/"+e.relation,pool.length)]!;
+    const detail=takeLine(t,"invitation/"+e.relation,pool);
     e.text="My "+e.relation+" "+name+" is looking for work. "+detail+" "+
       voice(h,"Could we give them a chance?","Worth a look over a drink?","Make room. You’ll thank me.");
     if(t.roster.length>=rosterSize(ix,t))e.text+=" The roster is full. We’ll need space to sign them.";
@@ -302,19 +306,6 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
     e.title="A favour returned";
     const kept=[...t.companions.requests].reverse().find(q=>q.who===h.id && q.state==="together" && q.agreed);
     (t.sceneCounts??={}).lastFavour=t.day;
-    e.text=(kept?"You sent me with "+kept.name+". ":"")+[
-      "You made time for me. I’ve a free afternoon and a full pack. What needs doing?",
-      "I can bring in wood or spare a couple of bandages. Which would help?",
-      "You’ve kept faith with me. I can lend a hand or share my supplies.",
-      "I owe you a turn. Shall I take the cart out or sort out dressings?",
-      "I finished my chores early. I can fetch timber or leave supplies at the hall.",
-      "I’d like to put something back into the guild. What are we short of?",
-      "The timber yard opens at dawn. I can go, unless you’d prefer something from my pack.",
-      "I patched up the handcart. Want me to try it out or stock the infirmary?",
-      "The woodman owes me a lift. I could take him up on it, or bring over clean linen.",
-      "I’ve a bundle of dressings here and a standing offer from the sawmill. Pick one."
-    ][draw(t,"favour-offer",10)]!;
-    e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
     const offer=rotate(t,"favour-work",3);
     const record=t.records[h.id];
     if(!offer&&record&&record.trips>=25&&!t.sceneCounts?.["fieldbook/"+h.id]){
@@ -322,34 +313,59 @@ export function eveningDay(ix:Index,t:TownState,names:readonly string[]){
       e.favour="journal";
       e.title="The margins of my field book";
       e.text="I’ve kept notes over "+record.trips+" trips. "+(record.deepest?"Even down on floor "+record.deepest+". ":"")+
-        voice(h,"Someone starting out could use them. There are letters in there I’d rather keep, though.",
+        takeLine(t,"favour-journal",[
+          "Someone starting out could use them. There are letters in there I’d rather keep, though.",
           "I drew every turn I took. I drew the faces round the table too.",
-          "The bloody maps are good. The poems in the margins are nobody’s business.");
+          "There are poems round the edges of my maps. Copy the routes and leave the verses to me.",
+          "I marked the steps that crumble. Could you copy just those and leave my prayers alone?",
+          "There’s a list of safe places to stop. The names beside them are private.",
+          "I drew a route home for every outing. There’s a letter on the back of each in case I didn’t make it."
+        ]);
       e.choices=["Copy the routes · fit heroes at home +3 morale","Keep the book private · +1 trust"];
     }else if(offer===1){
       e.favour="rest";
       e.title="My turn on the rota";
-      e.text=fragment(t,"rota-help",[
+      e.text=takeLine(t,"rota-help",[
         "I can take the early chores. Or I can get the whole table laughing again.",
         "I owe the others a lie-in. Unless you think we could use a proper supper?",
-        "I’ve got a spare morning and a good story. Which would help more?"
+        "I’ve got a spare morning and a good story. Which would help more?",
+        "I could scrub the floor at dawn or clear a space for dancing tonight.",
+        "Give me the key for the morning rounds. Or lend me a ladle and we’ll have a feast.",
+        "We’re due a night off. Shall I see to the pans in the morning or organise the supper?"
       ]);
       e.choices=["Cover chores · fit heroes at home −5 fatigue","Host supper · fit heroes at home +2 morale"];
     }else if(offer===2&&t.day-(t.sceneCounts?.offcutsDay??-90)>=90){
       (t.sceneCounts??={}).offcutsDay=t.day;
       e.favour="bench";
       e.title="Offcuts";
-      e.text=fragment(t,"bench-help",[
+      e.text=takeLine(t,"bench-help",[
         "I’ve been saving the sound bits of wood. Shall I plane them down or make something for the children?",
         "There’s enough timber left for a toy boat. Or two good boards, if we need them.",
-        "I can square up a couple of planks before tea. The little ones have put in an order for a puppet, too."
+        "I can square up a couple of planks before tea. The little ones have put in an order for a puppet, too.",
+        "These pieces would make two boards or a dragon on wheels. There’s a queue for the dragon.",
+        "The grain’s good for planks. Mind you, I can see the shape of a rocking horse in there.",
+        "I promised to teach a child to make a kite. Can we spare the wood or do you need it planed?"
       ]);
       e.choices=["Make two planks · +2 planks","Make a toy · +1 trust"];
+    }else{
+      e.text=(kept?"You sent me with "+kept.name+". ":"")+takeLine(t,"favour-offer",[
+        "You made time for me. I’ve a free afternoon and a full pack. What needs doing?",
+        "I can bring in wood or spare a couple of bandages. Which would help?",
+        "You’ve kept faith with me. I can lend a hand or share my supplies.",
+        "I owe you a turn. Shall I take the cart out or sort out dressings?",
+        "I finished my chores early. I can fetch timber or leave supplies at the hall.",
+        "I’d like to put something back into the guild. What are we short of?",
+        "The timber yard opens at dawn. I can go, unless you’d prefer something from my pack.",
+        "I patched up the handcart. Want me to try it out or stock the infirmary?",
+        "The woodman owes me a lift. I could take him up on it, or bring over clean linen.",
+        "I’ve a bundle of dressings here and a standing offer from the sawmill. Pick one."
+      ]);
+      e.choices=["Volunteer · 4 timber in two days","Accept a gift · 2 bandages"];
     }
   }
   if(e.text===s.lastText&&kind==="library"&&e.volume===0){
     e.title="A page out of place";
-    e.text="I found a fresh page tucked into my notes. "+(e.monster?"It shows the tracks of a "+ix.monster(e.monster).name+". ":"")+"The ink moves whenever I speak.";
+    e.text="I found a fresh page tucked into my notes. "+(e.monster?"It shows the tracks of "+an(ix.monster(e.monster).name)+". ":"")+"The ink moves whenever I speak.";
   }
   s.lastText=e.text;
   (s.previous??={})[kind]=h.id;

@@ -67,6 +67,7 @@ export interface Trapped {
 export interface ShardFind {
   recoveredBy?: string;
   tracks?: number;
+  searches?: number;
   /** Day a party found it (it may still be below, if that party was lost). */
   found?: number;
   /** Library shards: research points so far, and the day the Library worked out where it is. */
@@ -337,8 +338,9 @@ export interface TownState {
   reserveDays?: number;
   /** Opt-in maintenance, with a minimum balance in gold. */
   repairReserve?: number;
+  administration?: import("./administration").Administration;
   delegation?: import("./delegation").Orders;
-  delegationLog?: {cover?:string[];day:number;repairs:number;workshopGold?:number;recipes?:string[];crafting:number;bought:number;items:Record<string,number>}[];
+  delegationLog?: {buildings?:string[];cover?:string[];day:number;repairs:number;workshopGold?:number;recipes?:string[];crafting:number;bought:number;items:Record<string,number>}[];
   homes?:Record<string,import("./civilians").Home>;
   people?:Record<string,import("./people").Person>;
   visitArchive?:import("./visitHistory").Archive;
@@ -561,6 +563,7 @@ export interface Resident {
   shared?: number;
   rivalry?: boolean;
   queueCover?: boolean;
+  resumeShop?: string;
   training?: {mentor:string; job:string};
   lessons?: Record<string,number>;
   serviceShifts?: Record<string,number>;
@@ -745,6 +748,8 @@ export interface Offer {
 
 /** One line of town news. */
 export interface News {
+  /** A reminder or lapse belongs in News, without stopping time a second time. */
+  routine?: "pay"|"leave"|"reminder";
   day: number;
   text: string;
   /** "story": a chapter opened (M8.21). */

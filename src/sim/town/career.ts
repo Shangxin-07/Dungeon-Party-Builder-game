@@ -134,7 +134,7 @@ export function departureWatch(ix:Index,t:TownState,walk=false){
     const power=projectedBand(ix,t.dungeon,m);
     const threat=power?power+Math.max(shaftRisk(t),ride.lift&&ride.mode==="operational"?1:0):0;
     raid={day:t.day+when,wall,threat,text:(m.siege?"Siege":m.allies?"Joint raid":"Raid")+" on day "+(t.day+when)+" · "+ix.floor(m.floor).name+(m.allies?" with "+ix.floor(m.allies).name:"")+
-      " currently "+threat+" against "+wall+" defence if this crew is away."};
+      " currently "+threat+" before further patrols against "+wall+" defence if this crew is away."};
   }
   const tonight = forecast(ix,t)[0];
   if(tonight&&ride.lift&&ride.mode==="operational"&&!shaftRisk(t)){
@@ -150,6 +150,8 @@ export function departureRisks(ix: Index, t: TownState, walk=false): string[] {
   if (!heroes.length) return [];
   const floor = t.orders.targetFloor;
   const reasons: string[] = [];
+  for(const h of heroes)if(h.revival&&(!h.equipment.weapon||!h.equipment.armor))
+    reasons.push(h.name+" has returned from the Temple without a full kit. Review weapons and armour before leaving.");
   for (const q of t.companions.requests) {
     const speaker=heroes.find(h=>h.id===q.who);
     if(!speaker && heroes.some(h=>h.id===q.friend) && pending(q) && q.state==="apart" && !waitingFor(t,q))

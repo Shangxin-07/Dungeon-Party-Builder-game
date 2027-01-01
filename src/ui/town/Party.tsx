@@ -521,6 +521,10 @@ export function PartyPanel({
         <button className="btn" onClick={()=>showFold("roster","roster-heading")}>Open roster</button>
       </div>
       <div hidden={step!=="Orders"}>
+      {party.filter(h=>h.revival&&(!h.equipment.weapon||!h.equipment.armor)).map(h=>
+        <p key={h.id} className="warn">{h.name} returned from the Temple and still needs {[
+          !h.equipment.weapon&&"a weapon",!h.equipment.armor&&"armour"].filter(Boolean).join(" and ")}.{" "}
+          <button className="btn" onClick={()=>setStep("Equipment")}>Review kit</button></p>)}
       <div className="controls party-orders" id="party-orders">
         {target ? null : (
           <label title="Scouts slip past fights where their best scout can and bring home what they saw. A sneak party creeps to a lair the scouts found and back, as quiet as its loudest member, to fetch what it can without waking the beast.">

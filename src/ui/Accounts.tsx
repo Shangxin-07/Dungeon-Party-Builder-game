@@ -23,7 +23,7 @@ const KINDS: Record<LedgerKind, string> = {
   charter: "Town contract",
   localWork: "Household commissions",
   relief: "Village relief",
-  roadCosts:"Overland provisions",roadFees:"Overland fees and cargo reimbursement",
+  roadCosts:"Overland provisions",roadFees:"Overland fees, travel grants and cargo reimbursement",
   haul: "Haul coins and sales",
   sold: "Sold at the Market",
   bought: "Bought at the Market",
@@ -105,6 +105,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
               <div>Personal spending · {week.kit} kit, {week.gifts} gifts, {week.housing} housing</div>
               <p>Local trade · {signed(week.trade)} gold. Traders received {week.purchases} from the guild and {week.personal} from heroes, and paid {week.sales} for goods.</p>
               <small>Trade tracks receipts and payouts only. Market receipts are separate from household commissions.</small>
+              {!!week.civilianPay&&<p>Civilian earnings · {week.civilianPay} gold paid directly to veterans by outside employers</p>}
               {!!week.orders&&<p>Outside orders {week.orders} · guild fees {week.fees} · hero tips {week.tips}{week.supplies>0&&<> · shared supplies {week.supplies}</>} · household savings and tills {signed(week.businesses)}</p>}
               <p>Taxes {signed(week.tax)} · upkeep {signed(-week.upkeep)} · repairs {signed(-week.repairs)} · other treasury activity {signed(week.otherCash)}</p>
               <strong>Combined change · {signed(week.combined)} gold</strong>

@@ -25,6 +25,14 @@ export async function calendarChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     const dialog=page.getByRole("alertdialog",{name:"Advance time"});
     assert(await dialog.getByText("Next return",{exact:true}).isDisabled());
     assert(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    if(width===390){
+      await dialog.getByText("When to stop",{exact:true}).tap();
+      await dialog.getByRole("button",{name:"Use quiet months"}).tap();
+      assert(!await dialog.getByLabel("Level choices").isChecked());
+      await dialog.getByRole("button",{name:"Reset these four settings"}).tap();
+      assert(await dialog.getByLabel("Level choices").isChecked());
+      await dialog.getByText("When to stop",{exact:true}).tap();
+    }
     if(width===768){
       await dialog.getByText("Next decision",{exact:true}).tap();
       await dialog.getByText("Stop",{exact:true}).dispatchEvent("click");

@@ -9,7 +9,9 @@ import {followRequest} from "./followUps";
 import {active,closeRequest,openVisit} from "./visitHistory";
 import {schedule,nextScene,fullyQualified} from "./leaveCalendar";
 import type {Visit,Connection} from "./people";
-import {markKin,syncFamilies} from "./origins";
+import {rememberFamily} from "./familyLoss";
+import {takeLine,takePath} from "./variation";
+import {household,markKin,syncFamilies} from "./origins";
 import { preoccupied } from "./mood";
 import {line,request,draw} from "./episodes";
 import {note} from "../chronicle";
@@ -59,11 +61,11 @@ function nextRequest(t:TownState){
   const intervals=t.day>90?[6,7,8,9,10,11,12,13,15,16]:[3,4,5,6,7,9,10,11,13,16];
   return t.day+intervals[draw(t,"request-spacing",intervals.length)]!;
 }
-function speak(t:TownState,h:Hero,title:string,words:string,major=false,permanent=major) {
+function speak(t:TownState,h:Hero,title:string,words:string,major=false,permanent=major,routine?:"leave") {
   const p=ledger(t);
   note(t,h.id,words,permanent);
   p.events=[{id:h.id,day:t.day,title,words,major},...p.events].slice(0,32);
-  news(t,h.name+" · "+words,major?"bad":"story");
+  news(t,h.name+" · "+words,major?"bad":"story",routine);
 }
 export function culture(t:TownState){
   const score=(t.personal?.care??0)+(t.leadership?.score??0);
@@ -186,7 +188,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   if(q.recovery){
     finishRecovery(t,h.id,q.recovery,false);
     if(entry)entry.report=q.recovery.missed;
-    speak(t,h,"A day I needed",q.recovery.missed,true);
+    speak(t,h,"A day I needed",q.recovery.missed,true,true,"leave");
     clearNeed(t,p,q);
     return;
   }
@@ -196,7 +198,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
     const m=rememberMaster(t,h.id,-1,"Missed "+planTitle(q.plan)+" with "+person.name);
     const words=line(q,2,t);
     if(entry)entry.report=words;
-    speak(t,h,"Too late",words+" Trust in you "+m.score+".",false,true);
+    speak(t,h,"Too late",words+" Trust in you "+m.score+".",false,true,"leave");
     clearNeed(t,p,q);
     return;
   }
@@ -218,7 +220,7 @@ function miss(ix:Index,t:TownState,h:Hero,q:Need) {
   rememberGraduation(t,entry);
   nudgeMorale(ix,h,death?-10:-4,reason,t.day);
   wordSpreads(t,h.id,death?-2:-1,h.name+" · "+reason);
-  speak(t,h,death?"A letter edged in black":"Too late",words+" Trust in you "+m.score+".",true);
+  speak(t,h,death?"A letter edged in black":"Too late",words+" Trust in you "+m.score+".",true,true,death?undefined:"leave");
   clearNeed(t,p,q);
 }
 
@@ -302,7 +304,7 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     }
     else if(h.injuries.length||h.condition!=="ok"||(person?.joined&&child(person)&&away.has(person.id)))q.due++;
     else if(t.day>q.due)miss(ix,t,h,q);
-    else if(q.due===t.day)news(t,h.name+" · Last day for leave. "+needWords(h,q,t),"bad");
+    else if(q.due===t.day)news(t,h.name+" · Last day for leave. "+needWords(h,q,t),"bad",q.kind==="family"?undefined:"reminder");
   }
   const follow=followRequest(t,p,away);
   if(follow)news(t,follow.h.name+" · "+needWords(follow.h,follow.q,t),"story");
@@ -326,6 +328,8 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
   }
   for(const h of t.roster){
     if(p.away.some(r=>r.id===h.id)||away.has(h.id))continue;
+    const family=household(t,h.id);
+    if(family&&readyAtHome(h,away)&&!preoccupied(t,h))rememberFamily(t,h.id,family);
     reconcileTrust(t,h);
     const m=opinion(t,h.id),last=m.history[0];
     if(!last||last.day!==t.day-2||Math.abs(m.score)<3)continue;
@@ -333,14 +337,14 @@ export function leaveDay(ix:Index,t:TownState,quit:(h:Hero)=>void){
     const key="trust/"+h.id;
     if(t.day-(t.sceneCounts?.[key]??-20)<14)continue;
     (t.sceneCounts??={})[key]=t.day;
-    const i=draw(t,"trust/"+h.alignment+(m.score>0?"+":"-"),5);
+    const i=takePath(t,"trust/"+h.alignment+(m.score>0?"+":"-"));
     const words=m.score>=3?voice(h,
-      ["You made time for me. I’d like to do the same for someone else.","I’ll take the next hard watch.","A new hand was scared. I told them about you.","You listen even when I stumble over the words.","I’m glad I chose this place."][i]!,
-      ["I tell new hands they can count on you.","Your word’s worth a signed contract.","I’ve stopped checking the roster twice.","I put your name down as a reference.","I’d renew my contract today."][i]!,
-      ["I’ve worked for worse. I’d follow you down there.","Damn it. I actually trust you.","Nobody gets to slag you off while I’m here.","I turned down better pay. Don’t get smug.","You’ve earned a favour. One."][i]!):
-      voice(h,["I still want to believe you mean well.","I wish you’d ask us first.","You’re making it hard to reassure the others.","I used to feel safe here.","Please give me a reason to stay."][i]!,
-        ["I want our agreements in writing.","I keep my own tally now.","I’ve stopped unpacking.","I’m making other arrangements.","I’ll check with the crew first."][i]!,
-        ["I take your gold. Don’t mistake that for loyalty.","Keep your bloody promises.","Try that again and I walk.","My patience is worth more than this.","You’re running out of chances."][i]!);
+      ["You made time for me. I’d like to do the same for someone else.","I’ll take the next hard watch.","A new hand was scared. I told them about you.","You listen even when I stumble over the words.","I’m glad I chose this place.","I tell the others it’s all right to bring you bad news."][i]!,
+      ["I tell new hands they can count on you.","Your word’s worth a signed contract.","I’ve stopped checking the roster twice.","I put your name down as a reference.","I’d renew my contract today.","You’ve got the only spare key to my kit box."][i]!,
+      ["I’ve worked for worse. I’d follow you down there.","Damn it. I actually trust you.","Nobody gets to slag you off while I’m here.","I turned down better pay. Don’t get smug.","You’ve earned a favour. One.","I left my purse on your desk. Didn’t even count it afterwards."][i]!):
+      voice(h,["I still want to believe you mean well.","I wish you’d ask us first.","You’re making it hard to reassure the others.","I used to feel safe here.","Please give me a reason to stay.","When someone asks if you’ll help, I don’t know what to say."][i]!,
+        ["I want our agreements in writing.","I keep my own tally now.","I’ve stopped unpacking.","I’m making other arrangements.","I’ll check with the crew first.","I want a witness next time we shake on a deal."][i]!,
+        ["I take your gold. Don’t mistake that for loyalty.","Keep your bloody promises.","Try that again and I walk.","My patience is worth more than this.","You’re running out of chances.","You can bloody well put the coin down first."][i]!);
     speak(t,h,"What I think of you",words);
   }
 }
@@ -386,10 +390,13 @@ export function thoughts(t:TownState,h:Hero) {
       "I keep thinking of things I meant to tell "+n+".";
   }
   const m=opinion(t,h.id),relative=t.personal?.bereaved[h.id]?.at(-1);
-  if(relative&&m.score<0)return voice(h,
+  if(relative&&m.score<0&&t.day-(household(t,h.id)?.kin[relative]?.day??t.day)<90)return voice(h,
     "I still think about that last letter from my "+relative+". I wish you’d let me go.",
     "When you say ‘tomorrow’, I remember my "+relative+". We ran out of tomorrows.",
     "My "+relative+" is dead. Don’t ask me to smile when you walk in.");
+  // Show the speaker’s actual words until their next change of opinion.
+  const remark=t.personal?.events.find(e=>e.id===h.id&&e.title==="What I think of you");
+  if(remark&&m.history[0]&&remark.day>=m.history[0].day)return remark.words;
   if(m.score<=-5)return voice(h,"I’d go to the others before I came to you now.",
     "I won’t risk asking you if something happens at home.","If my family needs me, I’m going. Try and stop me.");
   if(m.score<0)return voice(h,"I want to trust you again. Give me a reason.",
@@ -411,9 +418,16 @@ export function reconcileTrust(t:TownState,h:Hero){
     if(!hurt||t.day-hurt.day<days||hurt.reconciled||m.history[0]!.day<=hurt.day)continue;
     hurt.reconciled=true;
     m.lows[key]=Math.min(0,m.lows[key]!+1);
-    speak(t,h,"A second chance",voice(h,"It took time, but I’m glad I stayed.",
+    const memory=takeLine(t,"trust-repair",[
       "I remember day "+hurt.day+". I remember what you’ve done since then, too.",
-      "I’m giving you one more chance. Don’t waste it.")+" That wound has eased by one.");
+      "I crossed a mark off my tally today. You know which one.",
+      "I found my old letter of resignation in a coat pocket. It’s kindling now.",
+      "I used to practise what I’d say to you. Today I just knocked.",
+      "I’ve been asking round. You’ve kept your word more often than I thought.",
+      "I’ve started making plans that include staying here."
+    ]);
+    speak(t,h,"A second chance",memory+voice(h," I’m glad I stayed."," We’re getting there.",
+      " Don’t bloody waste it.")+" That wound has eased by one.");
     break;
   }
 }

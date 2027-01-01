@@ -5,6 +5,7 @@ import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
 import {edit,news} from "./internal";
 import {awaySet,readyAtHome,standing} from "./read";
+import {prestige,teacher} from "./retirement";
 import {successors,workplace,type Retiree} from "./settlement";
 import {TownError,type TownState} from "./state";
 import {voice} from "./voice";
@@ -26,16 +27,17 @@ export function teach(ix:Index,t:TownState,h:Hero,teacher:Hero){
 }
 
 export function pupils(t:TownState,r:Retiree){
-  if(t.closed||r.pupil?.finished!==undefined||!standing(t,workplace(r.role)))return [];
-  if(r.pupil&&t.roster.some(h=>h.id===r.pupil!.id))return [];
+  if(t.closed||!teacher(r.role)||!standing(t,workplace(r.role)))return [];
+  if(r.pupil?.finished!==undefined?r.role!=="School instructor":r.pupil&&t.roster.some(h=>h.id===r.pupil!.id))return [];
   return successors(t,r.hero.id).filter(h=>!h.untrained&&
-    !t.settlement!.retired.some(v=>v.pupil?.id===h.id)&&
+    !t.settlement!.retired.some(v=>v.pupil?.id===h.id||v.alumni?.some(p=>p.id===h.id))&&
     (t.records[h.id]?.trips??0)<(t.records[r.hero.id]?.trips??0));
 }
 
 export function priorLessons(t:TownState,r:Retiree,id:string){
   const b=t.companions.bonds[id]?.find(b=>b.id===r.hero.id);
-  return b?.relationship==="mentor"&&!b.learned?Math.min(2,b.lessons??0):0;
+  const completed=b?.relationship==="mentor"&&!b.learned?Math.min(2,b.lessons??0):0;
+  return Math.max(completed,r.role==="School instructor"?1:0);
 }
 
 export function takePupil(town:TownState,mentor:string,id:string){
@@ -43,9 +45,10 @@ export function takePupil(town:TownState,mentor:string,id:string){
   const h=r&&pupils(t,r).find(x=>x.id===id);
   if(!r||!h)throw new TownError("Choose a less experienced adventurer at home and an open workplace.");
   const lessons=priorLessons(t,r,id);
+  if(r.pupil?.finished)(r.alumni??=[]).push(r.pupil);
   r.pupil={id,name:h.name,day:t.day,lessons};
   note(t,mentor,"I’m teaching "+h.name+" what I learnt below.");
-  note(t,id,r.hero.name+(lessons?" and I are picking up where we left off.":" took me on as a pupil."));
+  note(t,id,r.hero.name+(r.role==="School instructor"?" gave me a first lesson at the school.":lessons?" and I are picking up where we left off.":" took me on as a pupil."));
   return t;
 }
 
@@ -65,7 +68,7 @@ export function coachReturn(ix:Index,t:TownState,h:Hero){
   p.finished=t.day;
   p.result=teach(ix,t,h,r.hero);
   const trips=t.records[r.hero.id]?.trips??0;
-  const token={Innkeeper:"a tankard",Advisor:"a map case",Blacksmith:"a brass touchmark"}[r.role];
+  const token=prestige(r.role)?{Innkeeper:"a tankard",Advisor:"a map case",Blacksmith:"a brass touchmark"}[r.role]:"a slate";
   p.keepsake=token+" engraved with both names and a tally of "+trips+" for "+r.hero.name+"’s trips";
   note(t,r.hero.id,h.name+" gave me "+p.keepsake+". I left room for the next name.");
   note(t,h.id,"I made "+p.keepsake+" for my teacher.");

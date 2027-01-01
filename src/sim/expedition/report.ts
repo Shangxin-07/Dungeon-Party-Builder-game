@@ -142,6 +142,7 @@ export interface ExpeditionResult {
    * id. Found means taken: in the haul, or lying with the party if it fell.
    */
   shards?: string[];
+  cacheSearches?: string[];
   /** The Seal Stone the party set (M8.17): on the stairs below `floor`, on trip day `day`. */
   stoneSet?: { floor: number; stone: string; day: number };
   /**
@@ -279,6 +280,7 @@ export interface CarriedGear {
 export interface ExpeditionExtras {
   /** Leave the guild's first expeditions on the original loot ranges. */
   openingLoot?: boolean;
+  peaceful?: boolean;
   cover?: Record<string,string>;
   familiarity?: import("../crewTactics").Familiarity;
   site?: SiteVisit;
@@ -304,6 +306,7 @@ export interface ExpeditionExtras {
    * bearer and cache not found yet, and the Library's leads.
    */
   shards?: readonly string[];
+  cacheProgress?: Record<string,number>;
 }
 
 /** What the trip needs to know about its leader (M7.05). */

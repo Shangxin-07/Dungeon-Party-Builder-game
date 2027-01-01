@@ -3,6 +3,9 @@ import {heroNames,library} from "../content";
 import {indexLibrary} from "./library";
 import {autoStart,launch,newTown,rest} from "./town";
 import {orderBudget,orderPlan,runNow,setOrders,type Orders} from "./town/delegation";
+import {chapterBudget} from "./town/chapterBudget";
+import {townReserve} from "./town/reserves";
+import {supplies} from "./town/folk";
 import {retainerBill} from "./town/read";
 import {spendingForecast} from "./town/spending";
 import {exportSave,importSave} from "./save";
@@ -104,4 +107,34 @@ it("projects repeat production until stock is covered, skipping a requested morn
   expect(rows[1]?.workshops).toBe(12);
   expect(rows.reduce((s,n)=>s+n.workshops,0)).toBe(24);
   expect(t.workshops.sawmill.queue).toHaveLength(0);
+});
+
+it("budgets the full chapter and counts market taxes only after each payroll",()=>{
+  const t=guild();
+  t.gold=0;
+  t.folk.count=3;
+  t.folk.food=45;
+  const snapshot=structuredClone(t);
+  const q=chapterBudget(ix,t,2000);
+  const expected=Array.from({length:42},(_,i)=>3*supplies(ix,{...t,day:t.day+i}).tax);
+  expect(q.taxes).toBe(expected.reduce((a,b)=>a+b));
+  expect(q.balance).toBe(q.taxes-2000-42*retainerBill(ix,t)-q.upkeep);
+  expect(q.gap).toBeGreaterThanOrEqual(2000+retainerBill(ix,t));
+  const rows=spendingForecast(ix,t);
+  expect(rows.map(r=>r.taxes)).toEqual(expected.slice(0,7));
+  expect(rows[0]!.short).toBe(retainerBill(ix,t));
+  expect(t).toEqual(snapshot);
+});
+
+it("reserves the Emberstone materials from charter day, honouring custom and free supply rules",()=>{
+  const t=guild();
+  const held=townReserve(ix,t);
+  t.foothold={founded:t.day,visits:0,paused:false};
+  const protectedParts=townReserve(ix,t);
+  expect(protectedParts.glowcap).toBe((held.glowcap??0)+12);
+  expect(protectedParts["deep-silver"]).toBe((held["deep-silver"]??0)+10);
+  t.supplyPolicy={mode:"custom",town:{glowcap:2},below:{}};
+  expect(townReserve(ix,t)).toEqual({glowcap:2});
+  t.supplyPolicy.mode="free";
+  expect(townReserve(ix,t)).toEqual({});
 });

@@ -33,7 +33,7 @@ function bestCommission(t:TownState,deadline:number,used:Set<number>){
     const order={job,destination,avoidFords:false,commission:{week,mode,discount}};
     const {trip,block,decision,shares}=previewOverland(ix,t,order);
     if(block||trip.back>deadline||!decision||decision.result==="lost")continue;
-    const net=trip.fee-shares-trip.expenses;
+    const net=trip.fee+(trip.allowance??0)-shares-trip.expenses;
     if(net>margin){
       best=order;
       margin=net;
@@ -123,7 +123,7 @@ function run(raw:string,policy:"involved"|"local"|"explore"|"escort"|"weeklyEsco
       visits.add(r.destination);
       jobs[r.job]++;
       if(compareNeighbours)calls[r.team?.kind??(r.commission?"shared":"village")]++;
-      const net=r.fee-r.shares-r.expenses;
+      const net=r.fee+(r.allowance??0)-r.shares-r.expenses;
       margin+=net;
       if(r.commission)contracts.margin+=net;
     }

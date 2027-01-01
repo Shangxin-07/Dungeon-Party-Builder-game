@@ -65,7 +65,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
         {s.gate&&<button className="link" onClick={()=>showFold("dig-sites","dig-floor-5")}>Floor 5 dig sites</button>}</li>
     </ul>
     {station ? <>
-      <p>Opened day {station.founded} · {station.visits} stops</p>
+      <p>Opened day {station.founded} · {station.visits} {station.visits===1?"stop":"stops"}</p>
       {last&&<p>Day {last.day} · {last.crew} came up from floor {last.depth} · −{last.relief} fatigue each</p>}
     </> : <p>One-time charter · {price}</p>}
     </>}

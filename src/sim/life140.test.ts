@@ -13,7 +13,7 @@ import {tales,decideStory,storyReturn,personalDay,chapterChoice,nextFloor,type T
 import {mournFriend} from "./town/care";
 import {mourning} from "./town/mood";
 import {newBody,resurrect} from "./town/bodies";
-import {passOn,retire} from "./town/settlement";
+import {passOn,retire,retireAt} from "./town/settlement";
 import {passedOver,opinion} from "./town/loyalty";
 import {eveningDay,chooseEvening} from "./town/evenings";
 import {investigateReturn,respond} from "./town/investigations";
@@ -164,7 +164,7 @@ it("recalls a day 66 decision on days 141 and 260 through two reloads",()=>{
 
 it("retires with an unfinished trail and lets the successor carry on months later",()=>{
   const base=guild(),h=offer(base,"badge"),heir=base.roster[1]!;
-  base.records[h.id]!.trips=30;
+  base.records[h.id]!.trips=retireAt(base,h);
   base.day=66;
   const t=decideStory(ix,base,h.id,"accept",3);
   const u=copy(retire(t,h.id,"Advisor",heir.id));

@@ -7,14 +7,16 @@ import {villages} from "./town/villages";
 
 const base=timeFixture("mended");
 
-it("hears all six debates and invites all five village contacts without drawing on the town",()=>{
+it("hears all twelve debates and invites all five village contacts without drawing on the town",()=>{
   const before=structuredClone(base);
   const hearings=Array.from({length:councilSceneCount},(_,i)=>councilVoices(base,i));
-  expect(new Set(hearings.map(h=>h.topic)).size).toBe(6);
+  expect(new Set(hearings.map(h=>h.topic)).size).toBe(12);
   for(const seat of ["worker","home","market"] as const){
-    expect(new Set(hearings.map(h=>h[seat].line)).size).toBe(6);
-    expect(councilVoices(base,6)[seat].line).toBe(hearings[0]![seat].line);
+    expect(new Set(hearings.map(h=>h[seat].line)).size).toBe(12);
+    expect(councilVoices(base,councilSceneCount)[seat].line).toBe(hearings[0]![seat].line);
   }
+  expect(hearings[0]!.worker.name).not.toBe(hearings[1]!.worker.name);
+  expect(hearings[0]!.home.name).not.toBe(hearings[1]!.home.name);
   const visitors=villages(regionV1(base.regionSeed));
   expect(hearings.slice(0,5).map(h=>h.market.name)).toEqual(visitors.map(v=>v.contact));
   expect(hearings[5]!.market).toMatchObject({name:visitors[0]!.contact,role:expect.stringContaining(visitors[0]!.site.name)});

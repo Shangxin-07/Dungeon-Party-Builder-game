@@ -31,16 +31,23 @@ import {learnMonster} from "./research";
 import {TownError,type TownState} from "./state";
 import {voice} from "./voice";
 
-export const roles=["Blacksmith","Innkeeper","Advisor"] as const;
-export type Role=typeof roles[number];
+import {ageing} from "./ageing";
+import {careerBlock,careerSince,incumbent,prestige,roles,veteranPay,workplace,type Career,type Role} from "./retirement";
+import {farewell as partingWords,reunion,serviceGoal} from "./retirementWords";
+import {takeLine,takePath} from "./variation";
+export {roles,workplace,type Role};
 export type Retiree={
   pupil?:Pupil;
-  hero:Hero;role:Role;day:number;farewell?:string;
+  alumni?:Pupil[];
+  hero:Hero;role:Career;day:number;farewell?:string;
+  changes?:{day:number;from:Career;to:Career}[];
+  pensionDay?:number;
   reply?:string;gift?:string;guest?:{id:string;name:string;returns:number};
   reunion?:{day:number;visitor:string;name:string;text:string;count:number};
 };
 export type Settlement={
   dreams?:Record<string,Role>;
+  qualified?:Record<string,number>;
   archives?:TownState["parties"];
   announced?:string[];
   wallets:Record<string,number>;
@@ -303,11 +310,11 @@ export function dreams(t:TownState){
   }
   return chosen;
 }
-export const workplace=(role:Role)=>role==="Blacksmith"?"blacksmith":role==="Innkeeper"?"tavern":"guild-hall";
 export const inviteAt=(h:Hero)=>5+hashText(h.name+h.id)%4;
-export const retirementLimits={min:12,max:48};
+export const retirementLimits={min:24,max:68};
 export function retirementPlan(t:TownState,h:Hero){
-  const base=20+hashText(h.id+"/"+h.name)%20;
+  const roll=hashText(h.id+"/"+h.name);
+  const base=40+roll%20;
   const r=t.records[h.id];
   const factors:{reason:string;change:number}[]=[];
   const add=(reason:string,change:number)=>factors.push({reason,change});
@@ -321,23 +328,35 @@ export function retirementPlan(t:TownState,h:Hero){
   const settled=(v:Pick<import("./people").Visit,"plan"|"returned"|"outcome">)=>v.plan?.step===2&&(v.returned||v.outcome==="missed");
   if(t.personal?.requests?.[h.id]?.some(settled)||t.visitArchive?.byHero[h.id]?.some(settled))
     add("A new chapter at home",-1);
-  const target=Math.max(retirementLimits.min,Math.min(retirementLimits.max,base+factors.reduce((sum,f)=>sum+f.change,0)));
-  return {base,factors,target};
+  const shift=factors.reduce((sum,f)=>sum+f.change,0);
+  // Grandfather eligible veterans from older guilds. The first earned
+  // threshold sticks even if an injury heals or morale later recovers.
+  const old=Math.max(12,Math.min(48,20+roll%20+shift));
+  const notified=t.settlement?.announced?.includes(h.id)||r?.retirementPrompt?.phase==="ready";
+  const slower=ageing(t,h)?.slower??0;
+  if(slower)add("Change of pace with age",-3*slower);
+  const calculated=Math.max(retirementLimits.min,Math.min(retirementLimits.max,base+shift-3*slower));
+  const earned=t.settlement?.qualified?.[h.id]??(notified&&trips(t,h)>=old?old:undefined);
+  const target=earned??calculated;
+  return {base,factors,target,earned};
 }
 export function veteranGoal(t:TownState,h:Hero,role:Role){
   const target=retireAt(t,h);
   // Continuing to serve never delays retirement or resets the reminder.
-  const wishes={
-    Blacksmith:["I want to see which fittings last twice as long as the maker promised.","I’ll take the broken ones back and show the apprentices where they gave way.","I have a bench plan ready for my first pupil."],
-    Advisor:["Give me another term to mark the safe turns on our maps.","I want to bring a new company home along those paths.","I’m ready to put the maps in someone else’s hands."],
-    Innkeeper:["I’m collecting a recipe from every crew I walk with.","I want enough stories for a whole winter by the fire.","I’ve saved a seat for the first youngster I teach."]
-  }[role];
   const count=trips(t,h);
   if(count<target)return;
   const stage=Math.min(3,Math.floor(count/target));
-  return wishes[stage-1]+(stage<3?" · "+count+"/"+((stage+1)*target)+" trips":" · Long service");
+  const path=t.sceneCounts?.["retirement-path/"+h.id]??hashText(h.id+"/service")%6;
+  return serviceGoal(role,path%6,stage)+(stage<3?" · "+count+"/"+((stage+1)*target)+" trips":" · Long service");
 }
-export const retireAt=(t:TownState,h:Hero)=>retirementPlan(t,h).target;
+export const retireAt=(t:TownState,h:Hero)=>t.settlement?.qualified?.[h.id]??retirementPlan(t,h).target;
+function qualify(t:TownState,h:Hero,role:Role){
+  if(h.porter||h.untrained||!t.records[h.id]||t.settlement?.qualified?.[h.id])return;
+  const target=retireAt(t,h);
+  if(trips(t,h)<target)return;
+  (life(t).qualified??={})[h.id]=target;
+  (t.sceneCounts??={})["retirement-path/"+h.id]=takePath(t,"retirement/ambition/"+role);
+}
 export const unfinished=(t:TownState,id:string)=>t.stories?.threads.filter(q=>
   (q.heir??q.who)===id&&q.stage!=="left"&&!q.finale&&q.chapter!=="closed")??[];
 export function obligations(t:TownState,h:Hero){
@@ -361,12 +380,12 @@ export function obligations(t:TownState,h:Hero){
   if(e?.later?.who===h.id)add("Wait for town event on day "+e.later.day,"news");
   return list;
 }
-export function retireBlock(t:TownState,h:Hero,role:Role){
+export function retireBlock(t:TownState,h:Hero,role:Career="At home"){
   if(t.camp||t.closed||h.untrained||h.porter||trips(t,h)<retireAt(t,h))return "Needs "+retireAt(t,h)+" trips";
   const first=obligations(t,h)[0];
   if(first)return first.text;
-  if(t.settlement?.retired.some(r=>r.role===role))return "Post filled";
-  if(!standing(t,workplace(role)))return "Needs "+workplace(role);
+  if(incumbent(t,role))return "Post filled";
+  return careerBlock(t,h.id,role);
 }
 export function successors(t:TownState,id:string){
   const bond=(p:Hero)=>t.companions.bonds[id]?.find(b=>b.id===p.id);
@@ -410,6 +429,7 @@ export function succession(town:TownState,slot:number,id?:string,formerId?:strin
 export function deferService(town:TownState,id:string,days:7|30|"stop"){
   const t=edit(town),rec=t.records[id],h=t.roster.find(x=>x.id===id);
   if(!rec||!h)return town;
+  qualify(t,h,dreams(t)[id]!);
   if(days==="stop"){
     rec.retirementSeen="ready";
     delete rec.retirementPrompt;
@@ -458,48 +478,41 @@ export function visitors(t:TownState,id:string){
 export function visitRetiree(town:TownState,id:string,visitor:string){
   const t=edit(town),r=t.settlement?.retired.find(x=>x.hero.id===id);
   const h=visitors(t,id).find(x=>x.id===visitor);
-  if(!r||!h||t.closed||!standing(t,workplace(r.role))||t.day< (r.reunion?.day??r.day)+7)
+  if(!r||!h||t.closed||(r.role!=="At home"&&!standing(t,workplace(r.role)))||t.day< (r.reunion?.day??r.day)+7)
     throw new TownError("Wait for a friend at home and an open workplace.");
   const bond=t.companions.bonds[id]!.find(b=>b.id===visitor)!;
   const count=(r.reunion?.count??0)+1;
-  const lines={
-    Innkeeper:["still knows how I take my tea.","saved me the heel of the loaf. We used to fight over it.","let me lick the spoon while the kitchen was empty."],
-    Advisor:["left a blank space on the map for me to fill in.","asked me to check the names in the old roll.","kept our first report, spelling mistakes and all."],
-    Blacksmith:["still knows the shape of my hand. The grip fits perfectly.","let me work the bellows until the rain stopped.","showed me a crooked nail from the old gate."]
-  }[r.role];
   const shared=bond.rescues?" We still remember the rescue.":bond.returns?
     " We made it home together "+(bond.returns===1?"once":bond.returns+" times")+".":"";
   const reply=bond.relationship==="estranged"?" We had to learn how to talk to each other again.":bond.relationship==="rivals"?" We still disagree about who was braver.":
     h.alignment==="evil"?" I missed that stubborn bastard.":" I’d forgotten how much I missed those talks.";
-  const text=r.hero.name+" "+lines[(count-1)%lines.length]+(count===1?shared:count===2?reply:"");
+  const text=r.hero.name+" "+reunion(t,r.role)+(count===1?shared:count===2?reply:"");
   r.reunion={day:t.day,visitor,name:h.name,text,count};
   memory(t,h,"Visiting "+r.hero.name,text);
-  memory(t,r.hero,"An old companion",h.name+" came to see me at work.");
+  memory(t,r.hero,"An old companion",h.name+" came to see me "+(r.role==="At home"?"at home.":"at work."));
   return t;
 }
 
-export function retire(town:TownState,id:string,role:Role,heir?:string){
+export function retire(town:TownState,id:string,role:Career="At home",heir?:string){
   const t=edit(town),h=t.roster.find(p=>p.id===id);
-  if(!h||!roles.includes(role)||retireBlock(t,h,role))throw new TownError("Retirement unavailable.");
+  if(!h||retireBlock(t,h,role))throw new TownError("Retirement unavailable.");
   const callings=life(t).dreams=dreams(t);
   const home=new Set(visitors(t,id).map(v=>v.id));
   const friend=successors(t,id).find(x=>home.has(x.id));
   const bond=t.companions.bonds[id]?.find(b=>b.id===friend?.id);
-  const line=role==="Innkeeper"?"I’ll leave a lamp lit until the last of you is home.":role==="Advisor"?"This time I’ll be the one reading the reports. Bring everyone back.":"I know where a blade breaks. I’ll make yours hold.";
-  const replies=[
-    "After "+bond?.returns+(bond?.returns===1?" trip":" trips")+" together, who’s going to watch my back?",
-    "I still reach for your pack when we load up. I suppose I’ll have to learn.",
-    "I marked our last trip in the book. Left a little room beside it, just in case."
-  ];
-  const reply=bond?.relationship==="estranged"?"I wish we’d made time for that walk. You know where to find me.":bond?.relationship==="rivals"?"You’ll have to find someone else to argue with.":
-    bond?.connection==="cousin"?"Family looks after family. I’ll make you proud.":
-    bond?.rescues?"I’m here because you came back for me.":
-    bond?.returns?replies[life(t).retired.length%replies.length]:
-    "Save me a seat at supper.";
-  // Vary consecutive toasts even when two guests have the same tie.
-  const used=new Set(life(t).retired.slice(-3).map(r=>r.reply));
-  const goodbye=[reply,...replies.slice(1),"You kept my place in the line. I’ll keep yours at supper."].find(s=>s&&!used.has(s))??reply;
-  const farewell=line;
+  const farewell=partingWords(t,role);
+  const shared=bond?.returns?"After "+bond.returns+(bond.returns===1?" trip":" trips")+" together, ":"";
+  const goodbye=friend&&bond?takeLine(t,"retirement/toast",[
+    "who’s going to watch my back?",
+    "I’ll still reach for your pack when we load up.",
+    "I’ve left a little room beside your name in the book.",
+    "you’ve earned the best chair in the house.",
+    "it’s my turn to carry your things home.",
+    "I’ll miss hearing you count the steps."
+  ]):undefined;
+  const reply=goodbye&&(shared?shared+goodbye:goodbye[0]!.toUpperCase()+goodbye.slice(1))+
+    (bond?.relationship==="estranged"?" I wish we’d made time for that walk.":bond?.relationship==="rivals"?" Find someone else to argue with.":
+      bond?.connection==="cousin"?" Family looks after family.":bond?.rescues?" I’m here because you came back for me.":"");
   const without=(ids:string[])=>ids.filter(i=>i!==id);
   for(const slot of EQUIP_SLOTS)if(h.equipment[slot])t.stash.push(h.equipment[slot]!);
   t.stash.push(...h.pack);h.equipment={};h.pack=[];
@@ -512,23 +525,27 @@ export function retire(town:TownState,id:string,role:Role,heir?:string){
     if(p.deputy===id)delete p.deputy;
   }
   leaveGuild(t,id);
+  for(const shop of t.businesses??[])if(shop.order?.hero===id)delete shop.order;
   tidyWork(t);
   if(t.stories?.need?.who===id)delete t.stories.need;
 
   reconcile(t);
-  const gift={
+  const gift=prestige(role)?{
     Innkeeper:"a serving board carved with the outline of a pit lamp",
     Advisor:"a leather map case stamped with the guild seal",
     Blacksmith:"a brass stamp for signing finished work"
-  }[role];
+  }[role]:takeLine(t,"retirement/gift",[
+    "a lantern with fresh glass","a blanket stitched with the company badge","a carving of the old gate",
+    "a bound copy of the trip log","a little clock with a brass bell","a walking stick marked with every floor"
+  ]);
   const guest=friend&&bond?{id:friend.id,name:friend.name,returns:bond.returns}:undefined;
-  const goal=pursue(t,h,"retirement","I’ve accepted a town post.");
+  const goal=pursue(t,h,"retirement","I’ve made my last descent.");
   goal.amount=trips(t,h);
-  finishAim(t,h,"retirement","I’ve taken the "+role+" post after "+goal.amount+" trips.");
-  life(t).retired.push({hero:h,role,day:t.day,farewell,reply:guest?goodbye:undefined,gift,guest});
-  if(friend&&guest)memory(t,friend,"A toast to "+h.name,"I gave "+h.name+" "+gift+". "+goodbye);
+  finishAim(t,h,"retirement","I’ve retired after "+goal.amount+" trips.");
+  life(t).retired.push({hero:h,role,day:t.day,farewell,reply:guest?reply:undefined,gift,guest});
+  if(friend&&guest)memory(t,friend,"A toast to "+h.name,"I gave "+h.name+" "+gift+". "+reply);
   if(t.trainingPlans)delete t.trainingPlans[id];
-  memory(t,h,"A new calling","I’ve hung up my kit. "+(role===callings[id]?"Always wanted this job. ":"")+"I’m your "+role+" now.");
+  if(role!=="At home")memory(t,h,"A new calling","I’ve hung up my kit. "+(role===callings[id]?"Always wanted this job. ":"")+"I’m your "+role+" now.");
   memory(t,h,"Farewell · "+role,farewell);
   let result=t;
   if(heir)for(const q of unfinished(t,id))result=passOn(result,q.who,heir);
@@ -585,6 +602,7 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
   const crew=home.filter(h=>!h.porter);
   formerMail(t);
   const callings=life(t).dreams=dreams(t);
+  for(const h of t.roster)qualify(t,h,callings[h.id]!);
   // Start the clock only for the hero actually featured in Morning orders.
   const notice=serviceNotice(t);
   if(notice){
@@ -613,22 +631,18 @@ export function settlementDay(ix:Index,t:TownState,previous?:TownState){
       (t.sceneCounts??={}).retirementDay=t.day;
       (life(t).announced??=[]).push(h.id);
       const role=callings[h.id]!;
-      const details={
-        Blacksmith:["I know which buckles break in the dark.","I’d teach the apprentices to make a hinge that doesn’t sing.","I’ve been drawing a better grip for a wet hand.","I want to stamp my name on a blade.","I’d like to see a blade I made come home all nicked up."],
-        Innkeeper:["I know who needs supper left by the fire.","I’ve got a place picked out for the long table.","I’d keep one quiet room for the night watch.","I want to learn how to make that black bread.","I’d put hooks by the door for wet cloaks."],
-        Advisor:["I’ve kept every map we came home with.","I’d tell new hands about the sounds you hear in the dark.","I know what it costs to turn back.","I’d sit up with the families when a crew is late.","I’ve started writing down the signs of a bad roof."]
-      }[role];
-      const lead=voice(h,
-        ["I could still help as ", "I think I’d be useful as ","When I hang up my pack, I’d like to be ","I’d like to stay here as ","I could look after the others as "],
-        ["I’m thinking of a job as ","I’ve been thinking about becoming your ","I’ve been learning the work of the ","One day I might make a decent ","Keep me in mind for "],
-        ["I’ve earned the post of ","When I’m bloody well ready, I want to be ","I’m after a better job. Make me ","I’d be wasted anywhere but here as ","I’ll be damned if I leave. I could be "]);
-      memory(t,h,"After the pit",lead[draw(t,"ambition/"+h.alignment,lead.length)]+role+
-        ". "+details[draw(t,"ambition-detail/"+role,details.length)]);
+      const intro=takeLine(t,"retirement/notice",[
+        "When I hang up my pack, I’d like to be ","I’m thinking of a job as ","One day I might make a decent ",
+        "If the post comes free, keep me in mind for ","I’ve been learning the work of the ","I’d like a turn as "
+      ]);
+      memory(t,h,"After the pit",intro+role+". "+veteranGoal(t,h,role));
     }
   }
   if(t.day%7===0&&crew.length)spend(ix,t,crew[(t.day/7)%crew.length]!);
-  for(const {hero,day,role} of t.settlement?.retired??[]){
-    if(t.day<=day||(t.day-day)%7||!standing(t,workplace(role)))continue;
+  for(const r of t.settlement?.retired??[]){
+    const {hero,role}=r,day=careerSince(r);
+    if(role==="At home"||t.day<=day||(t.day-day)%7||!standing(t,workplace(role)))continue;
+    if(!prestige(role)){veteranPay(t,r);continue;}
     const bonus=weeklyBenefit(t,hero,role);
     if(role==="Blacksmith")t.materials["iron-bands"]=(t.materials["iron-bands"]??0)+bonus;
     else for(const h of home)if(role==="Innkeeper"||trips(t,h)<5)nudgeMorale(ix,h,bonus,hero.name+" · "+role,t.day);

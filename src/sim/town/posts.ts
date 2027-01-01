@@ -1,3 +1,4 @@
+import {an} from "../combat/base";
 import { postSkill,practiceBonus } from "../progression";
 import { note } from "../chronicle";
 import { releaseCover } from "./folk";
@@ -139,7 +140,7 @@ export function wallSpoils(ix: Index, t: TownState, held: number, level: number)
   const words = spoilsWords(ix, got, found);
   if (!words.length) return;
   const what =
-    dead.length === 1 ? `a ${ix.monster(dead[0]!).name.toLowerCase()}` : `${dead.length} bodies`;
+    dead.length === 1 ? an(ix.monster(dead[0]!).name.toLowerCase()) : `${dead.length} bodies`;
   news(t, `Found at the foot of the walls: ${what}, picked over for ${listWords(words)}.`, "good");
 }
 
@@ -173,7 +174,7 @@ function spoilsWords(
     ...Object.entries(got.materials).map(([id, n]) => `${n} ${ix.item(id).name.toLowerCase()}`),
     ...[...counts].map(([id, n]) => {
       const name = ix.item(id).name.toLowerCase();
-      return n > 1 ? `${n} × ${name}` : `${/^[aeiou]/.test(name) ? "an" : "a"} ${name}`;
+      return n > 1 ? `${n} × ${name}` : an(name);
     }),
     ...(got.gold ? [`${got.gold} gold`] : []),
   ];

@@ -160,7 +160,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
     (lost?" I’ll have to earn back "+lost+" level"+(lost===1?"":"s")+".":""));
   news(
     t,
-    `${h.name} is back from the dead${lost ? `, ${lost} level${lost > 1 ? "s" : ""} poorer` : ""}.`,
+    `${h.name} is back from the dead${lost ? `, ${lost} level${lost > 1 ? "s" : ""} poorer` : ""}. Re-equip them in Roster before their next trip.`,
     "good",
   );
   guildFeels(ix, t, { rescuedComrades: 1 }, new Set([h.id]));

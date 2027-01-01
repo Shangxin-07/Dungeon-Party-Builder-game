@@ -1,4 +1,5 @@
 import {ageing} from "../../sim/town/ageing";
+import {nextMorning,reviewRequests} from "./administration";
 import {AdvanceTime} from "./AdvanceTime";
 import {conditions} from "../../sim/town/weather";
 import {dateLabel} from "../../sim/town/year";
@@ -35,7 +36,6 @@ import {
   awaySet,
   defence,
   newTown,
-  rest,
   rosterSize,
   TownError,
   renownRank,
@@ -690,7 +690,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           town={town}
           act={act}
           idle={idle}
-          advance={!town.camp&&!crisis&&<AdvanceTime town={town}
+          advance={!town.camp&&!crisis&&<AdvanceTime town={town} act={act}
             saveStatus={savingAdvance?"Saving…":saveIssue?"Autosave failed. Close this report to download your guild or retry.":
               missedPoint?"Saved without a new recovery point.":"Saved in slot "+slot+"."}
             finish={(end,report)=>{
@@ -702,8 +702,8 @@ export function TownPlay({ initial }: { initial: Game }) {
           }}/>}
           onNextDay={() => {
             act((t) => {
-              const tomorrow = rest(ix, t, heroNames);
-              setMorning(overnight(ix, t, tomorrow));
+              const {town:tomorrow,notes} = nextMorning(t);
+              setMorning(overnight(ix, t, tomorrow)+(notes.length?" · Advisor · "+notes.join(" · "):""));
               setIdle(true);
               return tomorrow;
             });
@@ -1024,8 +1024,9 @@ export function TownBar({
 function NextDay({ town, idle, onNextDay }: { town: TownState; idle: boolean; onNextDay: () => void }) {
   const tasks=town.camp||town.closed?[]:mailbox(ix,town).tasks;
   const family=tasks.find(d=>d.m.leave?.kind==="family"&&d.due!==undefined&&d.due<=town.day+1);
-  const warnings=tasks.flatMap(({m,due})=>{
-    if(due===undefined||due>town.day)return [];
+  const handled=tasks.some(d=>d.due===town.day)?reviewRequests(town).handled:undefined;
+  const warnings=tasks.flatMap(({m,due,key})=>{
+    if(due===undefined||due>town.day||handled?.has(key))return [];
     const risk=deadlineRisk(town,m);
     return risk?[m.hero!.name+(m.leave?.kind==="family"?" · Family emergency":"")+" · "+risk]:[];
   });

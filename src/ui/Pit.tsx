@@ -153,7 +153,7 @@ export function PitPanel({
         <strong>{guard.length ? names(guard.map((h) => h.name)) : "nobody fit"}</strong>.
       </p>
 
-      <div className="guild-plan small" id="wall-plan">
+      {town.dungeon.hearts.emberstone?.way?.id!=="mended"&&<div className="guild-plan small" id="wall-plan">
         <strong>Strengthen the town</strong>
         <div>
           <button className="link" type="button" onClick={() => showFold("posts", "post-barricade")}>Barricade</button>
@@ -167,7 +167,7 @@ export function PitPanel({
           </button>{" "}+{o.gain} defence · {o.cost} gold{o.materials ? ", " + o.materials : ""} · {o.days ? o.days + "d" : "immediate"}
           {o.reason && <span className="muted"> · {o.reason}</span>}
         </div>)}
-      </div>
+      </div>}
 
       {town.pit.length > 1 ? <PitHistory nights={town.pit.slice(-30)} /> : null}
 

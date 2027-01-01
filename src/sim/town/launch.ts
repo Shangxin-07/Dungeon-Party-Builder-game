@@ -102,6 +102,7 @@ export function launch(
   const deputy = t.deputy !== cmd.leader?.id && t.party.includes(t.deputy ?? "") ? t.deputy : undefined;
   const ride=dispatchJourney(ix,t,orders.targetFloor,walk);
   const result = runExpedition(ix, party, orders, seed, t.dungeon.floors, {
+    peaceful:t.dungeon.hearts.emberstone?.way?.id==="mended",
     openingLoot: t.career ? t.career.launched < 5 : false,
     cover: crew.cover,
     ...(orders.signal ? { familiarity:familiarLinks(t,t.party) } : {}),
@@ -114,6 +115,7 @@ export function launch(
     research: researchTiers(ix, t),
     slainLairs: Object.keys(t.lairs).filter((id) => t.lairs[id]?.slain),
     shards: openShards(ix, t),
+    cacheProgress: Object.fromEntries(Object.entries(t.shards).filter(([,s])=>s.searches).map(([id,s])=>[id,s.searches!])),
     leader: cmd.leader && {
       id: cmd.leader.id,
       deputy,

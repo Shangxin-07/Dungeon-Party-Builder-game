@@ -14,7 +14,7 @@ import "./delegation.css";
 
 // Raw strings keep temporarily empty number fields editable across navigation.
 export type DelegationDraft={
-  coverQueues?:boolean; production:Production; wear:Orders["wear"]; reserve:string; limit:string; weekly:string;
+  repairBuildings?:boolean;coverQueues?:boolean; production:Production; wear:Orders["wear"]; reserve:string; limit:string; weekly:string;
   protectWeek:boolean; holdDebt:boolean; holdSiege:boolean; counts:Record<string,string>;
 };
 type Props={town:TownState;act:Act;edits?:DelegationDraft;change:(value?:DelegationDraft)=>void};
@@ -26,7 +26,7 @@ export function delegationStatus(t:TownState){
   const hold=orderHold(t,o);
   if(hold)return "On hold · "+hold;
   if(o.skipDay===t.day+1)return "Skipping tomorrow";
-  if(o.coverQueues&&!o.wear&&!Object.keys(o.production??{}).length&&!Object.values(o.targets).some(Boolean))return "Daily bench cover";
+  if(o.coverQueues&&!o.repairBuildings&&!o.wear&&!Object.keys(o.production??{}).length&&!Object.values(o.targets).some(Boolean))return "Daily bench cover";
   const funds=orderBudget(ix,t,o);
   if(!funds.available)return funds.constraint+" · no gold available";
   return o.limit===undefined?"Daily":"Up to "+o.limit+" gold/day";
@@ -43,18 +43,18 @@ export function Delegation({town,act,edits,change}:Props){
 const number=(s:string)=>/^\d+$/.test(s)?Number(s):NaN;
 function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
   const fields:DelegationDraft=edits??{
-    coverQueues:saved?.coverQueues,production:saved?.production??{},wear:saved?.wear??0,reserve:String(saved?.reserve??100),
+    repairBuildings:saved?.repairBuildings,coverQueues:saved?.coverQueues,production:saved?.production??{},wear:saved?.wear??0,reserve:String(saved?.reserve??100),
     limit:saved?String(saved.limit??""):"50",weekly:String(saved?.weekLimit??""),
     protectWeek:!!saved?.protectWeek,holdDebt:!!saved?.holdDebt,holdSiege:!!saved?.holdSiege,counts:{}
   };
   const {production,wear,reserve,limit,weekly,protectWeek,holdDebt,holdSiege,counts}=fields;
   const patch=(value:Partial<DelegationDraft>)=>change({...fields,...value});
   const targets=Object.fromEntries(supplies(ix).map(i=>[i.id,number(counts[i.id]??String(saved?.targets[i.id]??0))]));
-  const draft=useMemo<Orders>(()=>({...saved,coverQueues:fields.coverQueues,production,wear,protectWeek,holdDebt,holdSiege,
+  const draft=useMemo<Orders>(()=>({...saved,repairBuildings:fields.repairBuildings,coverQueues:fields.coverQueues,production,wear,protectWeek,holdDebt,holdSiege,
     weekLimit:weekly===""?undefined:number(weekly),reserve:number(reserve),targets,limit:limit===""?undefined:number(limit)}),[saved,edits]);
   const valid=validOrders(ix,draft);
-  const configured=!!draft.coverQueues||Object.keys(production).length>0||!!wear||Object.values(targets).some(n=>n>0);
-  const changed=!saved||!!saved.coverQueues!==!!draft.coverQueues||saved.wear!==wear||saved.reserve!==draft.reserve||saved.limit!==draft.limit||
+  const configured=!!draft.repairBuildings||!!draft.coverQueues||Object.keys(production).length>0||!!wear||Object.values(targets).some(n=>n>0);
+  const changed=!saved||!!saved.repairBuildings!==!!draft.repairBuildings||!!saved.coverQueues!==!!draft.coverQueues||saved.wear!==wear||saved.reserve!==draft.reserve||saved.limit!==draft.limit||
     saved.weekLimit!==draft.weekLimit||!!saved.protectWeek!==protectWeek||!!saved.holdDebt!==holdDebt||!!saved.holdSiege!==holdSiege||
     workshopIds(ix).some(id=>production[id]?.recipe!==saved.production?.[id]?.recipe||production[id]?.target!==saved.production?.[id]?.target)||
     Object.keys(targets).some(id=>targets[id]!== (saved.targets[id]??0));
@@ -68,7 +68,7 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
   const paused=saved?.paused;
   const skipped=saved?.skipDay===t.day;
   return <section className="delegation-desk" aria-label="Daily orders">
-    <p>Each morning after pay and arrivals, repair equipped gear at home first, then start workshop batches, then buy supplies. Packs stay under your control.</p>
+    <p>Each morning after pay and arrivals, repair equipped gear at home first, then damaged buildings, then start workshop batches, then buy supplies. Packs stay under your control.</p>
     {edits&&<p role="status" className="warn">Unsaved changes · kept in this slot until you reload. Only saved orders run each morning.</p>}
     {saved&&<div className="order-buttons">
       <button className="btn" disabled={changed} onClick={()=>update({...saved,paused:!paused})}>{paused?"Resume orders":"Pause orders"}</button>
@@ -89,6 +89,8 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
         </label>
         {!!wear&&<p>{plan.jobs.length} eligible · Worst wear first</p>}
         {!!wear&&!plan.smith&&<button className="link" onClick={()=>showFold("buildings","building-blacksmith")}>Requires a working Blacksmith →</button>}
+        <label className="order-rule"><input type="checkbox" checked={!!fields.repairBuildings} onChange={e=>patch({repairBuildings:e.target.checked})}/>
+          Start building repairs with gold only</label>
         <h3>Shared budget</h3>
         <label>Daily limit in gold
           <input type="number" min="0" step="1" inputMode="numeric" placeholder="No cap" value={limit} onChange={e=>patch({limit:e.target.value})}/>
@@ -177,6 +179,7 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
           <p>Repairs {plan.crafting} gold · Workshops {plan.workshopGold} gold · Supplies {plan.cost-plan.crafting-plan.workshopGold} gold · Reserve {plan.reserve} gold</p>
           {draft.coverQueues&&<p>Bench cover · {plan.cover.map(c=>coverWords(ix,c)).join(" · ")||"No eligible assignments"}</p>}
           {plan.batches.map(p=><div key={p.id}>{ix.building(p.id).name} · {recipeWords(ix,p.r)} · {costWords(ix,p.r)}</div>)}
+          {plan.buildings.map(p=><div key={p.id}>Repair {ix.building(p.id).name} · {p.price} gold</div>)}
           {plan.repairs.map(p=><div key={p.owner+p.slot}>{t.roster.find(h=>h.id===p.owner)?.name} · {ix.item(p.item).name} · {p.price} gold</div>)}
           {plan.reason&&<p className="warn">{plan.reason} prevents further spending.</p>}
           <small>Rechecked each morning. Run now uses today’s remaining allowance.</small>
@@ -190,7 +193,9 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
     {!!t.delegationLog?.length&&<details><summary>Order history · last {t.delegationLog.length} active {t.delegationLog.length===1?"day":"days"}</summary>
       <small>Gross charges count towards both limits even if you cancel a job for a refund.</small>
       {t.delegationLog.map(l=><p key={l.day}>Day {l.day} · <strong>{l.crafting+l.bought+(l.workshopGold??0)} gold</strong>
-        {!!l.repairs&&" · "+l.repairs+" repaired ("+l.crafting+" gold)"}
+        {!!l.repairs&&" · "+l.repairs+" pieces serviced"}
+        {l.buildings?.map(id=>" · Repairs to "+ix.building(id).name)}
+        {!!l.crafting&&" ("+l.crafting+" gold)"}
         {l.cover?.map(text=>" · "+text)}
         {l.recipes?.map(id=>" · Queued "+recipeWords(ix,ix.recipe(id))+" ("+(ix.recipe(id).gold??0)+" gold)")}
         {Object.entries(l.items).map(([id,n])=>" · "+n+" × "+ix.item(id).name)}</p>)}

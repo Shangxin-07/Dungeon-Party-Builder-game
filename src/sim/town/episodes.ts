@@ -2,7 +2,8 @@ import {adopted} from "./childCare";
 import {planLine} from "./lifePlans";
 import {followWords} from "./followWords";
 import type { Hero } from "../hero";
-import { createRng, hashText } from "../rng";
+import { draw } from "./variation";
+export { draw } from "./variation";
 import type { TownState } from "./state";
 import { voice } from "./voice";
 
@@ -97,28 +98,6 @@ export function line(
   const key=storyKey(q);
   const episode=(q.reprise?returning[key]:paths(key)[q.path??(q.alternate?1:0)])??stories[key];
   return episode[i].replace(/\{(\w+)\}/g, (_, key: string) => vars[key]!);
-}
-/** Reconstruct a shuffled deck from a stable seed and a saved cursor.
- * Keep the last card stable within a cycle so the next shuffle can check it. */
-export function draw(t: TownState, key: string, size: number) {
-  const counts = (t.sceneCounts ??= {});
-  const n = counts[key] ?? 0;
-  counts[key] = n + 1;
-  const seed = (t.advisor?.seed ?? t.seed) + "|" + key;
-  const shuffle = (salt: string) => {
-    const rng = createRng(hashText(seed + salt));
-    const deck = Array.from({ length: size }, (_, i) => i);
-    for (let i = size - 1; i > 0; i--) {
-      const j = Math.floor(rng.next() * (i + 1));
-      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
-    }
-    return deck;
-  };
-  const cycle = Math.floor(n / size);
-  const deck = shuffle("|" + (size === 2 ? 0 : cycle));
-  if (size > 2 && cycle > 0 && deck[0] === shuffle("|" + (cycle - 1)).at(-1))
-    [deck[0], deck[1]] = [deck[1]!, deck[0]!];
-  return deck[n % size]!;
 }
 export const request = (h: Hero, i: number) =>
   voice(

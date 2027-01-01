@@ -8,8 +8,10 @@ import {residents} from "./civilians";
 import {credit} from "./settlement";
 import {TownError,type TownState} from "./state";
 
+import {pension,prestige} from "./retirement";
+
 export const chapterDays=42;
-export const pension=250;
+export {pension};
 export const watchCost=500;
 export const watchRelief=25;
 export const greenStages=[
@@ -100,7 +102,7 @@ export function chapterAction(ix:Index,town:TownState,choice:ChapterAction){
       Advisor:"I kept a list of places I’d go when I could afford the fare. Now where did I put it?",
       Innkeeper:"I’m taking the pot boy out for supper. He’s never sat on this side of the bar."
     };
-    entry(t,veteran.hero.name+" put "+pension+" gold aside. “"+words[veteran.role]+"”");
+    entry(t,veteran.hero.name+" put "+pension+" gold aside. “"+(prestige(veteran.role)?words[veteran.role]:"I can afford a place with a room for guests now.")+"”");
   }else{
     const call=homeCalls(t).find(row=>row.person.id===choice.id);
     if(!call)throw new TownError("No visit available.");

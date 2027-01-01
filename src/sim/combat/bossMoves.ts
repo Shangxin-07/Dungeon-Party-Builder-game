@@ -15,6 +15,7 @@ interface Move {
 // A warning gives the crew one full round to kill the source. The second
 // strike tests the formation again, including anyone brought back to their feet.
 export const bossMoves:Partial<Record<string,Move>>={
+  "the-tender":{name:"White-hot embers",row:"both",type:"fire",damage:22,counter:"loose"},
   "last-warden":{name:"Falling lintel",row:"front",type:"crushing",damage:18,counter:"line"},
   "cinder-mother":{name:"Cinder brood",row:"back",type:"fire",damage:14,counter:"loose"},
   "old-bellows":{name:"Furnace blast",row:"front",type:"fire",damage:20,counter:"line"},

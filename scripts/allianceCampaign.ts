@@ -29,7 +29,7 @@ function advance(t:TownState,day:number){
   return t;
 }
 
-function escort(t:TownState,mode:"share"|"bid",discount:0|10=0):Order{
+function escort(t:TownState,mode:"share"|"bid",discount:0|10|20=0):Order{
   const {week,job,destination,rival}=commission(t.regionSeed,t.day);
   assert.equal(rival.id,"profit");
   return {job,destination,avoidFords:false,commission:{week,mode,discount}};
@@ -58,7 +58,7 @@ function complete(t:TownState,order:Order,score:number){
   assert.deepEqual(back.overland!.reports[0],{...trip,shares});
   const net=back.ledger.filter(l=>l.day===trip.back&&(l.kind==="roadFees"||l.kind==="shares"))
     .reduce((n,l)=>n+l.amount,0);
-  assert.equal(net,trip.fee-shares);
+  assert.equal(net,trip.fee+(trip.allowance??0)-shares);
   assert.deepEqual(forecast.map(r=>r.road),forecast.map(r=>r.day+1===trip.back?net:0));
   assert.equal(hall(back).score,score);
   assert.deepEqual(hall(back).history[0].crew,trip.crew);
@@ -107,7 +107,12 @@ function run(raw:string,opening:"bid"|"share"){
   assert.equal(relationship(hall(t).score),rival?"Rival":"Friend");
   const day=t.regionSeed===17?400:358;
   draft(day);
-  const order=escort(t,"bid");
+  // Match the hall's promotion bonus with a discount. The pre-existing
+  // five-point rivalry penalty should still decide this close bid.
+  const rank=t.regionLife!.halls.profit.ranks.length;
+  assert(rank<=2);
+  const discount=rank===2?20:rank===1?10:0;
+  const order=escort(t,"bid",discount);
   const {decision,block,trip}=previewOverland(ix,t,order);
   assert(!block&&decision);
   assert.equal(!!decision.rivalry,rival);
@@ -122,7 +127,7 @@ function run(raw:string,opening:"bid"|"share"){
     t=complete(lost,escort(lost,"share"),-1);
   }else t=complete(t,order,1);
   const fee=t.overland!.reports[0].fee;
-  assert.equal(fee,rival?32:64);
+  assert.equal(fee,rival?32:64-discount);
 
   draft(day+21);
   t=complete(t,field(t,"rescue"),rival?1:3);
@@ -135,7 +140,7 @@ function run(raw:string,opening:"bid"|"share"){
   assert.equal(tie(t,"rescue").score,0);
   assert.equal(tie(t,"research").score,0);
   if(start.afterStone!.way==="mended")assert.equal(t.career?.raids,start.career?.raids);
-  const net=t.overland!.reports.reduce((n,r)=>n+r.fee-r.expenses-r.shares,0);
+  const net=t.overland!.reports.reduce((n,r)=>n+r.fee+(r.allowance??0)-r.expenses-r.shares,0);
   const work=Object.values(t.regionLife!.villages).reduce((n,v)=>n+v.player,0);
   assert.equal(work,rival?8:9);
   console.log(JSON.stringify({way:t.afterStone!.way,map:t.regionSeed,opening,day,bid:decision.message,fee,

@@ -61,6 +61,14 @@ export class Battle extends BattleEffects {
   deploy(opts:CombatOptions){
     this.withdrawBelow=opts.withdrawBelow??0;
     this.tactics=opts.tactics;
+    if(opts.expeditionFloor===10){
+      const tender=this.fighters.find(f=>f.monsterId==="the-tender");
+      const extra=Math.min(6,this.fighters.filter(f=>f.side==="party"&&f.state==="up").length-6);
+      if(tender&&extra>0){
+        tender.derived={...tender.derived,maxHp:tender.derived.maxHp+extra*175};
+        tender.hp+=extra*175;
+      }
+    }
     if(opts.expeditionFloor)this.moves=this.fighters.flatMap(source=>{
       const move=source.monsterId&&bossMoves[source.monsterId];
       return move?[{source,move}]:[];

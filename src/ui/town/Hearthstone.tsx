@@ -1,3 +1,4 @@
+import {chapterBudget} from "../../sim/town/chapterBudget";
 import {AfterStone} from "./AfterStone";
 import {queuedStone,orderForecast} from "../../sim/town/workshops";
 import { shardSummary } from "../../sim/town/shards";
@@ -199,6 +200,12 @@ function CoreLine({ town, heart, act }: { town: TownState; heart: CoreRules; act
 }
 
 /** The last stone, still (M8.41): mend it or bind it, once, or what the guild chose. */
+function ChapterBudget({town,cost}:{town:TownState;cost:number}){
+  const q=chapterBudget(ix,town,cost);
+  return <p className={q.gap?"warn":"small"}>At current rates, {q.nights} nights cost {q.wages} in wages and {q.upkeep} in upkeep, plus {q.owed} owed.
+    {" "}Estimated taxes bring in {q.taxes}. {q.gap?"Allow another "+q.gap+" gold or keep crews earning.":"Estimated cushion "+q.balance+" gold."}
+    {" "}Excludes optional spending, new arrivals and expeditions. Household businesses open after the chapter.</p>;
+}
 function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act: Act }) {
   const { shut } = heartState(town.dungeon, heart.id);
   const chosen = heartWay(town, heart);
@@ -232,6 +239,7 @@ function WayLine({ town, heart, act }: { town: TownState; heart: CoreRules; act:
           <p>Base daily morale at home · {feelings}</p>
           <p>{cost}</p>
           <p>{town.gold>=way.gold?(town.gold-way.gold)+" gold left":(way.gold-town.gold)+" gold short"}</p>
+          <ChapterBudget town={town} cost={way.gold}/>
           {why&&<p className="warn">{why}</p>}
           {Object.entries(way.materials??{}).map(([id,n])=>{
             const floor=id==="spider-silk"?2:id==="bone-dust"?3:0;

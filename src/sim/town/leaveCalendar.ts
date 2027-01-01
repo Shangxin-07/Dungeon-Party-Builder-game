@@ -9,15 +9,7 @@ import { household, markKin } from "./origins";
 import { episodes, origins, draw } from "./episodes";
 import { preoccupied } from "./mood";
 import { readyAtHome, awaySet } from "./read";
-function relatives(t: TownState, h: Hero) {
-  const f = household(t, h.id)!;
-  return Object.keys(f.kin).filter(
-    (role) =>
-      f.kin[role]!.state === "alive" &&
-      (f.members.length === 1 || !["brother", "sister"].includes(role)),
-  );
-}
-
+import {familyEmergency} from "./familyLoss";
 export const fullyQualified = (t: TownState, h: Hero) =>
   (t.records[h.id]?.qualifications?.length ?? 0) >= episodes.exam.length;
 export function nextScene(t: TownState, h: Hero, kind: Purpose) {
@@ -107,6 +99,11 @@ export function schedule(t: TownState, p: Personal, away: ReturnType<typeof away
     }
     for (const kind of order) {
       if (kind === "family" && (t.day < 25 || t.day - lastEmergency < 45)) continue;
+      const emergencies=new Map<string,string>();
+      if(kind==="family")for(const f of t.families??[]){
+        const role=familyEmergency(t,f,lastEmergency<0);
+        if(role)for(const member of f.members)emergencies.set(member,role);
+      }
       const eligible = t.roster.filter(
         (h) =>
           h.id !== p.following?.id &&
@@ -119,7 +116,7 @@ export function schedule(t: TownState, p: Personal, away: ReturnType<typeof away
           (t.records[h.id]?.trips ?? 0) >= 3 &&
           (kind !== "exam" || !fullyQualified(t, h)) &&
           (kind !== "family" ||
-            (relatives(t, h).length > 0 &&
+            (emergencies.has(h.id) &&
               household(t, h.id)!.members.every(
                 (id) =>
                   t.day - (p.visits[id]?.family ?? -100) >= 90 &&
@@ -130,8 +127,7 @@ export function schedule(t: TownState, p: Personal, away: ReturnType<typeof away
       const waiting = eligible.filter((h) => recent(h.id) === oldest);
       const h = waiting.length ? waiting[p.serial % waiting.length] : undefined;
       if (h) {
-        const kin = relatives(t, h);
-        const relative = kind === "family" ? kin[p.serial % kin.length] : undefined;
+        const relative = emergencies.get(h.id);
         if (relative) {
           p.lastEmergency = t.day;
           markKin(t, h.id, relative, "dying");

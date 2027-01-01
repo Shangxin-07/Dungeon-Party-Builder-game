@@ -62,6 +62,16 @@ describe("Guild conversations",()=>{
     expect(lines[0]?.id).toBe("pay");
     expect(lines.filter(m=>m.id.startsWith("page-")).map(m=>m.title)).toEqual([first!.title,second!.title]);
   });
+  it("keeps the first crew on task when sending them now covers the payroll",()=>{
+    const t=guild();
+    t.guildOpened=t.day;
+    t.gold=0;
+    const pay=conversations(ix,t).find(m=>m.id==="pay");
+    expect(pay?.priority).toBe("guide");
+    expect(pay?.text).toContain("0 gold due tonight");
+    t.party=[];
+    expect(conversations(ix,t)[0]?.priority).toBe("urgent");
+  });
   it("reserves unpaid shares before calculating available wages",()=>{
     const t=guild();
     t.roster[0]!.owed=17;

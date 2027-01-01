@@ -28,29 +28,34 @@ function Itinerary({trip:a}:{trip:Dispatch}){
 }
 
 function payment(a:Dispatch,shares:number){
-  return a.fee+" fee + "+a.reimbursement+" cargo repayment − "+shares+" crew shares − "+
-    a.expenses+" provisions = "+(a.fee+a.reimbursement-shares-a.expenses)+" gold net";
+  return a.fee+" fee"+(a.allowance?" + "+a.allowance+" travel grant":"")+" + "+a.reimbursement+" cargo repayment − "+shares+" crew shares − "+
+    a.expenses+" provisions = "+(a.fee+(a.allowance??0)+a.reimbursement-shares-a.expenses)+" gold net";
 }
 
-export function RoadLog({town}:{town:TownState}){
+export function RoadLog({town,morning=false}:{town:TownState;morning?:boolean}){
   const log=town.overland;
   if(!log)return null;
+  // Show today's arrivals and decisions on the desk. The regional map keeps
+  // the full log, including earlier reports after a long advance.
+  const decisions=(log.decisions??[]).filter(d=>!morning||d.day===town.day);
+  const reports=log.reports.filter(a=>!morning||a.back===town.day);
+  if(!log.active.length&&!decisions.length&&!reports.length)return null;
   return <div className="road-log">
     {log.active.map(a=><details key={a.destination}>
       <summary>{jobTitle(a)} · {a.place} · {roadStatus(a,town.day)}</summary>
       <p>{a.names.join(", ")}{a.cargo&&" · "+a.cargo}</p>
       <Itinerary trip={a}/>
     </details>)}
-    {!!log.decisions?.length&&<details>
-      <summary>Commission decisions · Latest on day {log.decisions[0]!.day}</summary>
-      {log.decisions.map(d=><article key={d.week+"/"+d.mode}>
+    {decisions.length>0&&<details>
+      <summary>Commission decisions · Latest on day {decisions[0]!.day}</summary>
+      {decisions.map(d=><article key={d.week+"/"+d.mode}>
         <strong>Day {d.day} · {d.result==="lost"?"Bid lost":d.result==="won"?"Bid accepted":"Shared job"}</strong>
         <p>{d.message}</p>
       </article>)}
     </details>}
-    {log.reports.length>0&&<details>
-      <summary>Overland reports · Latest from {log.reports[0]!.place} on day {log.reports[0]!.back}</summary>
-      {log.reports.map(a=><article key={a.destination+"/"+a.left}>
+    {reports.length>0&&<details>
+      <summary>Overland reports · Latest from {reports[0]!.place} on day {reports[0]!.back}</summary>
+      {reports.map(a=><article key={a.destination+"/"+a.left}>
         <strong>Day {a.back} · {jobTitle(a)} · {a.place}</strong>
         <p>{a.names.join(", ")} · {a.expert} led the work ({assignments[a.job].skill} {a.rating}).</p>
         <p>{a.outcome}{a.cargo&&" Delivered "+a.cargo+"."}</p>
@@ -103,10 +108,10 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   const result=after?"On return · "+relationship(after.score)+" ("+after.score+")"+
     (after.aid?(after.score>=2?" · Favour ready":" · Favour held until +2"):"")+
     (guild?.pending?" · Includes earlier returns for this guild.":""):"";
-  const margin=a.fee-shares-a.expenses;
+  const margin=a.fee+(a.allowance??0)-shares-a.expenses;
   const warning=[
     wait&&"Route closures add "+wait+(wait===1?" day":" days")+" and "+wait*a.crew.length+" gold in provisions.",
-    margin<0&&"Provisions and shares exceed the fee by "+(-margin)+" gold before cargo repayment.",
+    margin<0&&"Provisions and shares exceed pay and grants by "+(-margin)+" gold before cargo repayment.",
     !defence&&"No defence from buildings, posts or preparations tonight."
   ].filter(Boolean).join(" ");
   const help=support.village+" gains "+support.work+" work on return."+
@@ -116,18 +121,19 @@ export function Overland({town,act}:{town:TownState;act:Act}){
     <h3>Overland orders</h3>
     <div className="commission">
       <strong>Week {p.week} · Depart by day {p.until}</strong>
-      <p>{assignments[p.job].title} · {p.title} · {p.place} · {open?p.fee+" gold":"Assigned"}</p>
+      <p>{assignments[p.job].title} · {p.title} · {p.place} · {open?p.fee+" gold + travel":"Assigned"}</p>
       {last&&<div role="status"><p>{last.message}</p>{last.result==="lost"&&<p>{loss}</p>}</div>}
-      <p>{fieldTitle} · {f.guild.name} · {assigned?"Assigned":f.fee+" gold"}</p>
+      <p>{fieldTitle} · {f.guild.name} · {assigned?"Assigned":f.fee+" gold + travel"}</p>
       <div className="commission-actions" role="group" aria-label="Choose work">
         <button className="btn" aria-pressed={!proposal&&!field} onClick={()=>setChoice(undefined)}>Ordinary orders</button>
         {!last&&<button className="btn" aria-pressed={proposal?.mode==="bid"} onClick={()=>setChoice({week:p.week,mode:"bid",discount:0})}>Bid</button>}
         {open&&<button className="btn" aria-pressed={sharing} onClick={()=>setChoice({week:p.week,mode:"share",discount:0})}>Share · {p.fee/2} gold</button>}
         {!assigned&&<button className="btn" aria-pressed={field} onClick={()=>setChoice({week:f.week,mode:"field"})}>{fieldTitle}</button>}
       </div>
+      {(proposal||field)&&<p>Travel grant · 4 gold per hero for each travel day and one work day. Covers up to five heroes and twelve travel days. Waiting and extra errands are at your expense.</p>}
       {proposal&&<>
         <p><strong>{assignments[p.job].title} to {p.place}</strong> · {p.brief}</p>
-        <p>{p.rival.name} · {relationship(rival.score)} ({rival.score})</p>
+        <p>{p.rival.name} · {relationship(rival.score)} ({rival.score}) · Hall rank bonus +{10*(town.regionLife?.halls[p.rival.id].ranks.length??0)}</p>
         {sharing&&<p>Local help for half the fee. {p.partnerWork} {partnership}</p>}
       </>}
       {field&&<>

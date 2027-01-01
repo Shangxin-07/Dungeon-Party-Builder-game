@@ -30,6 +30,11 @@ export async function managementChecks(page:Page,loadTown:(raw:string)=>Promise<
    await page.setViewportSize({width,height});await loadTown(sample);
    await nav.getByText("Guild",{exact:true}).tap();
    await click("Roster");
+   if(width<=640){
+     await page.getByRole("button",{name:"Full cards",exact:true}).last().waitFor();
+     assert.equal(await page.locator(".compact-heroes button").count(),30);
+     await click("Full cards");
+   }
    await click("Compact list");
    assert.equal(await page.locator(".compact-heroes button").count(),30);
    await page.getByLabel("Search heroes").fill(t.roster[0]!.name+" "+(t.roster[0]!.surname??""));

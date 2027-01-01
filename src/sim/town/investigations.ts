@@ -1,12 +1,12 @@
 import { consider, previewReason, threshold } from "./convictions";
-import { draw } from "./episodes";
+import {takeLine} from "./variation";
 import type { Hero } from "../hero";
 import type { TownState } from "./state";
 import { note, collections, trail } from "../chronicle";
 import { awaySet, readyAtHome, stillMissing } from "./read";
 import { book, edit, news } from "./internal";
 import { opinion, rememberMaster } from "./loyalty";
-import {approach,pursuits} from "./threads";
+import {approach,caseVoice,pursuits} from "./threads";
 import { voice } from "./voice";
 
 export type Choice = "share" | "study" | "sell";
@@ -77,11 +77,11 @@ export function choiceEffect(t:TownState,h:Hero,choice:Choice){
   return " · toward "+(next.toward==="good"?"Good":next.toward==="evil"?"Evil":"Neutral")+" "+next.reasons.length+"/"+threshold;
 }
 export function pitch(h:Hero,t?:TownState,q?:Investigation){
-  const i=(t?.sceneCounts?.["case/"+q?.floor]??0)%5;
+  const i=caseVoice(t?.sceneCounts?.["case/"+q?.floor]??0);
   return voice(h,
-    ["Let the night watch see it first.","Display it where the porters rest.","Show the apprentices what we found.","Give every crew a copy.","Let the old miners tell its story."][i]!,
-    ["I need time to check those dates.","Let me sketch the details.","I want to reconstruct the route.","Let me test it with a second reader.","I’ll compare it with our oldest records."][i]!,
-    ["My buyer pays for discretion.","The collector pays double for secrets.","Sell it before my rival gets here.","Someone owes me a good price.","Start a bidding war."][i]!);
+    ["Let the night watch see it first.","Display it where the porters rest.","Show the apprentices what we found.","Give every crew a copy.","Let the old miners tell its story.","The cleaners ought to have the first showing."][i]!,
+    ["I need time to check those dates.","Let me sketch the details.","I want to reconstruct the route.","Let me test it with a second reader.","I’ll compare it with our oldest records.","Let me check the marks against the original."][i]!,
+    ["My buyer pays for discretion.","The collector pays double for secrets.","Sell it before my rival gets here.","Someone owes me a good price.","Start a bidding war.","The buyer wants the only copy. Charge accordingly."][i]!);
 }
 
 export function recollection(t:TownState,h:Hero,q:Investigation){
@@ -127,9 +127,9 @@ export function investigateReturn(t:TownState,h:Hero,rooms:Set<number>){
       (t.sceneCounts??={})["case/"+floor]=route;
       record(t,lead,set[1]+" "+recollection(t,h,lead)+pursuits[route]![0]+" "+
         voice(h,
-          ["May I check it’s safe?","Can I take another look for the next crew?","Can we bring the apprentices an answer?","Shall I map the danger?","May I follow this up for them?"][route%5]!,
-          ["May I investigate?","Can I get a closer look?","Send me back to check.","Can we spare another trip?","I want to verify this."][route%5]!,
-          ["Let me go back. There’s money in this.","Give me first crack at it.","Send me before the bastards beat us to it.","Let me collect.","Give me another trip. I can sell this."][route%5]!));
+          ["May I check it’s safe?","Can I take another look for the next crew?","Can we bring the apprentices an answer?","Shall I map the danger?","May I follow this up for them?","Could we spare a morning to hear them out?"][caseVoice(route)]!,
+          ["May I investigate?","Can I get a closer look?","Send me back to check.","Can we spare another trip?","I want to verify this.","Can I go back with paper and chalk?"][caseVoice(route)]!,
+          ["Let me go back. There’s money in this.","Give me first crack at it.","Send me before the bastards beat us to it.","Let me collect.","Give me another trip. I can sell this.","I need a head start on the thief."][caseVoice(route)]!));
     }else if(q.owner===h.id&&q.accepted!==undefined&&q.found===undefined){
       q.found=t.day;
       const route=pursuits[t.sceneCounts?.["case/"+floor]??-1];
@@ -158,11 +158,17 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     const previous=q.name;
     q.owner=id;
     q.name=h.name;
-    record(t,q,"I took over "+previous+"’s investigation, “"+title+"”.");
+    record(t,q,"I took over "+previous+"’s investigation, “"+title+"”. "+takeLine(t,"case-heir",[
+      "I’ll keep both names on the cover.","I’ve got a lot of reading to do.","I started with the last question in the book.",
+      "I’ve kept the original numbering.","I’ll write my notes in blue so the two hands stand apart.","I put a fresh marker in the ledger."
+    ]));
   }else if(action==="accept"){
     if(q.accepted!==undefined)return town;
     q.accepted=t.day;
-    record(t,q,"I have permission to investigate “"+title+"” on floor "+floor+".");
+    record(t,q,takeLine(t,"case-permission",[
+      "I have permission to investigate","The clerk stamped my request to look into","I’ve got the go-ahead to follow up",
+      "The next trip is mine to investigate","We’re clear to go back for","The guild gave me leave to pursue"
+    ])+" “"+title+"” on floor "+floor+".");
   }else{
     if(q.found===undefined||!Object.hasOwn(options,action))return town;
     const trust=caseTrust(t,h,action);
@@ -181,23 +187,23 @@ export function respond(town:TownState,floor:number,id:string,action:Action){
     q.agreed=agreed;
     consider(t,h,direction[action],title+" · "+options[action].label+(agreed?"":". I wanted to "+options[preferred(h)].label.toLowerCase()+"."),!agreed);
     const replies=agreed?voice(h,
-      ["That should help the next crew.","I’ll show the new hands tomorrow.","I know who’ll be glad to see it."],
-      ["I’ll enter it in the records.","I’ve cleared a spot on my desk.","I’ll keep the notes with it."],
-      ["You heard me.","A bloody good deal.","I’ll count it twice."]):
-      voice(h,["I hoped everyone could see it.","I’ll tell the neighbours myself.","I’d have shared it."],
-        ["I wanted another look.","I’m keeping my rough notes.","That leaves a few questions."],
-        ["There goes my bloody commission.","I had a buyer lined up.","Damn. That was worth money."]);
+      ["That should help the next crew.","I’ll show the new hands tomorrow.","I know who’ll be glad to see it.","The watch can see it between shifts.","We’ll have to make room for visitors.","I’ll write the label in a steady hand."],
+      ["I’ll enter it in the records.","I’ve cleared a spot on my desk.","I’ll keep the notes with it.","I’ll start a new file.","I’ve kept the lamp burning for this.","I’m going to need a longer shelf."],
+      ["You heard me.","A bloody good deal.","I’ll count it twice.","Pleasure doing business.","I had them over a bloody barrel.","I knew it would fetch a good price."]):
+      voice(h,["I hoped everyone could see it.","I’ll tell the neighbours myself.","I’d have shared it.","I’ll have to disappoint the next crew.","Everyone who helped deserved a look.","Who gets to tell the porters?"],
+        ["I wanted another look.","I’m keeping my rough notes.","That leaves a few questions.","I’ll write down what I can remember.","We could have learnt so much.","I’ll have to make do with my sketches."],
+        ["There goes my bloody commission.","I had a buyer lined up.","Damn. That was worth money.","My buyer won’t wait around forever.","The collector will hear about this.","I suppose knowledge pays the bloody rent now."]);
     const reply=trust.backed ? voice(h,
       "You listened about “"+trust.backed+"”. I can give you a hearing too.",
       "I still disagree. I remember you backed me on “"+trust.backed+"”.",
-      "You backed me on “"+trust.backed+"”. I’ll let this one bloody slide.") : replies[draw(t,"case-reply/"+h.alignment+"/"+agreed,replies.length)]!;
+      "You backed me on “"+trust.backed+"”. I’ll let this one bloody slide.") : takeLine(t,"case-reply/"+h.alignment+"/"+agreed,replies);
     const route=pursuits[t.sceneCounts?.["case/"+floor]??-1];
     const endings={
-      share:[options.share.end,"The town sent two timbers in thanks. They want me to tell the story at supper.","Two timbers arrived with a thank-you note signed by half the street.","The neighbours sent wood. A child asked if I’d show the find to her class.","They’ve put it by the door for all to see. We got timber for our trouble."],
-      study:["I drew what I saw before anyone could tell me what to think.","My notes run to six pages. The useful bit fits on my cuff.","I tried explaining it to the night watch. Halfway through I understood it myself.","I had to cross out my first three guesses. The fourth held up.","I filed the account under my own name."],
-      sell:[options.sell.end,"The collector counted out eighteen coins on the table.","The collector left a receipt with no name on it.","Eighteen gold, and the buyer wanted the wrapping too.","I watched the collector lock it away before I took the money."],
+      share:[options.share.end,"The town sent two timbers in thanks. They want me to tell the story at supper.","Two timbers arrived with a thank-you note signed by half the street.","The neighbours sent wood. A child asked if I’d show the find to her class.","They’ve put it by the door for all to see. We got timber for our trouble.","The first visitors carried a beam apiece. They came to see it before the doors opened."],
+      study:["I drew what I saw before anyone could tell me what to think.","My notes run to six pages. The useful bit fits on my cuff.","I tried explaining it to the night watch. Halfway through I understood it myself.","I had to cross out my first three guesses. The fourth held up.","I filed the account under my own name.","I took it apart on paper and put it back together from memory."],
+      sell:[options.sell.end,"The collector counted out eighteen coins on the table.","The collector left a receipt with no name on it.","Eighteen gold, and the buyer wanted the wrapping too.","I watched the collector lock it away before I took the money.","The buyer sent the money in a boot. Eighteen coins and a hole in the sole."],
     }[action];
-    record(t,q,[endings[draw(t,"case-ending/"+action,endings.length)],route?.[2],reply].filter(Boolean).join(" "));
+    record(t,q,[takeLine(t,"case-ending/"+action,endings),route?.[2],reply].filter(Boolean).join(" "));
   }
   return t;
 }

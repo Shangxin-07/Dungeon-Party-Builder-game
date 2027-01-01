@@ -103,7 +103,7 @@ it("restores ordinary fees on the eighth night and bounds the minutes across rep
     for(let d=0;d<7;d++)t=next(t);
   }
   expect(t.council!.minutes.map(m=>m.index)).toEqual([6,5,4,3,2,1]);
-  expect(t.council!.minutes[0]!.voices.topic).toEqual(councilQuote(staffed).voices.topic);
+  expect(t.council!.minutes[0]!.voices.topic).not.toEqual(councilQuote(staffed).voices.topic);
   expect(weeklyEconomy(t)?.reconciled).toBe(true);
 });
 

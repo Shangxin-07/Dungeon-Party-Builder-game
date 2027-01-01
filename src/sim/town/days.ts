@@ -537,7 +537,7 @@ export function raiseTalk(ix: Index, t: TownState, away: ReadonlySet<string> = n
         h.raiseAsk = undefined;
         h.payLevel = h.level;
         applyMorale(ix, h, { raiseRefused: 1 }, t.day);
-        news(t, `${h.name} gave up waiting for an answer about a raise.`, "bad");
+        news(t, `${h.name} gave up waiting for an answer about a raise.`, "bad", "pay");
       }
       continue;
     }

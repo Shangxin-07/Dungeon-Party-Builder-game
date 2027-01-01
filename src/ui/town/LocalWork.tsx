@@ -24,11 +24,16 @@ function Shop({town,act,row,eligibleFor,pay}:Props&{pay:ReturnType<typeof rates>
       {!ready&&"· No pay until both parties are available."}{" "}
       <button className="btn" onClick={()=>act(t=>localOrder(t,home))}>End assignment</button></p>}
     {active&&<>
-      <label>Work <select className="btn" value={job} onChange={e=>setJob(Number(e.target.value))}>
+      <label>Work <select className="btn" value={job} onChange={e=>{
+        const next=Number(e.target.value);
+        setJob(next);
+        if(worker&&eligibleFor(worker,home,next))act(t=>localOrder(t,home,worker.id,next));
+      }}>
         {jobs.map((j,i)=><option key={j.name} value={i}>{j.name} · {j.stat} 10+</option>)}
       </select></label>
       <p>{jobs[job]!.client} · {jobs[job]!.task} · +{pay.demand} {jobs[job]!.demand} demand tomorrow per shift</p>
       {selected&&selected.dispute!==delay?.dispute&&<p className="warn">{jobs[job]!.name} shifts wait for {selected.agreement.quote.village} until day {selected.dispute.release}.</p>}
+      {order&&job!==order.job&&<p className="warn">Choose a qualified replacement to switch work. The existing order is still active.</p>}
       <label>Daily worker <select style={{maxWidth:"100%"}} className="btn" value={order?.job===job&&ready?worker.id:""}
         onChange={e=>act(t=>localOrder(t,home,e.target.value,job))}>
         <option value="" disabled>{eligible.length?"Choose a hero":"Nobody available"}</option>
@@ -45,7 +50,7 @@ export function LocalWork({town,act}:Props){
   const term=currentTerm(town);
   const pay=rates(term?.choice);
   return <details className="guild-plan">
-    <summary>Household businesses · {rows.filter(r=>r.shop.order).length} assigned</summary>
+    <summary id="household-businesses">Household businesses · {rows.filter(r=>r.shop.order).length} assigned</summary>
     {term&&term.choice!=="decline"&&<p><strong>{titles[term.choice]}</strong> · Through night {term.until-1}. The guild fees shown include the law’s effects.</p>}
     <p>Choose one hero per household. On each completed shift the customer pays the guild fee shown below, plus {4+pay.cut} gold. The hero gets {pay.tip}, the family saves {pay.savings} and the till keeps 1.{pay.supplies>0&&" The remaining "+pay.supplies+" gold buys shared supplies."}</p>
     <p>Choosing a worker starts or replaces a daily assignment. Expeditions, leave, injuries and other town duties take priority. Missed shifts earn nothing.</p>

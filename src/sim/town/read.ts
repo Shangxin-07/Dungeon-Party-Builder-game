@@ -261,19 +261,22 @@ export function forecast(ix: Index, town: TownState): Forecast[] {
   const out: Forecast[] = [];
   const away=awaySet(town);
   const staffed=postWorkers(ix,town,"lookout",away).length+postFolk(ix,town,"lookout",away)>0;
-  const history=town.trips.filter(r=>!r.account&&r.result.dayKills);
+  const history=town.outings.length?town.trips.filter(r=>!r.account&&r.result.dayKills):[];
+  const matches=town.outings.map(o=>({
+    o,matching:history.filter(r=>r.result.orders.targetFloor===o.result.orders.targetFloor &&
+      (!staffed||r.result.orders.mission===o.result.orders.mission)).slice(-6)
+  }));
   let projected=town.dungeon;
   let d = town.dungeon;
   // A lookout who's down below sees nothing.
-  for (let i = 0, n = warningDays(ix, town, awaySet(town)); i < n; i++) {
+  for (let i = 0, n = warningDays(ix, town, away); i < n; i++) {
+    const same=projected===d;
     const next = guildNight(ix,d,!town.camp);
     d = next.dungeon;
     let samples=0;
-    for(const o of town.outings){
+    for(const {o,matching} of matches){
       const age=town.day+i-o.left;
       if(o.givenUp!==undefined||town.day+i>o.expected||age<o.killsLanded)continue;
-      const matching=history.filter(r=>r.result.orders.targetFloor===o.result.orders.targetFloor &&
-        (!staffed||r.result.orders.mission===o.result.orders.mission)).slice(0,6);
       if(!matching.length)continue;
       const kills:Record<number,number>={};
       for(const r of matching){
@@ -287,7 +290,7 @@ export function forecast(ix: Index, town: TownState): Forecast[] {
       projected=applyKills(projected,kills);
       samples+=matching.length;
     }
-    const model=guildNight(ix,projected,!town.camp);
+    const model=samples||!same?guildNight(ix,projected,!town.camp):next;
     projected=model.dungeon;
     const pressure=(n:number)=>n>0?n+shaftRisk(town):0;
     out.push({day:town.day+i,strength:pressure(next.day.strength),...(samples?{

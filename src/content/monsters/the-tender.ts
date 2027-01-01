@@ -16,7 +16,7 @@ export default defineMonster({
   ai: "brute",
   research: {
     tricks:
-      "The Emberstone feeds it after a heavy blow. Its white-hot hands crack armour. Fire cannot hurt it. Try cold or holy light.",
+      "The Emberstone feeds it after a heavy blow. Its white-hot hands crack armour. Fire cannot hurt it. Try cold or holy light. Each standing hero beyond six adds 175 to its health, up to 1,050. Spread out across both rows in loose formation to halve the embers.",
   },
   loot: "kiln-store",
   abilities: { "heat-blast": 1, "flame-wave": 1, crush: 1 },

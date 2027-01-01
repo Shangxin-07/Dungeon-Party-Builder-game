@@ -15,7 +15,9 @@ export function storyParts(ix:Index,t:TownState){
       add(set.forge.materials);
   }
   for(const h of ix.lib.hearts){
-    if(h.floor>t.dungeon.floors.length||t.dungeon.hearts[h.id]?.way)continue;
+    // Chartering floor 5 opens regular lamp and infirmary deliveries.
+    // Start saving for either ending then, even before the Kiln opens.
+    if((h.floor>t.dungeon.floors.length&&!(h.id==="emberstone"&&t.foothold))||t.dungeon.hearts[h.id]?.way)continue;
     const choice:Record<string,number>={};
     for(const w of h.ways??[])for(const [k,n] of Object.entries(w.materials??{}))choice[k]=Math.max(choice[k]??0,n);
     add(choice);

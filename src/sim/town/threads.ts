@@ -1,5 +1,6 @@
 import type {Hero} from "../hero";
 import type {TownState} from "./state";
+import {takePath} from "./variation";
 import {draw} from "./episodes";
 import {disposition} from "./routes";
 
@@ -19,9 +20,18 @@ export const pursuits=[
   ["I’m keeping my notes in code.","Some idiot tried to read them upside down.","I burnt the key. Let them guess."],
   ["I’ll let a rival do the legwork.","I followed the fool at a distance.","I claimed the credit before they got back."],
   ["I’ve got a favour to call in.","My contact came through. For once.","That’s one debt off my books."],
-  ["I’ll start a rumour and see who bites.","Someone came running to correct me.","Best bloody lie I ever told."]
+  ["I’ll start a rumour and see who bites.","Someone came running to correct me.","Best bloody lie I ever told."],
+  // Append instead of reindexing approaches already held by open cases.
+  ["I’ll bring the people who clean the stairs.","One of the sweepers knew exactly where to look.","The whole cleaning crew signed the report."],
+  ["I’ll make a rubbing of the marks.","I laid the two rubbings one over the other.","You can see the difference if you hold them to the light."],
+  ["I’ll put a false lead in the book.","The thief took the bait. I had the place to myself.","I left the false lead in. Good luck to the next bastard."]
 ] as const;
 
-export function approach(t:TownState,h:Hero,_kind:string){
+export const caseVoice=(route:number)=>route>=15?5:route%5;
+export function approach(t:TownState,h:Hero,kind:string){
+  if(kind==="investigation"){
+    const path=takePath(t,"investigation/"+h.alignment);
+    return path===5?15+disposition(h):disposition(h)*5+path;
+  }
   return disposition(h)*5+draw(t,"path/"+h.alignment,5);
 }

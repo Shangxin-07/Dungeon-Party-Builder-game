@@ -70,3 +70,22 @@ it("keeps legacy repairs opt-in and refuses invalid purchases",()=>{
     expect(()=>setOrders(ix,t,{...orders,targets})).toThrow();
   }
 });
+
+it("starts building repairs once under the shared limits and never consumes materials",()=>{
+  const t=guild();
+  t.gold=5000;
+  t.damaged=["market"];
+  t.damageGrade={market:2};
+  const rule={repairBuildings:true,wear:0 as const,reserve:100,targets:{}};
+  const price=orderPlan(ix,t,rule).cost;
+  expect(price).toBeGreaterThan(0);
+  expect(runNow(ix,setOrders(ix,t,{...rule,weekLimit:price-1})).gold).toBe(t.gold);
+  const paid=runNow(ix,setOrders(ix,t,{...rule,weekLimit:price}));
+  expect(paid.gold).toBe(t.gold-price);
+  expect(paid.materials).toEqual(t.materials);
+  expect(paid.construction.some(c=>c.building==="market"&&c.repair)).toBe(true);
+  const saved=importSave(ix,exportSave(paid,new Date(0)));
+  expect(saved.delegationLog?.[0]?.buildings).toEqual(["market"]);
+  expect(orderPlan(ix,saved,rule).weekUsed).toBe(price);
+  expect(runNow(ix,saved).gold).toBe(paid.gold);
+});

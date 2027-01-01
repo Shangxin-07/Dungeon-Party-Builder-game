@@ -291,3 +291,17 @@
 .commission-actions {display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.7rem}
 .commission-actions .btn {min-height:44px;white-space:normal}
 .commission-actions [aria-pressed=true] {background:#f3d59d;color:#192633;border-color:#f3d59d}
+
+.service-board select {display:block;max-width:100%;min-height:44px;font:inherit}
+
+/* Accounts and Calendar share the books view, including the compact town bar. */
+@media (min-width: 960px) {
+  .page-town .destination-page.view-books :is(button,summary,select,input:not([type=checkbox],[type=radio])) {
+    min-height: 44px;
+  }
+  .page-town .destination-page.view-books label:has(> input:is([type=checkbox],[type=radio])) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

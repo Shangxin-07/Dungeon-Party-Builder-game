@@ -42,6 +42,8 @@ Check the current branch, working tree, latest merged PR, [version](src/version.
 
 [M14.196–200](docs/M14.200.md) closes Politics, trade and consequences. Use the sorted returns in `previewOverland` for standing previews. Keep bids and eligibility on earned standing. The seven-night forecast settles scheduled road returns on its private copy. Save v79 records overland food separately from gifts. Run `npm run test:alliances`, `npm run test:recovery`, `npm run test:stability` and `npm run test:stability -- --decades`. The small Bind guilds exhausted their cash in five years. Compare veteran defenders, material repairs and regular dungeon income at the continued-play review before tuning costs.
 
+[M14.200a–200az](docs/M14.200az.md) follows the two M14 playtests. Keep Next day and Advance time on the same nightly path. Quiet months is optional and can release crew members for leave. The calendar stays at 365 days. Save v79 reads the additional fields when present. Existing overland quotes keep their original terms. Treat a retirement as separate from holding an office and preserve decisions already earned. Repeat both endings with the campaign commands in the review before changing the pace again.
+
 ## What the player is managing
 
 The player builds a guild from a mining camp. They recruit, train and equip heroes, appoint leaders, organise crews and choose orders. Heroes make their own decisions below ground. Preparation, trust, alignment, command, terrain and retreat rules should explain outcomes. Keep rescue possible and respect losses.
