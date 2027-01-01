@@ -40,3 +40,9 @@
 .guild-record li+li {margin-top:.45rem}
 .guild-links {display:flex;flex-wrap:wrap;gap:.35rem}
 .guild-links .btn {flex:auto;margin:0;min-height:44px;white-space:normal}
+.village-projects,.hall-career {padding:.55rem .65rem;border:1px solid #88714d88;background:#0f1c29;border-radius:.35rem;min-width:0}
+.village-projects label {display:block;margin-block:.4rem}
+.village-projects progress {display:block;width:100%;height:.8rem;accent-color:#e8bd72}
+.village-projects ol,.hall-career ol {padding-left:1.4rem;margin:.4rem 0}
+.village-projects li {padding:.3rem 0}
+.village-projects li b {color:#f3d59d}

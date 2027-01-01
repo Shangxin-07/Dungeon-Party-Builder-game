@@ -1,6 +1,7 @@
 import {hashText} from "../rng";
 import type {Landmark,regionV1} from "./region";
 import type {TownState} from "./state";
+import {worksLevel} from "./villageWorks";
 import {seasonAt} from "./weather";
 
 type Good="food"|"iron-ore"|"iron-bands"|"planks"|"timber"|"spider-silk"|"glowcap";
@@ -102,13 +103,15 @@ export function villages({sites,rivers}:Region){
   });
 }
 
-export type GuildStock=Pick<TownState,"materials"|"folk">;
+export type GuildStock=Pick<TownState,"materials"|"folk"|"regionLife">;
 
 // The forecast belongs to the arrival season. Guild counts are always a
 // snapshot of the current stores, never a promise of future availability.
 export function villageReport(v:Village,day:number,stock:GuildStock){
   const work=livelihoods[v.kind],season=seasonAt(day);
-  const [surplus,need,amount,reason]=work.seasons[season];
+  const [base,need,amount,reason]=work.seasons[season];
+  const level=worksLevel(stock.regionLife?.villages[v.site.id],day);
+  const surplus=base+level;
   const held=need==="food"?stock.folk.food:stock.materials[need]??0;
-  return {day,season,goods:work.goods,surplus,need,amount,reason,held,short:Math.max(0,amount-held)};
+  return {day,season,goods:work.goods,surplus,level,need,amount,reason,held,short:Math.max(0,amount-held)};
 }

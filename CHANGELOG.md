@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.171–175 · What the neighbours built
+
+- Open a banner on the Regional map to follow a guild’s career. Rescue crews earn promotions by bringing people home. Traders count gold after provisions, and researchers count the records they file.
+- Look for new red roofs. Villagers and neighbouring crews build even when you stay in town. Select a village to see who finished its sorting yard, spring house or drying loft and when.
+- Overland orders show which village your crew will help on return. Each completed project adds one to the seasonal surplus and saves each hero two fatigue on future trips to that village.
+- Existing saves start keeping these records next morning. Crews already on the road keep the terms they left with.
+
 ## M14.166–170 · A favour returned
 
 - Open a guild’s banner on the Regional map to see who helped whom. Shared work builds trust. Repeatedly beating a guild to commissions can turn it into a rival and add five points to its bids.

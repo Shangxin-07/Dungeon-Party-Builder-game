@@ -1,3 +1,5 @@
+import type {RegionalGuild} from "../../../sim/town/regionalGuilds";
+import {localInterval,reliefPerProject,worksReport,workTotal,type VillageWorks} from "../../../sim/town/villageWorks";
 import {livelihoods,villageReport,type GuildStock,type Village,type VillageKind} from "../../../sim/town/villages";
 import {datedDay} from "../../../sim/town/year";
 import {ix} from "../../game";
@@ -15,6 +17,7 @@ export function VillageList({places,day,stock,pick}:{
       const r=villageReport(v,day,stock);
       return <button key={v.site.id} className="btn" onClick={()=>pick(v.site.id)}>
         <b>{v.site.name} · {livelihoods[v.kind].title}</b>
+        <span>{r.level}/3 projects</span>
         <span>Surplus · {goods(r.goods,r.surplus)}</span>
         <span>Needs · {goods(r.need,r.amount)}</span>
       </button>;
@@ -22,7 +25,34 @@ export function VillageList({places,day,stock,pick}:{
   </section>;
 }
 
-export function VillageReport({v,day,arrival,stock}:{v:Village;day:number;arrival:number;stock:GuildStock}){
+function Projects({v,w,guilds}:{v:Village;w?:VillageWorks;guilds:RegionalGuild[]}){
+  const projects=worksReport(v,w);
+  const level=w?.built.length??0;
+  const next=projects[level];
+  const total=w?workTotal(w):0;
+  return <div className="village-projects">
+    <strong>Village projects · {level} of {projects.length} built</strong>
+    {next&&<label>{next.title} · {total}/{next.goal} work
+      <progress value={total} max={next.goal}/>
+    </label>}
+    {level>0&&<div>Included in surplus · +{level}. Crews departing for {v.site.name} take {level*reliefPerProject} less fatigue each.</div>}
+    <details>
+      <summary>Projects and contributors</summary>
+      <div>Village crew · {w?.local??0} work · Your guild · {w?.player??0} work</div>
+      {guilds.map(g=>w?.guilds[g.id]?<div key={g.id}>{g.name} · {w.guilds[g.id]} work</div>:null)}
+      <ol>{projects.map(p=>{
+        const by=p.by==="player"?"Your guild":p.by==="local"?"Village crew":guilds.find(g=>g.id===p.by)?.name;
+        return <li key={p.title}>
+          <b>{p.title}</b> · {p.day?<>Day {p.day} · Finished by {by}
+            <div>{p.detail}</div><div>{p.description}</div></>:p.goal+" work needed"}
+        </li>;
+      })}</ol>
+      <small>Residents add one work every {localInterval} days. Returning crews help the village closest to their destination. Each project adds one to seasonal surplus and saves {reliefPerProject} fatigue per traveller.</small>
+    </details>
+  </div>;
+}
+
+export function VillageReport({v,day,arrival,stock,guilds}:{v:Village;day:number;arrival:number;stock:GuildStock;guilds:RegionalGuild[]}){
   const work=livelihoods[v.kind];
   const now=villageReport(v,day,stock),r=villageReport(v,arrival,stock);
   return <section className="village-report" aria-label="Village report" aria-live="polite">
@@ -35,8 +65,21 @@ export function VillageReport({v,day,arrival,stock}:{v:Village;day:number;arriva
     </div>
     <div>“{r.reason}” — {v.contact}, {work.keeper.toLowerCase()}</div>
     <div>Guild stores today · {goods(r.need,r.held)} · {r.short?<span className="warn">Short by {r.short}</span>:"Enough in store"}</div>
-    <small>Seasonal estimate only. No goods are reserved or exchanged.</small>
+    <small>Uses today’s buildings. No goods are reserved or exchanged.</small>
+    <Projects key={v.site.id} v={v} w={stock.regionLife?.villages[v.site.id]} guilds={guilds}/>
   </section>;
+}
+
+// A small cluster at the foot of the landmark leaves the hall shield and
+// sector reference clear. The text report also works with the drawing hidden.
+export function WorkshopRoofs({count}:{count:number}){
+  return <g strokeWidth="1.25" data-projects={count}>
+    {Array.from({length:count},(_,i)=><g key={i} transform={`translate(${-43+i*12} ${i===1?10:14})`}>
+      <path fill="#f2d49a" d="M-5 0H5V8H-5Z"/>
+      <path fill="#ac402d" d="M-7 1L0-6 7 1Z"/>
+      <path fill="#503622" d="M-1 8V4H1V8"/>
+    </g>)}
+  </g>;
 }
 
 export function VillageArt({kind}:{kind:VillageKind}){

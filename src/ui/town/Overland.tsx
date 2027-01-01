@@ -78,7 +78,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   const destination=sites.find(s=>s.id===target)?.id??sites[0]!.id;
   const order=field?{job:f.job,destination:f.destination,avoidFords,field:{week:f.week,guild:f.guild.id}}:
     proposal?{job:p.job,destination:p.destination,avoidFords,commission:proposal}:{job,destination,avoidFords};
-  const {trip:a,decision,shares,block,defence,held,wait}=previewOverland(ix,town,order);
+  const {trip:a,decision,support,shares,block,defence,held,wait}=previewOverland(ix,town,order);
   const spec=assignments[a.job];
   const losing=decision?.result==="lost";
   const sharing=proposal?.mode==="share";
@@ -98,6 +98,8 @@ export function Overland({town,act}:{town:TownState;act:Act}){
     margin<0&&"Provisions and shares exceed the fee by "+(-margin)+" gold before cargo repayment.",
     !defence&&"No defence from buildings, posts or preparations tonight."
   ].filter(Boolean).join(" ");
+  const help=support.village+" gains "+support.work+" work on return."+
+    (support.relief?" Village projects save "+support.relief+" fatigue per hero, already included.":"");
   const cost=a.expenses+" gold"+(a.cargo?" and "+a.cargo:"");
   return <section className="overland guild-plan" aria-label="Overland orders">
     <h3>Overland orders</h3>
@@ -148,6 +150,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
     {decision&&!sharing&&!block&&<p role="status"><strong>Bid forecast</strong> · {decision.message}</p>}
     <Itinerary trip={a}/>
     {losing?(!block&&<p>{loss}</p>):<>
+      <p>{help}</p>
       <p>Due now · {cost}{a.cargo&&" ("+held+" in store)"}. Provisions cost one gold per hero per night.</p>
       <p>{payment(a,shares)}. The fee and cargo repayment arrive on return.</p>
       <p>Defence tonight without this crew · {defence}. Dungeon orders stay separate.</p>
@@ -156,7 +159,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
     {block&&<p className="warn">{block}</p>}
     <button className="btn" disabled={!!block} onClick={async()=>{
       const departure=jobTitle(a)+" to "+a.place+" with "+a.names.join(", ")+
-        "? Spend "+cost+" now. Away until day "+a.back+". Defence tonight "+defence+". "+payment(a,shares)+". "+warning;
+        "? Spend "+cost+" now. Away until day "+a.back+". Defence tonight "+defence+". "+payment(a,shares)+". "+help+" "+warning;
       if(await askConfirm({message:losing?"Submit this losing bid? "+loss:departure,
         detail:field?<p>{f.guild.name} · {f.brief} {result}</p>:decision&&<p>{decision.message} {result}</p>,
         ok:field?(rescue?"Send rescuers":"Join expedition"):losing?"Submit bid":sharing?"Share and send":proposal?"Bid and send":"Send overland"}))

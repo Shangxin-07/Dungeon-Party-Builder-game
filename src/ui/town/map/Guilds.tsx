@@ -1,3 +1,5 @@
+import {careerProgress,careerTitle} from "../../../sim/town/hallCareer";
+import type {RegionLife} from "../../../sim/town/regionLife";
 import {partners,relationship,tie,type GuildTies} from "../../../sim/town/guildTies";
 import type {ExitCard} from "../../../sim/town/loyalty";
 import {openInbox} from "../../tutorial/Inbox";
@@ -25,8 +27,8 @@ function terms(o:{net:number;people:number;evidence:number}){
   return (o.people?o.people+" in danger · ":o.evidence?o.evidence+" records sought · ":"")+money;
 }
 
-export function Guilds({guilds,seed,ties,day,roads,sites,selected,pick,exits=[]}:{
-  exits?:ExitCard[];seed:number;ties?:GuildTies;
+export function Guilds({guilds,seed,ties,life,day,roads,sites,selected,pick,exits=[]}:{
+  exits?:ExitCard[];seed:number;ties?:GuildTies;life?:RegionLife;
   guilds:RegionalGuild[];day:number;roads:Road[];sites:Landmark[];selected:string;pick:(id:string)=>void;
 }){
   const [open,show]=useState<string>();
@@ -35,6 +37,7 @@ export function Guilds({guilds,seed,ties,day,roads,sites,selected,pick,exits=[]}
     <strong>Neighbouring guilds · Day {day}</strong>
     {rows.map(({g,a})=>{
       const expanded=g.id===open;
+      const career=life?.halls[g.id];
       const link=tie({guildTies:ties},g.id);
       const crew=expanded?partners(seed,g.id):undefined;
       const members=exits.filter(c=>c.banner?.id===g.id&&c.letter!=="rejoined");
@@ -49,6 +52,19 @@ export function Guilds({guilds,seed,ties,day,roads,sites,selected,pick,exits=[]}
         </button>
         {crew&&<div className="guild-record">
           <strong>Led by {g.leader}</strong>
+          {career&&life?<details className="hall-career">
+            <summary>{careerTitle(g.id,career)} · {career.jobs} {career.jobs===1?"return":"returns"}</summary>
+            <div>Regular crew since day {life.since} · {careerProgress(g.id,career)}</div>
+            {!!career.ranks.length&&<ol>{career.ranks.map((day,i)=>
+              <li key={day}>Day {day} · {careerTitle(g.id,career,i+1)}</li>)}</ol>}
+            <div>Each return puts {1+career.ranks.length} work into the nearest village at this rank.{career.jobs>0&&" Select a village to see what they built."}</div>
+            <div className="guild-links">
+              {sites.map(s=>{
+                const work=life.villages[s.id]?.guilds[g.id];
+                return work?<button className="btn small" key={s.id} onClick={()=>pick(s.id)}>{s.name} · {work} work</button>:null;
+              })}
+            </div>
+          </details>:<div>Career records start tomorrow.</div>}
           <div>Field scout · {crew.scout}{link.field&&link.field.back>day&&" · Committed until day "+link.field.back}</div>
           <div>Pit medic · {crew.medic} · {link.aid?(link.score>=2?"Rescue favour ready":"Favour held until standing reaches +2"):"No rescue favour"}</div>
           <details>
