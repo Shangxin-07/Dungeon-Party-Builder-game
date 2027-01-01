@@ -10,6 +10,7 @@ export type LocalChoice="keeper"|"neighbour"|"both";
 export type LocalPlan={choice:LocalChoice;index:number};
 type Scores={trust:number;reputation:number};
 const changes={
+  aidGrant:[1,0],aidGoods:[0,1],
   keeper:[2,-1],neighbour:[-1,2],both:[1,1],
   escort:[0,1],survey:[0,1],delivery:[1,0],medicine:[1,0],joint:[0,1],rescue:[1,0]
 } as const;
@@ -58,7 +59,7 @@ export function validLocalPlan(t:TownState,a:Order,active:boolean){
 export function consistentReturn(t:TownState,a:Dispatch){
   const r=t.localTies?.[a.destination];
   if(!r)return !a.local;
-  const matches=(h:LocalMemory)=>h.day===a.back&&h.destination===a.destination||
+  const matches=(h:LocalMemory)=>h.crew.length>0&&h.day===a.back&&h.destination===a.destination||
     a.local!==undefined&&h.index===a.local.index;
   const h=r.history.find(matches)??(r.lastChoice&&matches(r.lastChoice)?r.lastChoice:undefined);
   if(!h)return !a.local||r.history.length===limit&&a.back<=r.history.at(-1)!.day;
@@ -121,9 +122,27 @@ export function creditLocal(t:TownState,a:Dispatch){
   const entry:LocalMemory={day:t.day,crew:[...a.crew],names:[...a.names],destination:a.destination,
     kind:event(a),...(a.local?{choice:a.local.choice,index:a.local.index}:{}),
     beforeTrust:before.trust,beforeReputation:before.reputation,...after,text:recollection(v,a)};
+  rememberLocal(t,id,before,entry);
+}
+
+export function aidGain(t:TownState,id:string,kind:"aidGrant"|"aidGoods"){
+  const before=localTie(t,id);
+  const after=scores(before,kind);
+  return {trust:after.trust-before.trust,reputation:after.reputation-before.reputation};
+}
+
+// A pledge can arrive on the same day as a returning crew. It belongs to
+// the guild, so it has no crew and spends no extra-work story.
+export function creditAid(t:TownState,id:string,kind:"aidGrant"|"aidGoods",text:string){
+  const before=localTie(t,id);
+  rememberLocal(t,id,before,{day:t.day,crew:[],names:[],destination:id,kind,text,
+    beforeTrust:before.trust,beforeReputation:before.reputation,...scores(before,kind)});
+}
+
+function rememberLocal(t:TownState,id:string,before:LocalTie,entry:LocalMemory){
   const history=[entry,...before.history].slice(0,limit);
   const pinned=history.some(h=>h.choice)?undefined:before.lastChoice;
-  (t.localTies??={})[id]={...after,count:before.count+Number(!!a.local),history,...(pinned?{lastChoice:pinned}:{})};
+  (t.localTies??={})[id]={trust:entry.trust,reputation:entry.reputation,count:before.count+Number(!!entry.choice),history,...(pinned?{lastChoice:pinned}:{})};
 }
 
 const score=(n:number)=>Number.isInteger(n)&&Math.abs(n)<=3;
@@ -141,10 +160,14 @@ export function validLocalTies(t:TownState){
       if(!target||target.kind==="Guild"||beneficiary(sites,target).id!==id||
         !Number.isSafeInteger(h.day)||h.day<1||h.day>t.day||typeof h.kind!=="string"||!Object.hasOwn(changes,h.kind)||
         !score(h.beforeTrust)||!score(h.beforeReputation)||!Array.isArray(h.crew)||!Array.isArray(h.names)||
-        !h.crew.length||h.names.length!==h.crew.length||new Set(h.crew).size!==h.crew.length||
+        h.names.length!==h.crew.length||new Set(h.crew).size!==h.crew.length||
         ![...h.crew,...h.names,h.text].every(s=>typeof s==="string"&&s.trim()))return false;
       const after=scores({trust:h.beforeTrust,reputation:h.beforeReputation},h.kind);
       if(h.trust!==after.trust||h.reputation!==after.reputation)return false;
+      if(h.kind==="aidGrant"||h.kind==="aidGoods")
+        return target.kind==="Village"&&!h.crew.length&&h.choice===undefined&&h.index===undefined&&
+          !!t.afterStone?.finish&&h.day>=t.afterStone.finish;
+      if(!h.crew.length)return false;
       const choice=["keeper","neighbour","both"].includes(h.kind);
       if(choice){
         if(h.choice!==h.kind||h.destination!==id||h.index===undefined||!Number.isSafeInteger(h.index)||h.index<0)return false;

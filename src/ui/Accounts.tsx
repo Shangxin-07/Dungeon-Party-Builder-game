@@ -1,5 +1,6 @@
 import {Ventures} from "./town/Ventures";
 import {TownCouncil} from "./town/TownCouncil";
+import {VillageAppeals} from "./town/VillageAppeals";
 import {LocalWork} from "./town/LocalWork";
 import type {Act} from "./town/shared";
 import {weeklyEconomy} from "../sim/town/economy";
@@ -21,6 +22,7 @@ const KINDS: Record<LedgerKind, string> = {
   stakes:"Enterprise funding", receipts:"Enterprise receipts",
   charter: "Town contract",
   localWork: "Household commissions",
+  relief: "Village relief",
   roadCosts:"Overland provisions",roadFees:"Overland fees and cargo reimbursement",
   haul: "Haul coins and sales",
   sold: "Sold at the Market",
@@ -88,7 +90,10 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
             <div>All other transactions · {signed(other)}</div>
           </section>
           {act&&!town.closed&&town.afterStone?.finish&&<Ventures town={town} act={act}/>}
-          {act&&!town.closed&&town.afterStone?.finish&&<TownCouncil town={town} act={act}/>}
+          {act&&!town.closed&&town.afterStone?.finish&&<>
+            <TownCouncil town={town} act={act}/>
+            <VillageAppeals town={town} act={act}/>
+          </>}
           {act&&!town.closed&&<LocalWork town={town} act={act}/>}
           <details className="guild-plan">
             <summary>Town economy · weekly reconciliation</summary>
@@ -105,6 +110,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
               <strong>Combined change · {signed(week.combined)} gold</strong>
               <p>Pay and local trade move gold between these accounts. Each transfer cancels out.</p>
               <div>Food · {week.opening.food} → {town.folk.food}. Grew {week.grown}, bought {week.bought}, received {week.donated}, ate {week.eaten}, lost {week.overflow} to overflow.</div>
+              {!!week.sent&&<div>Sent to village relief · {week.sent} food</div>}
               {!!week.short&&<p className="warn">Unmet food demand · {week.short}</p>}
               <p>Completed workshop jobs · {week.used} inputs used, {week.made} goods made including intermediate parts.</p>
               <strong className={week.reconciled?"good":"warn"}>{week.reconciled?"Gold and food reconcile":"Check the ledger · balances differ"}</strong>

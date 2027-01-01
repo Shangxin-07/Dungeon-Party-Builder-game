@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.191–195.** Offer responses to famine, refugees, conflict and requests for aid. Let Good, Neutral and Evil heroes disagree in their own voices.
+**Next proposed batch · M14.196–200.** Test alliances, trade disputes and long-term regional stability. Check recovery from crises and respect the outcome of Mend.
 
 [M14.121–125](docs/M14.125.md) closes Generations and inheritance. Run `npm run test:generations` for the twenty-year comparison. Keep the shorter `test:families` trials for the original leave comparisons. Save format stays at v67. Childhood hair is derived from age. The larger testing treasury belongs only to the twenty-year fixture.
 
@@ -37,6 +37,8 @@ Check the current branch, working tree, latest merged PR, [version](src/version.
 [M14.181–185](docs/M14.185.md) adds optional village contracts under Market → Trade agreements. Save v76 keeps one active agreement and the last four completed ones. Preserve the quoted routes, project levels at signing and local influence when validating a reload. Run `tradeMorning` after repricing and advancing the date in both live play and spending forecasts. Only otherwise eligible household shifts count towards lost fees. Run `npm run test:trade` to compare five responses across both endings.
 
 [M14.186–190](docs/M14.190.md) adds the Town council in Accounts. Save v77 keeps six sets of minutes and starts older guilds without a vote. Use `councilAssignments` for tonight’s preview and `currentTerm` with `rates` on the night of each shift. A decline closes the hearing for seven nights at ordinary rates. Shared supplies are a household expense. Keep missed caravan fees at the rate that applied on the missed night. Run `npm run test:council` to compare all three laws, a decline and an unanswered hearing.
+
+[M14.191–195](docs/M14.195.md) adds optional Village appeals under Accounts. Save v78 keeps eight recent decisions. A separate story count for each subject survives that limit. Only a confirmed answer advances a story. Credit the pledge immediately in local memories without inventing a crew. Run `appealMorning` after `regionalMorning` to settle all due letters and project contributions. Run `npm run test:appeals` for the four responses on three maps after both endings.
 
 ## What the player is managing
 

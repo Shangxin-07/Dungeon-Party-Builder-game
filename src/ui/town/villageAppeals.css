@@ -1,0 +1,10 @@
+.village-appeals summary,.village-appeals .btn {min-height:44px;align-content:center}
+.village-appeals .btn {white-space:normal;max-width:100%;margin-top:auto}
+.village-appeals h4,.village-appeals p {margin:.4rem 0}
+.village-appeals .appeal-voices p {padding:.3rem .65rem;border-left:2px solid var(--border)}
+.village-appeals .appeal-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.55rem}
+.village-appeals .appeal-options section {display:flex;flex-direction:column;align-items:start;padding:.55rem .7rem;border-left:3px solid #a4def1;background:#142335}
+.village-appeals .appeal-options section:last-child {border-color:var(--border)}
+.village-appeals .appeal-options div {margin-bottom:.4rem}
+.village-appeals .appeal-outcome {padding:.4rem .7rem;border-left:3px solid var(--accent)}
+.village-appeals .appeal-history {margin-top:.65rem;padding-top:.35rem;border-top:1px solid var(--border)}
