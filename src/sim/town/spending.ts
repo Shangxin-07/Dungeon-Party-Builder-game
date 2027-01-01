@@ -1,6 +1,7 @@
 import {eveningPay} from "./days";
 import {tradeMorning} from "./trade";
 import {marketMorning} from "./demand";
+import {roadMorning} from "./overland";
 import type {Index} from "../library";
 import type {TownState} from "./state";
 import {edit} from "./internal";
@@ -31,6 +32,11 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
     // Overdue parties have no reliable return date.
     t.outings=t.outings.filter(o=>o.expected!==t.day);
     if(t.personal)t.personal.away=t.personal.away.filter(a=>a.back>t.day);
+    // Like live play, scheduled road crews collect fees after the night's
+    // payroll and before automatic spending. They work again next evening.
+    const beforeRoad=t.gold;
+    roadMorning(ix,t);
+    const road=t.gold-beforeRoad;
     const pressure=t.dungeon.pressure;
     if(pressure?.pending&&pressure.pending.due<=town.dungeon.days+n)delete pressure.pending;
     const plan=maintain(ix,t);
@@ -38,7 +44,7 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
     const workshops=plan?.workshopGold??0;
     const supplies=(plan?.cost??0)-repairs-workshops;
     const reason=orders?.paused?"Paused":orders?.skipDay===t.day?"Skipped":plan?.hold??plan?.reason;
-    rows.push({day,start,income,charter,receipt,wages,arrears,short,due,fees,repairs,workshops,supplies,reason,balance:t.gold});
+    rows.push({day,start,income,charter,receipt,road,wages,arrears,short,due,fees,repairs,workshops,supplies,reason,balance:t.gold});
   }
   return rows;
 }

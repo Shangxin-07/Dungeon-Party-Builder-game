@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.196–200 · Who gets home first?
+
+- Overland orders now count other crews due back first when showing your future standing with a guild. A rescue favour can be earned but still need a little more goodwill before you can use it.
+- The seven-night forecast includes overland fees and cargo repayments after crew shares. Returning heroes draw wages again and can resume household work when supplies allow.
+- Protecting a full week of pay now covers heroes on the road. Accounts, village relief warnings and equipment comparisons use the same full roster.
+- Weekly accounts show food sent on paid deliveries separately from village gifts. Older saves recover missing entries when the shipment and stock records agree. No food moves a second time.
+
 ## M14.191–195 · The seed jar
 
 - After Mend or Bind, open Accounts → Village appeals. Every fortnight a village asks for help with hunger, displaced families, a local dispute or a medical emergency. Each subject has six different stories.

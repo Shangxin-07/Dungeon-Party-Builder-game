@@ -9,7 +9,7 @@ const flows=()=>({
   made:0,used:0,grown:0,bought:0,donated:0,eaten:0,short:0,overflow:0
 });
 export type EconomyDay=ReturnType<typeof flows>&{
-  supplies?:number;sent?:number;
+  supplies?:number;sent?:number;shipped?:number;
   businessFunds:number;day:number;gold:number;savings:number;food:number;prior:number;
 };
 
@@ -19,6 +19,7 @@ export function validEconomy(t:TownState){
   return rows===undefined||(Array.isArray(rows)&&rows.length<=8&&rows.every((r,i)=>
     r&&fields.every(k=>Number.isSafeInteger(r[k]))&&r.day>=1&&r.day<=t.day&&
     (r.sent===undefined||Number.isSafeInteger(r.sent)&&r.sent>=0)&&
+    (r.shipped===undefined||Number.isSafeInteger(r.shipped)&&r.shipped>=0)&&
     (r.supplies===undefined||Number.isSafeInteger(r.supplies)&&r.supplies>=0)&&
     (i===0||r.day>rows[i-1]!.day)));
 }
@@ -33,6 +34,14 @@ export function economyDay(t:TownState){
     prior:t.ledger.reduce((sum,l)=>sum+(l.day===t.day?l.amount:0),0),...flows()};
   t.economy=history.filter(d=>d.day>t.day-8&&d.day<t.day).concat(row);
   return row;
+}
+
+// Capture the opening balance before either kind of shipment. A village
+// gift has a pledge to match it against, a delivery has a paid manifest.
+export function sendFood(t:TownState,amount:number,kind:"sent"|"shipped"){
+  const row=economyDay(t);
+  row[kind]=(row[kind]??0)+amount;
+  t.folk.food-=amount;
 }
 
 export function weeklyEconomy(t:TownState){
@@ -52,7 +61,8 @@ export function weeklyEconomy(t:TownState){
   const outside=f.orders-supplies+f.tax+f.otherCash-f.upkeep-f.repairs;
   const combined=treasury+savings+trade+businesses;
   const sent=rows.reduce((sum,r)=>sum+(r.sent??0),0);
-  const food=opening.food-sent+f.grown+f.bought+f.donated-f.eaten-f.overflow;
-  return {...f,sent,supplies,businesses,opening,treasury,savings,pay,personal,trade,outside,combined,
+  const shipped=rows.reduce((sum,r)=>sum+(r.shipped??0),0);
+  const food=opening.food-sent-shipped+f.grown+f.bought+f.donated-f.eaten-f.overflow;
+  return {...f,sent,shipped,supplies,businesses,opening,treasury,savings,pay,personal,trade,outside,combined,
     reconciled:ledger===treasury&&pay+f.tips-personal===savings&&businesses===f.orders-f.fees-f.tips-supplies&&combined===outside&&food===t.folk.food};
 }

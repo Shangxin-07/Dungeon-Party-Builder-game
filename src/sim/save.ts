@@ -339,6 +339,25 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  78: (_ix,old)=>{
+    // v78 removed cargo before booking provisions. An opening row made
+    // after dispatch already excludes it. Only restore an unbooked outflow
+    // when the old manifest and that day's stock difference agree.
+    const {economy,overland,folk}=old as unknown as TownState;
+    if(Array.isArray(economy)&&Array.isArray(overland?.active)&&Array.isArray(overland.reports)){
+      const trips=[...overland.active,...overland.reports];
+      economy.forEach((r,i)=>{
+        if(!r)return;
+        const closing=economy[i+1]?.food??folk?.food;
+        const missing=r.food+r.grown+r.bought+r.donated-r.eaten-r.overflow-(r.sent??0)-closing;
+        if(missing<=0)return;
+        const total=trips.reduce((n,a)=>n+(a?.job==="delivery"&&a.left===r.day
+          ?Number(/^(\d+) food$/.exec(a.cargo)?.[1]??0):0),0);
+        if(total===missing)r.shipped=total;
+      });
+    }
+    return {...old,version:79};
+  },
   77: (_ix,old)=>({...old,version:78,appeals:undefined}), // No historical appeals or pledges.
   76: (_ix,old)=>({...old,version:77,council:undefined}), // Adopt no law on behalf of an older guild.
   75: (_ix,old)=>({...old,version:76,trade:undefined}), // No agreement or outstanding charge.

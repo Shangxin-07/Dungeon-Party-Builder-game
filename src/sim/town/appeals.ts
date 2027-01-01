@@ -2,7 +2,7 @@ import {note} from "../chronicle";
 import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
 import {appealKinds,appealStory,type AppealKind,type Response} from "./appealStories";
-import {economyDay} from "./economy";
+import {sendFood} from "./economy";
 import {supplies} from "./folk";
 import {book,edit,news,useMaterials} from "./internal";
 import {aidGain,creditAid} from "./localTies";
@@ -109,11 +109,8 @@ export function respond(ix:Index,town:TownState,choice:Response,quote:AppealQuot
   if(plan.block)throw new TownError(plan.block);
   const t=edit(town);
   if(plan.gold)book(t,"relief",-plan.gold);
-  if(plan.item==="food"){
-    const row=economyDay(t);
-    row.sent=(row.sent??0)+plan.amount;
-    t.folk.food-=plan.amount;
-  }else if(plan.item)useMaterials(t,{[plan.item]:plan.amount});
+  if(plan.item==="food")sendFood(t,plan.amount,"sent");
+  else if(plan.item)useMaterials(t,{[plan.item]:plan.amount});
   if(choice!=="decline")creditAid(t,heard.id,choice==="fund"?"aidGrant":"aidGoods",pledgeText(heard.title,choice,plan.cost));
   for(const v of heard.voices){
     note(t,v.hero,heard.village+" · "+heard.title+" · “"+v.line+"” The guild chose “"+labels[choice]+"”.",false);

@@ -4,7 +4,8 @@ import {fatigueTier,heroSheet,type Hero} from "../hero";
 import type {Index} from "../library";
 import {currentDecision,decide,postingFor,trimDecisions,validDecisions,type Decision,type Proposal} from "./commission";
 import {fieldPosting} from "./fieldBoard";
-import {creditTrip,fieldBlock,reserveField,tie,type FieldOrder,type Team} from "./guildTies";
+import {sendFood} from "./economy";
+import {creditTrip,fieldBlock,guildPreview,reserveField,tie,type FieldOrder,type Team} from "./guildTies";
 import {book,edit,news,takeFromStash,useMaterials} from "./internal";
 import {payShares,splitShares} from "./pay";
 import {awaySet,defence,readyAtHome} from "./read";
@@ -158,10 +159,13 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
     ...(order.local?{local:{choice:order.local.choice,index:order.local.index}}:{}),
     expert:best?.name??"",...details,...(c?{commission:{week:c.week,mode:c.mode,discount:c.discount}}:{}),
     ...(field?{field:{week:field.week,guild:field.guild.id},team}:{})};
-  const local=localPreview(t,village,trip);
+  // Same-day returns settle in dispatch order, before the new crew.
+  const earlier=(t.overland?.active??[]).filter(a=>a.back<=trip.back).sort((x,y)=>x.back-y.back);
+  const local=localPreview(t,village,trip,earlier);
   const decision=c&&posting?decide(posting,c,t.day,rating,t.leadership?.score??0,avoidFords,details.arrival,
     tie(t,posting.rival.id).score<=-2,influence(local.before)):undefined;
-  return {trip,decision,support,local,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
+  const guild=decision?.result==="lost"?undefined:guildPreview(t,trip,earlier);
+  return {trip,decision,support,local,guild,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
 }
 
 export function dispatchOverland(ix:Index,town:TownState,order:Order){
@@ -175,7 +179,7 @@ export function dispatchOverland(ix:Index,town:TownState,order:Order){
     news(t,decision.message,"story");
     if(decision.result==="lost")return t;
   }
-  if(item==="food")t.folk.food-=amount;
+  if(item==="food")sendFood(t,amount,"shipped");
   else if(item==="bandages")takeFromStash(t,item);
   else if(item)useMaterials(t,{[item]:amount});
   book(t,"roadCosts",-trip.expenses);

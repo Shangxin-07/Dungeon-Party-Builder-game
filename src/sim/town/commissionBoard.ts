@@ -12,6 +12,7 @@ const postings=[
   {job:"survey",charter:"research",fee:52}
 ] as const;
 type Job=typeof postings[number]["job"];
+export const weeklyPosting=(week:number)=>postings[(week-1)%postings.length]!;
 
 const briefs={
   escort:[
@@ -65,7 +66,7 @@ function destination(sites:Landmark[],key:string,job:Job,turn:number,first:numbe
 // Only travel time varies during the week, using today's actual departure.
 export function commission(seed:number,day:number){
   const week=Math.ceil(day/7);
-  const {job,charter,fee}=postings[(week-1)%postings.length]!;
+  const {job,charter,fee}=weeklyPosting(week);
   const turn=Math.floor((week-1)/postings.length);
   const key="commissions/1/"+seed+"/"+job;
   const region=regionV1(seed);

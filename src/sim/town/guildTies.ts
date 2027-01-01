@@ -1,6 +1,6 @@
 import {note} from "../chronicle";
 import type {Hero} from "../hero";
-import {commission} from "./commissionBoard";
+import {commission,weeklyPosting} from "./commissionBoard";
 import {fieldCharter,fieldPosting,partners} from "./fieldBoard";
 import {listWords,news} from "./internal";
 import type {Dispatch} from "./overland";
@@ -27,6 +27,26 @@ export function relationship(score:number){
 export function standing(before:Standing,kind:Event){
   const score=Math.max(-3,Math.min(3,before.score+change[kind]));
   return {score,aid:kind==="rescue"||kind!=="saved"&&before.aid};
+}
+
+function tripEvent(a:Dispatch){
+  if(a.field&&a.team)return {id:a.field.guild,kind:a.team.kind};
+  if(a.commission)return {id:weeklyPosting(a.commission.week).charter,
+    kind:a.commission.mode==="share"?"shared" as const:"outbid" as const};
+}
+
+// Forecast only. Eligibility and today's bid still use earned standing.
+export function guildPreview(t:TownState,trip:Dispatch,earlier:Dispatch[]){
+  const event=tripEvent(trip);
+  if(!event)return;
+  let prior:Standing=tie(t,event.id),pending=0;
+  for(const a of earlier){
+    const other=tripEvent(a);
+    if(other?.id!==event.id)continue;
+    prior=standing(prior,other.kind);
+    pending++;
+  }
+  return {pending,after:standing(prior,event.kind)};
 }
 
 function remember(t:TownState,id:Charter,kind:Event,crew:string[],names:string[],text:string,survivor?:Hero){
@@ -59,14 +79,16 @@ export function saveFriend(t:TownState,id:Charter,hero:Hero,floor:number){
 // Only completed trips change standing. The people on the road get the credit,
 // even if someone else is selected in the expedition draft by their return.
 export function creditTrip(t:TownState,a:Dispatch){
-  if(a.field&&a.team){
-    const {guild}=a.field;
-    if(a.team.kind==="rescue")earnFavour(t,guild,a.crew,a.names,a.place);
-    else remember(t,guild,"joint",a.crew,a.names,listWords(a.names)+" worked with "+a.team.scout+" at "+a.place+".");
+  const event=tripEvent(a);
+  if(!event)return;
+  const {id,kind}=event;
+  if(a.team){
+    if(kind==="rescue")earnFavour(t,id,a.crew,a.names,a.place);
+    else remember(t,id,kind,a.crew,a.names,listWords(a.names)+" worked with "+a.team.scout+" at "+a.place+".");
   }else if(a.commission){
     const {rival,title}=commission(t.regionSeed,a.left);
-    const shared=a.commission.mode==="share";
-    remember(t,rival.id,shared?"shared":"outbid",a.crew,a.names,
+    const shared=kind==="shared";
+    remember(t,id,kind,a.crew,a.names,
       listWords(a.names)+(shared?" shared “":" won “")+title+"” at "+a.place+(shared?" with ":" ahead of ")+rival.name+".");
   }
 }

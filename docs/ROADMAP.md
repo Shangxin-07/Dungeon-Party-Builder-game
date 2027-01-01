@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.195** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.200** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.196–200.** Test alliances, trade disputes and long-term regional stability. Check recovery from crises and respect the outcome of Mend. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.201–205.** Introduce regional sites with distinct objectives. Offer useful work beyond killing monsters. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -101,7 +101,7 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 166–170 | **Complete** · [A favour returned](M14.170.md) adds friendships, rival bids, scout rescues, joint expeditions and visiting medics. | Three maps kept the two crews’ credit separate across reloads. A medic can save one reachable survivor even with nobody fit at home. |
 | 171–175 | **Complete** · [What the neighbours built](M14.175.md) follows three independent careers and five villages through promotions and local projects. | Six paired years kept the same guild careers. Helping brought 68 of 78 shared projects forward and opened six more. |
 
-### M14.176–200 · Politics, trade and consequences · In progress
+### M14.176–200 · Politics, trade and consequences · Complete
 
 | M14 | Work | Check |
 |---|---|---|
@@ -109,7 +109,7 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 181–185 | **Complete** · [The missing wagon](M14.185.md) adds prepaid village caravans, carrier disputes and temporary shortages. | In 30 comparisons, a delayed food wagon raised the potion price from 28 to 31 gold against the control. Waiting cost Wren three teaching shifts. Tavish kept guarding. |
 | 186–190 | **Complete** · [Who pays for the lamp oil?](M14.190.md) adds a town council, three competing local laws, a free refusal and six hearings. | Across 30 trials, 11 shifts doubled tips under the workers’ law. Shared supplies reduced the final potion price from 29 to 26 gold. Declining matched taking no action. |
 | 191–195 | **Complete** · [The seed jar](M14.195.md) adds 24 village appeals, competing hero advice and letters about what happened next. | In 24 comparisons, gold and supplies changed local trust, reputation and project dates. Two years after each ending, all 47 replies per run had arrived. Mend stayed peaceful. |
-| 196–200 | Test alliances, trade disputes and long-term regional stability. | Check recovery from crises and respect the outcome of Mend. |
+| 196–200 | **Complete** · [Who gets home first?](M14.200.md) checks alliances, disputed wagons and long-term recovery. Fixes standing previews, payroll cover, road income and food accounts. | All 740 agreements settled across 15 five-year runs. Mend stayed peaceful. All nine small Bind guilds ran out of gold. Retest upkeep and repairs with veteran defenders before changing prices. |
 
 ### M14.201–225 · Adventures and alternative campaigns
 
