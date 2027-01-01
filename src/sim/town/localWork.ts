@@ -1,3 +1,4 @@
+import {currentTerm,rates} from "./bylaws";
 import {seeCivilian} from "./social";
 import {workingAim} from "./ambitions";
 import {recordMiss,workHold} from "./trade";
@@ -85,33 +86,60 @@ export function localOrder(town:TownState,home:string,hero?:string,job=0){
   return t;
 }
 
+// The hearing and the nightly payroll use the same checks. Recheck each
+// evening because crews can depart, owners move and delayed wagons arrive.
+function* assignments(t:TownState){
+  if(!t.businesses?.some(b=>b.order))return;
+  const {ready,eligible}=workerIndex(t);
+  for(const {shop,active,owner} of businesses(t,true)){
+    if(!shop.order||shop.last?.day===t.day)continue;
+    const {hero,job}=shop.order;
+    const h=ready.get(hero);
+    const hold=workHold(t,jobs[job]!.demand);
+    const available=!!(active&&owner&&h&&eligible(h,shop.home,job));
+    yield {shop,owner,h,job,hold,available};
+  }
+}
+
+export function councilAssignments(t:TownState){
+  return Array.from(assignments(t),({shop,owner,h,job,hold,available})=>{
+    const worker=h??t.roster.find(hero=>hero.id===shop.order!.hero);
+    const status=!available?"Unavailable":hold?"Waiting for "+hold.agreement.quote.village+
+      " until day "+hold.dispute.release:"Ready";
+    return {home:shop.home,hero:shop.order!.hero,worker:worker?.name??"Former hero",
+      owner:owner?.name??"Closed business",job:jobs[job]!.name,sector:jobs[job]!.demand,
+      fee:worker?fee(worker,job):0,status};
+  });
+}
+
 // Resolve after departures, before retainers. An outside customer funds
 // each completed order. No advance, debt or back pay for missed shifts.
 export function workDay(t:TownState){
-  if(!t.businesses?.some(b=>b.order))return;
-  const {ready,eligible}=workerIndex(t);
-  for(const {shop,active} of businesses(t,true)){
-    if(!active||!shop.order||shop.last?.day===t.day)continue;
-    const {hero,job}=shop.order;
-    const h=ready.get(hero);
-    if(!h||!eligible(h,shop.home,job))continue;
-    const amount=fee(h,job);
-    const hold=workHold(t,jobs[job]!.demand);
+  if(!t.businesses?.length)return;
+  const term=currentTerm(t);
+  const law=rates(term?.choice);
+  for(const {shop,owner,h,job,hold,available} of assignments(t)){
+    if(!available||!h||!owner)continue;
+    const base=fee(h,job);
+    const amount=base-law.cut;
     if(hold){
       recordMiss(hold.dispute,{day:t.day,home:shop.home,worker:h.name,job:jobs[job]!.name,fee:amount});
       continue;
     }
     const row=economyDay(t);
-    const invoice=amount+4;
-    row.orders+=invoice;
-    shop.till+=invoice;
-    shop.till-=amount;
+    // The customer always pays the same invoice. The till keeps one gold.
+    row.orders+=base+4;
+    shop.till++;
     book(t,"localWork",amount);
-    shop.till-=3;
-    shop.savings+=2;
-    credit(t,h,1);
-    row.tips++;
-    jobDemand(t,jobs[job]!.demand);
+    shop.savings+=law.savings;
+    credit(t,h,law.tip);
+    row.tips+=law.tip;
+    if(law.supplies)row.supplies=(row.supplies??0)+law.supplies;
+    jobDemand(t,jobs[job]!.demand,law.demand);
+    if(term&&term.choice!=="decline"){
+      term.shifts.push({day:t.day,home:shop.home,hero:h.id,owner:owner.name,worker:h.name,
+        fee:base,job:jobs[job]!.name,sector:jobs[job]!.demand});
+    }
     seeCivilian(t,h,shop.owner,jobs[job]!.name+" at "+t.homes![shop.home]!.address);
     workingAim(t,h,"business","I took a commission at "+t.homes![shop.home]!.address+" for the "+jobs[job]!.client.toLowerCase()+".");
     shop.shifts++;
