@@ -1,0 +1,8 @@
+.trade-agreements summary,.trade-agreements .btn,.trade-agreements .cover-option {min-height:44px}
+.trade-agreements .btn {margin:.25rem 0;max-width:100%;white-space:normal}
+.trade-agreements select.btn {display:block;width:100%;font:inherit}
+.trade-agreements .cover-option {display:flex;align-items:center;gap:.5rem;cursor:pointer}
+.trade-agreements .trade-wagon,.trade-agreements .trade-dispute {margin:.5rem 0;padding:.5rem .7rem;border-left:3px solid #a4def1;background:#142335}
+.trade-agreements .trade-dispute {border-color:#d58a51}
+.trade-agreements .trade-history {margin-top:.8rem;border-top:1px solid var(--border);padding-top:.5rem}
+.trade-agreements p {margin:.35rem 0}
