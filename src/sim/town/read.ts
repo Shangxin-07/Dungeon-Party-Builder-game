@@ -224,13 +224,14 @@ export const retainerBill = (ix: Index, town: TownState) => {
   return town.roster.reduce((s, h) => s + (away.has(h.id) ? 0 : retainer(ix, h)), 0);
 };
 
-/** Gold the guild owes its heroes for shares it couldn't pay yet. */
-export const fullRetainers=(ix:Index,t:TownState)=>retainerBill(ix,{...t,outings:[]});
+/** Budget as if both dungeon and overland crews were back at home. */
+export const fullRetainers=(ix:Index,t:TownState)=>t.camp?0:t.roster.reduce((s,h)=>s+retainer(ix,h),0);
 
 export function payReserve(ix:Index,t:TownState,nights=1,allHome=false){
   return owedTotal(t)+nights*(allHome?fullRetainers(ix,t):retainerBill(ix,t));
 }
 
+/** Gold the guild owes its heroes for shares it couldn't pay yet. */
 export const owedTotal = (town: TownState) => town.roster.reduce((s, h) => s + (h.owed ?? 0), 0);
 
 /** Whether a building is up and working (built and not damaged). */

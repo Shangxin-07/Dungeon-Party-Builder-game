@@ -7,12 +7,13 @@ import "./delegation.css";
 
 export function SpendingForecast({town,orders,draft=false}:{town:TownState;orders?:Orders;draft?:boolean}){
   const nights=useMemo(()=>spendingForecast(ix,town,orders),[town,orders]);
-  const sum=(key:"receipt"|"income"|"charter"|"wages"|"arrears"|"fees"|"repairs"|"workshops"|"supplies")=>nights.reduce((s,n)=>s+n[key],0);
+  const sum=(key:"receipt"|"income"|"charter"|"road"|"wages"|"arrears"|"fees"|"repairs"|"workshops"|"supplies")=>nights.reduce((s,n)=>s+n[key],0);
   const missed=nights.find(n=>n.short);
   return <section className="spending-forecast" aria-label="Seven-night forecast">
     <h3>Next seven nights{draft?" · Draft":""}</h3>
     <strong>{town.gold} gold now → {nights.at(-1)!.balance} on day {town.day+7}</strong>
     {sum("income")>0&&<p>Expected household fees +{sum("income")} gold if workers remain available.</p>}
+    {sum("road")>0&&<p>Overland returns +{sum("road")} gold including cargo reimbursement, after crew shares.</p>}
     {sum("charter")>0&&<p>Town contract +{sum("charter")} gold at projected staffing.</p>}
     {sum("receipt")>0&&<p>Guaranteed contract receipts +{sum("receipt")} gold. Any upside is excluded.</p>}
     <p>Wages due {sum("wages")} · Arrears paid {sum("arrears")} · Upkeep paid {sum("fees")}</p>
@@ -23,6 +24,7 @@ export function SpendingForecast({town,orders,draft=false}:{town:TownState;order
       {nights.map(n=><div key={n.day}>
         <strong>Night {n.day} → Day {n.day+1} · {n.balance} gold left</strong>
         {n.income>0&&<div>Household fees +{n.income}</div>}
+        {n.road>0&&<div>Overland returns after shares +{n.road}</div>}
         {n.charter>0&&<div>Town contract +{n.charter}</div>}
         {n.receipt>0&&<div>Minimum contract payment +{n.receipt}</div>}
         <div>Wages due {n.wages} · Arrears paid {n.arrears} · Upkeep {n.fees}{n.due>n.fees&&" ("+(n.due-n.fees)+" waived)"}</div>

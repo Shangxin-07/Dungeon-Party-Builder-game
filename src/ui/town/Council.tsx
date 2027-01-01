@@ -2,7 +2,7 @@ import { Action } from "../Controls";
 import {Recovery} from "./Recovery";
 import {askConfirm} from "../Confirm";
 import {quietWeek,tradeOffer,placeTrade,pendingTrade,heldItem,collectItem,reservationOffer,reserveItem} from "../../sim/town/services";
-import {retainerBill,owedTotal} from "../../sim/town/read";
+import {fullRetainers,owedTotal} from "../../sim/town/read";
 import {describeItem} from "./shared";
 import {gearScore} from "../../sim/town/gear";
 import type {TownState} from "../../sim/town/state";
@@ -99,7 +99,7 @@ export function Watch({town:t,act}:Props){
 function Comparison({town:t,item,price}:{town:TownState;item:string;price:number}){
   const def=ix.item(item);
   const slot=def.slot==="armor"?"armor":"weapon";
-  const bill=retainerBill(ix,{...t,outings:[]});
+  const bill=fullRetainers(ix,t);
   const left=t.gold-price-owedTotal(t);
   return <>
     <div>{describeItem(def)} · {left<0?"Short by "+(-left)+" gold including arrears":

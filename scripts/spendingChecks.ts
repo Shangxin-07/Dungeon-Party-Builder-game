@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {retail,marketMorning} from "../src/sim/town/demand";
 import {timeFixture} from "./timeFixture";
 import assert from "node:assert/strict";
@@ -14,6 +15,21 @@ import {exportSave} from "../src/sim/save";
 export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>){
   const peaceful=timeFixture("mended");
   await page.setViewportSize({width:320,height:640});
+  // Upgrade a real v78 save with a relief pledge and a food delivery in transit.
+  await load(readFileSync(new URL("../src/sim/fixtures/saves/v78.json",import.meta.url),"utf8"));
+  await page.locator(".town-links").getByText("Accounts",{exact:true}).tap();
+  const books=page.locator("#accounts-body");
+  await books.getByText(/With everyone home · 4 gold a night/).waitFor();
+  await books.getByText("Town economy · weekly reconciliation",{exact:true}).tap();
+  await books.getByText("Sent to village relief · 8 food",{exact:true}).waitFor();
+  await books.getByText("Overland deliveries · 10 food",{exact:true}).waitFor();
+  await books.getByText("Gold and food reconcile",{exact:true}).waitFor();
+  await books.getByText(/Overland returns \+44 gold/).waitFor();
+  await books.getByText("Nightly breakdown",{exact:true}).tap();
+  await books.getByText("Overland returns after shares +44",{exact:true}).waitFor();
+  assert(await books.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+  console.log("Upgraded food accounts, payroll cover and overland receipts passed at 320");
+
   await load(exportSave(peaceful,new Date(0)));
   await page.locator(".town-links").getByText("Accounts",{exact:true}).tap();
   const shops=page.locator("#accounts-body details").filter({has:page.locator("summary").filter({hasText:"Household businesses"})}).last();

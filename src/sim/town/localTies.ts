@@ -67,11 +67,8 @@ export function consistentReturn(t:TownState,a:Dispatch){
     h.crew.every((id,i)=>id===a.crew[i]&&h.names[i]===a.names[i])&&(!a.local||a.outcome.endsWith(h.text));
 }
 
-export function localPreview(t:TownState,v:Village,a:Dispatch){
+export function localPreview(t:TownState,v:Village,a:Dispatch,earlier:Dispatch[]){
   const before=localTie(t,v.site.id);
-  // Existing crews can be heading for different sites near the same
-  // village. Settle earlier returns in order, including ties on the day.
-  const earlier=(t.overland?.active??[]).filter(other=>other.back<=a.back).sort((x,y)=>x.back-y.back);
   let prior:Scores=before;
   if(earlier.length){
     const {sites}=regionV1(t.regionSeed);

@@ -4,7 +4,7 @@ import {useMemo,useState} from "react";
 import {currentDecision,type Proposal} from "../../sim/town/commission";
 import {commission} from "../../sim/town/commissionBoard";
 import {fieldPosting} from "../../sim/town/fieldBoard";
-import {relationship,standing,tie} from "../../sim/town/guildTies";
+import {relationship,tie} from "../../sim/town/guildTies";
 import {accepts,assignments,dispatchOverland,jobTitle,previewOverland,roadStatus,type Assignment,type Dispatch} from "../../sim/town/overland";
 import {regionV1} from "../../sim/town/region";
 import type {TownState} from "../../sim/town";
@@ -88,7 +88,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   const plan=requests&&extra?.index===localTie(town,destination).count?extra:undefined;
   const order=field?{job:f.job,destination:f.destination,avoidFords,field:{week:f.week,guild:f.guild.id}}:
     proposal?{job:p.job,destination:p.destination,avoidFords,commission:proposal}:{job,destination,avoidFords,local:plan};
-  const {trip:a,decision,support,local,shares,block,defence,held,wait}=previewOverland(ix,town,order);
+  const {trip:a,decision,support,local,guild,shares,block,defence,held,wait}=previewOverland(ix,town,order);
   const spec=assignments[a.job];
   const losing=decision?.result==="lost";
   const sharing=proposal?.mode==="share";
@@ -96,12 +96,13 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   const partnership=p.job==="escort"?"One hero can lead this escort.":p.job==="medicine"?
     "They provide the bandages. No cargo repayment.":"Your survey takes one day on site.";
   const rescued=field&&!rescue&&link.history.find(h=>h.kind==="rescue");
-  const after=field?standing(link,f.kind):proposal&&!losing?standing(rival,sharing?"shared":"outbid"):undefined;
+  const after=guild?.after;
   const effect=field?(rescue?"Bring the scout home for +2 standing and one rescue favour. Only one favour can be held per guild.":
     "Finish together for +1 standing. Each guild feeds its own crew."):
     sharing?"Sharing earns +1 standing on return.":proposal&&!losing?"Winning costs 1 standing on return.":"";
   const result=after?"On return · "+relationship(after.score)+" ("+after.score+")"+
-    (after.aid?(after.score>=2?" · Favour ready":" · Favour held until +2"):""):"";
+    (after.aid?(after.score>=2?" · Favour ready":" · Favour held until +2"):"")+
+    (guild?.pending?" · Includes earlier returns for this guild.":""):"";
   const margin=a.fee-shares-a.expenses;
   const warning=[
     wait&&"Route closures add "+wait+(wait===1?" day":" days")+" and "+wait*a.crew.length+" gold in provisions.",

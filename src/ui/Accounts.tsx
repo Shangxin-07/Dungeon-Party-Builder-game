@@ -111,6 +111,7 @@ export function Accounts({ town,act }: { town: TownState;act?:Act }) {
               <p>Pay and local trade move gold between these accounts. Each transfer cancels out.</p>
               <div>Food · {week.opening.food} → {town.folk.food}. Grew {week.grown}, bought {week.bought}, received {week.donated}, ate {week.eaten}, lost {week.overflow} to overflow.</div>
               {!!week.sent&&<div>Sent to village relief · {week.sent} food</div>}
+              {!!week.shipped&&<div>Overland deliveries · {week.shipped} food</div>}
               {!!week.short&&<p className="warn">Unmet food demand · {week.short}</p>}
               <p>Completed workshop jobs · {week.used} inputs used, {week.made} goods made including intermediate parts.</p>
               <strong className={week.reconciled?"good":"warn"}>{week.reconciled?"Gold and food reconcile":"Check the ledger · balances differ"}</strong>
