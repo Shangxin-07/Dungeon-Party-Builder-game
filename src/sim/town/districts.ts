@@ -25,10 +25,10 @@ export function foodCapacity(ix:Index,t:TownState){
   return ix.lib.townsfolk.foodStore+(builtSite(t,"district:grain")?40:0);
 }
 
-export function receiveFood(ix:Index,t:TownState,amount:number){
+export function receiveFood(ix:Index,t:TownState,amount:number,source:"donated"|"bought"="donated"){
   const row=economyDay(t);
   const total=t.folk.food+amount;
-  row.donated+=amount;
+  row[source]+=amount;
   t.folk.food=Math.min(foodCapacity(ix,t),total);
   row.overflow+=total-t.folk.food;
 }

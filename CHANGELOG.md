@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.181–185 · The missing wagon
+
+- After Mend or Bind, open Market → Trade agreements. Choose a village and prepay for two wagons of food, iron ore, planks or glowcaps. Check the route, arrival dates and space in your food stores before signing.
+- A good local reference cuts the freight bill. If a driver plans to claim extra expenses, you can buy cover for 4 gold or deal with the delay when it happens.
+- A missing wagon can raise prices and interrupt household work. See who’s waiting in Accounts. Teaching might stop while your guards keep earning.
+- Split the bill for 6 gold, insist on the agreed fee or wait for the carrier to settle. Assignments resume when the wagon arrives. Review missed shifts, lost fees and deliveries in your last four agreements.
+
 ## M14.176–180 · Who will vouch for you?
 
 - Under Guild → Prepare expedition → Overland, open Extra work on an ordinary village trip. Head straight home, spare a day for one resident, or stay two days and help both. Check the return date, provisions and fatigue before sending anyone.

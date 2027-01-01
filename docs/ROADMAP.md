@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.180** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.185** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.181–185.** Add trade agreements, caravans, shortages and disputes. Trace a disrupted shipment through prices and employment. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.186–190.** Introduce councils, local laws and competing interests. Explain costs, affected people and the option to decline. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -106,7 +106,7 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | M14 | Work | Check |
 |---|---|---|
 | 176–180 | **Complete** · [Who will vouch for you?](M14.180.md) adds village requests, personal trust, local reputation and influence on bids. | In 12 trials the second crew’s bid changed with the first crew’s choices. Highwick broke a tie, Crowstead lost a lead and Fallowstead stayed out of reach. |
-| 181–185 | Add trade agreements, caravans, shortages and disputes. | Trace a disrupted shipment through prices and employment. |
+| 181–185 | **Complete** · [The missing wagon](M14.185.md) adds prepaid village caravans, carrier disputes and temporary shortages. | In 30 comparisons, a delayed food wagon raised the potion price from 28 to 31 gold against the control. Waiting cost Wren three teaching shifts. Tavish kept guarding. |
 | 186–190 | Introduce councils, local laws and competing interests. | Explain costs, affected people and the option to decline. |
 | 191–195 | Offer responses to famine, refugees, conflict and requests for aid. | Let Good, Neutral and Evil heroes disagree in their own voices. |
 | 196–200 | Test alliances, trade disputes and long-term regional stability. | Check recovery from crises and respect the outcome of Mend. |

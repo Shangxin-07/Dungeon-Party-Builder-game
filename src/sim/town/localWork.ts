@@ -1,5 +1,6 @@
 import {seeCivilian} from "./social";
 import {workingAim} from "./ambitions";
+import {recordMiss,workHold} from "./trade";
 import {jobDemand} from "./demand";
 import type {Hero} from "../hero";
 import {residents} from "./civilians";
@@ -95,6 +96,11 @@ export function workDay(t:TownState){
     const h=ready.get(hero);
     if(!h||!eligible(h,shop.home,job))continue;
     const amount=fee(h,job);
+    const hold=workHold(t,jobs[job]!.demand);
+    if(hold){
+      recordMiss(hold.dispute,{day:t.day,home:shop.home,worker:h.name,job:jobs[job]!.name,fee:amount});
+      continue;
+    }
     const row=economyDay(t);
     const invoice=amount+4;
     row.orders+=invoice;

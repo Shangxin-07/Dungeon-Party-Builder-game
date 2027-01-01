@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
-import {autoStart,newTown} from "../src/sim/town";
+import {campaignNames} from "../src/content/names";
+import {localOrder,businesses} from "../src/sim/town/localWork";
+import {signTrade} from "../src/sim/town/trade";
+import {tradeQuote} from "../src/sim/town/tradeRoute";
+import {autoStart,newTown,rest} from "../src/sim/town";
 import {exportSave} from "../src/sim/save";
 
 export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>){
@@ -39,6 +43,42 @@ export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>)
   assert.match(await market.getByRole("status").innerText(),new RegExp((peaceful.gold-6)+" gold remaining"));
   assert.match(await market.innerText(),/Today · bought 1, supplied 0/);
   assert(await market.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+  const start=timeFixture("mended");
+  await load(exportSave(start,new Date(0)));
+  const openMarket=page.locator(".town-links").getByText("Market",{exact:true});
+  await openMarket.tap();
+  const deals=market.locator(".trade-agreements");
+  await deals.locator(":scope > summary").tap();
+  await deals.getByRole("combobox",{name:/Village/}).selectOption("village-4");
+  const cover=deals.getByRole("checkbox",{name:/Add cover/});
+  await cover.check();
+  await deals.getByText("Una · Highwick · 39 gold upfront",{exact:true}).waitFor();
+  await cover.uncheck();
+  await deals.getByRole("button",{name:"Review agreement"}).tap();
+  const confirm=page.locator(".confirm-box");
+  await confirm.getByRole("button",{name:"Sign agreement"}).tap();
+  await deals.getByText(/Next caravan due day 294/).waitFor();
+
+  let order=rest(ix,signTrade(ix,start,tradeQuote(ix,start,"village-4")),campaignNames);
+  order=localOrder(order,businesses(order)[0]!.shop.home,order.roster[1]!.id,3);
+  const held=rest(ix,order,campaignNames);
+  await load(exportSave(held,new Date(0)));
+  await page.locator(".town-links").getByText("Accounts",{exact:true}).tap();
+  await shops.locator("summary").first().tap();
+  await shop.locator("summary").tap();
+  await shop.getByText(/Waiting for Supplies from Highwick/).first().waitFor();
+  await page.locator(".destinations").getByText("Town",{exact:true}).tap();
+  await openMarket.tap();
+  await deals.locator(":scope > summary").tap();
+  const dispute=deals.locator(".trade-dispute");
+  await dispute.getByText(/Supplies prices \+15 percentage points/).waitFor();
+  await dispute.getByRole("button",{name:/Split the cost/}).tap();
+  await confirm.getByRole("button",{name:"Pay 6 gold"}).tap();
+  await dispute.getByText("Delayed until day 295",{exact:true}).waitFor();
+  assert.equal(await dispute.getByRole("button").count(),0);
+  assert(await market.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+  console.log("Market quote, cover, household delay and carrier settlement passed at 320");
+
   const t=autoStart(ix,newTown(ix,heroNames,4));
   t.gold=500;
   t.stash=[];

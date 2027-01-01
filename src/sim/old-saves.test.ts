@@ -32,8 +32,8 @@ describe("saves from earlier versions", () => {
     expect(t.roster.map((h) => h.id)).toEqual(old.roster.map((h: { id: string }) => h.id));
     expect(t.day).toBe(old.day);
     expect(t.gold).toBe(old.gold);
-    // Floors added since (M6.21: floors 4 and 5) are there, as a new game starts them.
-    expect(t.dungeon.floors).toHaveLength(library.hearts[0]!.floor);
+    // Add the starting floors to early saves. Keep later campaigns’ unlocked floors.
+    expect(t.dungeon.floors).toHaveLength(Math.max(library.hearts[0]!.floor, old.dungeon?.floors?.length ?? 0));
     // Every hero has the fields today's game expects.
     for (const h of t.roster) {
       expect(Array.isArray(h.injuries)).toBe(true);
@@ -110,4 +110,17 @@ it("keeps delegated limits, a chosen leader, retreat orders and memories across 
   expect(restored.delegation).toEqual(old.delegation);
   expect(restored.parties).toEqual(old.parties);
   expect(restored.records[leader]!.diary).toEqual(old.records[leader].diary);
+});
+
+it("keeps the v75 post-chapter jobs and local references without creating a trade debt", () => {
+  const text = readFileSync(join(dir, "v75.json"), "utf8");
+  const old = JSON.parse(text).town;
+  const upgraded = importSave(ix, text);
+  const t = importSave(ix, exportSave(upgraded, new Date(0)));
+  expect(t.dungeon.floors).toEqual(old.dungeon.floors);
+  expect(t.localTies).toEqual(old.localTies);
+  expect(t.businesses).toEqual(old.businesses);
+  expect(t.economy).toEqual(old.economy);
+  expect(t.trade).toBeUndefined();
+  expect(rest(ix, t, heroNames).businesses?.[0]?.shifts).toBe(old.businesses[0].shifts + 1);
 });

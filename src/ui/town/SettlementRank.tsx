@@ -1,9 +1,10 @@
+import {workHold} from "../../sim/town/trade";
 import {CivicPlots} from "./CivicPlots";
 import {WorkSites} from "./WorkSites";
 import {Neighbourhoods} from "./Neighbourhoods";
 import type {TownState} from "../../sim/town";
 import {census,grantLand,landPlan} from "../../sim/town/expansion";
-import {businesses,workerIndex} from "../../sim/town/localWork";
+import {businesses,jobs,workerIndex} from "../../sim/town/localWork";
 import {accounts} from "../../sim/town/accounts";
 import {ix} from "../game";
 import type {Act} from "./shared";
@@ -14,7 +15,7 @@ export function SettlementRank({town,act}:{town:TownState;act:Act}){
   const {ready,eligible}=workerIndex(town);
   const staffed=businesses(town,true).filter(({shop,active})=>{
     const h=shop.order&&ready.get(shop.order.hero);
-    return active&&shop.order&&h&&eligible(h,shop.home,shop.order.job);
+    return active&&shop.order&&h&&!workHold(town,jobs[shop.order.job]!.demand)&&eligible(h,shop.home,shop.order.job);
   }).length;
   const {nights,full,owed}=accounts(ix,town,7);
   return <details className="guild-plan">

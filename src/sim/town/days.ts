@@ -6,6 +6,7 @@ import {relationshipDay} from "./relationships";
 import {hasCivic} from "./civic";
 import {landNight,rankNews} from "./expansion";
 import {settleVenture} from "./ventures";
+import {tradeMorning} from "./trade";
 import {marketMorning} from "./demand";
 import {charterQuote} from "./charter";
 import {workDay} from "./localWork";
@@ -625,6 +626,7 @@ export function endOfDay(ix: Index, t: TownState, away: ReadonlySet<string>, obs
   marketMorning(t);
   t.day += 1;
   economyDay(t);
+  tradeMorning(ix,t);
   reservationMorning(ix,t);
   buildersWork(ix, t, away);
   workPosts(ix, t, away);

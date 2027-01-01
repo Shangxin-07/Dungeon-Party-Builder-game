@@ -1,4 +1,5 @@
 import {eveningPay} from "./days";
+import {tradeMorning} from "./trade";
 import {marketMorning} from "./demand";
 import type {Index} from "../library";
 import type {TownState} from "./state";
@@ -25,6 +26,7 @@ export function spendingForecast(ix:Index,town:TownState,orders?:Orders){
     const fees=afterPay-t.gold;
     marketMorning(t);
     t.day++;
+    tradeMorning(ix,t);
     workshopDay(ix,t,awaySet(t));
     // Overdue parties have no reliable return date.
     t.outings=t.outings.filter(o=>o.expected!==t.day);

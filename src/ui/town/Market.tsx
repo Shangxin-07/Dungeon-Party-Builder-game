@@ -1,3 +1,4 @@
+import {Caravans} from "./Caravans";
 import {sector,sectors,priceChange} from "../../sim/town/demand";
 import {StoredHistory} from "./ItemHistory";
 import {blockedByWill,historyKey} from "../../sim/town/itemHistory";
@@ -37,6 +38,7 @@ function MarketReport({town}:{town:TownState}){
       const change=(row?.pressure??0)*5;
       return <p key={key}><strong>{key} · {change>0?"Shortage +"+change+"%":change<0?"Surplus "+change+"%":"Balanced"}</strong>
         {row&&<><br/>At opening · carried {row.carry}, bought {row.bought}, work {row.work}, supplied {row.sold}
+          {row.freight!==undefined&&<> · Caravans {row.freight>0?"+":""}{row.freight*5} percentage points</>}
           <br/>Today · bought {row.today.bought}, supplied {row.today.sold}</>}
       </p>;
     })}
@@ -81,7 +83,7 @@ export function Market({ town, act }: { town: TownState; act: Act }) {
       </p>
       {!town.camp && !!town.buildings.blacksmith && !town.damaged.includes("blacksmith") &&
         <button className="link" onClick={() => showFold("workshops", "reforge")}>Reforge, repair or enchant at the Blacksmith</button>}
-      {town.afterStone?.finish&&<MarketReport town={town}/>}
+      {town.afterStone?.finish&&<><Caravans town={town} act={act}/><MarketReport town={town}/></>}
       <p ref={balance} role="status" aria-atomic="true" tabIndex={-1}>
         Market · {town.gold} gold remaining · {town.stash.length} {town.stash.length === 1 ? "item" : "items"} in store
       </p>
