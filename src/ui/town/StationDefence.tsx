@@ -9,7 +9,7 @@ import type {Act} from "./shared";
 export function StationDefence({town,act}:{town:TownState;act:Act}){
   const f=town.foothold!;
   const open=stationRoute(ix,town).active;
-  const {raid,watch,relief,attack,defence,names,blocked,needed}=stationPlan(ix,town);
+  const {raid,watch,militia,relief,attack,defence,names,blocked,needed}=stationPlan(ix,town);
   function button(id:StationOrder,label:string){
     const why=blocked[id];
     return <div><button className="btn" disabled={!!why||!!town.closed} onClick={async()=>{
@@ -19,6 +19,7 @@ export function StationDefence({town,act}:{town:TownState;act:Act}){
       act(t=>t===town?stationOrder(ix,t,id):t);
     }}>{label}</button>{why&&<p className="small">{why}</p>}</div>;
   }
+  if(town.dungeon.hearts.emberstone?.way?.id==="mended"&&!f.cut&&!f.evacuated&&!raid)return null;
   return <details className="landing-defence" open={!!(raid||f.cut||f.evacuated)}>
     <summary>Landing defence · {f.cut?"Supply line cut":raid?"Raid on night "+raid.due:f.evacuated?"Evacuated":defence+" defence"}</summary>
     {raid&&<><p className={attack>defence?"warn":"good"}>Floor {raid.floor} · {attack} attack against {defence} defence on night {raid.due}</p>
@@ -32,7 +33,7 @@ export function StationDefence({town,act}:{town:TownState;act:Act}){
     {f.cut?<><p>{names.length?names.join(", ")+(names.length===1?" needs":" need")+" an escort. ":""}Complete a trip to floor 5 or deeper to restore the line{names.length?" and bring them to town":""}. Retreats don’t count. Freight waits safely.</p>
       <button className="btn" onClick={()=>showFold("party","party-heading")}>Prepare expedition</button>
       {!names.length&&button("repair","Repair from town · 2 planks and 1 set of iron bands")}</>:
-      <><p className="small">Landing 2 · store +{f.storeLevel??0} · watch +{watch} · relief +{relief}. Raiders can gather after eight nights without a patrol on floor 5 or through an open or broken gateway from floor 6.</p>
+      <><p className="small">Landing 2 · store +{f.storeLevel??0} · watch +{watch} · barracks +{militia} · relief +{relief}. A staffed watch gains 2 with open barracks. Holding with a watch keeps the landing clear for 28 nights. Raiders can gather after eight nights without a patrol on floor 5 or through an open or broken gateway from floor 6.</p>
       {f.evacuated?button("return","Return to the foothold"):button("evacuate","Evacuate to town")}</>}
     {f.incident&&<p>Day {f.incident.day} · {f.incident.text}</p>}
   </details>;

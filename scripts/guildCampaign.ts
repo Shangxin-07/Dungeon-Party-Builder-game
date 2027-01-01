@@ -17,7 +17,7 @@ function advance(t:TownState,day:number){
   while(t.day<day){
     const due=t.overland?.active.find(a=>a.back===t.day+1);
     t=reload(rest(ix,t,heroNames));
-    assert.equal(cash(t,"roadFees"),due?.fee??0);
+    assert.equal(cash(t,"roadFees"),(due?.fee??0)+(due?.allowance??0));
   }
   return t;
 }

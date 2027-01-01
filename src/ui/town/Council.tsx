@@ -2,7 +2,7 @@ import { Action } from "../Controls";
 import {Recovery} from "./Recovery";
 import {askConfirm} from "../Confirm";
 import {quietWeek,tradeOffer,placeTrade,pendingTrade,heldItem,collectItem,reservationOffer,reserveItem} from "../../sim/town/services";
-import {fullRetainers,owedTotal} from "../../sim/town/read";
+import {forecast,fullRetainers,owedTotal} from "../../sim/town/read";
 import {describeItem} from "./shared";
 import {gearScore} from "../../sim/town/gear";
 import type {TownState} from "../../sim/town/state";
@@ -28,6 +28,7 @@ export function Watch({town:t,act}:Props){
   const when=m.due-d.days;
   const power=projectedBand(ix,d,m);
   const total=power?power+shaftRisk(t):0;
+  const outlook=t.outings.length?forecast(ix,t)[when]:undefined;
   const parts=defenceParts(ix,t,away,m.due);
   const braced=!!parts.brace;
   const watch=t.precautions?.due===m.due && t.precautions.kind!=="brace";
@@ -73,6 +74,11 @@ export function Watch({town:t,act}:Props){
       </div>
     </div>
     {damageRisk&&<div className="wall-damage">A breach of 6 or more can damage a building even if you win.</div>}
+    <p>Projected strength before further patrols. {m.firstEstimate&&m.firstEstimate.strength!==total&&
+      <>Day {m.firstEstimate.day} estimate {m.firstEstimate.strength} → {total} now. </>}
+      {outlook?.estimate!==undefined&&<>About {outlook.estimate} if crews match recent trips. </>}
+      {m.allies&&<>Patrol floor {m.allies} or block its route to cut off reinforcements. </>}
+      Kills, gateway orders and the cage can change the attack.</p>
     {m.cutOff && <p>Reinforcements from {ix.floor(m.cutOff).name} cut off.</p>}
     <details onToggle={e=>setReview(e.currentTarget.open)}>
       <summary>{home.length} {home.length===1?"fit defender":"fit defenders"} · {braced&&watch?"Both preparations in place":braced||watch?"One preparation left":"You can use both preparations"} · Review defence</summary>

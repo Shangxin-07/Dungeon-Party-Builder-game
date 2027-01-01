@@ -33,8 +33,8 @@ function record(t: TownState) {
     heroes: t.roster.length, wall:t.wallRecord,
     deepest: Math.max(0, ...Object.values(t.records).map(r => r.deepest),
       ...t.memorial.map(m => m.record.deepest)),
-    service:t.settlement?.retired.map(({hero,role,day,farewell,reply,gift,guest})=>({
-      name:hero.name,role,day,farewell,reply,gift,guest:guest?.name,trips:t.records[hero.id]?.trips??0,
+    service:t.settlement?.retired.map(({hero,role,day,changes,farewell,reply,gift,guest})=>({
+      id:hero.id,name:hero.name,role,day:changes?.at(-1)?.day??day,farewell,reply,gift,guest:guest?.name,trips:t.records[hero.id]?.trips??0,
       kills:t.records[hero.id]?.kills??0,deepest:t.records[hero.id]?.deepest??0
     })),
     dismissed:Object.values(t.records).flatMap(r=>r.dismissedHero?[r.dismissedHero]:[]),
@@ -86,8 +86,8 @@ function Summary({ entry: e }: { entry: Entry }) {
     {!!e.events.length && <><h3>From the ledger</h3>
       <ul>{e.events.map((n,i) => <li key={i}>Day {n.day} · {n.text}</li>)}</ul></>}
     <section id={e.closing?undefined:"guild-service"}>
-    {!!e.service?.length&&<><h3>Retired into town service</h3>
-      {e.service.map(r=><details key={r.role}><summary>{r.name} · {r.role} since day {r.day}</summary>
+    {!!e.service?.length&&<><h3>Retired heroes</h3>
+      {e.service.map(r=><details key={r.id??r.role}><summary>{r.name} · {r.role} since day {r.day}</summary>
         <p>{r.trips} trips · {r.kills} kills · deepest floor {r.deepest}</p>
         {r.farewell&&<blockquote>{r.name} · “{r.farewell}”</blockquote>}
         {r.reply&&<blockquote>{r.guest} · “{r.reply}”</blockquote>}

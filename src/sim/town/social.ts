@@ -1,3 +1,4 @@
+import {takeLine} from "./variation";
 import type {Hero} from "../hero";
 import type {Index} from "../library";
 import {note} from "../chronicle";
@@ -159,20 +160,30 @@ export function shareTable(ix:Index,town:TownState,id:string,peer:string,via:str
       sharedEvening(t,link(t,host,p.id)!,link(t,p.id,host)!,"a supper with "+(p===h?x.name:h.name));
     }
   }else if(invite.outcome==="rival"){
-    event="A dispute over the house rules turned into a rivalry";
+    event=takeLine(t,"table-rivals",[
+      "A dispute over the house rules","An argument over whose turn it was to pay",
+      "An ill-judged joke about the last slice","A wager on the quickest route home",
+      "A disagreement over who should serve","A very close game of dice"
+    ])+" turned into a rivalry";
     for(const bond of [a,b]){bond.relationship="rivals";bond.truce=0;}
   }else if(invite.outcome==="friend"){
-    event="Saved each other a seat and became friends";
+    event=takeLine(t,"table-friends",[
+      "Saved each other a seat","Swapped stories about the first day at the guild",
+      "Stayed behind to finish a game of cards","Discovered a shared taste for burnt crusts",
+      "Taught each other a new dance","Drew a plan for a garden on the tablecloth"
+    ])+" and became friends";
     togetherAgain(t,a,b,event);
   }else if(a.relationship==="rivals"){
-    const contest=["skittles","draughts","throwing rings","a race to untie the miller’s knot"][n%4];
+    const contest=takeLine(t,"table-rematch",[
+      "skittles","draughts","throwing rings","a race to untie the miller’s knot","dice","a staring contest"
+    ]);
     const winner=[h,x].sort((p,q)=>p.id.localeCompare(q.id))[hashText(t.day+"/"+n)%2]!;
     event=winner.name+" won at "+contest+". A rematch was demanded";
   }else{
     const moments=["Split a pie and argued over the last crust","Mended a torn coat by lamplight",
       "Stayed until the chairs were stacked around us","Drew a map of every good bakery in town",
-      "Laughed over a hand of cards until the candles went out"];
-    event=moments[n%moments.length]!;
+      "Laughed over a hand of cards until the candles went out","Wrote a new verse to the cook’s favourite song"];
+    event=takeLine(t,"table-visit",moments);
   }
   sharedEvening(t,a,b,event,true);
   t.companions.tableDay=t.day;

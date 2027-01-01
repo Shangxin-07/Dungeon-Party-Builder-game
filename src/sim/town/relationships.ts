@@ -8,6 +8,7 @@ import {preoccupied} from "./mood";
 import {awaySet,readyAtHome} from "./read";
 import {localHost} from "./social";
 import type {TownState} from "./state";
+import {takeLine} from "./variation";
 import {yearsSince} from "./year";
 
 export const stages={
@@ -107,7 +108,11 @@ function lost(t:TownState,id:string){
 export function recordRelationshipLosses(t:TownState){
   for(const r of t.relationships??[])if(ongoing(r)){
     const names=r.ids.flatMap((id,i)=>lost(t,id)?[r.names[i]]:[]);
-    if(names.length)record(t,r,"loss",names.join(" and ")+(names.length===1?" has":" have")+" died. The family kept the letters.");
+    if(names.length)record(t,r,"loss",names.join(" and ")+(names.length===1?" has":" have")+" died. "+takeLine(t,"loss",[
+      "The family kept the letters.","Two names were carved into the foot of the bench.",
+      "There was a small bundle of keepsakes to collect.","Someone put fresh flowers beside the gate.",
+      "The clerk pressed a sprig of rosemary between the pages.","A friend brought back the last drawing of them together."
+    ]));
   }
 }
 
@@ -142,26 +147,63 @@ export function relationshipDay(ix:Index,t:TownState){
     const strained=heroes.has(b)&&[bond(a,b),bond(b,a)].some(x=>x?.abandoned||x?.relationship==="estranged"||x?.relationship==="rivals");
     if(strained){
       r.strained=(r.strained??0)+1;
-      if(r.strained>=4)record(t,r,"separated",r.names[hashText(a+b)%2]+" asked to part. “We keep coming home ready for the next argument.”");
+      if(r.strained>=4)record(t,r,"separated",r.names[hashText(a+b)%2]+takeLine(t,"break",[
+        " asked to part. “We keep coming home ready for the next argument.”",
+        " laid a key on the table. “I’d like you to have this back.”",
+        " came to collect a coat. By evening the second peg was empty.",
+        " ended it on the walk home. “I dread the last turn in the road now.”",
+        " brought a list of the things they owned together. It took all afternoon to divide them.",
+        " sat down on the doorstep. “I can’t do another winter like this.”"
+      ]));
       continue;
     }
-    delete r.strained;
+    if(r.strained){
+      // A repaired bond can settle a quarrel. It cannot revive an ended
+      // relationship or reset the date from which either partner can move on.
+      delete r.strained;
+      const words=r.names.join(" and ")+" · Made peace · "+takeLine(t,"repair",[
+        "They took the long watch together and each let the other finish.",
+        "A note slid under the door. A second one slid back. At dawn they opened the door.",
+        "They talked it out on the riverbank. The ducks got both their lunches.",
+        "Each had practised an apology. They started at exactly the same time.",
+        "They agreed to leave work at the gate and walked home hand in hand.",
+        "They went back to the place they’d quarrelled. This time they sat on the same side."
+      ]);
+      for(const id of r.ids)note(t,id,words);
+      news(t,words,"story");
+    }
     const first=preference(t,a,b),second=preference(t,b,a);
     const choice=Math.min(first,second);
-    const variant=hashText(a+"/"+b+"/"+stage)%3;
     if(stage==="courting"&&t.day-day>=28){
-      if(choice<2)record(t,r,"separated",r.names[first<=second?0:1]+" spoke first. “I’m glad we tried. I’d like to leave it here.”");
-      else record(t,r,"partners",[
+      if(choice<2)record(t,r,"separated",r.names[first<=second?0:1]+takeLine(t,"part",[
+        " spoke first. “I’m glad we tried. I’d like to leave it here.”",
+        " returned a borrowed scarf. “I miss being friends. Could we try that again?”",
+        " broke the news over breakfast. They agreed to sit apart for a while.",
+        " stopped at the bridge. “We keep making plans for two different lives.”",
+        " wrote a letter, thought better of it and went to say goodbye in person.",
+        " took the flowers out of the buttonhole. “I don’t want to promise you more than I can give.”"
+      ]));
+      else record(t,r,"partners",takeLine(t,"partners",[
         "They left two keys on the same hook. Neither could remember who put the hook there.",
         "“Tell them we’re together,” they agreed. The cook had already set two places.",
-        "They took the long way back from market and introduced each other as partners at every stall."
-      ][variant]!);
+        "They took the long way back from market and introduced each other as partners at every stall.",
+        "They settled the question of whose mother to tell first by writing two letters before bed.",
+        "They opened a jar for a place of their own. So far it holds a shirt button and two cherry stones.",
+        "They asked the clerk to send for each other first if anything went wrong.",
+        "They went round the yard telling everyone. The dogs were particularly pleased.",
+        "“Are we partners, then?” The answer came stitched into a pair of matching caps."
+      ]));
     }else if(stage==="partners"&&choice===3&&t.day-day>=56){
-      record(t,r,"married",[
+      record(t,r,"married",takeLine(t,"married",[
         "They signed the register before breakfast. There was jam on the second signature.",
         "They exchanged vows in the rain. The witnesses held a coat above the register.",
-        "They asked for a quiet wedding. Half the street came to whisper congratulations."
-      ][variant]!);
+        "They asked for a quiet wedding. Half the street came to whisper congratulations.",
+        "They spoke their vows at the gate so the watch could be witnesses.",
+        "They exchanged plain copper rings. The smith had stamped the date inside by hand.",
+        "The wedding party carried the table out to the orchard. The bees found the cake first.",
+        "Their wedding dance started in the street. By the third turn the neighbours had joined in.",
+        "They married at first light and took the rest of the day to walk up to the ridge."
+      ]));
     }
   }
 
@@ -195,9 +237,22 @@ export function relationshipDay(ix:Index,t:TownState){
   const r:Relationship={ids:[h.id,other],names:[h.name,name],events:[]};
   (t.relationships??=[]).push(r);
   const contact=known(h.id,other);
-  const words=contact?"They got talking about "+contact.firstEvent+". This time they made plans for just the two of them.":
-    bond(h.id,other)?.social?.tables?"They stayed behind after supper. This time they asked each other out.":
-    "They met at the gate on their day off. “Where are we going?” “Anywhere above ground.”";
+  const words=takeLine(t,"courting",[
+    contact?"They got talking about "+contact.firstEvent+". This time they made plans for just the two of them.":
+      bond(h.id,other)?.social?.tables?"They stayed behind after supper. This time they asked each other out.":
+      "They met at the gate on their day off. “Where are we going?” “Anywhere above ground.”",
+    "They went looking for a quiet spot to fish. Neither had thought to bring a line.",
+    "Two invitations crossed on the road. They decided to keep both dates.",
+    "One asked for a dance lesson. The other confessed to having two left feet. They tried anyway.",
+    "They went for a walk to see the sunset. They were still talking when the watch changed.",
+    "A posy turned up in a boot. The answer came tied to the other lace.",
+    "They shared a warm bun in the market and agreed to meet at the same stall tomorrow.",
+    "A request for help with a love letter ended halfway through the first sentence. “Oh. You mean me?”",
+    "They came to watch the boats and left holding hands.",
+    "They agreed on a picnic. Each brought enough food for two and a spare blanket.",
+    "They wagered a kiss on the next throw of the dice. Nobody noticed which way the dice fell.",
+    "They took turns reading a tale aloud. At the last page they made a date to start another."
+  ]);
   record(t,r,"courting",words);
 }
 

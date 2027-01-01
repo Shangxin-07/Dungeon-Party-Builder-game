@@ -47,7 +47,7 @@ export function RaidReview({town,night:n,go=showFold,onWatch}:{
     {n.attack?<p>Marched from floor {n.attack.floor} · {ix.floor(n.attack.floor).name}.
       {n.attack.floor===1?" The Diggings lie above the first gateway. Hunt here to thin the next war band.":" Patrol the source floor or close a gateway above it."}</p>:
       n.climbed>0&&<p>Overflow from the Diggings reached the surface. The first gateway is below this floor.</p>}
-    {first&&<p>Day {first.day} warning · {first.strength} projected attack</p>}
+    {first&&<p>Day {first.day} warning · {first.strength} projected attack before further patrols · {n.strength} reached the wall{first.strength!==n.strength&&" after changes to the approaches or patrols"}</p>}
     {w?.source?.allies&&!n.intercepted&&<p>Reinforcements from {ix.floor(w.source.allies).name}</p>}
     {w?.source?.cutOff&&<p>Reinforcements from {ix.floor(w.source.cutOff).name} were cut off before the march.</p>}
     {n.intercepted&&<p>The war band scattered. Only ordinary overflow could reach the wall.</p>}

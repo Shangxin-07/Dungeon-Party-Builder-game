@@ -50,7 +50,7 @@ export function Safety({ town: t, act, forecast }: { town: TownState; act: Act; 
           {last.gap} through the wall. {safetySummary(last)}
         </details>
       )}
-      <details
+      {(t.dungeon.hearts.emberstone?.way?.id!=="mended"||alert)&&<details
         className={alert ? "guild-plan small" : "small"}
         key={t.day + "-" + alarm}
         open={alarm || undefined}
@@ -148,7 +148,7 @@ export function Safety({ town: t, act, forecast }: { town: TownState; act: Act; 
             );
           })}
         </div>
-      </details>
+      </details>}
     </>
   );
 }

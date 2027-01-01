@@ -11,7 +11,7 @@ import {ARCHIVE_LIMIT, archiveTrip} from "../replayArchive";
 import { rememberLineup } from "./lineup";
 import { huntRelief } from "./gateways";
 import { experienceRate } from "../progression";
-import { workplace } from "./settlement";
+import { teacher,workplace } from "./retirement";
 import { recordService } from "./loyalty";
 import { captive,recoverCivilian } from "./breach";
 import {fatigueCost} from "../fatigue";
@@ -684,7 +684,8 @@ export function ownResult(o: Outing): ExpeditionResult {
 
 export function expeditionMentor(t: TownState,h: Hero) {
   if(h.untrained || h.porter || (t.records[h.id]?.lessons??0)>=3)return;
-  return t.settlement?.retired.find(r=>r.hero.level>h.level && r.hero.classes[h.classId] &&
+  return t.settlement?.retired.find(r=>teacher(r.role)&&r.hero.level>h.level &&
+    (r.role==="School instructor"||r.hero.classes[h.classId]) &&
     built(t)(workplace(r.role)))?.hero;
 }
 

@@ -33,7 +33,7 @@ it("runs a year without opening the map, rolling town dice or spending town supp
   });
   const works=Object.values(regionLife!.villages);
   expect(works.every(w=>w.player===0&&w.local===12)).toBe(true);
-  expect(works.reduce((n,w)=>n+w.built.length,0)).toBe(13);
+  expect(works.reduce((n,w)=>n+w.built.length,0)).toBe(11);
   const saved=reload(t);
   regionalMorning(saved);
   expect(saved.regionLife).toEqual(regionLife);

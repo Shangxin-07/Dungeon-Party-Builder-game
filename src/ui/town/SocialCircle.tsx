@@ -24,7 +24,7 @@ export function SocialCircle({town,h,act}:{town:TownState;h:Hero;act?:Act}){
       const state=couple?stages[latest(couple).stage]:!availableContact(town,c.id)?"Past contact":relation??
         (person?.parent===h.id?"Family":c.days>=3||person?.role==="friend"?"Friend":"Acquaintance");
       return <details key={c.id}>
-        <summary>{c.name} · {state} · {town.day===c.last?"Seen today":(town.day-c.last)+" days since meeting"}</summary>
+        <summary>{c.name} · {state} · {town.day===c.last?"Seen today":(town.day-c.last)+(town.day-c.last===1?" day since meeting":" days since meeting")}</summary>
         <p>Day {c.first} · {c.firstEvent}</p>
         {c.last!==c.first&&<p>Day {c.last} · {c.latest}</p>}
         <p>{c.days} days together{c.reunion&&<><br/>{c.reunion}</>}</p>

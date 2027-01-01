@@ -2,6 +2,18 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.200a–200az · A month in the life of the guild
+
+- Advance a calendar month, choose what interrupts you and read a weekly report. Quiet months lets the advisor grant safe routine leave and skips routine return, leave and level alerts. Next day still takes one day.
+- Give the advisor separate instructions for wages, haul shares, training, equipment and building repairs. Family emergencies, unsafe payroll and raids still need you. Older road reports move out of Morning orders.
+- Veterans can retire at home even when every guild post is filled. Choose a civilian career, hand over an office, teach at the veterans’ school, buy a home or arrange a pension. Check who inherits before saying goodbye.
+- Two successful surveys with sufficient Scouting can map a hidden shard. Bring a qualified scout back to that floor. Floor 3 artefact hunts can also bring home deep silver.
+- Protect the ending supplies from automatic deliveries as soon as the foothold opens. Compare 42 nights of costs before mending or binding. Accounts includes taxes in the seven-night forecast and Morning orders points to household jobs.
+- Commission and partner crews earn a travel grant. Promoted rivals bid more strongly, and your visits can bring village projects forward.
+- Couples, friends, investigators, council speakers and festival guests have more stories to tell. Later family illnesses take age into account. Households have time to grieve between losses.
+- Spread out against the Tender’s embers. Staff the landing watch and open the barracks for extra defence. Raid warnings explain how the threat can change. After mending, crews follow safe survey paths on empty floors.
+- The tutorial recommends a class the miner can learn. Check kit after resurrection, regain displaced workshop staff after repairs, and scan large rosters in a compact phone view.
+
 ## M14.196–200 · Who gets home first?
 
 - Overland orders now count other crews due back first when showing your future standing with a guild. A rescue favour can be earned but still need a little more goodwill before you can use it.

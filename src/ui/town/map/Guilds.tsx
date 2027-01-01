@@ -1,5 +1,5 @@
 import {careerProgress,careerTitle} from "../../../sim/town/hallCareer";
-import type {RegionLife} from "../../../sim/town/regionLife";
+import {hallWork,type RegionLife} from "../../../sim/town/regionLife";
 import {partners,relationship,tie,type GuildTies} from "../../../sim/town/guildTies";
 import type {ExitCard} from "../../../sim/town/loyalty";
 import {openInbox} from "../../tutorial/Inbox";
@@ -57,7 +57,7 @@ export function Guilds({guilds,seed,ties,life,day,roads,sites,selected,pick,exit
             <div>Regular crew since day {life.since} · {careerProgress(g.id,career)}</div>
             {!!career.ranks.length&&<ol>{career.ranks.map((day,i)=>
               <li key={day}>Day {day} · {careerTitle(g.id,career,i+1)}</li>)}</ol>}
-            <div>Each return puts {1+career.ranks.length} work into the nearest village at this rank.{career.jobs>0&&" Select a village to see what they built."}</div>
+            <div>Each return currently adds {hallWork(career,life.since,day)} work to the nearest village. Rank bonuses to work apply for the first 50 days.{career.jobs>0&&" Select a village to see what they built."}</div>
             <div className="guild-links">
               {sites.map(s=>{
                 const work=life.villages[s.id]?.guilds[g.id];

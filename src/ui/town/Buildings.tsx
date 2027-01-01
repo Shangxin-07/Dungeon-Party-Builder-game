@@ -104,7 +104,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
         {library.buildings
           .filter((b) => groupOf(b) === group)
           .map((b) => {
-            const {duration,level,next,damaged,job,fix,work,short,fame,rebuild}=buildingPlan(ix,town,b.id);
+            const {peaceful,duration,level,next,damaged,job,fix,work,short,fame,rebuild}=buildingPlan(ix,town,b.id);
             const now = level ? b.levels[level - 1] : undefined;
             return (
               <li key={b.id} id={`building-${b.id}`} className={`card${damaged ? " damaged" : ""}`}>
@@ -130,7 +130,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                 </div>}
                 <p className="small">{b.blurb}</p>
                 {now ? <p className="small">Now: {now.summary}.</p> : null}
-                <Specialisations town={town} id={b.id} act={act}/>
+                {!peaceful&&<Specialisations town={town} id={b.id} act={act}/>}
                 {b.raidProof ? <p className="small muted">Raids can't damage it.</p> : null}
                 {level && !willDeal(ix, town, b.id) ? (
                   <p className="small warn">
@@ -192,7 +192,7 @@ export function Buildings({ town, act }: { town: TownState; act: Act }) {
                     </button>
                   </>
                 ) : (
-                  !choicesFor(b.id).length && <p className="small muted">As big as it gets for now.</p>
+                  peaceful?<p className="small muted">The Emberstone sleeps. The wall will see no further raids.</p>:!choicesFor(b.id).length && <p className="small muted">As big as it gets for now.</p>
                 )}
               </li>
             );

@@ -211,7 +211,7 @@ export function Bonds({town,h,act,rows=companionsFor(town,h),visit}:MemoryProps 
           <span><strong>{peer?.name??retired?.hero.name??b?.name}</strong> {peer&&<Badge hero={peer} mini/>}
             <small>{label}{b&&trust(b)>=2?" · trusted":""}
               {b?.returns?" · "+b.returns+(b.returns===1?" return":" returns"):""}
-              {memorial?" · "+memorial.fate+" day "+memorial.day:retired?" · retired as "+retired.role:!peer?" · absent":""}
+              {memorial?" · "+memorial.fate+" day "+memorial.day:retired?" · retired · "+retired.role:!peer?" · absent":""}
             </small>
             {retired?.reunion?.visitor===h.id&&<small>Visited day {retired.reunion.day} · {retired.reunion.text}</small>}
             {b&&peer&&atOdds(b)&&<small className="warn">No companion cover · Reconcile {b.truce??0}/{truceNeeded(b)}</small>}

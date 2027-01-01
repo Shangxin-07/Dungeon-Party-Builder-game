@@ -71,7 +71,9 @@ export function townHistory(t:TownState){
       events.push({day:m.buried,text:m.name+" was laid to rest.",heroId:m.heroId});
   }
   for(const r of t.settlement?.retired??[]){
-    events.push({day:r.day,text:r.hero.name+" retired after "+(t.records[r.hero.id]?.trips??0)+" trips and became "+r.role+"."});
+    const first=r.changes?.[0]?.from??r.role;
+    events.push({day:r.day,text:r.hero.name+" retired after "+(t.records[r.hero.id]?.trips??0)+" trips"+(first==="At home"?".":" and became "+first+".")});
+    for(const c of r.changes??[])events.push({day:c.day,text:r.hero.name+(c.to==="At home"?" stepped down as "+c.from:" became "+c.to)+"."});
   }
   for(const [id,record] of Object.entries(t.records)){
     const dismissed=record.dismissedHero;

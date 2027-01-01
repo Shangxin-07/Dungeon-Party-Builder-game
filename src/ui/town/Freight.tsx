@@ -46,7 +46,10 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
   async function dispatch(){
     if(q.blocked)return;
     if(await askConfirm({message:"Send "+materialWords(ix,cargo)+" to "+destination+"?",
-      notes:[...(usesReserve?["Warning · this shipment spends protected town supplies."]:[]),route==="hand"?"Hand delivery · free":`Mine Cage · ${q.gold} gold · ${town.gold-q.gold} left · one winch trip`,
+      notes:[...(usesReserve?["Warning · this shipment spends protected town supplies.",...Object.entries(cargo).flatMap(([id,n])=>{
+        const left=(town.materials[id]??0)-n, target=held[id]??0;
+        return n&&left<target?[ix.item(id).name+" · "+left+" left in town, "+target+" set aside."]:[];
+      })]:[]),route==="hand"?"Hand delivery · free":`Mine Cage · ${q.gold} gold · ${town.gold-q.gold} left · one winch trip`,
         ...(q.note?[q.note]:[]),
         ...(q.gold?[spendingNote(ix,town,q.gold)]:[]),
         due(q.days)+". Goods leave now. The load waits if the foothold closes."],ok:"Dispatch"})){

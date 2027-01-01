@@ -26,7 +26,7 @@ export type Assignment=keyof typeof assignments;
 export type Order={job:Assignment;destination:string;avoidFords:boolean;commission?:Proposal;field?:FieldOrder;local?:LocalPlan};
 export type Dispatch=Order&{
   team?:Team;crew:string[];names:string[];left:number;arrival:number;returning:number;back:number;
-  place:string;expert:string;rating:number;fee:number;expenses:number;reimbursement:number;
+  place:string;expert:string;rating:number;fee:number;allowance?:number;expenses:number;reimbursement:number;
   cargo:string;outward:string;inward:string;outcome:string;fatigue:number;
 };
 export type Report=Dispatch&{shares:number};
@@ -66,7 +66,7 @@ function fieldFor(t:TownState,order:Order,day:number){
     order.job===p.job&&order.destination===p.destination)return p;
 }
 
-function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,names:string[]){
+function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,names:string[],funded=true){
   const {job,destination,avoidFords}=order;
   const spec=assignments[job];
   const region=regionV1(t.regionSeed);
@@ -111,6 +111,9 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,names:
   const support={village:nearby.name,work:playerWork(order),relief};
   const expenses=names.length*(home.arrival-left);
   const fee=field?.fee??(posting?(shared?posting.fee/2:posting.fee-order.commission!.discount):spec.fee+(rating>=60?8:0));
+  // Partner contracts fund up to five places. Pay for travel, never winter
+  // waits, optional errands or extra hands beyond the funded complement.
+  const allowance=funded&&(field||posting)?Math.min(5,names.length)*(1+Math.min(12,travelling))*4:undefined;
   const team:Team|undefined=field&&{kind:field.kind,scout:field.scout,partnerArrival:field.partnerArrival,
     partnerBack:field.partnerBack||home.arrival};
   if(order.local)outcome+=" "+taskResult(village,order.local,names);
@@ -118,7 +121,7 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,names:
   if(posting)outcome=posting.title+" · "+outcome+(shared?" Shared with "+posting.rival.name+". "+posting.partnerWork:"");
   const wait=legs.reduce((n,l)=>n+l.wait,0);
   return {posting,field,team,support,village,item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
-    rating,fee,expenses,reimbursement,cargo,outward:itinerary(out),inward:itinerary(home),outcome,fatigue}};
+    rating,fee,...(allowance===undefined?{}:{allowance}),expenses,reimbursement,cargo,outward:itinerary(out),inward:itinerary(home),outcome,fatigue}};
 }
 
 function shortEscort(order:Order,size:number){
@@ -163,7 +166,7 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
   const earlier=(t.overland?.active??[]).filter(a=>a.back<=trip.back).sort((x,y)=>x.back-y.back);
   const local=localPreview(t,village,trip,earlier);
   const decision=c&&posting?decide(posting,c,t.day,rating,t.leadership?.score??0,avoidFords,details.arrival,
-    tie(t,posting.rival.id).score<=-2,influence(local.before)):undefined;
+    tie(t,posting.rival.id).score<=-2,influence(local.before),t.regionLife?.halls[posting.rival.id].ranks.length):undefined;
   const guild=decision?.result==="lost"?undefined:guildPreview(t,trip,earlier);
   return {trip,decision,support,local,guild,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
 }
@@ -204,7 +207,7 @@ export function roadMorning(ix:Index,t:TownState){
     if(a.returning===t.day)news(t,a.place+" · "+a.outcome+" Home on day "+a.back+".","story");
     if(a.back>t.day)continue;
     const crew=a.crew.map(id=>t.roster.find(h=>h.id===id)!);
-    book(t,"roadFees",a.fee+a.reimbursement);
+    book(t,"roadFees",a.fee+a.reimbursement+(a.allowance??0));
     const shares=Object.values(payShares(ix,t,crew,a.fee)).reduce((n,v)=>n+v,0);
     for(const h of crew){
       h.fatigue=Math.min(100,h.fatigue+a.fatigue);
@@ -214,7 +217,7 @@ export function roadMorning(ix:Index,t:TownState){
     creditLocal(t,a);
     recordVisit(log.visits,a);
     log.reports.unshift({...a,shares});
-    news(t,jobTitle(a)+" back from "+a.place+" · "+a.names.join(", ")+". "+a.outcome+" Received "+(a.fee+a.reimbursement)+" gold, "+shares+" in crew shares.","good");
+    news(t,jobTitle(a)+" back from "+a.place+" · "+a.names.join(", ")+". "+a.outcome+" Received "+(a.fee+a.reimbursement+(a.allowance??0))+" gold, "+shares+" in crew shares.","good");
   }
   log.active=log.active.filter(a=>a.back>t.day);
   trimDecisions(log);
@@ -248,6 +251,7 @@ export function validOverland(ix:Index,t:TownState){
       !a.names.includes(a.expert)||![...a.crew,...a.names,a.outward,a.inward,a.outcome,a.cargo].every(x=>typeof x==="string")||
       ![a.left,a.arrival,a.returning,a.back,a.fee,a.expenses,a.reimbursement,a.fatigue].every(Number.isSafeInteger)||
       !Number.isFinite(a.rating)||a.left<1||a.left>Number.MAX_SAFE_INTEGER-1000||a.left>t.day||a.left>=a.arrival||a.arrival>=a.returning||a.returning>=a.back)return false;
+    if(a.allowance!==undefined&&(!(a.field||a.commission)||!Number.isSafeInteger(a.allowance)||a.allowance<0||a.allowance>260))return false;
     if(!validLocalPlan(t,a,a.back>t.day))return false;
     if(a.field===undefined)return a.team===undefined;
     const p=fieldFor(t,a,a.left);
@@ -268,7 +272,7 @@ export function validOverland(ix:Index,t:TownState){
       if(!hero||busy.has(id)||hero.porter||hero.untrained||hero.name!==a.names[index])return false;
       busy.add(id);
     }
-    const {details}=terms(ix,t,a,a.left,a.rating,a.names);
+    const {details}=terms(ix,t,a,a.left,a.rating,a.names,a.allowance!==undefined);
     for(const key of Object.keys(details) as (keyof typeof details)[])if(details[key]!==a[key])return false;
   }
   return log.reports.every(r=>r.back<=t.day&&consistentReturn(t,r)&&

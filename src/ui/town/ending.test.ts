@@ -1,3 +1,4 @@
+import {buildingPlan} from "./map/activity";
 import {guildNight} from "../../sim/pressure";
 import {beyondStone} from "../../sim/town/progression";
 import {acknowledge,morningQueue} from "./Morning";
@@ -114,6 +115,14 @@ function finalChoice(id:"mended"|"bound"){
   t.dungeon.stones[9]={stone:"seal-stone-ember-deeps-cleansed",level:1,day:240,damaged:false,strain:10,setting:"shut"};
   return chooseWay(ix,t,heart,id);
 }
+
+it.each(["mended","bound"] as const)("keeps transport while suppressing redundant defences only after Mend · %s",way=>{
+  const t=finalChoice(way);
+  t.buildings["mine-cage"]=1;
+  t.buildings.palisade=1;
+  expect(buildingPlan(ix,t,"mine-cage").next).toBeDefined();
+  expect(!!buildingPlan(ix,t,"palisade").next).toBe(way==="bound");
+});
 
 it.each(["mended","bound"] as const)("cleans obsolete hunts in old saves only after Mend · %s",way=>{
   const old=finalChoice(way);

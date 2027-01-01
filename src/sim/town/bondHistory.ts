@@ -1,7 +1,7 @@
 import type {Hero} from "../hero";
 import {note} from "../chronicle";
 import type {Bond} from "./companions";
-import {fragment} from "./episodes";
+import {takeLine,takePath} from "./variation";
 import {edit,news} from "./internal";
 import {preoccupied} from "./mood";
 import {awaySet,readyAtHome} from "./read";
@@ -48,7 +48,7 @@ export function oldFriends(t:TownState,h:Hero,x:Hero,b:Bond,other:Bond){
     delete link.apart;
     milestone(t,link,"Old friends after "+b.returns+" shared returns");
   }
-  const words=x.name+fragment(t,"old-friends",[
+  const words=x.name+takeLine(t,"old-friends",[
     " has a key to my room now. Someone has to water the mint while I’m down there.",
     " knows where I keep the letters I never sent. We burnt one together tonight.",
     " stitched my name into a good shirt. Apparently I need something fit for weddings.",
@@ -83,11 +83,13 @@ export function friendsApart(t:TownState){
       milestone(t,link,"Grew apart after "+(t.day-lastTogether(b))+" days on different crews");
     }
     (t.sceneCounts??={}).driftDay=t.day;
-    tell(t,h,x,x.name+fragment(t,"drift",[
+    tell(t,h,x,x.name+takeLine(t,"drift",[
       " went straight past my bench today. I suppose it’s been a while.",
       " has a whole new set of jokes. I don’t know the names in them.",
       " came by to collect a coat. We used to talk for hours. Today we talked about the weather.",
-      " still knocks twice. I almost forgot what it meant."
+      " still knocks twice. I almost forgot what it meant.",
+      " saved a place at the table. I was halfway there before I realised it was for someone else.",
+      " brought a bag of apples. I used to know whose tree they came from."
     ])+" We’ve grown apart.", "It’s been "+(t.day-b.last)+" days since I came home with "+h.name+". I miss that.");
     return;
   }
@@ -113,9 +115,14 @@ export function makeTime(town:TownState,id:string,peer:string){
     b.truce=1;
     milestone(t,b,"Made time to talk");
   }
-  tell(t,h,x,voice(h,"I told "+x.name+" I missed our walks. We took the long way home.",
-    x.name+" and I walked the old path. We might do it again.",
-    "I asked "+x.name+" for a walk. Hardest bloody thing I’ve done all week."),
-    h.name+" waited at the gate for me. Just like old times.");
+  const [opening,reply]=[
+    [" and I walked the old path. We might do it again."," waited at the gate for me. Just like old times."],
+    [" came round to return a book. We read our favourite bits again."," had marked the pages I liked."],
+    [" brought the cards. By the third hand we were talking again."," still has that tell. I let it go."],
+    [" helped me fix a wheel. We agreed we’d both been too busy."," handed me the right tool every time."],
+    [" and I tried fishing. A whole morning and we hardly looked at the floats."," always did have the best stories."],
+    [" taught me the new crew’s jokes. I finally know the names."," laughed so hard we had to stop for breath."]
+  ][takePath(t,"talk-again")]!;
+  tell(t,h,x,x.name+opening,h.name+reply);
   return t;
 }

@@ -215,6 +215,7 @@ export function FallenPanel({ town, act }: { town: TownState; act: Act }) {
               ) : q.terms ? (
                 <p className="small">
                   {!!b.hero.revival && <strong>Return #{b.hero.revival.count + 1} · Allow a night above ground or lose at least 5 trust. </strong>}
+                  <strong>Returns without equipment or supplies. Check the hero’s kit in Roster before sending them back below. </strong>
                   The priests ask {q.terms.gold} gold
                   {Object.keys(q.terms.materials).length
                     ? ` and ${materialWords(ix, q.terms.materials)}`

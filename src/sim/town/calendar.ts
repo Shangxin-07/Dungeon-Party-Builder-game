@@ -1,7 +1,8 @@
 import {ageing,birthDay} from "./ageing";
 import {conditions} from "./weather";
 import {note} from "../chronicle";
-import {fragment} from "./episodes";
+import {takeLine,takePath} from "./variation";
+import {feasts} from "./festivals";
 import {edit,news} from "./internal";
 import {availableContact} from "./lifePlans";
 import {preoccupied} from "./mood";
@@ -18,17 +19,6 @@ export const customs={
   roll:"Read the names on the first shift",
 } as const;
 type Custom=keyof typeof customs;
-const feasts=[
-  {first:46,title:"Seed Fair",scene:"traded seeds in folded scraps of old maps",lines:[
-    "I saved the biggest beans for the smallest garden.","I came home with six sorts of onion.","I’ve got the bloody mayor growing nettles."]},
-  {first:137,title:"River Lights",scene:"set little rush boats afloat on the river",lines:[
-    "I stayed until the last light was round the bend.","Mine went round in circles under the bridge.","I put a second sail on mine. Beat the ferryman by a mile."]},
-  {first:228,title:"Long Table",scene:"laid a table all the way down the lane",lines:[
-    "We found a place for every late arrival.","I was halfway through supper before I found my own plate.","Someone pinched my chair. I pinched their pie."]},
-  {first:319,title:"Night of Mending",scene:"stitched bright patches over worn elbows",lines:[
-    "I mended a coat for someone who’ll never know my name.","My left sleeve now has a pocket for chalk.","I sewed a copper into the lining. Let the pickpockets work for it."]},
-] as const;
-
 type Entry={day:number;due:number;title:string;text:string;who?:string;custom?:Custom};
 export type GuildCalendar={custom?:Custom;entries:Entry[];checked?:number};
 export function setCustom(town:TownState,custom:Custom){
@@ -84,7 +74,7 @@ export function calendarMorning(t:TownState){
   c.checked=t.day;
   const day=t.day;
   const {fair}=conditions(day);
-  if(fair)news(t,fair.title+" · "+fair.story+" Today only · "+fair.benefit+".","story");
+  if(fair)news(t,fair.title+" · "+takeLine(t,"trade-day/"+fair.title,fair.stories)+" Today only · "+fair.benefit+".","story");
   // Keep a week of birthdays separately from the 24 guild events. They
   // must never evict a delayed feast, change its speaker or interrupt travel.
   const recent=c.entries.filter(e=>e.title==="Birthdays"&&day-e.day<7);
@@ -119,13 +109,13 @@ export function calendarMorning(t:TownState){
       const r=t.records[h.id]!;
       const years=r.serviceYear=yearsSince(r.joined,day);
       const term=years+(years===1?" year":" years");
-      const line=fragment(t,"service-year/"+h.alignment,voice(h,
+      const line=takeLine(t,"service-year/"+h.alignment,voice(h,
         ["I put another stitch in my cuff for the people who got me here.","I left a note for the next new hand.",
-          "I baked a loaf to share on watch.","I thanked the cook. Nobody ever thinks of the cook.","I spent the morning helping a new hand fit a pack."],
+          "I baked a loaf to share on watch.","I thanked the cook. Nobody ever thinks of the cook.","I spent the morning helping a new hand fit a pack.","I put my first pay slip beside the newest hand’s. We compared notes."],
         ["I cut another notch in the handle of my mug.","I tried on my first pair of boots. Still too tight.",
-          "I found my first pay slip under the mattress.","I know every squeaky board in the hall by now.","I could tie that pack in my sleep."],
+          "I found my first pay slip under the mattress.","I know every squeaky board in the hall by now.","I could tie that pack in my sleep.","I found my first name tag under the stairs."],
         ["Another bloody year and they still haven’t learnt to cheat at cards.","I won a bet on how long I’d last.",
-          "I finally got the bunk by the fire. Try moving me.","Someone put a ribbon on my mug. I’m keeping the damn thing.","I’m charging for advice from now on."]));
+          "I finally got the bunk by the fire. Try moving me.","Someone put a ribbon on my mug. I’m keeping the damn thing.","I’m charging for advice from now on.","I’ve outlasted three pairs of bloody boots."]));
       note(t,h.id,term+" since I joined on day "+r.joined+". "+line);
       return h.name+" · "+term;
     });
@@ -142,7 +132,15 @@ export function calendarMorning(t:TownState){
       custom==="bell"?newest!.name+", the newest hand at home fit for duty, rang the hall bell.":
       custom==="roll"?names?"The clerk read the first shift aloud. "+names+".":"The clerk read the first page of the guild ledger.":
       t.outings.length?"A lamp burned in the window for "+t.outings.map(o=>o.name).join(", ")+".":"No crew was below. One lamp burned for the road home.";
-    record({day,due:day,custom:vigil?undefined:custom,title:"Founding Day · "+age/DAYS_PER_YEAR,text});
+    const detail=takeLine(t,vigil?"vigil":"founding",vigil?[
+      "The ink dried in silence.","A sprig of rosemary marked the page.","The door stayed open until dawn.",
+      "The old roll lay open by the window.","A strip of black cloth hung from the bell.","The clerk set a candle beside the book."
+    ]:[
+      "The clerk brought out the first page of accounts.","Someone traced the outline of the old camp in chalk.",
+      "A little wooden model of the first hall took pride of place.","The cook baked a loaf in the shape of the guild seal.",
+      "A fresh ribbon went round the door post.","The first guild sign went back up for a day."
+    ]);
+    record({day,due:day,custom:vigil?undefined:custom,title:"Founding Day · "+age/DAYS_PER_YEAR,text:text+" "+detail});
     return;
   }
   if(quiet||!home.length)return;
@@ -156,17 +154,9 @@ export function calendarMorning(t:TownState){
     const link=history.slice().reverse().find(v=>v.plan&&v.returned&&v.personId&&availableContact(t,v.personId)
       &&t.homes?.[t.people![v.personId]!.life!.home]?.local);
     const friend=link?.personId&&t.people?.[link.personId];
-    const year=Math.floor((due-f.first)/DAYS_PER_YEAR);
-    const words=year===0?voice(speaker,f.lines[0],f.lines[1],f.lines[2]):
-      fragment(t,"festival/"+speaker.alignment,voice(speaker,
-        ["I brought an extra stool. Somebody always needs one.","I took the last shift clearing up. We sang all the way home.",
-          "A little lad asked if he could help. He ran the whole thing.","We took turns so the watch could come too.","I saved a place for the latecomers."],
-        ["I remember when this all fitted on one cart.","We finished just as the lamps came on.","I could hear the fiddles all the way home.",
-          "The clerk wore the same hat again.","I saw the ferryman dance for the first time."],
-        ["I got the best spot. Getting up at dawn had better be bloody well worth it.","They asked me to behave. I promised nothing.",
-          "I took bets on when it would rain.","The clerk owes me a drink. Ask anyone.","I sang the rude verse. Twice."]));
-
-    const text=speaker.name+(friend?" and "+friend.name:"")+" "+f.scene+". “"+words+"”";
+    const [scene,good,neutral,evil]=f.scenes[takePath(t,"festival/"+f.title,f.scenes.length)]!;
+    const words=voice(speaker,good,neutral,evil);
+    const text=speaker.name+(friend?" and "+friend.name:"")+" "+scene+". “"+words+"”";
     note(t,speaker.id,f.title+" · "+words);
     record({day,due,title:f.title,text,who:speaker.id});
     break;

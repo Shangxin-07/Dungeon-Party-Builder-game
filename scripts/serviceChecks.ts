@@ -66,6 +66,24 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
       await page.locator("#destination-tools").getByText("Service",{exact:true}).tap();
       await page.locator(".guild-record summary").filter({hasText:"Blacksmith since"}).first().tap();
       assert.match(await page.locator(".guild-record").first().innerText(),/brass stamp/);
+      // Retirement is permanent. Work is optional and can change independently.
+      later.records[x.id]!.trips=retireAt(later,x);
+      await load(exportSave(later,new Date(0)));
+      await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
+      await page.locator(".desk-tools").getByText("Roster",{exact:true}).tap();
+      const service=page.locator("#retirement");
+      await service.locator(":scope > summary").tap();
+      await service.getByText(/Discuss retirement/).first().tap();
+      assert.equal(await modal.getByLabel("Optional work after retirement").inputValue(),"At home");
+      await fits();
+      await modal.getByText("Confirm retirement").tap();
+      await modal.getByText(/Return to retirement/).tap();
+      await service.locator("summary").filter({hasText:x.name+" · At home"}).tap();
+      await service.getByLabel("Choose work for "+x.name).selectOption("Blacksmith");
+      await service.getByText("Review handover").tap();
+      await page.getByRole("button",{name:"Confirm handover"}).tap();
+      await service.locator("summary").filter({hasText:h.name+" · At home"}).waitFor();
+      await service.locator("summary").filter({hasText:x.name+" · Blacksmith"}).waitFor();
       await fits();
     }
     console.log("Retirement, farewell, workplace and reload passed",width);

@@ -22,14 +22,14 @@ export function WeaponReview({town,act}:{town:TownState;act:Act}){
   const due=retainerBill(ix,town)+owedTotal(town);
   return <section className="weapon-review" aria-label="Weapon comparisons">
     <h4>Weapon comparisons</h4>
-    {notice&&<p role="status">{notice}</p>}
+    {notice&&<p role="status">{notice} · {town.gold} gold left</p>}
     {!!rows.length&&<small>Market upgrades are optional. Each comparison uses your current gold and stores.</small>}
     <div className="weapon-list">{rows.map(({h,options})=>
       <article key={h.id}><strong>{h.name} · {h.equipment.weapon?ix.item(h.equipment.weapon).name:"Unarmed"}</strong>
         {options.map(o=><Weapon key={o.id} h={h} option={o} left={town.gold-o.gold} due={due}
           equip={()=>{
             act(o.apply);
-            say(h.name+" equipped "+ix.item(o.id).name+(o.gold?" · "+(town.gold-o.gold)+" gold left":" from stores"));
+            say(h.name+" equipped "+ix.item(o.id).name+(o.gold?" for "+o.gold+" gold":" from stores"));
           }}/>)}
       </article>)}</div>
   </section>;

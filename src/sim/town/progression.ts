@@ -4,7 +4,7 @@ import { knownMonsters, monsterTier, monsterNeeds } from "../research";
 import { shardPlace, stoneOf } from "../shards";
 import { fieldCases } from "./research";
 import { standing,awaySet } from "./read";
-import { huntHint, shardProgress, type ShardStatus } from "./shards";
+import { cacheHint, huntHint, shardProgress, type ShardStatus } from "./shards";
 import type { TownState } from "./state";
 import { benches, costWords, hands, waitingOnParts } from "./workshops";
 import { sealStoneId } from "../../content/types";
@@ -27,7 +27,7 @@ function clue(ix: Index, t: TownState, s: ShardStatus, levels: number): Step {
   if (source.kind === "cache")
     return trip(
       5,
-      "Explore rooms with Scouting above " + source.hidden + " for a chance to spot the hidden shard.",
+      "Explore rooms with Scouting above " + source.hidden + " for a chance to spot the hidden shard. "+cacheHint(t.shards[s.id]?.searches??0),
     );
   if (source.kind === "bearer")
     return trip(

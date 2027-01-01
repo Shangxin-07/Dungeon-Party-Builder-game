@@ -7,6 +7,15 @@ export function calendarDate(day:number){
   const years=Math.floor((day-1)/DAYS_PER_YEAR);
   return {year:1+years,ordinal:day-years*DAYS_PER_YEAR};
 }
+/** Same date in the next month, clamped to its final day. */
+export function daysToNextMonth(day:number){
+  let {ordinal}=calendarDate(day);
+  for(const [i,length] of lengths.entries()){
+    if(ordinal<=length)return length-ordinal+Math.min(ordinal,lengths[(i+1)%lengths.length]!);
+    ordinal-=length;
+  }
+  throw new RangeError("Invalid campaign day");
+}
 export function dateLabel(day:number){
   const {year,ordinal}=calendarDate(day);
   let remaining=ordinal;

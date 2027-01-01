@@ -1,3 +1,5 @@
+import {chapterBudget} from "../../sim/town/chapterBudget";
+import {businesses} from "../../sim/town/localWork";
 import {RoadLog} from "./Overland";
 import {StationNotices} from "./Foothold";
 import {promptToday} from "../tutorial/mail";
@@ -66,7 +68,9 @@ export function Crews({town,onCrews}:{town:TownState;onCrews?:()=>void}) {
 export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;town:TownState;onCrews?:()=>void;needs:Need[];read:(id?:string)=>void}) {
   const [picture,setPicture]=useStoredChoice<"show"|"hide">(LAYOUT_KEYS.valley,s=>s==="show"||s==="hide","show");
   const {tasks,paused,unread}=mailbox(ix,town);
-  const letter=tasks.find(d=>promptToday(town,d.m));
+  const visible=tasks.filter(d=>promptToday(town,d.m));
+  const letter=visible.find(d=>d.m.leave?.kind==="family")??
+    visible.find(d=>!d.m.id.startsWith("offers-")||d.m.id.startsWith("offers-soon-"))??visible[0];
   const away=awaySet(town);
   const absent=town.roster.filter(h=>away.has(h.id)).length;
   function jump(selector:string) {
@@ -82,6 +86,10 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
     const timing=!site.visitor&&rescueTiming(town,site);
     return timing?[{...timing,site}]:[];
   }).sort((a,b)=>a.first-b.first);
+  const budget=town.afterStone?.finish?chapterBudget(ix,town,0,7):undefined;
+  const recent=town.economy?.filter(r=>r.day>=town.day-7&&r.day<town.day)??[];
+  const earned=recent.reduce((n,r)=>n+r.orders,0);
+  const idle=budget&&budget.taxes+earned<budget.wages+budget.upkeep&&businesses(town).filter(b=>b.active&&!b.shop.order).length;
   const missing=captive(town);
   const volunteers=town.roster.filter(h=>missing?.person.connections.includes(h.id)&&!away.has(h.id)&&!h.porter&&h.condition==="ok"&&!h.injuries.length);
   const veteran=serviceNotice(town);
@@ -96,14 +104,17 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
       </button>
       <TownMap town={town} inline hideDrawing={picture==="hide"}/>
       <div className="valley" id="valley">
-      {destinations.map(([label,fold,style,target])=>
+      {destinations.filter(([, ,style])=>style!=="wall"||town.dungeon.hearts.emberstone?.way?.id!=="mended").map(([label,fold,style,target])=>
         <button key={style} className={style} onClick={()=>style==="hall"&&onCrews?onCrews():style==="smith"&&smith?showFold("workshops","bench-blacksmith"):showFold(fold,target??fold+"-heading")}>{label}
           {style==="smith"&&smith&&<strong className="warn crew-check">Paused</strong>}</button>)}
     </div></div>
     <section className="orders-desk">
       <h2>Morning orders</h2>
       <StationNotices town={town}/>
-      <RoadLog town={town}/>
+      {!!idle&&budget&&<button onClick={()=>showFold("accounts","household-businesses")}>
+        <strong>Put idle heroes to work · {idle} open {idle===1?"business":"businesses"}</strong>
+        <span>Seven nights at home cost {budget.wages+budget.upkeep} gold in wages and upkeep. Taxes cover {budget.taxes}. Assign daily workers in Accounts →</span>
+      </button>}
       <nav className="town-jumps" aria-label="Jump within Town">
         <button onClick={()=>jump(".filed-crews button")}>Crews <span>{town.roster.length-absent} home · {absent} away</span></button>
         <button onClick={()=>jump(".map-directory summary")}>Directory</button>
@@ -148,6 +159,7 @@ export function Overview({picked,town,needs,read,onCrews}:{picked?:SaleChoices;t
       {orders.slice(0,3).map(n=><button key={n.key} onClick={()=>showFold(n.fold,n.target)}>
         <strong className={n.tone}>{n.short}</strong> · {n.go} →</button>)}
       {orders.length>3&&<button onClick={()=>showFold("needs","needs-heading")}>All notices ({needs.length}) →</button>}
+      <RoadLog town={town} morning/>
       <button className="advisor-visit" onClick={()=>read()}>Visit the advisor →</button>
     </section>
     <Crews town={town} onCrews={onCrews}/>

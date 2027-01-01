@@ -5,11 +5,13 @@ import {assignCover,coverPlan,coverWords} from "./benchCover";
 import {startJob,releaseQueueCover} from "./workshops";
 import type {Index} from "../library";
 import {TownError,type TownState} from "./state";
-import {edit} from "./internal";
-import {buyPrice,owedTotal,payReserve,shopStock,standing} from "./read";
+import {startRepairs} from "./buildings";
+import {book,edit} from "./internal";
+import {buyPrice,owedTotal,payReserve,repairCost,shopStock,standing} from "./read";
 import {repairPlan,serviceRepairs} from "./forge";
 
 export type Orders={
+  repairBuildings?:boolean;
   coverQueues?:boolean;
   production?:Production;
   wear:0|1|6|12;
@@ -33,7 +35,8 @@ export function ordersFor(t:TownState):Orders|undefined {
 export const supplies=(ix:Index)=>ix.lib.items.filter(i=>i.slot==="consumable"&&i.value>0);
 const whole=(n:number)=>Number.isSafeInteger(n)&&n>=0;
 export function validOrders(ix:Index,o:Orders){
-  return (o.coverQueues===undefined||typeof o.coverQueues==="boolean") && [0,1,6,12].includes(o.wear)&&whole(o.reserve)&&
+  return (o.repairBuildings===undefined||typeof o.repairBuildings==="boolean")&&
+    (o.coverQueues===undefined||typeof o.coverQueues==="boolean") && [0,1,6,12].includes(o.wear)&&whole(o.reserve)&&
     (o.limit===undefined||whole(o.limit))&&
     (o.weekLimit===undefined||whole(o.weekLimit))&&
     validProduction(ix,o.production??{})&&!!o.targets&&Object.entries(o.targets).every(([id,n])=>
@@ -93,6 +96,14 @@ export function orderPlan(ix:Index,t:TownState,o:Orders,once=false){
     left-=p.price;
     return true;
   });
+  // Use gold only. Never consume the player's materials or restart a job.
+  const damage=o.repairBuildings?t.damaged.filter(id=>!t.construction.some(c=>c.repair&&c.building===id)):[];
+  const buildings=damage.flatMap(id=>{
+    const price=repairCost(ix,t,id);
+    if(price>left)return [];
+    left-=price;
+    return [{id,price}];
+  });
   const production=productionPlan(ix,t,o.production??{},left,stopped?hold??"Orders stopped":undefined);
   const batches=production.filter(p=>!p.reason);
   const workshopGold=batches.reduce((sum,p)=>sum+p.price,0);
@@ -109,11 +120,11 @@ export function orderPlan(ix:Index,t:TownState,o:Orders,once=false){
     left-=count*price;
     return {item,have,queued,target,price,available,need,count};
   });
-  const crafting=repairs.reduce((sum,p)=>sum+p.price,0);
+  const crafting=[...repairs,...buildings].reduce((sum,p)=>sum+p.price,0);
   const cost=budget-left;
-  const limited=production.some(p=>p.reason==="Outside the remaining budget")||(smith&&jobs.length>repairs.length)||lines.some(l=>l.available&&l.count<l.need);
+  const limited=damage.length>buildings.length||production.some(p=>p.reason==="Outside the remaining budget")||(smith&&jobs.length>repairs.length)||lines.some(l=>l.available&&l.count<l.need);
   const cover=o.coverQueues&&!stopped?coverPlan(ix,t):[];
-  return {cover,production,batches,workshopGold,...funds,hold,budget,jobs,repairs,smith,lines,crafting,cost,
+  return {buildings,cover,production,batches,workshopGold,...funds,hold,budget,jobs,repairs,smith,lines,crafting,cost,
     reason:limited&&!stopped?funds.constraint:undefined};
 }
 
@@ -137,6 +148,11 @@ export function maintain(ix:Index,t:TownState,once=false){
     (row.cover??=[]).push(...plan.cover.map(c=>coverWords(ix,c)));
   }
   serviceRepairs(t,plan.repairs);
+  for(const {id,price} of plan.buildings){
+    book(t,"repairs",-price);
+    startRepairs(t,id);
+    (row.buildings??=[]).push(id);
+  }
   row.repairs+=plan.repairs.length;
   row.crafting+=plan.crafting;
   for(const {r,price} of plan.batches){

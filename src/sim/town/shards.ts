@@ -38,6 +38,11 @@ export function openShards(ix: Index, town: TownState): string[] {
   return out;
 }
 
+export function cacheHint(n:number){
+  return n>=2?"Cache mapped. A qualified scout can trace one mapped shard on the next targeted trip.":
+    "Cache survey "+n+"/2. Return safely from this floor with a qualified scout to narrow the search.";
+}
+
 export const trailStages = ["No tracks", "Tracks found", "Territory narrowed", "Lair mapped"] as const;
 
 export function bearerTrails(ix:Index, t:TownState, floor:number) {
@@ -100,6 +105,13 @@ export function noteShards(ix: Index, t: TownState, result: ExpeditionResult, ho
   }
   if (!home) return;
   trackHunt(ix,t,result);
+  if(result.outcome==="returned")for(const id of new Set(result.cacheSearches??[])){
+    const source=shardPlaces(ix).get(id)?.source;
+    if(source?.kind!=="cache"||source.floor!==result.orders.targetFloor||shardTaken(t,id))continue;
+    const searches=Math.min(2,(t.shards[id]?.searches??0)+1);
+    t.shards[id]={...t.shards[id],searches};
+    news(t,"Floor "+source.floor+" · "+cacheHint(searches),"story");
+  }
   for(const id of new Set(result.shards??[])){
     const place=shardPlaces(ix).get(id);
     if(place?.source.kind==="bearer")news(t,ix.monster(place.source.monster).name+" defeated in "+ix.floor(place.source.floor).name+". The crew brought the shard home.","story");
@@ -193,7 +205,7 @@ export function shardProgress(
           ...(ready ? { points: s?.points ?? 0, need: source.points } : {}),
         };
       }
-      return { ...base, state: "open", text: source.hint };
+      return { ...base, state: "open", text: source.hint+(source.kind==="cache"?" "+cacheHint(s?.searches??0):"") };
     }),
   }));
 }

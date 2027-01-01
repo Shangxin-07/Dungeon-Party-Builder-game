@@ -59,7 +59,7 @@ export function Inheritance({town,h,act}:Props) {
   return <section className="guild-plan small">
     {roots&&<>
       <strong>{roots.relation.charAt(0).toUpperCase()+roots.relation.slice(1)} of {roots.name}</strong>
-      {parent ? " · in the guild" : retired ? " · retired as "+retired.role :
+      {parent ? " · in the guild" : retired ? " · retired · "+retired.role :
         memorial ? " · "+(memorial.fate==="lost"?"missing":"deceased") : ""}
       <p>“{roots.memory}”</p>
     </>}
@@ -69,7 +69,8 @@ export function Inheritance({town,h,act}:Props) {
     {receipt?.chain.map((s,i)=><div key={i}>Day {s.day} · {s.from.name} → {s.to.name}</div>)}
     {receipt?.heir&&<p>{receipt.relic.name} passed to {receipt.heirName} on day {receipt.day}.</p>}
     {gifts.map(({source,relic,kind})=><div key={source.id+kind}>
-      <p>This transfers the original {kind==="received"?"family":"personal"} brooch permanently, even if {source.name} returns from the Temple. You can wear one inherited brooch alongside your own.</p>
+      <p>{source.name} {town.settlement?.retired.some(r=>r.hero.id===source.id)?"has retired and is passing on":"left"} the original {kind==="received"?"family":"personal"} brooch.
+        {" "}The transfer is permanent{town.bodies.some(b=>b.hero.id===source.id)?", even if "+source.name+" returns from the Temple":""}. You can wear one inherited brooch alongside your own.</p>
       <button className="btn small" onClick={()=>act(t=>claimBrooch(t,h.id,source.id,kind))}>
         Inherit {relic.name} · +1 {relic.bonus??"attack"}
       </button>

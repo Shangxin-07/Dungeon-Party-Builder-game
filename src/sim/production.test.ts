@@ -1,3 +1,5 @@
+import {releaseCover} from "./town/folk";
+import {settleResidents} from "./town/residents";
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
 import {indexLibrary} from "./library";
@@ -91,4 +93,28 @@ it("rejects wrong benches, invalid targets and all seal recipes",()=>{
   const stone=ix.lib.recipes.find(r=>ix.item(r.makes).tags.includes("seal-stone"))!;
   for(const [id,recipe,target] of [["blacksmith","planks",1],["sawmill","planks",100],[stone.workshop,stone.id,1]] as const)
     expect(()=>setOrders(ix,t,{...orders,production:{[id]:{recipe,target}}})).toThrow();
+});
+
+it("returns a displaced smith to the repaired bench unless already reassigned",()=>{
+  const t=guild(),key="workshop:blacksmith";
+  t.workshops.blacksmith!.workers=[];
+  t.folk.count=1;
+  t.folk.jobs[key]=1;
+  settleResidents(ix,t);
+  const smith=t.folk.residents![0]!;
+  expect(smith.job).toBe(key);
+  t.damaged.push("blacksmith");
+  releaseCover(ix,t);
+  expect(t.folk.residents![0]!.job).toBeUndefined();
+  const copy=importSave(ix,exportSave(t,new Date(0)));
+  copy.damaged=[];
+  releaseCover(ix,copy);
+  releaseCover(ix,copy);
+  expect(copy.folk.jobs[key]).toBe(1);
+  expect(copy.folk.residents![0]!.job).toBe(key);
+  t.damaged=[];
+  t.folk.jobs["post:salvage"]=1;
+  t.folk.residents![0]!.job="post:salvage";
+  releaseCover(ix,t);
+  expect(t.folk.jobs[key]).toBeUndefined();
 });

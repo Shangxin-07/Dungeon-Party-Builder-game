@@ -4,14 +4,26 @@ import {calendarDate,nextOccurrence} from "./year";
 // The public trading calendar runs independently of the guild's celebrations.
 // These are fixed dates, even if a vigil delays a feast.
 const fairs=[
-  {first:60,season:"Spring",title:"Drovers’ Fair",benefit:"Market food 25% off",food:-25,
-    story:"The drovers have opened their wagons. Every stall has a chalkboard and a set of scales."},
-  {first:152,season:"Summer",title:"Winch Day",benefit:"2 gold off each surface cage booking",cage:2,
-    story:"The winch crews pass a brass token from shift to shift. The guild pays less for every ride booked today."},
-  {first:244,season:"Autumn",title:"Harvest Exchange",benefit:"Market food 25% off",food:-25,
-    story:"Farmers have brought the last carts straight to the Market. The cobbles are ankle deep in straw."},
-  {first:335,season:"Winter",title:"Lantern Relay",benefit:"Hand freight takes 2 days",hand:2,
-    story:"Fresh hands wait under each lantern on the stairs. Nobody carries a crate for more than one landing."},
+  {first:60,season:"Spring",title:"Drovers’ Fair",benefit:"Market food 25% off",food:-25,stories:[
+    "The drovers have opened their wagons. Every stall has a chalkboard and a set of scales.",
+    "A bell cow has led the first carts into the Market.","Drovers are taking payment in cheese for the trip home.",
+    "There are baskets of early greens on every wagon.","A shepherd is weighing out butter by the gate.",
+    "The best sheepdog in the valley is asleep under the milk cart."]},
+  {first:152,season:"Summer",title:"Winch Day",benefit:"2 gold off each surface cage booking",cage:2,stories:[
+    "The winch crews pass a brass token from shift to shift. The guild pays less for every ride booked today.",
+    "The crew have tied blue ribbons to the cage.","The winding house is open for tours between rides.",
+    "A retired winch hand is calling the first descent.","The keeper has fitted a fresh rope for the occasion.",
+    "The apprentices have polished the brass until it hurts to look at."]},
+  {first:244,season:"Autumn",title:"Harvest Exchange",benefit:"Market food 25% off",food:-25,stories:[
+    "Farmers have brought the last carts straight to the Market. The cobbles are ankle deep in straw.",
+    "A pumpkin too big for the scales is blocking the lane.","Farmers are passing out slices of apple by the gate.",
+    "The last sheaf has pride of place on the Market steps.","Sacks of new flour are arriving faster than the porters can stack them.",
+    "The miller’s cart smells of fresh bread."]},
+  {first:335,season:"Winter",title:"Lantern Relay",benefit:"Hand freight takes 2 days",hand:2,stories:[
+    "Fresh hands wait under each lantern on the stairs. Nobody carries a crate for more than one landing.",
+    "Porters have strung a line of lights down the stair.","The first team up has hot broth ready for the next.",
+    "A bright red lantern marks each handover.","A whistle from below sends the next crew down with empty baskets.",
+    "The porters are calling out the landing numbers in time with their steps."]},
 ] as const;
 
 export function tradeDates(from:number){

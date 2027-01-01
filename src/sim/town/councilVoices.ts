@@ -41,6 +41,42 @@ const hearings=[
     worker:"A tool handle ought to fit the hand that holds it. Put a coin of the guild fee in our pockets and let us pick our own.",
     home:"A spare handle on a peg saves a whole morning’s work. Let the house keep one more coin from the fee to stock the pegs.",
     market:"Count how many handles sit gathering dust. Take one gold from each house’s savings and keep a single rack by the well."
+  },
+  {
+    topic:"A place for the little ones",
+    worker:"I pay a neighbour for the hours between school and the bell. A coin from the fee would see me through.",
+    home:"Let the house keep an extra coin and we can put a playpen where you can see it from the bench.",
+    market:"Pool one of the two coins from each house. We can staff the old schoolroom until the last parents get back."
+  },
+  {
+    topic:"A turn at the pump",
+    worker:"By the time I reach the pump the queue goes round the well. A coin off the fee pays a water carrier.",
+    home:"Give the house the extra coin towards a rain barrel. We can keep pump water for drinking.",
+    market:"One coin from each house jar would buy a new leather seal. Then you might get a whole bucket in three strokes."
+  },
+  {
+    topic:"The first frost",
+    worker:"Ever counted change in mittens? I need a coin from the fee for gloves with fingers.",
+    home:"Keep the extra coin here for shutters. That draught finds its way up every sleeve in the room.",
+    market:"Put half the house savings towards a common coal order. We can split the cart between us."
+  },
+  {
+    topic:"Whose dog is it?",
+    worker:"That dog follows me all the way to work. Let me have a coin from the fee for scraps before it starts on my lunch.",
+    home:"It sleeps under our counter. Leave the house another coin to build it a kennel out back.",
+    market:"It knows every rat run from here to the grain stores. Pool one coin from each house and feed it at the market."
+  },
+  {
+    topic:"Letters for the last cart",
+    worker:"I missed the post again yesterday. Give us a coin out of the fee so we can send a runner.",
+    home:"Letters go missing under the orders. With another coin in the jar we could fit a proper letter box.",
+    market:"The carter will call at every door for half the two coins you save. Ask her while she’s still here."
+  },
+  {
+    topic:"A seat in the shade",
+    worker:"I spend the break looking for somewhere to sit. One more coin in my tips buys a folding stool.",
+    home:"We get six people on a good bench. Let the house keep another coin for a bench under the eaves.",
+    market:"The old plane tree is big enough for all of us. Pool one coin from each house and lay a seat round the trunk."
   }
 ];
 
@@ -54,8 +90,12 @@ export function councilVoices(t:TownState,index:number,assignments=councilAssign
   const visitor=places[index%places.length]!;
   const staffed=assignments.filter(a=>a.status==="Ready");
   const pair=staffed.length?staffed[index%staffed.length]:undefined;
-  const hero=pair?.worker??workerIndex(t).ready.values().next().value?.name;
-  const owner=pair?.owner??businesses(t).find(b=>b.active)?.owner?.name;
+  // Unstaffed hearings also pass the chair around. Never invite a worker
+  // who is away or a householder whose business has closed.
+  const workers=pair?[]:[...workerIndex(t).ready.values()];
+  const owners=pair?[]:businesses(t).filter(b=>b.active);
+  const hero=pair?.worker??workers[index%workers.length]?.name;
+  const owner=pair?.owner??owners[index%owners.length]?.owner?.name;
   return {
     topic:scene.topic,
     worker:{name:hero??"Workers’ petition",role:pair?.job??(hero?"Guild delegate":"Read by the clerk"),line:scene.worker},

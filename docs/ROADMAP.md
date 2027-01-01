@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.200** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.200az** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -110,6 +110,24 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 186–190 | **Complete** · [Who pays for the lamp oil?](M14.190.md) adds a town council, three competing local laws, a free refusal and six hearings. | Across 30 trials, 11 shifts doubled tips under the workers’ law. Shared supplies reduced the final potion price from 29 to 26 gold. Declining matched taking no action. |
 | 191–195 | **Complete** · [The seed jar](M14.195.md) adds 24 village appeals, competing hero advice and letters about what happened next. | In 24 comparisons, gold and supplies changed local trust, reputation and project dates. Two years after each ending, all 47 replies per run had arrived. Mend stayed peaceful. |
 | 196–200 | **Complete** · [Who gets home first?](M14.200.md) checks alliances, disputed wagons and long-term recovery. Fixes standing previews, payroll cover, road income and food accounts. | All 740 agreements settled across 15 five-year runs. Mend stayed peaceful. All nine small Bind guilds ran out of gold. Retest upkeep and repairs with veteran defenders before changing prices. |
+
+### M14.200a–200az · Playtest follow-up · Complete
+
+[Campaigns, balance notes and reproduction steps](M14.200az.md) · All 52 changes keep the daily clock. Longer jumps simulate each night and stop when the guild needs help.
+
+| M14 | Completed work | Checks |
+| --- | --- | --- |
+| 200a–200e | Choose stop categories, suppress repeat reminders and ignored offers, delegate routine leave and pay decisions. | Requests keep their identity on return. Pay is settled before leave when both arrive together. |
+| 200f–200j | Apply training plans and capped maintenance, prioritise current reports, read weekly summaries and advance by calendar month. | Eight 100-night runs matched daily stepping. Quiet months completed two full months in each Mend run. |
+| 200k–200o | Separate retirement from employment, adjust targets, open civilian careers and let veterans teach at the school. | Retire 21 overdue heroes beyond three occupied offices. |
+| 200p–200t | Confirm handovers, manage housing and pensions, protect inheritances, vary retirement stories and check succession. | Keep one officeholder, one brooch and the last active adventurer. Reload the large roster. |
+| 200u–200y | Record shard surveys, offer an earlier silver source, protect ending materials, preview chapter costs and point to paying work. | Two qualifying returns map a cache. Check both 42-night budgets and custom reserves. |
+| 200z–200ad | Include taxes in Accounts, pay regional travel grants, scale rival bids by promotion, slow independent building and compare regional economies. | Reconcile quotes and receipts. Repeat both endings on three maps. |
+| 200ae–200ai | Share saved variation across families, courtships, separations, investigations, favours, friendship and veteran dialogue. | Exercise 12 courtships and six-route cycles without repeating a path early. |
+| 200aj–200an | Rotate council debates and celebrations, consider age in later illness, give households time to recover and test stories over years. | Six years of celebrations, ten years of leave decisions and two generation runs. |
+| 200ao–200as | Scale the Tender, strengthen the landing watch, explain raid estimates, retire obsolete Mend controls and protect surveys on cleared floors. | Compare matched boss trials and keep the Kiln watch active under Bind. |
+| 200at–200ax | Flag missing resurrection kit, recover workshop staff, tailor tutorial advice, fit large phone rosters and correct stale or misleading copy. | Check a displaced smith, first-trip payroll, crew equipment, household orders and phone controls. |
+| 200ay–200az | Reuse forecast work, validate long saves and compare full campaigns with different strategies. | The day 1,001 checkpoint run matched its uninterrupted control byte for byte. |
 
 ### M14.201–225 · Adventures and alternative campaigns
 

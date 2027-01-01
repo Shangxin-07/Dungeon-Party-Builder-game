@@ -73,7 +73,7 @@ it("lets a lone hero share after a loss, even on the last day, and pays once acr
   expect(previewOverland(ix,next,proposal(next,"share")).block).toBeUndefined();
   const back=advance(next,trip.back+1);
   expect(back.overland!.reports).toEqual([{...trip,shares}]);
-  expect(back.ledger.filter(x=>x.kind==="roadFees").map(x=>x.amount)).toEqual([32]);
+  expect(back.ledger.filter(x=>x.kind==="roadFees").map(x=>x.amount)).toEqual([32+trip.allowance!]);
   expect(back.records[trip.crew[0]!]!.diary?.some(n=>n.words.includes("The Brass Scales"))).toBe(true);
 });
 
@@ -90,7 +90,7 @@ it("accepts a lower quote and settles only the frozen fee and real cargo",()=>{
   sent.leadership!.score=-10;
   const back=advance(sent,trip.back);
   expect(back.day).toBeLessThanOrEqual(14);
-  expect(back.ledger.find(x=>x.kind==="roadFees")!.amount).toBe(46+trip.reimbursement);
+  expect(back.ledger.find(x=>x.kind==="roadFees")!.amount).toBe(46+trip.reimbursement+trip.allowance!);
   expect(back.ledger.find(x=>x.kind==="shares")!.amount).toBe(-shares);
   expect(currentDecision(back)).toEqual(decision);
   expect(()=>dispatchOverland(ix,back,proposal(back,"share"))).toThrow(/already assigned/);
@@ -105,7 +105,7 @@ it("the partner supplies medicine without consuming or repaying guild stock",()=
   const a=u.overland!.active[0]!;
   expect(a).toMatchObject({fee:28,cargo:"",reimbursement:0});
   const v=advance(u,a.back);
-  expect(v.ledger.find(x=>x.kind==="roadFees")!.amount).toBe(28);
+  expect(v.ledger.find(x=>x.kind==="roadFees")!.amount).toBe(28+a.allowance!);
 });
 
 it("shares a survey in one day without diverting a former member from their first assignment",()=>{
@@ -181,4 +181,20 @@ it("keeps an older award through a long wait, then trims the log when the crew r
   u.day++;
   roadMorning(ix,u);
   expect(reload(u).overland!.decisions).toHaveLength(12);
+});
+
+it("pays travel once, honours old quotes, and rejects an inflated travel grant",()=>{
+  const t=guild(),order=proposal(t,"share");
+  const {trip,shares}=previewOverland(ix,t,order);
+  expect(trip.allowance).toBeGreaterThan(trip.expenses);
+  const sent=dispatchOverland(ix,t,order);
+  const changed=structuredClone(sent);
+  changed.overland!.active[0]!.allowance!++;
+  expect(()=>reload(changed)).toThrow(/overland/);
+  const legacy=structuredClone(sent);
+  delete legacy.overland!.active[0]!.allowance;
+  const back=advance(sent,trip.back),old=advance(legacy,trip.back);
+  expect(back.overland!.reports[0]?.shares).toBe(shares);
+  expect(back.gold-old.gold).toBe(trip.allowance);
+  expect(advance(back,trip.back+1).ledger.filter(l=>l.kind==="roadFees")).toHaveLength(1);
 });

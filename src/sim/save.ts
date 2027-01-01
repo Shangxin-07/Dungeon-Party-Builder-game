@@ -6,12 +6,14 @@ import {validRegionLife} from "./town/regionLife";
 import {validGuildTies} from "./town/guildTies";
 import {signWithRival,validBanners} from "./town/rivalService";
 import {recordVisit,validOverland} from "./town/overland";
+import {validRetirement} from "./town/retirement";
 import {validWills} from "./town/wills";
 import {identity,validIdentity} from "./identity";
 import {validPlans} from "./town/births";
 import {validFeatures} from "./town/familyTree";
 import {validSchool} from "./town/education";
 import {validCare} from "./town/childCare";
+import {validVariations} from "./town/variation";
 import {validRelationships} from "./town/relationships";
 import {visits} from "./town/visitHistory";
 import {validSocial,seeCivilian} from "./town/social";
@@ -50,6 +52,7 @@ import { emptyCompanions } from "./town/companions";
  */
 import { rollAlignment } from "./alignment";
 import { rollBackstory } from "./backstory";
+import {validAdministration} from "./town/administration";
 import { addNewFloors, addNewHearts, newDungeon } from "./dungeon";
 import { rollPersonality, type Hero } from "./hero";
 import type { Index } from "./library";
@@ -554,6 +557,8 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
+  if(t.administration!==undefined&&!validAdministration(t.administration))throw new Error("Damaged advisor instructions.");
+  if(t.delegation?.repairBuildings!==undefined&&typeof t.delegation.repairBuildings!=="boolean")throw new Error("Damaged maintenance instructions.");
   if(!Number.isInteger(t.regionSeed)||t.regionSeed<0||t.regionSeed>0xffffffff)throw new Error("Damaged regional map seed.");
   for(const home of Object.values(t.foothold?.homes??{}))startStationLife(t,home);
   // M14.30 tracked Market flows before households could take commissions.
@@ -573,12 +578,16 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
       r.variant!==source.variant||r.variant!==h.portraitVariant)throw new Error("Damaged family resemblance.");
   }
   if(!Object.values(t.people??{}).every(p=>validSchool(t,p)))throw new Error("Damaged school history. Try an earlier recovery point.");
+  if(!validVariations(t))throw new Error("Damaged story history. Try an earlier recovery point.");
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
   if(!validBanners(t))throw new Error("Damaged rival guild service record.");
+  if(!t.shards||Object.values(t.shards).some(s=>!s||s.searches!==undefined&&![1,2].includes(s.searches)))
+    throw new Error("Damaged shard survey.");
   if(!validRegionLife(t))throw new Error("Damaged regional guild career or village project.");
   if(!validLocalTies(t))throw new Error("Damaged local village relationships.");
   if(!validGuildTies(t))throw new Error("Damaged regional guild relationships.");
   if(!validOverland(ix,t))throw new Error("Damaged overland assignment or report.");
+  if(!validRetirement(t))throw new Error("Damaged retirement or appointment history.");
   if(!validWills(t))throw new Error("Damaged will or heirloom history.");
   if(!validPlans(t)||!Object.values(t.people??{}).every(p=>validIdentity(p.identity))||
     ![...t.roster,...t.recruits,...t.memorial].every(h=>validIdentity(h.identity)))
@@ -721,7 +730,10 @@ export function missingContent(ix: Index, town: TownState): string[] {
     building(id);
     check("recipe",ix.recipe,rule.recipe);
   }
-  for(const day of town.delegationLog??[])for(const id of day.recipes??[])check("recipe",ix.recipe,id);
+  for(const day of town.delegationLog??[]){
+    for(const id of day.recipes??[])check("recipe",ix.recipe,id);
+    for(const id of day.buildings??[])building(id);
+  }
   const hero = (h: Hero) => {
     cls(h.classId);
     Object.keys(h.classes ?? {}).forEach(cls);

@@ -30,7 +30,7 @@ import type { Hero } from "../../sim/hero";
 import type { Index } from "../../sim/library";
 import { isLow } from "../../sim/morale";
 import { gearCheck } from "../../sim/report";
-import { awaySet, defence, forecast, hirePrice, outingStatus, owedTotal, retainerBill, rosterSize,
+import { cantLaunch, awaySet, defence, forecast, hirePrice, outingStatus, owedTotal, retainerBill, rosterSize,
   shardProgress, standing, underConstruction, type TownState } from "../../sim/town";
 import { pushDeeper, recovery } from "../town/advice";
 import { restDays, trained, coverage, roleOptions, rotationFit } from "../town/rotation";
@@ -369,12 +369,15 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
   const bill = retainerBill(ix,t);
   const debt = owedTotal(t);
   const shortPay = debt + bill > t.gold;
-  if (debt || bill * 2 > t.gold) add({id:shortPay ? "pay" : "reserve",priority:shortPay ? "urgent" : "guide",
-    title:shortPay ? "Short of wages" : debt ? "Set aside the shares" : "Less than two days of pay",
+  const firstTrip=t.guildOpened!==undefined&&!debt&&!t.trips.length&&!t.outings.length&&t.party.length>0;
+  const leaves=firstTrip?debt+retainerBill(ix,{...t,roster:t.roster.filter(h=>!t.party.includes(h.id)&&!t.porters.includes(h.id))}):undefined;
+  const covered=leaves!==undefined&&leaves<=t.gold&&!cantLaunch(ix,t);
+  if (debt || bill * 2 > t.gold) add({id:shortPay ? "pay" : "reserve",priority:shortPay&&!covered ? "urgent" : "guide",
+    title:covered?"Payroll if the crew stays":shortPay ? "Short of wages" : debt ? "Set aside the shares" : "Less than two days of pay",
     text:"We have " + t.gold + " gold. " + (debt ? debt + " in outstanding shares comes out automatically before wages. " : "") +
       "Retainers cost " + bill + " if everyone here stays home." +
-      (shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." + (t.haul.length?" Review the unsettled haul before advancing. Sell enough to cover the shortfall.":"") : " That leaves " + (t.gold-debt-bill) + " gold."),
-    action:t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
+      (covered?" Sending the selected crew now leaves "+leaves+" gold due tonight. Check kit and send them before advancing.":shortPay ? " We’re short " + (debt+bill-t.gold) + " gold." + (t.haul.length?" Review the unsettled haul before advancing. Sell enough to cover the shortfall.":"") : " That leaves " + (t.gold-debt-bill) + " gold."),
+    action:covered?jump("Review crew","party","party-kit"):t.haul.length ? jump("Settle haul","back","settle-haul") : jump("Review stores","market","store-room")});
   for(const exit of [...(t.companions.exits??[])].reverse()) {
     if(exit.letter==="return"||exit.letter==="rival"){
       const home=exit.banner?.report;
@@ -487,7 +490,7 @@ export function conversations(ix: Index, t: TownState, chatter = true): Speech[]
     else add({id:"delve-warrens",priority:"guide",title:"Into the Warrens",
       text:"We have a report for floor 2. Check the threats, then choose Delve and The Warrens when your party is ready.",action:jump("Check the report","scouting")});
   } else add({id:"first",priority:"guide",title:"Your first expedition",
-    text:ready.length<2?"Choose a class on each miner’s card, then Train and confirm. ★ marks their best fit.":crew.length<2?"Add two trained adventurers to the party. A fighter and a cleric can stand up front.":"Kit out the party, save it and check retreat orders. Try floor 1 with healing supplies.",action:jump("Open roster","roster")});
+    text:ready.length<2?"Choose a class on each miner’s card, then Train and confirm. ★ marks their best fit.":crew.length<2?"Add two trained adventurers to the party. Choose a front line and a healer from their available classes.":"Kit out the party, save it and check retreat orders. Try floor 1 with healing supplies.",action:jump("Open roster","roster")});
 
   const mood = partyAlignment(ix,crew);
   if (mood.divided || mood.friction) add({id:"alignment",priority:"guide",title:"A divided company",

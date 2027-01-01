@@ -98,9 +98,26 @@ export function Roster({
 }) {
   const absent=awaySet(town);
   const [filter,setFilter]=useState(clearRoster);
+  const [phone,setPhone]=useState(false);
+  const [chosenView,setChosenView]=useState(false);
+  useEffect(()=>{
+    const query=window.matchMedia?.("(max-width: 640px)");
+    if(!query)return;
+    const resize=()=>setPhone(query.matches);
+    resize();
+    query.addEventListener("change",resize);
+    return ()=>query.removeEventListener("change",resize);
+  },[]);
+  // A jump to a particular control must still reveal its full card. Keep
+  // retirement, homes and settlement available in the short list too.
   useEffect(()=>onShowTarget(target=>{
-    if(/^(hero-card-|level-up-|raise-|review-upgrades|roster-heading|retirement|settlement|homes)/.test(target))setFilter(clearRoster);
+    if(/^(hero-card-|level-up-|raise-)/.test(target)){
+      setChosenView(true);
+      setFilter(clearRoster);
+    }else if(/^(review-upgrades|roster-heading|retirement|settlement|homes)/.test(target))
+      setFilter(f=>({...clearRoster,compact:f.compact}));
   }),[]);
+  const compact=chosenView?filter.compact:phone&&!town.camp&&town.roster.length>10;
   const matches=town.camp?town.roster:matchingHeroes(town,filter);
   const home=matches.filter(h=>!absent.has(h.id));
   const away=matches.length-home.length;
@@ -130,7 +147,7 @@ export function Roster({
   const groups = sortRoster(ix, town, home, sort);
   // A hero listed twice (in two parties) keeps the page id on their first card only.
   const seen = new Set<string>();
-  const compactHeroes=filter.compact?Array.from(new Set(groups.flatMap(g=>g.heroes))):[];
+  const compactHeroes=compact?Array.from(new Set(groups.flatMap(g=>g.heroes))):[];
   return (
     <Fold
       id="roster"
@@ -166,15 +183,15 @@ export function Roster({
           {town.parties.map((p,i)=><option key={i} value={i}>{p.name}</option>)}
         </select>
         <span role="status">{home.length} home · {away} away</span>
-        <button className="btn" onClick={()=>setFilter(clearRoster)}>Reset roster</button>
-        {matches.length>10&&!filter.compact&&<small>Try Compact list to scan {matches.length} heroes together.</small>}
-        <button className="btn" aria-pressed={filter.compact} onClick={()=>setFilter({...filter,compact:!filter.compact})}>{filter.compact?"Full cards":"Compact list"}</button>
+        <button className="btn" onClick={()=>{setChosenView(false);setFilter(clearRoster);}}>Reset roster</button>
+        {matches.length>10&&!compact&&<small>Try Compact list to scan {matches.length} heroes together.</small>}
+        <button className="btn" aria-pressed={compact} onClick={()=>{setChosenView(true);setFilter({...filter,compact:!compact});}}>{compact?"Full cards":"Compact list"}</button>
         <button className="btn" disabled={!notes.length} onClick={pack}>Pack from stores · {notes.length} of {packable.length}</button>
       </section>}
-      {!town.camp&&!filtered&&!filter.compact&&<Service town={town} act={act}/>}
+      {!town.camp&&!filtered&&<Service town={town} act={act}/>}
       {upgrades.length>0&&<details id="review-upgrades">
         <summary>{matches.length===town.roster.length?"Review all level-ups":"Review matching level-ups"} · {upgrades.length} {upgrades.length===1?"hero":"heroes"}</summary>
-        <p>Choose a plan for each hero at home or train manually below. Plans are saved. They run only when you apply them, one level per hero.</p>
+        <p>Choose a plan for each hero at home or train manually below. Plans are saved. {town.administration?.train?"The advisor runs them before each night.":"Apply them here or enable daily training in Advance time."} One level per hero at a time.</p>
         <p className="small">Preferred choices take the wanted perk and first available main stat. Milestone perks, missing preferences and other classes wait for you.</p>
         <button className="btn" disabled={!planned.length} onClick={async()=>{
           if(await askConfirm({message:"Apply these training plans? Class gains and choices are permanent.",notes:planned,ok:"Train heroes"}))act(t=>applyPlans(t,scope));
@@ -216,9 +233,9 @@ export function Roster({
       {away>0&&<div className="row-buttons">{matches.filter(h=>absent.has(h.id)).map(h=>
         <button key={h.id} className="btn" onClick={()=>access?.open(h.id)}>{h.name} · away ↗</button>)}</div>}
       {party}
-      {!filtered&&!filter.compact&&<Homes town={town}/>}
-      {!town.camp&&!filtered&&!filter.compact && <Settlement town={town} act={act}/>}
-      {!filter.compact&&home.length>4&&<label className="roster-jump">Jump to hero{" "}
+      {!filtered&&<Homes town={town}/>}
+      {!town.camp&&!filtered && <Settlement town={town} act={act}/>}
+      {!compact&&home.length>4&&<label className="roster-jump">Jump to hero{" "}
         <select value="" onChange={e=>{
           const card=document.getElementById("hero-card-"+e.target.value);
           card?.scrollIntoView({block:"center"});
@@ -229,7 +246,7 @@ export function Roster({
         </select>
       </label>}
       {!matches.length&&town.roster.length ? <p>No heroes match. Reset the roster to see everyone.</p> :
-        filter.compact&&home.length ? <div className="compact-heroes">{compactHeroes.map(h=>
+        compact&&home.length ? <div className="compact-heroes">{compactHeroes.map(h=>
           <button className="btn" key={h.id} onClick={()=>access?.open(h.id)}>
             <Portrait hero={h} size={38}/><span><strong>{h.name}</strong> <Badge hero={h} mini/>
             <small>{heroTitle(ix,h,true)} · {h.hp} HP · {h.morale} morale{h.levelUps.length?" · Level up":""}</small></span>

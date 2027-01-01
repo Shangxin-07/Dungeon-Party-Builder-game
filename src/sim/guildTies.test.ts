@@ -47,10 +47,18 @@ it("turns repeated competition into a rivalry, freezes the quote and lets sharin
   expect(tie(t,"research").score).toBe(0);
   t=advance(t,43);
   t.party=ids;
-  t.leadership={score:-3,history:[]};
+  t.leadership={score:2,history:[]};
   const order=bid(t);
   const normal=previewOverland(ix,{...t,guildTies:undefined},order);
   expect(normal.decision?.result).toBe("won");
+  expect(normal.decision?.rank).toBe(1);
+  const funded=dispatchOverland(ix,{...t,guildTies:undefined},order);
+  expect(reload(funded).overland!.active[0]!.allowance).toBeGreaterThan(0);
+  const changed=structuredClone(funded);
+  delete changed.overland!.active[0]!.allowance;
+  expect(()=>reload(changed)).toThrow(/overland/);
+  delete funded.overland!.decisions![0]!.rank;
+  expect(()=>reload(funded)).toThrow(/overland/);
   const lost=reload(dispatchOverland(ix,t,order));
   const receipt=lost.overland!.decisions![0]!;
   expect(receipt).toMatchObject({result:"lost",rivalry:true});
@@ -84,7 +92,7 @@ it("waits for the named scout, covers the whole stay and credits the travelling 
   expect(record.history.map(h=>h.crew)).toEqual([second,first]);
   expect(record.history[0]!.text).toContain("Kit Hawthorn");
   expect(record.score).toBe(3);
-  expect(back.ledger.filter(l=>l.kind==="roadFees").map(l=>l.amount).sort()).toEqual([44,64]);
+  expect(back.ledger.filter(l=>l.kind==="roadFees").map(l=>l.amount).sort()).toEqual(back.overland!.reports.map(a=>a.fee+a.allowance!).sort());
   expect(tie(advance(back,27),"profit")).toEqual(record);
 });
 

@@ -7,11 +7,12 @@ import "./delegation.css";
 
 export function SpendingForecast({town,orders,draft=false}:{town:TownState;orders?:Orders;draft?:boolean}){
   const nights=useMemo(()=>spendingForecast(ix,town,orders),[town,orders]);
-  const sum=(key:"receipt"|"income"|"charter"|"road"|"wages"|"arrears"|"fees"|"repairs"|"workshops"|"supplies")=>nights.reduce((s,n)=>s+n[key],0);
+  const sum=(key:"taxes"|"receipt"|"income"|"charter"|"road"|"wages"|"arrears"|"fees"|"repairs"|"workshops"|"supplies")=>nights.reduce((s,n)=>s+n[key],0);
   const missed=nights.find(n=>n.short);
   return <section className="spending-forecast" aria-label="Seven-night forecast">
     <h3>Next seven nights{draft?" · Draft":""}</h3>
     <strong>{town.gold} gold now → {nights.at(-1)!.balance} on day {town.day+7}</strong>
+    {sum("taxes")>0&&<p>Taxes and market days +{sum("taxes")} gold at today’s population.</p>}
     {sum("income")>0&&<p>Expected household fees +{sum("income")} gold if workers remain available.</p>}
     {sum("road")>0&&<p>Overland returns +{sum("road")} gold including cargo reimbursement, after crew shares.</p>}
     {sum("charter")>0&&<p>Town contract +{sum("charter")} gold at projected staffing.</p>}
@@ -23,6 +24,7 @@ export function SpendingForecast({town,orders,draft=false}:{town:TownState;order
       <small>Each night includes pay and upkeep, then the following morning’s orders. Assumes current buildings and staffing, scheduled returns and no other income, haul shares, raids or gear wear. Overdue crews stay away in this estimate.</small>
       {nights.map(n=><div key={n.day}>
         <strong>Night {n.day} → Day {n.day+1} · {n.balance} gold left</strong>
+        {n.taxes>0&&<div>Taxes +{n.taxes}</div>}
         {n.income>0&&<div>Household fees +{n.income}</div>}
         {n.road>0&&<div>Overland returns after shares +{n.road}</div>}
         {n.charter>0&&<div>Town contract +{n.charter}</div>}

@@ -76,7 +76,7 @@ function Ambitions({town,h}:Props) {
       <h4>After the pit · {role}</h4>
       {count>=goal&&<p>{veteranGoal(town,h,role)}</p>}
       <p>{count} trips · {savings(town,h)} gold saved</p>
-      <small>{count<goal?"Retirement currently possible after "+goal+" trips.":retireBlock(town,h,role)??"Eligible for this post."}</small>
+      <small>{count<goal?"Retirement currently possible after "+goal+" trips.":retireBlock(town,h)??"Eligible to retire at home or choose work."}</small>
     </>}
   </section>;
 }
