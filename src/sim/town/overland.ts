@@ -1,3 +1,4 @@
+import {consistentReturn,creditLocal,extraDays,influence,localPreview,taskResult,validLocalPlan,type LocalPlan} from "./localTies";
 import {note} from "../chronicle";
 import {fatigueTier,heroSheet,type Hero} from "../hero";
 import type {Index} from "../library";
@@ -21,7 +22,7 @@ export const assignments={
   delivery:{title:"Supply delivery",skill:"appraisal",work:"Fill the village request for the arrival season",fee:22}
 } as const;
 export type Assignment=keyof typeof assignments;
-export type Order={job:Assignment;destination:string;avoidFords:boolean;commission?:Proposal;field?:FieldOrder};
+export type Order={job:Assignment;destination:string;avoidFords:boolean;commission?:Proposal;field?:FieldOrder;local?:LocalPlan};
 export type Dispatch=Order&{
   team?:Team;crew:string[];names:string[];left:number;arrival:number;returning:number;back:number;
   place:string;expert:string;rating:number;fee:number;expenses:number;reimbursement:number;
@@ -64,7 +65,7 @@ function fieldFor(t:TownState,order:Order,day:number){
     order.job===p.job&&order.destination===p.destination)return p;
 }
 
-function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:number){
+function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,names:string[]){
   const {job,destination,avoidFords}=order;
   const spec=assignments[job];
   const region=regionV1(t.regionSeed);
@@ -76,18 +77,20 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
   if(order.commission!==undefined&&!posting)throw new TownError("Review this week’s commission.");
   const field=fieldFor(t,order,left);
   if(order.field!==undefined&&!field)throw new TownError("Review this week’s guild expedition.");
+  if(!validLocalPlan(t,order,true))throw new TownError("Review the local requests for this village.");
   const shared=order.commission?.mode==="share";
-  const workDays=field||rating>=60||shared&&job==="survey"?1:2;
+  const workDays=(field||rating>=60||shared&&job==="survey"?1:2)+extraDays(order.local);
   const returning=Math.max(out.arrival,field?.partnerArrival??0)+workDays;
   const home=planJourney(roads,site.id,"home",returning,avoidFords)!;
-  const village=villages(region).find(v=>v.site.id===site.id);
+  const nearby=beneficiary(region.sites,site);
+  const village=villages(region).find(v=>v.site.id===nearby.id)!;
   let item="",amount=0,held=0,cargo="",reimbursement=0;
   const exits=roads.filter(r=>r.a===site||r.b===site).map(r=>
     (r.a===site?r.b:r.a).name+" ("+r.kind.toLowerCase()+(r.crossing?", "+r.crossing.kind.toLowerCase()+" over "+r.crossing.river.name:"")+")");
   let outcome=job==="survey"?"Mapped the approaches to "+site.name+" · "+exits.join(", ")+".":
     job==="escort"?"The caravan reached "+site.name+" with its wagons intact.":
     job==="medicine"?"The infirmary at "+site.name+" received fresh dressings.":"";
-  if(job==="delivery"&&village){
+  if(job==="delivery"){
     const r=villageReport(village,out.arrival,t);
     item=r.need;amount=r.amount;held=r.held;
     outcome=village.contact+" received the "+r.season.toLowerCase()+" shipment. "+r.reason;
@@ -104,15 +107,16 @@ function terms(ix:Index,t:TownState,order:Order,left:number,rating:number,size:n
   const normal=Math.min(60,travelling*3+workDays*2);
   const relief=Math.min(normal,reliefPerProject*worksLevel(t.regionLife?.villages[site.id],left));
   const fatigue=normal-relief;
-  const support={village:beneficiary(region.sites,site).name,work:playerWork(order),relief};
-  const expenses=size*(home.arrival-left);
+  const support={village:nearby.name,work:playerWork(order),relief};
+  const expenses=names.length*(home.arrival-left);
   const fee=field?.fee??(posting?(shared?posting.fee/2:posting.fee-order.commission!.discount):spec.fee+(rating>=60?8:0));
   const team:Team|undefined=field&&{kind:field.kind,scout:field.scout,partnerArrival:field.partnerArrival,
     partnerBack:field.partnerBack||home.arrival};
+  if(order.local)outcome+=" "+taskResult(village,order.local,names);
   if(field)outcome=field.title+" · "+field.guild.name+". "+field.outcome;
   if(posting)outcome=posting.title+" · "+outcome+(shared?" Shared with "+posting.rival.name+". "+posting.partnerWork:"");
   const wait=legs.reduce((n,l)=>n+l.wait,0);
-  return {posting,field,team,support,item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
+  return {posting,field,team,support,village,item,amount,held,wait,details:{left,arrival:out.arrival,returning,back:home.arrival,place:site.name,
     rating,fee,expenses,reimbursement,cargo,outward:itinerary(out),inward:itinerary(home),outcome,fatigue}};
 }
 
@@ -137,11 +141,11 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
   const best=crew.map(h=>({name:h.name,value:heroSheet(ix,h).skills[spec.skill]??0}))
     .sort((a,b)=>b.value-a.value)[0];
   const rating=best?.value??0;
-  const {posting,field,team,support,item,amount,held,wait,details}=terms(ix,t,order,t.day,rating,crew.length);
+  const names=crew.map(h=>h.name);
+  const {posting,field,team,support,village,item,amount,held,wait,details}=terms(ix,t,order,t.day,rating,names);
   const c=order.commission;
   if(field)block=fieldBlock(t,field)??block;
-  const decision=c&&posting?decide(posting,c,t.day,rating,t.leadership?.score??0,avoidFords,details.arrival,
-    tie(t,posting.rival.id).score<=-2):undefined;
+
   const last=currentDecision(t);
   if(c&&last){
     if(last.result!=="lost")block="This week’s commission is already assigned.";
@@ -150,10 +154,14 @@ export function previewOverland(ix:Index,t:TownState,order:Order){
   if(held<amount)block??="Need "+details.cargo+" in stores. Have "+held+".";
   if(t.gold<details.expenses)block??="Not enough gold for provisions.";
   const shares=Object.values(splitShares(ix,crew,details.fee)).reduce((n,v)=>n+v,0);
-  const trip:Dispatch={job,destination,avoidFords,crew:[...t.party],names:crew.map(h=>h.name),
+  const trip:Dispatch={job,destination,avoidFords,crew:[...t.party],names,
+    ...(order.local?{local:{choice:order.local.choice,index:order.local.index}}:{}),
     expert:best?.name??"",...details,...(c?{commission:{week:c.week,mode:c.mode,discount:c.discount}}:{}),
     ...(field?{field:{week:field.week,guild:field.guild.id},team}:{})};
-  return {trip,decision,support,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
+  const local=localPreview(t,village,trip);
+  const decision=c&&posting?decide(posting,c,t.day,rating,t.leadership?.score??0,avoidFords,details.arrival,
+    tie(t,posting.rival.id).score<=-2,influence(local.before)):undefined;
+  return {trip,decision,support,local,item,amount,held,wait,block,shares,defence:defence(ix,t,new Set([...away,...t.party]))};
 }
 
 export function dispatchOverland(ix:Index,town:TownState,order:Order){
@@ -199,6 +207,7 @@ export function roadMorning(ix:Index,t:TownState){
       note(t,h.id,jobTitle(a)+" · "+a.place+". "+a.outcome,false);
     }
     creditTrip(t,a);
+    creditLocal(t,a);
     recordVisit(log.visits,a);
     log.reports.unshift({...a,shares});
     news(t,jobTitle(a)+" back from "+a.place+" · "+a.names.join(", ")+". "+a.outcome+" Received "+(a.fee+a.reimbursement)+" gold, "+shares+" in crew shares.","good");
@@ -235,6 +244,7 @@ export function validOverland(ix:Index,t:TownState){
       !a.names.includes(a.expert)||![...a.crew,...a.names,a.outward,a.inward,a.outcome,a.cargo].every(x=>typeof x==="string")||
       ![a.left,a.arrival,a.returning,a.back,a.fee,a.expenses,a.reimbursement,a.fatigue].every(Number.isSafeInteger)||
       !Number.isFinite(a.rating)||a.left<1||a.left>Number.MAX_SAFE_INTEGER-1000||a.left>t.day||a.left>=a.arrival||a.arrival>=a.returning||a.returning>=a.back)return false;
+    if(!validLocalPlan(t,a,a.back>t.day))return false;
     if(a.field===undefined)return a.team===undefined;
     const p=fieldFor(t,a,a.left);
     if(!p||!a.team||weeks.has(p.week))return false;
@@ -254,9 +264,9 @@ export function validOverland(ix:Index,t:TownState){
       if(!hero||busy.has(id)||hero.porter||hero.untrained||hero.name!==a.names[index])return false;
       busy.add(id);
     }
-    const {details}=terms(ix,t,a,a.left,a.rating,a.crew.length);
+    const {details}=terms(ix,t,a,a.left,a.rating,a.names);
     for(const key of Object.keys(details) as (keyof typeof details)[])if(details[key]!==a[key])return false;
   }
-  return log.reports.every(r=>r.back<=t.day&&
+  return log.reports.every(r=>r.back<=t.day&&consistentReturn(t,r)&&
     log.visits.some(v=>v.destination===r.destination&&v.back>=r.back)&&Number.isSafeInteger(r.shares)&&r.shares>=0);
 }

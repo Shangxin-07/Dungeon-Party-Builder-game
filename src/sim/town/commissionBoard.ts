@@ -1,3 +1,4 @@
+import {beneficiary} from "./regionLife";
 import {createRng,hashText} from "../rng";
 import {regionV1,type Landmark} from "./region";
 import {regionalGuilds} from "./regionalGuilds";
@@ -74,6 +75,6 @@ export function commission(seed:number,day:number){
   const rival=regionalGuilds(seed,villages(region)).find(g=>g.id===charter)!;
   const rivalSkill=createRng(hashText(key+"/"+week)).int(50,80);
   const rivalArrival=planJourney(roadNetwork(region),rival.home.id,site.id,day)!.arrival;
-  return {week,until:week*7,job,destination:site.id,place:site.name,title,brief,partnerWork,fee,
+  return {week,until:week*7,community:beneficiary(region.sites,site).name,job,destination:site.id,place:site.name,title,brief,partnerWork,fee,
     rival,rivalSkill,rivalArrival};
 }

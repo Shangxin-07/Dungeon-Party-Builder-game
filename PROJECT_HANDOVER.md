@@ -8,7 +8,7 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Next proposed batch · M14.176–180.** Track local relationships, reputation and influence. Show who remembers a decision and why.
+**Next proposed batch · M14.181–185.** Add trade agreements, caravans, shortages and disputes. Trace a disrupted shipment through prices and employment.
 
 [M14.121–125](docs/M14.125.md) closes Generations and inheritance. Run `npm run test:generations` for the twenty-year comparison. Keep the shorter `test:families` trials for the original leave comparisons. Save format stays at v67. Childhood hair is derived from age. The larger testing treasury belongs only to the twenty-year fixture.
 
@@ -31,6 +31,8 @@ Check the current branch, working tree, latest merged PR, [version](src/version.
 [M14.166–170](docs/M14.170.md) adds standing, field expeditions and rescue favours. Save v73 keys guild history and scout bookings by charter. Keep the field scout, Pit medic, regular crew and local commission helpers separate. Use `creditTrip` on return and `callMedic` for a known survivor in range. Run `npm run test:guilds` for paired crews on three maps. The original comparison policies skip scout jobs.
 
 [M14.171–175](docs/M14.175.md) closes Neighbours and rival guilds. Save v74 starts the three career records and village projects on the next morning. Run `regionalMorning` before `roadMorning` so each returning crew gets credit once. Keep the hall’s own promotions separate from its standing with the player. Use the village ID and the opening date for travel benefits. Run `npm run test:region -- --neighbours` for six matched pairs after Mend and Bind.
+
+[M14.176–180](docs/M14.180.md) opens Politics, trade and consequences. Save v75 records the travelling crew’s choices on return. Read each village’s history through `localTie` and use `influence` for the bid adjustment. Contact trust, village reputation, guild master reputation and other guilds’ standing are separate. Extra days change the homeward route and costs. Preserve the six-request rotation and frozen bids. Run `npm run test:local` to compare four choices on three maps.
 
 ## What the player is managing
 

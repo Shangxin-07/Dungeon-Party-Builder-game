@@ -61,7 +61,11 @@ export async function districtChecks(page:Page,load:(raw:string)=>Promise<void>,
         await works.getByText(/Finished by The Ink Society/).waitFor();
         await works.getByText(/Read the mason signs · White Crags/).waitFor();
         assert.equal(await region.locator(".region-chart [data-projects='1']").count(),1);
-        await fits("Guild careers and projects "+label);
+        const memories=region.locator(".local-ties");
+        await memories.locator("summary").press("Enter");
+        await memories.getByText("Hilda · Gate captain · Trust 0",{exact:true}).waitFor();
+        await memories.getByText("No local memories yet.",{exact:true}).waitFor();
+        await fits("Guild careers, village contacts and projects "+label);
         await guilds.getByText(/Field scout · Oren Watt/).waitFor();
         await guilds.getByText(/Our history · No work together yet/).press("Enter");
         await guilds.getByText(/At .1 the scout will join/).waitFor();
