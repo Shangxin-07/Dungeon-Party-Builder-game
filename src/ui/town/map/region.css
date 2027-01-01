@@ -24,6 +24,7 @@
 .village-list,.village-report {display:grid;gap:.4rem;margin-block:.6rem;line-height:1.45}
 .village-list .btn {display:flex;gap:.25rem .9rem;flex-wrap:wrap;white-space:normal;text-align:left;min-width:0;min-height:44px;margin:0;padding:.55rem}
 .village-list b {flex:1 1 100%;color:#f3d59d}
+.village-list .local-summary {flex-basis:100%;color:#a4def1}
 .village-report {padding:.65rem;background:#142335;border-left:3px solid #bd9965}
 .village-report strong {color:#f3d59d}
 .village-goods {display:flex;flex-wrap:wrap;gap:.25rem 1rem}
@@ -40,7 +41,12 @@
 .guild-record li+li {margin-top:.45rem}
 .guild-links {display:flex;flex-wrap:wrap;gap:.35rem}
 .guild-links .btn {flex:auto;margin:0;min-height:44px;white-space:normal}
-.village-projects,.hall-career {padding:.55rem .65rem;border:1px solid #88714d88;background:#0f1c29;border-radius:.35rem;min-width:0}
+.village-projects,.hall-career,.local-ties {padding:.55rem .65rem;border:1px solid #88714d88;background:#0f1c29;border-radius:.35rem;min-width:0}
+.local-scores,.local-choice {display:grid;gap:.25rem}
+.local-choice {border-left:3px solid #a4def1;padding-left:.65rem;margin:.75rem 0}
+.local-ties small {color:#a4def1}
+.local-ties ul {list-style:none;padding:0;margin:0}
+.local-ties li {border-top:1px solid #88714d88;margin-top:.4rem;padding-top:.4rem}
 .village-projects label {display:block;margin-block:.4rem}
 .village-projects progress {display:block;width:100%;height:.8rem;accent-color:#e8bd72}
 .village-projects ol,.hall-career ol {padding-left:1.4rem;margin:.4rem 0}

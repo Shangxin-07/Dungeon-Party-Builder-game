@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.176–180 · Who will vouch for you?
+
+- Under Guild → Prepare expedition → Overland, open Extra work on an ordinary village trip. Head straight home, spare a day for one resident, or stay two days and help both. Check the return date, provisions and fatigue before sending anyone.
+- Each village has six pairs of requests. The gate captain might want to test a tight turn with a laden cart while the bell ringer needs readers for letters from the mines.
+- Open Local relationships on the regional map to see who remembers your crew. A contact’s trust and the village’s opinion of your guild can differ. Routine trips can repair a poor impression.
+- Local influence can add or subtract up to six points on a nearby commission bid. A different crew can benefit from an old kindness. The forecast names the village and shows how the bid adds up.
+
 ## M14.171–175 · What the neighbours built
 
 - Open a banner on the Regional map to follow a guild’s career. Rescue crews earn promotions by bringing people home. Traders count gold after provisions, and researchers count the records they file.

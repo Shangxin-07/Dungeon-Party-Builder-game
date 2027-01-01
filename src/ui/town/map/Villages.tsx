@@ -1,4 +1,6 @@
+import {influence,localTie,type LocalMemory} from "../../../sim/town/localTies";
 import type {RegionalGuild} from "../../../sim/town/regionalGuilds";
+import {villageVoices} from "../../../sim/town/villageStories";
 import {localInterval,reliefPerProject,worksReport,workTotal,type VillageWorks} from "../../../sim/town/villageWorks";
 import {livelihoods,villageReport,type GuildStock,type Village,type VillageKind} from "../../../sim/town/villages";
 import {datedDay} from "../../../sim/town/year";
@@ -8,6 +10,8 @@ function goods(id:string,n:number){
   return n+" "+(id==="food"?"food":ix.item(id).name.toLowerCase());
 }
 
+const signed=(n:number)=>n>0?"+"+n:String(n);
+
 export function VillageList({places,day,stock,pick}:{
   places:Village[];day:number;stock:GuildStock;pick:(id:string)=>void;
 }){
@@ -15,14 +19,51 @@ export function VillageList({places,day,stock,pick}:{
     <strong>Village reports today · {datedDay(day)}</strong>
     {places.map(v=>{
       const r=villageReport(v,day,stock);
+      const tie=localTie(stock,v.site.id);
       return <button key={v.site.id} className="btn" onClick={()=>pick(v.site.id)}>
         <b>{v.site.name} · {livelihoods[v.kind].title}</b>
         <span>{r.level}/3 projects</span>
         <span>Surplus · {goods(r.goods,r.surplus)}</span>
         <span>Needs · {goods(r.need,r.amount)}</span>
+        <span className="local-summary">{v.contact}’s trust {signed(tie.trust)} · Reputation {signed(tie.reputation)} · Bid influence {signed(influence(tie))}</span>
       </button>;
     })}
   </section>;
+}
+
+function Memory({entry}:{entry:LocalMemory}){
+  return <>
+    <b>{datedDay(entry.day)}</b>
+    <div>{entry.text}</div>
+    <small>Trust {signed(entry.beforeTrust)} → {signed(entry.trust)} · Reputation {signed(entry.beforeReputation)} → {signed(entry.reputation)}</small>
+  </>;
+}
+
+function LocalRelationships({v,stock}:{v:Village;stock:GuildStock}){
+  const tie=localTie(stock,v.site.id);
+  const {keeper,neighbour,role}=villageVoices(v);
+  const {lastChoice,history}=tie;
+  // The last decision outlives the rolling list, including after a reload.
+  const other=history.filter(h=>!h.choice||h.index!==lastChoice?.index);
+  return <details className="local-ties">
+    <summary>Local relationships · Bid influence {signed(influence(tie))}</summary>
+    <div className="local-scores">
+      <strong>{keeper} · {livelihoods[v.kind].keeper} · Trust {signed(tie.trust)}</strong>
+      <strong>{v.site.name} · Guild reputation {signed(tie.reputation)}</strong>
+      <div>{neighbour} · {role} · Speaks for the village</div>
+    </div>
+    <p>Both scores range from −3 to +3. Bids nearest {v.site.name} use three times the lower score, capped at ±6 points. Your guild master’s reputation and rivalries count separately.</p>
+    {!history.length&&<strong>No local memories yet.</strong>}
+    {lastChoice&&<div className="local-choice">
+      <strong>Last extra assignment</strong>
+      <Memory entry={lastChoice}/>
+    </div>}
+    <p>Deliveries and medicine build trust. Escorts build reputation. Under Guild → Prepare expedition → Overland, choose ordinary orders to {v.site.name}. Stay one extra day to help {keeper} or {neighbour}, or two to help both. Check provisions and fatigue before leaving.</p>
+    {other.length>0&&<>
+      <strong>{lastChoice?"Other recent returns":"Recent returns"}</strong>
+      <ul>{other.map((entry,i)=><li key={i}><Memory entry={entry}/></li>)}</ul>
+    </>}
+  </details>;
 }
 
 function Projects({v,w,guilds}:{v:Village;w?:VillageWorks;guilds:RegionalGuild[]}){
@@ -66,6 +107,7 @@ export function VillageReport({v,day,arrival,stock,guilds}:{v:Village;day:number
     <div>“{r.reason}” — {v.contact}, {work.keeper.toLowerCase()}</div>
     <div>Guild stores today · {goods(r.need,r.held)} · {r.short?<span className="warn">Short by {r.short}</span>:"Enough in store"}</div>
     <small>Uses today’s buildings. No goods are reserved or exchanged.</small>
+    <LocalRelationships key={"ties-"+v.site.id} v={v} stock={stock}/>
     <Projects key={v.site.id} v={v} w={stock.regionLife?.villages[v.site.id]} guilds={guilds}/>
   </section>;
 }

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.175** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 · In progress through M14.180** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M14 · A Living World
 
@@ -8,7 +8,7 @@ What happens when the adventurers have saved the world and still have to live in
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
 
-**Next · M14.176–180.** Track local relationships, reputation and influence. Show who remembers a decision and why. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
+**Next · M14.181–185.** Add trade agreements, caravans, shortages and disputes. Trace a disrupted shipment through prices and employment. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -101,11 +101,11 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 166–170 | **Complete** · [A favour returned](M14.170.md) adds friendships, rival bids, scout rescues, joint expeditions and visiting medics. | Three maps kept the two crews’ credit separate across reloads. A medic can save one reachable survivor even with nobody fit at home. |
 | 171–175 | **Complete** · [What the neighbours built](M14.175.md) follows three independent careers and five villages through promotions and local projects. | Six paired years kept the same guild careers. Helping brought 68 of 78 shared projects forward and opened six more. |
 
-### M14.176–200 · Politics, trade and consequences
+### M14.176–200 · Politics, trade and consequences · In progress
 
-| M14 | Proposed work | Check |
+| M14 | Work | Check |
 |---|---|---|
-| 176–180 | Track local relationships, reputation and influence. | Show who remembers a decision and why. |
+| 176–180 | **Complete** · [Who will vouch for you?](M14.180.md) adds village requests, personal trust, local reputation and influence on bids. | In 12 trials the second crew’s bid changed with the first crew’s choices. Highwick broke a tie, Crowstead lost a lead and Fallowstead stayed out of reach. |
 | 181–185 | Add trade agreements, caravans, shortages and disputes. | Trace a disrupted shipment through prices and employment. |
 | 186–190 | Introduce councils, local laws and competing interests. | Explain costs, affected people and the option to decline. |
 | 191–195 | Offer responses to famine, refugees, conflict and requests for aid. | Let Good, Neutral and Evil heroes disagree in their own voices. |

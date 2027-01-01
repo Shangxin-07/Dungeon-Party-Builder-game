@@ -1,3 +1,4 @@
+import {validLocalTies} from "./town/localTies";
 import {validRegionLife} from "./town/regionLife";
 import {validGuildTies} from "./town/guildTies";
 import {signWithRival,validBanners} from "./town/rivalService";
@@ -335,6 +336,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  74: (_ix,old)=>({...old,version:75,localTies:undefined}), // Record new returns only.
   73: (_ix,old)=>({...old,version:74,regionLife:undefined}), // Start regional accounts on the next morning.
   72: (_ix,old)=>({...old,version:73}), // Standing starts with trips completed from now on.
   71: (_ix,old)=>({...old,version:72}), // Older journeys have no commission attached.
@@ -549,6 +551,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   if(!validRelationships(t))throw new Error("Damaged relationship history. Try an earlier recovery point.");
   if(!validBanners(t))throw new Error("Damaged rival guild service record.");
   if(!validRegionLife(t))throw new Error("Damaged regional guild career or village project.");
+  if(!validLocalTies(t))throw new Error("Damaged local village relationships.");
   if(!validGuildTies(t))throw new Error("Damaged regional guild relationships.");
   if(!validOverland(ix,t))throw new Error("Damaged overland assignment or report.");
   if(!validWills(t))throw new Error("Damaged will or heirloom history.");

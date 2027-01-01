@@ -103,7 +103,7 @@ export function villages({sites,rivers}:Region){
   });
 }
 
-export type GuildStock=Pick<TownState,"materials"|"folk"|"regionLife">;
+export type GuildStock=Pick<TownState,"materials"|"folk"|"regionLife"|"localTies">;
 
 // The forecast belongs to the arrival season. Guild counts are always a
 // snapshot of the current stores, never a promise of future availability.

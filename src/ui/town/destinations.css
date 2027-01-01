@@ -280,6 +280,11 @@
 .overland select {display:block;min-height:44px;width:100%;min-width:0;font:inherit}
 .road-plan,.road-log article {border-left:3px solid #a18558;padding-left:.65rem;margin:.5rem 0}
 .road-plan p,.road-log p {margin:.4rem 0}
+.local-requests,.bid-reference {margin:.6rem 0;border-left:3px solid #a4def1;background:#142335;padding:.6rem .75rem;line-height:1.45}
+.local-requests summary {display:list-item;cursor:pointer;color:#f3d59d;min-height:44px;padding:.6rem 0}
+.local-requests small {display:block;margin-top:.6rem}
+.local-requests b,.bid-reference b {color:#f3d59d}
+.local-forecast {color:#a4def1}
 .overland .commission {padding:.75rem;background:#192633;border:1px solid #415365;border-radius:.6rem}
 .commission > strong {color:var(--gold)}
 .commission p {margin:.4rem 0}
