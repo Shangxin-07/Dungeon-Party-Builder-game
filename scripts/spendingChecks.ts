@@ -67,6 +67,7 @@ export async function spendingChecks(page:Page,load:(raw:string)=>Promise<void>)
   await shops.locator("summary").first().tap();
   await shop.locator("summary").tap();
   await shop.getByText(/Waiting for Supplies from Highwick/).first().waitFor();
+  await page.locator(".destinations").getByText("Town",{exact:true}).tap();
   await openMarket.tap();
   await deals.locator(":scope > summary").tap();
   const dispute=deals.locator(".trade-dispute");
