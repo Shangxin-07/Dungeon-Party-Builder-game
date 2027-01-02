@@ -9,7 +9,7 @@ export async function studyQueueChecks(page:Page,load:(raw:string)=>Promise<void
   const t=autoStart(ix,newTown(ix,heroNames,4));
   t.buildings.library=1;
   const hero=t.roster[0]!;
-  t.records[hero.id]!.seen=["goblin","cave-troll"];
+  t.records[hero.id]!.seen=["goblin","cave-troll","spider-matriarch"];
   const queue=page.locator(".study-queue");
   const add=queue.getByLabel("Add research priority");
   const shortcut=page.locator(".town-links").getByText("Research",{exact:true});
@@ -36,6 +36,10 @@ export async function studyQueueChecks(page:Page,load:(raw:string)=>Promise<void
     await queue.getByText("Resume queue").tap();
     await queue.getByText("Remove").first().tap();
     assert.equal(await queue.locator("li").count(),2);
+    await queue.getByRole("button",{name:"Queue Spider Matriarch"}).tap();
+    assert.match(await queue.locator("li").first().innerText(),/Spider Matriarch/);
+    assert.equal(await queue.locator("li").count(),3);
+    assert.equal(await page.getByLabel(hero.name+" study assignment").inputValue(),"monster:goblin");
     console.log("Research priorities and manual override passed at",width);
   }
 }

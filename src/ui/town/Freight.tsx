@@ -2,6 +2,7 @@ import {Delivery} from "./Delivery";
 import {Reserves} from "./Reserves";
 import {townReserve} from "../../sim/town/reserves";
 import {scheduleParts,nextLoad} from "../../sim/town/freight";
+import {freightBatches} from "../../sim/town/freightPlan";
 import {servicePrice,setCage} from "../../sim/town/cage";
 import {spendingNote} from "../../sim/town/services";
 import {StationDuties} from "./StationDuties";
@@ -152,6 +153,8 @@ export function Freight({town,act,page}:{town:TownState;act:Act;page:string}) {
         {!job&&!plan&&total>0&&total<=free&&<button className="btn" disabled={!!paused} onClick={async()=>{
           const trips=Math.ceil(total/q.limit);
           if(await askConfirm({message:"Schedule parts for "+next.name+"?",notes:[materialWords(ix,missing),
+            ...freightBatches(ix,town,missing).flatMap(b=>b.conflict?
+              [ix.item(b.id).name+" · Standing target "+b.conflict.current+" includes protected stock. You need "+b.conflict.target+" in town to keep "+b.reserve+" and send "+b.cargo+". Review after scheduling."]:[]),
             trips+(trips===1?" load":" loads")+". Each load waits for a full batch or the final balance.",
             "If sent today · "+q.gold+" gold per load · "+count(q.days)+(q.note?" · "+q.note:"")+".",
             "Each load uses the fare and conditions on its own departure day.",

@@ -347,7 +347,7 @@ export function veteranGoal(t:TownState,h:Hero,role:Role){
   if(count<target)return;
   const stage=Math.min(3,Math.floor(count/target));
   const path=t.sceneCounts?.["retirement-path/"+h.id]??hashText(h.id+"/service")%6;
-  return serviceGoal(role,path%6,stage)+(stage<3?" · "+count+"/"+((stage+1)*target)+" trips":" · Long service");
+  return serviceGoal(role,path%6,stage)+(stage<3?" · Next service milestone at "+((stage+1)*target)+" trips":" · Long service");
 }
 export const retireAt=(t:TownState,h:Hero)=>t.settlement?.qualified?.[h.id]??retirementPlan(t,h).target;
 function qualify(t:TownState,h:Hero,role:Role){

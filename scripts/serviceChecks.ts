@@ -40,7 +40,7 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
     assert.match(await worker.innerText(),/Next visit/);
     await worker.getByLabel("Choose a pupil").selectOption(x.id);
     await worker.getByText("Have "+h.name+" teach "+x.name).tap();
-    await worker.getByText(/Next lesson on a safe return/).waitFor();
+    await worker.getByText(/Next lesson after a safe dungeon return/).waitFor();
     await fits();
     await page.reload();
     await page.locator(".destinations").getByText("Guild",{exact:true}).tap();
@@ -48,7 +48,7 @@ export async function serviceChecks(page:Page,load:(raw:string)=>Promise<void>){
     await page.locator("#retirement > summary").tap();
     await page.locator("#retirement summary").filter({hasText:"Blacksmith since"}).first().tap();
     assert.match(await page.locator("#retirement").innerText(),/brass stamp/);
-    await page.locator("#retirement").getByText(/Next lesson on a safe return/).waitFor();
+    await page.locator("#retirement").getByText(/Next lesson after a safe dungeon return/).waitFor();
     if(width===390){
       const later=retire(t,h.id,"Blacksmith");
       later.day+=7;

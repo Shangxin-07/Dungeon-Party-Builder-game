@@ -3,7 +3,8 @@ import type {Page} from "playwright-core";
 import {heroNames} from "../src/content";
 import {ix} from "../src/ui/game";
 import {autoStart,newTown,rest} from "../src/sim/town";
-import {dispatchOverland} from "../src/sim/town/overland";
+import {adventures,collectionTitle} from "../src/sim/town/adventures";
+import {dispatchOverland,roadMorning} from "../src/sim/town/overland";
 import {exportSave} from "../src/sim/save";
 
 export async function adventureChecks(page:Page,loadTown:(raw:string)=>Promise<void>,fits:(label:string)=>Promise<void>){
@@ -54,5 +55,51 @@ export async function adventureChecks(page:Page,loadTown:(raw:string)=>Promise<v
   await discoveries.getByText(/Shepherd’s whistle · Day 161/).waitFor();
   await discoveries.getByText(/Rig a hoist/).waitFor();
   await fits("Site history and next objective");
-  console.log("Regional adventure, locked legend, expedition confirmation and discoveries passed");
+  // Complete the chart. Check a partly filled museum, then a full one.
+  let guild=town;
+  for(const h of guild.roster)h.level=11;
+  const explore=async()=>{
+    await loadTown(exportSave(guild,new Date(0)));
+    await nav.getByText("Guild",{exact:true}).click();
+    await page.locator(".desk-tools").getByText("Prepare expedition").click();
+    await page.locator("#party-body .draft-nav").getByText("Overland",{exact:true}).click();
+    await road.getByRole("button",{name:"Regional adventures",exact:true}).click();
+  };
+  for(const a of adventures){
+    guild=dispatchOverland(ix,guild,{job:"survey",destination:a.destination,avoidFords:false,
+      adventure:{id:a.id,careful:true}});
+    guild.day=guild.overland!.active[0]!.back;
+    roadMorning(ix,guild);
+    guild.party=[...town.party];
+    for(const h of guild.roster)h.fatigue=0;
+    if(a.id==="well"){
+      await explore();
+      const show=road.getByRole("checkbox",{name:/Include completed sites/});
+      assert.equal(await site.locator("option").count(),8);
+      await show.check();
+      await site.selectOption("forest-1");
+      assert.equal(await review.count(),0);
+      await show.uncheck();
+      assert.equal(await objective.inputValue(),"fever");
+      assert.equal(await review.count(),1);
+    }
+  }
+  await explore();
+  await road.getByText(collectionTitle,{exact:true}).waitFor();
+  assert.equal(await review.count(),0);
+  await road.getByText("Visit the museum →",{exact:true}).click();
+  const museum=page.locator("#guild-museum");
+  await museum.getByText(collectionTitle,{exact:true}).waitFor();
+  assert.equal(await museum.locator(".exhibit.legend").count(),3);
+  await fits("Completed museum");
+  await page.locator("#guild-records").getByRole("button",{name:"Chronicle"}).click();
+  const book=page.locator("#guild-chronicle");
+  await book.getByLabel("Source").selectOption({label:"Museum"});
+  await book.getByText("Entries 1–12 of 22").waitFor();
+  await book.getByText("Earlier records").click();
+  await book.getByText("Entries 13–22 of 22").waitFor();
+  await book.getByLabel("Find a name or deed").fill("plummet");
+  await book.getByText("Entries 1–1 of 1").waitFor();
+  await fits("Filtered guild records");
+  console.log("Regional adventures, unlocked legends, completed museum and paged records passed");
 }

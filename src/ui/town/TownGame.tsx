@@ -1,3 +1,4 @@
+import {pendingRepairs} from "./map/activity";
 import {ageing} from "../../sim/town/ageing";
 import {nextMorning,reviewRequests} from "./administration";
 import {AdvanceTime} from "./AdvanceTime";
@@ -809,7 +810,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       ) : null}
       {shelf&&<Inbox initial={shelf.section} letter={shelf.letter} floor={shelf.floor} act={act} town={town} read={read} close={()=>setShelf(undefined)}/>}
       {!town.camp&&!crisis&&<div hidden={!home} key={slot}>
-        <Overview picked={review.picked} onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||town.damaged.length!==1||n.target!==help?.target)} read={read}/>
+        <Overview picked={review.picked} onCrews={()=>destination("crews")} town={town} needs={needs.filter(n=>n.key!=="damaged"||pendingRepairs(town).length!==1||n.target!==help?.target)} read={read}/>
       </div>}
       <div className="town-grid" key={"details-"+slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
@@ -948,6 +949,7 @@ export function TownBar({
   const [stores,setStores]=useStoredChoice<"open"|"closed">(LAYOUT_KEYS.stores,s=>s==="open"||s==="closed","closed");
   const expanded=stores==="open";
   const gates=gateWatch(ix,town);
+  const damaged=pendingRepairs(town);
   const sky=conditions(town.day);
   return (
     <div className="townbar">
@@ -979,8 +981,8 @@ export function TownBar({
       {town.construction.length>0&&<button className="link" onClick={()=>showFold("buildings","buildings-heading")}>
         Building · {town.construction.length}
       </button>}
-      {town.damaged.length ? (
-        <button className="link damaged-note" onClick={()=>showFold("buildings","building-"+town.damaged[0])}>{town.damaged.length} damaged</button>
+      {damaged.length ? (
+        <button className="link damaged-note" onClick={()=>showFold("buildings","building-"+damaged[0])}>{damaged.length} damaged</button>
       ) : null}
       {gates.slice(0,expanded?gates.length:1).map(g => (
         <button key={g.floor} type="button" className={"link "+(g.damaged || g.alert==="Urgent" ? "bad" : g.alert==="At risk" || g.alert==="Watch" ? "warn" : "")}

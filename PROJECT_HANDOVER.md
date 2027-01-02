@@ -8,7 +8,11 @@
 
 Check the current branch, working tree, latest merged PR, [version](src/version.ts) and top of the living roadmap. Preserve local work. If development has moved on, use the latest merged code and recorded results to update this baseline. The roadmap tracks intent and progress. The changelog describes shipped player-facing changes.
 
-**Current baseline · [M14.250](docs/M14.250.md) closes A Living World.** Save v80 keeps the daily clock and reads v1–79 through the migration chain. [M15 · A Guild Across Generations](docs/M15.md) is the next roadmap. Begin with M15.1–5, the audit of dates, costs, rates and remaining commitments. Review a playable decade before applying monthly turns across the game.
+**Current baseline · [M14.250z](docs/M14.250z.md) closes A Living World.** Save v80 keeps the daily clock and reads v1–79 through the migration chain. [M15 · A Guild Across Generations](docs/M15.md) is the next roadmap. Begin with M15.1–5, the audit of dates, costs, rates and remaining commitments. Review a playable decade before applying monthly turns across the game.
+
+The [original M14.250 build](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/026c855bd601b5c87bb5bb330cf7735f88ba5ead) and its [controlled trials](docs/M14.250.md) predate the maintenance pass. The [final comparison](docs/M14.250z.md) distinguishes the two fresh tutorial runs from the maintenance checks on exported guilds. Keep the saves private. Day 628 is before the ending decision. Day 770 is 100 days after finishing The Long Peace and includes four discoveries and a handover.
+
+M14.250a–250z shares the Accounts forecast with Morning orders, leaves routine station rest in News, warns before suspension and separates standing conditions from immediate departure risks. Keep protected stock intact when adjusting the production target. Use the recorded master’s former role and dated finds for the ceremony and museum. The [monthly comparisons](docs/M15.md#comparisons-from-the-final-daily-campaigns) cover civic pay during shifts, retirement pace, expedition risk and the Tender. These remain daily rules here.
 
 M14.201–250 shares the v1 map and the overland dispatch ledger. Preserve the day a crew brings a find home. Load offers alternate openings and the original camp. Post-chapter undertakings are optional. Journal → Records reads recorded deeds and the succession ledger. Retiring the player can leave a playable guild under a successor, or freeze a record. Never infer a founder, find or handover from an absent field.
 

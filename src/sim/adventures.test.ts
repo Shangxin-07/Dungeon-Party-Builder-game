@@ -3,7 +3,7 @@ import {heroNames} from "../content";
 import {ix} from "../ui/game";
 import {exportSave,importSave} from "./save";
 import {autoStart,newTown,rest,type TownState} from "./town";
-import {adventureFor,adventures,missingFinds,siteAdventures} from "./town/adventures";
+import {adventureFor,adventures,collectionTitle,finalFind,missingFinds,siteAdventures} from "./town/adventures";
 import {dispatchOverland,previewOverland,roadMorning,validOverland,type Order} from "./town/overland";
 import {regionV1} from "./town/region";
 import {spendingForecast} from "./town/spending";
@@ -71,12 +71,16 @@ it("keeps all discoveries through the twelfth report, without awarding shards or
     expect(block).toBeUndefined();
     u=dispatchOverland(ix,u,o);
     expect(validOverland(ix,u)).toBe(true);
+    expect(finalFind(u.overland?.discoveries)).toBeUndefined();
     u.day=trip.back;
     roadMorning(ix,u);
     expect(validOverland(ix,u)).toBe(true);
     u.party=[...t.party];
     for(const h of u.roster)h.fatigue=0;
   }
+  expect(finalFind(u.overland?.discoveries)?.id).toBe(adventures.at(-1)!.id);
+  roadMorning(ix,u);
+  expect(u.news.filter(n=>n.text.startsWith(collectionTitle))).toHaveLength(1);
   expect(u.dungeon).toEqual(initial);
   expect(u.overland!.reports).toHaveLength(12);
   expect(u.overland!.discoveries!.map(d=>d.id)).toEqual(adventures.map(a=>a.id));

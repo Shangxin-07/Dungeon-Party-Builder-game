@@ -12,6 +12,7 @@ export async function openingChecks(page:Page,loadTown:(raw:string)=>Promise<voi
   const pick=page.getByLabel("Campaign opening");
   const slot=page.locator(".slots .slot").nth(2);
   assert.equal(await pick.inputValue(),"camp");
+  assert.ok(await pick.evaluate(e=>e.clientHeight>=42&&e.scrollWidth<=e.clientWidth+1));
   for(const [key,option] of Object.entries(openings)){
     await pick.selectOption(key);
     await slot.getByRole("button",{name:key==="camp"?"Start a guild here":"Start "+option.title,exact:true}).waitFor();
@@ -28,6 +29,10 @@ export async function openingChecks(page:Page,loadTown:(raw:string)=>Promise<voi
   await panel.getByRole("button",{name:/Begin A living from the town/}).press("Enter");
   await panel.getByText(/0 \/ 14 working days/).waitFor();
   await fits("Inherited legacy at 320");
+  assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  const end=panel.getByRole("button",{name:"Take town contract"});
+  const review=panel.getByRole("button",{name:/Review retirement/});
+  assert.ok((await review.boundingBox())!.y>=(await end.boundingBox())!.y+(await end.boundingBox())!.height+4);
   await panel.getByText(/Review succession and endings/).click();
   await page.locator("#guild-master[open]").waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem("dpb-slot-3")??"null")?.town?.afterStone?.endeavour);

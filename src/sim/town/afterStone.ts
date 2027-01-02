@@ -1,4 +1,4 @@
-import {legacies,type LegacyId} from "./heartLegacy";
+import {chapterDays,legacies,type LegacyId} from "./heartLegacy";
 import {gatewayLimit} from "../dungeon";
 import type {Index} from "../library";
 import {nudgeMorale} from "../morale";
@@ -10,7 +10,7 @@ import {TownError,type TownState} from "./state";
 
 import {pension,prestige} from "./retirement";
 
-export const chapterDays=42;
+export {chapterDays,chapterTitle} from "./heartLegacy";
 export {pension};
 export const watchCost=500;
 export const watchRelief=25;
@@ -34,7 +34,6 @@ export type AfterStone={
   endeavour?:{start:number;credit:number;finish?:number};
 };
 
-export const chapterTitle=(way:string)=>way==="bound"?"The Kiln watch":"The Long Peace";
 export const period=(t:TownState)=>Math.floor((t.day-t.afterStone!.start)/14);
 function entry(t:TownState,text:string){
   t.afterStone!.entries.push({day:t.day,text});

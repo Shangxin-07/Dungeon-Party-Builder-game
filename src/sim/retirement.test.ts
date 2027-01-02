@@ -5,7 +5,7 @@ import {exportSave,importSave} from "./save";
 import {autoStart,newTown,type TownState} from "./town";
 import {weeklyEconomy} from "./town/economy";
 import {expeditionMentor} from "./town/homecoming";
-import {appoint,buyVeteranHome,careerSince,housing,payVeteran,pension,weeklyWage} from "./town/retirement";
+import {appoint,careerBlock,buyVeteranHome,careerSince,housing,payVeteran,pension,weeklyWage} from "./town/retirement";
 import {credit,deferService,dreams,retire,retireAt,retireBlock,roles,savings,settlementDay,veteranGoal} from "./town/settlement";
 import {makeHero} from "./town/start";
 import {newRecord} from "./town/state";
@@ -152,4 +152,23 @@ it("keeps a living benefactor’s brooch unique through civilian work, successio
   expect(claimBrooch(v,c.id,a.id,"bequest")).toBe(v);
   expect(v.settlement!.retired[0]!.hero.legacy!.relic).toBeUndefined();
   expect(v.roster.filter(h=>h.inherited).map(h=>h.id)).toEqual([b.id]);
+});
+
+it("labels ongoing service separately from the veteran’s fixed retirement threshold",()=>{
+  const t=guild(),h=t.roster[0]!;
+  t.records[h.id]!.trips=88;
+  t.settlement={retired:[],wallets:{},called:[],visits:0,qualified:{[h.id]:41}};
+  expect(veteranGoal(t,h,"Innkeeper")).toContain("Next service milestone at 123 trips");
+  expect(retireAt(t,h)).toBe(41);
+  expect(retireBlock(t,h)).toBeUndefined();
+});
+
+it("explains which epilogue still blocks the regional post and how far it has progressed",()=>{
+  const t=guild(),id=t.roster[0]!.id;
+  expect(careerBlock(t,id,"Regional representative")).toBeUndefined();
+  delete t.afterStone!.finish;
+  t.day=t.afterStone!.start+17;
+  expect(careerBlock(t,id,"Regional representative")).toBe("Finish The Long Peace · 17/42 nights");
+  t.afterStone!.way="bound";
+  expect(careerBlock(t,id,"Regional representative")).toBe("Finish The Kiln watch · 17/42 nights");
 });

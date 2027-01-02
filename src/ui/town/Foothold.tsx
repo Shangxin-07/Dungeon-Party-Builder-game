@@ -69,6 +69,7 @@ export function Foothold({town,act}:{town:TownState;act:Act}) {
       {last&&<p>Day {last.day} · {last.crew} came up from floor {last.depth} · −{last.relief} fatigue each</p>}
     </> : <p>One-time charter · {price}</p>}
     </>}
+    {s.warning&&<p className="warn">{s.warning}</p>}
     {s.blocked&&<p className="warn">{s.blocked}</p>}
     {page==="Overview"&&<button className="btn" disabled={!!blocked || !!town.closed} onClick={change}>
       {action==="found"?"Open foothold":action==="pause"?"Close foothold":"Reopen foothold"}
@@ -83,7 +84,7 @@ export function FootholdPreview({town}:{town:TownState}) {
   const s = footholdStatus(ix,town);
   const enabled=facilities.filter(id=>town.foothold?.facilities?.[id]?.enabled);
   return <p className="small">Floor 5 foothold · {town.foothold.paused ? "closed by guild" :
-    s.active ? "Up to "+restLimit(town)+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
+    s.active ? s.warning??"Up to "+restLimit(town)+" less fatigue if open on return from floor 6 or deeper." : s.blocked}{" "}
     {s.active&&enabled.map(id=><span key={id}>{projects[id].name} · {availableSupply(town,projects[id].supply)?"on":"no spare supplies"}. </span>)}
     <button className="link" onClick={()=>showFold("station","foothold")}>Review foothold</button></p>;
 }
@@ -97,6 +98,9 @@ export function StationNotices({town}:{town:TownState}){
   return <>
     {raid&&<button className={"btn "+(attack>defence?"warn":"")} onClick={()=>showFold("station","station-defence")}>
       Landing raid · night {raid.due} · {attack} attack against {defence} defence · {attack>defence?(attack-defence)+" short":"covered"} · Review defence
+    </button>}
+    {status.warning&&<button className="btn warn" onClick={()=>showFold("party","party-heading")}>
+      {status.warning} Prepare a crew →
     </button>}
     {!f.paused&&!status.active&&<button className="btn warn" onClick={()=>showFold("station",f.cut||f.evacuated?"station-defence":"station-overview")}>
       Old Delve · {f.stranded?.length?"Rescue needed":f.cut?"Supply line cut":f.evacuated?"Evacuated":"Suspended"} · {f.cut||f.evacuated?"Review landing":status.blocked}

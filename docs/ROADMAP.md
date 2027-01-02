@@ -1,12 +1,12 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 complete · M14.250** · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 complete · M14.250z** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M15 · A Guild Across Generations
 
-**Next · M15.1–5.** Audit dates, rates, costs and ongoing commitments against the M14.250 daily campaign. Keep the mining camp, tutorial and both endings playable while the monthly rules are developed separately.
+**Next · M15.1–5.** Audit dates, rates, costs and ongoing commitments against the M14.250z daily campaign. Keep the mining camp, tutorial and both endings playable while the monthly rules are developed separately.
 
-The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250.
+The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250z.
 
 ## M14 · A Living World · Complete
 
@@ -152,6 +152,18 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 236–240 | [Compare openings, household income, travel and family continuity](M14.250.md) across seeds. | Separate one-time finds from repeatable wages. Check returning adventurers retain settled balances. |
 | 241–245 | Keyboard and touch access, large saves, recovery, performance and historical formats. | Check six widths, the default tutorial and migrations from versions 1–79. |
 | 246–250 | [Closing campaigns and reproduction instructions](M14.250.md) for both endings. | Follow the second generation, succession and earnings for twenty years. Carry the risks into M15. |
+
+### M14.250a–250z · Final daily maintenance · Complete
+
+[Two tutorial campaigns, all 26 checks and reproduction steps](M14.250z.md) · [Original M14.250 release](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/273)
+
+| M14 | Delivered | Check |
+|---|---|---|
+| 250a–250e | Routine foothold news, advance warning of suspension, dispatch risks, Mend repair prompts and payroll | Keep urgent risks visible and compare the seven nights with Accounts. |
+| 250f–250j | Freight targets, protected stock, shard and prerequisite queues, stalled desks and production | Keep standing limits, field evidence and manual work intact. |
+| 250k–250o | Passing the seal, career and pupil progress, completed collections and illustrated museum | Check a continuing master, final record and all 21 regional finds. |
+| 250p–250t | Small screens, time controls, opening selector, paged history and career guidance | Check touch and keyboard operation, date ranges, search and filters. |
+| 250u–250z | Regression tests, v80 round trips, performance, player evidence, monthly comparisons and handover | Keep the daily campaign available for M15.1–5. |
 
 M14 leaves multiplayer, direct tactical control, national warfare, exhaustive settlement simulation, endless floors, modding tools, a replacement graphics engine, maritime simulation and founding a kingdom outside its scope.
 

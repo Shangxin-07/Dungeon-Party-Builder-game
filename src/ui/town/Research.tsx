@@ -5,7 +5,7 @@ import { knownMonsters } from "../../sim/research";
  * what they study, how far each topic has got, and what finishing it gives.
  * Worked out in src/sim/town/research.ts.
  */
-import { studyOptions,studyQueue,fieldCases, investigateReports, commissionSurvey, surveyQuote } from "../../sim/town/research";
+import { studyPlan,fieldCases, investigateReports, commissionSurvey, surveyQuote } from "../../sim/town/research";
 import { Fold } from "../Fold";
 import {
   assignDesk,
@@ -14,7 +14,6 @@ import {
   deskOf,
   deskTopic,
   researchDesks,
-  researchTopics,
   studyRate,
   TIER_NAMES,
   type TownState,
@@ -28,21 +27,11 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
   const desks = researchDesks(ix, town);
   const met=knownMonsters(town,false);
   const r = town.research;
-  const topics = researchTopics(ix, town);
-  const open = topics.filter((x) => !x.done);
+  const plan=studyPlan(ix,town);
+  const {topics,open,queue,daily,followers}=plan;
   const below = awaySet(town);
-  const options=studyOptions(ix,town,topics);
-  const queue=studyQueue(ix,town,options);
   const queued=queue.length>0;
-  const working = r.desks.slice(0,desks).filter((d) => {
-    const h = town.roster.find((x) => x.id === d.hero);
-    return h && canStudy(h, below);
-  });
-  const followers=working.flatMap(d=>open.some(x=>x.id===d.topic)?[]:town.roster.filter(h=>h.id===d.hero));
-  const daily = working.filter(d=>deskTopic(ix,town,d,topics,queue)).reduce(
-    (s, d) => s + studyRate(ix, town.roster.find((x) => x.id === d.hero)!, town),
-    0,
-  );
+  const blocked=queue.filter(q=>q.blocked).length;
   const free = town.roster
     .filter((h) => !h.porter && !deskOf(town, h.id) && !below.has(h.id))
     .sort((a, b) => studyRate(ix, b, town) - studyRate(ix, a, town));
@@ -55,7 +44,8 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
         desks
           ? [
               `${r.desks.length}/${desks} desks`,
-              ...(queued?[r.paused?"Queue paused":!queue.some(q=>!q.blocked)?"Queue waiting for evidence":!followers.length?"Queue needs staff":queue.length+" queued"]:[]),
+              ...(queued?[r.paused?"Queue paused":blocked===queue.length?"Queue waiting for evidence or study":!followers.length?"Queue needs staff":queue.length+" queued"]:[]),
+              ...(blocked>0&&blocked<queue.length?[blocked+" blocked"]:[]),
               ...(daily ? [`${pts(daily)} points a day`] : []),
               ...(studiedCount
                 ? [`${studiedCount} ${studiedCount === 1 ? "monster" : "monsters"} studied`]
@@ -65,7 +55,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
           : town.damaged.includes("library")?"repair the Library":"build a Library to start"
       }
     >
-      <StudyQueue town={town} act={act} options={options} queue={queue} followers={followers}/>
+      <StudyQueue town={town} act={act} plan={plan}/>
       {fieldCases(ix,town).map(q=><p id={"field-"+q.id} className="small" key={q.id}>
         Missing shard evidence · floor {q.floor} · {Math.min(3,q.count)}/3 successful non-rescue trips with this as the deepest floor.{" "}
         <button className="btn field-investigate" disabled={q.count<3} onClick={()=>act(t=>investigateReports(ix,t,q.id))}>
@@ -181,6 +171,7 @@ export function ResearchPanel({ town, act }: { town: TownState; act: Act }) {
                     <>
                       <progress max={x.need} value={Math.min(x.points, x.need)} /> {pts(x.points)}/
                       {x.need}
+                      {x.kind==="shard"&&<div>{plan.status(x.id)}</div>}
                     </>
                   )}
                 </td>

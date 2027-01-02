@@ -1,3 +1,7 @@
+import {sketches} from "./Exhibit";
+import {nextAdventure} from "./Adventures";
+import {adventures,collectionTitle} from "../../sim/town/adventures";
+import {sites} from "../../sim/town/archaeology";
 import {expect,it} from "vitest";
 import {heroNames} from "../../content";
 import {ix} from "../game";
@@ -100,4 +104,22 @@ it("reads only recorded field witnesses, return dates, family IDs and the last b
   expect(register(t).get(a.id)).toBe(a.name);
   expect(register(t).get("namesake")).toBe(a.name);
   expect(t).toEqual(before);
+});
+
+it("keeps a sketch for each exhibit and recognises the last regional return after the reports have expired",()=>{
+  const {t,a}=guild();
+  const ids=[...adventures.map(x=>x.id),...Object.keys(sites),"brooch"];
+  expect(ids.every(id=>!!sketches[id])).toBe(true);
+  const discoveries=adventures.map((x,i)=>({id:x.id,destination:x.destination,place:"Named site",left:30+i*10,back:36+i*10,
+    crew:[a.id],names:[a.name],careful:false}));
+  t.overland={discoveries,active:[],reports:[],visits:[]};
+  expect(chronicle(t).filter(e=>e.text.startsWith(collectionTitle))).toEqual([
+    {day:discoveries.at(-1)!.back,text:collectionTitle+" · "+a.name,source:"Museum"}
+  ]);
+  // Every first visit is finished. The last legendary objective is still available.
+  discoveries.pop();
+  expect(nextAdventure(t.overland).id).toBe("chorus");
+  expect(chronicle(t).some(e=>e.text.startsWith(collectionTitle))).toBe(false);
+  discoveries.splice(2);
+  expect(nextAdventure(t.overland).id).toBe("fever");
 });

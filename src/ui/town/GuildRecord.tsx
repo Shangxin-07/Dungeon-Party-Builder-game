@@ -1,5 +1,5 @@
 import {GuildArchives} from "./GuildArchives";
-import {GuildMaster} from "./GuildMaster";
+import {GuildMaster,SealCeremony} from "./GuildMaster";
 import {office} from "../../sim/town/guildMaster";
 import {guildRescuePlan} from "../../sim/town/guildRescue";
 import {conditions,tradeDates} from "../../sim/town/weather";
@@ -189,13 +189,14 @@ export function GuildRecord({ town, act, onNew }: { town: TownState; act: Act; o
   return <section className="panel guild-record">
     <h2>{town.closed === "defeat" ? "Defeat · The guild falls silent" :
       passed?"Retired · The guild carries on":town.closed ? "Retired · The guild closes its doors" : "Guild record"}</h2>
+    {passed&&<SealCeremony town={town} index={town.masters!.length-1}/>}
     {town.closed&&!passed && <p>{town.closed === "defeat" ?
       "No adventurers remained and the treasury and stores could not cover another hire." :
       "You chose to end the guild’s watch over the pit. The clerk has put the last page away with the first."}</p>}
     {!town.camp&&<Calendar town={town} act={act}/>}
     {!town.camp&&<>
       <GuildArchives town={town}/>
-      <GuildMaster town={town} act={saveEnding}/>
+      {(!town.closed||!!town.masters?.length)&&<GuildMaster town={town} act={saveEnding}/>}
     </>}
     <EndingArchive town={town}/>
     <Summary entry={record(town)} />

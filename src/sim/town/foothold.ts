@@ -14,7 +14,13 @@ export function footholdStatus(ix: Index, t: TownState) {
   const short = !t.foothold && materialsShort(ix, t, materials);
   const blocked = obstruction ?? (!t.foothold && t.gold < gold ? `Short of ${gold-t.gold} gold.` :
     short ? "Short of "+short+"." : undefined);
-  return {...route,blocked};
+  // Give the guild time to send a patrol while the landing is still open.
+  const {population,limit}=route;
+  const warning=route.active && t.dungeon.hearts.emberstone?.way?.id!=="mended" &&
+    population!==undefined && population>=Math.ceil(limit*5/6)
+      ? "Floor 5 has "+population+" monsters. Hunt now. The foothold closes above "+limit+"."
+      : undefined;
+  return {...route,blocked,warning};
 }
 
 export function changeFoothold(ix: Index, town: TownState, action: "found"|"pause"|"resume") {

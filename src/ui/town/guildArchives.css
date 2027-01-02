@@ -1,8 +1,45 @@
 .guild-archives, .guild-archives details { min-width: 0; }
-.guild-archives > summary, .guild-archives > details > summary { color: var(--gold); }
+.guild-archives > summary, .guild-archives > details > summary { color: var(--accent); }
 .guild-archives summary { padding: .55rem 0; min-height: 44px; box-sizing: border-box; }
 .guild-archives label { display: block; margin: .35rem 0; }
 .guild-archives :is(input,select,.btn) { box-sizing: border-box; min-height: 44px; max-width: 100%; }
 .guild-archives :is(input,select) { display: block; width: 100%; }
 .guild-archives .btn { white-space: normal; margin-bottom: .4rem; }
-.guild-archives blockquote { margin-inline: .5rem; border-left: 2px solid var(--gold); padding-left: .75rem; }
+.guild-archives blockquote { margin-inline: .5rem; border-left: 2px solid var(--accent); padding-left: .75rem; }
+
+.archive-links { display:flex; gap:.35rem; flex-wrap:wrap; margin-block:.5rem; }
+.archive-links .btn { flex:1 1 7rem; }
+.archive-page { color:var(--muted); scroll-margin-top:1rem; }
+.guild-archives .archive-links .btn { margin:0; }
+#guild-museum details {
+  margin:0;
+  padding:0;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  border-bottom:1px solid var(--border);
+}
+#guild-museum details > summary { padding-block:.32rem; }
+#guild-museum .exhibit {
+  display:inline-flex;
+  vertical-align:middle;
+  margin-inline-end:.5rem;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:4px;
+  padding:2px;
+  color:var(--accent);
+}
+#guild-museum .legend { color:#f8da8d; border-color:var(--accent); }
+.seal-ceremony, .museum-complete {
+  margin-block:.75rem;
+  padding:.75rem;
+  border:1px solid var(--accent);
+  background:var(--bg);
+  border-radius:6px;
+}
+.seal-ceremony > div { display:flex; align-items:center; gap:.7rem; }
+.seal-ceremony > div > div { min-width:0; }
+.seal-ceremony strong, .museum-complete strong { color:var(--accent); }
+.seal-ceremony blockquote { margin-inline:.35rem; border-left:2px solid var(--accent); padding-left:.65rem; }
+.seal-ceremony p:last-child { margin-bottom:0; }

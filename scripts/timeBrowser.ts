@@ -32,6 +32,16 @@ export async function timeBrowser(browser:Browser,serve:(route:Route)=>Promise<v
       await page.goto("http://game.test/");
       await page.getByRole("button",{name:"Advance time",exact:true}).click();
       const dialog=page.getByRole("alertdialog",{name:"Advance time"});
+      const stops=dialog.getByText("When to stop",{exact:true});
+      await stops.click();
+      const settings=dialog.locator("details[open]");
+      assert.equal(await settings.getByRole("button").count(),2);
+      assert.ok(await settings.locator("button,label").evaluateAll(items=>items.every(e=>e.getBoundingClientRect().height>=44)));
+      assert.ok(await settings.getByRole("checkbox").evaluateAll(items=>items.length>0&&items.every(e=>{
+        const r=e.getBoundingClientRect();
+        return r.width>=32&&r.height>=32;
+      })));
+      await stops.click();
       // Interrupt on the first rendered morning without relying on runner speed.
       const timing=await dialog.evaluate((el,day)=>new Promise<number[]>((resolve,reject)=>{
         const begin=performance.now();

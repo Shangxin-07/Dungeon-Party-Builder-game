@@ -1,3 +1,4 @@
+import {pendingRepairs} from "./map/activity";
 import {commandIssue} from "../../sim/leadership";
 import { cantLaunch, outingOf, partyOnFile, pickParty } from "../../sim/town";
 import {healingNights} from "../../sim/town/read";
@@ -19,6 +20,7 @@ import {
 export type Action = { text: string; label: string; fold: string; target: string };
 
 export function wallOptions(ix: Index, t: TownState) {
+  if(t.dungeon.hearts.emberstone?.way?.id==="mended")return [];
   return ix.lib.buildings.flatMap(b => {
     const level = t.buildings[b.id] ?? 0;
     const broken = t.damaged.includes(b.id);
@@ -43,6 +45,7 @@ export function wallOptions(ix: Index, t: TownState) {
 
 /** Do not infer future nights beyond what the guild can see. */
 export function pressure(ix: Index, t: TownState) {
+  if(t.dungeon.hearts.emberstone?.way?.id==="mended")return;
   const def = defence(ix, t, awaySet(t));
   const nights = forecast(ix, t);
   const wall=(day:number)=>defence(ix,{...t,dungeon:{...t.dungeon,days:t.dungeon.days+day-t.day}},awaySet(t));
@@ -121,7 +124,7 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
   };
   if (site) return { text: "Heroes are trapped below. Prepare a fit rescue party.",
     label: "Plan rescue", fold: "lost", target: "lost-heading" };
-  const broken=t.damaged.filter(id=>!underConstruction(t,id)?.repair);
+  const broken=pendingRepairs(t);
   const damaged = broken.find(id => ix.building(id).levels.some(l => l.effects.some(e => e.type === "defence"))) ?? broken[0];
   if (damaged) {
     const cost = repairCost(ix, t, damaged);
@@ -151,7 +154,7 @@ export function recovery(ix: Index, t: TownState): Action | undefined {
     return { text: "A party fell below. Check what can still be recovered.",
       label: "Review site", fold: "lost", target: "lost-heading" };
   const raid = t.raids.at(-1);
-  if (raid?.day === t.day - 1 && raid.outcome !== "repelled")
+  if (raid?.day === t.day - 1 && raid.outcome !== "repelled" && t.dungeon.hearts.emberstone?.way?.id!=="mended")
     return { text: "Raid cost " + raid.goldStolen + " gold. Keep defenders home and staff the barricade.",
       label: "Staff posts", fold: "posts", target: "post-barricade" };
 }
@@ -178,10 +181,12 @@ export function preparation(ix: Index, t: TownState, party: Hero[]) {
   const command = commandIssue(nextCommand(ix,t));
   if (command) issues.push(command);
   if (!supplies) issues.push("no healing supplies");
-  if(t.dungeon.hearts.emberstone?.way?.id!=="mended")issues.push(...equipmentAdvice(ix, floor, party));
-  if (!guard) issues.push("no home guard");
-  const before = defence(ix, t, awaySet(t));
-  if (walls < before) issues.push("Defence if sent · "+before+" → "+walls);
+  if(t.dungeon.hearts.emberstone?.way?.id!=="mended"){
+    issues.push(...equipmentAdvice(ix, floor, party));
+    if (!guard) issues.push("no home guard");
+    const before = defence(ix, t, awaySet(t));
+    if (walls < before) issues.push("Defence if sent · "+before+" → "+walls);
+  }
   return { issues, guard, walls, supplies, front: party.filter(h => h.row === "front").length };
 }
 

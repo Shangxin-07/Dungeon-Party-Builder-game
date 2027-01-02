@@ -21,7 +21,8 @@ export type ConfirmAsk = {
   checks?: ConfirmCheck[];
   /** Short lines under the message, such as the risks of a departure. */
   notes?: string[];
-  preview?: () => Pick<ConfirmAsk, "message" | "detail" | "notes" | "danger" | "ok">;
+  conditions?: {label:string;text:string}[];
+  preview?: () => Pick<ConfirmAsk, "message" | "detail" | "notes" | "conditions" | "danger" | "ok">;
 };
 
 /** A tick box in the dialog; `checked` is how it starts (unticked if left out). */
@@ -77,6 +78,14 @@ export function ConfirmHost() {
               <li key={i}>{n}</li>
             ))}
           </ul>
+        ) : null}
+        {pending.conditions?.length ? (
+          <details className="small">
+            <summary>Standing conditions · {pending.conditions.map(c=>c.label).join(" · ")}</summary>
+            <ul className="confirm-notes">
+              {pending.conditions.map(c=><li key={c.label}>{c.text}</li>)}
+            </ul>
+          </details>
         ) : null}
         {boxes(pending).map((c, i) => (
           <label key={i} className="small confirm-check">

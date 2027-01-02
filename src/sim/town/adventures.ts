@@ -3,7 +3,7 @@
 // Permanent finds live outside the rolling road log.
 import {heroSheet,type Hero} from "../hero";
 import type {Index} from "../library";
-import {addMaterials} from "./internal";
+import {addMaterials,news} from "./internal";
 import type {Dispatch,Order,RoadBook} from "./overland";
 import type {TownState} from "./state";
 import type {Landmark} from "./region";
@@ -128,12 +128,20 @@ export function matchesAdventure(o:Order){
     typeof o.adventure?.careful==="boolean"&&o.commission===undefined&&o.field===undefined&&o.local===undefined;
 }
 
+// Discoveries are unique and ordered by return date, even after their reports roll off.
+export function finalFind(found?:Discovery[]){
+  return found?.length===adventures.length?found.at(-1):undefined;
+}
+export const collectionTitle="Beyond the valley · All "+adventures.length+" finds home";
+
 export function discover(t:TownState,log:RoadBook,trip:Dispatch){
   if(!trip.adventure)return;
   const spec=adventureFor(trip.adventure.id)!;
   const {destination,place,crew,names,left,back}=trip;
   (log.discoveries??=[]).push({...trip.adventure,destination,place,crew:[...crew],names:[...names],left,back});
   addMaterials(t,{[spec.material]:spec.amount});
+  if(finalFind(log.discoveries))
+    news(t,collectionTitle+". The curator slid the last card into place and threw the doors open to the town.","story");
 }
 
 export function validDiscoveries(log:RoadBook,sites:Landmark[],t:TownState){
