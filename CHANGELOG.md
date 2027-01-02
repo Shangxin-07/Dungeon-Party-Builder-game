@@ -2,6 +2,12 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M15.6–10 · A month in the guild
+
+- Open Journal → Calendar or choose the weather in town to look ahead month by month. See the season, the days left this month and the campaign day for each date.
+- Check birthdays, years of service, Founding Day, festivals and trade days alongside the crew and requests on your books.
+- Browsing leaves your guild where it is. Choose This month to return to today. Your existing saves, daily turns and Advance time controls still work as before.
+
 ## M14.250a–250z · Before the next watch
 
 - Advance time lets a resting foothold worker recover without interrupting the guild. An early warning gives you time to patrol floor 5 before the landing closes.

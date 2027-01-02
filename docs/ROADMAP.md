@@ -1,12 +1,14 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 complete · M14.250z** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M15.10 · A month in the guild** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M15 · A Guild Across Generations
 
 **M15.1–5 complete** · [Daily audit and reproduction](M15.5.md) · [Time-sensitive rules](M15.5-rules.md). Formats 1–79 continued after migration. Fourteen v80 checkpoint paths and 1,690 paired nights matched. In the 30-hero quiet Bind run, nine warnings required 27 individual days. Both quiet endings still interrupted for a family emergency.
 
-**Next · M15.6–10.** Prototype the monthly clock, named months, seasons, anniversaries, birthdays and events within a turn. Preserve historical dates and committed work. Keep the daily game and tutorial available for comparison.
+**M15.6–10 complete** · [Monthly clock and Guild Calendar](M15.10.md). Browse named months, seasons, birthdays, anniversaries, deadlines and estimated returns without moving the daily game. The clock places a partial first month and timed events on their original dates. Save format 80 stays daily.
+
+**Next · M15.11–15.** Prototype monthly orders, accounting, emergency pauses, reports and resumption. Check that an interruption and reload settle each commitment once. Keep the daily controls available for comparison.
 
 The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250z.
 

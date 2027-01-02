@@ -13,11 +13,16 @@ export function tripDays(startHour: number, hours: number): number {
   return Math.max(1, Math.floor((startHour + hours) / 24));
 }
 
+/** A reported event uses the replay's minute precision. Do not apply the
+ * minimum one night used for a crew's return or round a combat deadline. */
+export function tripMoment(departure: number, startHour: number, hours: number) {
+  const minutes = Math.round((startHour + hours) * 60);
+  return { day: departure + Math.floor(minutes / (24 * 60)), minuteOfDay: minutes % (24 * 60) };
+}
+
 /** Where the trip's clock stands, `hours` after setting off at `startHour`. */
 export function tripClock(startHour: number, hours: number): { day: number; time: string } {
-  const minutes = Math.round((startHour + hours) * 60);
-  const day = Math.floor(minutes / (24 * 60)) + 1;
-  const m = minutes % (24 * 60);
+  const { day, minuteOfDay: m } = tripMoment(1, startHour, hours);
   const pad = (n: number) => String(n).padStart(2, "0");
   return { day, time: `${pad(Math.floor(m / 60))}:${pad(m % 60)}` };
 }

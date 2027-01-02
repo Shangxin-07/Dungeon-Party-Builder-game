@@ -1,6 +1,7 @@
 import {ageing,birthDay} from "./ageing";
 import {conditions} from "./weather";
 import {note} from "../chronicle";
+import type {Hero} from "../hero";
 import {takeLine,takePath} from "./variation";
 import {feasts} from "./festivals";
 import {edit,news} from "./internal";
@@ -30,11 +31,15 @@ export function setCustom(town:TownState,custom:Custom){
 
 // Skipping the opening starts with a working hall on day one.
 export const opening=(t:TownState)=>t.guildOpened??1;
-export function upcoming(t:TownState){
-  const from=t.day+1;
-  const dates:{title:string;day:number}[]=feasts.map(f=>({title:f.title,day:nextOccurrence(f.first,from)}));
-  dates.push({title:"Founding Day",day:nextOccurrence(opening(t)+DAYS_PER_YEAR,from)});
+export function guildDates(t:TownState,from:number){
+  const dates:{kind:"festival"|"founding";text:string;day:number}[]=feasts.map(f=>({
+    kind:"festival",text:f.title,day:nextOccurrence(f.first,from),
+  }));
+  dates.push({kind:"founding",text:"Founding Day",day:nextOccurrence(opening(t)+DAYS_PER_YEAR,from)});
   return dates.sort((a,b)=>a.day-b.day);
+}
+export function upcoming(t:TownState){
+  return guildDates(t,t.day+1).map(({text,day})=>({title:text,day}));
 }
 
 // Use known birth dates only. A civilian can later have the same ID on the roster.
@@ -55,15 +60,20 @@ export function birthdays(t:TownState,from:number,through:number){
   return [...dates.values()].sort((a,b)=>a.day-b.day);
 }
 
+export function serviceDate(t:TownState,h:Hero,from:number){
+  const joined=t.records[h.id]?.joined;
+  if(joined===undefined||h.untrained)return;
+  const day=nextOccurrence(joined+DAYS_PER_YEAR,from);
+  const years=yearsSince(joined,day);
+  return {day,text:h.name+" · "+years+(years===1?" year":" years")+" of service"};
+}
+
 export function personalDates(t:TownState){
   const from=t.day+1, through=t.day+30;
   const dates=birthdays(t,from,through).map(b=>({day:b.day,text:b.name+" turns "+b.age}));
   for(const h of t.roster){
-    const joined=t.records[h.id]?.joined;
-    if(joined===undefined||h.untrained)continue;
-    const day=nextOccurrence(joined+DAYS_PER_YEAR,from);
-    const years=yearsSince(joined,day);
-    if(day<=through)dates.push({day,text:h.name+" · "+years+(years===1?" year":" years")+" of service"});
+    const event=serviceDate(t,h,from);
+    if(event&&event.day<=through)dates.push(event);
   }
   return dates.sort((a,b)=>a.day-b.day);
 }
