@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M15.20 · The first shift in the Diggings** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M15.25 · Ten years in the Diggings** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M15 · A Guild Across Generations
 
@@ -12,9 +12,11 @@
 
 **M15.16–20 complete** · [The first shift in the Diggings](M15.20.md). Start with four miners, build the Palisade and Hall, and send two overlapping crews. A named family decision follows a miner through training. A goblin settlement draws guards, scouts and raiders from one population. The first injury costs a month away from field duty. In the seed 4 comparison, a patrol stopped the first raid while cutting the cart track delayed the next.
 
-**Next · M15.21–25.** Play 120 months through the UI from a fresh camp. Compare the daily opening, money, active decisions, waits, two crews and family history. Branch from one settlement save to compare four interventions and a year of inaction. Review whether to proceed, revise or retain days before adding more floors.
+**M15.21–25 complete** · [Ten years in the Diggings](M15.25.md) · [Daily comparison](M15.25-daily.md) · [Five interventions](M15.25-policies.md). Both seed 4 campaigns reached Year 11 through the UI. Kerensa kept Leof’s letter. The active guild made 80 decisions and finished with 3,954 gold. Staying home left 4,160 gold and no provisions. Empty-store raids now go straight to reports. Raid forecasts account for supplies already packed. A miner’s older diary entries remain accessible.
 
-The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250z.
+**Decision · Retain the monthly trial and revise the Diggings.** Across 100 seeds the first two miners took the stockade in May 91 times. The other pair took it in June on every remaining seed. The daily game remains the default. [The M15 plan](M15.md) keeps the later batches conditional on the results of play.
+
+**Next · M15.26–30.** Give the first floor persistent groups, territory, leaders and intelligence. Count each guard, scout, raider and civilian once. Test the next crew against the survivors of a failed assault. Make control of a route matter even when stores are empty. Repeat the opening comparisons before spreading these rules to other floors.
 
 ## M14 · A Living World · Complete
 

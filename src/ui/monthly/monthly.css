@@ -67,3 +67,4 @@
   .trial-crews section {margin-top:12px}
 }
 .trial-crews .first-descent {color:var(--brass);margin-top:8px}
+.monthly-trial .trial-guide {margin-bottom:0;padding:8px 12px;border-left:3px solid var(--brass);background:var(--slate-lit)}

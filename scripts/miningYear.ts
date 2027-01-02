@@ -3,8 +3,10 @@
 import assert from "node:assert/strict";
 import {ix} from "../src/ui/game";
 import {newMining,setPlan,staffSite} from "../src/sim/monthly/camp";
+import type {Mission} from "../src/sim/monthly/diggings";
 import {decodeMonth,encodeMonth} from "../src/sim/monthly/save";
-import {answerMonth,assign,nextMonth,planMonth,resumeMonth,type MonthlyGame} from "../src/sim/monthly/turn";
+import {answerMonth,assign,nextMonth,planMonth,resumeMonth,stocks,type MonthlyGame} from "../src/sim/monthly/turn";
+import {savings} from "../src/sim/town/settlement";
 
 let checkpoints=0;
 function reload(game:MonthlyGame){
@@ -14,47 +16,135 @@ function reload(game:MonthlyGame){
   return copy;
 }
 
-function turn(game:MonthlyGame){
-  let g=reload(nextMonth(ix,game));
+const uninterrupted=(g:MonthlyGame)=>g;
+function turn(game:MonthlyGame,check=uninterrupted){
+  let g=check(nextMonth(ix,game));
   const decision=g.pending?.incident.kind;
   if(decision){
-    const answered=reload(answerMonth(ix,g,decision!=="raid"));
-    g=reload(resumeMonth(ix,answered));
+    const answered=check(answerMonth(ix,g,decision!=="raid"));
+    g=check(resumeMonth(ix,answered));
   }
-  return {game:reload(planMonth(g)),decision};
+  return {game:check(planMonth(g)),decision};
+}
+
+function opening(seed:number,check=uninterrupted){
+  let g=check(newMining(ix,seed));
+  for(let i=0;i<4;i++){
+    if(i===0||i===2)g=check(staffSite(g));
+    g=turn(g,check).game;
+  }
+  assert.equal(g.town.day,121);
+  assert.equal(g.mine!.settlement!.raidIn,2);
+  return encodeMonth(g);
+}
+
+function order(g:MonthlyGame,mission:Mission|"ignore",first:number,check=uninterrupted){
+  if(mission==="ignore")return g;
+  const team=g.mine!.launched?"second":"first";
+  for(const h of g.town.roster.slice(first,first+2))g=check(assign(g,h.id,team));
+  return check(setPlan(g,team,{mission,route:"track"}));
+}
+
+function year(g:MonthlyGame,check=uninterrupted){
+  const {leader}=g.mine!.settlement!,start=stocks(g.town);
+  const wallets=(state:MonthlyGame)=>state.town.roster.reduce((sum,h)=>sum+savings(state.town,h),0);
+  const openingPay=wallets(g);
+  const raids:number[]=[],automatic:number[]=[],injuries:string[]=[];
+  let decisions=0,work=0,wages=0,rations=0,haul=0,shares=0,cover=0,losses=0;
+  for(let month=1;month<=12;month++){
+    const warned=g.mine!.settlement!.raidIn===1;
+    const result=turn(g,check);
+    g=result.game;
+    if(result.decision)decisions++;
+    // No further expeditions or guards. An empty-store raid is still a raid.
+    const bill=g.reports[0]!;
+    const empty=bill.events.some(e=>e.text.includes("empty stores"));
+    assert.equal(result.decision==="raid"||empty,warned);
+    if(empty){
+      assert.equal(result.decision,undefined);
+      assert.equal(bill.opening.food-bill.rations,0);
+      automatic.push(month);
+    }
+    if(warned)raids.push(month);
+    work+=bill.advance+bill.balance;
+    wages+=bill.wages;
+    rations+=bill.rations;
+    haul+=bill.haul!;
+    shares+=bill.shares;
+    cover+=bill.cover;
+    losses+=bill.lost;
+    for(const h of g.town.roster)if(h.injuries.length)injuries.push(h.name);
+    assert.equal(g.mine!.settlement!.leader,leader);
+    assert.equal(g.town.dungeon.floors[0]!.population,g.mine!.settlement!.population);
+  }
+  const {status,population,raidIn}=g.mine!.settlement!;
+  const {gold,food}=stocks(g.town);
+  assert.equal(gold,start.gold+work-wages+haul-shares-cover);
+  assert.equal(food,start.food-rations-losses);
+  assert.equal(wallets(g)-openingPay,wages+shares);
+  assert.ok(g.mine!.followed);
+  return {game:g,summary:{leader,status,population,raids,automatic,raidIn,losses,injuries,
+    letter:g.mine!.followed,decisions,work,wages,rations,haul,shares,cover,gold,food}};
 }
 
 for(const seed of [4,17,42]){
-  let start=reload(newMining(ix,seed));
-  for(let i=0;i<4;i++){
-    if(i===0||i===2)start=reload(staffSite(start));
-    start=turn(start).game;
-  }
-  assert.equal(start.town.day,121);
-  const may=encodeMonth(start);
-  for(const mission of ["ignore","patrol","supply","assault","negotiate"] as const){
-    let g=decodeMonth(ix,may);
-    if(mission!=="ignore"){
-      const first=mission==="negotiate"?2:0;
-      for(const h of g.town.roster.slice(first,first+2))g=reload(assign(g,h.id,"first"));
-      g=reload(setPlan(g,"first",{mission,route:"track"}));
-    }
-    const raids:number[]=[],injuries:string[]=[];
-    let losses=0,decisions=0;
-    for(let month=1;month<=12;month++){
-      const result=turn(g);
-      g=result.game;
-      if(result.decision)decisions++;
-      if(result.decision==="raid")raids.push(month);
-      losses+=g.reports[0]!.lost;
-      for(const h of g.town.roster)if(h.injuries.length)injuries.push(h.name);
-    }
-    const {status,population,leader,raidIn}=g.mine!.settlement!;
-    assert.equal(leader,start.mine!.settlement!.leader);
-    assert.equal(g.town.dungeon.floors[0]!.population,population);
-    assert.ok(g.mine!.followed);
-    console.log(JSON.stringify({seed,mission,leader,status,population,raids,raidIn,losses,injuries,
-      letter:g.mine!.followed,decisions,gold:g.town.gold}));
+  const may=opening(seed,reload);
+  assert.ok(may===opening(seed),"Reload changed the Hall opening on seed "+seed);
+  const run=(mission:Mission|"ignore")=>{
+    const first=mission==="negotiate"?2:0;
+    const {game,summary}=year(order(decodeMonth(ix,may),mission,first,reload),reload);
+    const direct=year(order(decodeMonth(ix,may),mission,first));
+    assert.ok(encodeMonth(game)===encodeMonth(direct.game),"Reload changed "+mission+" on seed "+seed);
+    console.log(JSON.stringify({seed,mission,...summary}));
+    return summary;
+  };
+  const idle=run("ignore"),patrol=run("patrol"),supply=run("supply"),assault=run("assault"),talks=run("negotiate");
+  assert.deepEqual(idle.raids,[2,6,10]);
+  assert.deepEqual(patrol.raids,idle.raids.slice(1));
+  assert.deepEqual(supply.raids,[2,8]);
+  assert.ok(supply.population<patrol.population&&patrol.population<idle.population);
+  assert.equal(assault.status,"taken");
+  assert.equal(talks.status,seed===42?"hostile":"passage");
+  assert.deepEqual(talks.raids,seed===42?idle.raids:[]);
+  assert.deepEqual(talks.automatic,seed===42?[10]:[]);
+  for(const result of [idle,patrol,supply,assault,talks]){
+    assert.equal(result.raidIn,result.status==="hostile"?2:0);
+    if(result.status!=="hostile")assert.deepEqual(result.raids,[]);
   }
 }
 console.log("Monthly checkpoints reloaded",checkpoints);
+
+// Probe the opening beyond the three reference guilds. Try both missions
+// with each pair to separate the choice of envoy from the choice of order.
+const pairs=[0,2].map(first=>({first,assault:0,secondAssault:0,passage:0}));
+let bestPassage=0;
+const idleGold:number[]=[];
+for(let seed=1;seed<=100;seed++){
+  const may=opening(seed);
+  const start=decodeMonth(ix,may);
+  idleGold.push(year(start).summary.gold);
+  // The player sees all six CHA values and the negotiation threshold.
+  const stats=start.town.roster.map(h=>h.stats.CHA);
+  const best=Math.max(...stats),envoy=stats.indexOf(best);
+  const selected=turn(order(start,"negotiate",envoy-envoy%2)).game;
+  const agreed=selected.mine!.settlement!.status==="passage";
+  assert.equal(agreed,best>=16);
+  if(agreed)bestPassage++;
+  for(const pair of pairs){
+    const assault=turn(order(start,"assault",pair.first)).game;
+    const talks=turn(order(start,"negotiate",pair.first)).game;
+    if(assault.mine!.settlement!.status==="taken")pair.assault++;
+    else{
+      // Counterfactual only. Can the other miners exploit the ruined gate
+      // in June while their wounded colleagues are still below?
+      assert.equal(assault.mine!.settlement!.raidIn,1);
+      const retry=turn(order(assault,"assault",2-pair.first)).game;
+      if(retry.mine!.settlement!.status==="taken")pair.secondAssault++;
+    }
+    if(talks.mine!.settlement!.status==="passage")pair.passage++;
+  }
+  assert.ok(encodeMonth(start)===may,"A branch altered its starting guild");
+}
+console.log(JSON.stringify({seeds:idleGold.length,pairs,bestPassage,idleGold:{
+  min:Math.min(...idleGold),mean:idleGold.reduce((sum,n)=>sum+n,0)/idleGold.length,max:Math.max(...idleGold),
+}}));

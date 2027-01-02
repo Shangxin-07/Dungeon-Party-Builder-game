@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M15.21–25 · Ten years in the Diggings
+
+- The monthly mining camp now guides you through staffing the first two buildings and sending your first crew below.
+- Before committing to a raid month, see how many provisions are at risk after departures, who is on guard and whether you can afford to brace the stores.
+- Raiders who reach empty stores now appear in the report without stopping the month. They still make the trip. Gatherers bring in their food afterwards.
+- Open a miner’s Diary to find the relative who asked for their help, see how old they are now and revisit your decision. Earlier entries stay available even after years of letters.
+
 ## M15.16–20 · The first shift in the Diggings
 
 - Choose Menu → Monthly trial → Start mining camp. Put four miners to work, raise the Palisade and build the Guild Hall. The same miners train for the dungeon and two volunteers join them.
