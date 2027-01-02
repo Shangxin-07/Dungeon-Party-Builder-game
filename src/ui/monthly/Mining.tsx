@@ -1,6 +1,6 @@
 import {dateLabel} from "../../sim/town/year";
 import {monthClock,shiftMonth} from "../../sim/town/monthClock";
-import {duties,type MonthlyGame} from "../../sim/monthly/turn";
+import {duties,terms,type MonthlyGame} from "../../sim/monthly/turn";
 import {project,sites,staffSite,setPlan,teams} from "../../sim/monthly/camp";
 import {forecast,missions,rewards,routes,unavailable,type Mission,type Route} from "../../sim/monthly/diggings";
 import {MonsterIcon} from "../art/Icon";
@@ -8,6 +8,20 @@ import {BuildingPicture} from "../town/BuildingPicture";
 import {ix} from "../game";
 
 type Props={g:MonthlyGame;apply:(change:()=>MonthlyGame)=>void};
+
+// Forecast from stock on hand after departures. A guard works before the
+// raid. Gatherers, woodcutters and returning crews settle after it.
+export function RaidAdvice({g,rations}:{g:MonthlyGame;rations:number}){
+  if(g.mine?.settlement?.raidIn!==1)return null;
+  const left=g.town.folk.food-rations;
+  const guard=g.town.roster.find(h=>g.orders[h.id]==="guard");
+  if(guard)return <p>{guard.name} will guard the stores before the crews return.</p>;
+  if(!left)return <p>If raiders get through, they’ll find empty stores. Gatherers bring food later.</p>;
+  return <p>Raid this month. {Math.min(left,terms.loss)} provisions at risk before the harvest.
+    {" "}{(g.town.materials.timber??0)>=terms.brace?
+      "If the raiders get through, you can spend "+terms.brace+" timber to brace the stores.":
+      "Too little timber to brace. Post a guard or intercept the raiders now."}</p>;
+}
 
 export function MiningOrders({g,apply}:Props){
   const m=g.mine!,town=g.town;
@@ -28,10 +42,15 @@ export function MiningOrders({g,apply}:Props){
           <button className="btn" disabled={workers>=2} onClick={()=>apply(()=>staffSite(g))}>Staff {b.name}</button>
           <span>{end&&workers<=2?"Due "+dateLabel(end):"Assign up to two builders"}</span>
         </div>
+        <p className="trial-guide"><strong>First shift</strong> · {!workers?
+          "Choose Staff "+b.name+" to put two miners on the job. You can change their orders below.":
+          site==="palisade"?"Leave two miners cutting timber for the Hall. Choose Next month to work a shift.":
+          "Check your orders, then choose Next month. The miners train when the last shift ends."}</p>
       </div>
     </section>;
   }
   const hostile=s.status==="hostile";
+  const raid=shiftMonth(clock,Math.max(0,s.raidIn-1));
   return <>
     <section className="trial-site">
       <MonsterIcon id="goblin-boss" name="Goblin leader" size={64}/>
@@ -39,15 +58,16 @@ export function MiningOrders({g,apply}:Props){
         <div className="eyebrow">The Diggings · Goblin settlement</div>
         <h2>{s.leader} · {s.population} goblins</h2>
         {hostile?<div className={s.raidIn===1?"trial-danger":""}>
-          <strong>{s.raidIn===1?"Raid this month":s.raidIn===2?"Raid next month":"Raid expected in "+shiftMonth(clock,s.raidIn-1).name}</strong>
+          <strong>{s.raidIn===1?"Raid this month":s.raidIn===2?"Raid next month":"Raid expected in "+raid.name+" · Year "+raid.year}</strong>
           {" "}· {s.guards} guards · {s.scouts} scouts · {s.raiders} raiders
-          {s.raidIn<=2&&<div>Send a patrol or keep a guard at home. Bracing costs 2 timber. A breach can feed the settlement.</div>}
+          {s.raidIn<=2&&<div>Send a patrol or keep a guard at home. A breach can feed the settlement.</div>}
         </div>:<strong>{s.status==="passage"?"Passage agreed":"Stockade taken"} · The raids have ended.</strong>}
         <div>Food {s.food}/6 · Morale {s.morale}/6 · Stockade {s.defences}/3 · Intelligence {s.intelligence}/3</div>
         {hostile&&<div>{Object.entries(routes).map(([id,label])=>{
           const n=s.blocked[id as Route];
           return label+(n?" cut for "+n+(n===1?" month":" months"):" open");
         }).join(" · ")}</div>}
+        {hostile&&!m.launched&&<p className="trial-guide"><strong>First descent</strong> · Choose a mission and route. Give two heroes the First crew order below. If you send them, they’ll still be away next month.</p>}
       </div>
     </section>
     {(hostile||m.trips.length>0)&&<div className="trial-grid trial-crews">

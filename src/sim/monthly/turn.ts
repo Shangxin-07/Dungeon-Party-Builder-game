@@ -158,6 +158,10 @@ export function nextMonth(ix:Index,game:MonthlyGame):MonthlyGame{
   const guard=t.roster.find(h=>g.orders[h.id]==="guard");
   if(kind==="raid"&&guard){
     add(day,guard.name+" turned the goblin raiders away. The stores are safe.");
+  }else if(kind==="raid"&&g.mine&&t.folk.food===0){
+    // The settlement has already acted. There is nothing to defend between
+    // issuing rations and bringing in the harvest. Leave the next story unused.
+    add(day,g.mine.settlement!.leader+"’s raiders found empty stores and left with nothing.");
   }else if(kind){
     const incident:Incident={day,who:hero.id,kind,variant:takePath(t,"monthly/"+kind)};
     t.day=day;

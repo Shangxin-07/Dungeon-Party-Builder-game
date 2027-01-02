@@ -24,6 +24,7 @@
     "test:daily": "node --import tsx scripts/dailyCheckpoints.ts && node --import tsx scripts/dailyDecisions.ts",
     "test:daily-browser": "node --import tsx scripts/dailyBrowser.ts",
     "test:monthly-browser": "node --import tsx scripts/monthlyChecks.ts && node --import tsx scripts/miningChecks.ts",
+    "test:decade": "node --import tsx scripts/dailyOpening.ts && node --import tsx scripts/miningYear.ts && node --import tsx scripts/miningDecade.ts",
     "test:stability": "node --import tsx scripts/stabilityCampaign.ts",
     "test:alliances": "node --import tsx scripts/allianceCampaign.ts",
     "test:recovery": "node --import tsx scripts/recoveryCampaign.ts",

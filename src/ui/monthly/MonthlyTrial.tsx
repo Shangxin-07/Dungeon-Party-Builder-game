@@ -3,10 +3,10 @@ import {GAME_VERSION} from "../../version";
 import {answerMonth,assign,available,duties,type Duty,type MonthlyGame,type MonthReport,newMonthly,
   nextMonth,planMonth,quote,resumeMonth,scene,stocks,terms,trialDates} from "../../sim/monthly/turn";
 import {newMining,sites} from "../../sim/monthly/camp";
-import {MiningOrders} from "./Mining";
+import {MiningOrders,RaidAdvice} from "./Mining";
 import {decodeMonth,encodeMonth} from "../../sim/monthly/save";
 import {monthClock,shiftMonth} from "../../sim/town/monthClock";
-import {dateLabel} from "../../sim/town/year";
+import {dateLabel,yearsSince} from "../../sim/town/year";
 import {ageing} from "../../sim/town/ageing";
 import {savings} from "../../sim/town/settlement";
 import {Portrait} from "../art/Portrait";
@@ -130,6 +130,26 @@ function Entries({rows}:{rows:MonthReport["events"]}){
   </li>)}</ul>;
 }
 
+function Diary({g,id}:{g:MonthlyGame;id:string}){
+  const t=g.town,diary=t.records[id]?.diary;
+  if(!diary?.length)return null;
+  const family=g.mine?.family;
+  const kin=family?.who===id&&g.mine?.accepted!==undefined?t.people?.[family.personId]:undefined;
+  const home=kin?.life&&t.homes?.[kin.life.home];
+  const rows=diary.map(e=>({day:e.day,text:e.words}));
+  return <details>
+    <summary>Diary</summary>
+    {kin&&<p className="trial-guide"><strong>{kin.name}</strong> · {kin.role}
+      {kin.life&&" · "+yearsSince(kin.life.born,t.day)+" · "+kin.life.trade}
+      {home&&" · "+home.address}
+      <br/>{g.mine?.accepted?"Leave granted":"Leave refused"}</p>}
+    <Entries rows={rows.slice(0,12)}/>
+    {rows.length>12&&<details><summary>Earlier entries ({rows.length-12})</summary>
+      <Entries rows={rows.slice(12)}/>
+    </details>}
+  </details>;
+}
+
 function Planning({g,apply}:Active){
   const t=g.town,q=quote(g);
   const clock=monthClock(t.day);
@@ -143,7 +163,6 @@ function Planning({g,apply}:Active){
         const below=g.mine?.trips.find(trip=>trip.crew.includes(h.id));
         const hurt=g.mine&&h.injuries.length>0;
         const age=ageing(t,h)?.age;
-        const diary=t.records[h.id]?.diary;
         return <div className="trial-hero" key={h.id}>
           <Portrait hero={h} age={age} size={56}/>
           <div>
@@ -157,9 +176,7 @@ function Planning({g,apply}:Active){
                 {Object.entries(duties).filter(([id])=>available(g,id as Duty)).map(([id,name])=>
                   <option key={id} value={id}>{id==="work"&&t.camp?"Work the seam":name}</option>)}
               </select>}
-            {!!diary?.length&&<details><summary>Diary</summary>
-              <Entries rows={diary.slice(0,12).map(e=>({day:e.day,text:e.words}))}/>
-            </details>}
+            <Diary g={g} id={h.id}/>
           </div>
         </div>;
       })}
@@ -175,6 +192,7 @@ function Planning({g,apply}:Active){
         <div>{supply({gold:q.balance,food:q.harvest,timber:q.wood})}</div>
         {q.sent&&<p>{duties[q.sent]} will descend this month and return on {dateLabel(shiftMonth(clock).through)}.</p>}
         {!!q.crew.length&&<p>Escort fee of {terms.fee} gold before shares, due {dateLabel(g.road?.back??shiftMonth(clock).through)}.</p>}
+        {!q.block&&<RaidAdvice g={g} rations={q.rations}/>}
         {q.block&&<p role="alert">{q.block}</p>}
         <button className="btn btn-main" disabled={!!q.block} onClick={()=>apply(()=>nextMonth(ix,g))}>Next month</button>
       </section>
