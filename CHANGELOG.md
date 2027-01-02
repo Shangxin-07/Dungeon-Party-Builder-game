@@ -2,6 +2,13 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M15.11–15 · A month of orders
+
+- Open Menu → Monthly trial to try a fresh four-hero guild. The trial has its own autosave and download. Your daily campaigns stay in their slots.
+- Assign work, gather provisions, cut timber or stand guard. Send two heroes to escort a caravan and they’ll be away for two months. Check what you can still afford after wages.
+- Stop for a goblin raid or a day that matters to one hero. Read their answer in their diary. You can save before deciding or after answering, then resume the same month.
+- Check the month-end report for arrivals, wages, shares and supplies. The last twelve reports stay on file.
+
 ## M15.6–10 · A month in the guild
 
 - Open Journal → Calendar or choose the weather in town to look ahead month by month. See the season, the days left this month and the campaign day for each date.

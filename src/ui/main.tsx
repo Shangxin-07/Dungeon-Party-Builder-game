@@ -15,6 +15,7 @@ import { applyPageWidth, applyScale } from "./settings";
 const study=new URLSearchParams(location.search).get("playtest");
 const practice=study==="town";
 if(practice)isolatePracticeStorage();
+const MonthlyTrial=lazy(()=>import("./monthly/MonthlyTrial"));
 const TownStudy=lazy(()=>import("./study/TownStudy"));
 const PortraitStudy=lazy(()=>import("./study/PortraitStudy"));
 applyPageWidth();
@@ -25,7 +26,7 @@ if (!root) throw new Error("#root element missing from index.html");
 
 const app=createRoot(root);
 async function start(){
-  if(!practice){
+  if(!practice&&study!=="monthly"){
     app.render(<p role="status">Opening saved guilds…</p>);
     try{
       await prepareCampaigns(raw=>{
@@ -50,11 +51,13 @@ async function start(){
   }
   app.render(
     <StrictMode>
-      {study==="portraits"
-        ? <Suspense fallback={<p>Opening the portrait book…</p>}><PortraitStudy/></Suspense>
-        : practice
-          ? <Suspense fallback={<p>Preparing the sample town…</p>}><TownStudy/></Suspense>
-          : <App/>}
+      {study==="monthly"
+        ? <Suspense fallback={<p>Opening the monthly trial…</p>}><MonthlyTrial/></Suspense>
+        : study==="portraits"
+          ? <Suspense fallback={<p>Opening the portrait book…</p>}><PortraitStudy/></Suspense>
+          : practice
+            ? <Suspense fallback={<p>Preparing the sample town…</p>}><TownStudy/></Suspense>
+            : <App/>}
     </StrictMode>,
   );
 }

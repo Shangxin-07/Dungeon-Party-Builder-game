@@ -3776,6 +3776,12 @@ sup.down {
   margin: 0 0 10px;
 }
 
+.menu-body .monthly-link {
+  display: inline-block;
+  color: var(--accent);
+  padding: 10px 0;
+}
+
 /* The town fills the save sections; outside it, say where they are. */
 .menu-host:not(:empty) + .menu-fallback {
   display: none;

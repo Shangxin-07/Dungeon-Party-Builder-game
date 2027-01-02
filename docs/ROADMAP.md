@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M15.10 · A month in the guild** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M15.15 · A month of orders** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M15 · A Guild Across Generations
 
@@ -8,7 +8,9 @@
 
 **M15.6–10 complete** · [Monthly clock and Guild Calendar](M15.10.md). Browse named months, seasons, birthdays, anniversaries, deadlines and estimated returns without moving the daily game. The clock places a partial first month and timed events on their original dates. Save format 80 stays daily.
 
-**Next · M15.11–15.** Prototype monthly orders, accounting, emergency pauses, reports and resumption. Check that an interruption and reload settle each commitment once. Keep the daily controls available for comparison.
+**M15.11–15 complete** · [A month of orders](M15.15.md). Menu → Monthly trial opens a separate four-hero guild. Assign work, reserve wages, send a two-month escort and respond to leave requests and goblin raids. A save can reopen the request, the answer or the month-end report. The daily campaign remains available in its original slots.
+
+**Next · M15.16–20.** Start with the miners. Build the Hall and Palisade, send the first crew and meet the first persistent goblin settlement. Include an injury, a family decision, an approaching raid and a second crew. Carry the monthly save and payroll checks through roster changes.
 
 The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250z.
 
