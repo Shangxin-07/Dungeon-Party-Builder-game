@@ -9,8 +9,22 @@ export async function calendarChecks(page:Page,loadTown:(raw:string)=>Promise<vo
   const t=autoStart(ix,newTown(ix,heroNames,4));
   t.day=365;
   t.guildOpened=1;
+  const hero=t.roster[0]!;
+  t.personal={away:[],next:380,visits:{},serial:1,bereaved:{},care:0,events:[],
+    need:{kind:"exam",id:hero.id,next:361,due:365,later:0}};
   const save=exportSave(t,new Date(0));
   const calendar=page.locator("#guild-calendar");
+  const preview=calendar.locator(".month-preview");
+  const previous=preview.getByRole("button",{name:"Previous month",exact:true});
+  const next=preview.getByRole("button",{name:"Next month",exact:true});
+  const current=preview.getByRole("button",{name:"This month",exact:true});
+  const month=async(name:string,season:string)=>{
+    await preview.getByRole("heading",{name,exact:true}).waitFor();
+    assert((await preview.innerText()).includes(season),name+" should show "+season);
+    assert(await preview.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1),
+      name+" preview overflowed");
+    assert.match(await page.locator(".town-resources .campaign-date").innerText(),/31 Dec · Year 1/);
+  };
   const show=async()=>{
     await page.locator(".destinations").getByText("Journal",{exact:true}).tap();
     await page.locator("#destination-tools").getByText("Calendar",{exact:true}).tap();
@@ -63,7 +77,30 @@ export async function calendarChecks(page:Page,loadTown:(raw:string)=>Promise<vo
     await page.reload();
     await show();
     assert.equal(await option.getAttribute("aria-pressed"),"true");
+    await month("December · Year 1","Winter");
+    assert((await preview.innerText()).includes("Deadline · "+hero.name+" · Leave request"));
+    assert(await previous.isDisabled());
+    if(width===320||width===1366){
+      const slot=()=>page.evaluate(()=>localStorage.getItem("dpb-slot-1"));
+      const before=await slot();
+      assert(before);
+      await next.tap();
+      await month("January · Year 2","Winter");
+      assert.match(await preview.innerText(),/Founding Day/);
+      assert.doesNotMatch(await preview.innerText(),/Leave request/);
+      await next.tap();
+      await month("February · Year 2","Winter");
+      assert.match(await preview.innerText(),/28 days/);
+      await next.tap();
+      await month("March · Year 2","Spring");
+      await previous.tap();
+      await month("February · Year 2","Winter");
+      await current.tap();
+      await month("December · Year 1","Winter");
+      assert(await previous.isDisabled());
+      assert.ok(await slot()===before,"Browsing months changed the saved guild");
+    }
     assert(await calendar.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
-    console.log("Calendar and tradition passed",width);
+    console.log("Calendar, monthly preview and tradition passed",width);
   }
 }

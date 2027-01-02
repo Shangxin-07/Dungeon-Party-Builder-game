@@ -240,6 +240,24 @@
 #guild-calendar summary { color: var(--gold); cursor: pointer; min-height: 44px; }
 #guild-calendar button { display: block; margin: .4rem 0; min-height: 44px; white-space: normal; max-width: 100%; text-align: left; }
 
+.month-preview {
+  margin-block: .75rem; padding: .75rem; background: var(--slate); color: var(--ivory);
+  border: 1px solid #415365; border-top: 2px solid var(--brass); border-radius: .6rem;
+}
+.month-head, .month-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; }
+.month-head { justify-content:space-between; }
+.month-head h3 { color:var(--brass); font:bold 1.25rem/1.3 var(--display-type); margin:0; }
+#guild-calendar .month-controls button { min-width:44px; margin:0; text-align:center; }
+.month-preview .small { color:var(--silver); }
+.month-dates { list-style:none; margin:0; padding:0; }
+.month-dates li {
+  display:grid; grid-template-columns:minmax(0,5.25rem) minmax(0,1fr); gap:.65rem;
+  padding-block:.5rem; border-top:1px solid #415365;
+}
+.month-dates strong { color:var(--brass); }
+.month-entries > div + div { margin-top:.35rem; }
+.month-entries strong { color:var(--danger); }
+
 .folk-overview { display:grid; gap:.65rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); margin-bottom:.8rem; }
 .folk-overview section { padding:.75rem; border:1px solid #415365; border-radius:.6rem; min-width:0; overflow-wrap:anywhere; }
 .folk-overview h3 { margin:0 0 .45rem; }

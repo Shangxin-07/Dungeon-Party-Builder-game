@@ -1,3 +1,4 @@
+import {MonthPreview} from "./MonthPreview";
 import {GuildArchives} from "./GuildArchives";
 import {GuildMaster,SealCeremony} from "./GuildMaster";
 import {office} from "../../sim/town/guildMaster";
@@ -147,6 +148,7 @@ export function Calendar({town,act}:{town:TownState;act:Act}){
     <p>Day {ordinal} of {DAYS_PER_YEAR} this year. The hall opened on {datedDay(opening(town))}. February always has 28 days.</p>
     {!town.closed&&<>
       <Forecast day={town.day}/>
+      <MonthPreview key={town.day} town={town}/>
       <h3>Dates ahead</h3>
       {upcoming(town).map(e=><div key={e.title}>Day {e.day} · {e.title} · {dateLabel(e.day)}</div>)}
       <p>Festivals can wait up to six days for a quiet morning. Service anniversaries are marked when heroes are fit and home that week.</p>
