@@ -1,0 +1,55 @@
+:root .monthly-trial.page.page-town {
+  display:block;
+  height:auto;
+  overflow:visible;
+  max-width: 1000px;
+  padding: 24px 16px 64px;
+  color: var(--silver);
+  overflow-wrap: anywhere;
+}
+.monthly-trial header {border-bottom: 1px solid var(--rule); padding-bottom: 16px}
+.monthly-trial :is(h1,h2) {color:var(--ivory);font-family:var(--display-type)}
+.monthly-trial h1 {margin: 12px 0; outline:none}
+.monthly-trial h2 {font-size:1.4rem; margin-bottom:10px}
+.monthly-trial :is(.eyebrow, strong, a, summary) {color:var(--brass)}
+.monthly-trial .small {color:var(--silver)}
+.monthly-trial section {
+  margin:16px 0;
+  padding:clamp(12px,2vw,24px);
+  background:var(--slate);
+  border:1px solid var(--slate-lit);
+  border-top:2px solid var(--brass);
+  border-radius:6px;
+}
+.monthly-trial :is(p,blockquote) {margin:12px 0;max-width:68ch}
+.monthly-trial blockquote {font:1.2rem/1.45 var(--display-type);color:var(--ivory)}
+.monthly-trial [role=alert] {color:var(--danger)}
+.monthly-trial :is(input,select,button,summary) {min-height:44px;max-width:100%;font-size:1rem}
+.monthly-trial :is(select,input[type=number]) {
+  padding:6px 10px;
+  background:var(--slate-lit);
+  color:var(--ivory);
+  border:1px solid var(--rule);
+  border-radius:4px;
+}
+.monthly-trial input[type=number] {width:9em}
+.monthly-trial input[type=file] {display:block;padding-top:6px}
+.monthly-trial .btn {margin-top:8px;white-space:normal}
+.monthly-trial .btn-main {background:var(--action);color:var(--action-ink)}
+.monthly-trial select {width:100%;margin:6px 0}
+.monthly-trial summary {cursor:pointer;padding:8px 0}
+.monthly-trial :is(input,button,select,summary,a):focus-visible {outline:3px solid var(--ring);outline-offset:2px}
+.trial-row {display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.trial-grid {display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+.trial-hero {display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #425568}
+:is(.trial-grid,.trial-hero,.trial-row)>* {min-width:0}
+.trial-entries {list-style:none;padding:0}
+.trial-entries li {margin:8px 0}
+.trial-entries span {color:var(--brass);margin-right:6px}
+.trial-account {display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
+.trial-account :nth-child(even) {text-align:right}
+@media(max-width:760px) {
+  .trial-grid {display:block}
+  :root .monthly-trial.page.page-town {padding:16px 10px}
+  .trial-row .btn {width:100%}
+}

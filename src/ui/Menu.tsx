@@ -113,6 +113,7 @@ export function MenuBurger({
               <h2>{MENU_SECTIONS.find((s) => s.id === section)!.name}</h2>
               {isSaves ? (
                 <>
+                  {section==="save"&&<p><a className="monthly-link" href="?playtest=monthly">Monthly trial</a> · Separate guild and autosave</p>}
                   <div className="menu-host" ref={setHost} />
                   <p className="menu-fallback muted">
                     Your guild's saves are kept with the town.{" "}

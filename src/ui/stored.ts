@@ -22,9 +22,14 @@ export function isolatePracticeStorage(){
   scratch=new Map();
 }
 
+/** Use for replacement checks where a failed read cannot count as an empty slot. */
+export function readValue(key: string): string | null {
+  return scratch ? scratch.get(key)??null : localStorage.getItem(key);
+}
+
 export function readStored(key: string): string | null {
   try {
-    return scratch ? scratch.get(key)??null : localStorage.getItem(key);
+    return readValue(key);
   } catch {
     return null;
   }

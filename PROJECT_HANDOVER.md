@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Project handover
 
-**M14 is complete.** [PR #274](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/274) merged the final daily campaign, M14.250z, into [main at 858a7a6](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/858a7a6674892857aa8547c8316eb354a2636e6c). The game uses save format 80, reads formats 1–79 and has a 365-day year. **[M15.6–10 · the monthly clock](docs/M15.10.md) is complete. Next is M15.11–15 · monthly orders and interruptions.** The Guild Calendar can look ahead by month. Play and saves remain daily.
+**M14 is complete.** [PR #274](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/274) merged the final daily campaign, M14.250z, into [main at 858a7a6](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/858a7a6674892857aa8547c8316eb354a2636e6c). The game uses save format 80, reads formats 1–79 and has a 365-day year. **[M15.11–15 · A month of orders](docs/M15.15.md) is complete. Next is M15.16–20 · the mining camp and first goblin settlement.** Menu → Monthly trial starts or resumes a separate four-hero guild. The daily campaign remains the default. Its slots and format 80 stay independent of trial version 1.
 
 [Play the game](https://shangxin-07.github.io/Dungeon-Party-Builder-game/) · [Repository](https://github.com/Shangxin-07/Dungeon-Party-Builder-game) · [Running locally](README.md) · [Changelog](CHANGELOG.md) · [Design background](docs/DESIGN.md)
 
@@ -8,7 +8,7 @@
 
 1. Check the latest merged commit on `main`, the working tree and the [game version](src/version.ts). Preserve local changes. If work has moved on, follow the latest merged [living roadmap](docs/ROADMAP.md) and check open PRs before starting a batch.
 2. Read [M15 · A Guild Across Generations](docs/M15.md), the [daily audit](docs/M15.5.md), [time-sensitive rules](docs/M15.5-rules.md) and [final daily comparison](docs/M14.250z.md). Run `npm run test:daily` for temporary checkpoints and paired nights, then `npm run test:daily-browser` after building for the visible controls.
-3. Keep the daily game playable. Start M15.11–15 with the [calendar boundaries and checks](docs/M15.10.md). Prototype monthly orders, accounting, urgent scenes, reports and deterministic save/resume. Preserve old dates and their precision. Review [ten playable years](docs/M15.md#ten-year-review) at M15.25 before expanding the prototype.
+3. Keep the daily game playable. Start M15.16–20 with the [monthly turn and checkpoints](docs/M15.15.md) and [calendar boundaries](docs/M15.10.md). Extend the trial through the miners, Hall, Palisade, first crew and goblin settlement. Include an injury, a family decision, an approaching raid and a second crew. Preserve trial exports, old dates and their precision. Run `npm run test:monthly-browser` after building. Review [ten playable years](docs/M15.md#ten-year-review) at M15.25 before expanding the prototype.
 4. Follow [development and delivery](#development-and-delivery) for each five-milestone batch. Keep the build label and in-game changelog tied to shipped gameplay. Mike normally merges the PR.
 
 ## What M15 should feel like
