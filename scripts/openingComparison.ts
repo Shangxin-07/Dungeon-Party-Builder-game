@@ -4,9 +4,9 @@
 import assert from "node:assert/strict";
 import {campaignNames as names} from "../src/content/names";
 import {exportSave,importSave} from "../src/sim/save";
-import {assignPost,autoStart,cantLaunch,chooseLevelClass,chooseLevelUp,hire,kitParty,launch,materialsShort,
-  nextLevel,owedTotal,repair,repairCost,rest,sell,settleByRule,toggleParty,trade,trainMiners,underConstruction,
-  upgrade,type TownState} from "../src/sim/town";
+import {buildCamp} from "./dailyCamp";
+import {autoStart,cantLaunch,chooseLevelClass,chooseLevelUp,hire,kitParty,launch,
+  owedTotal,repair,repairCost,rest,sell,settleByRule,toggleParty,trainMiners,underConstruction,type TownState} from "../src/sim/town";
 import {cashFlow} from "../src/sim/town/accounts";
 import {chooseLegacy} from "../src/sim/town/afterStone";
 import {answerRaise} from "../src/sim/town/days";
@@ -25,17 +25,6 @@ function reload(t:TownState){
   const r=importSave(ix,raw);
   assert.deepEqual(JSON.parse(exportSave(r,new Date(0))),JSON.parse(raw));
   return r;
-}
-
-function buildCamp(t:TownState){
-  if(t.day===1)for(const [i,h] of t.roster.entries())t=assignPost(ix,t,h.id,i<2?"salvage":"seam");
-  for(const id of ["palisade","guild-hall"]){
-    if(t.buildings[id]||underConstruction(t,id))continue;
-    const plan=nextLevel(ix,t,id)!;
-    while(materialsShort(ix,t,plan.materials)&&(t.materials["iron-ore"]??0)>=2)t=trade(ix,t,0);
-    if(t.gold>=plan.cost&&!materialsShort(ix,t,plan.materials))t=upgrade(ix,t,id);
-  }
-  return t;
 }
 
 function orders(t:TownState){

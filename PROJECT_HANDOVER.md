@@ -1,14 +1,14 @@
 # Dungeon Party Builder · Project handover
 
-**M14 is complete.** [PR #274](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/274) merged the final daily campaign, M14.250z, into [main at 858a7a6](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/858a7a6674892857aa8547c8316eb354a2636e6c). The game uses save format 80, reads formats 1–79 and has a 365-day year. **Next is [M15.1–5 · the daily audit](docs/M15.md#first-batch).** M15 is still at the proposal stage.
+**M14 is complete.** [PR #274](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/pull/274) merged the final daily campaign, M14.250z, into [main at 858a7a6](https://github.com/Shangxin-07/Dungeon-Party-Builder-game/commit/858a7a6674892857aa8547c8316eb354a2636e6c). The game uses save format 80, reads formats 1–79 and has a 365-day year. **[M15.1–5 · the daily audit](docs/M15.5.md) is complete. Next is M15.6–10 · the monthly clock.** Monthly play is still a proposal.
 
 [Play the game](https://shangxin-07.github.io/Dungeon-Party-Builder-game/) · [Repository](https://github.com/Shangxin-07/Dungeon-Party-Builder-game) · [Running locally](README.md) · [Changelog](CHANGELOG.md) · [Design background](docs/DESIGN.md)
 
 ## Start a new conversation here
 
 1. Check the latest merged commit on `main`, the working tree and the [game version](src/version.ts). Preserve local changes. If work has moved on, follow the latest merged [living roadmap](docs/ROADMAP.md) and check open PRs before starting a batch.
-2. Read [M15 · A Guild Across Generations](docs/M15.md) and the [final daily comparison](docs/M14.250z.md). The first five milestones cover the daily turn sequence, time-sensitive rules, reproducible save cases, proposed units and decision frequency. Publish the evidence and update the roadmap with what was actually checked.
-3. Keep the daily game playable. Leave the clock, economy, combat, save schema and tutorial unchanged during the audit. M15.6–10 introduces the monthly clock. Review [ten playable years](docs/M15.md#ten-year-review) at M15.25 before expanding the prototype.
+2. Read [M15 · A Guild Across Generations](docs/M15.md), the [daily audit](docs/M15.5.md), [time-sensitive rules](docs/M15.5-rules.md) and [final daily comparison](docs/M14.250z.md). Run `npm run test:daily` for temporary checkpoints and paired nights, then `npm run test:daily-browser` after building for the visible controls.
+3. Keep the daily game playable. M15.6–10 introduces the monthly clock, named months, seasons, anniversaries, birthdays and dates within a turn. Preserve old dates and their precision. Review [ten playable years](docs/M15.md#ten-year-review) at M15.25 before expanding the prototype.
 4. Follow [development and delivery](#development-and-delivery) for each five-milestone batch. Keep the build label and in-game changelog tied to shipped gameplay. Mike normally merges the PR.
 
 ## What M15 should feel like
@@ -17,12 +17,12 @@ The player plans one month at a time. A two-month building takes two turns at th
 
 In the Diggings, test one persistent goblin settlement with a named leader. Draw its scouts, guards and raiders from the same population. Compare later threats after a patrol, a supply raid, an assault or a negotiation. Preserve individual fights, unique foes and named deeds. Use a year of inaction as the comparison.
 
-## Starting the daily audit
+## Using the daily baseline
 
 | Question | Where to begin |
 | --- | --- |
 | What runs when time advances? | Trace [Advance time](src/ui/town/advance.ts), [day processing](src/sim/town/days.ts) and [dates](src/sim/town/year.ts). The current One month option advances daily turns to a calendar date and can stop early. |
-| Which evidence can we reproduce? | Use the [M14.250 campaign commands](docs/M14.250.md#reproduce) and [maintenance checks](docs/M14.250z.md#reproduction-and-evidence). Separate UI play, generated scenarios and imported saves. The two tutorial players chose Mend. Use controlled cases for Bind. |
+| Which evidence can we reproduce? | Use the [M14.250 campaign commands](docs/M14.250.md#reproduce) and [maintenance checks](docs/M14.250z.md#reproduction-and-evidence). Separate UI play, generated scenarios and imported saves. The two tutorial players chose Mend. The [new comparison](docs/M15.5.md) includes both inherited openings and a generated 30-hero guild branched into Mend and Bind. |
 | What must survive a reload? | Start with [continuity](scripts/continuity.ts), [checkpoints](scripts/campaignCheckpoint.ts) and [migration tests](src/sim/old-saves.test.ts). Use temporary storage for current-format checkpoints. Follow the [fixture instructions](src/sim/fixtures/saves/README.md) when the schema changes. |
 | Which rules need design trials? | Check [the comparison plan](docs/M15.md#comparisons-from-the-final-daily-campaigns) for overlapping civic and household pay, veteran careers, regional risk, the Tender and life after each ending. Test proposed values before adopting them. |
 
