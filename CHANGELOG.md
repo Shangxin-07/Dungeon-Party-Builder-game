@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M15.16–20 · The first shift in the Diggings
+
+- Choose Menu → Monthly trial → Start mining camp. Put four miners to work, raise the Palisade and build the Guild Hall. The same miners train for the dungeon and two volunteers join them.
+- A miner needs a day with someone in their family. Their diary remembers your answer, and word comes back from home.
+- Watch a named goblin leader muster a raid. Send a patrol, cut supplies, storm the stockade or talk your way through. Scouts, guards and raiders all come from the same settlement.
+- Pick a route and send two heroes below for two months. A second crew can follow while the first is away. Keep enough hands at home for defence and light duties after an injury.
+- The mining camp and the original staffed Hall share one trial slot. Download your trial before switching. Daily saves stay separate.
+
 ## M15.11–15 · A month of orders
 
 - Open Menu → Monthly trial to try a fresh four-hero guild. The trial has its own autosave and download. Your daily campaigns stay in their slots.

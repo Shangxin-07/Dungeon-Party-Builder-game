@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from "react";
 import {GAME_VERSION} from "../../version";
-import {answerMonth,assign,duties,type Duty,type MonthlyGame,type MonthReport,newMonthly,
+import {answerMonth,assign,available,duties,type Duty,type MonthlyGame,type MonthReport,newMonthly,
   nextMonth,planMonth,quote,resumeMonth,scene,stocks,terms,trialDates} from "../../sim/monthly/turn";
+import {newMining,sites} from "../../sim/monthly/camp";
+import {MiningOrders} from "./Mining";
 import {decodeMonth,encodeMonth} from "../../sim/monthly/save";
 import {monthClock,shiftMonth} from "../../sim/town/monthClock";
 import {dateLabel} from "../../sim/town/year";
@@ -64,9 +66,12 @@ export default function MonthlyTrial(){
   const clock=monthClock(current);
   const start=<div className="trial-row">
     <label>Seed <input type="number" min="0" max="4294967295" value={seed} onChange={e=>setSeed(e.target.value)}/></label>
-    <button className={g?"btn":"btn btn-main"} disabled={!seed} onClick={()=>{
+    <button className="btn btn-main" disabled={!seed} onClick={()=>{
+      try{replace(newMining(ix,Number(seed)));}catch(e){setIssue(message(e));}
+    }}>Start mining camp</button>
+    <button className="btn" disabled={!seed} onClick={()=>{
       try{replace(newMonthly(ix,Number(seed)));}catch(e){setIssue(message(e));}
-    }}>{g?"Restart trial":"Start monthly trial"}</button>
+    }}>{g?"Start staffed Hall":"Start monthly trial"}</button>
   </div>;
   return <main className="page page-town monthly-trial">
     <header>
@@ -84,9 +89,9 @@ export default function MonthlyTrial(){
     </section>}
     {(issue||slot.error)&&<p role="alert">{issue||slot.error}</p>}
     {!g?<section>
-      <h2>Four heroes and a month’s worth of orders</h2>
-      <p>The Hall is open. Two heroes can take a caravan across the pass, but winter raiders have been eyeing the stores. Who stays behind?</p>
-      <p>Try one month at a time with a fresh guild. You’ll stop for urgent decisions. This trial has its own autosave and leaves your daily campaigns untouched.</p>
+      <h2>A first shift in the Diggings</h2>
+      <p><strong>Start mining camp</strong> with four miners and an open pit. Raise a Palisade, build the Hall and decide what to do about the goblins below.</p>
+      <p><strong>Start monthly trial</strong> opens the original four-hero Hall and caravan trial. Both starts share one autosave, separate from the daily game.</p>
       {slot.error&&<button className="btn" onClick={()=>downloadMonth(raw!)}>Download unreadable save</button>}
       {start}
     </section>:g.pending?<Interruption g={g} apply={apply}/>:g.showReport?
@@ -129,10 +134,14 @@ function Planning({g,apply}:Active){
   const t=g.town,q=quote(g);
   const clock=monthClock(t.day);
   const dates=trialDates(t);
-  return <div className="trial-grid">
+  return <>
+    {g.mine&&<MiningOrders g={g} apply={apply}/>}
+    <div className="trial-grid">
     <section><h2>Standing orders</h2>
       {t.roster.map(h=>{
         const away=g.road?.crew.includes(h.id);
+        const below=g.mine?.trips.find(trip=>trip.crew.includes(h.id));
+        const hurt=g.mine&&h.injuries.length>0;
         const age=ageing(t,h)?.age;
         const diary=t.records[h.id]?.diary;
         return <div className="trial-hero" key={h.id}>
@@ -140,9 +149,13 @@ function Planning({g,apply}:Active){
           <div>
             <strong>{h.name}</strong> · {ix.cls(h.classId).name} · {age}
             <div className="small"><Badge hero={h}/> · {h.morale} morale · {savings(t,h)} gold saved</div>
-            {away?<b>On escort until {dateLabel(g.road!.back)}</b>:
+            {g.mine&&!t.camp&&<div className="small">{h.hp} HP · CHA {h.stats.CHA} · {h.equipment.weapon?ix.item(h.equipment.weapon).name:"Unarmed"}</div>}
+            {hurt?<b>Recovering · twisted ankle. Light town work until {dateLabel(clock.through)}.</b>:
+              below?<b>{duties[below.job]} · Below until {dateLabel(below.back)}</b>:
+              away?<b>On escort until {dateLabel(g.road!.back)}</b>:
               <select aria-label={h.name+"’s order"} value={g.orders[h.id]} onChange={e=>apply(()=>assign(g,h.id,e.target.value as Duty))}>
-                {Object.entries(duties).map(([id,name])=><option key={id} disabled={id==="escort"&&!!g.road} value={id}>{name}</option>)}
+                {Object.entries(duties).filter(([id])=>available(g,id as Duty)).map(([id,name])=>
+                  <option key={id} value={id}>{id==="work"&&t.camp?"Work the seam":name}</option>)}
               </select>}
             {!!diary?.length&&<details><summary>Diary</summary>
               <Entries rows={diary.slice(0,12).map(e=>({day:e.day,text:e.words}))}/>
@@ -153,23 +166,28 @@ function Planning({g,apply}:Active){
     </section>
     <div>
       <section aria-live="polite"><h2>Before you commit</h2>
-        <div>Town work advance +{q.advance} gold</div>
+        <div>{t.camp?"Seam":"Town work"} advance +{q.advance} gold</div>
+        {q.build&&q.build.workers>0&&<div>{sites[q.build.site].name} · −{q.build.gold} gold · −{q.build.timber} timber</div>}
         <div>Reserved wages −{q.wages} gold</div>
-        {!!q.rations&&<div>Caravan −{q.rations} provisions</div>}
+        {!!q.rations&&<div>Departures −{q.rations} provisions</div>}
         <p><strong>{q.spare} gold left for emergencies</strong></p>
         <div>Due at month’s end</div>
         <div>{supply({gold:q.balance,food:q.harvest,timber:q.wood})}</div>
+        {q.sent&&<p>{duties[q.sent]} will descend this month and return on {dateLabel(shiftMonth(clock).through)}.</p>}
         {!!q.crew.length&&<p>Escort fee of {terms.fee} gold before shares, due {dateLabel(g.road?.back??shiftMonth(clock).through)}.</p>}
         {q.block&&<p role="alert">{q.block}</p>}
         <button className="btn btn-main" disabled={!!q.block} onClick={()=>apply(()=>nextMonth(ix,g))}>Next month</button>
       </section>
       <section><h2>Terms of service</h2>
+        {t.camp?<p>Miners draw no wages until the Hall opens. Work the seam for 5 gold now and 5 at close, gather 4 provisions, or cut 2 timber. A paused project keeps its paid shifts.</p>:<>
+        {g.mine&&<p>The winch takes one fresh crew per month. Each pair takes 4 provisions and returns at the end of the second month. Keep two people at home. The injured take light duties for one month.</p>}
         <p>Each hero at home earns {terms.wage} gold. Town work brings in {terms.advance} gold now and {terms.balance} at month’s end. Gather {terms.harvest} provisions, cut {terms.wood} timber or post a guard to stop a raid.</p>
-        <p>Two escorts take {terms.rations} provisions for two months away. They earn shares of the {terms.fee} gold return fee in place of wages.</p>
+        <p>Two escorts take {terms.rations} provisions for two months away. They earn shares of the {terms.fee} gold return fee in place of wages.</p></>}
         {!!dates.length&&<><h2>On the calendar</h2><Entries rows={dates}/></>}
       </section>
     </div>
-  </div>;
+    </div>
+  </>;
 }
 
 function Interruption({g,apply}:Active){
@@ -183,11 +201,12 @@ function Interruption({g,apply}:Active){
     </div>
     {a?<><p><strong>{a.accepted?yes:no}</strong></p>
       <blockquote>“{a.words}”</blockquote>
-      <p>{p.incident.kind==="personal"?signed(a.morale)+" morale · "+a.cover+" gold spent on cover":
+      <p>{p.incident.kind!=="raid"?signed(a.morale)+" morale · "+a.cover+" gold spent on cover":
         a.brace?a.brace+" timber used":a.lost+" provisions lost"}</p>
       <button className="btn btn-main" onClick={()=>apply(()=>resumeMonth(ix,g))}>Resume month</button>
     </>:<>
-      <p>{t.gold-p.wages} gold available after reserving {p.wages} for wages. The remaining work pay and any caravan fee arrive at month’s end.</p>
+      {g.mine?.settlement&&p.incident.kind==="raid"&&<p>{g.mine.settlement.leader}’s raiders are at the Palisade. {Math.min(terms.loss,t.folk.food)} provisions at risk. Crews due home this month are still away.</p>}
+      <p>{t.gold-p.wages} gold available after reserving {p.wages} for wages. Work balances and returning crews arrive at month’s end.</p>
       {block&&<p role="alert">{block}</p>}
       <div className="trial-row"><button className="btn btn-main" disabled={!!block} onClick={()=>apply(()=>answerMonth(ix,g,true))}>{yes}</button>
         <button className="btn" onClick={()=>apply(()=>answerMonth(ix,g,false))}>{no}</button></div>
@@ -199,7 +218,8 @@ function Report({g,r}:{g:MonthlyGame;r:MonthReport}){
   return <>
     <div className="trial-account">
       <strong>Opening</strong><span>{supply(r.opening)}</span>
-      <span>Town work</span><span>+{r.advance} advance · +{r.balance} balance</span>
+      {r.build&&!!r.build.workers&&<><span>{sites[r.build.site].name}</span><span>−{r.build.gold} gold · −{r.build.timber} timber</span></>}
+      <span>{r.build?"Mining":"Town work"}</span><span>+{r.advance} advance · +{r.balance} balance</span>
       <span>Wages</span><span>−{r.wages} gold</span>
       <span>Gathered</span><span>+{r.harvest} provisions · +{r.wood} timber</span>
       {!!r.rations&&<><span>Departure</span><span>−{r.rations} provisions</span></>}
@@ -209,7 +229,7 @@ function Report({g,r}:{g:MonthlyGame;r:MonthReport}){
       {!!r.fee&&<><span>Return</span><span>+{r.fee} fee · −{r.shares} shares</span></>}
       <strong>Closing</strong><strong>{supply(r.closing)}</strong>
     </div>
-    <p>{g.town.roster.map(h=>h.name+" · "+duties[r.orders[h.id]!]).join(" / ")}</p>
+    <p>{g.town.roster.filter(h=>r.orders[h.id]).map(h=>h.name+" · "+(r.build&&r.orders[h.id]==="work"?"Work the seam":duties[r.orders[h.id]!])).join(" / ")}</p>
     <Entries rows={r.events}/>
   </>;
 }

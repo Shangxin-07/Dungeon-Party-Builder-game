@@ -152,6 +152,7 @@ it("matches uninterrupted play through ten years of checkpoint reloads and retai
     copy=reload(nextMonth(ix,copy));
     if(live.pending){
       const {kind,variant}=live.pending.incident;
+      if(kind==="family")throw new Error("The staffed trial has no mining family.");
       variants[kind].push(variant);
       live=resolve(live);
       copy=resumeMonth(ix,reload(answerMonth(ix,copy,true)));

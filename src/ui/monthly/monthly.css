@@ -53,3 +53,17 @@
   :root .monthly-trial.page.page-town {padding:16px 10px}
   .trial-row .btn {width:100%}
 }
+.trial-site {display:flex;align-items:center;gap:18px}
+.trial-site>* {min-width:0}
+.trial-site h2 {margin:6px 0}
+.trial-site .trial-danger {margin:10px 0;padding-left:10px;border-left:3px solid var(--danger);color:var(--danger)}
+.trial-danger strong {color:var(--danger)}
+.trial-crews section {margin:0;align-self:stretch}
+.trial-pickers {display:flex;gap:8px;flex-wrap:wrap}
+.trial-pickers label {min-width:0;flex:1 1 155px}
+.trial-pickers label:first-child {flex-basis:215px}
+@media(max-width:760px) {
+  .trial-site {align-items:flex-start;flex-direction:column;gap:8px}
+  .trial-crews section {margin-top:12px}
+}
+.trial-crews .first-descent {color:var(--brass);margin-top:8px}
