@@ -290,3 +290,11 @@ it("announces a newly settled alignment question only once across absences",()=>
   prior.records[h.id]!.reflection!.reasons.pop();
   expect(pause(back.town,prior)).toMatch(/Reconsider alignment/);
 });
+
+it("continues through routine foothold rest without skipping an actual emergency",()=>{
+  const t=guild(),before=structuredClone(t);
+  t.news.push({day:t.day,text:"A worker is resting on floor 5.",tone:"bad",routine:"reminder"});
+  expect(pause(t,before)).toBeUndefined();
+  t.news.push({day:t.day,text:"Floor 5 foothold suspended.",tone:"bad"});
+  expect(pause(t,before)).toBe("Floor 5 foothold suspended.");
+});

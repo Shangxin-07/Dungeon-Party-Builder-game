@@ -137,12 +137,16 @@ function Training({town:t,act,r}:Props & {r:Retiree}){
     <h4>Passing on {skill}</h4>
     {r.alumni?.map(a=><p key={a.id}>{a.name} · finished day {a.finished} · {a.keepsake}</p>)}
     {p&&<p>{p.name} · {p.lessons}/3 lessons · {p.finished!==undefined?"Finished day "+p.finished+" · "+p.result:
-      !t.roster.some(h=>h.id===p.id)?"No longer on the roster":!open?"Paused for repairs":"Next lesson on a safe return"}</p>}
+      !t.roster.some(h=>h.id===p.id)?"No longer on the roster":!open?"Paused for repairs":"Next lesson after a safe dungeon return"}</p>}
     {p?.keepsake&&<p>{p.name} gave {r.hero.name} {p.keepsake}.</p>}
-    {choices.length?<><p>{r.role==="School instructor"?"One pupil at a time. First lesson at enrolment, then two safe returns.":"One pupil per veteran. Three safe returns with the workplace open."} Crew and story assignments stay as they are.</p>
+    {(choices.length>0||p&&p.finished===undefined)&&<p>Each further lesson requires the pupil’s whole crew to return from the dungeon without retreat or desertion while the workplace is open. Overland journeys give no lesson credit.</p>}
+    {choices.length?<><p>{r.role==="School instructor"?"One pupil at a time. First lesson at enrolment, then up to two dungeon returns.":"One pupil per veteran. Up to three dungeon returns."} Crew and story assignments stay as they are.</p>
       <label>Choose a pupil <select style={{maxWidth:"100%"}} value={selected?.id??""} onChange={e=>select(e.target.value)}>
         <option value="">Decide later</option>
-        {choices.map(h=><option key={h.id} value={h.id}>{h.name} · {trips(t,h)} trips{priorLessons(t,r,h.id)?" · "+priorLessons(t,r,h.id)+" lessons credited":""}</option>)}
+        {choices.map(h=>{
+          const n=priorLessons(t,r,h.id);
+          return <option key={h.id} value={h.id}>{h.name} · {trips(t,h)} trips{n?" · "+n+(n===1?" lesson":" lessons")+" credited":""}</option>;
+        })}
       </select></label>
       {selected&&<><p>{priorLessons(t,r,id)}/3 lessons · {selected.lessons?.includes(skill)?"Refresher · +3 morale":"Permanent +1 "+skill}</p>
         <button className="btn" onClick={()=>{act(u=>takePupil(u,r.hero.id,id));select("");}}>Have {r.hero.name} teach {selected.name}</button></>}
@@ -199,7 +203,7 @@ export function Service({town:t,act}:Props){
   return <>
     <details id="retirement" className="service-board">
       <summary>Retirement &amp; service · {crew.filter(h=>left(h)<=0).length} reached their target · {veterans.length} retired</summary>
-      {!!longService.length&&<details><summary>At least twice their trip target · {longService.length} veterans</summary>
+      {!!longService.length&&<details><summary>At least twice their trip target · {longService.length} {longService.length===1?"veteran":"veterans"}</summary>
         {longService.map(h=><p key={h.id}>{h.name} · {trips(t,h)} trips · wanted {retireAt(t,h)} · {goals[h.id]}</p>)}
       </details>}
       <p>Retirement is optional. Retire at home even when every guild post is filled. Choose civilian work or arrange a handover in a retired hero’s entry. A preferred guild post doubles its weekly benefit.</p>
@@ -238,7 +242,7 @@ export function Service({town:t,act}:Props){
           <Career town={t} h={h}/>
           <p>Wants to be {goals[h.id]} · {left(h)>0?left(h)+(left(h)===1?" trip":" trips")+" to go":"Trip target reached"}</p>
           {goal&&<p className="small">{goal}</p>}
-          {plan.earned?<small>Target earned at {plan.earned} trips. It won’t move again.</small>:<details><summary>Why {plan.target} trips?</summary>
+          {plan.earned?<small>Retirement target met at {plan.earned} trips. Further service is optional.</small>:<details><summary>Why {plan.target} trips?</summary>
             <p>Personal target · {plan.base} trips</p>
             {plan.factors.map(f=><div key={f.reason}>{f.reason} · {f.change>0?"+":""}{f.change}</div>)}
             <small>Minimum {retirementLimits.min} · maximum {retirementLimits.max} trips</small>

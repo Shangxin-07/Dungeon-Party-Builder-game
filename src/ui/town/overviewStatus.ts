@@ -1,3 +1,6 @@
+import {businesses} from "../../sim/town/localWork";
+import {ordersFor} from "../../sim/town/delegation";
+import {spendingForecast} from "../../sim/town/spending";
 import {ix} from "../game";
 import type { Hero } from "../../sim/hero";
 import type { Index } from "../../sim/library";
@@ -61,4 +64,16 @@ export function staffing(ix:Index,t:TownState){
         a.day?a.percent+"% · est. day "+a.day:"No orders"};
   });
   return {posts,shops};
+}
+
+// Compare the same seven nights as Accounts. Later receipts cannot cancel
+// an earlier missed wage, even when the week ends in surplus.
+export function payrollNotice(t:TownState){
+  if(!t.afterStone||t.closed)return;
+  const nights=spendingForecast(ix,t,ordersFor(t));
+  const first=nights.find(n=>n.short>0);
+  const balance=nights.at(-1)!.balance;
+  if(!first&&balance>=t.gold)return;
+  const open=businesses(t).filter(b=>b.active&&!b.shop.order).length;
+  if(first||open)return {first,balance,open};
 }

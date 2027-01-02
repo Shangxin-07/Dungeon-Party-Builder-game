@@ -13,7 +13,7 @@ import {
 } from "../../sim/town/parties";
 import { equipParty } from "../../sim/town/gear";
 import { nextCommand, launch, packSupplies, type TownState } from "../../sim/town";
-import { departureRisks } from "../../sim/town/career";
+import { departureBriefing, departureRisks } from "../../sim/town/career";
 import { askConfirm } from "../Confirm";
 import { campaignNames as heroNames } from "../../content/names";
 import { sameIds } from "./Party";
@@ -162,7 +162,8 @@ export async function confirmDeparture(
   if (base().orders.rescue || gap || risks.length || checks.length || stoneOrder(base().orders) || base().orders.bearer || base().orders.core || majorThreat(ix,base())) {
     const preview = () => {
       const ready = prepare();
-      const notes = [...(gap ? [gap] : []), ...departureRisks(ix, ready, walk && canWalk())];
+      const {risks,travel,conditions}=departureBriefing(ix,ready,walk&&canWalk());
+      const notes = [...(gap ? [gap] : []), ...risks];
       const cmd = nextCommand(ix,ready);
       if(ready.orders.mission==="rescue"){
         const timing=rescueTiming(ready);
@@ -173,6 +174,7 @@ export async function confirmDeparture(
       if(stone)notes.unshift("Set the "+ix.item(stone).name+" on the stairs. Expect a surge from below. A new gateway starts Shut and can breach under pressure.");
       if(threat) notes.unshift(threat.title+" · "+threat.notes.join(" "));
       const danger = !!notes.length;
+      notes.push(...travel);
       if(kitLines.length||alone.items||together.items)
         notes.push("Gear and supplies · "+(base().gold-ready.gold)+" gold · "+ready.gold+" left before departure");
       if (cmd.leader && (!cmd.over || ready.party.length === 1))
@@ -189,6 +191,7 @@ export async function confirmDeparture(
           "Send " + (file?.name ?? "this crew") + " to floor " + ready.orders.targetFloor + mode + "?",
         detail: file && edited && keep ? crewComparison(town,file,ready.parties[slot]!) : undefined,
         notes,
+        conditions,
         danger: danger || (edited && keep),
         ok: danger ? "Send anyway" : "Send party",
       };

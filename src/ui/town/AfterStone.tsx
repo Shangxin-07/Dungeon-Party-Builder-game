@@ -1,3 +1,4 @@
+import {collectionTitle,finalFind} from "../../sim/town/adventures";
 import {charterQuote,setCharter} from "../../sim/town/charter";
 import {accounts} from "../../sim/town/accounts";
 import {upkeep} from "../../sim/town/services";
@@ -32,6 +33,7 @@ function BeyondLegacy({town,act}:{town:TownState;act:Act}){
   const c=town.afterStone!;
   const goal=endeavour(c.way), progress=c.endeavour;
   const peace=c.way==="mended";
+  const last=finalFind(town.overland?.discoveries);
   return <section aria-label="Beyond the legacy">
     <h3>{chapterTitle(c.way)} · A place to stop</h3>
     <p>Your legacy is secure. Keep playing for as long as you like, pass the seal to a successor or close the guild from its record.</p>
@@ -45,8 +47,9 @@ function BeyondLegacy({town,act}:{town:TownState;act:Act}){
         {peace?"Assign household work":"Review gate 9"} →
       </button>
     </>}
+    {last?<p><strong>{collectionTitle}</strong> · Completed day {last.back} by {last.names.join(", ")}.</p>:<>
     <p>Further afield · {town.overland?.discoveries?.length??0} discoveries recorded. Bring back finds from regional adventures for the museum.</p>
-    <button className="btn" onClick={()=>showFold("party","party-heading")}>Prepare an overland crew →</button>{" "}
+    <button className="btn" onClick={()=>showFold("party","party-heading")}>Prepare an overland crew →</button>{" "}</>}
     <button className="btn" onClick={()=>showFold("memorial","guild-museum")}>Visit the museum →</button>
   </section>;
 }
@@ -56,11 +59,11 @@ function CivicDuty({town,act}:{town:TownState;act:Act}){
   const week=accounts(ix,town,7);
   return <section>
     <h3>Town contract · {enabled?"On duty":"Available"}</h3>
-    <p>Teach apprentices and keep the town ready for emergencies. Each trained, fit hero at home covers up to 12 gold of their own nightly pay and 2 gold of daily upkeep (40 total for upkeep). Porters and heroes on leave do not count.</p>
+    <p>Teach apprentices and keep the town ready for emergencies. Each trained, fit hero at home covers up to 12 gold of their own nightly pay and 2 gold of daily upkeep (40 total for upkeep). Household workers qualify too. Porters and heroes on leave do not count.</p>
     <p>{quote.staff} eligible now · {quote.wages} of {week.bill} gold in pay and {quote.facilities} of {upkeep(town)} in upkeep per day. The town pays before wages. Away crews still earn shares.</p>
     <p>Last seven days · {week.net>0?"+":""}{week.net} gold net · {week.totals.get("charter")??0} from civic duty · {week.owed} still owed.</p>
     <button className="btn" onClick={()=>act(t=>setCharter(t,!enabled))}>{enabled?"End civic duty":"Take town contract"}</button>
-    <button className="btn" onClick={()=>showFold("roster","retirement")}>Review voluntary retirement and open posts →</button>
+    <button className="btn" onClick={()=>showFold("roster","retirement")}>Review retirement and open posts →</button>
   </section>;
 }
 

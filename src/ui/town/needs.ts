@@ -1,3 +1,4 @@
+import {pendingRepairs} from "./map/activity";
 import {supplies} from "../../sim/town/folk";
 import { casualties } from "./casualties";
 /**
@@ -271,7 +272,7 @@ export function needsYou(ix: Index, town: TownState): Need[] {
         go: "Restock",
       });
   }
-  const damaged=town.damaged.filter(id=>!town.construction.some(c=>c.repair&&c.building===id));
+  const damaged=pendingRepairs(town);
   if (damaged.length)
     out.push({
       key: "damaged",

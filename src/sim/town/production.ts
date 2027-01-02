@@ -6,6 +6,7 @@ import {useMaterials} from "./internal";
 import {cantQueue,hands,workshopIds} from "./workshops";
 
 export type Production=Record<string,{recipe:string;target:number}>;
+export const maxStockTarget=99;
 
 // Forging a seal commits shards and a story choice. Always leave it manual.
 export function stockRecipes(ix:Index,id:string){
@@ -13,7 +14,7 @@ export function stockRecipes(ix:Index,id:string){
 }
 
 export function validProduction(ix:Index,orders:Production){
-  return Object.entries(orders).every(([id,o])=>o&&Number.isInteger(o.target)&&o.target>0&&o.target<=99&&
+  return Object.entries(orders).every(([id,o])=>o&&Number.isInteger(o.target)&&o.target>0&&o.target<=maxStockTarget&&
     stockRecipes(ix,id).some(r=>r.id===o.recipe));
 }
 
@@ -48,6 +49,7 @@ export function productionPlan(ix:Index,t:TownState,orders:Production,left:numbe
       useMaterials(stock,r.materials);
       left-=price;
     }
-    return [{id,r,have,queued,price,reason}];
+    const stalled=!!reason&&have+queued<o.target&&!t.workshops[id]?.queue.length;
+    return [{id,r,have,queued,price,reason,stalled}];
   });
 }

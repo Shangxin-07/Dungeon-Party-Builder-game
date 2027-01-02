@@ -1,5 +1,5 @@
-import {adventureFor,adventures,type AdventureOrder} from "../../sim/town/adventures";
-import {AdventurePlan,adventureReward} from "./Adventures";
+import {adventureFor,type AdventureOrder} from "../../sim/town/adventures";
+import {AdventurePlan,adventureReward,nextAdventure} from "./Adventures";
 import {localTie,type LocalPlan} from "../../sim/town/localTies";
 import {BidReference,extraLabel,localForecast,LocalRequests} from "./LocalRequests";
 import {useMemo,useState} from "react";
@@ -89,6 +89,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
   const last=currentDecision(town);
   const open=!last||last.result==="lost";
   const challenge=choice?.mode==="adventure"?adventureFor(choice.id):undefined;
+  const completed=challenge&&town.overland?.discoveries?.some(d=>d.id===challenge.id);
   const proposal=open&&choice?.mode!=="adventure"&&choice?.week===p.week&&choice.mode!=="field"&&(!last||choice.mode==="share")?choice:undefined;
   const sites=regionV1(town.regionSeed).sites.filter(s=>accepts(challenge?"survey":job,s));
   const destination=sites.find(s=>s.id===target)?.id??sites[0]!.id;
@@ -132,8 +133,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
       <div className="commission-actions" role="group" aria-label="Choose work">
         <button className="btn" aria-pressed={!proposal&&!field&&!challenge} onClick={()=>setChoice(undefined)}>Ordinary orders</button>
         <button className="btn" aria-pressed={!!challenge} onClick={()=>{
-          const first=adventures.find(s=>s.depth===1&&!town.overland?.discoveries?.some(d=>d.id===s.id));
-          setChoice({mode:"adventure",id:first?.id??adventures[0]!.id,careful:false});
+          setChoice({mode:"adventure",id:nextAdventure(town.overland).id,careful:false});
         }}>Regional adventures</button>
         {!last&&<button className="btn" aria-pressed={proposal?.mode==="bid"} onClick={()=>setChoice({week:p.week,mode:"bid",discount:0})}>Bid</button>}
         {open&&<button className="btn" aria-pressed={sharing} onClick={()=>setChoice({week:p.week,mode:"share",discount:0})}>Share · {p.fee/2} gold</button>}
@@ -173,6 +173,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
       <p>Best skill + twice your guild master’s reputation ({decision!.reputation}) + local influence + one point per gold waived. Both sides lose two points per travel day.</p>
       <BidReference local={local}/>
     </>}
+    {!completed&&<>
     <label><input type="checkbox" checked={avoidFords} onChange={e=>avoid(e.target.checked)}/> Avoid fords both ways</label>
     {!challenge&&<p>{a.expert&&a.expert+" · "}{spec.skill} {a.rating}.{!field&&!(sharing&&p.job==="survey")&&
       (" At 60 or more, finish one day sooner"+(proposal?".":" and earn 8 extra gold."))}</p>}
@@ -199,6 +200,7 @@ export function Overland({town,act}:{town:TownState;act:Act}){
         addExtra(undefined);
       }
     }}>{challenge?"Review adventure":field?(rescue?"Review scout rescue":"Review joint expedition"):sharing?"Review shared departure":proposal?"Review bid":"Review overland departure"}</button>
+    </>}
     <RoadLog town={town}/>
   </section>;
 }

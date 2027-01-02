@@ -37,10 +37,15 @@ export async function footholdChecks(page:Page,loadTown:(raw:string)=>Promise<vo
       stalled.supplyPolicy={mode:"custom",town:{"iron-bands":50},below:{}};
       stalled.materials["iron-ore"]=2;
       stalled.buildings.blacksmith=1;
+      stalled.delegation={wear:0,reserve:100,targets:{},production:{blacksmith:{recipe:"iron-bands",target:12}}};
       stalled.cage={mode:"operational",trips:10};
       await loadTown(exportSave(stalled,new Date(0)));
       await page.getByRole("button",{name:/7 days without dispatch/}).tap();
       const freight=panel.locator("#station-freight");
+      await freight.getByRole("button",{name:/Raise Blacksmith target to 52/}).tap();
+      await freight.getByText(/Review standing order · keep 52/).waitFor();
+      assert.equal(await freight.getByText(/Raise Blacksmith/).count(),0);
+      assert(await freight.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
       await freight.getByRole("button",{name:/Service winch/}).tap();
       await freight.getByRole("button",{name:/Queue .*iron bands/i}).tap();
       await freight.getByText(/2 queued/).waitFor();

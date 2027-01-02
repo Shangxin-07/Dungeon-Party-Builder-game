@@ -1,6 +1,9 @@
 import type {BuildingEffect} from "../../content/types";
 import type {AfterStone} from "./afterStone";
 
+export const chapterDays=42;
+export const chapterTitle=(way:string)=>way==="bound"?"The Kiln watch":"The Long Peace";
+
 export type LegacyId="cottages"|"school"|"rampart"|"drills";
 export interface HeartLegacy {
   id:LegacyId;
@@ -16,7 +19,7 @@ export function legacies(c?:AfterStone):HeartLegacy[]{
     const picks=1+c.pensions.length;
     return [
       {id:"cottages",name:"Lantern Row",text:"Turn the old guardrooms into homes. +"+beds+" beds, including one for each household visit.",effect:{type:"housing",amount:beds}},
-      {id:"school",name:"The veterans’ school",text:"Retired heroes can teach successive pupils in two safe returns and coach across classes. Compare "+picks+" extra candidate"+(picks===1?"":"s")+" per recruit, including one per pension.",effect:{type:"recruitPicks",amount:picks}},
+      {id:"school",name:"The veterans’ school",text:"School instructors can teach successive pupils in two safe dungeon returns and coach across classes. Compare "+picks+" extra candidate"+(picks===1?"":"s")+" per recruit, including one per pension.",effect:{type:"recruitPicks",amount:picks}},
     ];
   }
   const success=c.secure>=35;

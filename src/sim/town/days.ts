@@ -703,10 +703,11 @@ export function rest(ix: Index, town: TownState, names: readonly string[], obser
   refill(ix,t);
   rankNews(town,t);
   if (t.foothold && !t.foothold.paused && !t.closed) {
-    const now = footholdStatus(ix,t);
-    if (now.active !== footholdStatus(ix,town).active)
+    const now = footholdStatus(ix,t), before = footholdStatus(ix,town);
+    if (now.active !== before.active)
       news(t, now.active ? "Floor 5 foothold reopened. Returning crews can rest again." :
         "Floor 5 foothold suspended. "+now.blocked, now.active ? "good" : "bad");
+    else if(now.warning && !before.warning) news(t, now.warning, "bad");
   }
   return t;
 }

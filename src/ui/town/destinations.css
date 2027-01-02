@@ -292,6 +292,13 @@
 .commission-actions .btn {min-height:44px;white-space:normal}
 .commission-actions [aria-pressed=true] {background:#f3d59d;color:#192633;border-color:#f3d59d}
 
+.service-board > label:has(input[type=search]) {
+  display:grid;
+  gap:.35rem;
+  max-width:28rem;
+  margin-block:.8rem;
+}
+.service-board input[type=search] {width:100%;min-width:0;font:inherit;padding:.4rem .65rem}
 .service-board select {display:block;max-width:100%;min-height:44px;font:inherit}
 
 /* Accounts and Calendar share the books view, including the compact town bar. */

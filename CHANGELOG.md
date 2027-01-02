@@ -2,6 +2,16 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.250a–250z · Before the next watch
+
+- Advance time lets a resting foothold worker recover without interrupting the guild. An early warning gives you time to patrol floor 5 before the landing closes.
+- Review ongoing crew conditions separately from immediate risks. After Mend, you can still repair the Pit Gate without an urgent reminder each morning.
+- Morning orders uses the same seven-night forecast as Accounts. It includes household work and civic cover, and flags the first missed wage even if money arrives later.
+- If reserves prevent a shipment, compare the cargo with protected stock and raise a standing target from the delivery panel. Check stalled benches and see which studies a shard search still needs.
+- See the retirement target separately from the next service milestone. Learn what counts towards a pupil’s graduation, and hear the new master speak when you pass the seal.
+- See the curator’s sketches, find unfinished regional expeditions and celebrate bringing home all 21 finds. Navigate a long guild record without losing your place.
+- Load a campaign opening, search careers and adjust Quiet months more easily on a phone. Existing version 80 campaigns keep their daily turns.
+
 ## M14.201–250 · Who carries the seal?
 
 - Take a crew beyond the Pit. Nine sites offer 21 expeditions through forests, abandoned settlements and mountain dungeons. Bring the right specialist or take time to prepare. Recover six finds in a terrain to reveal its legendary expedition.

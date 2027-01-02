@@ -1,3 +1,6 @@
+import {pressure,recovery,wallOptions} from "./town/advice";
+import {buildingPlan} from "./town/map/activity";
+import {needsYou} from "./town/needs";
 import {launch,waitUntilBack} from "../sim/town";
 import {importSave,exportSave} from "../sim/save";
 import {DebriefPanel} from "./town/Debrief";
@@ -156,4 +159,26 @@ it("separates the original rescue deadline from current aftercare",()=>{
   expect(page()).toContain("Reported trapped on day");
   expect(page()).toContain("Recovering at home today");
   expect(page()).toContain("Town services");
+});
+
+it("leaves wall repairs in Buildings after Mend without urging the guild to pay",()=>{
+  const t=fresh();
+  t.buildings.gate=2;
+  t.damaged=["gate"];
+  const page=()=>render(el(Overview,{town:t,read:noop,needs:[]}));
+  t.dungeon.hearts.emberstone={reached:1,shut:{day:t.day,by:"A"},way:{id:"bound",day:t.day}};
+  expect(page()).toContain("Pit Gate offline");
+  t.dungeon.hearts.emberstone.way!.id="mended";
+  expect(page()).not.toContain("Pit Gate offline");
+  t.pit.push({day:t.day-1,climbed:1,strength:50,defence:0,level:5,outcome:"repelled"});
+  expect(pressure(ix,t)).toBeUndefined();
+  expect(recovery(ix,t)).toBeUndefined();
+  expect(needsYou(ix,t).some(n=>n.key==="damaged")).toBe(false);
+  expect(wallOptions(ix,t)).toEqual([]);
+  expect(buildingPlan(ix,t,"gate")).toMatchObject({damaged:true,peaceful:true,fix:expect.any(Number)});
+  t.buildings.blacksmith=1;
+  t.damaged.push("blacksmith");
+  expect(page()).toContain("Blacksmith offline");
+  expect(needsYou(ix,t).find(n=>n.key==="damaged")?.target).toBe("building-blacksmith");
+  expect(recovery(ix,t)?.target).toBe("building-blacksmith");
 });

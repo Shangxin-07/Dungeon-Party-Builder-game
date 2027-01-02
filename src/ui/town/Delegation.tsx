@@ -2,7 +2,8 @@ import {useMemo} from "react";
 import {Reserves} from "./Reserves";
 import {coverWords} from "../../sim/town/benchCover";
 import {SpendingForecast} from "./SpendingForecast";
-import {stockRecipes,type Production} from "../../sim/town/production";
+import {stockRecipes,maxStockTarget,type Production} from "../../sim/town/production";
+import {freightBatches} from "../../sim/town/freightPlan";
 import {benches,costWords,recipeWords,workshopIds} from "../../sim/town/workshops";
 import {orderBudget,orderHold,orderPlan,ordersFor,runNow,setOrders,supplies,validOrders,type Orders} from "../../sim/town/delegation";
 import type {TownState} from "../../sim/town";
@@ -60,6 +61,7 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
     Object.keys(targets).some(id=>targets[id]!== (saved.targets[id]??0));
   const hold=orderHold(t,draft);
   const plan=orderPlan(ix,t,draft,!!hold);
+  const freight=freightBatches(ix,t,t.foothold?.delivery?.remaining,production);
   const update=(o?:Orders)=>act(town=>{
     const next=setOrders(ix,town,o);
     change();
@@ -140,6 +142,7 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
         const name=ix.building(id).name;
         const rule=production[id];
         const line=plan.production.find(p=>p.id===id);
+        const load=freight.find(b=>b.shop===id);
         return <section key={id}>
           <h3>{name}</h3>
           <label>Recipe
@@ -156,12 +159,14 @@ function Desk({town:t,act,saved,edits,change}:Props&{saved?:Orders}){
           </label>
           {line&&rule&&<>
             <label>Keep in store
-              <input aria-label={name+" stock target"} type="number" inputMode="numeric" min="1" max="99" step="1"
+              <input aria-label={name+" stock target"} type="number" inputMode="numeric" min="1" max={maxStockTarget} step="1"
                 value={Number.isNaN(rule.target)?"":rule.target} onChange={e=>patch({production:{...production,[id]:{...rule,target:number(e.target.value)}}})}/>
             </label>
             <p><ItemIcon id={line.r.makes} size={24}/> {ix.item(line.r.makes).name} · {line.have} stored · {line.queued} queued</p>
             <small>Batch of {line.r.count??1} · {costWords(ix,line.r)}</small>
-            <p className={line.reason?"":"good"}>{line.reason??"Ready to queue one batch"}</p>
+            <p className={line.stalled?"warn":line.reason?"":"good"}>{line.reason??"Ready to queue one batch"}</p>
+            {load?.conflict&&<p className="warn">Floor 5 delivery needs {load.conflict.target} in town · {load.reserve} protected + {load.cargo} to send.
+              {" "}<button className="link" onClick={()=>showFold("station","station-freight")}>Review delivery →</button></p>}
             {!changed&&(benches(ix,t,id)
               ?<button className="link" onClick={()=>showFold("workshops","bench-"+id)}>Manage bench →</button>
               :<button className="link" onClick={()=>showFold("buildings","building-"+id)}>Review building →</button>)}

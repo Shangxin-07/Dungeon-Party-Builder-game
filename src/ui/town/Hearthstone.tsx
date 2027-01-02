@@ -2,7 +2,7 @@ import {chapterBudget} from "../../sim/town/chapterBudget";
 import {AfterStone} from "./AfterStone";
 import {queuedStone,orderForecast} from "../../sim/town/workshops";
 import { shardSummary } from "../../sim/town/shards";
-import { fieldCases } from "../../sim/town/research";
+import { changePriority, fieldCases, studyPlan, type StudyPlan } from "../../sim/town/research";
 import { useEffect, useMemo, useState } from "react";
 import { ninthGateReserve, compareSettings, maintenance, reinforce, gatewayParts, queueGatewayParts } from "../../sim/town/gateways";
 import { huntHint } from "../../sim/town/shards";
@@ -53,7 +53,8 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
   }),[]);
   if (!floors.length) return null;
   const progress=shardSummary(floors);
-  const step = storyStep(ix, town);
+  const studies=floors.some(f=>f.shards.some(s=>s.kind==="library"&&s.state==="open"))?studyPlan(ix,town):undefined;
+  const step = storyStep(ix, town,studies);
   const latest=ix.lib.hearts.filter(h=>heartState(town.dungeon,h.id).shut).at(-1);
   const route=latest&&!heartWay(town,latest)&&beyondStone(ix,latest.id);
   const { rank, next } = renownRank(ix, town.renown);
@@ -133,7 +134,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
           <StoneLine town={town} floor={set.floor} ready={have >= n} act={act} />
           <ul className="small shard-list">
             {shards.map((s) => (
-              <ShardLine key={s.id} s={s} town={town} />
+              <ShardLine key={s.id} s={s} town={town} studies={studies} act={act}/>
             ))}
           </ul>
           </>}
@@ -319,8 +320,12 @@ function StoneLine({
   return null;
 }
 
-function ShardLine({ s, town }: { s: ShardStatus; town: TownState }) {
+function ShardLine({ s, town,studies,act }: { s: ShardStatus; town: TownState;studies?:StudyPlan;act:Act }) {
   const where = s.floor ? `floor ${s.floor}` : "";
+  const id="shard:"+s.id;
+  const search=studies?.options.find(o=>o.topic.id===id);
+  const queued=studies?.queue.some(q=>q.entry.id===id);
+  const missing=studies?.missing(id)??[];
   return (
     <li className={s.state === "found" ? "muted" : undefined}>
       <strong>{s.state === "found" ? "✓" : KIND[s.kind]}</strong>{" "}
@@ -332,6 +337,15 @@ function ShardLine({ s, town }: { s: ShardStatus; town: TownState }) {
           {s.need}
         </>
       ) : null}
+      {search&&studies&&<div>
+        Search · {studies.status(id)}.{" "}
+        {!town.camp&&!town.closed&&(!queued||missing.length>0)&&
+          <button className="btn" onClick={()=>act(t=>changePriority(ix,t,id,"withStudies"))}>
+            {queued?"Queue missing studies":missing.length?"Queue search and studies":"Queue search"}
+            {missing.length>0&&" · "+missing.map(o=>o.topic.name).join(", ")}
+          </button>}
+        {" "}<button className="link" onClick={()=>showFold("research","research-heading")}>Review research →</button>
+      </div>}
       {s.state !== "found" && s.kind !== "library" ? (
         <span className="muted"> ({where})</span>
       ) : null}

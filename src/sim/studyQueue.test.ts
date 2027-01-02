@@ -1,10 +1,11 @@
 import {expect,it} from "vitest";
 import {heroNames,library} from "../content";
+import {storyStep} from "./town/progression";
 import {indexLibrary} from "./library";
 import {exportSave,importSave} from "./save";
 import {autoStart,newTown} from "./town";
 import {assignDesk,changePriority,deskTopic,investigateReports,learnMonster,monsterNeeds,pauseQueue,
-  sendToLibrary,studyDay,studyQueue,studyRate} from "./town/research";
+  sendToLibrary,studyDay,studyPlan,studyQueue,studyRate} from "./town/research";
 
 const ix=indexLibrary(library);
 const goblin="monster:goblin",troll="monster:cave-troll",survey="shard:diggings-library";
@@ -84,4 +85,44 @@ it("identifies a specific shelf item, retires its entry and restores automatic s
   expect(queued.research.shelf).toEqual([first]);
   expect(queued.research.priorities).toBeUndefined();
   expect(current(queued)).toBe("shelf:"+first!.id);
+});
+
+it("queues a search with every known missing study and never duplicates an existing one",()=>{
+  const t=add(guild(),goblin);
+  t.records[t.roster[0]!.id]!.seen.push("cave-spider","spider-matriarch");
+  const spider="monster:spider-matriarch",cave="monster:cave-spider",warrens="shard:warrens-library";
+  const planned=changePriority(ix,t,warrens,"withStudies");
+  expect(studyQueue(ix,planned).map(q=>q.entry.id)).toEqual([goblin,cave,spider,warrens]);
+  const second=changePriority(ix,planned,survey,"withStudies");
+  const loaded=importSave(ix,exportSave(second,new Date(0)));
+  expect(studyQueue(ix,loaded).map(q=>q.entry.id)).toEqual([goblin,cave,spider,warrens,survey]);
+  expect(current(t)).toBe(goblin);
+  expect(()=>changePriority(ix,loaded,survey,"withStudies")).toThrow();
+});
+
+it("waits for real evidence and can insert a newly discovered prerequisite before the queued shard",()=>{
+  const t=changePriority(ix,guild(),survey,"withStudies");
+  expect(studyQueue(ix,t).map(q=>q.entry.id)).toEqual([survey]);
+  expect(studyPlan(ix,t).status(survey)).toMatch(/waiting for evidence/);
+  t.fieldwork={reports:[],returns:{1:3,2:3}};
+  const known=investigateReports(ix,t,"spider-matriarch");
+  expect(studyPlan(ix,known).missing(survey)).toHaveLength(1);
+  const corrected=changePriority(ix,known,survey,"withStudies");
+  expect(studyQueue(ix,corrected).map(q=>q.entry.id)).toEqual(["monster:spider-matriarch",survey]);
+  expect(current(corrected)).toBe("monster:spider-matriarch");
+});
+
+it("reports real desk progress, unqueued searches, pauses and absent staff in the same clue",()=>{
+  const t=guild(),id=t.roster[0]!.id;
+  t.records[id]!.seen.push("spider-matriarch");
+  t.research.monsters["spider-matriarch"]=1000;
+  expect(storyStep(ix,t).text).toMatch(/In progress · outside the queue/);
+  const busy=add(t,goblin);
+  expect(storyStep(ix,busy).text).toMatch(/Search · Not queued/);
+  const next=add(busy,survey);
+  expect(storyStep(ix,next).text).toMatch(/another topic is ahead/);
+  const held=pauseQueue(next,true);
+  expect(storyStep(ix,held).text).toMatch(/Queue paused/);
+  expect(storyStep(ix,assignDesk(ix,held,id,survey)).text).toMatch(/In progress · queued/);
+  expect(storyStep(ix,assignDesk(ix,next,id,undefined,true)).text).toMatch(/needs a researcher/);
 });

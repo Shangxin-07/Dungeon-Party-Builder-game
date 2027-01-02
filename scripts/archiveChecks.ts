@@ -34,6 +34,11 @@ export async function archiveChecks(page:Page,loadTown:(raw:string)=>Promise<voi
   await book.getByText("The short shift",{exact:false}).waitFor();
   assert.equal(await book.locator("p").count(),1);
   await museum.locator(":scope > summary").press("Enter");
+  const search=museum.getByLabel("Find an exhibit, place or name");
+  await search.fill("unmatched search term");
+  await museum.getByText(/No matching exhibits/).waitFor();
+  await search.fill("Slate crew");
+  assert.equal(await museum.locator(".exhibit").count(),1);
   await museum.getByText("The short shift · Field notes",{exact:true}).press("Enter");
   await museum.getByText(/I kept the other half/).waitFor();
   await family.locator(":scope > summary").press("Enter");
@@ -57,6 +62,10 @@ export async function archiveChecks(page:Page,loadTown:(raw:string)=>Promise<voi
   await master.getByText("Pass the seal and continue").press("Enter");
   await modal.getByText("Confirm succession").press("Enter");
   await master.getByText(/passed the guild seal/).waitFor();
+  const ceremony=page.getByRole("region",{name:"Passing the guild seal"});
+  assert.match(await ceremony.innerText(),/120 trips/);
+  assert.match(await ceremony.innerText(),/broken blade/);
+  await fits("Guild master ceremony");
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem("dpb-slot-1")!).town.masters?.[0]?.id===id,a.id);
   await page.reload();
   await open();
@@ -68,6 +77,7 @@ export async function archiveChecks(page:Page,loadTown:(raw:string)=>Promise<voi
   await master.getByText("Pass the seal and end this campaign").press("Enter");
   await modal.getByText("Finish campaign").press("Enter");
   await page.locator(".guild-end").getByRole("heading",{name:/The guild carries on/}).waitFor();
+  assert.match(await ceremony.innerText(),/handed over the keys/);
   await book.locator(":scope > summary").press("Enter");
   await book.getByText(/passed the guild seal/).waitFor();
   assert.equal(await master.getByRole("button").count(),0);

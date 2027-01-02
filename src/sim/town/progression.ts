@@ -2,7 +2,7 @@ import {chapterDays,endeavour,type AfterStone} from "./afterStone";
 import type { Index } from "../library";
 import { knownMonsters, monsterTier, monsterNeeds } from "../research";
 import { shardPlace, stoneOf } from "../shards";
-import { fieldCases } from "./research";
+import { fieldCases, studyPlan, type StudyPlan } from "./research";
 import { standing,awaySet } from "./read";
 import { cacheHint, huntHint, shardProgress, type ShardStatus } from "./shards";
 import type { TownState } from "./state";
@@ -17,7 +17,7 @@ interface Step {
   fold: string;
   priority: number;
 }
-function clue(ix: Index, t: TownState, s: ShardStatus, levels: number): Step {
+function clue(ix: Index, t: TownState, s: ShardStatus, levels: number, status:StudyPlan["status"]): Step {
   const { source, set } = shardPlace(ix, s.id);
   const where =
     "Floor " + s.floor + " · " + ix.floor(s.floor).name + " (for the floor " + set.floor + " seal). ";
@@ -34,8 +34,8 @@ function clue(ix: Index, t: TownState, s: ShardStatus, levels: number): Step {
       levels >= source.stand ? 4 : 7,
       huntHint(t.shards[s.id]?.tracks??0,source.stand,ix.monster(source.monster).name),
     );
-  const missing = source.monsters.filter((m) => monsterTier(ix, t, m) < 2);
   const known=knownMonsters(t);
+  const missing = source.monsters.filter((m) => monsterTier(ix, t, m,known) < 2);
   const met = missing.find((m) => known.has(m) && monsterTier(ix, t, m,known) === 1);
   if (missing.length && !met) {
     const ready=fieldCases(ix,t).find(x=>missing.includes(x.id)&&x.count>=3);
@@ -70,16 +70,19 @@ function clue(ix: Index, t: TownState, s: ShardStatus, levels: number): Step {
       fold: "buildings",
       text: where + (t.damaged.includes("library") ? "Repair" : "Build") + " the Library. " + work,
     };
-  return { priority: met ? 3 : 2, fold: "research", text: where + work };
+  const state=met?"Study · "+status("monster:"+met)+". ":"";
+  return { priority: met ? 3 : 2, fold: "research", text: where + work+" "+state+"Search · "+status("shard:"+s.id)+"." };
 }
 
 // Keep the destination separate from the seal it serves. Only use reports
 // the guild has received, even when an outing already has a result.
 export function floorClues(ix: Index, t: TownState, floor: number, levels: number) {
+  let plan:StudyPlan|undefined;
+  const status=(id:string)=>(plan??=studyPlan(ix,t)).status(id);
   return shardProgress(ix, t).flatMap((f) =>
     f.shards
       .filter((s) => s.floor === floor && s.state !== "found")
-      .map((s) => ({ id: s.id, ...clue(ix, t, s, levels) })),
+      .map((s) => ({ id: s.id, ...clue(ix, t, s, levels,status) })),
   );
 }
 interface StoryStep {
@@ -103,7 +106,8 @@ export function beyondStone(ix:Index,id:string){
     ". Hold every gateway above it before the assault. Seals block the stairs, but monsters already above them can regroup. Patrol the Diggings to protect the town.";
 }
 
-export function storyStep(ix: Index, t: TownState): StoryStep {
+export function storyStep(ix: Index, t: TownState, plan?:StudyPlan): StoryStep {
+  const status=(id:string)=>(plan??=studyPlan(ix,t)).status(id);
   if (t.camp) return { goal:"Hold the camp", text:"Keep the miners safe and open the guild to begin the Foreman’s day-book.", fold:"camp" };
   const heart = currentHeart(ix,t);
   const state = heartState(t.dungeon,heart.id);
@@ -179,7 +183,7 @@ export function storyStep(ix: Index, t: TownState): StoryStep {
         ". See Seal stones → Component plan in the workshop to order missing parts.");
     } else {
       const missing = shards.filter(s=>s.state!=="found").map(s=>{
-        const step = clue(ix,t,s,levels);
+        const step = clue(ix,t,s,levels,status);
         if (s.floor<=depth || step.fold!=="party") return step;
         return {...step, priority:8+s.floor-depth, text:"When ready for a deeper trip, consider this lead. "+step.text};
       }).sort((a,b)=>a.priority-b.priority);

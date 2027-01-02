@@ -36,7 +36,13 @@
 .closing-book blockquote {margin:.6rem 0;font:italic 1.05rem/1.5 Georgia,serif}
 .closing-book section {border-top:1px solid #536374;padding-top:.7rem}
 #after-stone {overflow-wrap:anywhere}
-#after-stone .btn {max-width:100%;white-space:normal;min-height:44px}
+#after-stone .btn {max-width:100%;white-space:normal;min-height:44px;margin:.25rem .45rem .25rem 0}
+#after-stone :is(h3,h4) {margin-block:1rem .55rem;line-height:1.35}
+#after-stone section > :first-child {margin-top:0}
+#after-stone section + section, #after-stone section + h3 {border-top:1px solid #596d80;padding-top:1rem;margin-top:1rem}
+@media (max-width:560px) {
+  #after-stone .btn {width:100%;margin-inline:0}
+}
 #after-stone summary {min-height:44px;cursor:pointer}
 @media(max-width:480px){
   .final-page>footer:has(button:nth-child(3)){flex-wrap:wrap}

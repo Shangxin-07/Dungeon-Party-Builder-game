@@ -23,13 +23,22 @@ export function benchActivity(ix:Index,t:TownState,id:string,away:ReadonlySet<st
   return {state,text,count,needsWorker,waiting,day,percent,output:recipe?.makes,job:recipe?.name};
 }
 
+const peacefulDefence=(t:TownState,id:string)=>
+  t.dungeon.hearts.emberstone?.way?.id==="mended"&&["palisade","gate","watchtower"].includes(id);
+
+// A damaged gate can still be rebuilt for civilian work. Keep it in Buildings
+// without suggesting the guild spend its payroll on a wall during the peace.
+export function pendingRepairs(t:TownState) {
+  return t.damaged.filter(id=>!peacefulDefence(t,id)&&!underConstruction(t,id)?.repair);
+}
+
 export function buildingPlan(ix:Index,t:TownState,id:string) {
   const work=underConstruction(t,id);
   const damaged=t.damaged.includes(id);
   const job=reconstruction(t,id);
   const fix=damaged ? repairCost(ix,t,id) : 0;
   const rebuild=(t.materials.timber??0)>=job.timber && (t.materials["iron-ore"]??0)>=job.ore;
-  const peaceful=t.dungeon.hearts.emberstone?.way?.id==="mended"&&["palisade","gate","watchtower"].includes(id);
+  const peaceful=peacefulDefence(t,id);
   const next=peaceful?undefined:nextLevel(ix,t,id);
   const short=next && materialsShort(ix,t,next.materials);
   const fame=dependency(t,id)??needsRenown(ix,t,next);

@@ -7,7 +7,7 @@
 import type { ShardSetDef, ShardSource } from "../../content/types";
 import type { ExpeditionResult } from "../expedition";
 import type { Index } from "../library";
-import { monsterTier } from "../research";
+import { knownMonsters, monsterTier } from "../research";
 import { shardPlace, shardPlaces, shardSetOpen, stoneName } from "../shards";
 import type { TownState } from "./state";
 import { gainRenown } from "./renown";
@@ -133,12 +133,12 @@ export function noteShards(ix: Index, t: TownState, result: ExpeditionResult, ho
 }
 
 /** A Library shard is open to study: not found, not worked out, and every monster it needs Studied. */
-export function shardStudyOpen(ix: Index, town: TownState, id: string): boolean {
+export function shardStudyOpen(ix: Index, town: TownState, id: string, known=knownMonsters(town)): boolean {
   const { set, source } = shardPlace(ix, id);
   if (source.kind !== "library" || shardTaken(town, id)) return false;
   if (!shardSetOpen(town.dungeon.floors.length, set)) return false;
   if (town.shards[id]?.lead !== undefined) return false;
-  return source.monsters.every((m) => monsterTier(ix, town, m) >= 2);
+  return source.monsters.every((m) => monsterTier(ix, town, m,known) >= 2);
 }
 
 /** Research points into finding a shard; news when the Library works out where it is. */
@@ -176,6 +176,7 @@ export function shardProgress(
   town: TownState,
 ): { set: ShardSetDef; held: number; need: number; shards: ShardStatus[] }[] {
   const open = ix.lib.shards.filter((set) => shardSetOpen(town.dungeon.floors.length, set));
+  const known=knownMonsters(town);
   return open.map((set) => ({
     set,
     held: shardsHeld(town, set),
@@ -194,8 +195,8 @@ export function shardProgress(
             day: s.lead,
             text: `The Library has marked where it lies on floor ${source.floor}. The next party through can dig it out.`,
           };
-        const ready = shardStudyOpen(ix, town, source.id);
-        const names = source.monsters.filter((m) => monsterTier(ix, town, m) < 2).map((m) => ix.monster(m).name);
+        const ready = shardStudyOpen(ix, town, source.id,known);
+        const names = source.monsters.filter((m) => monsterTier(ix, town, m,known) < 2).map((m) => ix.monster(m).name);
         return {
           ...base,
           state: "open",

@@ -2,6 +2,7 @@ import {useEffect,useState} from "react";
 import {askConfirm} from "../Confirm";
 import {onShowTarget} from "../Fold";
 import {coverPlan,coverOnce,coverWords} from "../../sim/town/benchCover";
+import {orderPlan} from "../../sim/town/delegation";
 import "./management.css";
 import {MaterialPreview} from "./MaterialPreview";
 import {canStaffWithSettler,folkAt,setFolkJob} from "../../sim/town/folk";
@@ -54,6 +55,8 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
   const working=activity.reduce((n,a)=>n+a.count,0);
   const queued = open.reduce((n, id) => n + (town.workshops[id]?.queue.length ?? 0), 0);
   const stalled=activity.filter(a=>a.needsWorker).map(a=>a.name);
+  const blocked=town.delegation?.production&&!town.delegation.paused
+    ? orderPlan(ix,town,town.delegation).production.filter(p=>p.stalled) : [];
   const parts=activity.filter(a=>a.waiting).map(a=>a.name);
   const idle=open.filter(id=>town.workshops[id]?.workers.length&&!town.workshops[id]?.queue.length);
   const rules = ix.lib.workshops;
@@ -84,6 +87,10 @@ export function WorkshopsPanel({ town, act }: { town: TownState; act: Act }) {
           : "build a Sawmill, Blacksmith or Apothecary"
       }
     >
+      {blocked.map(p=><p className="warn" key={p.id}>
+        {ix.building(p.id).name} standing order · {ix.item(p.r.makes).name} · {p.reason}
+        {" "}<button className="link" onClick={()=>showFold("delegation","delegation-heading")}>Review standing order →</button>
+      </p>)}
       <p className="small muted">
         Heroes and porters at home can work a bench instead of resting: a day at the bench is{" "}
         {Math.round(rules.rest * 100)}% of a day's rest. The materials are paid when you queue a

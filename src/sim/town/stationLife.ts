@@ -164,7 +164,7 @@ export function stationLifeDay(ix:Index,t:TownState){
       }
     }
     if(before>=dutyMorale&&h.morale<dutyMorale)
-      news(t,h.name+" is resting on floor 5. Review morale in Pit → Foothold.","bad");
+      news(t,h.name+" is resting on floor 5. Review morale in Pit → Foothold.","bad","reminder");
     if(before<dutyMorale&&h.morale>=dutyMorale&&open)message(t,h.name+" is ready for duty again.");
   }
 }

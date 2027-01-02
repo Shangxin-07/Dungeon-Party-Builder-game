@@ -992,7 +992,8 @@ it("saves a glowcap for the infirmary and treats significant wounds without wast
   expect(t.foothold!.stock!.glowcap).toBe(0);
 });
 
-import {freightBatches,nextDeparture,waitingDays} from "./town/freightPlan";
+import {orderPlan,runNow} from "./town/delegation";
+import {freightBatches,nextDeparture,waitingDays,raiseFreightTarget} from "./town/freightPlan";
 import {queueBatch,workshopDay} from "./town/workshops";
 
 it("accounts for protected stock and queued jobs, then dispatches after winch service",()=>{
@@ -1074,4 +1075,87 @@ it("quotes and charges one discounted cage freight booking and honours the Lante
   const q=freightQuote(ix,t,"down","hand",cargo);
   expect(q.note).toContain("Lantern Relay");
   expect(sendFreight(ix,t,"down","hand",cargo).foothold!.shipment!.daysLeft).toBe(2);
+});
+
+it("warns once as the landing approaches suspension, then reports an actual closure separately",()=>{
+  let t=setGateway(ix,changeFoothold(ix,held(),"found"),5,"trickle");
+  t.dungeon.floors[4]!.population=37;
+  t.dungeon.floors[5]!.population=15;
+  expect(footholdStatus(ix,t).warning).toBeUndefined();
+  t=rest(ix,t,heroNames);
+  expect(footholdStatus(ix,t)).toMatchObject({active:true,population:40,limit:48});
+  const warning=footholdStatus(ix,t).warning!;
+  expect(warning).toMatch(/40 monsters.*above 48/);
+  expect(t.news).toContainEqual({day:t.day,text:warning,tone:"bad"});
+  expect(footholdStatus(ix,changeFoothold(ix,t,"pause")).warning).toBeUndefined();
+  for(let i=0;i<2;i++)t=rest(ix,t,heroNames);
+  expect(t.news.filter(n=>n.text.includes("Hunt now"))).toHaveLength(1);
+  t=rest(ix,t,heroNames);
+  expect(footholdStatus(ix,t)).toMatchObject({active:false,population:49});
+  expect(footholdStatus(ix,t).warning).toBeUndefined();
+  expect(t.news.at(-1)?.text).toMatch(/suspended.*48/);
+});
+
+it("records a resident resting due to low morale as a routine notice",()=>{
+  const t=settled();
+  watchHome(t).resident.hero.morale=35;
+  nights(t,14);
+  expect(shift(t,"watch").off).toBe("Resting");
+  expect(load(t).news.find(n=>n.text.includes("resting on floor 5"))).toMatchObject({routine:"reminder",tone:"bad"});
+});
+
+function blockedFreight(){
+  const t=charter();
+  t.supplyPolicy={mode:"custom",town:{"iron-bands":38},below:{}};
+  t.materials["iron-bands"]=38;
+  t.materials["iron-ore"]=4;
+  t.buildings.blacksmith=1;
+  t.workshops.blacksmith={workers:[t.roster[0]!.id],queue:[]};
+  t.delegation={wear:0,reserve:500,weekLimit:0,targets:{},production:{
+    blacksmith:{recipe:"iron-bands",target:12},sawmill:{recipe:"planks",target:6},
+  }};
+  const scheduled=scheduleParts(ix,t,"hand");
+  // Let the first four planks reach the station. The next load needs bands.
+  for(let i=scheduled.foothold!.shipment!.daysLeft;i>0;i--)freightDay(ix,scheduled);
+  return scheduled;
+}
+
+it("raises only the conflicting standing target and keeps the 38 protected bands in town",()=>{
+  const t=blockedFreight();
+  expect(freightBatches(ix,t)[0]?.conflict).toEqual({current:12,target:40,adjustable:true});
+  const next=load(raiseFreightTarget(ix,t,"iron-bands"));
+  expect(t.delegation?.production?.blacksmith?.target).toBe(12);
+  expect(next.delegation).toMatchObject({reserve:500,weekLimit:0,production:{sawmill:{target:6},blacksmith:{target:40}}});
+  expect(next.gold).toBe(t.gold);
+  expect(next.materials).toEqual(t.materials);
+  expect(freightBatches(ix,next)[0]?.conflict).toBeUndefined();
+  const work=runNow(ix,next);
+  for(let i=0;i<4&&!work.foothold!.shipment;i++){
+    workshopDay(ix,work,new Set());
+    freightDay(ix,work);
+  }
+  expect(work.materials["iron-bands"]).toBe(38);
+  expect(work.foothold?.shipment?.cargo["iron-bands"]).toBe(2);
+});
+
+it("keeps automatic holds, identifies a stalled bench and never replaces an unrelated order",()=>{
+  const t=blockedFreight();
+  t.delegation!.paused=true;
+  t.workshops.blacksmith!.workers=[];
+  const u=raiseFreightTarget(ix,t,"iron-bands");
+  expect(u.delegation?.paused).toBe(true);
+  const plan=orderPlan(ix,u,{...u.delegation!,paused:false});
+  expect(plan.production.find(p=>p.id==="blacksmith")).toMatchObject({reason:"Needs a worker",stalled:true});
+  t.delegation!.production!.blacksmith!.recipe="iron-sword";
+  expect(()=>raiseFreightTarget(ix,t,"iron-bands")).toThrow();
+});
+
+it("avoids redundant raises and impossible targets",()=>{
+  const t=blockedFreight();
+  const covered=queueBatch(ix,t,"blacksmith","iron-bands",1);
+  expect(freightBatches(ix,covered)[0]?.conflict).toBeUndefined();
+  expect(()=>raiseFreightTarget(ix,covered,"iron-bands")).toThrow();
+  t.supplyPolicy!.town={"iron-bands":99};
+  expect(freightBatches(ix,t)[0]?.conflict?.adjustable).toBe(false);
+  expect(()=>raiseFreightTarget(ix,t,"iron-bands")).toThrow();
 });

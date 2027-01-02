@@ -1,6 +1,8 @@
 import type { Index } from "../library";
-import type { TownState } from "./state";
+import { TownError, type TownState } from "./state";
 import { freightQuote, nextLoad, storeStatus } from "./freight";
+import { setOrders } from "./delegation";
+import { incoming, maxStockTarget } from "./production";
 import { townReserve } from "./reserves";
 import { awaySet } from "./read";
 import { batchLimit, benches, cantQueue, hands, workshopDay, workingHands } from "./workshops";
@@ -13,8 +15,7 @@ export function waitingDays(t:TownState) {
 
 // Restore the protected stock first. A component earmarked for another order
 // won't reach the town store, so it cannot satisfy a freight shortfall.
-export function freightBatches(ix:Index,t:TownState) {
-  const remaining=t.foothold?.delivery?.remaining;
+export function freightBatches(ix:Index,t:TownState,remaining=t.foothold?.delivery?.remaining,production=t.delegation?.production) {
   if(!remaining)return [];
   const held=townReserve(ix,t);
   const away=awaySet(t);
@@ -24,14 +25,31 @@ export function freightBatches(ix:Index,t:TownState) {
     const reserve=held[id]??0, stock=t.materials[id]??0, cargo=remaining[id]!;
     const gap=cargo+reserve-stock;
     if(gap<=0)return [];
-    const queued=(t.workshops[shop]?.queue??[]).filter(j=>!j.forJob&&j.recipe===id).length*yieldCount;
+    const queued=incoming(ix,t,id);
     const jobs=Math.ceil(Math.max(0,gap-queued)/yieldCount);
+    // The standing target is total stock, including protected goods. A job
+    // already in the queue can cover this shipment even with a low target.
+    const rule=production?.[shop], target=reserve+cargo;
+    const standing=rule?.recipe===id?rule.target:undefined;
+    const conflict=jobs>0&&standing!==undefined&&standing<target
+      ? {current:standing,target,adjustable:target<=maxStockTarget} : undefined;
     const count=Math.min(jobs,batchLimit(ix,t,shop,id));
     const cost=Object.fromEntries(Object.entries(recipe.materials).map(([item,n])=>[item,n*count]));
-    return [{id,shop,gap,cargo,reserve,stock,queued,count,cost,output:count*yieldCount,open:benches(ix,t,shop)>0,
+    return [{id,shop,gap,cargo,reserve,stock,queued,count,cost,standing,conflict,output:count*yieldCount,open:benches(ix,t,shop)>0,
       blocked:jobs?cantQueue(ix,t,shop,id):undefined,
       staffed:hands(ix,t,shop,away).length>0}];
   });
+}
+
+// Only raise an existing matching order. Preserve pauses, the player's
+// automatic spending rules, other recipes and both supply reserves.
+export function raiseFreightTarget(ix:Index,t:TownState,id:string){
+  const batch=freightBatches(ix,t).find(b=>b.id===id);
+  const orders=t.delegation;
+  if(!orders||!batch?.conflict?.adjustable)throw new TownError("Review the current delivery and standing orders.");
+  return setOrders(ix,t,{...orders,production:{
+    ...orders.production,[batch.shop]:{recipe:id,target:batch.conflict.target},
+  }});
 }
 
 // Workshop work precedes dispatch each morning. Only promise the next full

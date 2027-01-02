@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState,type ReactNode} from "react";
 import type {EquipSlot,Hero} from "../../sim/hero";
 import {validInscription} from "../../sim/equipment";
 import {canName,historyOf,nameWeapon,type ItemHistory} from "../../sim/town/itemHistory";
@@ -7,10 +7,10 @@ import {askConfirm} from "../Confirm";
 import {ix} from "../game";
 import type {Act} from "./shared";
 
-export function ItemRecord({record:r}:{record:ItemHistory}){
+export function ItemRecord({record:r,icon}:{record:ItemHistory;icon?:ReactNode}){
   const count=r.bearers.reduce((n,b)=>n+b.trips,0);
   return <details className="guild-plan small" style={{overflowWrap:"anywhere"}}>
-    <summary>{r.name} · {count} {count===1?"trip":"trips"} · {r.bearers.length} {r.bearers.length===1?"bearer":"bearers"}</summary>
+    <summary>{icon}{r.name} · {count} {count===1?"trip":"trips"} · {r.bearers.length} {r.bearers.length===1?"bearer":"bearers"}</summary>
     <p>Day {r.day} · {r.origin}</p>
     {r.bearers.slice().reverse().map((b,i)=><p key={b.id}>
       <strong>{b.name}</strong>{i===0?" · Last bearer":""} · first carried on day {b.first}

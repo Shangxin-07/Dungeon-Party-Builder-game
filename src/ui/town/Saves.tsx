@@ -122,14 +122,14 @@ export function Saves({
         <button type="button" className="btn btn-main" onClick={()=>downloadSave(town)}>Save to a file</button>
         {notice&&<div role="status">{notice}</div>}
       </section>
-      {mode==="load"&&<div className="menu-row">
+      {mode==="load"&&<div className="menu-row opening-picker">
         <label>Campaign opening{" "}
-          <select value={opening} onChange={e=>selectOpening(e.target.value as Opening)} aria-describedby="opening-detail">
+          <select className="btn" value={opening} onChange={e=>selectOpening(e.target.value as Opening)} aria-describedby="opening-detail opening-help">
             {Object.entries(openings).map(([key,o])=><option key={key} value={key}>{o.title}</option>)}
           </select>
         </label>
         <p id="opening-detail" className="small" aria-live="polite">{openings[opening].text}</p>
-        <small className="muted">Applies only when starting in an empty slot or confirming Start over. Play keeps the saved guild.</small>
+        <small id="opening-help" className="muted">Applies to empty slots and Start over. Loading a saved guild keeps its original opening.</small>
       </div>}
       <ul className="slots">
         {slots.map(({ n, s, info, size:storedSize, projected, raw }) => {

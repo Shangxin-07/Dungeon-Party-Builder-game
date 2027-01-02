@@ -1,6 +1,6 @@
 // Project the permanent records on demand. An active outing's rolled
 // result, the current party and a matching surname are never evidence.
-import {adventures} from "../../sim/town/adventures";
+import {adventures,collectionTitle,finalFind} from "../../sim/town/adventures";
 import {sites} from "../../sim/town/archaeology";
 import {stages} from "../../sim/town/relationships";
 import type {TownState} from "../../sim/town/state";
@@ -58,6 +58,8 @@ export function chronicle(t:TownState){
   const {finds,journeys,brooches,weapons}=collection(t);
   for(const {f,site} of finds)rows.push({day:f.day,source:"Museum",text:site.title+" · "+f.name+" · Floor "+f.floor});
   for(const {d,story} of journeys)rows.push({day:d.back,source:"Museum",text:story.find+" · "+d.place+" · "+d.names.join(", ")});
+  const last=finalFind(t.overland?.discoveries);
+  if(last)rows.push({day:last.back,source:"Museum",text:collectionTitle+" · "+last.names.join(", ")});
   for(const r of brooches)for(const e of r.chain)
     rows.push({day:e.day,source:"Museum",text:r.relic.name+" · "+e.from.name+" → "+e.to.name});
   for(const [,w] of weapons){

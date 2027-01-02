@@ -1,3 +1,4 @@
+import {chapterDays,chapterTitle} from "./heartLegacy";
 import {aims,finishAim,pursue} from "./ambitions";
 import {economyDay} from "./economy";
 import {book,edit} from "./internal";
@@ -35,7 +36,9 @@ export function careerBlock(t:TownState,id:string,role:Career){
   if(t.masters?.at(-1)?.id===id)return "The guild master must pass the seal before taking another job.";
   if(role==="School instructor"&&t.afterStone?.legacy!=="school")return "Needs the veterans’ school legacy";
   if(role==="Shopkeeper"&&!t.records[id]?.ambitions?.goals.business?.done)return "Finish Learn to run a shop";
-  if(role==="Regional representative"&&!t.afterStone?.finish)return "Finish the Emberstone epilogue";
+  if(role==="Regional representative"&&!t.afterStone?.finish)
+    return t.afterStone?"Finish "+chapterTitle(t.afterStone.way)+" · "+(t.day-t.afterStone.start)+"/"+chapterDays+" nights":
+      "Finish the epilogue after mending or binding the Emberstone";
   if(!standing(t,workplace(role)))return "Needs "+workplace(role);
 }
 
