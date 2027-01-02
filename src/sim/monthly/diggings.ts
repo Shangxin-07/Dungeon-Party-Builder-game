@@ -1,4 +1,5 @@
-import {arrive,casualty,census,deploy,posts,standDown,validateCommunity,type Community,type Post} from "./community";
+import {growth,newRecovery,recover,validateRecovery,volunteers,type Recovery} from "./recovery";
+import {adults,casualty,census,deploy,posts,standDown,validateCommunity,type Community,type Post} from "./community";
 import floor from "../../content/floors/diggings";
 import {runCombat} from "../combat";
 import type {Hero} from "../hero";
@@ -21,7 +22,7 @@ export type LegacySettlement={
   blocked:Record<Route,number>;raidIn:number;
 };
 
-export type Settlement=LegacySettlement & {community:Community};
+export type Settlement=LegacySettlement & {community:Community;recovery:Recovery};
 export const roadToll=3;
 
 const leaders=["Vek Flinttooth","Nim Sixpence","Grish Blackwick","Kett Nine-Nails","Tib Coppercap","Rusk the Miller"];
@@ -29,7 +30,7 @@ const spare=(s:LegacySettlement)=>s.population-1-s.guards-s.scouts-s.raiders;
 
 export function upgradeSettlement(s:LegacySettlement,seed:number):Settlement{
   validateCounts(s,seed);
-  return {...s,community:census(s,seed)};
+  return {...s,community:census(s,seed),recovery:newRecovery(s)};
 }
 
 export function newSettlement(seed:number):Settlement{
@@ -59,20 +60,25 @@ function opposition(s:Settlement,mission:Mission,r:Route){
   const {groups,alert}=s.community,route=s.community.routes[r];
   const foes:Defender[]=[];
   const held=route.holder==="guild";
+  // An intact gate keeps its captain. When scouts cannot cover the
+  // approach, the guards man the firing slits until food runs short.
+  const supplied=s.food>=2&&s.morale>=3;
+  const captain=!!s.guards&&(!!alert||s.defences===3||supplied);
+  const scouts=held?0:alert?2:route.intel?0:1;
+  const bows=s.defences===3&&(!scouts||!s.scouts)&&supplied;
   const add=(role:Post,n:number)=>{
     for(const [i,id] of groups[role].members.slice(0,n).entries()){
-      const captain=role==="guards"&&!i&&(s.morale>=4||alert);
-      const archer=i===1||role==="scouts"&&post==="guards";
-      foes.push({post:role,id,monster:captain?"goblin-boss":archer?"goblin-archer":"goblin"});
+      const archer=i===1||role==="scouts"&&post==="guards"||role==="guards"&&bows;
+      foes.push({post:role,id,monster:role==="guards"&&!i&&captain?"goblin-boss":archer?"goblin-archer":"goblin"});
     }
   };
   if(post==="guards"){
     add("guards",alert&&!held?4:1+s.defences);
-    if(!held)add("scouts",alert?2:route.intel?0:1);
+    add("scouts",scouts);
   }else add(post,2);
   const surprise=mission==="patrol"?r==="track":mission==="supply"?r==="tunnel":
-    route.intel>=2||r==="tunnel"&&(!s.scouts||s.intelligence>=2);
-  return {post,foes,surprise};
+    route.intel>=2||r==="tunnel"&&(!s.scouts&&!captain||s.intelligence>=2);
+  return {post,foes,surprise,bows};
 }
 
 function patrolLimit(turns:number){
@@ -85,23 +91,28 @@ export function forecast(s:Settlement,mission:Mission,route:Route):string{
   if(reason)return reason;
   if(mission==="negotiate")return "No combat. Two months. Best CHA "+terms(s,route)+
     "+ secures permanent passage."+(s.intelligence<3?" A refusal still earns intelligence.":"");
-  const {post,foes,surprise}=opposition(s,mission,route);
+  const {post,foes,surprise,bows}=opposition(s,mission,route);
   const danger=foes.length>=3?"High":foes.length===2||foes.some(f=>f.monster==="goblin-boss")?"Moderate":"Low";
   const enemies=posts.flatMap(role=>{
     const n=foes.filter(f=>f.post===role).length;
     return n?[n+" "+(n===1?role.slice(0,-1):role)]:[];
   }).join(" and ");
-  const fight=foes.length?danger+" danger · "+enemies+(foes.some(f=>f.monster==="goblin-archer")?" including an archer":"")+
+  const archers=foes.filter(f=>f.monster==="goblin-archer").length;
+  const fight=foes.length?danger+" danger · "+enemies+(archers>1?" including "+archers+" archers":archers?" including an archer":"")+
     (surprise?", you strike first":"")+".":"Unguarded.";
+  const command=foes.some(f=>f.monster==="goblin-boss")?" The gate captain is on duty."+
+    (bows&&archers>1?" Extra archers stand down below 2 food or 3 morale.":""):"";
   const hint=mission==="assault"&&!surprise&&foes.length?
-    route==="tunnel"?" Ambush with 2 intelligence or no enemy scouts.":" You need 2 intelligence on this track to strike first.":"";
+    route==="tunnel"?" Ambush with 2 intelligence or once both scouts and captain stand down.":" You need 2 intelligence on this track to strike first.":"";
   const reclaim=mission==="patrol"&&s.blocked[route]?" "+patrolLimit(s.blocked[route]):
     route==="track"?" Control the track and lift any toll next month.":" Hold the tunnel against scout reinforcements.";
-  const alarm=s.scouts?" Surviving scouts can rally up to four guards for two months, even at a ruined gate.":"";
-  const scout=!s.community.alert&&foes.some(f=>f.post==="scouts")?" One point of route intelligence lets you bypass the scout.":"";
+  const alarm=s.scouts?(volunteers(s)?" Surviving scouts can rally residents at a ruined gate for two months.":
+    " Surviving scouts can sound the alarm, but no fresh volunteers are available."):"";
+  const scout=mission==="assault"&&!s.community.alert&&foes.some(f=>f.post==="scouts")?" One point of route intelligence lets you bypass the scout.":"";
   const effect=mission==="assault"?"Victory ends raids for good."+
-    (s.defences&&foes.length?" Defeat still breaks the stockade.":"")+alarm+scout+hint:
-    mission==="supply"?"Cut "+(route==="track"?"food and repairs":"reinforcements")+" for four months. Raiders still march."+reclaim:
+    (s.defences&&foes.length?" Defeat still breaks the stockade.":"")+command+alarm+scout+hint:
+    mission==="supply"?"Cut "+(route==="track"?"food deliveries and repairs":"migration and reinforcements")+" for four months. "+
+      (route==="track"?"Stored grain keeps archers on an intact wall. ":"Local training can continue. ")+"Raiders still march."+reclaim:
     (post==="raiders"?"Stop this raid. The settlement can send another.":
     s.raidIn<6?"Delay the next raid and learn the routes.":"Clear the scouts and learn the routes.")+reclaim;
   return fight+" Two months. "+effect;
@@ -110,6 +121,7 @@ export function forecast(s:Settlement,mission:Mission,route:Route):string{
 function settle(s:Settlement,outcome:"passage"|"taken"){
   s.status=outcome;
   s.raidIn=s.community.alert=0;
+  s.recovery.drill=s.recovery.relief=s.recovery.repair=0;
   standDown(s,"raiders");
   s.blocked={track:0,tunnel:0};
   for(const r of Object.values(s.community.routes))r.holder=outcome==="taken"?"guild":"shared";
@@ -182,7 +194,7 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
   }
   learn();
   if(mission==="assault"){
-    s.defences=0;
+    s.defences=s.recovery.repair=0;
     if(won){
       settle(s,"taken");
       events.push(s.leader+" surrendered the stockade. The survivors laid down their weapons.");
@@ -192,10 +204,10 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
         s.raidIn=Math.min(s.raidIn,3);
         // The alarm includes this tick and the next two planning windows.
         // Draw the relief watch from real residents, never from the raiders.
+        const relief=Math.min(4-s.guards,volunteers(s));
+        deploy(s,"guards",s.guards+relief);
+        if(relief)s.food--;
         s.community.alert=3;
-        const survivors=s.guards;
-        deploy(s,"guards",4);
-        const relief=s.guards-survivors;
         events.push("Surviving scouts warned the guards."+
           (relief?" "+relief+(relief===1?" resident":" residents")+" joined the watch.":"")+
           " For two months the scouts can reinforce any approach we don’t hold.");
@@ -205,7 +217,7 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
     events.push("The crew had to turn back. "+s.leader+" held the route.");
   }else if(mission==="supply"){
     s.blocked[route]=4;
-    s.food=Math.max(0,s.food-(route==="track"?3:1));
+    s.food=Math.max(0,s.food-1);
     events.push(routes[route]+" cut for four months. "+(route==="track"?
       "The carts cannot bring grain or repair timber.":"Reinforcements cannot get through."));
   }else if(post==="raiders"){
@@ -229,7 +241,11 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
 // Its survivors rejoin the residents on return, never adding to population.
 export function tickSettlement(s:Settlement):{events:string[];raid:boolean}{
   const events:string[]=[];
-  if(s.status!=="hostile")return {events,raid:false};
+  if(s.status!=="hostile"){
+    // Peace ends all military activity. Households still eat and age.
+    recover(s,false,events);
+    return {events,raid:false};
+  }
   const raid=--s.raidIn===0;
   if(raid){
     // While the raiding company occupies the surface watch, surviving
@@ -241,19 +257,10 @@ export function tickSettlement(s:Settlement):{events:string[];raid:boolean}{
     }
     standDown(s,"raiders");
     s.raidIn=s.food>=4&&s.morale>=4?4:6;
-    s.food=Math.max(0,s.food-1);
   }
-  s.food=Math.min(6,Math.max(0,s.food+(s.blocked.track?-1:1)));
-  if(s.food>=4)s.morale=Math.min(6,s.morale+1);
-  if(s.food<=1)s.morale=Math.max(0,s.morale-1);
-  if(s.food>=4&&s.morale>=4){
-    if(!s.blocked.tunnel)arrive(s);
-    if(!s.blocked.track&&!s.community.alert)s.defences=Math.min(3,s.defences+1);
-    deploy(s,"guards",Math.min(4,s.guards+1));
-    deploy(s,"scouts",Math.min(2,s.scouts+1));
-  }
+  recover(s,raid,events);
   if(s.raidIn===2&&!s.raiders){
-    deploy(s,"raiders",2);
+    if(s.food>=2)deploy(s,"raiders",Math.min(2,adults(s)-growth.reserve));
     if(!s.raiders)s.raidIn++;
   }
   if(s.community.alert&&--s.community.alert===0)events.push("The extra watch at the stockade has ended.");
@@ -269,7 +276,9 @@ export function tickSettlement(s:Settlement):{events:string[];raid:boolean}{
 
 export function validateSettlement(s:Settlement,seed?:number):void{
   validateCounts(s,seed);
+  if(!s.recovery)throw new Error("The Diggings need a recovery record.");
   validateCommunity(s,seed);
+  validateRecovery(s);
 }
 
 function validateCounts(s:LegacySettlement,seed?:number):void{

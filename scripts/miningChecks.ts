@@ -1,4 +1,4 @@
-/** M15.16–30. Play fresh mining camps using the built app and disposable profiles. */
+/** M15.16–35. Play fresh mining camps using the built app and disposable profiles. */
 import assert from "node:assert/strict";
 import {resolve,sep} from "node:path";
 import {chromium,type Browser,type Locator} from "playwright-core";
@@ -116,7 +116,19 @@ async function play(browser:Browser,width:number,height:number,reload:boolean){
     assert.match(await trial.locator('[data-route="track"]').innerText(),/Intelligence 1\/3/);
     assert.equal(await orders.count(),4);
     assert.match(await trial.locator(".trial-site").innerText(),/Raid this month/);
+    const recovery=trial.locator(".trial-recovery");
+    const beforePreview=await read();
+    await press(recovery.locator("summary"));
+    assert.match(await recovery.innerText(),/Food 2 → 0 of 6/);
+    assert.match(await recovery.innerText(),/Raid −1 before plunder/);
+    await fits("open recovery outlook");
+    await press(recovery.locator("summary"));
+    assert.ok(await read()===beforePreview,"Preview spent a turn");
     await send("second");
+    const second=page.getByLabel("Second crew mission");
+    await second.selectOption("assault");
+    assert.match(await trial.locator(".trial-crews").innerText(),/3 archers.*below 2 food/);
+    await second.selectOption("supply");
     await checkpoint(next,"second crew ready",true);
     const june=await settle("June","raid");
     assert.match(june.text,/Bracing/);
@@ -132,6 +144,13 @@ async function play(browser:Browser,width:number,height:number,reload:boolean){
     assert(july.mine.followed,"Expected a letter from the miner's relative");
     assert([may,june,july].some(report=>report.text.includes(february.mine.family.name)));
     await checkpoint(next,"both crews home",true);
+    await press(recovery.locator("summary"));
+    assert.match(await recovery.innerText(),/Three hungry months. A civilian will leave/);
+    await fits("shortage warning");
+    const august=await settle("August");
+    assert.match(august.text,/a resident left/);
+    assert.equal(august.mine.settlement.recovery.departed,1);
+    await checkpoint(next,"resident departure",true);
 
     // A ruined gate can still be defended. Try both crews and let the
     // resulting raid through, then reconcile the first toll with its quote.
