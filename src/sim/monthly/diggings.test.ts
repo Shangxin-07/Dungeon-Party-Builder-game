@@ -1,6 +1,7 @@
 import {expect,it} from "vitest";
 import {ix} from "../../ui/game";
 import {engage,forecast,newSettlement,tickSettlement,validateSettlement,type Mission,type Settlement} from "./diggings";
+import {census} from "./community";
 import {makeCamp,openHall} from "./miners";
 
 function guild(){
@@ -39,7 +40,8 @@ it("compares four interventions from the same May checkpoint with a year of inac
   expect(branch()).toEqual(["hostile",40,[2,6,10]]);
   expect(branch("patrol")).toEqual(["hostile",38,[6,10]]);
   expect(branch("supply")).toEqual(["hostile",27,[2,8]]);
-  expect(branch("assault")).toEqual(["taken",24,[]]);
+  // The fifth defender is a scout drawn from the same settlement.
+  expect(branch("assault")).toEqual(["taken",23,[]]);
   expect(branch("negotiate")).toEqual(["passage",28,[]]);
   expect(town).toEqual(before);
 });
@@ -111,8 +113,8 @@ it("applies actual combat losses on a failed assault while scouts survive to war
   expect(crew.map(h=>h.id)).toContain(result.injured);
   expect(result.events.join(" ")).toMatch(/Goblin gate captain.*Goblin Archer.*ruined stockade.*scouts warned/);
   expect(s).toMatchObject({defences:0,scouts:2,status:"hostile"});
-  expect(s.population).toBe(24+s.guards);
-  expect(forecast(s,"assault","track")).toContain("Low danger");
+  expect(s.population).toBe(28-s.community.groups.guards.lost);
+  expect(forecast(s,"assault","track")).toContain("4 guards and 2 scouts");
   expect(town).toEqual(before);
   const reloaded:Settlement=JSON.parse(JSON.stringify(s));
   expect(tickSettlement(s)).toEqual(tickSettlement(reloaded));
@@ -141,10 +143,11 @@ it("bounds growth and never deploys the same goblin twice even when only the lea
   for(let i=0;i<10;i++)year(s);
   expect(s.population).toBe(40);
   Object.assign(s,{population:3,guards:0,scouts:0,raiders:2,food:0,morale:0});
+  s.community=census(s,4);
   engage(ix,town,s,town.roster.slice(0,2),"patrol","track");
   expect(s.population).toBe(1);
   for(let i=0;i<120;i++){
-    if(i%4===0)s.blocked.track=4;
+    if(i%4===0){s.blocked.track=4;s.community.routes.track.holder="guild";}
     expect(tickSettlement(s).raid).toBe(false);
     validateSettlement(s);
     expect(s.population).toBe(1);

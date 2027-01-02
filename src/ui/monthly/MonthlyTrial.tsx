@@ -3,6 +3,7 @@ import {GAME_VERSION} from "../../version";
 import {answerMonth,assign,available,duties,type Duty,type MonthlyGame,type MonthReport,newMonthly,
   nextMonth,planMonth,quote,resumeMonth,scene,stocks,terms,trialDates} from "../../sim/monthly/turn";
 import {newMining,sites} from "../../sim/monthly/camp";
+import {roadToll} from "../../sim/monthly/diggings";
 import {MiningOrders,RaidAdvice} from "./Mining";
 import {decodeMonth,encodeMonth} from "../../sim/monthly/save";
 import {monthClock,shiftMonth} from "../../sim/town/monthClock";
@@ -188,6 +189,7 @@ function Planning({g,apply}:Active){
         <div>Reserved wages −{q.wages} gold</div>
         {!!q.rations&&<div>Departures −{q.rations} provisions</div>}
         <p><strong>{q.spare} gold left for emergencies</strong></p>
+        {!!q.toll&&<p className="trial-toll">Cart track toll · {q.balance+q.toll} gold due for town work − {q.toll} gold in tolls = {q.balance} gold at close. Retake the track to lift the toll next month.</p>}
         <div>Due at month’s end</div>
         <div>{supply({gold:q.balance,food:q.harvest,timber:q.wood})}</div>
         {q.sent&&<p>{duties[q.sent]} will descend this month and return on {dateLabel(shiftMonth(clock).through)}.</p>}
@@ -199,7 +201,7 @@ function Planning({g,apply}:Active){
       <section><h2>Terms of service</h2>
         {t.camp?<p>Miners draw no wages until the Hall opens. Work the seam for 5 gold now and 5 at close, gather 4 provisions, or cut 2 timber. A paused project keeps its paid shifts.</p>:<>
         {g.mine&&<p>The winch takes one fresh crew per month. Each pair takes 4 provisions and returns at the end of the second month. Keep two people at home. The injured take light duties for one month.</p>}
-        <p>Each hero at home earns {terms.wage} gold. Town work brings in {terms.advance} gold now and {terms.balance} at month’s end. Gather {terms.harvest} provisions, cut {terms.wood} timber or post a guard to stop a raid.</p>
+        <p>Each hero at home earns {terms.wage} gold. Town work brings in {terms.advance} gold now and {terms.balance} at month’s end{g.mine&&" before tolls"}. Gather {terms.harvest} provisions, cut {terms.wood} timber or post a guard to stop a raid.</p>
         <p>Two escorts take {terms.rations} provisions for two months away. They earn shares of the {terms.fee} gold return fee in place of wages.</p></>}
         {!!dates.length&&<><h2>On the calendar</h2><Entries rows={dates}/></>}
       </section>
@@ -221,9 +223,14 @@ function Interruption({g,apply}:Active){
       <blockquote>“{a.words}”</blockquote>
       <p>{p.incident.kind!=="raid"?signed(a.morale)+" morale · "+a.cover+" gold spent on cover":
         a.brace?a.brace+" timber used":a.lost+" provisions lost"}</p>
+      {p.breachRisk&&<p>{a.brace?"The cart track is safe this month.":
+        "The goblins took the cart track. From next month they’ll collect "+roadToll+" gold per town job."}</p>}
       <button className="btn btn-main" onClick={()=>apply(()=>resumeMonth(ix,g))}>Resume month</button>
     </>:<>
-      {g.mine?.settlement&&p.incident.kind==="raid"&&<p>{g.mine.settlement.leader}’s raiders are at the Palisade. {Math.min(terms.loss,t.folk.food)} provisions at risk. Crews due home this month are still away.</p>}
+      {g.mine?.settlement&&p.incident.kind==="raid"&&<>
+        <p>{g.mine.settlement.leader}’s raiders ({g.mine.settlement.community.groups.raiders.name}) are at the Palisade. {Math.min(terms.loss,t.folk.food)} provisions at risk. Crews due home this month are still away.</p>
+        {p.breachRisk&&<p className="trial-danger">Without bracing, the goblins will take the cart track and charge {roadToll} gold per town job from next month.</p>}
+      </>}
       <p>{t.gold-p.wages} gold available after reserving {p.wages} for wages. Work balances and returning crews arrive at month’s end.</p>
       {block&&<p role="alert">{block}</p>}
       <div className="trial-row"><button className="btn btn-main" disabled={!!block} onClick={()=>apply(()=>answerMonth(ix,g,true))}>{yes}</button>
@@ -237,7 +244,9 @@ function Report({g,r}:{g:MonthlyGame;r:MonthReport}){
     <div className="trial-account">
       <strong>Opening</strong><span>{supply(r.opening)}</span>
       {r.build&&!!r.build.workers&&<><span>{sites[r.build.site].name}</span><span>−{r.build.gold} gold · −{r.build.timber} timber</span></>}
-      <span>{r.build?"Mining":"Town work"}</span><span>+{r.advance} advance · +{r.balance} balance</span>
+      {r.toll?<><span>Town work</span><span>+{r.advance} advance · +{r.balance+r.toll} before toll</span>
+        <span>Cart track toll</span><span className="trial-toll">−{r.toll} gold · {r.balance} balance paid</span></>:
+        <><span>{r.build?"Mining":"Town work"}</span><span>+{r.advance} advance · +{r.balance} balance</span></>}
       <span>Wages</span><span>−{r.wages} gold</span>
       <span>Gathered</span><span>+{r.harvest} provisions · +{r.wood} timber</span>
       {!!r.rations&&<><span>Departure</span><span>−{r.rations} provisions</span></>}

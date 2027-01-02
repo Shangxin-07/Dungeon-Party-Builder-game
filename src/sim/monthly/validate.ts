@@ -49,7 +49,9 @@ export function validateMonth(g:MonthlyGame):void{
       check(b.build===undefined&&!Object.values(o).includes("build"));
       if(b.sent!==undefined)check(g.mine&&teams.includes(b.sent)&&Object.values(o).filter(d=>d===b.sent).length===2);
     }
-    const {crew,...prices}=rates(o,departing,camp,b.sent);
+    const {crew,...prices}=rates(o,departing,camp,b.sent,b.toll!==undefined);
+    check(b.toll===undefined||g.mine&&!camp&&prices.toll===b.toll);
+    check(b.breachRisk===undefined||g.mine&&!camp&&b.breachRisk===true&&!Object.values(o).includes("guard"));
     check(clock.dayOfMonth===1&&sound(b.opening)&&(crew.length===0||crew.length===2));
     check(Object.entries(prices).every(([key,n])=>b[key as keyof typeof prices]===n));
     check(b.opening.gold+b.advance>=b.wages+(b.build?.gold??0)&&b.rations<=b.opening.food);
@@ -81,6 +83,11 @@ export function validateMonth(g:MonthlyGame):void{
     if(g.mine&&t.camp)check(kind==="family"&&clock.monthIndex===1&&day===clock.firstDay+9&&
       who===g.mine.family.who&&variant===g.mine.family.variant&&p.build?.progress===g.mine.progress&&p.build?.site===(t.buildings.palisade?"guild-hall":"palisade"));
     else check((kind==="personal"||kind==="raid"&&!Object.values(orders).includes("guard"))&&count(variant)&&variant<6);
+    if(p.breachRisk){
+      const s=g.mine!.settlement!;
+      check(kind==="raid"&&s.status==="hostile"&&!s.blocked.track&&
+        (s.community.routes.track.holder==="goblins")===(p.answer?.accepted===false));
+    }
     const a=p.answer,story=scene(g);
     const entry=t.records[who]?.diary?.[0];
     // A missing answer must not reopen a decision already recorded, even
