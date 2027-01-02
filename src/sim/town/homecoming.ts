@@ -51,7 +51,7 @@ import { news, book, roll, listWords, gearOf, addMaterials } from "./internal";
 import type { HaulItem } from "../loot";
 import { cancelRescue } from "./parties";
 import { bringHome } from "./haul";
-import { payShares } from "./pay";
+import { payShares, removeLostHero, restoreShares } from "./pay";
 import { recordSightings } from "./fog";
 import { restHero, tripInjury } from "./wounds";
 import { dayInTown, quitters, guildFeels } from "./days";
@@ -84,14 +84,16 @@ export function heroKills(
 export function returnHero(t: TownState, h: Hero): void {
   resolveLoss(t,h.id,"Returned");
   const i = t.roster.findIndex((x) => x.id === h.id);
+  const returned = structuredClone(h);
+  restoreShares(t, returned, t.roster[i]);
   if (i >= 0) {
     // The expedition snapshot predates any news of friends lost or raised in town.
     const {memories,roots}=t.roster[i]!;
-    t.roster[i] = structuredClone(h);
-    if(memories)t.roster[i]!.memories=memories;
-    if(roots)t.roster[i]!.roots=roots;
+    if(memories)returned.memories=memories;
+    if(roots)returned.roots=roots;
+    t.roster[i] = returned;
   }
-  else t.roster.push(structuredClone(h));
+  else t.roster.push(returned);
   t.memorial = t.memorial.filter((m) => !(m.heroId === h.id && m.fate === "lost"));
   t.records[h.id] ??= newRecord(t.day);
 }
@@ -254,7 +256,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
     t.records[after.id] = rec;
     if (after.condition !== "dead") continue;
     fallen++;
-    t.roster = t.roster.filter((h) => h.id !== after.id);
+    removeLostHero(t, after.id);
     remember(t, {
       surname: after.surname, alignment: after.alignment, party: o.name,
       heroId: after.id, portraitAge:portraitLife(t,after)?.age,identity:after.identity,portraitVariant:after.portraitVariant,
@@ -345,7 +347,7 @@ export function homecoming(ix: Index, t: TownState, o: Outing): void {
   // Deserters who never made it home are lost (M7.05).
   const strays = (result.deserters ?? []).filter((d) => !d.home);
   for (const d of strays) {
-    t.roster = t.roster.filter((h) => h.id !== d.id);
+    removeLostHero(t, d.id);
     remember(t, {
       surname: d.hero.surname, alignment: d.hero.alignment, party: o.name,
       heroId: d.id, portraitAge:portraitLife(t,d.hero)?.age,identity:d.hero.identity,portraitVariant:d.hero.portraitVariant,

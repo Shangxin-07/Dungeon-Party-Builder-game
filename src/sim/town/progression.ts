@@ -1,4 +1,4 @@
-import {chapterDays,type AfterStone} from "./afterStone";
+import {chapterDays,endeavour,type AfterStone} from "./afterStone";
 import type { Index } from "../library";
 import { knownMonsters, monsterTier, monsterNeeds } from "../research";
 import { shardPlace, stoneOf } from "../shards";
@@ -111,6 +111,10 @@ export function storyStep(ix: Index, t: TownState): StoryStep {
     const way = heartWay(t,heart);
     const c=t.afterStone;
     if(c?.finish&&!c.legacy)return {goal:"Choose a permanent legacy",text:"Compare both legacies in the Pit when you’re ready.",fold:"hearthstone"};
+    if(c?.endeavour&&!c.endeavour.finish){
+      const goal=endeavour(c.way);
+      return {goal:goal.title,text:c.endeavour.credit+" / "+goal.target+" "+goal.unit+" · "+goal.text,fold:"hearthstone"};
+    }
     if(c)return {goal:c.way==="mended"?"The Long Peace":"The Kiln watch",
       text:c.finish?c.entries.at(-1)!.text:"Day "+(t.day-c.start+1)+" of 42 · "+(c.way==="mended"?"Review family visits and pensions.":watchProgress(c,t.day)),fold:"foremans-pages"};
     return way ? { goal:way.ending.title, text:way.ending.text+" An optional 42-night chapter is available in the Pit.", fold:"foremans-pages" }

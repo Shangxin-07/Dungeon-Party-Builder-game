@@ -31,6 +31,7 @@ export type AfterStone={
   legacy?:LegacyId;
   green?:number;
   charter?:boolean;
+  endeavour?:{start:number;credit:number;finish?:number};
 };
 
 export const chapterTitle=(way:string)=>way==="bound"?"The Kiln watch":"The Long Peace";
@@ -123,13 +124,63 @@ export function chapterAction(ix:Index,town:TownState,choice:ChapterAction){
   return t;
 }
 
+// A legacy stands on its own. Only count nights after the player opts in.
+export function endeavour(way:AfterStone["way"]){
+  return way==="mended"?{
+    title:"A living from the town",target:14,unit:"working days",
+    text:"Have a household business fill an order on 14 different days. Staff one in Accounts. A missed day costs no progress.",
+    ending:"The last order came with a note. ‘Keep your boots by the fire tonight. There’s work again tomorrow.’"
+  }:{
+    title:"The relief watch",target:28,unit:"secure nights",
+    text:"Hold gate 9 shut or on Trickle, undamaged and below 70% strain, for 28 nights in total. Repairs and patrols can buy the next watch time.",
+    ending:"The new keepers chalked the last mark on the gate. For the first time in weeks the old watch ate supper together."
+  };
+}
+
+export function beginEndeavour(town:TownState){
+  const c=town.afterStone;
+  if(town.closed||!c?.finish||!c.legacy||c.endeavour)
+    throw new TownError("Choose a legacy before beginning a new undertaking. Each can be taken once.");
+  const t=edit(town);
+  t.afterStone!.endeavour={start:t.day,credit:0};
+  return t;
+}
+
+export function validEndeavour(c:AfterStone,day:number){
+  const e=c.endeavour;
+  if(e===undefined)return true;
+  const target=endeavour(c.way).target;
+  return !!e&&!!c.legacy&&!!c.finish&&Number.isSafeInteger(e.start)&&e.start>=c.finish&&
+    Number.isSafeInteger(e.credit)&&e.credit>=0&&e.credit<=target&&
+    e.start+e.credit<=(e.finish??day)&&
+    (e.credit===target?Number.isSafeInteger(e.finish)&&e.finish!<=day:e.finish===undefined);
+}
+
+function gateSecure(ix:Index,t:TownState){
+  const gate=t.dungeon.stones[9];
+  return !!gate&&!gate.damaged&&gate.setting!=="open"&&gate.strain<gatewayLimit(ix,gate)*.7;
+}
+
 // Called once each morning, after that night's gateway pressure and arrivals.
 export function chapterMorning(ix:Index,t:TownState){
   const c=t.afterStone;
-  if(!c||c.finish)return;
+  if(!c)return;
+  if(c.finish){
+    const e=c.endeavour;
+    if(!e||e.finish||e.start>=t.day)return;
+    const earned=c.way==="bound"?gateSecure(ix,t):
+      t.businesses?.some(b=>b.last?.day===t.day-1);
+    if(earned){
+      const goal=endeavour(c.way);
+      if(++e.credit===goal.target){
+        e.finish=t.day;
+        entry(t,goal.title+" · "+goal.ending);
+      }
+    }
+    return;
+  }
   const elapsed=t.day-c.start;
-  const gate=t.dungeon.stones[9];
-  if(c.way==="bound"&&gate&&!gate.damaged&&gate.setting!=="open"&&gate.strain<gatewayLimit(ix,gate)*.7)c.secure++;
+  if(c.way==="bound"&&gateSecure(ix,t))c.secure++;
   if(elapsed>=chapterDays){
     c.finish=t.day;
     if(c.way==="bound"){

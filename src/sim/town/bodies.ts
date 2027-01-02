@@ -25,6 +25,7 @@ import { type LostSite, type Memorial, type TownState, TownError, newRecord } fr
 import { effects, rosterSize, maxHp, materialsShort, materialWords } from "./read";
 import { news, book, edit, useMaterials } from "./internal";
 import { guildFeels } from "./days";
+import { restoreShares } from "./pay";
 
 /** A body taken from where it lies, for the town's lists. */
 export function newBody(t: TownState, h: Hero, day: number, floor: number): Body {
@@ -111,6 +112,7 @@ export function resurrect(ix: Index, town: TownState, bodyId: string, vigil=fals
   book(t, "temple", -terms.gold-(vigil?500:0));
   useMaterials(t, terms.materials);
   const h = structuredClone(b.hero);
+  restoreShares(t, h);
   const passed=t.records[h.id]?.bequest;
   if(t.records[h.id]?.received?.heir)delete h.inherited;
   if(passed?.heir && h.legacy)delete h.legacy.relic;

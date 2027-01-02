@@ -1,4 +1,5 @@
 import {datedDay} from "../../sim/town/year";
+import {openings,type Opening} from "../../sim/town/openings";
 /**
  * The save slots, shown in the menu's Save and Load sections (M9.23; before
  * that a panel under Books). Save: copy this guild into another slot or to a
@@ -24,6 +25,7 @@ import { freshTown } from "./TownGame";
 
 const about = (t: TownState) =>
   (t.closed === "defeat" ? "Defeated · " : t.closed ? "Retired · " : "") +
+  (t.opening ? openings[t.opening].title+" · " : "") +
   `${datedDay(t.day)}, ${t.gold} gold, ${t.roster.length} heroes` +
   (t.memorial.length ? `, ${t.memorial.length} fallen` : "");
 
@@ -46,6 +48,7 @@ export function Saves({
 }) {
   // Bumped after writing or clearing a slot, so the list reads them again.
   const [tick, setTick] = useState(0);
+  const [opening,selectOpening] = useState<Opening>("camp");
   const [capacity,setCapacity]=useState<StorageEstimate>();
   useEffect(()=>{
     if(indexed())navigator.storage?.estimate?.().then(setCapacity).catch(()=>{});
@@ -119,6 +122,15 @@ export function Saves({
         <button type="button" className="btn btn-main" onClick={()=>downloadSave(town)}>Save to a file</button>
         {notice&&<div role="status">{notice}</div>}
       </section>
+      {mode==="load"&&<div className="menu-row">
+        <label>Campaign opening{" "}
+          <select value={opening} onChange={e=>selectOpening(e.target.value as Opening)} aria-describedby="opening-detail">
+            {Object.entries(openings).map(([key,o])=><option key={key} value={key}>{o.title}</option>)}
+          </select>
+        </label>
+        <p id="opening-detail" className="small" aria-live="polite">{openings[opening].text}</p>
+        <small className="muted">Applies only when starting in an empty slot or confirming Start over. Play keeps the saved guild.</small>
+      </div>}
       <ul className="slots">
         {slots.map(({ n, s, info, size:storedSize, projected, raw }) => {
           // The old slot becomes a recovery point. Budget for the whole copy.
@@ -197,9 +209,9 @@ export function Saves({
                   <button
                     type="button"
                     className="btn"
-                    onClick={() => {if(unchanged(n))onSwitch(n, info?.town ?? freshTown());}}
+                    onClick={() => {if(unchanged(n))onSwitch(n, info?.town ?? freshTown(opening));}}
                   >
-                    {info ? info.town.closed ? "View record" : "Play" : "Start a guild here"}
+                    {info ? info.town.closed ? "View record" : "Play" : opening==="camp" ? "Start a guild here" : "Start "+openings[opening].title}
                   </button>
                 ) : null}
                 {t && mode === "load" ? (
@@ -214,12 +226,12 @@ export function Saves({
                         );
                       if (
                         await askConfirm({
-                          message: `Start over in slot ${n}? This replaces the current guild.`,
+                          message: `Start over in slot ${n} with ${openings[opening].title}? This replaces the current guild.`,
                           ok: "Start over",
                           danger: true,
                         })
                       ) {
-                        if(unchanged(n))onSwitch(n, freshTown(),"Before restart");
+                        if(unchanged(n))onSwitch(n, freshTown(opening),"Before restart");
                       }
                     }}
                   >

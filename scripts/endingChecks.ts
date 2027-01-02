@@ -142,6 +142,8 @@ export async function endingChecks(page:Page,load:(raw:string)=>Promise<void>){
     await confirm.getByText("Fund project",{exact:true}).tap();
     await panel.getByText("Town green · 1/3",{exact:true}).waitFor();
     assert(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await panel.getByRole("button",{name:mend?/Begin A living from the town/:/Begin The relief watch/}).press("Enter");
+    await panel.getByText(mend?/0 \/ 14 working days/:/0 \/ 28 secure nights/).waitFor();
     console.log("Endings and archive passed",width,name);
   }
 }

@@ -97,6 +97,7 @@ function recollection(v:Village,a:Dispatch){
   if(a.local)return taskResult(v,a.local,a.names);
   const {keeper,neighbour}=villageVoices(v);
   const crew=listWords(a.names);
+  if(a.adventure)return neighbour+" remembers when "+crew+" returned from "+a.place+". "+a.outcome;
   if(a.team?.kind==="rescue")return keeper+" remembers how "+crew+" brought "+a.team.scout+" home from "+a.place+".";
   if(a.team)return neighbour+" credits "+crew+" and "+a.team.scout+" for exploring "+a.place+" together.";
   switch(a.job){

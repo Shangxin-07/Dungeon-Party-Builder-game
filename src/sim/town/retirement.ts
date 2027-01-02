@@ -32,6 +32,7 @@ export function incumbent(t:TownState,role:Career){
 export function careerBlock(t:TownState,id:string,role:Career){
   if(!careers.includes(role))return "Unknown career";
   if(role==="At home")return;
+  if(t.masters?.at(-1)?.id===id)return "The guild master must pass the seal before taking another job.";
   if(role==="School instructor"&&t.afterStone?.legacy!=="school")return "Needs the veterans’ school legacy";
   if(role==="Shopkeeper"&&!t.records[id]?.ambitions?.goals.business?.done)return "Finish Learn to run a shop";
   if(role==="Regional representative"&&!t.afterStone?.finish)return "Finish the Emberstone epilogue";

@@ -11,9 +11,28 @@ import {credit} from "./settlement";
 import type { Hero } from "../hero";
 import type { Index } from "../library";
 import { applyMorale } from "../morale";
-import type { TownState } from "./state";
+import { newRecord, type TownState } from "./state";
 import { awaySet, retainer, shareUnits } from "./read";
 import { book, listWords, news } from "./internal";
+
+/** Payroll runs while an expedition is away. Remember the live balance
+ * before taking a missing or fallen hero off the books. A later report
+ * may arrive after the guild has already given them up for lost. */
+export function removeLostHero(t: TownState, id: string): void {
+  const live = t.roster.find(h => h.id === id);
+  if (!live) return;
+  (t.records[id] ??= newRecord(t.day)).owedWhenLost = live.owed ?? 0;
+  t.roster = t.roster.filter(h => h.id !== id);
+}
+
+/** Apply to a fresh roster copy, never to an expedition snapshot. Older
+ * saves without a live or recorded balance retain the snapshot's debt. */
+export function restoreShares(t: TownState, h: Hero, live?: Hero): void {
+  const record = t.records[h.id];
+  if (live) h.owed = live.owed;
+  else if (record?.owedWhenLost !== undefined) h.owed = record.owedWhenLost || undefined;
+  if (record) delete record.owedWhenLost;
+}
 
 /**
  * Split a party's take between `who` by their shares (content/town.ts

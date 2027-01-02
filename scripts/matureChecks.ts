@@ -31,6 +31,26 @@ export async function matureChecks(page:Page,load:(raw:string)=>Promise<void>,fi
         }
       }
     }
+    if(town.masters?.length&&town.overland?.discoveries?.length){
+      const start=performance.now();
+      await nav.getByText("Journal",{exact:true}).press("Enter");
+      await page.locator("#destination-tools").getByText("Records",{exact:true}).press("Enter");
+      const records=page.locator("#guild-records:focus");
+      await records.waitFor();
+      for(const id of ["guild-chronicle","guild-museum","guild-families"]){
+        const box=page.locator("#"+id);
+        if(!await box.evaluate(el=>(el as HTMLDetailsElement).open))
+          await box.locator(":scope > summary").press("Enter");
+      }
+      await page.locator("#guild-chronicle input").fill("passed the guild seal");
+      await page.locator("#guild-chronicle").getByText(/passed the guild seal/).first().waitFor();
+      const last=town.overland.discoveries.at(-1);
+      await page.locator("#guild-museum summary").filter({hasText:last.place}).first().waitFor();
+      await page.locator("#guild-families select").waitFor();
+      assert(await page.locator("#guild-records").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+      await fits("Mature records "+width);
+      console.log("Records",width,"open and search ms",Math.round(performance.now()-start));
+    }
     if(width===1366){
       await page.emulateMedia({forcedColors:"active",reducedMotion:"reduce"});
       await page.evaluate(()=>{document.documentElement.style.fontSize="200%"});

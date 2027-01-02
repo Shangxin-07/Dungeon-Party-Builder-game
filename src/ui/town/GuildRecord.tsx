@@ -1,3 +1,6 @@
+import {GuildArchives} from "./GuildArchives";
+import {GuildMaster} from "./GuildMaster";
+import {office} from "../../sim/town/guildMaster";
 import {guildRescuePlan} from "../../sim/town/guildRescue";
 import {conditions,tradeDates} from "../../sim/town/weather";
 import {customs,opening,personalDates,setCustom,upcoming} from "../../sim/town/calendar";
@@ -17,6 +20,7 @@ import type { Act } from "./shared";
 const HISTORY = "dpb-guild-history";
 function record(t: TownState) {
   const c = t.career;
+  const master=t.masters?.at(-1);
   const chapters=earnedEndings(t);
   const last=chapters.at(-1);
   const voices=last&&t.endings?.[last.id]?.roll.flatMap(h=>h.words?[{name:h.name,words:h.words}]:[]);
@@ -33,16 +37,18 @@ function record(t: TownState) {
     heroes: t.roster.length, wall:t.wallRecord,
     deepest: Math.max(0, ...Object.values(t.records).map(r => r.deepest),
       ...t.memorial.map(m => m.record.deepest)),
-    service:t.settlement?.retired.map(({hero,role,day,changes,farewell,reply,gift,guest})=>({
-      id:hero.id,name:hero.name,role,day:changes?.at(-1)?.day??day,farewell,reply,gift,guest:guest?.name,trips:t.records[hero.id]?.trips??0,
-      kills:t.records[hero.id]?.kills??0,deepest:t.records[hero.id]?.deepest??0
-    })),
+    service:t.settlement?.retired.map(r=>{
+      const {hero,farewell,reply,gift,guest}=r;
+      return {id:hero.id,name:hero.name,...office(t,r),farewell,reply,gift,guest:guest?.name,
+        trips:t.records[hero.id]?.trips??0,kills:t.records[hero.id]?.kills??0,deepest:t.records[hero.id]?.deepest??0};
+    }),
     dismissed:Object.values(t.records).flatMap(r=>r.dismissedHero?[r.dismissedHero]:[]),
     fallen: t.memorial.map(m => m.name + " · " + (m.fate === "lost" ? "lost" : "died") +
       (m.cause === "raid" ? " defending town" : m.fate === "lost" ? "" : " on floor " + m.floor) + " · day " + m.day),
     events,
     // Keep a compact closing page even after the original slot is reused.
     closing:t.closed?{
+      successor:master?.ending?master.name:undefined,
       shift:t.firstShift?.map(h=>h.name),
       voices,
       history:townHistory(t).map(e=>({day:e.day,text:e.text})),
@@ -70,6 +76,7 @@ function Summary({ entry: e }: { entry: Entry }) {
       {e.raids !== undefined && <span>Repelled in town / attacks past the wall <strong>{e.repelled}/{e.raids}</strong></span>}
     </div>
     {e.closing&&<div className="closing-book">
+      {e.closing.successor&&<p><strong>The seal passed to {e.closing.successor}.</strong> This campaign ends here. The guild carries on.</p>}
       {!!e.closing.shift?.length&&<p><strong>First shift</strong> · {e.closing.shift.join(", ")}</p>}
       {e.closing.voices?.map((v,i)=><blockquote key={i}>{v.name} · “{v.words}”</blockquote>)}
       {!!e.closing.history.length&&<details><summary>Town history ({e.closing.history.length})</summary>
@@ -163,29 +170,39 @@ export function Calendar({town,act}:{town:TownState;act:Act}){
 export function GuildRecord({ town, act, onNew }: { town: TownState; act: Act; onNew?: () => void }) {
   const [failed, setFailed] = useState(false);
   const crisis = insolvency(ix, town);
+  const passed=town.masters?.at(-1)?.ending;
   const end = async () => {
     if (!await askConfirm({
       message: "Close this guild permanently? Its record stays in this slot. You can save a playable copy in another slot first.",
       ok: crisis ? "Confirm defeat" : "Confirm retirement", cancel: "Keep playing", danger: true,
     })) return;
-    const final = closeGuild(ix,town);
-    setFailed(!writeStoredJson(HISTORY, [record(final), ...archive()].slice(0,20)));
-    act(() => final);
+    saveEnding(t=>closeGuild(ix,t));
+  };
+  const saveEnding:Act=f=>{
+    act(t=>{
+      const final=f(t);
+      if(final.closed)setFailed(!writeStoredJson(HISTORY, [record(final), ...archive()].slice(0,20)));
+      return final;
+    });
   };
   const history = archive();
   return <section className="panel guild-record">
     <h2>{town.closed === "defeat" ? "Defeat · The guild falls silent" :
-      town.closed ? "Retired · The guild closes its doors" : "Guild record"}</h2>
-    {town.closed && <p>{town.closed === "defeat" ?
+      passed?"Retired · The guild carries on":town.closed ? "Retired · The guild closes its doors" : "Guild record"}</h2>
+    {town.closed&&!passed && <p>{town.closed === "defeat" ?
       "No adventurers remained and the treasury and stores could not cover another hire." :
       "You chose to end the guild’s watch over the pit. The clerk has put the last page away with the first."}</p>}
     {!town.camp&&<Calendar town={town} act={act}/>}
+    {!town.camp&&<>
+      <GuildArchives town={town}/>
+      <GuildMaster town={town} act={saveEnding}/>
+    </>}
     <EndingArchive town={town}/>
     <Summary entry={record(town)} />
     {town.closed ? <>
       {onNew && <button className="btn btn-main" onClick={onNew}>Start a guild in an empty slot</button>}
       <p className="muted small">Full ending pages stay in this save. Use Menu → Load to change slots. Menu → Save lets you keep a file of this run.</p>
-    </> : town.outings.length ? <p>Resolve outstanding expeditions before retiring.</p> :
+    </> : town.outings.length||town.overland?.active.length ? <p>Resolve outstanding expeditions before retiring.</p> :
       <button className="btn" onClick={end}>{crisis ? "Accept defeat" : "Retire this guild"}</button>}
     {failed && <p role="alert">History could not be stored. Download a copy from Menu → Save.</p>}
     {!!history.length && <details><summary>Guild history · {history.length} in this browser</summary>
