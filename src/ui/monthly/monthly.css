@@ -56,7 +56,7 @@
 .trial-site {display:flex;align-items:center;gap:18px}
 .trial-site>* {min-width:0}
 .trial-site h2 {margin:6px 0}
-.trial-site .trial-danger {margin:10px 0;padding-left:10px;border-left:3px solid var(--danger);color:var(--danger)}
+.monthly-trial .trial-danger {padding-left:10px;border-left:3px solid var(--danger);color:var(--danger)}
 .trial-danger strong {color:var(--danger)}
 .trial-crews section {margin:0;align-self:stretch}
 .trial-pickers {display:flex;gap:8px;flex-wrap:wrap}
@@ -68,3 +68,28 @@
 }
 .trial-crews .first-descent {color:var(--brass);margin-top:8px}
 .monthly-trial .trial-guide {margin-bottom:0;padding:8px 12px;border-left:3px solid var(--brass);background:var(--slate-lit)}
+
+.trial-site.trial-settlement {display:block}
+.trial-banner {display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,42%);align-items:center;gap:14px}
+.trial-watch {border-inline-start:3px solid var(--brass);padding-inline-start:10px}
+.trial-territory {
+  display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;
+  padding-top:14px;margin-top:14px;border-top:1px solid #425568;
+}
+.trial-territory>* {min-width:0}
+.trial-groups {margin:8px 0;padding:0;list-style:none}
+.trial-groups li {display:flex;align-items:baseline;justify-content:space-between;gap:0 10px;flex-wrap:wrap;padding:5px 0}
+.trial-groups li+li {border-top:1px solid #425568}
+.trial-routes {display:grid;gap:8px;align-content:start}
+.trial-routes>div {padding:8px 12px;background:var(--keyline);border-inline-start:3px solid var(--brass)}
+.trial-routes .trial-row {gap:0 10px}
+.trial-routes [data-holder=goblins] {border-color:var(--danger)}
+.trial-routes [data-holder=goblins] b,.monthly-trial .trial-toll {color:var(--danger)}
+.trial-routes :is([data-holder=guild],[data-holder=shared]) {border-color:var(--safe)}
+.trial-routes :is([data-holder=guild],[data-holder=shared]) b {color:var(--safe)}
+.monthly-trial .trial-settlement .trial-guide {max-width:none}
+@media(max-width:760px) {
+  .trial-banner {grid-template-columns:auto minmax(0,1fr);gap:10px}
+  .trial-banner>:last-child {grid-column:1/-1}
+  .trial-territory {grid-template-columns:1fr}
+}

@@ -1,3 +1,4 @@
+import {arrive,casualty,census,deploy,posts,standDown,validateCommunity,type Community,type Post} from "./community";
 import floor from "../../content/floors/diggings";
 import {runCombat} from "../combat";
 import type {Hero} from "../hero";
@@ -11,7 +12,7 @@ export const rewards={patrol:16,supply:20,assault:36,negotiate:30};
 export const routes={track:"Cart track",tunnel:"Drain tunnel"};
 export type Mission=keyof typeof missions;
 export type Route=keyof typeof routes;
-export type Settlement={
+export type LegacySettlement={
   leader:string;status:"hostile"|"taken"|"passage";
   // Guards, scouts and raiders are deployments within the floor population.
   // The leader stays with the residents and never doubles as a combatant.
@@ -20,15 +21,23 @@ export type Settlement={
   blocked:Record<Route,number>;raidIn:number;
 };
 
+export type Settlement=LegacySettlement & {community:Community};
+export const roadToll=3;
+
 const leaders=["Vek Flinttooth","Nim Sixpence","Grish Blackwick","Kett Nine-Nails","Tib Coppercap","Rusk the Miller"];
-const spare=(s:Settlement)=>s.population-1-s.guards-s.scouts-s.raiders;
+const spare=(s:LegacySettlement)=>s.population-1-s.guards-s.scouts-s.raiders;
+
+export function upgradeSettlement(s:LegacySettlement,seed:number):Settlement{
+  validateCounts(s,seed);
+  return {...s,community:census(s,seed)};
+}
 
 export function newSettlement(seed:number):Settlement{
-  return {
+  return upgradeSettlement({
     leader:createRng(seed).pick(leaders),status:"hostile",
     population:floor.startPopulation,guards:4,scouts:2,raiders:2,
     food:4,morale:4,intelligence:0,defences:3,blocked:{track:0,tunnel:0},raidIn:2,
-  };
+  },seed);
 }
 
 export function unavailable(s:Settlement,mission:Mission,route:Route){
@@ -41,21 +50,34 @@ export function unavailable(s:Settlement,mission:Mission,route:Route){
 // gives the guild more leverage at the goblins' hidden door.
 const terms=(s:Settlement,r:Route)=>(r==="track"?16-2*s.intelligence:18-4*s.intelligence)-(s.morale<=2?2:0);
 
+type Defender={post:Post;id:number;monster:string};
+
+// Use the same deployment for the visible odds and for combat. A scout at
+// the gate is still one of the scouts. Never copy them into the guard roster.
 function opposition(s:Settlement,mission:Mission,r:Route){
-  const post:"guards"|"raiders"|"scouts"=mission==="assault"?"guards":mission==="patrol"&&s.raiders?"raiders":"scouts";
-  const foes:string[]=[];
+  const post=mission==="assault"?"guards":mission==="patrol"&&s.raiders?"raiders":"scouts";
+  const {groups,alert}=s.community,route=s.community.routes[r];
+  const foes:Defender[]=[];
+  const held=route.holder==="guild";
+  const add=(role:Post,n:number)=>{
+    for(const [i,id] of groups[role].members.slice(0,n).entries()){
+      const captain=role==="guards"&&!i&&(s.morale>=4||alert);
+      const archer=i===1||role==="scouts"&&post==="guards";
+      foes.push({post:role,id,monster:captain?"goblin-boss":archer?"goblin-archer":"goblin"});
+    }
+  };
   if(post==="guards"){
-    const count=Math.min(s.guards,1+s.defences);
-    if(count)foes.push(s.morale>=4?"goblin-boss":"goblin");
-    if(count>=2)foes.push("goblin-archer");
-    while(foes.length<count)foes.push("goblin");
-  }else{
-    if(s[post])foes.push("goblin");
-    if(s[post]===2)foes.push("goblin-archer");
-  }
-  const surprise=mission==="patrol"?r==="track":r==="tunnel"&&
-    (mission==="supply"||!s.scouts||s.intelligence>=2);
+    add("guards",alert&&!held?4:1+s.defences);
+    if(!held)add("scouts",alert?2:route.intel?0:1);
+  }else add(post,2);
+  const surprise=mission==="patrol"?r==="track":mission==="supply"?r==="tunnel":
+    route.intel>=2||r==="tunnel"&&(!s.scouts||s.intelligence>=2);
   return {post,foes,surprise};
+}
+
+function patrolLimit(turns:number){
+  return "Patrolling won’t extend the cut. Control becomes contested "+
+    (turns===1?"at the end of this month.":"when the route reopens.");
 }
 
 export function forecast(s:Settlement,mission:Mission,route:Route):string{
@@ -64,25 +86,37 @@ export function forecast(s:Settlement,mission:Mission,route:Route):string{
   if(mission==="negotiate")return "No combat. Two months. Best CHA "+terms(s,route)+
     "+ secures permanent passage."+(s.intelligence<3?" A refusal still earns intelligence.":"");
   const {post,foes,surprise}=opposition(s,mission,route);
-  const danger=foes.length>=3?"High":foes.length===2||foes.includes("goblin-boss")?"Moderate":"Low";
-  const enemies=foes.length===1?"1 "+post.slice(0,-1):foes.length+" "+post;
-  const fight=foes.length?danger+" danger · "+enemies+(foes.includes("goblin-archer")?" including an archer":"")+
+  const danger=foes.length>=3?"High":foes.length===2||foes.some(f=>f.monster==="goblin-boss")?"Moderate":"Low";
+  const enemies=posts.flatMap(role=>{
+    const n=foes.filter(f=>f.post===role).length;
+    return n?[n+" "+(n===1?role.slice(0,-1):role)]:[];
+  }).join(" and ");
+  const fight=foes.length?danger+" danger · "+enemies+(foes.some(f=>f.monster==="goblin-archer")?" including an archer":"")+
     (surprise?", you strike first":"")+".":"Unguarded.";
-  const hint=mission==="assault"&&route==="tunnel"&&!surprise&&foes.length?
-    " Ambush with 2 intelligence or no enemy scouts.":"";
+  const hint=mission==="assault"&&!surprise&&foes.length?
+    route==="tunnel"?" Ambush with 2 intelligence or no enemy scouts.":" You need 2 intelligence on this track to strike first.":"";
+  const reclaim=mission==="patrol"&&s.blocked[route]?" "+patrolLimit(s.blocked[route]):
+    route==="track"?" Control the track and lift any toll next month.":" Hold the tunnel against scout reinforcements.";
+  const alarm=s.scouts?" Surviving scouts can rally up to four guards for two months, even at a ruined gate.":"";
+  const scout=!s.community.alert&&foes.some(f=>f.post==="scouts")?" One point of route intelligence lets you bypass the scout.":"";
   const effect=mission==="assault"?"Victory ends raids for good."+
-    (s.defences&&foes.length?" Defeat still breaks the stockade.":"")+hint:
-    mission==="supply"?"Cut "+(route==="track"?"food and repairs":"reinforcements")+" for four months. Raiders still march.":
-    post==="raiders"?"Stop this raid. The settlement can send another.":
-    s.raidIn<6?"Delay the next raid and learn the routes.":"Clear the scouts and learn the routes.";
+    (s.defences&&foes.length?" Defeat still breaks the stockade.":"")+alarm+scout+hint:
+    mission==="supply"?"Cut "+(route==="track"?"food and repairs":"reinforcements")+" for four months. Raiders still march."+reclaim:
+    (post==="raiders"?"Stop this raid. The settlement can send another.":
+    s.raidIn<6?"Delay the next raid and learn the routes.":"Clear the scouts and learn the routes.")+reclaim;
   return fight+" Two months. "+effect;
 }
 
 function settle(s:Settlement,outcome:"passage"|"taken"){
   s.status=outcome;
-  s.raiders=s.raidIn=0;
+  s.raidIn=s.community.alert=0;
+  standDown(s,"raiders");
   s.blocked={track:0,tunnel:0};
-  if(outcome==="taken")s.guards=s.scouts=0;
+  for(const r of Object.values(s.community.routes))r.holder=outcome==="taken"?"guild":"shared";
+  if(outcome==="taken"){
+    standDown(s,"guards");
+    standDown(s,"scouts");
+  }
 }
 
 type Outcome={events:string[];injured?:string;reward:number};
@@ -93,7 +127,11 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
   const reason=unavailable(s,mission,route);
   if(reason)return {events:[reason],reward:0};
   const events:string[]=[];
-  const learn=()=>{s.intelligence=Math.min(3,s.intelligence+1);};
+  const approach=s.community.routes[route];
+  const learn=()=>{
+    s.intelligence=Math.min(3,s.intelligence+1);
+    approach.intel=Math.min(3,approach.intel+1);
+  };
   if(mission==="negotiate"){
     const envoy=crew.reduce((a,b)=>a.stats.CHA>=b.stats.CHA?a:b);
     const needed=terms(s,route);
@@ -118,18 +156,26 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
   if(foes.length){
     // Only the injury crosses the monthly boundary. Never write short-lived
     // combat HP, spent items or a downed condition back to the town roster.
-    const fight=runCombat(ix,crew,foes,{
+    const fight=runCombat(ix,crew,foes.map(f=>f.monster),{
       seed:hashText([t.seed,t.day,mission,route,...crew.map(h=>h.id)].join("/")),
       noBleeding:true,surprise,expeditionFloor:1,
-      rivalNames:foes[0]==="goblin-boss"?{0:"Goblin gate captain"}:undefined,
+      rivalNames:foes[0]!.monster==="goblin-boss"?{0:"Goblin gate captain"}:undefined,
     });
-    const losses=fight.kills.length;
-    s.population-=losses;
-    s[post]-=losses;
+    // The engine returns the original fighters in deployment order. Match
+    // actual dead fighters, including mixed groups with the same monster type.
+    const enemies=fight.fighters.filter(f=>f.side==="monsters");
+    const fallen=foes.filter((_,i)=>enemies[i]!.state==="dead");
+    for(const f of fallen)casualty(s,f.post,f.id);
+    const losses=fallen.length;
+    if(!s.scouts)s.community.alert=0;
     injured=fight.party.find(h=>h.condition!=="ok")?.id;
     won=fight.winner==="party";
     events.push(fight.log[0]!.text+" "+fight.rounds+(fight.rounds===1?" round. ":" rounds. ")+
       losses+(losses===1?" goblin fell.":" goblins fell."));
+    for(const role of posts){
+      const lost=fallen.filter(f=>f.post===role).length;
+      if(lost)events.push(s.community.groups[role].name+" lost "+lost+". "+s[role]+" still on duty.");
+    }
     const hit=fight.log.find(e=>e.kind==="damage"&&e.actor&&e.amount);
     const attacker=fight.fighters.find(f=>f.uid===hit?.actor);
     if(hit&&attacker)events.push(attacker.name+" landed the first blow. "+hit.text);
@@ -144,7 +190,15 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
       events.push("The crew withdrew through the ruined stockade. "+s.leader+" still holds the Diggings.");
       if(s.scouts){
         s.raidIn=Math.min(s.raidIn,3);
-        events.push("Surviving scouts warned the guards and called for raiders.");
+        // The alarm includes this tick and the next two planning windows.
+        // Draw the relief watch from real residents, never from the raiders.
+        s.community.alert=3;
+        const survivors=s.guards;
+        deploy(s,"guards",4);
+        const relief=s.guards-survivors;
+        events.push("Surviving scouts warned the guards."+
+          (relief?" "+relief+(relief===1?" resident":" residents")+" joined the watch.":"")+
+          " For two months the scouts can reinforce any approach we don’t hold.");
       }
     }
   }else if(!won){
@@ -161,6 +215,12 @@ export function engage(ix:Index,t:TownState,s:Settlement,crew:Hero[],mission:Mis
     s.raidIn=Math.min(6,s.raidIn+1);
     events.push("The scouts fell. The crew mapped their route.");
   }
+  if(won&&mission!=="assault"){
+    const lifted=route==="track"&&approach.holder==="goblins";
+    approach.holder="guild";
+    events.push(mission==="patrol"&&s.blocked[route]?patrolLimit(s.blocked[route]):
+      "The guild holds the "+routes[route].toLowerCase()+"."+(lifted?" The road toll ends next month.":""));
+  }
   s.morale=Math.max(0,s.morale-(mission==="assault"?2:1));
   return {events,injured,reward:won?rewards[mission]:0};
 }
@@ -172,7 +232,14 @@ export function tickSettlement(s:Settlement):{events:string[];raid:boolean}{
   if(s.status!=="hostile")return {events,raid:false};
   const raid=--s.raidIn===0;
   if(raid){
-    s.raiders=0;
+    // While the raiding company occupies the surface watch, surviving
+    // scouts can retake the drain. A cut lasts through this month's raid.
+    const tunnel=s.community.routes.tunnel;
+    if(s.scouts&&!s.blocked.tunnel&&tunnel.holder!=="goblins"){
+      tunnel.holder="goblins";
+      events.push(s.community.groups.scouts.name+" took back the drain tunnel while the raiders marched.");
+    }
+    standDown(s,"raiders");
     s.raidIn=s.food>=4&&s.morale>=4?4:6;
     s.food=Math.max(0,s.food-1);
   }
@@ -180,23 +247,32 @@ export function tickSettlement(s:Settlement):{events:string[];raid:boolean}{
   if(s.food>=4)s.morale=Math.min(6,s.morale+1);
   if(s.food<=1)s.morale=Math.max(0,s.morale-1);
   if(s.food>=4&&s.morale>=4){
-    if(!s.blocked.tunnel)s.population=Math.min(floor.capacity,s.population+1);
-    if(!s.blocked.track)s.defences=Math.min(3,s.defences+1);
-    if(s.guards<4&&spare(s)>0)s.guards++;
-    if(s.scouts<2&&spare(s)>0)s.scouts++;
+    if(!s.blocked.tunnel)arrive(s);
+    if(!s.blocked.track&&!s.community.alert)s.defences=Math.min(3,s.defences+1);
+    deploy(s,"guards",Math.min(4,s.guards+1));
+    deploy(s,"scouts",Math.min(2,s.scouts+1));
   }
   if(s.raidIn===2&&!s.raiders){
-    s.raiders=Math.min(2,spare(s));
+    deploy(s,"raiders",2);
     if(!s.raiders)s.raidIn++;
   }
+  if(s.community.alert&&--s.community.alert===0)events.push("The extra watch at the stockade has ended.");
   if(s.raidIn===1)events.push(s.leader+" will raid next month. Send a patrol or guard the stores.");
   for(const route of ["track","tunnel"] as const){
-    if(s.blocked[route]&&--s.blocked[route]===0)events.push(routes[route]+" reopened to the goblins.");
+    if(s.blocked[route]&&--s.blocked[route]===0){
+      s.community.routes[route].holder="contested";
+      events.push(routes[route]+" reopened to the goblins. Both sides can use it.");
+    }
   }
   return {events,raid};
 }
 
 export function validateSettlement(s:Settlement,seed?:number):void{
+  validateCounts(s,seed);
+  validateCommunity(s,seed);
+}
+
+function validateCounts(s:LegacySettlement,seed?:number):void{
   const count=(value:number,max:number)=>Number.isSafeInteger(value)&&value>=0&&value<=max;
   if(!s||!leaders.includes(s.leader)||(seed!==undefined&&s.leader!==createRng(seed).pick(leaders))||
     !["hostile","taken","passage"].includes(s.status)||

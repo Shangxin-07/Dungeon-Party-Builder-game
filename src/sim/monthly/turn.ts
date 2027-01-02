@@ -15,6 +15,7 @@ import {payShares} from "../town/pay";
 import {takePath} from "../town/variation";
 import {emergency} from "./scenes";
 import {beginMining,finishMining,isTeam,miningQuote,type Build,type Mine,type Team} from "./camp";
+import {roadToll,type Settlement} from "./diggings";
 import {familyScene} from "./miners";
 
 export const duties={
@@ -30,6 +31,8 @@ type Answer={accepted:boolean;cover:number;lost:number;brace:number;morale:numbe
 type Entry={day:number;text:string};
 export type Bill={
   build?:Build;sent?:Team;
+  // Freeze the price before dispatch and the stakes before the interruption.
+  toll?:number;breachRisk?:true;
   from:number;opening:Stocks;wages:number;advance:number;balance:number;
   rations:number;harvest:number;wood:number;events:Entry[];
 };
@@ -78,22 +81,24 @@ export function assign(g:MonthlyGame,id:string,job:Duty):MonthlyGame{
   return {...g,orders:{...g.orders,[id]:job}};
 }
 
-export function rates(orders:Orders,departing:boolean,camp:boolean,sent?:Team){
+export function rates(orders:Orders,departing:boolean,camp:boolean,sent?:Team,tolled=false){
   const on=(d:Duty)=>Object.keys(orders).filter(id=>orders[id]===d);
   const crew=on("escort");
   const wages=camp?0:Object.values(orders).filter(d=>d!=="escort"&&!isTeam(d)).length*terms.wage;
   const advance=on("work").length*terms.advance;
-  const balance=on("work").length*terms.balance;
+  const toll=tolled?on("work").length*roadToll:0;
+  const balance=on("work").length*terms.balance-toll;
   const rations=(crew.length&&departing?terms.rations:0)+(sent?terms.rations:0);
   const harvest=on("forage").length*terms.harvest;
   const wood=on("timber").length*terms.wood;
-  return {crew,wages,advance,balance,rations,harvest,wood};
+  return {crew,wages,advance,balance,rations,harvest,wood,...(toll?{toll}:{})};
 }
 
 export function quote(g:MonthlyGame){
   const {town,orders,road}=g;
   const {issue,...mining}=g.mine?miningQuote(g):{};
-  const costs=rates(orders,!road,!!town.camp,mining.sent);
+  const tolled=g.mine?.settlement?.community.routes.track.holder==="goblins";
+  const costs=rates(orders,!road,!!town.camp,mining.sent,tolled);
   const {crew,wages,advance,rations}=costs;
   const spare=town.gold+advance-wages-(mining.build?.gold??0);
   const block=issue??(road&&crew.length!==road.crew.length?"One caravan is already on the road.":
@@ -119,6 +124,13 @@ export function scene(g:MonthlyGame){
     incident.kind==="raid"&&(g.town.materials.timber??0)<terms.brace?"The stores need two timber to brace.":undefined;
   const story=incident.kind==="family"?familyScene(g.town,g.mine!.family):emergency(g.town,hero,incident.kind,incident.variant);
   return {hero,block,...story};
+}
+
+function takeRoad(s:Settlement,bill:Bill,day:number){
+  if(!bill.breachRisk)return;
+  s.community.routes.track.holder="goblins";
+  bill.events.push({day,text:s.leader+"’s raiders took the cart track. From next month they’ll collect "+
+    roadToll+" gold per town job until we take it back or settle the threat."});
 }
 
 // Commit each departure and town-work advance before a messenger can arrive.
@@ -161,7 +173,8 @@ export function nextMonth(ix:Index,game:MonthlyGame):MonthlyGame{
   }else if(kind==="raid"&&g.mine&&t.folk.food===0){
     // The settlement has already acted. There is nothing to defend between
     // issuing rations and bringing in the harvest. Leave the next story unused.
-    add(day,g.mine.settlement!.leader+"’s raiders found empty stores and left with nothing.");
+    add(day,g.mine.settlement!.leader+"’s raiders found empty stores. No provisions were lost.");
+    takeRoad(g.mine.settlement!,bill,day);
   }else if(kind){
     const incident:Incident={day,who:hero.id,kind,variant:takePath(t,"monthly/"+kind)};
     t.day=day;
@@ -194,6 +207,7 @@ export function answerMonth(ix:Index,game:MonthlyGame,accepted:boolean):MonthlyG
     a.lost=Math.min(terms.loss,t.folk.food);
     t.folk.food-=a.lost;
     const s=g.mine?.settlement;
+    if(s)takeRoad(s,p,t.day);
     if(s&&a.lost){
       s.food=Math.min(6,s.food+1);
       p.events.push({day:t.day,text:"The raiders carried "+a.lost+" provisions back to "+s.leader+"’s stores."});

@@ -53,8 +53,12 @@ it("reports a raid between the last departure rations and the harvest without st
   expect(end.pending).toBeUndefined();
   const report=reload(end).reports[0]!;
   expect(report.events.filter(e=>e.text.includes("empty stores"))).toHaveLength(1);
+  // June's breach costs 18 in July and August, then 12 in September.
+  // Cutting the track in September lifts the charge for October.
+  expect(end.reports.slice(1,4).map(r=>r.toll)).toEqual([12,18,18]);
+  expect(report.toll).toBeUndefined();
   expect(report).toMatchObject({opening:{food:4},rations:4,harvest:4,lost:0,brace:0,
-    wages:8,haul:20,shares:4,closing:{gold:218,food:4,timber:10}});
+    wages:8,haul:20,shares:4,closing:{gold:170,food:4,timber:10}});
   expect(end.mine!.trips.map(t=>t.job)).toEqual(["second"]);
   expect(end.mine!.settlement).toMatchObject({raiders:0,food:0,raidIn:6});
   expect(encodeMonth(end)).toBe(encodeMonth(nextMonth(ix,october)));

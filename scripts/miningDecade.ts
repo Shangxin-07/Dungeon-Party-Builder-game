@@ -11,7 +11,7 @@ import {ageing} from "../src/sim/town/ageing";
 import {campaignDay,yearsSince} from "../src/sim/town/year";
 import {ix} from "../src/ui/game";
 
-// Optional M15.20 production directory for the before/after comparison.
+// Optional M15.20 or M15.25 production directory for the before/after comparison.
 const control=process.argv[2];
 const root=resolve(control??"dist");
 
@@ -74,7 +74,7 @@ async function play(browser:Browser,active:boolean){
     const stats={plans:0,decisions:0,quiet:0,unchanged:0,singleWait:0,locked:0,warnings:0,
       family:0,personal:0,raid:0,empty:0,guarded:0,patrols:0,escorts:0,overlaps:0,
       homeMonths:0,awayMonths:0,injuredMonths:0,wages:0,shares:0,cover:0,lost:0,brace:0,
-      work:0,returns:0,low:120};
+      work:0,toll:0,returns:0,low:120};
     const years=[];
     let may="",warning=0;
     const latencies:number[]=[];
@@ -82,7 +82,9 @@ async function play(browser:Browser,active:boolean){
     await page.getByRole("button",{name:"Menu",exact:true}).click();
     await page.getByRole("link",{name:"Monthly trial",exact:true}).click();
     await button("Start mining camp").waitFor();
-    assert((await trial.locator("header").innerText()).includes(control?"M15.20":GAME_VERSION));
+    const banner=await trial.locator("header").innerText();
+    const early=banner.includes("M15.20");
+    assert(control?early||banner.includes("M15.25"):banner.includes(GAME_VERSION));
     assert.equal(await trial.getByLabel("Seed").inputValue(),"4");
     const start=performance.now();
     await click(button("Start mining camp"));
@@ -161,7 +163,15 @@ async function play(browser:Browser,active:boolean){
       }else stats.quiet++;
       if(i===2||i===6)await restore(report);
       const raw=await saved(),g=decodeMonth(ix,raw);
-      assert.ok(encodeMonth(g)===raw);
+      const upgraded=encodeMonth(g);
+      if(control){
+        // v2 controls have no census. Preserve their legacy fields and
+        // check the upgraded save rather than comparing wrapper versions.
+        const copy=JSON.parse(upgraded);
+        if(copy.turn.mine.settlement)delete copy.turn.mine.settlement.community;
+        copy.version=2;
+        assert.ok(JSON.stringify(copy)===raw);
+      }else assert.ok(upgraded===raw);
       assert.equal(g.town.day,campaignDay(i));
       const r=g.reports[0]!;
       const orders=Object.values(r.orders);
@@ -177,7 +187,9 @@ async function play(browser:Browser,active:boolean){
         if(Number(!!r.build?.workers)+away/2===1)stats.singleWait++;
       }
       for(const key of ["wages","shares","cover","lost","brace"] as const)stats[key]+=r[key];
+      stats.toll+=r.toll??0;
       stats.work+=r.advance+r.balance;
+      if(!control&&r.toll)assert.match(await report.innerText(),/Cart track toll/);
       stats.returns+=r.fee;
       stats.low=Math.min(stats.low,r.closing.gold);
       if(r.events.some(e=>e.text.includes("empty stores")))stats.empty++;
@@ -217,7 +229,12 @@ async function play(browser:Browser,active:boolean){
     assert.equal(stats.wages+stats.shares,Object.values(g.town.settlement!.wallets).reduce((a,b)=>a+b,0));
     assert.equal(g.town.gold,120-80+stats.work+stats.returns-stats.wages-stats.shares-stats.cover);
     assert.equal(stats.overlaps,Number(active));
-    assert.equal(stats.empty,!active&&!control?26:0);
+    assert.equal(stats.empty,!active&&!early?26:0);
+    if(control)assert.equal(stats.toll,0);
+    else if(!active)assert.equal(stats.toll,114*6*3);
+    else assert(stats.toll>0);
+    // No other price or order in the seed 4 policies changed from M15.25.
+    assert.equal(g.town.gold+stats.toll,active?3954:4160);
     assert.equal(stats.raid+stats.empty,active?5:29);
     if(!control&&!active){
       const fixture=oldDiary();

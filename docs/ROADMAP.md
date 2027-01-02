@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M15.25 · Ten years in the Diggings** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M15.30 · Who holds the Diggings?** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M15 · A Guild Across Generations
 
@@ -14,9 +14,9 @@
 
 **M15.21–25 complete** · [Ten years in the Diggings](M15.25.md) · [Daily comparison](M15.25-daily.md) · [Five interventions](M15.25-policies.md). Both seed 4 campaigns reached Year 11 through the UI. Kerensa kept Leof’s letter. The active guild made 80 decisions and finished with 3,954 gold. Staying home left 4,160 gold and no provisions. Empty-store raids now go straight to reports. Raid forecasts account for supplies already packed. A miner’s older diary entries remain accessible.
 
-**Decision · Retain the monthly trial and revise the Diggings.** Across 100 seeds the first two miners took the stockade in May 91 times. The other pair took it in June on every remaining seed. The daily game remains the default. [The M15 plan](M15.md) keeps the later batches conditional on the results of play.
+**M15.26–30 complete** · [Who holds the Diggings?](M15.30.md) · [Opening comparisons](M15.30-policies.md). Surviving scouts can rally residents to a ruined gate. Two unprepared assaults now succeed in 75 of 100 guilds, or 68 with the pairs reversed, down from 100 in both orders. A breach can cost control of the cart track even with empty stores. After ten years the active guild had 3,765 gold and the idle guild 2,108. The daily campaign remains the default.
 
-**Next · M15.26–30.** Give the first floor persistent groups, territory, leaders and intelligence. Count each guard, scout, raider and civilian once. Test the next crew against the survivors of a failed assault. Make control of a route matter even when stores are empty. Repeat the opening comparisons before spreading these rules to other floors.
+**Next · M15.31–35.** Balance population and recovery in the Diggings. Track food, recruitment, reproduction, migration, reinforcements and repairs. Test unchecked growth against the floor limit. Revisit the supply cut that led to victory in at least 99 of 100 guilds. The [M15 plan](M15.md) keeps expansion conditional on the results of play.
 
 ## M14 · A Living World · Complete
 

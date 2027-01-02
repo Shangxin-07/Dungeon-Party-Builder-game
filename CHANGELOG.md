@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M15.26–30 · Who holds the Diggings?
+
+- The goblin settlement and its guards, scouts and raiders now have names. See residents join the watch, return home or fall in a fight. Each goblin counts once.
+- Win a patrol or cut supplies to hold a route. Learn where the scouts wait and how many defenders your crew will face. After a failed assault, surviving scouts can rally a new watch at the ruined gate.
+- Let raiders through and they can take the cart track even if the stores are empty. They’ll collect 3 gold per town job from next month. Post a guard, intercept the raid or cut the track before they get there.
+- Watch the toll in your orders and report. Retake the road to lift it from next month, negotiate shared passage or take the stockade for good.
+- Older mining trials open with their existing crews, decisions and population. The staffed Hall and daily campaigns keep their own rules.
+
 ## M15.21–25 · Ten years in the Diggings
 
 - The monthly mining camp now guides you through staffing the first two buildings and sending your first crew below.

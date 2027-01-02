@@ -2,7 +2,8 @@ import {dateLabel} from "../../sim/town/year";
 import {monthClock,shiftMonth} from "../../sim/town/monthClock";
 import {duties,terms,type MonthlyGame} from "../../sim/monthly/turn";
 import {project,sites,staffSite,setPlan,teams} from "../../sim/monthly/camp";
-import {forecast,missions,rewards,routes,unavailable,type Mission,type Route} from "../../sim/monthly/diggings";
+import {forecast,missions,rewards,roadToll,routes,unavailable,type Mission,type Route,type Settlement} from "../../sim/monthly/diggings";
+import {posts} from "../../sim/monthly/community";
 import {MonsterIcon} from "../art/Icon";
 import {BuildingPicture} from "../town/BuildingPicture";
 import {ix} from "../game";
@@ -12,15 +13,60 @@ type Props={g:MonthlyGame;apply:(change:()=>MonthlyGame)=>void};
 // Forecast from stock on hand after departures. A guard works before the
 // raid. Gatherers, woodcutters and returning crews settle after it.
 export function RaidAdvice({g,rations}:{g:MonthlyGame;rations:number}){
-  if(g.mine?.settlement?.raidIn!==1)return null;
+  const s=g.mine?.settlement;
+  if(s?.raidIn!==1)return null;
   const left=g.town.folk.food-rations;
   const guard=g.town.roster.find(h=>g.orders[h.id]==="guard");
-  if(guard)return <p>{guard.name} will guard the stores before the crews return.</p>;
-  if(!left)return <p>If raiders get through, they’ll find empty stores. Gatherers bring food later.</p>;
-  return <p>Raid this month. {Math.min(left,terms.loss)} provisions at risk before the harvest.
-    {" "}{(g.town.materials.timber??0)>=terms.brace?
-      "If the raiders get through, you can spend "+terms.brace+" timber to brace the stores.":
-      "Too little timber to brace. Post a guard or intercept the raiders now."}</p>;
+  if(guard)return <p>{guard.name} will guard the stores before the crews return.
+    {s.community.routes.track.holder==="goblins"?" The road toll still applies.":" The cart track is safe this month."}</p>;
+  const risk=!s.blocked.track&&s.community.routes.track.holder!=="goblins";
+  const canBrace=(g.town.materials.timber??0)>=terms.brace;
+  return <p className="trial-danger"><strong>Raid this month.</strong>{" "}
+    {left?Math.min(left,terms.loss)+" provisions at risk before the harvest. "+
+      (canBrace?"If the raiders get through, you can spend "+terms.brace+" timber to brace the stores.":
+      "Too little timber to brace. Post a guard or intercept the raiders now."):
+      "The raiders will find empty stores. You won’t get a chance to brace."}
+    {risk&&" A breach gives the goblins the cart track and a toll of "+roadToll+" gold per town job next month."}
+    {!left&&risk&&" Post a guard or send a patrol now."}
+    {risk&&" A successful supply cut on the track also protects it."}
+  </p>;
+}
+
+const control={goblins:"Goblin control",guild:"Guild control",contested:"Contested",shared:"Shared passage"};
+
+function Approaches({s}:{s:Settlement}){
+  return <div className="trial-routes">
+    {(["track","tunnel"] as const).map(id=>{
+      const {holder,intel}=s.community.routes[id],cut=s.blocked[id];
+      return <div key={id} data-route={id} data-holder={holder}>
+        <div className="trial-row"><strong>{routes[id]}</strong><b>{control[holder]}</b></div>
+        <div>Intelligence {intel}/3{cut>0&&" · Supplies cut for "+cut+(cut===1?" month":" months")}</div>
+        {s.status==="hostile"&&(id==="track"?
+          holder==="goblins"?<div>Toll of {roadToll} gold per town job. Win a patrol or cut supplies here to lift it next month.</div>:
+          <div>{cut?"The supply cut protects the track.":"A breach costs "+roadToll+" gold per town job, even with empty stores."}</div>:
+          <div>{cut?"The cut keeps out reinforcements.":holder==="goblins"?"Patrol or cut supplies here to take the tunnel.":
+            "When raiders march, surviving scouts can retake the tunnel. Intercept the raid or cut supplies here."}</div>)}
+      </div>;
+    })}
+  </div>;
+}
+
+function Groups({s}:{s:Settlement}){
+  const {residents,groups}=s.community;
+  return <div>
+    <div>1 leader · {residents.length} {residents.length===1?"civilian":"civilians"} · {s.guards+s.scouts+s.raiders} deployed</div>
+    <ul className="trial-groups">
+      {posts.map(role=>{
+        const group=groups[role];
+        return <li key={role}>
+          <strong>{group.name}</strong>
+          <span>{group.members.length} {group.members.length===1?role.slice(0,-1):role} · {group.lost} lost</span>
+        </li>;
+      })}
+    </ul>
+    <div>Food {s.food}/6 · Morale {s.morale}/6 · Stockade {s.defences}/3</div>
+    <div>Settlement intelligence {s.intelligence}/3</div>
+  </div>;
 }
 
 export function MiningOrders({g,apply}:Props){
@@ -52,23 +98,25 @@ export function MiningOrders({g,apply}:Props){
   const hostile=s.status==="hostile";
   const raid=shiftMonth(clock,Math.max(0,s.raidIn-1));
   return <>
-    <section className="trial-site">
-      <MonsterIcon id="goblin-boss" name="Goblin leader" size={64}/>
-      <div>
-        <div className="eyebrow">The Diggings · Goblin settlement</div>
-        <h2>{s.leader} · {s.population} goblins</h2>
-        {hostile?<div className={s.raidIn===1?"trial-danger":""}>
+    <section className="trial-site trial-settlement">
+      <div className="trial-banner">
+        <MonsterIcon id="goblin-boss" name="Goblin leader" size={64}/>
+        <div>
+          <div className="eyebrow">The Diggings · Goblin settlement</div>
+          <h2>{s.community.name}</h2>
+          <div>{s.leader} · {s.population} {s.population===1?"goblin":"goblins"} of {ix.floor(1).capacity}</div>
+        </div>
+        {hostile?<div className={s.raidIn===1?"trial-danger":"trial-watch"}>
           <strong>{s.raidIn===1?"Raid this month":s.raidIn===2?"Raid next month":"Raid expected in "+raid.name+" · Year "+raid.year}</strong>
-          {" "}· {s.guards} guards · {s.scouts} scouts · {s.raiders} raiders
-          {s.raidIn<=2&&<div>Send a patrol or keep a guard at home. A breach can feed the settlement.</div>}
+          {s.raidIn<=2&&<div>Send a patrol or keep a guard at home.</div>}
+          {s.community.alert>0&&<div>On alert for {s.community.alert} more {s.community.alert===1?"month":"months"}. Scouts reinforce the gate unless your crew uses a route you hold.</div>}
         </div>:<strong>{s.status==="passage"?"Passage agreed":"Stockade taken"} · The raids have ended.</strong>}
-        <div>Food {s.food}/6 · Morale {s.morale}/6 · Stockade {s.defences}/3 · Intelligence {s.intelligence}/3</div>
-        {hostile&&<div>{Object.entries(routes).map(([id,label])=>{
-          const n=s.blocked[id as Route];
-          return label+(n?" cut for "+n+(n===1?" month":" months"):" open");
-        }).join(" · ")}</div>}
-        {hostile&&!m.launched&&<p className="trial-guide"><strong>First descent</strong> · Choose a mission and route. Give two heroes the First crew order below. If you send them, they’ll still be away next month.</p>}
       </div>
+      <div className="trial-territory">
+        <Groups s={s}/>
+        <Approaches s={s}/>
+      </div>
+      {hostile&&!m.launched&&<p className="trial-guide"><strong>First descent</strong> · Choose a mission and route. Give two heroes the First crew order below. If you send them, they’ll still be away next month.</p>}
     </section>
     {(hostile||m.trips.length>0)&&<div className="trial-grid trial-crews">
       {teams.map(team=>{

@@ -116,7 +116,11 @@ export function beginMining(ix:Index,g:MonthlyGame,bill:Bill){
     m.trips.push({job,...plan,crew:crew.map(h=>h.id),left:bill.from,back,reward:result.reward,injured});
     m.launched++;
   }
+  // A cut protects the track through its fourth raid window, even when
+  // the month-end update reopens it before the player answers.
+  const exposed=!s.blocked.track&&s.community.routes.track.holder!=="goblins";
   const turn=tickSettlement(s);
+  if(turn.raid&&exposed&&!Object.values(g.orders).includes("guard"))bill.breachRisk=true;
   for(const line of turn.events)add(clock.through,line);
   t.dungeon.floors[0]!.population=s.population;
   return turn.raid;

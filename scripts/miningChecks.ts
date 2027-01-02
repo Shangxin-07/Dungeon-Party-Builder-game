@@ -1,4 +1,4 @@
-/** M15.16–20. Play a fresh mining camp using the built app and disposable profiles. */
+/** M15.16–30. Play fresh mining camps using the built app and disposable profiles. */
 import assert from "node:assert/strict";
 import {resolve,sep} from "node:path";
 import {chromium,type Browser,type Locator} from "playwright-core";
@@ -112,6 +112,8 @@ async function play(browser:Browser,width:number,height:number,reload:boolean){
     await page.getByLabel("First crew mission").selectOption("supply");
     const may=await settle("May");
     assert.equal(may.mine.trips.length,1);
+    assert.equal(await trial.locator('[data-route="track"]').getAttribute("data-holder"),"guild");
+    assert.match(await trial.locator('[data-route="track"]').innerText(),/Intelligence 1\/3/);
     assert.equal(await orders.count(),4);
     assert.match(await trial.locator(".trial-site").innerText(),/Raid this month/);
     await send("second");
@@ -130,6 +132,45 @@ async function play(browser:Browser,width:number,height:number,reload:boolean){
     assert(july.mine.followed,"Expected a letter from the miner's relative");
     assert([may,june,july].some(report=>report.text.includes(february.mine.family.name)));
     await checkpoint(next,"both crews home",true);
+
+    // A ruined gate can still be defended. Try both crews and let the
+    // resulting raid through, then reconcile the first toll with its quote.
+    await press(trial.locator("footer summary"));
+    await trial.getByLabel("Seed").fill("42");
+    page.once("dialog",d=>d.accept());
+    await press(button("Start mining camp"));
+    await press(button("Staff Palisade"));
+    await settle("January");
+    await settle("February","family");
+    await press(button("Staff Guild Hall"));
+    await settle("March");
+    await settle("April");
+    const site=trial.locator(".trial-site");
+    assert.match(await site.innerText(),/Wick Hollow/);
+    await send("first");
+    await page.getByLabel("First crew mission").selectOption("assault");
+    const defeat=await settle("May");
+    assert.match(defeat.text,/Surviving scouts warned the guards/);
+    assert.match(await site.innerText(),/On alert for 2 more months/);
+    assert.match(await trial.locator(".trial-groups").innerText(),/The Last Key\s+4 guards · 4 lost/);
+    await send("second");
+    await page.getByLabel("Second crew mission").selectOption("assault");
+    await page.getByLabel("Second crew route").selectOption("track");
+    assert.match(await trial.locator(".trial-crews").innerText(),/4 guards and 2 scouts/);
+    await checkpoint(next,"second assault",true);
+    await press(next);
+    const breach=await checkpoint(emergency,"cart track threatened",true);
+    assert.equal(breach.pending.breachRisk,true);
+    assert.match(await emergency.innerText(),/3 gold per town job/);
+    await press(emergency.locator("button").last());
+    await checkpoint(button("Resume month"),"road conceded",true);
+    await press(button("Resume month"));
+    const raid=await checkpoint(report,"road lost",true);
+    assert.equal(raid.reports[0].toll,undefined);
+    await press(button("Plan next month"));
+    assert.equal(await trial.locator('[data-route="track"]').getAttribute("data-holder"),"goblins");
+    assert.match(await trial.locator("section[aria-live] .trial-toll").innerText(),/12 gold in tolls/);
+    assert.match((await settle("July")).text,/−12 gold · 8 balance paid/);
     assert.deepEqual(errors,[]);
     console.log("Mining trial passed",width,reload?"with reloads":"uninterrupted");
     return saves;
