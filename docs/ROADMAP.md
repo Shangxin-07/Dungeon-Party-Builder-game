@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M15.15 · A month of orders** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M15.20 · The first shift in the Diggings** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M15 · A Guild Across Generations
 
@@ -10,7 +10,9 @@
 
 **M15.11–15 complete** · [A month of orders](M15.15.md). Menu → Monthly trial opens a separate four-hero guild. Assign work, reserve wages, send a two-month escort and respond to leave requests and goblin raids. A save can reopen the request, the answer or the month-end report. The daily campaign remains available in its original slots.
 
-**Next · M15.16–20.** Start with the miners. Build the Hall and Palisade, send the first crew and meet the first persistent goblin settlement. Include an injury, a family decision, an approaching raid and a second crew. Carry the monthly save and payroll checks through roster changes.
+**M15.16–20 complete** · [The first shift in the Diggings](M15.20.md). Start with four miners, build the Palisade and Hall, and send two overlapping crews. A named family decision follows a miner through training. A goblin settlement draws guards, scouts and raiders from one population. The first injury costs a month away from field duty. In the seed 4 comparison, a patrol stopped the first raid while cutting the cart track delayed the next.
+
+**Next · M15.21–25.** Play 120 months through the UI from a fresh camp. Compare the daily opening, money, active decisions, waits, two crews and family history. Branch from one settlement save to compare four interventions and a year of inaction. Review whether to proceed, revise or retain days before adding more floors.
 
 The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250z.
 
