@@ -2,6 +2,16 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M14.201–250 · Who carries the seal?
+
+- Take a crew beyond the Pit. Nine sites offer 21 expeditions through forests, abandoned settlements and mountain dungeons. Bring the right specialist or take time to prepare. Recover six finds in a terrain to reveal its legendary expedition.
+- Open Menu → Load to try seven new campaigns in an empty slot. Inherit debts, lead exiles, start wealthy, restore a ruined guild, take over the Long Peace or the Kiln watch, or welcome an adventurer’s grown daughter. The mining camp and tutorial remain the default.
+- After choosing a legacy, let households earn a living on 14 working days or hold the ninth gate for 28 secure nights. These goals are optional and missed days keep your progress.
+- Visit Journal → Records to search the guild chronicle, see the museum’s discoveries and heirlooms, and trace a family through the years.
+- Pass the seal to a retired adventurer. Carry on as the new master or finish with the guild in their care. Review the consequences and save a playable copy before ending your campaign.
+- Back pay settled while a crew is away stays paid when the crew returns. A returning hero still receives any new share earned on the expedition.
+- Save version 80 carries forward existing campaigns. M14 keeps daily turns.
+
 ## M14.200a–200az · A month in the life of the guild
 
 - Advance a calendar month, choose what interrupts you and read a weekly report. Quiet months lets the advisor grant safe routine leave and skips routine return, leave and level alerts. Next day still takes one day.

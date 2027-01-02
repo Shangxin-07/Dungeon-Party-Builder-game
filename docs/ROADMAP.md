@@ -1,14 +1,18 @@
 # Dungeon Party Builder · Living roadmap
 
-**M14 · In progress through M14.200az** · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M14 complete · M14.250** · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
-## M14 · A Living World
+## M15 · A Guild Across Generations
+
+**Next · M15.1–5.** Audit dates, rates, costs and ongoing commitments against the M14.250 daily campaign. Keep the mining camp, tutorial and both endings playable while the monthly rules are developed separately.
+
+The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250.
+
+## M14 · A Living World · Complete
 
 What happens when the adventurers have saved the world and still have to live in it?
 
 Give the guild a future in the town it saved. A founder might pay for a child's schooling, see her qualify as a healer and one day owe her his life. A family visit can matter just as much even if she never joins. Let neighbours, businesses and other guilds act independently. Wealth, reputation and veteran strength should open possibilities. Mend must keep its peace. Bind must honour the watch. Either ending remains a satisfying place to stop.
-
-**Next · M14.201–205.** Introduce regional sites with distinct objectives. Offer useful work beyond killing monsters. Later ranges remain proposals. Revisit costs, ages, population bands and scope at the checkpoints. Preserve existing saves, the original tutorial and the option to ignore regional play.
 
 ### M14.1–25 · Time and continuity · Complete
 
@@ -129,31 +133,27 @@ Build on [existing succession rules](M11.175.md). Retain adult recruitment from 
 | 200at–200ax | Flag missing resurrection kit, recover workshop staff, tailor tutorial advice, fit large phone rosters and correct stale or misleading copy. | Check a displaced smith, first-trip payroll, crew equipment, household orders and phone controls. |
 | 200ay–200az | Reuse forecast work, validate long saves and compare full campaigns with different strategies. | The day 1,001 checkpoint run matched its uninterrupted control byte for byte. |
 
-### M14.201–225 · Adventures and alternative campaigns
+### M14.201–225 · Adventures and alternative campaigns · Complete
 
-| M14 | Proposed work | Check |
-|---|---|---|
-| 201–205 | Introduce regional sites with distinct objectives. | Offer useful work beyond killing monsters. |
-| 206–210 | Explore secondary dungeons and abandoned settlements. | Preserve the significance of floor ten and the Emberstone. |
-| 211–215 | Offer optional legendary expeditions and unique discoveries. | Reward preparation and let veterans overwhelm familiar threats. |
-| 216–220 | Prototype alternative starts alongside the original tutorial. | Compare an inherited guild in debt, exiles, a wealthy novice, a ruined guild, peace, the watch and a family succession. |
-| 221–225 | Review continued play after Mend and Bind. | Both paths support optional goals and a clear place to stop. |
+| M14 | Work | Check |
+| --- | --- | --- |
+| 201–205 | Regional adventures use the existing map, travel times, hero skills, supplies, shares and return forecasts. | First dispatch and return tested on a phone. Discovery credit starts at homecoming. |
+| 206–210 | Nine forest, ruin and mountain sites each have two linked objectives. | Check prerequisite, crew availability and preparation. The 54 main dungeon shards and all three hearts remain separate. |
+| 211–215 | Three legendary expeditions and 21 permanent finds. | Each finale needs all six earlier discoveries in its terrain. Keep finds beyond the last twelve reports and reject repeat payments. |
+| 216–220 | Seven alternatives under Menu → Load. The tutorial camp is still the default. | Compare eight openings across three seeds, including a family handover. Confirm a new slot preserves the previous guild. |
+| 221–225 | Voluntary household work after Mend or a further relief watch after Bind. | Count qualifying days once, preserve the chapter and legacy, and allow an ending at any time the guild can retire. |
 
-### M14.226–250 · Legacies and release
+### M14.226–250 · Legacies and release · Complete
 
-| M14 | Proposed work | Check |
-|---|---|---|
-| 226–230 | Build a guild chronicle, museum and family records from recorded deeds. | Trace every quoted event, owner and name back to the campaign. |
-| 231–235 | Offer retirement of the guild master, succession and optional endings. | Preview lasting choices and preserve the completed history. |
-| 236–240 | Compare economic, regional and generational outcomes across multiple seeds. | Separate repeatable exploits from the advantages of long preparation. |
-| 241–245 | Review accessibility, performance, older saves and mobile layouts. | Test keyboard, touch, recovery and large family histories. |
-| 246–250 | Play complete multigenerational campaigns and document release results. | Recheck both endings, outstanding risks and compatibility before closing M14. |
+| M14 | Work | Check |
+| --- | --- | --- |
+| 226–230 | Journal → Records contains the chronicle, museum and family register. | Filter dates and people, check provenance against visits, deeds, heirlooms and expedition returns. |
+| 231–235 | Retire as master. Transfer the seal and continue, end under a successor or close outright. | Confirm the consequences. Check office vacancies, cancellation, old appointments, reload and the read-only record. |
+| 236–240 | [Compare openings, household income, travel and family continuity](M14.250.md) across seeds. | Separate one-time finds from repeatable wages. Check returning adventurers retain settled balances. |
+| 241–245 | Keyboard and touch access, large saves, recovery, performance and historical formats. | Check six widths, the default tutorial and migrations from versions 1–79. |
+| 246–250 | [Closing campaigns and reproduction instructions](M14.250.md) for both endings. | Follow the second generation, succession and earnings for twenty years. Carry the risks into M15. |
 
-### Playtest plan and scope
-
-At each 25-milestone checkpoint, run the review in its last row and record results, limits and follow-ups. Rotate pragmatic, benevolent, ruthless, merchant, military, family and isolationist guilds. Compare twenty years of Long Peace with twenty years of Kiln watch. Use the [handover](../PROJECT_HANDOVER.md) for screen sizes and evidence standards.
-
-Leave multiplayer, direct tactical control, national warfare, exhaustive settlement simulation, endless floors, modding tools, a replacement graphics engine, maritime simulation and founding a kingdom for a later design review. Revisit those ideas after the core campaign works across generations.
+M14 leaves multiplayer, direct tactical control, national warfare, exhaustive settlement simulation, endless floors, modding tools, a replacement graphics engine, maritime simulation and founding a kingdom outside its scope.
 
 **M13 closed · [M13.255 campaign review](M13.255.md)** · **M13.250z · [Campaign follow-up and Tender trials](M13.250z.md)** · **M13.250 · [Final campaign review](M13.250.md)** · [Release checks](M13.245.md) · [What veteran crews cost](M13.240.md) · [Campaign benchmarks](M13.175z.md) · [Guild finances](M13.105.md) · [Campaign follow-up](M13.100z.md) · [Expedition objectives](M13.100.md) · [Save audit](M13.5.md) · [Replay measurements](M13.20.md) · [Campaign review](M13.25.md)
 

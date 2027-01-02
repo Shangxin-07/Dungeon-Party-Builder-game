@@ -1,3 +1,4 @@
+import {handoverLine} from "../../sim/town/guildMaster";
 import {campaignMilestones} from "./earnedEndings";
 import {recoveryDetails,shardHonours} from "./casualties";
 import { sealHistory } from "../../sim/town/story";
@@ -49,6 +50,7 @@ export function remembrance(t:TownState,m:Memorial){
 
 export function townHistory(t:TownState){
   const events:{day:number;text:string;heroId?:string}[]=campaignMilestones(t);
+  t.masters?.forEach((m,i)=>events.push({day:m.day,text:handoverLine(t.masters?.[i-1],m)}));
   for(const e of t.calendar?.entries??[])events.push({day:e.day,text:e.title+" · "+e.text,heroId:e.who});
   if(t.guildOpened!=null)events.push({day:t.guildOpened,text:"The Guild Hall opened."});
   for(const honour of recoveryDetails(Object.keys(t.shards))){

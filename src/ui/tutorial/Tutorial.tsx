@@ -117,6 +117,7 @@ export function Tutorial({ town, act, remember,slot,inactive,host }: { host?:HTM
   const [stored, setStored] = useState(()=>loadProgress(slot));
   const [mode, setMode] = useState<Mode>(() => {
     const pref = readStored(MODE+"-"+slot) ?? readStored(MODE);
+    if(town.opening&&pref!=="Silent"&&stored?.seed!==town.advisor?.seed)return "Advisory";
     return pref === "Silent" || pref === "Advisory" ? pref :
       stored?.off || (!stored && town.day > 1) ? "Advisory" : "Guided";
   });

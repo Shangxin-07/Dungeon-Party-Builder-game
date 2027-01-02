@@ -1,3 +1,5 @@
+import {adventureFor} from "../../../sim/town/adventures";
+import {SiteFinds} from "../Adventures";
 import type {TownState} from "../../../sim/town/state";
 import {regionalGuilds,type RegionalGuild} from "../../../sim/town/regionalGuilds";
 import {Badge,Guilds} from "./Guilds";
@@ -105,6 +107,7 @@ function Atlas({town,hideArt}:AtlasProps){
   const all=[...sites,...rivers];
   const visits=town.overland?.visits??[];
   const visit=visits.find(v=>v.destination===selected);
+  const lastFind=town.overland?.discoveries?.find(d=>d.destination===selected&&d.back===visit?.back);
   const place=all.find(s=>s.id===selected)!;
   const neighbours=useMemo(()=>villages({sites,rivers}),[sites,rivers]);
   const guilds=useMemo(()=>regionalGuilds(seed,neighbours),[seed,neighbours]);
@@ -135,8 +138,9 @@ function Atlas({town,hideArt}:AtlasProps){
     </select></label>
     <p aria-live="polite"><strong>{place.name} · {place.kind}</strong> · {describe(place,rivers[0]!.name)}</p>
     <Guilds life={town.regionLife} ties={town.guildTies} seed={seed} exits={town.companions?.exits} guilds={guilds} day={day} roads={roads} sites={sites} selected={selected} pick={pick}/>
+    <SiteFinds log={town.overland} place={selected}/>
     {visit&&<section aria-label="Guild visits">
-      <strong>{jobTitle(visit)} · Last return on day {visit.back}</strong>
+      <strong>{adventureFor(lastFind?.id)?.title??jobTitle(visit)} · Last return on day {visit.back}</strong>
       {visit.job==="survey"&&<>
         <div>Surveyed exits · Leaving here on day {plan.departure}</div>
         <ul>{roads.filter(r=>r.a.id===selected||r.b.id===selected).map(r=>{

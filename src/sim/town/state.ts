@@ -11,7 +11,7 @@ import type { HaulItem } from "../loot";
 import type { RaidReport } from "../raid";
 
 /** Bump when the shape of TownState changes, and add a migration in save.ts. */
-export const TOWN_VERSION = 79;
+export const TOWN_VERSION = 80;
 
 /** How many nights of pit history and full raid reports the town keeps. */
 export const PIT_HISTORY = 60;
@@ -23,6 +23,8 @@ export const TRIP_HISTORY = 4;
 
 /** A hero's career so far. */
 export interface HeroRecord {
+  /** Last live balance for a missing crew member. Zero means settled. */
+  owedWhenLost?:number;
   contacts?:import("./social").Contact[];
   ambitions?:import("./ambitions").Ambitions;
   serviceYear?:number;
@@ -350,6 +352,7 @@ export interface TownState {
   settlement?: import("./settlement").Settlement;
   investigations?: import("./investigations").Investigation[];
   personal?: import("./leave").Personal;
+  masters?:import("./guildMaster").MasterTerm[];
   leadership?: import("./leadership").Leadership;
   stories?: import("./stories").Stories;
   evenings?: import("./evenings").Evenings;
@@ -376,6 +379,8 @@ export interface TownState {
   }>;
   volunteersDay?: number;
   closed?: "defeat" | "retired";
+  /** The standard mining camp and older campaigns leave this absent. */
+  opening?: Exclude<import("./openings").Opening, "camp">;
   version: number;
   /** In-game day (DESIGN.md decision 2): advanced by trips and rest. */
   day: number;

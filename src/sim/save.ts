@@ -1,3 +1,4 @@
+import {openings} from "./town/openings";
 import {validAppeals} from "./town/appealSave";
 import {validCouncil} from "./town/councilSave";
 import {validTrade} from "./town/tradeSave";
@@ -6,6 +7,7 @@ import {validRegionLife} from "./town/regionLife";
 import {validGuildTies} from "./town/guildTies";
 import {signWithRival,validBanners} from "./town/rivalService";
 import {recordVisit,validOverland} from "./town/overland";
+import {validMasters} from "./town/guildMaster";
 import {validRetirement} from "./town/retirement";
 import {validWills} from "./town/wills";
 import {identity,validIdentity} from "./identity";
@@ -27,6 +29,7 @@ import {validDemand} from "./town/demand";
 import {validBusinesses} from "./town/localWork";
 import {validEconomy} from "./town/economy";
 import {clearHunts} from "./town/core";
+import {validEndeavour} from "./town/afterStone";
 import {legacies} from "./town/heartLegacy";
 import {startStationLife} from "./town/stationLife";
 import {validateApprenticeships} from "./town/professions";
@@ -342,6 +345,7 @@ const MIGRATIONS: Record<number, (ix: Index, old: Raw) => Raw> = {
   55: (_ix, old) => ({...old,version:56}), // Existing towns have no outer grants.
   56: (_ix, old) => ({...old,version:57}), // Existing districts start with basic housing.
   62: (_ix, old) => ({...old,version:63}), // Preserve existing parent and sponsor IDs.
+  79: (_ix,old)=>({...old,version:80}), // No retroactive discoveries, goals or changes of master.
   78: (_ix,old)=>{
     // v78 removed cargo before booking provisions. An opening row made
     // after dispatch already excludes it. Only restore an unbooked outflow
@@ -557,6 +561,10 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   }
   if (town.version !== TOWN_VERSION) return undefined;
   const t = town as unknown as TownState;
+  if(town.opening!==undefined&&(typeof town.opening!=="string"||town.opening==="camp"||!Object.hasOwn(openings,town.opening)))
+    throw new Error("Unknown campaign opening.");
+  if(Object.values(t.records??{}).some(r=>r.owedWhenLost!==undefined&&(!Number.isSafeInteger(r.owedWhenLost)||r.owedWhenLost<0)))
+    throw new Error("Damaged outstanding share balance.");
   if(t.administration!==undefined&&!validAdministration(t.administration))throw new Error("Damaged advisor instructions.");
   if(t.delegation?.repairBuildings!==undefined&&typeof t.delegation.repairBuildings!=="boolean")throw new Error("Damaged maintenance instructions.");
   if(!Number.isInteger(t.regionSeed)||t.regionSeed<0||t.regionSeed>0xffffffff)throw new Error("Damaged regional map seed.");
@@ -588,6 +596,7 @@ export function migrateTown(ix: Index, raw: unknown): TownState | undefined {
   if(!validGuildTies(t))throw new Error("Damaged regional guild relationships.");
   if(!validOverland(ix,t))throw new Error("Damaged overland assignment or report.");
   if(!validRetirement(t))throw new Error("Damaged retirement or appointment history.");
+  if(!validMasters(t))throw new Error("Damaged guild master succession record.");
   if(!validWills(t))throw new Error("Damaged will or heirloom history.");
   if(!validPlans(t)||!Object.values(t.people??{}).every(p=>validIdentity(p.identity))||
     ![...t.roster,...t.recruits,...t.memorial].every(h=>validIdentity(h.identity)))
@@ -800,6 +809,7 @@ export function missingContent(ix: Index, town: TownState): string[] {
       !Array.isArray(c.visits)||c.visits.some(v=>!v||typeof v.person!=="string"||typeof v.hero!=="string"||
         (v.memory!==undefined&&typeof v.memory!=="string"))||
       !Array.isArray(c.watches)||!Array.isArray(c.pensions)||
+      !validEndeavour(c,town.day)||
       (c.green!==undefined&&(!c.legacy||!c.finish||!Number.isInteger(c.green)||c.green<0||c.green>3))||
       (c.legacy!==undefined&&!legacies(c).some(l=>l.id===c.legacy)))
       throw new Error("The Emberstone chapter is damaged. Try an earlier recovery point.");

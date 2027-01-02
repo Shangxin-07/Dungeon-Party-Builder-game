@@ -1,6 +1,7 @@
 import {askConfirm} from "../Confirm";
 import {beneficiary} from "../../sim/town/wills";
-import {appoint,buyVeteranHome,careerBlock,careers,careerSince,housing,incumbent,payVeteran,pension,
+import {office} from "../../sim/town/guildMaster";
+import {appoint,buyVeteranHome,careerBlock,careers,housing,incumbent,payVeteran,pension,
   prestige,teacher,weeklyWage,type Career as Job} from "../../sim/town/retirement";
 import {WillEditor,WillLine} from "./Generations";
 import {ageing} from "../../sim/town/ageing";
@@ -55,7 +56,8 @@ function Toast({town:t,r}:{town:TownState;r:Retiree}){
     {r.farewell&&<blockquote>{r.hero.name} · “{r.farewell}”</blockquote>}
     {r.reply&&r.guest&&<blockquote>{r.guest.name} · “{r.reply}”</blockquote>}
     {r.gift&&<p>{r.guest?.name??"The guild"} presented {r.hero.name} with {r.gift}.</p>}
-    <p>{r.role} · {benefit(t,r.hero,r.role)}{r.role!=="At home"&&" · "+ix.building(workplace(r.role)).name+" must be open"}</p>
+    {t.masters?.at(-1)?.id===r.hero.id?<p>Holds the guild seal. The master takes no civilian wage.</p>:
+      <p>{r.role} · {benefit(t,r.hero,r.role)}{r.role!=="At home"&&" · "+ix.building(workplace(r.role)).name+" must be open"}</p>}
   </>;
 }
 
@@ -93,6 +95,8 @@ function Employment({town:t,act,r}:Props & {r:Retiree}){
   const {cost}=housing(t,h.id);
   const paid=r.pensionDay||t.afterStone?.pensions.includes(h.id);
   return <section>
+    {t.masters?.at(-1)?.id===h.id?
+      <button className="btn" onClick={()=>showFold("memorial","guild-master")}>Review succession →</button>:<>
     <h4>Work after retirement</h4>
     <label>Choose work for {h.name} <select value={role} onChange={e=>setRole(e.target.value as Job)}>
       {careers.map(job=><option key={job} value={job}>{job}{prestige(job)?" · unique":""}</option>)}
@@ -106,6 +110,7 @@ function Employment({town:t,act,r}:Props & {r:Retiree}){
             detail:(prior?prior.hero.name+" steps down. ":"")+(r.role!=="At home"?h.name+" leaves the "+r.role+" post. ":"")+benefit(t,h,role),
             ok:prior?"Confirm handover":"Confirm change"}))act(u=>appoint(u,h.id,role,prior?.hero.id));
         }}>{prior?"Review handover":role==="At home"?"Step down":"Change work"}</button>}
+    </>}
     </>}
     <h4>Savings and housing</h4>
     <p>{savings(t,h)} gold saved · {housing(t,h.id).description}</p>
@@ -182,7 +187,8 @@ export function Service({town:t,act}:Props){
   const longService=crew.filter(h=>-left(h)>=retireAt(t,h)).sort((a,b)=>left(a)-left(b));
   const notice=serviceNotice(t);
   const veterans=t.settlement?.retired??[];
-  const shown=veterans.filter(r=>(r.hero.name+" "+r.role).toLowerCase().includes(retiredFilter.trim().toLowerCase())).reverse();
+  const shown=veterans.map(r=>({r,post:office(t,r)})).filter(({r,post})=>
+    (r.hero.name+" "+post.role).toLowerCase().includes(retiredFilter.trim().toLowerCase())).reverse();
   const guest=veterans.find(r=>r.hero.id===celebrate);
   const hero=crew.find(h=>h.id===choice?.id);
   const matches=crew.filter(h=>(h.name+" "+goals[h.id]).toLowerCase().includes(filter.trim().toLowerCase())).sort((a,b)=>left(a)-left(b));
@@ -204,8 +210,8 @@ export function Service({town:t,act}:Props){
       </div>}
       <OldHands town={t} act={act}/>
       {veterans.length>4&&<label>Find a retiree <input type="search" value={retiredFilter} onChange={e=>{find(e.target.value);expand(4);}} placeholder="Name or current job"/></label>}
-      {shown.slice(0,retiredLimit).map(r=><details key={r.hero.id}>
-        <summary>{r.hero.name} · {r.role} since day {careerSince(r)}</summary>
+      {shown.slice(0,retiredLimit).map(({r,post})=><details key={r.hero.id}>
+        <summary>{r.hero.name} · {post.role} since day {post.day}</summary>
         <Toast town={t} r={r}/>
         {!t.closed&&<Employment key={r.role} town={t} act={act} r={r}/>}
         {!prestige(r.role)&&<Reunion town={t} act={act} r={r}/>}

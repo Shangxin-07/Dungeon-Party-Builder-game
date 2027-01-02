@@ -10,7 +10,7 @@ import { type LostSite, type Outing, type TownState, TownError, newRecord } from
 import { haggler, fence, findHero, outingStatus } from "./read";
 import { news, roll, edit, listWords, gearOf, addMaterials } from "./internal";
 import { bringHome } from "./haul";
-import { payShares } from "./pay";
+import { payShares, removeLostHero } from "./pay";
 import { recordSightings } from "./fog";
 import { guildFeels } from "./days";
 import { newBody } from "./bodies";
@@ -151,7 +151,7 @@ export function hearOfLoss(
     const h =
       findHero(t, id) ?? o.party.find((x) => x.id === id) ?? o.porterParty.find((x) => x.id === id);
     if (!h) continue;
-    t.roster = t.roster.filter((x) => x.id !== id);
+    removeLostHero(t, id);
     t.party = t.party.filter((x) => x !== id);
     t.porters = t.porters.filter((x) => x !== id);
     const trapped = site?.trapped.some((x) => x.hero.id === id);
@@ -284,7 +284,7 @@ export function giveUp(ix: Index, town: TownState, outingId: string): TownState 
     const h = findHero(t, id);
     if (!h) continue;
     names.push(h.name);
-    t.roster = t.roster.filter((x) => x.id !== id);
+    removeLostHero(t, id);
     remember(t, {
       surname: h.surname, alignment: h.alignment, party: o.name,
       heroId: id,

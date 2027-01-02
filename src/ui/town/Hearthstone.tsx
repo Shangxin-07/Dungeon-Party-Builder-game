@@ -80,7 +80,7 @@ export function HearthstonePanel({ town, act }: { town: TownState; act: Act }) {
         </details>}
         {!(town.afterStone?.finish&&!town.afterStone.legacy)&&<button onClick={() => showFold(step.fold, step.fold==="hearthstone"
           ? town.afterStone ? "after-stone" : step.floor ? "seal-"+step.floor : "final-way" : step.fold==="party" ? "party-orders" : step.fold + "-heading")}>
-          {town.afterStone&&step.fold==="hearthstone"?"Review legacies":town.afterStone?"Open the day-book":step.fold==="hearthstone" ? step.floor?"See damaged gateway":"Compare endings" : "Open "+step.fold.replaceAll("-", " ")}
+          {town.afterStone&&step.fold==="hearthstone"?"Review your undertaking":town.afterStone?"Open the day-book":step.fold==="hearthstone" ? step.floor?"See damaged gateway":"Compare endings" : "Open "+step.fold.replaceAll("-", " ")}
         </button>}
       </div>
       <details className="small">

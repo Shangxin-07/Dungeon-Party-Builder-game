@@ -31,11 +31,11 @@ import { askConfirm } from "../Confirm";
 import { useEffect, useRef, useState } from "react";
 import { materials } from "../../content";
 import { campaignNames as heroNames } from "../../content/names";
+import {openCampaign,type Opening} from "../../sim/town/openings";
 import { ItemIcon } from "../art/Icon";
 import {
   awaySet,
   defence,
-  newTown,
   rosterSize,
   TownError,
   renownRank,
@@ -103,7 +103,7 @@ import { Saves } from "./Saves";
 
 const isTab = (t: string): t is TabId => TABS.some((x) => x.id === t);
 
-export const freshTown = () => newTown(ix, heroNames, Date.now() % 2 ** 31, { camp: true });
+export const freshTown = (opening:Opening="camp") => openCampaign(ix, heroNames, Date.now() % 2 ** 31, opening);
 
 export type Game = { slot: number; town: TownState; restored?:boolean };
 
@@ -777,6 +777,7 @@ export function TownPlay({ initial }: { initial: Game }) {
           <button onClick={()=>showFold("needs","needs-heading")}>News &amp; offers</button>
           <button onClick={()=>showFold("accounts","accounts-heading")}>Accounts</button>
           <button onClick={()=>showFold("memorial","guild-calendar")}>Calendar</button>
+          <button onClick={()=>showFold("memorial","guild-records")}>Records</button>
           <button onClick={()=>showFold("memorial","memorial-heading")}>Memorial</button>
           {(!!town.settlement?.retired.length||Object.values(town.records).some(r=>r.dismissedHero))&&<button onClick={()=>showFold("memorial","guild-service")}>Service</button>}
           {!!earnedEndings(town).length&&<button onClick={()=>showFold("memorial","ending-archive")}>Endings</button>}
@@ -813,7 +814,7 @@ export function TownPlay({ initial }: { initial: Game }) {
       <div className="town-grid" key={"details-"+slot}>
         {/* M9.22 (#122): each side pane shows one panel at a time. */}
         <div className="guild-column">
-          {!watching && !crisis && <Tutorial host={guideHost} inactive={home||planning||(!town.camp&&tab!=="guild")} key={slot} slot={slot} town={town} act={act} remember={advisor =>
+          {!watching && !crisis && <Tutorial host={guideHost} inactive={home||planning||(!town.camp&&tab!=="guild")} key={slot+"-"+(town.advisor?.seed??"")} slot={slot} town={town} act={act} remember={advisor =>
             setGame(g => g.town === town ? { ...g, town: preserveMail(ix,town,{ ...town, advisor }) } : g)
           } />}
         {planning&&<CrewDesk key={town.day+"-"+visit} town={town} act={act} send={i=>launchParty(t=>pickParty(ix,t,i),i)}/>}

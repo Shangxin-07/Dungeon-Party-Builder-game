@@ -18,6 +18,9 @@ import {decisionChecks} from "./decisionChecks";
 /// <reference lib="dom" />
 /// <reference lib="dom.iterable" />
 import {onboardingChecks} from "./onboardingChecks";
+import {adventureChecks} from "./adventureChecks";
+import {openingChecks} from "./openingChecks";
+import {archiveChecks} from "./archiveChecks";
 import {endingChecks} from "./endingChecks";
 import {spendingChecks} from "./spendingChecks";
 import {appealChecks} from "./appealChecks";
@@ -162,6 +165,10 @@ async function checkLayout(){
     await page.evaluate(()=>localStorage.clear());
     await loadTown(save);
   }
+  await openingChecks(page,loadTown,fits,save);
+  await adventureChecks(page,loadTown,fits);
+  await archiveChecks(page,loadTown,fits);
+  await page.setViewportSize({width:360,height:800});
   await saveFailureCheck(page,loadTown,save);
   if(process.argv.includes("--release")){
     await accessibilityChecks(page,loadTown,fits);

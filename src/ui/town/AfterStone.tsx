@@ -4,7 +4,7 @@ import {upkeep} from "../../sim/town/services";
 import {watchProgress} from "../../sim/town/progression";
 import {useState,useRef,type Ref} from "react";
 import {legacies,type HeartLegacy} from "../../sim/town/heartLegacy";
-import {chooseLegacy,beginChapter,chapterAction,chapterDays,chapterTitle,homeCalls,pension,period,greenStages,fundGreen,watchRelief,watchCost,type ChapterAction} from "../../sim/town/afterStone";
+import {beginEndeavour,endeavour,chooseLegacy,beginChapter,chapterAction,chapterDays,chapterTitle,homeCalls,pension,period,greenStages,fundGreen,watchRelief,watchCost,type ChapterAction} from "../../sim/town/afterStone";
 import {ninthGateReserve} from "../../sim/town/gateways";
 import {gatewayLimit} from "../../sim/dungeon";
 import type {TownState} from "../../sim/town";
@@ -25,6 +25,29 @@ export function ChapterRecord({town,latest}:{town:TownState;latest?:Ref<HTMLPara
   return <section className="guild-plan">
     <h3>{chapterTitle(c.way)} · {c.finish?"Completed day "+c.finish:(town.day-c.start)+" / "+chapterDays+" nights"}</h3>
     {c.entries.map((e,i)=><p key={i} ref={i===c.entries.length-1?latest:undefined} tabIndex={-1}><strong>Day {e.day}</strong> · {e.text}</p>)}
+  </section>;
+}
+
+function BeyondLegacy({town,act}:{town:TownState;act:Act}){
+  const c=town.afterStone!;
+  const goal=endeavour(c.way), progress=c.endeavour;
+  const peace=c.way==="mended";
+  return <section aria-label="Beyond the legacy">
+    <h3>{chapterTitle(c.way)} · A place to stop</h3>
+    <p>Your legacy is secure. Keep playing for as long as you like, pass the seal to a successor or close the guild from its record.</p>
+    <button className="btn" onClick={()=>showFold("memorial","guild-master")}>Review succession and endings →</button>
+    <h4>{goal.title} · Optional</h4>
+    {progress?.finish?<p>Completed on day {progress.finish}. The chapter above records the occasion.</p>:<>
+      <p>{goal.text}</p>
+      {progress?<p role="status">Since day {progress.start} · {progress.credit} / {goal.target} {goal.unit}</p>:
+        <button className="btn" onClick={()=>act(beginEndeavour)}>Begin {goal.title}</button>}{" "}
+      <button className="btn" onClick={()=>peace?showFold("accounts","household-businesses"):showFold("hearthstone","seal-9")}>
+        {peace?"Assign household work":"Review gate 9"} →
+      </button>
+    </>}
+    <p>Further afield · {town.overland?.discoveries?.length??0} discoveries recorded. Bring back finds from regional adventures for the museum.</p>
+    <button className="btn" onClick={()=>showFold("party","party-heading")}>Prepare an overland crew →</button>{" "}
+    <button className="btn" onClick={()=>showFold("memorial","guild-museum")}>Visit the museum →</button>
   </section>;
 }
 
@@ -76,6 +99,7 @@ export function AfterStone({town,act}:{town:TownState;act:Act}){
   return <section className="guild-plan" id="after-stone" aria-label={chapterTitle(way)}>
     <ChapterRecord town={town} latest={focusEntry}/>
     {c?.finish&&c.legacy&&!town.closed&&<section>
+      <BeyondLegacy town={town} act={act}/>
       <CivicDuty town={town} act={act}/>
       <h3>Town green · {c.green??0}/{greenStages.length}</h3>
       {stage?<>
