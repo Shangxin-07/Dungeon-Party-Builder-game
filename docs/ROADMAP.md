@@ -4,7 +4,9 @@
 
 ## M15 · A Guild Across Generations
 
-**Next · M15.1–5.** Audit dates, rates, costs and ongoing commitments against the M14.250z daily campaign. Keep the mining camp, tutorial and both endings playable while the monthly rules are developed separately.
+**M15.1–5 complete** · [Daily audit and reproduction](M15.5.md) · [Time-sensitive rules](M15.5-rules.md). Formats 1–79 continued after migration. Fourteen v80 checkpoint paths and 1,690 paired nights matched. In the 30-hero quiet Bind run, nine warnings required 27 individual days. Both quiet endings still interrupted for a family emergency.
+
+**Next · M15.6–10.** Prototype the monthly clock, named months, seasons, anniversaries, birthdays and events within a turn. Preserve historical dates and committed work. Keep the daily game and tutorial available for comparison.
 
 The [proposed 200-milestone roadmap](M15.md) makes a month the strategic turn. In M15.1–25, play ten years with a mining camp, a guild and a persistent goblin settlement. Check whether patrols, disrupted supply lines and an assault leave different consequences. Review the results before expanding the conversion. No M15 features ship in M14.250z.
 
