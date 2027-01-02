@@ -39,11 +39,22 @@ export function census(s:LegacySettlement,seed:number):Community{
     routes:{track:approach("track"),tunnel:approach("tunnel")},alert:0};
 }
 
-// The counts shared with the floor and the older forecasts are projections.
-// Only arrivals and actual combat deaths change the population.
+// Children keep their resident IDs until they come of age. Always take
+// an adult, including during an emergency muster or a shortage.
+export function adults(s:Settlement){
+  return s.community.residents.length-s.recovery.children.length;
+}
+function takeAdult(s:Settlement){
+  const {residents}=s.community;
+  for(let i=residents.length-1;i>=0;i--){
+    if(!s.recovery.children.some(child=>child.id===residents[i]))return residents.splice(i,1)[0]!;
+  }
+  throw new Error("No adult resident available in the Diggings.");
+}
+
 export function deploy(s:Settlement,post:Post,target:number){
-  const {groups,residents}=s.community,team=groups[post];
-  while(team.members.length<target&&residents.length)team.members.push(residents.pop()!);
+  const team=s.community.groups[post];
+  while(team.members.length<target&&adults(s)>0)team.members.push(takeAdult(s));
   s[post]=team.members.length;
 }
 export function standDown(s:Settlement,post:Post){
@@ -51,10 +62,18 @@ export function standDown(s:Settlement,post:Post){
   residents.push(...groups[post].members.splice(0).reverse());
   s[post]=0;
 }
-export function arrive(s:Settlement){
-  if(s.population>=floor.capacity)return;
-  s.community.residents.push(++s.community.issued);
+export function arrive(s:Settlement,source:"births"|"migrants"|"reinforcements"){
+  if(s.population>=s.recovery.beds||s.population>=floor.capacity)throw new Error("No room in the Diggings.");
+  const id=++s.community.issued;
+  s.community.residents.push(id);
+  s.recovery[source]++;
   s.population++;
+  return id;
+}
+export function leave(s:Settlement){
+  takeAdult(s);
+  s.recovery.departed++;
+  s.population--;
 }
 export function casualty(s:Settlement,post:Post,id:number){
   const group=s.community.groups[post],slot=group.members.indexOf(id);
@@ -83,7 +102,7 @@ export function validateCommunity(s:Settlement,seed?:number){
     lost+=group.lost;
   }
   check(ids.length===s.population&&new Set(ids).size===ids.length&&
-    ids.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=c.issued)&&s.population+lost===c.issued);
+    ids.every(n=>Number.isSafeInteger(n)&&n>=1&&n<=c.issued)&&s.population+lost+s.recovery.departed===c.issued);
   check(Number.isInteger(c.alert)&&c.alert>=0&&c.alert<=3&&(!c.alert||s.status==="hostile"&&s.scouts));
   for(const r of ["track","tunnel"] as const){
     const route=c.routes[r];

@@ -1,6 +1,6 @@
 # Dungeon Party Builder · Living roadmap
 
-**M15.30 · Who holds the Diggings?** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
+**M15.35 · The mouths behind the gate** · [Final daily playtests and maintenance](M14.250z.md) · [Release review](M14.250.md) · [M15 roadmap](M15.md) · [Continuity review](M14.5.md) · [Project handover](../PROJECT_HANDOVER.md) · [M13 closing review](M13.255.md) · [Changelog](../CHANGELOG.md)
 
 ## M15 · A Guild Across Generations
 
@@ -16,7 +16,9 @@
 
 **M15.26–30 complete** · [Who holds the Diggings?](M15.30.md) · [Opening comparisons](M15.30-policies.md). Surviving scouts can rally residents to a ruined gate. Two unprepared assaults now succeed in 75 of 100 guilds, or 68 with the pairs reversed, down from 100 in both orders. A breach can cost control of the cart track even with empty stores. After ten years the active guild had 3,765 gold and the idle guild 2,108. The daily campaign remains the default.
 
-**Next · M15.31–35.** Balance population and recovery in the Diggings. Track food, recruitment, reproduction, migration, reinforcements and repairs. Test unchecked growth against the floor limit. Revisit the supply cut that led to victory in at least 99 of 100 guilds. The [M15 plan](M15.md) keeps expansion conditional on the results of play.
+**M15.31–35 complete** · [The mouths behind the gate](M15.35.md) · [Population and recovery comparisons](M15.35-policies.md). A settlement now feeds its households, builds lodgings, raises children, trains adults and repairs the gate. The unchecked floor filled 48 months after the Hall opened, up from 12. In the ten-year replay the active guild’s settlement filled on turn 104. A May supply cut led to 79 or 83 June victories per 100 guilds, depending on crew order.
+
+**Next · M15.36–40.** Expand the mission choices in the Diggings. Make reconnaissance, ambush, supply raids, parley, evacuation, withdrawal and assault leave consequences that the leader remembers. Compare the August assault after a supply cut with a patrol that protects the guild in June. Keep the [M15 plan](M15.md) grounded in the first floor before expanding.
 
 ## M14 · A Living World · Complete
 

@@ -2,6 +2,14 @@
 
 Highlights by milestone, newest first. Commit links point to selected changes on GitHub. See the [living roadmap](docs/ROADMAP.md) for future work.
 
+## M15.31–35 · The mouths behind the gate
+
+- The Diggings now need beds and grain. Families have children, newcomers arrive through the drain tunnel and hungry neighbours can move away. Children grow up before they can join the watch.
+- See what the settlement can afford under Food and recovery. Check how much the next raid will cost the goblins and when another scout or guard might join them.
+- The gate captain can post archers while the grain holds out. A supply cut takes time to bite. Waiting can leave your own stores exposed.
+- A ruined stockade takes months to rebuild. Cut the cart track to stop repairs or close the tunnel to keep reinforcements out. Residents can still train at home.
+- A peaceful settlement can raise families without restarting raids. Older mining saves keep their people, orders and decisions.
+
 ## M15.26–30 · Who holds the Diggings?
 
 - The goblin settlement and its guards, scouts and raiders now have names. See residents join the watch, return home or fall in a fight. Each goblin counts once.

@@ -60,7 +60,8 @@ it("reports a raid between the last departure rations and the harvest without st
   expect(report).toMatchObject({opening:{food:4},rations:4,harvest:4,lost:0,brace:0,
     wages:8,haul:20,shares:4,closing:{gold:170,food:4,timber:10}});
   expect(end.mine!.trips.map(t=>t.job)).toEqual(["second"]);
-  expect(end.mine!.settlement).toMatchObject({raiders:0,food:0,raidIn:6});
+  // One measure of grain survives the two cuts and the raid.
+  expect(end.mine!.settlement).toMatchObject({raiders:0,food:1,raidIn:6});
   expect(encodeMonth(end)).toBe(encodeMonth(nextMonth(ix,october)));
 
   const guarded=nextMonth(ix,order(october,"guard",4));

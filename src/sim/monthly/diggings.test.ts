@@ -2,6 +2,7 @@ import {expect,it} from "vitest";
 import {ix} from "../../ui/game";
 import {engage,forecast,newSettlement,tickSettlement,validateSettlement,type Mission,type Settlement} from "./diggings";
 import {census} from "./community";
+import {newRecovery} from "./recovery";
 import {makeCamp,openHall} from "./miners";
 
 function guild(){
@@ -37,12 +38,14 @@ it("compares four interventions from the same May checkpoint with a year of inac
     expect(s.leader).toBe(start.leader);
     return [s.status,s.population,raids];
   };
-  expect(branch()).toEqual(["hostile",40,[2,6,10]]);
-  expect(branch("patrol")).toEqual(["hostile",38,[6,10]]);
-  expect(branch("supply")).toEqual(["hostile",27,[2,8]]);
+  // Two migrants and one child in a well-fed year. The cut also costs
+  // a hungry departure before a reinforcement reaches the empty post.
+  expect(branch()).toEqual(["hostile",31,[2,6,10]]);
+  expect(branch("patrol")).toEqual(["hostile",29,[6,10]]);
+  expect(branch("supply")).toEqual(["hostile",26,[2,8]]);
   // The fifth defender is a scout drawn from the same settlement.
-  expect(branch("assault")).toEqual(["taken",23,[]]);
-  expect(branch("negotiate")).toEqual(["passage",28,[]]);
+  expect(branch("assault")).toEqual(["taken",24,[]]);
+  expect(branch("negotiate")).toEqual(["passage",31,[]]);
   expect(town).toEqual(before);
 });
 
@@ -54,12 +57,12 @@ it("warns in time to intercept and returns surviving raiders without counting th
   expect(warning.events.join(" ")).toContain(s.leader+" will raid next month");
   const ignored=structuredClone(s);
   expect(tickSettlement(ignored).raid).toBe(true);
-  expect(ignored).toMatchObject({raiders:0,population:30,raidIn:4});
+  expect(ignored).toMatchObject({raiders:0,population:28,raidIn:4});
   expect(forecast(s,"patrol","track")).toMatch(/2 raiders.*you strike first.*Two months.*Stop this raid/);
   expect(forecast(s,"patrol","tunnel")).not.toContain("strike first");
   const result=engage(ix,town,s,town.roster.slice(0,2),"patrol","track");
   expect(result.events[0]).toMatch(/Ragnhild, Tavish face Goblin, Goblin Archer/);
-  expect(s).toMatchObject({guards:4,scouts:2,raiders:0,population:27,intelligence:1});
+  expect(s).toMatchObject({guards:4,scouts:2,raiders:0,population:26,intelligence:1});
   expect(tickSettlement(s).raid).toBe(false);
 });
 
@@ -74,7 +77,7 @@ it("keeps the raid warning after a wounded crew kills just one raider and retrea
   expect(tickSettlement(s).raid).toBe(false);
   expect(s).toMatchObject({raiders:1,raidIn:1});
   expect(tickSettlement(s).raid).toBe(true);
-  expect(s).toMatchObject({raiders:0,population:29});
+  expect(s).toMatchObject({raiders:0,population:27});
   validateSettlement(s);
 });
 
@@ -84,9 +87,9 @@ it("shares scouts across routes and distinguishes a food shortage from stopped r
   expect(forecast(s,"assault","tunnel")).toContain("Ambush with 2 intelligence");
   engage(ix,town,tunnel,crew,"supply","tunnel");
   engage(ix,town,s,crew,"supply","track");
-  expect(s).toMatchObject({population:26,scouts:0,food:1,blocked:{track:4,tunnel:0}});
+  expect(s).toMatchObject({population:26,scouts:0,food:3,blocked:{track:4,tunnel:0}});
   expect(tunnel).toMatchObject({population:26,scouts:0,food:3,blocked:{track:0,tunnel:4}});
-  expect(forecast(s,"assault","tunnel")).toContain("you strike first");
+  expect(forecast(s,"assault","tunnel")).toContain("captain is on duty");
   expect(forecast(s,"supply","tunnel")).toContain("Unguarded");
   const both=structuredClone(s);
   engage(ix,town,both,town.roster.slice(2,4),"supply","tunnel");
@@ -96,11 +99,11 @@ it("shares scouts across routes and distinguishes a food shortage from stopped r
   expect(both).toEqual(old);
   for(const state of [s,tunnel,both]){
     for(let i=1;i<=4;i++)expect(tickSettlement(state).raid).toBe(i===2);
-    expect(state).toMatchObject({population:26,blocked:{track:0,tunnel:0}});
+    expect(state).toMatchObject({population:state===tunnel?26:25,blocked:{track:0,tunnel:0}});
     tickSettlement(state);
   }
-  expect(tunnel.population).toBe(27);
-  expect(s.population).toBe(26);
+  expect(tunnel).toMatchObject({population:26,scouts:2,recovery:{reinforcements:0}});
+  expect(s).toMatchObject({population:25,scouts:0,recovery:{departed:1}});
   expect(s.food).toBeLessThan(tunnel.food);
   expect(s.morale).toBeLessThan(tunnel.morale);
 });
@@ -135,7 +138,10 @@ it("lets a refusal change the next negotiation, honours safe passage and never p
   const atPeace=structuredClone(s);
   expect(engage(ix,town,s,crew,"assault","track").reward).toBe(0);
   expect(year(s)).toEqual([]);
-  expect(s).toEqual(atPeace);
+  // Civilian life continues without new armies or a return to hostilities.
+  expect(s).toMatchObject({status:"passage",raidIn:0,population:31,recovery:{births:1,migrants:2,reinforcements:0}});
+  expect(s.community.groups).toEqual(atPeace.community.groups);
+  expect(s.community.routes).toEqual(atPeace.community.routes);
 });
 
 it("bounds growth and never deploys the same goblin twice even when only the leader remains",()=>{
@@ -144,6 +150,7 @@ it("bounds growth and never deploys the same goblin twice even when only the lea
   expect(s.population).toBe(40);
   Object.assign(s,{population:3,guards:0,scouts:0,raiders:2,food:0,morale:0});
   s.community=census(s,4);
+  s.recovery=newRecovery(s);
   engage(ix,town,s,town.roster.slice(0,2),"patrol","track");
   expect(s.population).toBe(1);
   for(let i=0;i<120;i++){

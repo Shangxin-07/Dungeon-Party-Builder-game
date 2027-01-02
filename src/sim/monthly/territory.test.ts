@@ -50,7 +50,13 @@ it("moves four residents into the ruined gate, with the original scouts still ab
   const prepared=advance(send(opening,"supply"));
   expect(prepared.town.seed).toBe(june.town.seed);
   expect(settlement(prepared).scouts).toBe(0);
-  const victory=advance(send(prepared,"assault","second"));
+  // The intact gate still has grain in June. On this seed the
+  // archers repel the second pair even after both scouts are killed.
+  expect(forecast(settlement(prepared),"assault","track")).toContain("3 archers");
+  const repelled=advance(send(prepared,"assault","second"));
+  expect(settlement(repelled)).toMatchObject({status:"hostile",population:25,guards:3,scouts:0,defences:0});
+  expect(settlement(repelled).community.alert).toBe(0);
+  const victory=advance(send(may(),"assault"));
   expect(settlement(victory).status).toBe("taken");
   expect(settlement(victory).community.residents.length+1).toBe(settlement(victory).population);
   expect(settlement(advance(advance(june))).community.alert).toBe(0);

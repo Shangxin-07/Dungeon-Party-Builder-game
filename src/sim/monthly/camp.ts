@@ -222,6 +222,9 @@ export function validateMine(g:MonthlyGame){
   check(monthClock(t.guildOpened!).through===t.guildOpened);
   const s=m.settlement!;
   validateSettlement(s,t.regionSeed);
+  // Old censuses start when imported. No census can have run for longer
+  // than this Hall, including the tick before a pending decision.
+  check(s.recovery.month<=clock.monthIndex-monthClock(t.guildOpened!).monthIndex-1+Number(!!g.pending));
   check(t.dungeon.floors[0]!.population===s.population&&m.trips.length<=Number(!!g.pending)+1&&m.launched>=m.trips.length);
   const last=g.reports[0];
   for(const team of teams){

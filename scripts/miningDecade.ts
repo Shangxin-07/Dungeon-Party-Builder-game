@@ -4,16 +4,31 @@ import assert from "node:assert/strict";
 import {resolve,sep} from "node:path";
 import {chromium,type Browser,type Locator} from "playwright-core";
 import {GAME_VERSION} from "../src/version";
+import floor from "../src/content/floors/diggings";
 import {newMining,staffSite} from "../src/sim/monthly/camp";
+import type {Settlement} from "../src/sim/monthly/diggings";
 import {answerMonth,assign,nextMonth,planMonth,resumeMonth} from "../src/sim/monthly/turn";
 import {decodeMonth,encodeMonth} from "../src/sim/monthly/save";
 import {ageing} from "../src/sim/town/ageing";
 import {campaignDay,yearsSince} from "../src/sim/town/year";
 import {ix} from "../src/ui/game";
 
-// Optional M15.20 or M15.25 production directory for the before/after comparison.
+// Optional M15.20, M15.25 or M15.30 production directory for comparison.
 const control=process.argv[2];
 const root=resolve(control??"dist");
+
+// The historical controls had no record of births or migration. Only a new
+// camp can account for the population all the way back to foundation.
+function growth(s:Settlement,turn:number){
+  const {births,migrants,reinforcements,departed,children,beds}=s.recovery;
+  const deaths=Object.values(s.community.groups).reduce((sum,g)=>sum+g.lost,0);
+  assert.equal(s.recovery.month,turn-4,"Each month after foundation must settle once");
+  assert(s.population<=beds&&beds<=floor.capacity);
+  assert.equal(s.community.issued,floor.startPopulation+births+migrants+reinforcements);
+  assert.equal(s.population,s.community.issued-deaths-departed);
+  for(const child of children)assert(s.community.residents.includes(child.id));
+  return {beds,births,migrants,reinforcements,departed,deaths,children:children.length};
+}
 
 // This separate fixture is imported after the timed plays. Keep one gatherer
 // so raids always have a cost. Both original family entries age off page one.
@@ -45,6 +60,7 @@ async function play(browser:Browser,active:boolean){
     const next=button("Next month"),resume=button("Resume month");
     const report=trial.locator(".month-report"),pause=trial.locator(".month-emergency");
     const site=trial.locator(".trial-site");
+    const recovery=trial.locator(".trial-recovery");
     const saved=async()=>{
       const raw=await page.evaluate(()=>localStorage.getItem("dpb-monthly-trial"));
       assert(raw);
@@ -77,14 +93,17 @@ async function play(browser:Browser,active:boolean){
       work:0,toll:0,returns:0,low:120};
     const years=[];
     let may="",warning=0;
+    let fullTurn:number|undefined;
     const latencies:number[]=[];
     await page.goto("http://game.test/");
     await page.getByRole("button",{name:"Menu",exact:true}).click();
     await page.getByRole("link",{name:"Monthly trial",exact:true}).click();
     await button("Start mining camp").waitFor();
     const banner=await trial.locator("header").innerText();
-    const early=banner.includes("M15.20");
-    assert(control?early||banner.includes("M15.25"):banner.includes(GAME_VERSION));
+    const build=banner.match(/\bM15\.\d+\b/)?.[0];
+    assert(build);
+    assert(control?["M15.20","M15.25","M15.30"].includes(build):build===GAME_VERSION);
+    const early=build==="M15.20",legacy=early||build==="M15.25";
     assert.equal(await trial.getByLabel("Seed").inputValue(),"4");
     const start=performance.now();
     await click(button("Start mining camp"));
@@ -165,11 +184,15 @@ async function play(browser:Browser,active:boolean){
       const raw=await saved(),g=decodeMonth(ix,raw);
       const upgraded=encodeMonth(g);
       if(control){
-        // v2 controls have no census. Preserve their legacy fields and
-        // check the upgraded save rather than comparing wrapper versions.
+        // Only remove the records added by migration. The original fields
+        // must survive the current loader, including v3 rosters and bills.
         const copy=JSON.parse(upgraded);
-        if(copy.turn.mine.settlement)delete copy.turn.mine.settlement.community;
-        copy.version=2;
+        const settlement=copy.turn.mine.settlement;
+        if(settlement){
+          delete settlement.recovery;
+          if(legacy)delete settlement.community;
+        }
+        copy.version=legacy?2:3;
         assert.ok(JSON.stringify(copy)===raw);
       }else assert.ok(upgraded===raw);
       assert.equal(g.town.day,campaignDay(i));
@@ -195,6 +218,13 @@ async function play(browser:Browser,active:boolean){
       if(r.events.some(e=>e.text.includes("empty stores")))stats.empty++;
       if(r.events.some(e=>e.text.includes("turned the goblin raiders away")))stats.guarded++;
       if(i===4)assert.equal(g.town.guildOpened,120);
+      const s=g.mine!.settlement;
+      if(s){
+        assert.equal(s.population,g.town.dungeon.floors[0]!.population);
+        assert(s.population<=floor.capacity);
+        if(s.population===floor.capacity)fullTurn??=i;
+      }
+      const census=s&&!control?growth(s,i):undefined;
       if(i===5&&active)assert.equal(g.mine!.settlement!.population,26);
       if(active&&i===6){
         assert.deepEqual(r.closing,{gold:88,food:4,timber:8});
@@ -203,12 +233,18 @@ async function play(browser:Browser,active:boolean){
         assert.equal(g.mine!.settlement!.population,26);
       }
       if(month===12){
-        const s=g.mine!.settlement!;
+        assert(s);
         years.push({year,...r.closing,status:s.status,population:s.population,raidIn:s.raidIn,
+          goblinFood:s.food,morale:s.morale,stockade:s.defences,census,
           plans:stats.plans,stops:stats.family+stats.raid+stats.personal});
       }
       await click(button("Plan next month"));
       await next.waitFor();
+      if(census&&s){
+        const unit=census.children===1?"child":"children";
+        assert.equal(await recovery.locator("summary").innerText(),
+          `Food and recovery · ${s.population}/${census.beds} beds · ${census.children} ${unit}`);
+      }
     }
     const wallMs=Math.round(performance.now()-start);
     const raw=await saved(),g=decodeMonth(ix,raw),m=g.mine!,family=m.family;
@@ -229,11 +265,28 @@ async function play(browser:Browser,active:boolean){
     assert.equal(stats.wages+stats.shares,Object.values(g.town.settlement!.wallets).reduce((a,b)=>a+b,0));
     assert.equal(g.town.gold,120-80+stats.work+stats.returns-stats.wages-stats.shares-stats.cover);
     assert.equal(stats.overlaps,Number(active));
+    if(build==="M15.30")assert.equal(fullTurn,active?32:16);
+    if(!control){
+      // Recovery slows both policies. The first pair of cuts forces one
+      // departure. Passage ends raiding but leaves households growing.
+      assert.equal(fullTurn,active?104:52);
+      assert.deepEqual(years[9]!.census,active?
+        {beds:40,births:7,migrants:15,reinforcements:1,departed:1,deaths:10,children:7}:
+        {beds:40,births:4,migrants:8,reinforcements:0,departed:0,deaths:0,children:4});
+      await recovery.locator("summary").click();
+      const outlook=await recovery.innerText();
+      const {births,migrants,reinforcements,departed}=m.settlement!.recovery;
+      const unit=reinforcements===1?"reinforcements?":"reinforcements";
+      assert.match(outlook,new RegExp(`${births} born · ${migrants} settled · ${reinforcements} ${unit} · ${departed} left`));
+      assert.match(outlook,/Next coming of age in \d+ months/);
+      assert.ok(await saved()===raw,"Inspecting recovery changed the guild");
+    }
     assert.equal(stats.empty,!active&&!early?26:0);
-    if(control)assert.equal(stats.toll,0);
+    if(legacy)assert.equal(stats.toll,0);
     else if(!active)assert.equal(stats.toll,114*6*3);
-    else assert(stats.toll>0);
-    // No other price or order in the seed 4 policies changed from M15.25.
+    else assert.equal(stats.toll,189);
+    // Neither policy changed the number of raids or the original price of
+    // any order since M15.25. Tolls are the only change to the treasury.
     assert.equal(g.town.gold+stats.toll,active?3954:4160);
     assert.equal(stats.raid+stats.empty,active?5:29);
     if(!control&&!active){
@@ -261,7 +314,7 @@ async function play(browser:Browser,active:boolean){
     latencies.sort((a,b)=>a-b);
     stats.decisions=stats.plans+stats.family+stats.personal+stats.raid;
     const ms=wallMs-reloadMs;
-    console.log(JSON.stringify({active,years,stats,controls,wallMs,reloadMs:Math.round(reloadMs),
+    console.log(JSON.stringify({build,active,years,fullTurn:fullTurn??null,stats,controls,wallMs,reloadMs:Math.round(reloadMs),
       nextMedianMs:Math.round(latencies[59]!),nextP95Ms:Math.round(latencies[113]!),
       automatedDecisionsPerHour:Math.round(stats.decisions*3600000/ms),
       firstSize,lastSize:Buffer.byteLength(raw),hero:h.name,age:ageing(g.town,h)?.age,

@@ -1,11 +1,12 @@
 /** Repeat the opening and branch one May save per seed into five policies.
- * Keep the M15.25 orders, then try guarding, recovery and prepared assaults. */
+ * Keep the M15.30 orders. Check the recovery of each settlement and vary the
+ * timing and route of the prepared assault. */
 import assert from "node:assert/strict";
 import floor from "../src/content/floors/diggings";
 import {ix} from "../src/ui/game";
 import {newMining,setPlan,staffSite} from "../src/sim/monthly/camp";
 import {posts} from "../src/sim/monthly/community";
-import {roadToll,type Mission,type Settlement} from "../src/sim/monthly/diggings";
+import {roadToll,type Mission,type Route,type Settlement} from "../src/sim/monthly/diggings";
 import {decodeMonth,encodeMonth} from "../src/sim/monthly/save";
 import {answerMonth,assign,nextMonth,planMonth,resumeMonth,stocks,terms,type MonthlyGame} from "../src/sim/monthly/turn";
 import {savings} from "../src/sim/town/settlement";
@@ -19,7 +20,7 @@ function reload(game:MonthlyGame){
 }
 
 // Count identities independently of the three deployment totals. A goblin
-// sent home is still alive. Only losses remove IDs from the floor.
+// sent home is still alive. Count combat deaths and departures separately.
 function checkRoster(s:Settlement){
   const {groups,residents,leaderId,issued}=s.community;
   const ids=[leaderId,...residents];
@@ -30,10 +31,16 @@ function checkRoster(s:Settlement){
     dead+=groups[role].lost;
   }
   assert.equal(ids.length,s.population);
-  assert.ok(ids.length<=floor.capacity);
-  assert.equal(ids.length+dead,issued);
+  assert.ok(ids.length<=s.recovery.beds&&s.recovery.beds<=floor.capacity);
+  const {founding,births,migrants,reinforcements,departed,children}=s.recovery;
+  assert.equal(founding,floor.startPopulation);
+  assert.equal(issued,founding+births+migrants+reinforcements);
+  assert.equal(ids.length+dead+departed,issued);
+  assert.ok(children.every(child=>residents.includes(child.id)));
+  assert.equal(new Set(children.map(child=>child.id)).size,children.length);
+  assert.ok(children.length<=births);
   assert.equal(new Set(ids).size,ids.length);
-  return {ids,dead};
+  return {ids,dead,departed};
 }
 
 const uninterrupted=(g:MonthlyGame)=>g;
@@ -51,14 +58,21 @@ function turn(game:MonthlyGame,check=uninterrupted){
     assert.equal(after.leader,before.leader);
     assert.equal(after.community.leaderId,before.community.leaderId);
     assert.equal(after.community.name,before.community.name);
+    const emigrants=now.departed-old.departed;
+    assert.ok(emigrants>=0);
     type Group=Settlement["community"]["groups"]["guards"];
     for(const role of posts){
       const from:Group=before.community.groups[role],to:Group=after.community.groups[role];
       assert.equal(from.name,to.name);
-      assert.equal(from.members.filter(id=>!now.ids.includes(id)).length,to.lost-from.lost);
+      const missing=from.members.filter(id=>!now.ids.includes(id)).length;
+      const fallen=to.lost-from.lost;
+      assert.ok(fallen>=0);
+      // Returning raiders can leave as civilians at the end of a hungry month.
+      if(role==="raiders"&&before.raidIn===1)assert.ok(missing>=fallen&&missing<=fallen+emigrants);
+      else assert.equal(missing,fallen);
     }
     assert.equal(after.population,g.town.dungeon.floors[0]!.population);
-    assert.equal(old.ids.filter(id=>!now.ids.includes(id)).length,now.dead-old.dead);
+    assert.equal(old.ids.filter(id=>!now.ids.includes(id)).length,now.dead-old.dead+emigrants);
     assert.ok(now.ids.every(id=>old.ids.includes(id)||id>before.community.issued));
     const bill=g.reports[0]!;
     const jobs=Object.values(bill.orders).filter(d=>d==="work").length;
@@ -80,11 +94,16 @@ function opening(seed:number,check=uninterrupted){
   return encodeMonth(g);
 }
 
-function order(g:MonthlyGame,mission:Mission|"ignore",first:number,check=uninterrupted){
+function order(g:MonthlyGame,mission:Mission|"ignore",first:number,check=uninterrupted,route:Route="track"){
   if(mission==="ignore")return g;
   const team=g.mine!.launched?"second":"first";
   for(const h of g.town.roster.slice(first,first+2))g=check(assign(g,h.id,team));
-  return check(setPlan(g,team,{mission,route:"track"}));
+  return check(setPlan(g,team,{mission,route}));
+}
+
+function counts(s:Settlement){
+  const {births,migrants,reinforcements,departed,children}=s.recovery;
+  return {births,migrants,reinforcements,departed,young:children.length};
 }
 
 const policies=["ignore","guard","recover"] as const;
@@ -136,7 +155,7 @@ function year(g:MonthlyGame,check=uninterrupted,policy:Policy="ignore"){
   assert.equal(wallets(g)-openingPay,wages+shares);
   assert.ok(g.mine!.followed);
   return {game:g,summary:{leader,place:s.community.name,status,population,residents:residents.length,dead:checkRoster(s).dead,
-    track:routes.track,tunnel:routes.tunnel,raids,guarded,automatic,raidIn,losses,injuries,
+    ...counts(s),track:routes.track,tunnel:routes.tunnel,raids,guarded,automatic,raidIn,losses,injuries,
     letter:g.mine!.followed,decisions,work,toll,wages,rations,haul,shares,cover,gold,food}};
 }
 
@@ -156,6 +175,10 @@ for(const seed of [4,17,42]){
   assert.deepEqual(patrol.raids,idle.raids.slice(1));
   assert.deepEqual(supply.raids,[2,8]);
   assert.ok(supply.population<patrol.population&&patrol.population<idle.population);
+  // A prosperous year adds one birth and two migrants. A cut costs the
+  // settlement a civilian, then a tunnel reinforcement fills a vacant post.
+  assert.deepEqual([idle.births,idle.migrants,idle.population],[1,2,31]);
+  assert.deepEqual([supply.departed,supply.reinforcements],[1,1]);
   assert.equal(idle.toll,180);
   assert.equal(assault.status,seed===42?"hostile":"taken");
   assert.equal(talks.status,seed===42?"hostile":"passage");
@@ -170,6 +193,46 @@ for(const seed of [4,17,42]){
   }
 }
 console.log("Monthly checkpoints reloaded",checkpoints);
+
+// Follow the consequences of one order for 120 months, starting in May.
+// Continue granting leave and conceding raids, including automatic breaches.
+function follow(seed:number,mission:Mission|"ignore"){
+  const first=mission==="negotiate"?2:0;
+  let g=order(decodeMonth(ix,opening(seed)),mission,first);
+  let capacity=0,firstRepair=0,restored=0,scoutsReturn=0,raids=0;
+  for(let month=1;month<=120;month++){
+    const before=g.mine!.settlement!;
+    g=turn(g).game;
+    const s=g.mine!.settlement!;
+    assert.equal(s.recovery.month,month);
+    if(before.raidIn===1)raids++;
+    if(s.population===floor.capacity)capacity||=month;
+    if(s.defences>before.defences)firstRepair||=month;
+    if(firstRepair&&s.defences===3)restored||=month;
+    if(s.scouts>before.scouts)scoutsReturn||=month;
+    if(month%12===0)g=reload(g);
+    if(month===12||month===120){
+      const {status,population,defences,food,morale}=s;
+      console.log(JSON.stringify({seed,mission,month,status,population,defences,food,morale,capacity,
+        firstRepair,restored,scoutsReturn,raids,...counts(s)}));
+    }
+  }
+  // No branch should fill the floor in a year. The two peaceful
+  // settlements still raise families without ever resuming raids.
+  assert.ok(capacity>12);
+  if(seed===4){
+    assert.equal(raids,0);
+    assert.equal(g.mine!.settlement!.recovery.reinforcements,0);
+  }else if(mission==="assault"){
+    assert.ok(firstRepair>2&&restored>firstRepair);
+  }else if(mission==="supply"){
+    assert.ok(scoutsReturn>4);
+  }
+}
+for(const mission of ["ignore","patrol","supply","assault","negotiate"] as const)follow(42,mission);
+follow(4,"negotiate");
+follow(4,"assault");
+console.log("Including annual checks",checkpoints);
 
 // Consume all twelve provisions on three escorts without losing the road.
 // Only the October guard order differs. Compare the first November payroll.
@@ -203,7 +266,10 @@ emptyStores();
 
 // Probe the opening beyond the three reference guilds. Try both missions
 // with each pair to separate the choice of envoy from the choice of order.
-const pairs=[0,2].map(first=>({first,assault:0,alert:0,secondAssault:0,passage:0,waited:0,prepared:0}));
+const pairs=[0,2].map(first=>({
+  first,assault:0,alert:0,secondAssault:0,passage:0,
+  waited:0,prepared:0,patrolled:0,drainWait:0,drain:0,augustWait:0,augustCut:0,augustPatrol:0,
+}));
 let bestPassage=0;
 const economy:Record<Policy,number[]>={ignore:[],guard:[],recover:[]};
 let recovered=0;
@@ -233,13 +299,30 @@ for(let seed=1;seed<=100;seed++){
   assert.equal(agreed,best>=16);
   if(agreed)bestPassage++;
   const waited=turn(start).game;
+  const august=turn(turn(waited).game).game;
   for(const pair of pairs){
     // The same June crew and combat seed, with or without a May supply cut.
     const prepared=turn(order(start,"supply",2-pair.first)).game;
+    const patrolled=turn(order(start,"patrol",2-pair.first)).game;
     assert.equal(prepared.town.seed,waited.town.seed);
-    const winsInJune=(june:MonthlyGame)=>turn(order(june,"assault",pair.first)).game.mine!.settlement!.status==="taken";
-    if(winsInJune(waited))pair.waited++;
-    if(winsInJune(prepared))pair.prepared++;
+    assert.equal(patrolled.town.seed,waited.town.seed);
+    const wins=(g:MonthlyGame,route:Route="track")=>
+      turn(order(g,"assault",pair.first,uninterrupted,route)).game.mine!.settlement!.status==="taken";
+    if(wins(waited))pair.waited++;
+    if(wins(prepared))pair.prepared++;
+    if(wins(patrolled))pair.patrolled++;
+    if(wins(waited,"tunnel"))pair.drainWait++;
+    if(wins(prepared,"tunnel"))pair.drain++;
+
+    // Keep the cut running. Let June’s raid through and attack in August
+    // on the last turn of the cut. Compare against waiting until August.
+    const late=turn(turn(prepared).game).game;
+    const safe=turn(turn(patrolled).game).game;
+    assert.equal(late.town.seed,august.town.seed);
+    assert.equal(safe.town.seed,august.town.seed);
+    if(wins(august))pair.augustWait++;
+    if(wins(late))pair.augustCut++;
+    if(wins(safe))pair.augustPatrol++;
     const assault=turn(order(start,"assault",pair.first)).game;
     const talks=turn(order(start,"negotiate",pair.first)).game;
     if(assault.mine!.settlement!.status==="taken")pair.assault++;
@@ -258,7 +341,12 @@ for(let seed=1;seed<=100;seed++){
 for(const pair of pairs){
   assert.equal(pair.alert,100-pair.assault);
   assert.ok(pair.assault>0&&pair.assault+pair.secondAssault<100);
-  assert.ok(pair.prepared>pair.waited);
+  // In M15.30 the cut won 99 or 100 of the 100 June assaults on the
+  // track, and all 100 in the tunnel. Preserve the benefit without a lock.
+  assert.ok(pair.prepared>pair.waited&&pair.prepared<99);
+  assert.ok(pair.drain>pair.drainWait&&pair.drain<100);
+  assert.ok(pair.patrolled>pair.waited&&pair.patrolled<99);
+  assert.ok(pair.augustCut>pair.augustPatrol&&pair.augustPatrol>pair.augustWait);
 }
 
 function range(values:number[]){
